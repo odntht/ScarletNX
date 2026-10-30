@@ -1,0 +1,40 @@
+diff --git a/src/nx/hle/kernel/thread.c b/src/nx/hle/kernel/thread.c
+index 5bf38909..f90260b8 100644
+--- a/src/nx/hle/kernel/thread.c
++++ b/src/nx/hle/kernel/thread.c
+@@ -462,6 +462,18 @@ void kthread_start(KThread* t) {
+          t->prio, t->core);
+     {
+         size_t stack = (size_t)g_settings.thread_stack_mb << 20;
++        { /* LAB PROBE (not a fix, never commit): each host thread start, with the live count and the address space */
++            static unsigned probe_starts;
++            u64 pmapped = 0, phole = 0;
++            if (probe_starts++ < 400 && !plat_address_space(&pmapped, &phole))
++                pmapped = phole = 0;
++            if (probe_starts <= 400)
++                LOG("probe: host thread start for guest thread %llu, stack %llu MiB, live host threads %llu, mapped "
++                    "%llu MiB, largest free run %llu MiB\n",
++                    (unsigned long long)t->id, (unsigned long long)(stack >> 20),
++                    (unsigned long long)__atomic_load_n(&g_host.thread.nhost, __ATOMIC_ACQUIRE),
++                    (unsigned long long)(pmapped >> 20), (unsigned long long)(phole >> 20));
++        }
+         if (plat_thread(thread_main, t, stack)) {
+             int reason = errno; /* plat_thread's */
+             u64 mapped = 0, hole = 0;
+@@ -483,9 +495,15 @@ void svc_exit_thread(KThread* t) {
+     kobj_signal_nl(&t->o);
+     klock_unlock();
+     LOGV("ExitThread %llu\n", (unsigned long long)t->id);
++    unsigned long long probe_id = (unsigned long long)t->id; /* LAB PROBE: before the unref */
+     core_leave(t);
+     kobj_unref(&t->o);
+-    __atomic_sub_fetch(&g_host.thread.nhost, 1, __ATOMIC_ACQ_REL);
++    {
++        static unsigned probe_exits;
++        u64 live = __atomic_sub_fetch(&g_host.thread.nhost, 1, __ATOMIC_ACQ_REL);
++        if (probe_exits++ < 400) LOG("probe: host thread exit of guest thread %llu, live host threads %llu\n", probe_id,
++                                     (unsigned long long)live);
++    }
+     plat_thread_exit();
+ }
+ 

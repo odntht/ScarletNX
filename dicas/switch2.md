@@ -1,0 +1,66 @@
+# Prior art for Switch 2 games (hints, not facts)
+
+Two forks of Eden run Switch 2 games: Eglantine (github.com/Djihads80/Eglantine, `NX2_NOTES.md` and
+`src/core/hle/service/nx2_gsv.h`) and Eden-NS2 (github.com/0x2593/Eden-NS2, `docs/ns2/NOTES.md`). Both are
+GPL-3.0-or-later. ScarletNX can port their code with the copyright line and an entry in `docs/CREDITS.md`. Their names
+for commands are guesses unless they say otherwise. Check each hint against the game's own SDK code
+(`tools/disasm.py`) and against this run's log before you use it.
+
+## Done in ScarletNX already (branch switch2/game-B-boot)
+
+- A64: the switch2 decode target, PAuth as disabled keys, LSE and LDAPR.
+- Kernel: 6 cores, svcGetInfo 29 to 33.
+- am: appletOE 10 = OpenApplicationProxy. ISelfController 2000 gives a COPY handle to a raw TIPC session,
+  `nn::gsv::IUserSession` in am.swipc. Its commands answer success with zeros now (stub_ok).
+
+## The best source for the gsv session: Eden-NS2
+
+Eden-NS2 says that it plays game-B (README only). Its gsv server is
+`src/core/hle/service/am/service/graphics_supervisor.cpp` (2714 lines) with `graphics_supervisor_protocol.h`, both
+GPL-3.0-or-later. It handles all six commands that the game-B run sent, as a phase machine
+(Created, Initialized, ProcessBound, Ready). Each command checks the phase and answers InvalidState when the phase is
+wrong:
+- 4 (two words in, 0x80000000 and 2): Initialized to ProcessBound.
+- 11 (two u64 in, a result and one u64 back).
+- 101: ProcessBound to Ready.
+- 1501 and 1502: InitializeImageContext, only in Ready.
+- 1402: GetNvidiaDriver, only in Ready with an nvdrv module. It gives a MOVE handle to an nvdrv session.
+Its sub-sessions are in `gpu_session.cpp` (ISyncpointSupervisor, IVi2Session), and the Ampere chip block is in
+`native_gpu_characteristics.h` and `nvhost_tsg_gpu.cpp`. More finds are in `dicas/switch2-reuso.md`.
+
+## The gsv user session (TIPC), from Eglantine's INx2GraphicsSystemSession
+
+A reply that gives a session puts the handle at message word 3 and the result at word 4.
+
+| Cmd | Eglantine name | What the SDK expects |
+| --- | --- | --- |
+| 4 | Boot (guessed) | success |
+| 101 | Unknown101 | success |
+| 202 | OpenSyncptSession | a session handle (nn::syncpt::sdk::InitializeEx) |
+| 204 | AttachSyncptMemory | two transfer memories (0x1000 RW, then 0x2000 that the client maps read-only); the server writes a header in the second: u32 version 1 at +0, base id at +4, count at +8, then the offsets of the u64 values (+0xc), RW summary (+0x10), RO summary (+0x14), RW armed bits (+0x18), RO bits (+0x1c). Two events in the reply, the first writable |
+| 305 | OpenViSession | a session handle (nn::vi2::sdk::Initialize), one u64 in |
+| 497 | OpenGpuSession | a session handle (nn::gpu::sdk::BootWithRemoteMemory), one u64 in |
+| 1402 | OpenNvsrvSession | a session handle. nvsrv speaks the nvdrv INvDrvServices protocol (Open, Ioctl, Close; 13 = SetGraphicsFirmwareMemoryMarginEnabled). Eglantine serves it with its nvdrv |
+| 1510 | CalculateRequirements | u64 size, u64 alignment of a block-linear image (a size of 0 makes the window init fail) |
+| 111, 112, 114 | Create/Destroy/BindNativeMemory | |
+| 429, 430, 435 | Create/DestroyNativeImage, CalculateNativeImageSize | |
+
+The game-B run sent 4, 11, 101, 1501, 1502 and 1402 and then aborted in BootGraphicsSystem. Eglantine has no 11,
+1501 or 1502 on this session.
+
+## Sub-sessions, from Eglantine
+
+- syncpt: 0 Handshake, 1 GetCount (a u32 < 0x400), 22 GetSlotEvent (an event), 103 QueryCounter, 201 and 202 request and cancel a slot signal.
+- gpu: 11 GetIdRange, 12 GetIdEvent (an event), 21 Start, 22 OpenSubSession. Sub-session: 101 CreateGpuAccessibleMemory (reply word 3 = handle), 211 NormalMapGpuMemory4K, 213 unmap, 214 CreateSparseRegion, 215 DestroySparseRegion. Memory that 101 registers is used at GPU VA == CPU VA.
+- vi2: 1, 3, 5 give small u32s (5 = timestamp recorder count, 7 works), 11, 31, 32 give events, 228 and 229 cancel and present a client buffer.
+
+## Later blockers that Eglantine and Eden-NS2 found, in the order a game hit them
+
+- NvRm asks for a 0xD0-byte characteristics block and needs the Ampere chip 0x17E, interface versions >= 6.
+- The GPU binds the Ampere classes C797 (3D), C7C0 (compute), C7B5 (copy) and class 0. NVN2 uploads Turing MME64 macros.
+- A submit with increment_value (bit 8) signals completion only with semaphore releases.
+- pl:u 2010 GetBuiltInFontData and 2000 (font shared memory and size).
+- The heap: nninitStartup sizes a heap as total - used - 0x195000000. A Switch 2 process counts the alias region in its most memory. The heap region is 16 GiB, not 8.
+- aud:u is the Switch 2 audio entry: 1 gives an IAudioOutManager, 2 an IAudioRendererManager. The renderer's update magic is "REv?" where the init uses "REV?": compare the revision numbers, not the magics.
+- stpl:u 0 gives a user service whose command 300 returns an event.
+- Shaders are SM86 (Ampere). Both forks lower them to the Maxwell ISA before their Maxwell translator.

@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# commit_patch.py RUN_DIR REPO MODEL RESULT REVIEW TARGET
+# Commits RUN_DIR/patch.diff, after the judge and the opencode reviewer accepted it, to the local branch
+# logcls/aceitos in the worktree ~/snx-lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
+# we open the PR together"). It never pushes. The signing key is in 1Password: when it is locked, the commit fails,
+# and this script does not turn signing off. It undoes the apply and prints PENDENTE; the diff stays in aceitos/.
+# Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
+import os, re, subprocess, sys, tempfile
+
+run, repo, model, result, review, target = sys.argv[1:7]
+WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/snx-lab/wt-commits")  # the env: for a test
+BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "logcls/aceitos"
+# branch-alvo-<target>.conf, one line "BRANCH WORKTREE": the branch of a Conductor workspace, so that each accepted
+# patch is a commit there (Fernando, 2026-10-31: "the tests add code to the workspace's branch"). The env wins
+_conf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch-alvo-%s.conf" % target)
+if not os.environ.get("SNX_COMMIT_BRANCH") and os.path.exists(_conf):
+    _parts = open(_conf).read().split()
+    if len(_parts) >= 2:
+        BRANCH, WT = _parts[0], os.path.expanduser(_parts[1])
+# the worktree must belong to REPO: on 2026-10-30 a test with a scratch repo left wt-commits in that repo
+if os.path.exists(os.path.join(WT, ".git")):
+    _mine = subprocess.run(["git", "-C", WT, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+    _repo = subprocess.run(["git", "-C", repo, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+    if os.path.realpath(os.path.join(WT, _mine)) != os.path.realpath(os.path.join(repo, _repo)):
+        print("PENDENTE: %s is a worktree of another repository" % WT)
+        sys.exit(0)
+
+
+def git(*args, cwd=WT, timeout=120):
+    return subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True, timeout=timeout)
+
+
+def read(name):
+    p = os.path.join(run, name)
+    return open(p, encoding="utf-8", errors="replace").read().strip() if os.path.exists(p) else ""
+
+
+def done(line):
+    print(line)
+    sys.exit(0)
+
+
+if not os.path.exists(os.path.join(WT, ".git")):
+    base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()  # the base of the rounds (wt-main), so the diffs apply
+    exists = git("rev-parse", "--verify", "-q", BRANCH, cwd=repo).returncode == 0
+    r = git("worktree", "add", WT, BRANCH, cwd=repo) if exists else git("worktree", "add", "-b", BRANCH, WT, base, cwd=repo)
+    if r.returncode:
+        done("PENDENTE: worktree: " + r.stderr.strip()[-200:])
+if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
+    done("PENDENTE: %s has changes that are not committed" % WT)
+# a workspace checks out its own branch, and a commit there must go on BRANCH, not on what a person checked out
+if git("symbolic-ref", "-q", "--short", "HEAD").stdout.strip() != BRANCH:
+    done("PENDENTE: %s is not on the branch %s" % (WT, BRANCH))
+# a branch behind the base of the rounds (main moved, the branch has none of its own commits since): fast-forward it
+# first, or the patch, made on the new main, does not apply. A fast-forward makes no commit, so no signature
+_base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()
+if _base and git("merge-base", "--is-ancestor", "HEAD", _base).returncode == 0 and \
+        git("rev-parse", "HEAD").stdout.strip() != _base:
+    r = git("merge", "-q", "--ff-only", _base)
+    if r.returncode:
+        done("PENDENTE: the fast-forward of %s to %s failed: %s" % (BRANCH, _base[:8], r.stderr.strip()[-200:]))
+
+diff = os.path.join(run, "patch.diff")
+# --recount like the tester: the hunk counts of the models are often wrong (LICOES.md, 2026-10-29)
+r = git("apply", "--recount", "--index", diff)
+if r.returncode:
+    done("PENDENTE: the patch does not apply on %s: %s" % (BRANCH, r.stderr.strip()[-200:]))
+
+files = [l[6:] for l in open(diff, encoding="utf-8", errors="replace").read().split("\n") if l.startswith("+++ b/")]
+AREAS = [("src/nx/gpu/shader", "shader"), ("src/nx/gpu/vk", "vk"), ("src/nx/gpu", "gpu"), ("src/nx/hle/services", "hle"),
+         ("src/nx/hle/kernel", "kernel"), ("src/nx/hle/svc", "hle"), ("src/nx/memory", "memory"),
+         ("src/common/cpu", "recompiler"), ("src/nx/runtime", "runtime"), ("src/gui", "gui")]
+area = next((a for p, a in AREAS if files and files[0].startswith(p)), "runtime")
+
+goal = read("objetivo.txt") or "falha"
+platform = "macOS" if target == "macos" else "iOS"
+# a title ID is no better than a name in a commit (CLAUDE.md, Git)
+def clean(t):
+    return re.sub(r"\b01[0-9A-Fa-f]{14}\b", "the game", t)
+line = clean(read("alvo-linha.txt") or read("alvo.txt"))
+short = re.sub(r"\b[0-9a-f]{8,}\b", "", line.split("] ", 1)[-1] if line.startswith("[") else line)
+short = re.sub(r"\s+", " ", re.sub(r"\(\s*\)", "", short)).strip()
+if goal == "aviso" and len(short) > 40 and ": " in short:
+    short = short.rsplit(": ", 1)[1]  # "vulkan: shader (stage 4) not translated: FP64 ..." gives "FP64 ..."
+if goal == "aviso":
+    subject = '[%s] Stop the warning "%s"' % (area, short)
+    what = 'On %s, the runtime printed this warning:\n"%s"' % (platform, line)
+    seen = "The game ran with the patch, and the warning did not show."
+else:
+    sig = clean(str(re.search(r'"signature":\s*"([^"]*)"', read("scan.json")).group(1)
+                    if re.search(r'"signature":\s*"([^"]*)"', read("scan.json")) else "a failure"))
+    sig = re.sub(r"\s+in the game\b.*", "", sig)
+    subject = "[%s] Fix %s" % (area, sig)
+    what = "On %s, the game stopped with this failure: %s." % (platform, sig)
+    seen = "The game ran with the patch, and the failure changed or went away."
+if len(subject) > 72:
+    subject = subject[:69].rstrip() + '..."' if goal == "aviso" else subject[:72]
+verdict = "the warning went away" if result.startswith("MELHOROU") else "the failure changed"
+reviewer = re.search(r"\(([^()]*)\)\s*$", review)
+body = "\n\n".join([
+    what,
+    "The patch changes %s." % ", ".join(files),
+    "Verified on %s: the build and ctest passed. %s The judge said that %s." % (platform, seen, verdict),
+    "The local model %s wrote the patch. The opencode model %s reviewed it and approved it:\n%s"
+    % (model.split("/")[-1], reviewer.group(1) if reviewer else "(unknown)", clean(review)),
+    "This commit came from the logcls pipeline (round %s). Read it again before a PR." % os.path.basename(run),
+])
+with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as f:
+    f.write(subject + "\n\n" + body + "\n")
+try:
+    r = git("commit", "-q", "-F", f.name, timeout=90)
+    err = r.stderr.strip() if r.returncode else ""
+except subprocess.TimeoutExpired:
+    err = "the commit waited more than 90 s (1Password locked?)"
+os.unlink(f.name)
+if err:
+    git("reset", "-q", "--hard", "HEAD")
+    done("PENDENTE: the commit failed, the signing key may be locked: " + err[-200:])
+done("COMMIT %s %s" % (git("rev-parse", "--short", "HEAD").stdout.strip(), subject))

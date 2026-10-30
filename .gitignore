@@ -1,0 +1,26 @@
+# run state and measured data: they change every run and stay out of the history
+__pycache__/
+rodadas/
+rodadas-ios/
+rodadas-switch2/
+capacidade/
+testes/
+scan/
+candidatos/
+pendentes/
+progresso/
+camadas/
+desistidos/
+fatos/
+aceitos/rejeitados/
+bin/snx-logscan-base
+*.log
+*.err
+auto-*.txt
+qwen38-*.txt
+eval-*.json
+results.jsonl
+index.tsv
+tempos.tsv
+patch.diff
+.DS_Store

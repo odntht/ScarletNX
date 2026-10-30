@@ -1,0 +1,13 @@
+diff --git a/src/nx/runtime/driver/recompile.c b/src/nx/runtime/driver/recompile.c
+index 88f8d1bc..45a38e1a 100644
+--- a/src/nx/runtime/driver/recompile.c
++++ b/src/nx/runtime/driver/recompile.c
+@@ -662,7 +662,7 @@ int snx_recompile_game(int argc, char** argv, const SnxPaths* paths) {
+     {
+         char *kept = keep_c ? snx_format("%s_build", base) : NULL, *units = NULL;
+         llvm.output = code;
+-        llvm.triple = ios ? SNX_IOS_TRIPLE : NULL;
++        llvm.triple = ios ? (getenv("SNX_IOS_TRIPLE") ? getenv("SNX_IOS_TRIPLE") : SNX_IOS_TRIPLE) : NULL; /* LAB: Mach-O */
+         llvm.opt = compile.opt[0];
+         snx_ir_slp_vectorizer(g_settings.slp_vectorizer);
+         snx_ir_fpsr_flags(g_settings.fpsr_flags);

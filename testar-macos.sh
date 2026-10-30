@@ -1,0 +1,67 @@
+#!/bin/bash
+# testar-macos.sh [JOGO...]: uma passada no Mac. Para cada jogo do lab (sem JOGO: cada jogo de macOS de
+# $DATA/recompiled), roda o modo automatico do snx-etapas.sh com TARGET=macos: falha, aviso ou fps.
+# O caffeinate deixa o Mac acordado enquanto o script roda. No fim, RELATORIO.md junta o relatorio de cada
+# jogo. Cada passada fica em testes/<data>/. Nada entra no git.
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HOME/snx-lab/iphone/common.sh"
+caffeinate -dimsu -w $$ &
+# so uma passada por vez (testar-iphone.sh usa o mesmo lock): as duas usam rodadas/ e acham a rodada pela pasta mais nova
+mkdir -p "$HERE/testes"
+espera_lock() {
+    # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
+    local n=0 dono
+    while ! mkdir "$HERE/testes/.lock" 2>/dev/null; do
+        if [ $((n % 10)) -eq 0 ]; then
+            dono=$(cat "$HERE/testes/.lock/dono" 2>/dev/null || echo "outra passada")
+            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock). Comeco quando ela terminar."
+        fi
+        n=$((n + 1)); sleep 30
+    done
+    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock/dono"
+}
+espera_lock "$@"
+trap 'rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null' EXIT
+passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)
+mkdir -p "$passada"
+jogos=("$@")
+if [ ${#jogos[@]} -eq 0 ]; then
+    # cada jogo base (v0) dos NSPs de $GAMES. Os que ja tem codigo de macOS vao primeiro: comecam sem recompilar
+    prontos=() novos=()
+    for id in $(ls "$GAMES" | sed -nE 's/.*\[(01[0-9A-Fa-f]{11}000)\]\[v0\].*/\1/p' | tr a-f A-F | sort -u); do
+        if [ -f "$DATA/recompiled/$id/${id}_code.so" ]; then prontos+=("$id"); else novos+=("$id"); fi
+    done
+    jogos=(${prontos[@]+"${prontos[@]}"} ${novos[@]+"${novos[@]}"})
+fi
+echo "passada: ${#jogos[@]} jogos: ${jogos[*]}" | tee "$passada/passada.log"
+# cada passada parte da main de agora, com os patches aceitos por cima (Fernando, 2026-10-31, base_main.sh)
+. "$HERE/base_main.sh"
+atualiza_main "$passada/passada.log"
+for id in "${jogos[@]}"; do
+    # um nome curto (game-A) vira o title ID: sem isso o guarda de disco e o arquivo de progresso usavam "game-A" (2026-10-30)
+    id=$(game_id "$id")
+    wait_machine_free
+    # disco: um jogo novo ocupa de 2 a 3,2 vezes o NSP (6 jogos em 2026-10-30), o game-M 6 vezes. O fator e 4
+    # (2026-10-29). Fica um piso de 15 GiB livres. A Lixeira fica no mesmo disco: apagar com trash nao libera espaco
+    livre=$(( $(df -k "$HOME" | awk 'NR==2{print $4}') / 1048576 ))
+    nsp=0
+    [ -f "$DATA/recompiled/$id/${id}_code.so" ] || nsp=$(( $(du -ck "$GAMES"/*"$id"* 2>/dev/null | tail -1 | cut -f1) / 1048576 ))
+    # um jogo ja compilado ocupa poucos MB por rodada (logs, uma captura): so o piso conta
+    extra=2; [ "$nsp" -eq 0 ] && extra=0
+    if [ $(( livre - 4 * nsp - extra )) -lt 15 ]; then
+        echo "== $(date +%H:%M) $id PULADO: $livre GiB livres, o jogo pede uns $(( 4 * nsp + extra )) GiB e o piso e 15" | tee -a "$passada/passada.log"
+        continue
+    fi
+    echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
+    # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
+    TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
+    rc=${PIPESTATUS[0]}
+    # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
+    run=$(ls -1dt "$HERE"/rodadas/*/ | head -1)
+    { printf '\n## %s (%s)\n\n' "$id" "$(basename "$run")"; cat "${run}relatorio.md" 2>/dev/null; } >> "$passada/RELATORIO.md"
+    grep -E '^- .* (FIM|PAROU|PROXIMA)' "${run}relatorio.md" 2>/dev/null | tail -1 | tee -a "$passada/passada.log"
+    # uma quebra do snx-etapas.sh nao deixava linha nenhuma no passada.log (2026-10-31)
+    [ "$rc" -eq 0 ] || echo "== $(date +%H:%M) $id PAROU: snx-etapas.sh saiu com $rc" | tee -a "$passada/passada.log"
+done
+echo "== $(date +%H:%M) fim da passada" | tee -a "$passada/passada.log"

@@ -1,0 +1,77 @@
+#!/bin/bash
+# testar-iphone.sh [--after PID] JOGO...: o modo automatico do snx-etapas.sh com TARGET=ios, jogo por jogo, no iPhone.
+# O iPhone fica ligado, carregando, no Wi-Fi, com o app instalado (status-ios.sh). Cada corrida usa fps_limit=15
+# (ios_fps no snx-etapas.sh). O caffeinate deixa o Mac acordado. Cada passada fica em testes/<data>-ios/.
+#   --after PID   espera o processo PID (por exemplo um testar-macos.sh que ja roda) antes de comecar
+# Um lock (testes/.lock-ios) deixa so uma passada do iPhone por vez. A do Mac tem o testes/.lock e as pastas dela (2026-10-30).
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HOME/snx-lab/iphone/common.sh"
+caffeinate -dimsu -w $$ &
+if [ "${1:-}" = --after ]; then
+    echo "esperando o processo $2 terminar"
+    while kill -0 "$2" 2>/dev/null; do sleep 30; done
+    shift 2
+fi
+mkdir -p "$HERE/testes"
+espera_lock() {
+    # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
+    local n=0 dono
+    while ! mkdir "$HERE/testes/.lock-ios" 2>/dev/null; do
+        # uma trava cujo dono morreu (kill -9, travamento: o trap EXIT nao roda) fica para sempre. A pasta sem o PID vivo,
+        # ou sem dono por mais de 2 min, e velha: sai, e a passada a pega (Fernando, 2026-11-02)
+        local pid
+        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock-ios/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
+        if { [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; } ||
+            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock-ios" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
+            echo "$(date +%H:%M) a trava testes/.lock-ios era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
+            rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null
+            continue
+        fi
+        if [ $((n % 10)) -eq 0 ]; then
+            dono=$(cat "$HERE/testes/.lock-ios/dono" 2>/dev/null || echo "outra passada")
+            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock-ios). Comeco quando ela terminar."
+        fi
+        n=$((n + 1)); sleep 30
+    done
+    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock-ios/dono"
+}
+espera_lock "$@"
+trap 'rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null' EXIT
+passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios
+mkdir -p "$passada"
+[ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
+echo "passada iOS: $#: $*" | tee "$passada/passada.log"
+# cada passada parte da main de agora, com os patches aceitos por cima (Fernando, 2026-10-31, base_main.sh)
+. "$HERE/base_main.sh"
+atualiza_main "$passada/passada.log"
+"$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
+# o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
+# status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa
+apps=$(xcrun devicectl device info apps --device "$UDID" 2>&1)
+if printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
+    echo "== $(date +%H:%M) PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi). Desbloqueie e deixe o Bloqueio Automatico em Nunca" | tee -a "$passada/passada.log"
+    exit 1
+fi
+if ! printf '%s' "$apps" | grep -q "$BUNDLE"; then
+    echo "== $(date +%H:%M) PAROU: o iPhone nao tem o ScarletNX ($BUNDLE). Rode ~/snx-lab/iphone/install-scarletnx.sh" | tee -a "$passada/passada.log"
+    exit 1
+fi
+for g in "$@"; do
+    id=$(game_id "$g")
+    echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
+    # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
+    touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
+    TARGET=ios "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
+    rc=${PIPESTATUS[0]}
+    # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
+    run=$(ls -1dt "$HERE"/rodadas-ios/*/ | head -1)
+    # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
+    # o PAROU das 22:09 numa passada das 22:26
+    [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }
+    { printf '\n## %s (%s)\n\n' "$id" "$(basename "$run")"; cat "${run}relatorio.md" 2>/dev/null; } >> "$passada/RELATORIO.md"
+    grep -E '^- .* (FIM|PAROU|PROXIMA)' "${run}relatorio.md" 2>/dev/null | tail -1 | tee -a "$passada/passada.log"
+    # uma quebra do snx-etapas.sh nao deixava linha nenhuma no passada.log (2026-10-31)
+    [ "$rc" -eq 0 ] || echo "== $(date +%H:%M) $id PAROU: snx-etapas.sh saiu com $rc" | tee -a "$passada/passada.log"
+done
+echo "== $(date +%H:%M) fim da passada" | tee -a "$passada/passada.log"

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+# critic.py: the critic of the planner. A model reads one plan and the log lines that the planner saw, and says
+# which step, hypothesis or verification contradicts a log line. On 2026-10-29, 7 plans of 10 asked for more address
+# space than the log said was free, and the check (which only looks for the citations) passed them all.
+#
+# As a module: critique(model, plan, lines) -> list of {"item", "line", "why"}.
+# As a program: critic.py MODEL PLAN.json... (the plans of bench_plan.py, which keep "lines"), to test a critic.
+import json, os, re, sys, time, urllib.error, urllib.request
+
+SYSTEM = """You check one plan for a fix against the log of the run. You do not judge if the plan is good.
+The log is from the run BEFORE the fix. The fix is meant to change the failure: the FATAL, svcBreak or crash lines,
+and the values that the runtime chose. A plan that expects those lines to change or go away is normal.
+You look only for contradictions with facts that no change in the runtime can change: the host's limits (free
+address space, RAM, OS version, hardware, entitlements) as a log line states them.
+A contradiction is a hypothesis, step or verification that needs more than such a fact allows, or that says the
+opposite of such a fact.
+Rules:
+- Each contradiction names the item (hypothesis, step 1, step 2, ..., verify), the id of the log line (L1, S1, ...)
+  and one sentence why.
+- Compare numbers with their units. For example 52224 MiB is about 51 GiB.
+- Address space (virtual, often GiB) is not RAM (physical memory, GB). A 48 GiB address space on a host with 6 GB
+  of RAM is normal, so RAM never contradicts an address space size.
+- A change inside what the runtime already reserved (for example a larger heap region inside a 48 GiB space) does
+  not need more than the host gives.
+- A step that only reads, logs or investigates is not a contradiction.
+- If there is no contradiction, give an empty list. Do not invent one."""
+SCHEMA = {"type": "object", "properties": {"contradictions": {"type": "array", "maxItems": 8, "items": {
+    "type": "object", "properties": {"item": {"type": "string"}, "line": {"type": "string"}, "why": {"type": "string"}},
+    "required": ["item", "line", "why"]}}}, "required": ["contradictions"]}
+EXAMPLE = '{"contradictions": [{"item": "step 2", "line": "L3", "why": "text"}]}'
+
+
+def ask(model, user, schema):
+    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+            "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 2048},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    if schema:
+        body["format"] = SCHEMA
+    else:  # the MLX runner here has no xgrammar and answers 501 to a schema
+        body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
+    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        text = json.load(r)["message"]["content"]
+    m = re.search(r"\{.*\}", text, re.S)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from jsonfix import loads
+    return loads(text)
+
+
+def critique(model, plan, lines):
+    items = ["hypothesis: " + plan.get("hypothesis", "")]
+    items += ["step %d: %s" % (k + 1, s) for k, s in enumerate(plan.get("steps", []))]
+    items.append("verify: " + plan.get("verify", ""))
+    user = "Log lines:\n%s\n\nThe plan:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), "\n".join(items))
+    try:
+        try:
+            out = ask(model, user, True)
+        except urllib.error.HTTPError as e:
+            if e.code != 501:
+                raise
+            out = ask(model, user, False)
+    except Exception:  # a broken JSON: one more time
+        out = ask(model, user, False)
+    found = []
+    for c in out.get("contradictions", []):
+        if isinstance(c, dict) and str(c.get("line", "")).strip() in lines:  # a line id that exists, or nothing
+            found.append({"item": str(c.get("item", "")), "line": str(c["line"]).strip(), "why": str(c.get("why", ""))})
+    return found
+
+
+def item_key(item):
+    """"Step 2: ..." and "step 2" are the same item."""
+    m = re.match(r"\s*(hypothesis|verify|step\s*\d+)", item, re.I)
+    return re.sub(r"\s+", " ", m.group(1).lower()) if m else item.strip().lower()
+
+
+def critique_all(models, plan, lines):
+    """Each model criticizes the plan. The plan is flagged only if every model finds a contradiction, and then the
+    contradictions of all of them are kept, each with the models that named its item.
+    Why: on 2026-10-29 one critic read a thread wait ("waiting on am:gpu error") as a GPU error and made up a
+    contradiction. A rule that kept only the items that both critics named lost 2 true contradictions of 6, because
+    the critics often name different steps of the same wrong plan. Returns (kept, every model's own list)."""
+    each = {m: critique(m, plan, lines) for m in models}
+    if not each or not all(each.values()):
+        return [], each
+    kept, seen = [], {}
+    for m, found in each.items():
+        for c in found:
+            k = item_key(c["item"])
+            if k in seen:
+                seen[k]["by"].append(m.split("/")[-1].split(":")[0].split("-")[0])
+                continue
+            seen[k] = dict(c, by=[m.split("/")[-1].split(":")[0].split("-")[0]])
+            kept.append(seen[k])
+    return kept, each
+
+
+if __name__ == "__main__":
+    models = sys.argv[1].split(",")  # one model, or several joined by commas (only what they all name is kept)
+    for path in sys.argv[2:]:
+        plan = json.load(open(path))
+        t = time.time()
+        try:
+            found = critique_all(models, plan, plan["lines"])[0]
+            print(json.dumps({"plan": path.rsplit("/", 1)[-1], "s": round(time.time() - t), "found": found},
+                             ensure_ascii=False), flush=True)
+        except Exception as e:
+            print(json.dumps({"plan": path.rsplit("/", 1)[-1], "error": str(e)[:150]}), flush=True)
+
+
+PATCH_SYSTEM = """You check one patch for ScarletNX against the log of the run and the code it changes. You do not fix it.
+The author of the patch wrote "Values in this run": the values from the log that choose the code path, and the branch
+that they take. Answer two questions:
+1. Does each value agree with the log lines? Compare numbers with their units. RAM (GB) is not address space (GiB).
+2. With those values, does the changed code run? Follow the conditions of the code (if, else if, ?:) with the
+   values. A patch that changes only a branch that these values do not take changes nothing in this run.
+Give one sentence of reason for each answer."""
+PATCH_SCHEMA = {"type": "object", "properties": {
+    "values_agree_with_log": {"type": "boolean"}, "values_reason": {"type": "string"},
+    "changed_code_runs": {"type": "boolean"}, "runs_reason": {"type": "string"}},
+    "required": ["values_agree_with_log", "values_reason", "changed_code_runs", "runs_reason"]}
+PATCH_EXAMPLE = ('{"values_agree_with_log": true, "values_reason": "text", "changed_code_runs": false, '
+                 '"runs_reason": "text"}')
+
+
+def ask_patch(model, user, schema):
+    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+            "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
+            "messages": [{"role": "system", "content": PATCH_SYSTEM}, {"role": "user", "content": user}]}
+    if schema:
+        body["format"] = PATCH_SCHEMA
+    else:
+        body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
+    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        text = json.load(r)["message"]["content"]
+    m = re.search(r"\{.*\}", text, re.S)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from jsonfix import loads
+    return loads(text)
+
+
+def critique_patch(models, values, diff, code, lines):
+    """Each critic answers the two questions. Returns {model: answer}. The caller flags a question when every critic
+    that answered says no."""
+    user = ("Log lines:\n%s\n\nValues in this run (by the patch's author):\n%s\n\nThe code before the patch:\n%s\n\n"
+            "The patch:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), values or "(none given)", code, diff))
+    out = {}
+    for m in models:
+        try:
+            try:
+                out[m] = ask_patch(m, user, True)
+            except urllib.error.HTTPError as e:
+                if e.code != 501:
+                    raise
+                out[m] = ask_patch(m, user, False)
+        except Exception as e:  # a broken JSON or a failed request: this critic does not vote
+            out[m] = {"error": str(e)[:120]}
+    return out

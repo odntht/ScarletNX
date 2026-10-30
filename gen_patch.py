@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+# gen_patch.py MODEL RUN_DIR SRC FILE[:FIRST-LAST]...
+# Asks a local model (Ollama) for a unified diff, from the run's scan (scan.json), the analysis (analysis.json)
+# and the parts of the source files given. Writes RUN_DIR/patch-reply.md (the whole answer) and RUN_DIR/patch.diff.
+# The patch is not applied here: the test step applies it in its own worktree.
+import json, os, re, subprocess, sys, urllib.request
+
+model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
+specs = sys.argv[4:]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from classify import compact  # noqa: E402
+
+scan = compact(json.load(open(os.path.join(run, "scan.json"))))
+analysis = json.load(open(os.path.join(run, "analysis.json")))
+# the planner's plan (etapa 4), when there is one: until 2026-10-29 the generator never read it, and only the code
+# ranges of the plan reached it
+plan = {}
+if os.path.exists(os.path.join(run, "plano.json")):
+    p = json.load(open(os.path.join(run, "plano.json")))
+    plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "verify", "missing")}
+    plan["problems found in the plan"] = p.get("check", [])
+
+parts = []
+given = []   # (path, first, last) of each part, for the second question below
+for spec in specs:
+    path, _, rng = spec.partition(":")
+    lines = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+    first, last = 1, min(len(lines), 400)
+    if rng:
+        a, _, b = rng.partition("-")
+        first, last = max(1, int(a)), min(len(lines), int(b or a))
+    body = "\n".join("%d: %s" % (i, lines[i - 1]) for i in range(first, last + 1))
+    parts.append("File %s, lines %d to %d (of %d). Each line starts with its number:\n%s"
+                 % (path, first, last, len(lines), body))
+    given.append((path, first, last))
+
+# where the identifiers that the plan lists as missing, and those of the goal line's condition, get their value
+# (trace_ident.py, no model). 2026-10-30: the plan said "Falta: the definition of needs_f64 and can_preserve_f64",
+# no step sent it, and the 3 generators gave no diff because "the files do not show where it is set"
+from trace_ident import trace  # noqa: E402
+_idents = re.findall(r"`([A-game-A-z_]\w*)`", str(plan.get("missing") or ""))
+for _pl in (plan.get("places") or [])[:1]:
+    _path = os.path.join(src, str(_pl.get("file", "")))
+    if isinstance(_pl.get("first"), int) and os.path.isfile(_path):
+        # each if of the place, not only its first line, and the names of "missing" with no backticks that occur in
+        # the place. 2026-10-31: the place began at 4419, the goal's if was at 4422, the plan wrote can_subgroup with no
+        # backticks, so trace() got no name, and 6 generators in 2 rounds said "no code in the input sets it"
+        _all = open(_path, encoding="utf-8", errors="replace").read().split("\n")
+        _last = _pl.get("last") if isinstance(_pl.get("last"), int) else _pl["first"]
+        _text = "\n".join(_all[_pl["first"] - 1:min(len(_all), max(_last, _pl["first"]), _pl["first"] + 15)])
+        for _c in re.finditer(r"\bif\s*\((.*?)\)\s*(return|\{|[a-z_]+\(|$)", _text, re.M):
+            _idents += [w for w in re.findall(r"\b([a-z_]\w*)\b", _c.group(1)) if w not in _idents]
+        _words = set(re.findall(r"\b([a-z_]\w*)\b", _text))
+        _idents += [w for w in re.findall(r"\b([a-z_][a-z0-9]*_[a-z0-9_]+)\b", str(plan.get("missing") or ""))
+                    if w in _words and w not in _idents]
+# the names that "missing" quotes, in any form, first: trace() takes 6 (2026-10-31, can_subgroup was the 5th of 9)
+_miss = str(plan.get("missing") or "")
+_idents.sort(key=lambda w: not re.search(r"\b%s\b" % re.escape(w), _miss))
+# only those, when there are some: the 6 names of the ifs took more than 2 min, can_subgroup alone 0.1 s
+_idents = [w for w in _idents if re.search(r"\b%s\b" % re.escape(w), _miss)] or _idents
+_traced = trace(src, _idents[:6]) if _idents else ""
+# one hop more for a global in the traced lines (g_vk_subgroup_stages, 2026-10-31): Opus got to pipeline.c:145 and
+# asked for the lines that assign it. trace() shows one line around each hit, so the whole statement, to its ";"
+# the globals of the expression that a call passes as a traced name first ("passes (g_x & s) != 0 as can_subgroup")
+_gx = " ".join(e for e, n in re.findall(r"passes (.+?) as (\w+)\):", _traced) if n in _idents)
+for _gv in [w for w in dict.fromkeys(re.findall(r"\b(g_[a-z0-9_]+)\b", _gx + " " + _traced)) if w not in _idents][:2]:
+    _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[[:space:]]*%s[[:space:]]*(=([^=]|$)|\|=|&=)" % _gv, "--", "src/"],
+                        capture_output=True, text=True)
+    for _h in _r.stdout.splitlines()[:2]:
+        _p, _n, _ = _h.split(":", 2)
+        _ls = open(os.path.join(src, _p), encoding="utf-8", errors="replace").read().split("\n")
+        _n = int(_n)
+        _e = next((k for k in range(_n, min(len(_ls), _n + 14) + 1) if _ls[k - 1].rstrip().endswith(";")), _n)
+        _traced += "\n\n%s:%d (%s is set here):\n%s" % (_p, _n, _gv, "\n".join(
+            "%d: %s" % (i, _ls[i - 1]) for i in range(max(1, _n - 2), _e + 1)))
+if _traced:
+    parts.append("Where these identifiers get their value (%s), found in the source without a model:\n%s"
+                 % (", ".join(_idents[:6]), _traced))
+
+SYSTEM = """You write one small patch for ScarletNX, a recompiler and runtime for Switch games, in C99.
+Rules:
+- Change only the files that the user gives. Keep their style.
+- First write "Values in this run:". List the values from the log that choose the code path of the code you change
+  (quote the log line), the branch that these values take, and what that branch gives now. On 2026-10-29, 7 of 10
+  patches changed a branch that the run never took.
+- The diff must change what runs with these values. If the change depends on a value that nobody knows yet (see
+  the investigation's "values_needed"), say which one and give no diff.
+- Then explain the mechanism: what the game expects, and what the runtime gives instead. Use 5 sentences or fewer.
+- Do not add delays, retries or special cases for one game.
+- Then give one unified diff in a ```diff block, with paths a/<file> and b/<file>, and correct @@ line numbers.
+- Do not put the line-number prefixes of the input into the diff.
+- If the files do not show the cause, say so and give no diff."""
+# the investigation (etapa 5) and the values that somebody measured since (valores.txt, written by hand)
+inv = json.load(open(os.path.join(run, "investigacao.json"))) if os.path.exists(os.path.join(run, "investigacao.json")) else {}
+inv = {k: inv.get(k) for k in ("functions", "conditions", "values_needed", "how_to_get_them")} if inv else {}
+measured = open(os.path.join(run, "valores.txt")).read().strip() if os.path.exists(os.path.join(run, "valores.txt")) else ""
+# the patches already tried in this run and what the test or the game said (tentativas.txt). On 2026-10-29 a heap
+# that grew from 8 to 33 GiB gave the same failure in the game: the next model must not try it again
+tried = open(os.path.join(run, "tentativas.txt")).read().strip() if os.path.exists(os.path.join(run, "tentativas.txt")) else ""
+# the last 8 attempts only: on 2026-10-31 the sim's tentativas.txt grew to 61 KB, and a local generator took 20 min
+_tries = re.split(r"(?m)^(?=## )", tried)
+if len(_tries) > 9:
+    tried = "(%d older attempts left out)\n\n%s" % (len(_tries) - 9, "".join(_tries[-8:]).strip())
+# a value is measured when its register or address shows in valores.txt: on 2026-10-29 the lock opened with a
+# valores.txt of svcGetInfo answers, and none of the x1, x2 that the investigation asked for
+def missing_values():
+    out = []
+    for v in inv.get("values_needed") or []:
+        tokens = re.findall(r"\b[xw]\d{1,2}\b|\b[0-9a-f]{7,9}\b", str(v).lower())
+        if tokens and not any(re.search(r"\b%s\b" % t, measured.lower()) for t in tokens):
+            out.append(str(v))
+    return out
+
+
+def _read(name):
+    path = os.path.join(run, name)
+    return open(path, encoding="utf-8", errors="replace").read().strip() if os.path.exists(path) else ""
+# the objective on the Mac: on 2026-10-29 a generator for an interpreted MME macro wrote a descriptor set check
+goal, goal_line = _read("objetivo.txt"), _read("alvo-linha.txt") or _read("alvo.txt")
+# a value copied from the warning into a condition hides one case (2026-10-30: "w != 0x0001fff0")
+if goal == "aviso":
+    SYSTEM += ("\n- Do not compare with a value that you copy from the warning line. Find what the value means (its "
+               "fields, from the hardware or the SDK), and handle that meaning for each value.")
+# "sm: ssl:s is not implemented": on 2026-10-29 qwen3.8 saw ssl.swipc and gave no diff, because it did not know where
+# the runtime registers a name. The generated <Interface>_register macro calls svc_register(name, ctor) for each name
+if goal == "aviso" and re.search(r"sm: \S+ is not implemented", goal_line):
+    SYSTEM += ("\n- How sm finds a service: in a .swipc file, \"interface nn::x::IFoo is a, b:c {\" registers IFoo under "
+               "each name of the list. The build generates nn_x_IFoo_register(ctor), which calls "
+               "svc_register(\"a\", ctor) and svc_register(\"b:c\", ctor), and services.c calls it.")
+# facts that earlier measures and tests proved (fatos.txt): a plan can still point at a place they rule out. On
+# 2026-10-30 the re-plan of the Mac's game-A pointed at the budget check that a test had ruled out
+facts = _read("fatos.txt")
+# a measured line whose result a fact rules out ("LimitReached is not the cause") leaves the prompt: on 2026-10-30
+# qwen3.8 looped over the LimitReached line and the fact until num_predict ran out
+_ruled = set(re.findall(r"(\w+) is not the cause", facts))
+measured = "\n".join(l for l in measured.split("\n") if not any("(%s)" % w in l for w in _ruled))
+facts = "\n".join(l for l in facts.split("\n") if not any("(%s)" % w in l for w in _ruled))
+if facts:
+    SYSTEM += ("\n- Facts proved before are given. If the plan points at a cause that they rule out, do not follow "
+               "the plan there. Say so, and give no diff for that place.")
+user = ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log. Change only the code "
+                                         "that prints it or its condition" % goal_line,
+                                "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
+       ("Run summary:\n%s\n\nAnalysis:\n%s\n\nPlan (a hypothesis, not a fact; its problems are listed):\n%s\n\n"
+        "Investigation of the game's code (the conditions that reach the failure):\n%s\n\n"
+        "Patches already tried in this run, with the result in the test or in the game (a result of IGUAL means the "
+        "same failure: that change is not the cause, so do not try it again, and use what it rules out):\n%s\n\n"
+        "Values measured in this run:\n%s\n\n"
+        "Values that the investigation needs and that nobody could measure (write what you assume for each one, "
+        "under \"Assumptions:\", before the diff):\n%s\n\n%s"
+        % (json.dumps(scan, ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
+           json.dumps(plan, ensure_ascii=False) if plan else "none", json.dumps(inv, ensure_ascii=False) if inv else "none",
+           tried or "none", measured or "none yet", "\n".join("- " + v for v in (missing_values() if inv else [])) or "none",
+           "\n\n".join(parts)))
+# SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
+# rounds in a row with no change, Fernando 2026-10-30)
+if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
+    user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
+             open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
+
+if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
+    # Fernando, 2026-10-30: the round after a failed round of the local models asks a free opencode model for the
+    # patch. What leaves the machine, as in review_patch.py: the goal, the facts, the plan, the patches tried, the
+    # measured values that are not game log lines, and the runtime source (a public repository). No game log line,
+    # no game file, no disassembly (the investigation and the run summary stay here)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+
+    def _no_log(t):
+        return "\n".join(l for l in str(t).split("\n") if not re.match(r"\s*\[\s*\d+\.\d+\]", l))
+    _plan = {k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps", "verify")} if plan else {}
+    oc_user = ("Facts proved before:\n%s\n\nTHE GOAL: %s\n\nPlan (a hypothesis, not a fact):\n%s\n\n"
+               "Patches already tried, with the result (IGUAL means the same failure, so do not try it again):\n%s\n\n"
+               "Values measured in this run:\n%s\n\n%s"
+               % (_no_log(facts) or "none", {"aviso": "the warning \"%s\" must not show in the log" % goal_line,
+                                             "fps": "more frames per second"}.get(goal) or "the failure must go away",
+                  _no_log(json.dumps(_plan, ensure_ascii=False)) if _plan else "none", tried or "none",
+                  _no_log(measured) or "none", "\n\n".join(parts)))
+    if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
+        oc_user += "\n\nA reviewer found this problem in the last answer. Fix it:\n" + open(os.environ["SNX_REVISAO"]).read()
+    # the named model first, then the other free models: a free limit must not end the attempt
+    if os.environ.get("SNX_FILTRA_JOGO") != "1":
+        oc_user = user
+    if model.startswith("claude/"):
+        # level 3: the named Claude model first, then the other one
+        _c = model[len("claude/"):]
+        text, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user, [_c] + [m for m in oc.CLAUDE if m != _c])
+    else:
+        text, _ = oc.ask(SYSTEM + "\n\n" + oc_user, [model] + [m for m in oc.FREE if m != model], timeout=900)
+    if not text:
+        open(os.path.join(run, "patch-reply.md"), "w").write("no answer from %s\n" % model)
+        sys.exit("gen_patch.py: no answer from %s" % model)
+else:
+    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+            "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 4096},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as r:
+        text = json.load(r)["message"]["content"]
+
+
+# Fernando, 2026-10-30: an answer with no diff that names a function or a macro outside the lines it got ("layout_for is
+# outside lines 632 to 704") gets that code, and the same model answers one more time. On 2026-10-30 Opus found the
+# mechanism of the game-A failure on the iPhone, and gave no diff only because layout_for was not in its input
+def _call_again(extra):
+    if model.startswith("claude/"):
+        t, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user + extra, [_c] + [m for m in oc.CLAUDE if m != _c])
+        return t or ""
+    if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+        t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        return t or ""
+    b = dict(body)
+    b["messages"] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
+    rq = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(b).encode(),
+                                {"Content-Type": "application/json"})
+    with urllib.request.urlopen(rq, timeout=1800) as r:
+        return json.load(r)["message"]["content"]
+
+
+def _code_it_asks_for(answer):
+    """(path, first, last) for each function or macro that the answer names in backticks or as name(), whose
+    definition is in src/ and outside the lines already given. At most 4, each at most 160 lines."""
+    names = set(re.findall(r"`([A-game-A-z_][A-game-A-z0-9_]{2,})`", answer)) | set(re.findall(r"\b([a-z_][a-z0-9_]{3,})\(\)", answer))
+    out = []
+    for n in sorted(names):
+        if n.isupper():
+            pat = r"^#define %s([^A-game-A-z0-9_]|$)" % n   # git grep -E on macOS has no \\b
+        else:
+            pat = r"^(static |inline )*[A-game-A-z_][A-game-A-z0-9_ *]*[ *]%s\(" % n
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", pat, "--", "src/"], capture_output=True, text=True)
+        hit = next((l for l in r.stdout.splitlines() if not l.rstrip().endswith(";")), None)
+        if not hit:
+            continue
+        path, num, _ = hit.split(":", 2)
+        num = int(num)
+        if any(path == g[0] and g[1] <= num <= g[2] for g in given):
+            continue
+        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        if n.isupper():
+            first, last = max(1, num - 8), min(len(body), num + 12)   # the macros around it too
+        else:
+            first = max(1, num - 4)
+            last = next((k for k in range(num, min(len(body), num + 160) + 1) if body[k - 1].startswith("}")), num + 60)
+        if not any(path == o[0] and o[1] <= num <= o[2] for o in out):
+            out.append((path, first, min(last, len(body))))
+    return out[:4]
+
+
+if not re.search(r"```diff\n(?:(?!```).)*@@", text, re.S):
+    _more = _code_it_asks_for(text)
+    if _more:
+        _extra = []
+        for path, first, last in _more:
+            body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+            _extra.append("File %s, lines %d to %d. Each line starts with its number:\n%s" % (
+                path, first, last, "\n".join("%d: %s" % (i, body[i - 1]) for i in range(first, last + 1))))
+        print("no diff, and the answer names code outside its lines: asking again with %s" %
+              ", ".join("%s:%d-%d" % m for m in _more), flush=True)
+        _second = _call_again("\n\nYour last answer gave no diff, because this code was not in the input. Here it "
+                              "is. Answer again, and end with one ```diff block:\n\n" + "\n\n".join(_extra))
+        if _second:
+            open(os.path.join(run, "patch-reply-1.md"), "w").write(text)   # the first answer, with no diff
+            text = _second
+
+open(os.path.join(run, "patch-reply.md"), "w").write(text)
+m = re.search(r"```diff\n(.*?)```", text, re.S)
+# a diff block with no hunk ("No diff" inside, 2026-10-29) is no patch
+if m and "@@" not in m.group(1):
+    m = None
+def add_headers(diff):
+    # Some models write "diff --git a/X b/X" and then the @@ hunks, with no ---/+++ lines. git apply needs them.
+    out, lines = [], diff.split("\n")
+    for i, line in enumerate(lines):
+        out.append(line)
+        g = re.match(r"diff --git a/(\S+) b/(\S+)$", line)
+        if g and not (i + 1 < len(lines) and lines[i + 1].startswith(("---", "index ", "new file", "deleted file"))):
+            out += ["--- a/" + g.group(1), "+++ b/" + g.group(2)]
+    return "\n".join(out)
+
+
+def changes_nothing(diff):
+    # A diff whose removed lines are the same as its added lines applies, but changes nothing.
+    rem = [l[1:] for l in diff.split("\n") if l.startswith("-") and not l.startswith("---")]
+    add = [l[1:] for l in diff.split("\n") if l.startswith("+") and not l.startswith("+++")]
+    return rem == add
+
+
+if m and changes_nothing(m.group(1)):
+    open(os.path.join(run, "patch.diff.noop"), "w").write(add_headers(m.group(1)))
+    if os.path.exists(os.path.join(run, "patch.diff")):
+        os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))
+    print("the diff changes nothing (patch.diff.noop)")
+still_missing = missing_values() if inv else []
+# the lock blocks only with no measure at all. With a measure, what is still unknown goes to the model (above), the
+# model writes what it assumes, and the tester and the game run (etapas 8 and 9) judge the patch. A hard lock stopped
+# every run on 2026-10-29: the return values of calls do not survive until the svcBreak
+if m and inv.get("values_needed") and not measured:
+    # the lock: the investigation lists values that nobody measured, so no patch can know which path it changes.
+    # On 2026-10-29, 4 of 10 generators wrote "no values were measured" and gave a diff all the same
+    open(os.path.join(run, "patch.diff.blocked"), "w").write(add_headers(m.group(1)))
+    if os.path.exists(os.path.join(run, "patch.diff")):
+        os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))
+    print("BLOCKED: the investigation needs values that nobody measured (%s). Measure them first (etapa 6). "
+          "The model's diff is in patch.diff.blocked" % ", ".join((still_missing or inv["values_needed"])[:4]))
+elif m:
+    diff = add_headers(m.group(1))
+    path = os.path.join(run, "patch.diff")
+    open(path, "w").write(diff)
+    # a broken diff (no line numbers, no ---, context that skips lines): rebuild it from the file (repair_diff.py).
+    # A bare "@@" applies with no change at all (numstat 0 0, 2026-10-29): that counts as broken too
+    ns = subprocess.run(["git", "-C", src, "apply", "--numstat", "--recount", path], capture_output=True, text=True)
+    empty = not any(l.split()[:2] != ["0", "0"] for l in ns.stdout.splitlines() if l.strip())
+    if empty or subprocess.run(["git", "-C", src, "apply", "--check", "--recount", path], capture_output=True).returncode:
+        from repair_diff import repair  # noqa: E402
+        fixed, notes = repair(diff, src)
+        if fixed and not subprocess.run(["git", "-C", src, "apply", "--check", "-"], input=fixed.encode(),
+                                        capture_output=True).returncode:
+            open(os.path.join(run, "patch.diff.model"), "w").write(diff)
+            open(path, "w").write(fixed)
+            print("the model's diff did not apply: repaired from the file (%s)" % ("; ".join(notes) or "headers"))
+    # still no line changed after the repair: no patch
+    ns = subprocess.run(["git", "-C", src, "apply", "--numstat", "--recount", path], capture_output=True, text=True)
+    if os.path.exists(path) and not any(l.split()[:2] != ["0", "0"] for l in ns.stdout.splitlines() if l.strip()):
+        os.rename(path, os.path.join(run, "patch.diff.empty"))
+        print("EMPTY: the diff changes no line, even after the repair (patch.diff.empty)")
+    print("patch.diff written" if os.path.exists(path) else "no patch.diff")
+    # the same change as an attempt of tentativas.txt is no new attempt: on 2026-10-29 a model sent back the diff that
+    # had just given the same failure in the game, with the history in its prompt
+    def changes(t):
+        """What a diff really changes: its "-" lines that are not "+" lines, and the other way, without spaces. A
+        context line given as both "-" and "+" (a "}" on 2026-10-29) does not count"""
+        from collections import Counter
+        lines = [l for l in t.split("\n") if l[:1] and l[:1] in "+-" and not l.startswith(("+++", "---"))
+                 and not re.match(r"\s*(/\*|\*|//)", l[1:])]  # a comment changes no behavior
+        minus = Counter(re.sub(r"\s+", "", l[1:]) for l in lines if l[0] == "-")
+        plus = Counter(re.sub(r"\s+", "", l[1:]) for l in lines if l[0] == "+")
+        return sorted(("-" + k) for k in (minus - plus).elements()) + sorted(("+" + k) for k in (plus - minus).elements())
+    mine = changes(open(path).read()) if os.path.exists(path) else []
+    for block in tried.split("\n## ")[0 if tried.startswith("## ") else 1:] if tried else []:
+        # a patch that worked (MELHOROU, MUDOU) can come again: a new run starts from main without it (2026-10-30)
+        if re.match(r"[^\n]*: (MELHOROU|MUDOU)", block):
+            continue
+        if mine and changes(block) == mine:
+            os.rename(path, os.path.join(run, "patch.diff.repeat"))
+            print("REPEAT: this diff is an attempt of tentativas.txt (patch.diff.repeat)")
+            break
+    # a patch that removes or edits the line that prints the goal warning only hides it. On 2026-10-29 the goal was an
+    # "interpreted" MME macro: the interpreter runs it correctly, and a changed LOG_LIMIT would make the warning go
+    if os.path.exists(path) and subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                               "silences.py"), run, path]).returncode:
+        os.rename(path, os.path.join(run, "patch.diff.silences"))
+        print("SILENCES: the diff hides the goal warning (patch.diff.silences)")
+    # the patch's critics: do the values agree with the log, and does the changed code run with them?
+    m2 = re.search(r"Values in this run:?\**\s*(.*?)(?:\n\s*\n|```)", text, re.S | re.I)
+    values = m2.group(1).strip() if m2 else ""
+    plan_lines = json.load(open(os.path.join(run, "plano.json"))).get("lines", {}) if plan else {}
+    # off by default: on 2026-10-29 the two critics got 1 of 9 old patches right (Gemma4 said "runs" for all 9).
+    # Following if/else and ?: with the run's values is past these models. SNX_PATCH_CRITIC=a,b turns them on
+    critics = os.environ.get("SNX_PATCH_CRITIC", "off")
+    if critics != "off":
+        from critic import critique_patch  # noqa: E402
+        print("the critics read the patch", flush=True)
+        votes = critique_patch(critics.split(","), values, open(path).read(), "\n\n".join(parts), plan_lines)
+        ok = [v for v in votes.values() if "error" not in v]
+        flags = []
+        if not values:
+            flags.append("the answer has no \"Values in this run\"")
+        if ok and all(v.get("values_agree_with_log") is False for v in ok):
+            flags.append("the values do not agree with the log: " + ok[0].get("values_reason", "")[:160])
+        if ok and all(v.get("changed_code_runs") is False for v in ok):
+            flags.append("the changed code does not run with these values: " + ok[0].get("runs_reason", "")[:160])
+        json.dump({"values": values, "critics": votes, "flags": flags}, open(os.path.join(run, "patch-check.json"), "w"),
+                  ensure_ascii=False, indent=1)
+        for f in flags:
+            print("CHECK: " + f)
+        if not flags:
+            print("CHECK: the critics found no problem")
+else:
+    if os.path.exists(os.path.join(run, "patch.diff")):
+        os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))
+    print("no diff in the answer")

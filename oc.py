@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+# oc.py: one question to a free model of opencode, for review_patch.py and write_probe.py.
+# ask(prompt, models) -> (text, model), or (None, None) when no model answered.
+# - The default agent, in an empty folder. The "plan" agent hung on a review on 2026-10-30, and a custom agent of
+#   opencode.json did not load ("opencode run" uses the background service). SNX_OC_AGENT picks another agent.
+# - An empty folder is the working folder: the agent must not read the repository or the lab.
+# - "@name" in a prompt makes opencode look for a file of that name. On 2026-10-30 "@stub" of a .swipc file made it
+#   search the disk, and the run hung. The full-width sign reads the same to the model.
+# What a caller sends leaves the machine. Never put a game log, a game file or the game's disassembly in a prompt.
+import os, re, subprocess, sys, tempfile
+
+FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
+# the free models of OpenRouter (an account of Fernando, 2026-10-30): when the opencode free limit is reached
+# ("Free usage limit reached"), and level 3 of the generator ladder. About 50 requests a day with no credits
+OPENROUTER = ["openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/thinkingmachines/inkling:free",
+              "openrouter/openrouter/free"]
+# more free providers that Fernando added to opencode (2026-10-30). The test of that night ("(int32_t)(uint32_t)0xFFFFFFFF"):
+# apinex and moonmath-zro answered. anyrouter, nvidia-build, tokenharbor, beatapi and the DeepSeek key gave no answer
+APINEX = ["apinex/free/kimi-k3", "apinex/free/qwen-3.8-max", "apinex/free/gpt-6-luna", "apinex/free/glm-5.3",
+          "apinex/free/deepseek-v4.1-flash", "apinex/free/minimax-m3.1-flash", "apinex/free/glm-5.3-flash",
+          "moonmath-zro/deepseek-v4.1-flash"]
+# 2026-10-31: the ones of the next providers that answered (kilo-free, ovh-free, google). The others lacked a key or a
+# free quota
+MAIS = ["kilo-free/kilo-auto/free", "ovh-free/Qwen3.5-397B-A17B", "ovh-free/gpt-oss-120b", "google/gemini-3.5-flash",
+        "kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free"]
+FREE = FREE + APINEX + MAIS + OPENROUTER
+
+
+def ask(prompt, models=None, timeout=300):
+    models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else FREE)
+    prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
+    work = tempfile.mkdtemp(prefix="snx-oc-")
+    for model in models:
+        try:
+            r = subprocess.run(["opencode", "run"] + (["--agent", os.environ["SNX_OC_AGENT"]] if os.environ.get("SNX_OC_AGENT") else []) + ["-m", model, prompt], cwd=work,
+                               capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
+            continue
+        text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
+        if r.returncode or not text:
+            err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr).strip()
+            print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
+            continue
+        return text.replace("＠", "@"), model
+    return None, None
+
+
+# Level 3 of the generator ladder (Fernando, 2026-10-30): Claude Code itself, in print mode, after Wally had too many
+# locks (the LiteLLM key in 1Password). It runs with no tools, no MCP and no slash commands, in an empty folder, and
+# the prompt goes through stdin. The same prompt rules apply as for opencode: no game log, no game file, no disassembly.
+# --bare is not usable: it skips the OAuth login ("Not logged in").
+CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
+
+
+def ask_claude(prompt, models=None, timeout=900):
+    prompt = prompt.replace("@", "\uff20")   # no file mention
+    work = tempfile.mkdtemp(prefix="snx-claude-")
+    flags = ["-p", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
+    for model in models or CLAUDE:
+        try:
+            r = subprocess.run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, capture_output=True,
+                               text=True, timeout=timeout)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print("# %s: %s" % (model, e), file=sys.stderr)
+            continue
+        text = r.stdout.strip()
+        if r.returncode or not text:
+            print("# %s: rc %d, %s" % (model, r.returncode, r.stderr.strip()[-200:].replace("\n", " ")), file=sys.stderr)
+            continue
+        return text.replace("\uff20", "@"), model
+    return None, None
+
+
+
+def sem_jogo(text):
+    """The text with no game log line and no disassembly line, for an opencode model (the rule at the top): lines
+    that start with a log time ("[   4.42] ..."), lines of disassembly ("  e2b6164:  ldrb w9, [x0]"), and the log
+    text inside a JSON string. Symbol names and addresses stay, as in a commit message."""
+    out = []
+    for line in str(text).split("\n"):
+        if re.match(r"\s*\[\s*\d+\.\d+\]", line) or re.match(r"\s*[0-9a-f]{6,16}:\s", line):
+            continue
+        out.append(re.sub(r"\[\s*\d+\.\d+\][^\"\n]*", "[log line removed]", line))
+    return "\n".join(out)
+
+
+def chat(model, system, user, timeout=900):
+    """The answer of a model with a prefix (claude/, opencode/ or openrouter/) to a system and a user text, for the
+    analyst, the planner and the investigator (Fernando, 2026-10-30: each step offers every model). Their prompts have
+    game log lines and disassembly: Claude Code (the tool of this project's own sessions) gets them, and an opencode
+    model gets the text of sem_jogo(). Raises when the model gives no answer."""
+    if model.startswith("claude/"):
+        text, _ = ask_claude(system + "\n\n" + user, [model[len("claude/"):]], timeout=timeout)
+    elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+        text, _ = ask(sem_jogo(system + "\n\n" + user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else system + "\n\n" + user, [model], timeout=timeout)
+    else:
+        raise ValueError("oc.chat: no route for %s" % model)
+    if not text:
+        raise RuntimeError("no answer from %s" % model)
+    return text

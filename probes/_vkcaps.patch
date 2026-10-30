@@ -1,0 +1,25 @@
+diff --git a/src/nx/gpu/vk/device.c b/src/nx/gpu/vk/device.c
+index 0422bbab..70818869 100644
+--- a/src/nx/gpu/vk/device.c
++++ b/src/nx/gpu/vk/device.c
+@@ -186,6 +186,20 @@ static int create_device(void) {
+     g_vk.has_dynamic_stride = p12.driverID != VK_DRIVER_ID_MOLTENVK;
+     g_vk_preserve_infnan64 = p12.shaderSignedZeroInfNanPreserveFloat64 != 0;
+     g_vk.has_minmax_swizzle = p12.filterMinmaxImageComponentMapping != 0;
++    {
++        /* LAB PROBE (not a fix, never commit): the device capabilities behind the translator's rejects */
++        VkPhysicalDeviceFeatures pf;
++        vkGetPhysicalDeviceFeatures(g_vk.phys, &pf);
++        LOG("probe: vkcaps subgroup size %u stages 0x%x ops 0x%x, translator subgroup stages 0x%x, quad %d, "
++            "shaderFloat64 %d, preserve infnan32 %d infnan64 %d, denorm flush32 %d preserve32 %d, "
++            "rounding rte32 %d rtz32 %d, float controls independence %d\n",
++            subgroup.subgroupSize, (unsigned)subgroup.supportedStages, (unsigned)subgroup.supportedOperations,
++            (unsigned)g_vk_subgroup_stages, g_shader_quad ? 1 : 0, pf.shaderFloat64 ? 1 : 0,
++            p12.shaderSignedZeroInfNanPreserveFloat32 ? 1 : 0, p12.shaderSignedZeroInfNanPreserveFloat64 ? 1 : 0,
++            p12.shaderDenormFlushToZeroFloat32 ? 1 : 0, p12.shaderDenormPreserveFloat32 ? 1 : 0,
++            p12.shaderRoundingModeRTEFloat32 ? 1 : 0, p12.shaderRoundingModeRTZFloat32 ? 1 : 0,
++            (int)p12.denormBehaviorIndependence);
++    }
+     /* 32 bit alone: a device whose denorm modes can't differ per width would need 16 and 64 bit declared too.
+        Qualcomm's driver claims the mode but miscompiles with it: a fragment shader of one game's waterfalls, all of
+        its FMUL, FADD and FFMA FTZ as NVIDIA's compiler made them, drew the background's colour on an Adreno 740

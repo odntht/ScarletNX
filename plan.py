@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+# plan.py MODEL RUN_DIR SRC
+# The planner, between the analyst and the patch generator. Two parts:
+#   1. locate (no model): each runtime line of the log is matched to the source line that prints it (git grep of
+#      the message's fixed text), plus the files that the category suggests. Writes RUN_DIR/locais.json.
+#   2. plan (model): the model reads the scan, the analysis and the code around each place, and writes
+#      RUN_DIR/plano.json: a hypothesis, the evidence, the places to change (file and lines) and the steps.
+# The model may cite only the places that it received.
+import json, os, re, subprocess, sys, urllib.error, urllib.request
+
+model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from classify import compact  # noqa: E402
+
+# the critics (SNX_CRITIC=off turns them off, SNX_CRITIC=a,b sets them), chosen by their test on 10 plans: each one
+# had 7 of 9 right and no missed contradiction. The plan is flagged only if both find a contradiction
+CRITIC = "qwen3.6:35b-a3b-coding,hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M"
+CTX = 30            # lines of code before and after each place
+MAX_PLACES = 14     # places sent to the model
+MAX_LINES = 1400    # code lines sent to the model, in total
+
+scan = json.load(open(os.path.join(run, "scan.json")))
+analysis = json.load(open(os.path.join(run, "analysis.json")))
+log = open(os.path.join(run, "jogo.log"), encoding="utf-8", errors="replace").read().split("\n")
+
+
+def fragment(line):
+    """The longest piece of a log line without numbers or addresses: the fixed text of its format string."""
+    text = re.sub(r"^\[\s*[\d.]+\]\s*", "", line).strip()
+    pieces = re.split(r"0x[0-9a-fA-F]+|\b[0-9a-fA-F]{8,}\b|\d+(?:\.\d+)?|%|\"|\(in [^)]*\)", text)
+    best = max((p.strip(" :,=-") for p in pieces), key=len, default="")
+    return best if len(best) >= 18 else ""
+
+
+def grep(text):
+    r = subprocess.run(["git", "-C", src, "grep", "-n", "-F", text, "--", "src/*.c", "src/*.h", "src/**/*.c",
+                        "src/**/*.h"], capture_output=True, text=True)
+    out = []
+    # logscan.c reads the log for --scan-log: it holds the text of the messages, and it never prints one
+    # a Switch game runs only src/nx and src/common: on 2026-10-30 a game-N plan got 3DS files, which print a
+    # message with the same text
+    other = ("src/common/utilities/logscan.c:", "src/3ds/", "src/vita/", "src/gnuabi/", "src/agb/", "src/gui/", "src/multicall/")
+    for hit in [h for h in r.stdout.splitlines() if not h.startswith(other)][:3]:
+        path, num, _ = hit.split(":", 2)
+        out.append((path, int(num)))
+    return out
+
+
+# the log lines worth locating: the runtime's own messages (memory, warnings, errors) and the last lines
+wanted = [l for l in log if re.search(r"memory:|error|fail|warn|cannot|could not|refused|FATAL|unsupported", l, re.I)]
+wanted += [l for l in log[-40:] if l.strip()]
+# the objective on the Mac (objetivo.txt): a warning that must go away. Its log line comes first and alone: on
+# 2026-10-29 the plan for an interpreted MME macro chose the descriptor set warning, the first line with "fail"
+def _read(name):
+    path = os.path.join(run, name)
+    return open(path, encoding="utf-8", errors="replace").read().strip() if os.path.exists(path) else ""
+goal, goal_line = _read("objetivo.txt"), _read("alvo-linha.txt") or _read("alvo.txt")
+if goal == "aviso" and goal_line:
+    wanted = [l for l in log if goal_line.split()[0] in l and _read("alvo.txt") in l][:1] or [goal_line]
+# after a measure (etapa 6), each call that failed: its line becomes citable, and the code of that SVC is a place.
+# On 2026-10-29 the only svcMapPhysicalMemory that failed (LimitReached) never reached the plan, made before the measure
+vpath = os.path.join(run, "valores.txt")
+failed = []
+if os.path.exists(vpath):
+    failed = [l.strip() for l in open(vpath, encoding="utf-8", errors="replace")
+              if "probe:" in l and (re.search(r"-> [0-9a-f]+", l) and not re.search(r"-> 0( |$)", l)
+                                    or "crash address" in l)]
+# a failed result that a proven fact rules out ("LimitReached is not the cause", fatos.txt) is no place: on 2026-10-30
+# the re-plan of the Mac's game-A went back to the budget check from the only failed line, the LimitReached
+_facts0 = open(os.path.join(run, "fatos.txt"), encoding="utf-8", errors="replace").read() \
+    if os.path.exists(os.path.join(run, "fatos.txt")) else ""
+_ruled = set(re.findall(r"(\w+) is not the cause", _facts0))
+failed = [l for l in failed if not any("(%s)" % w in l for w in _ruled)]
+wanted = [l for l in wanted if not any(w in l for w in _ruled)]
+# the runtime's last line of each crash tells nothing about the cause (2026-10-30: 4 places of the game-N plan)
+wanted = [l for l in wanted if "FATAL: The game crashed" not in l]
+# the lines that each run prints at its start, on this host, failure or not: on 2026-10-30 three crash plans in a row
+# (game-A, game-N) went to the address-space line. They stay citable for a warning goal of their own
+STARTUP = re.compile(r"memory: the task's address space|memory: \d+ KiB host pages|memory: no traps on this host|"
+                     r"descriptor set \(.*\) is past this GPU's per-stage limits")
+if goal != "aviso":
+    wanted = [l for l in wanted if not STARTUP.search(l)]
+places, seen = [], set()
+for l in failed[:6]:
+    m = re.search(r"probe: svc([A-game-A-z]+)", l)
+    if not m or m.group(1) in seen:
+        continue
+    seen.add(m.group(1))
+    for path, num in grep(m.group(1))[:3]:
+        if "/svc/" in path or "/memory/" in path:
+            places.append({"file": path, "line": num, "why": "the SVC that failed in the measure: " + l[:150]})
+for line in wanted:
+    frag = fragment(line)
+    if not frag or frag in seen:
+        continue
+    seen.add(frag)
+    hits = grep(frag)
+    if not hits:
+        # a value printed with %s stays in the fragment: "sm: ssl:s is not implemented, ..." (2026-10-29). Without the
+        # words that look like a value (a ":" or "/" or "." inside the word), the longest piece is the format text
+        alt = max((q.strip(" :,=-") for q in re.split(r"\S*\w[:/.]\w\S*", frag)), key=len, default="")
+        hits = grep(alt) if len(alt) >= 18 else []
+    if not hits or goal == "aviso":  # one goal line: the outer format alone hides the reason inside it
+        # a message inside a message: "vulkan: shader H (stage 0) not translated: LDC size 4 index 0 addr 13" is
+        # pipeline.c's "not translated: %s" around spirv_translate.c's "LDC size %u index %u addr %u" (2026-10-30).
+        # Each piece between the numbers, alone
+        text = re.sub(r"^\[\s*[\d.]+\]\s*", "", line).strip()
+        # the inner reason comes last in the line, and it is the specific one: try it first
+        for q in reversed(re.split(r"0x[0-9a-fA-F]+|\b[0-9a-fA-F]{8,}\b|\d+(?:\.\d+)?|[()\"%]|:\s", text)):
+            q = q.strip(" :,=-")
+            if len(q) >= 8 and q not in seen:
+                seen.add(q)
+                hits += grep(q)[:2]
+    for path, num in hits:
+        if all(not (p["file"] == path and abs(p["line"] - num) < CTX) for p in places):
+            places.append({"file": path, "line": num, "why": "prints: " + line.strip()[:160]})
+    if len(places) >= MAX_PLACES:
+        break
+
+# "sm: ssl:s is not implemented": the runtime can already have the interface under another name of the same family
+# (ssl). SwIPC gives an interface more than one name ("is time:a, time:s"). On 2026-10-29 the plan saw only sm.c
+m_sm = re.search(r"sm: (\S+) is not implemented", goal_line) if goal == "aviso" else None
+if m_sm:
+    base = m_sm.group(1).split(":")[0]
+    r_sm = subprocess.run(["grep", "-rnE", r"^interface .* is ([^{]*[ ,])?%s(:[a-z0-9]+)?[ ,{]" % re.escape(base),
+                           os.path.join(src, "src/nx/hle/services")], capture_output=True, text=True)
+    for hit in r_sm.stdout.splitlines()[:2]:
+        path, num, _ = hit.split(":", 2)
+        places.append({"file": os.path.relpath(path, src), "line": int(num), "keep": True,
+                       "why": "an interface that answers the name %s now. A name list such as \"is time:a, time:s\" "
+                              "gives it more names" % base})
+# "not translated: RED ebf9000000270406": a Maxwell opcode and its instruction word. The text is too short for the
+# fragment search (2026-10-30, game-C). The places are the opcode's cases in the translator: supported() and the emitter
+m_op = re.search(r"not translated: ([A-Z][A-Z0-9_]{1,9}) ([0-9a-f]{16})\b", goal_line) if goal == "aviso" else None
+if m_op:
+    r_op = subprocess.run(["git", "-C", src, "grep", "-n", "case O_%s:" % m_op.group(1), "--", "src/nx/gpu/shader/"],
+                          capture_output=True, text=True)
+    w = int(m_op.group(2), 16)
+    # the fields that global_atomic_opcode() reads, by its own code: RED has its size at bits 20-22 and its op at 23-25,
+    # ATOM at 49-51 and 52-55. On 2026-10-30 a list of both made the plan read RED's op from ATOM's bits
+    fields = {"RED": "size (bits 20-22) = %u, op (bits 23-25) = %u" % ((w >> 20) & 7, (w >> 23) & 7),
+              "ATOM": "size (bits 49-51) = %u, op (bits 52-55) = %u" % ((w >> 49) & 7, (w >> 52) & 15)}
+    for hit in r_op.stdout.splitlines()[:3]:
+        path, num, _ = hit.split(":", 2)
+        places.append({"file": path, "line": int(num), "keep": True,
+                       "why": "a case of O_%s in the translator. The instruction word is %016x%s" % (
+                           m_op.group(1), w, (": " + fields[m_op.group(1)]) if m_op.group(1) in fields else "")})
+# the SVC that a proven fact shows refused ("svcMapPhysicalMemory ... -> 10801 (LimitReached)"): its handler is a place,
+# found by a search with no model. On 2026-10-30 the game-A on the iPhone had that fact 8 times, but the planner got only
+# lines 1-120 of svc_mem.c (a hint file), so it cited ipc.c and the round stopped with no place
+_svc_seen = set()
+for _m in re.finditer(r"\bsvc([A-Z]\w+)\b[^\n]*->\s*([0-9a-f]+)\s*\((\w+)\)", _facts0):
+    name, code, err = _m.groups()
+    if code == "0" or name in _svc_seen:
+        continue
+    _svc_seen.add(name)
+    r_svc = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^/\* svc%s([^A-game-A-z0-9_]|$)" % name, "--", "src/nx/hle/svc/"],
+                           capture_output=True, text=True)
+    for hit in r_svc.stdout.splitlines()[:1]:
+        path, num, _ = hit.split(":", 2)
+        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        # the first function that is not static after the comment: the handler that svc.c calls
+        at = next((k for k in range(int(num), min(len(body), int(num) + 40) + 1)
+                   if re.match(r"^u32 svc_\w+\(", body[k - 1])), int(num))
+        places.insert(0, {"file": path, "line": at, "keep": True,
+                          "why": "a proven fact: svc%s returned %s (%s). This is the handler of that SVC" % (name, code, err)})
+# SNX_PLAN_EXTRA="path:first-last ...": the places that the last plan cited outside its code, for one more question
+# (Fernando, 2026-10-30, as in gen_patch.py). They come first, with their own lines
+for _x in os.environ.get("SNX_PLAN_EXTRA", "").split():
+    _m = re.match(r"(\S+):(\d+)-(\d+)$", _x)
+    if _m and os.path.isfile(os.path.join(src, _m.group(1))):
+        places.insert(0, {"file": _m.group(1), "line": int(_m.group(2)), "first": int(_m.group(2)),
+                          "last": int(_m.group(3)), "asked": True, "why": "the last plan cited this code, outside its input"})
+hints = sys.argv[4:]  # the category's suggested files, from the shell script
+for h in hints:
+    if len(places) < MAX_PLACES + len(hints) and not any(p["file"] == h for p in places):
+        places.append({"file": h, "line": 0, "why": "file that the category suggests"})
+# the files that a proven fact rules out: on 2026-10-30 the startup line "memory: no traps on this host" pulled own.c
+# and 4 of its functions into the Mac's game-A plan, and 4 measures had shown no GPU-owned range at the crash
+RULED_FILES = {r"no GPU-owned range": "src/nx/memory/own.c"}
+_out = {f for pat, f in RULED_FILES.items() if re.search(pat, _facts0)}
+places[:] = [p for p in places if p["file"] not in _out]
+# a function that a fact says is not the place ("layout_for() is not the place"): on 2026-10-30 three game-A plans in a
+# row went to layout_for, which never runs on the Mac
+_ruled_fn = set(re.findall(r"(\w+)\(\) is not the place", _facts0))
+places[:] = [p for p in places if not any(f + "()" in p["why"] for f in _ruled_fn)]
+json.dump(places, open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
+
+C_WORDS = {"if", "for", "while", "switch", "return", "sizeof", "LOG", "case", "do"}
+
+
+def callees(lines, first, last):
+    """The static functions of the same file that lines first..last call, as (name, first, last) of their bodies.
+    A plan on 2026-10-29 saw the call to a layout function but not its body, so it could not reason about it."""
+    called = set(re.findall(r"\b([a-z_][a-z0-9_]*)\s*\(", "\n".join(lines[first - 1:last]))) - C_WORDS
+    out = []
+    for name in sorted(called):
+        for n, l in enumerate(lines, 1):
+            if first <= n <= last or not re.match(r"static\b[^;=]*\b%s\s*\([^;]*$" % re.escape(name), l):
+                continue
+            end = next((k for k in range(n, min(len(lines), n + MAX_BODY) + 1) if lines[k - 1].startswith("}")), 0)
+            if end:
+                out.append((name, n, end))
+            break
+    return out[:4]
+
+
+MAX_BODY = 70  # lines of a called function's body, at most
+
+# the code around each place, and the bodies of the static functions that it calls
+blocks, total, n_places = [], 0, len(places)
+# only the 2 places most tied to the failure get the bodies of the functions that they call: with every place, two
+# models of 10 followed a false lead in a place unrelated to the failure (2026-10-29). The order: the places whose
+# log line names an error, then the order in which the log printed them (the setup comes first)
+# an error word right after a zero ("0 failed") is a count, not an error: it put the bodies on a shader-count line
+ERR = re.compile(r"(?<!\b0 )(error|fail|cannot|could not|refused|FATAL|unsupported|abort)", re.I)
+ranked = sorted(range(len(places)), key=lambda k: (not ERR.search(places[k]["why"]), k))
+with_callees = set(ranked[:2])
+for i, p in enumerate(list(places)):
+    lines = open(os.path.join(src, p["file"]), encoding="utf-8", errors="replace").read().split("\n")
+    if p.get("asked"):
+        first, last = max(1, p["first"]), min(len(lines), p["last"])
+    elif p["line"]:
+        first, last = max(1, p["line"] - CTX), min(len(lines), p["line"] + CTX)
+    else:
+        first, last = 1, min(len(lines), 120)
+    if total + (last - first + 1) > MAX_LINES:
+        break
+    total += last - first + 1
+    p["first"], p["last"] = first, last
+    p["place"] = "P%d" % (i + 1)
+    body = "\n".join("%d: %s" % (n, lines[n - 1]) for n in range(first, last + 1))
+    blocks.append("Place %s: %s, lines %d to %d. Reason: %s\n%s" % (p["place"], p["file"], first, last, p["why"], body))
+    for k, (name, a, b) in enumerate(callees(lines, first, last) if i in with_callees else []):
+        if total + (b - a + 1) > MAX_LINES or any(q["file"] == p["file"] and q.get("first") == a for q in places):
+            continue
+        total += b - a + 1
+        q = {"file": p["file"], "line": a, "first": a, "last": b, "place": "%s%s" % (p["place"], "abcd"[k]),
+             "why": "%s(), called from %s" % (name, p["place"])}
+        places.append(q)
+        body = "\n".join("%d: %s" % (n, lines[n - 1]) for n in range(a, b + 1))
+        blocks.append("Place %s: %s, lines %d to %d. Reason: %s\n%s" % (q["place"], q["file"], a, b, q["why"], body))
+places[:] = [p for p in places if p["file"] not in _out and not any(f + "()" in p["why"] for f in _ruled_fn)]
+json.dump(places, open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
+print("%d places found, %d code lines sent" % (len(blocks), total), flush=True)
+
+# the log lines that the model can cite, with an id each: a model cites ids, and this script puts back the exact
+# text. In 4 tests on 2026-10-29 each model paraphrased the evidence when it had to copy it
+cite, cited = [], set()
+for l in log[:15] + failed + wanted:
+    t = l.strip()
+    if t and t not in cited and len(cite) < 60:
+        cited.add(t)
+        cite.append(t)
+f = scan.get("failure") or {}
+summary_lines = [x for x in (scan.get("signature"), f.get("fatal")) if x]
+ids = {"L%d" % (k + 1): t for k, t in enumerate(cite)}
+ids.update({"S%d" % (k + 1): t for k, t in enumerate(summary_lines)})
+
+SYSTEM = """You plan a fix for ScarletNX, a recompiler and runtime for Switch games, in C99. You do not write code.
+The input has: a run summary, an analysis, and places in the source code (P1, P2, ...) with their lines.
+Most places are the lines that print a log message of this run.
+Rules:
+- Use only the facts in the input.
+- For "evidence", give only ids of the log lines (L1, L2, ...) and summary lines (S1, S2). Do not write text there.
+- Give a hypothesis of the mechanism: what the game expects, and what the runtime gives instead.
+- Say which places to change, with file and line range. Use only places from the input.
+- Give at most 5 steps. Each step is one action.
+- Say how to verify the fix: which log line must change, and which scene to run.
+- If the places do not show the cause, say what is missing in "missing". Do not guess.
+- No delays, no retries, no special cases for one game."""
+SCHEMA = {"type": "object", "properties": {
+    "hypothesis": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string", "pattern": "^[LS][0-9]+$"}, "maxItems": 6},
+    "places": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
+        "place": {"type": "string"}, "file": {"type": "string"}, "first": {"type": "integer"},
+        "last": {"type": "integer"}, "why": {"type": "string"}}, "required": ["place", "file", "first", "last", "why"]}},
+    "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    "verify": {"type": "string"},
+    "missing": {"type": "string"}},
+    "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
+# the patches already tried, with the game's answer (tentativas.txt): a place whose change gave the same failure is not
+# the cause. On 2026-10-29 the re-plan pointed again at the memory limit that 3 patches had already ruled out
+tpath = os.path.join(run, "tentativas.txt")
+tried = open(tpath).read().strip() if os.path.exists(tpath) else ""
+if tried:
+    SYSTEM += ("\n- Some patches were already tried (given below), with the result in the game. IGUAL means the same "
+               "failure: the code that such a patch changed is not the cause. Do not plan that change again, and "
+               "use what it rules out to choose other places.")
+if goal == "aviso" and goal_line:
+    SYSTEM += ("\n- The goal of this run is one warning, given below as THE GOAL. The game does not fail. Plan only "
+               "for the code that prints that warning and the condition that makes it print. Ignore the other "
+               "warnings of the log.")
+elif goal == "fps":
+    SYSTEM += "\n- The goal of this run is a higher frame rate. The game does not fail. Plan for the time of a frame."
+# facts that the measures of earlier runs of this game proved (fatos.txt, with the count of runs): on 2026-10-30 the
+# plan for the Mac's game-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
+facts = _read("fatos.txt")
+if facts:
+    SYSTEM += ("\n- Facts measured in earlier runs of this game are given (each with the number of runs that showed "
+               "it). Do not plan a cause that they rule out.")
+# the conclusions of this run's measure: a "0 GPU-owned" or "never mapped" line has no failed result, but it rules out
+facts += "\n" + "\n".join(l.strip() for l in open(vpath, encoding="utf-8", errors="replace")
+                           if re.search(r"probe: (the crash address|page [0-9a-f]+:)", l))[:2000] if os.path.exists(vpath) else ""
+user = ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
+                                "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
+       ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
+        % (tried[:3000] or "none", json.dumps(compact(scan), ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
+           "\n".join("%s: %s" % kv for kv in ids.items()), "\n\n".join(blocks)))
+def ask(temperature):
+    try:
+        return ask_once(temperature, True)
+    except urllib.error.HTTPError as e:
+        # 501: the model runs on Ollama's MLX runner, which has no xgrammar here, so it refuses a JSON schema.
+        # Ask again without the schema, with the keys in the prompt
+        if e.code != 501:
+            raise
+        print("this model cannot take a JSON schema (HTTP 501): asking without it", flush=True)
+        return ask_once(temperature, False)
+
+# SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
+# rounds in a row with no change, Fernando 2026-10-30)
+if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
+    user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
+             open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
+
+
+def ask_once(temperature, schema):
+    schema = schema and not model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/"))   # Claude Code takes no schema
+    # gpt-oss always reasons and ignores think=False: "low" keeps its reasoning short. num_predict stops a model
+    # that loops (a run on 2026-10-29 generated 15000 tokens and never ended)
+    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+            "options": {"temperature": temperature, "num_ctx": 32768, "num_predict": 4096},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    if schema:
+        body["format"] = SCHEMA
+    else:
+        # an example with values, not the schema: a model given the schema copied its "type" keys (2026-10-29)
+        body["messages"][0]["content"] += (
+            "\nAnswer with one JSON object and nothing else, in this shape:\n"
+            '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
+            '"src/...", "first": 10, "last": 40, "why": "text"}], "steps": ["text"], "verify": "text", '
+            '"missing": "text"}')
+    if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+        # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import oc
+        text = oc.chat(model, body["messages"][0]["content"], user)
+    else:
+        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=900) as r:
+            text = json.load(r)["message"]["content"]
+    m = re.search(r"\{.*\}", text, re.S)  # without the schema, the object can come inside a ```json block
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from jsonfix import loads
+    return loads(text)
+
+
+try:
+    plan = ask(0)
+except Exception as e:  # a broken or cut JSON: one more time, with some randomness
+    print("the answer was not valid JSON (%s): asking one more time" % str(e)[:80], flush=True)
+    plan = ask(0.4)
+for k in list(plan):  # {"type": "text"} where a string belongs: take the string
+    if isinstance(plan[k], dict) and len(plan[k]) == 1 and isinstance(next(iter(plan[k].values())), str):
+        plan[k] = next(iter(plan[k].values()))
+for k, v in (("hypothesis", ""), ("evidence", []), ("places", []), ("steps", []), ("verify", ""), ("missing", "")):
+    plan.setdefault(k, v)  # without the schema, a model can leave out a key
+plan["places"] = [x for x in plan["places"] if isinstance(x, dict) and {"file", "first", "last"} <= x.keys()]
+for x in plan["places"]:
+    x.setdefault("place", ""), x.setdefault("why", "")
+plan["model"] = model
+
+# the check (no model): each evidence must be text of the log, and each place must be inside a block that the
+# model received. A run on 2026-10-29 gave "P1".."P5" as evidence and put the whole plan inside "hypothesis"
+problems, expanded = [], []
+for e in plan.get("evidence", []):
+    e = str(e).strip()
+    if e in ids:
+        expanded.append(ids[e])
+    else:
+        problems.append("evidence that is not an id of the list: %s" % e[:80])
+plan["evidence_ids"], plan["evidence"] = plan.get("evidence", []), expanded
+sent = [(p["file"], p["first"], p["last"]) for p in places if "first" in p]
+for x in plan.get("places", []):
+    # a model can write "mem.c" for "src/nx/memory/mem.c" (2026-10-29): take the full path of the file sent
+    full = [f for f, _, _ in sent if f == x["file"] or f.endswith("/" + x["file"].lstrip("/"))]
+    if full:
+        x["file"] = full[0]
+    if not any(f == x["file"] and a <= x["first"] and x["last"] <= b for f, a, b in sent):
+        problems.append("place outside the code that the model received: %s:%d-%d" % (x["file"], x["first"], x["last"]))
+        x["outside"] = True
+# a place outside the code sent leaves the plan: on 2026-10-30 the game-A plan kept layout_for (mem.c:578), which a fact
+# had removed from the places. The model took the lines from the history of attempts
+plan["fora"] = [x for x in plan.get("places", []) if x.get("outside")]
+plan["places"] = [x for x in plan.get("places", []) if not x.get("outside")]
+# no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
+# Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
+# title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
+SPECIAL = re.compile(r"specific game|this game|this title|for the game only|\b01[0-9A-Fa-f]{14}\b", re.I)
+for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps", []))]:
+    m = SPECIAL.search(str(text))
+    if m:
+        problems.append("special case for one game in %s: \"%s\"" % (k, m.group(0)))
+if len(plan.get("hypothesis", "")) > 1200:
+    problems.append("the hypothesis has %d characters: the model put the whole plan in it" % len(plan["hypothesis"]))
+plan["lines"] = ids  # the lines that the planner saw, for the critic (and to test a critic later)
+
+# the critic: another model looks for a step or a verification that contradicts a log line
+critic = os.environ.get("SNX_CRITIC", CRITIC)
+if critic != "off":
+    from critic import critique_all  # noqa: E402
+    print("the critics (%s) read the plan" % critic, flush=True)
+    try:
+        plan["critic"] = critic
+        kept, each = critique_all(critic.split(","), plan, ids)
+        plan["critics"] = each
+        for c in kept:
+            problems.append("contradicts %s (%s, by %s): %s" % (c["line"], c["item"], "+".join(c["by"]), c["why"][:160]))
+    except Exception as e:
+        problems.append("the critic failed: %s" % str(e)[:100])
+plan["check"] = problems
+# a place that a search without a model found for the goal stays in the plan: on 2026-10-29 Gemma4 got ssl.swipc and
+# planned only sm.c
+for p in places:
+    if p.get("keep") and not any(q.get("file") == p["file"] for q in plan.get("places", [])):
+        plan.setdefault("places", []).append({"place": "interface", "file": p["file"], "first": p["line"],
+                                              "last": p["line"] + 10, "why": p["why"]})
+json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
+print("plano.json written")
