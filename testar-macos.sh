@@ -13,6 +13,16 @@ espera_lock() {
     # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
     local n=0 dono
     while ! mkdir "$HERE/testes/.lock" 2>/dev/null; do
+        # uma trava cujo dono morreu (kill -9, travamento: o trap EXIT nao roda) fica para sempre. A pasta sem o PID vivo,
+        # ou sem dono por mais de 2 min, e velha: sai, e a passada a pega (Fernando, 2026-11-02)
+        local pid
+        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
+        if { [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; } ||
+            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
+            echo "$(date +%H:%M) a trava testes/.lock era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
+            rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null
+            continue
+        fi
         if [ $((n % 10)) -eq 0 ]; then
             dono=$(cat "$HERE/testes/.lock/dono" 2>/dev/null || echo "outra passada")
             echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock). Comeco quando ela terminar."
@@ -55,10 +65,17 @@ for id in "${jogos[@]}"; do
     fi
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
     # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
-    TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
+    # um jogo de Switch 2 (title ID 04...) roda na branch separada dele: SNX_SW2=1, rodadas-switch2/ (Fernando, 2026-10-31)
+    sw2=0 rod=rodadas
+    is_sw2 "$id" && sw2=1 rod=rodadas-switch2
+    touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
+    SNX_SW2=$sw2 TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
     rc=${PIPESTATUS[0]}
     # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
-    run=$(ls -1dt "$HERE"/rodadas/*/ | head -1)
+    run=$(ls -1dt "$HERE/$rod"/*/ | head -1)
+    # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
+    # o PAROU das 22:09 numa passada das 22:26
+    [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }
     { printf '\n## %s (%s)\n\n' "$id" "$(basename "$run")"; cat "${run}relatorio.md" 2>/dev/null; } >> "$passada/RELATORIO.md"
     grep -E '^- .* (FIM|PAROU|PROXIMA)' "${run}relatorio.md" 2>/dev/null | tail -1 | tee -a "$passada/passada.log"
     # uma quebra do snx-etapas.sh nao deixava linha nenhuma no passada.log (2026-10-31)
