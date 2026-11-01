@@ -295,14 +295,22 @@ elif goal == "fps":
     SYSTEM += "\n- The goal of this run is a higher frame rate. The game does not fail. Plan for the time of a frame."
 # facts that the measures of earlier runs of this game proved (fatos.txt, with the count of runs): on 2026-10-30 the
 # plan for the Mac's game-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
+# SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
+# runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
+_dicas_path = os.environ.get("SNX_DICAS", "")
+dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:6000] if _dicas_path and os.path.exists(_dicas_path) else ""
 facts = _read("fatos.txt")
+if dicas:
+    SYSTEM += ("\n- Notes from other emulators are given as PRIOR ART. They are hints, not facts. Use one only when the "
+               "game's code or this run's log agrees with it, and cite it.")
 if facts:
     SYSTEM += ("\n- Facts measured in earlier runs of this game are given (each with the number of runs that showed "
                "it). Do not plan a cause that they rule out.")
 # the conclusions of this run's measure: a "0 GPU-owned" or "never mapped" line has no failed result, but it rules out
 facts += "\n" + "\n".join(l.strip() for l in open(vpath, encoding="utf-8", errors="replace")
                            if re.search(r"probe: (the crash address|page [0-9a-f]+:)", l))[:2000] if os.path.exists(vpath) else ""
-user = ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
+user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
+       ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
                                 "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
        ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
         % (tried[:3000] or "none", json.dumps(compact(scan), ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
