@@ -29,6 +29,13 @@ fi
 # uma branch separada, com switch2 no nome: as rodadas, as worktrees e os patches aceitos (switch2/aceitos em
 # wt-commits-switch2) nunca se misturam com os do Switch 1 (logcls/aceitos em wt-commits). O lock e o mesmo do Mac
 if [ "${SNX_SW2:-0}" = 1 ]; then
+    # a base e a branch switch2/game-B-boot (wt-switch2): a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
+    # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 30 (Fernando, 2026-11-01)
+    export SRC=$HOME/snx-lab/wt-switch2
+    # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
+    # gen_patch.py o leem (Fernando, 2026-11-01: "olhar outros projetos no github")
+    export SNX_DICAS=${SNX_DICAS:-$HERE/dicas/switch2.md}
+    SNX_FPS_ALVO=${SNX_FPS_ALVO:-30}
     RODADAS=$HERE/rodadas-switch2
     TESTE=$HOME/snx-lab/wt-test-switch2
     ACUM=$HOME/snx-lab/wt-acum-switch2
@@ -685,6 +692,20 @@ jogar_sim() {
     cp "$cont/Library/scarletnx/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
     [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
     info "Resultado no simulador: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
+    # os marcos dos toques (roteiros/<id>.marcos, 2026-11-01): os toques sao por tempo, e um A cedo demais deixa o jogo
+    # num menu sem que a rodada saiba. A rodada diz ate qual marco o jogo chegou
+    local marcos=$HERE/roteiros/$gid.marcos mn mr ok="" falta=""
+    if [ -n "$toques" ] && [ -s "$marcos" ]; then
+        while IFS='|' read -r mn mr; do
+            case $mn in '#'* | '') continue ;; esac
+            if [ -z "$falta" ] && grep -aqE "$mr" "$dir/game.log"; then ok=$mn; else falta=${falta:-$mn}; fi
+        done < "$marcos"
+        printf 'chegou: %s\nfaltou: %s\n' "${ok:-nenhum}" "${falta:-nenhum}" > "$dir/marcos.txt"
+        if [ -n "$falta" ]; then aviso "Simulador: os toques nao chegaram em \"$falta\" (o ultimo marco: ${ok:-nenhum})"
+        else info "Simulador: os toques chegaram ao ultimo marco (\"$ok\")"; fi
+        [ -n "${RUN:-}" ] && [ -d "$RUN" ] && type rel >/dev/null 2>&1 && [ -n "$falta" ] &&
+            rel "AVISO: os toques nao chegaram em \"$falta\" ($dir/marcos.txt). O log desta execucao pode ser de um menu"
+    fi
     return 0
 }
 jogar_mac() {
@@ -696,13 +717,14 @@ jogar_mac() {
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
-    # Switch 2 (Fernando, 2026-10-31): sempre a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura
-    # por segundo (a cada 15 presents). Um --fps_limit de quem chama sai, mesmo o 0 do objetivo fps
+    # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
+    # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
+    # nao ha o que medir (Fernando, 2026-11-01)
     if is_sw2 "$gid"; then
-        local sw2=()
-        for a in "$@"; do case $a in --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
+        local sw2=() lim=15
+        for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
         # shellcheck disable=SC2086
-        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=15 $SW2_ARGS --shot_every=15
+        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim $SW2_ARGS --shot_every=15
     fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
@@ -780,8 +802,40 @@ def cut(t):
     return (t[:h.start()].rstrip() if h else t) or t
 _d = os.environ.get("DESISTIDOS", "")
 gone = set(cut(l) for l in open(_d)) if _d and os.path.exists(_d) else set()
-m = [x for x in d.get("missed") or [] if not skip(x) and cut(name(x)) not in gone]
-w = [x for x in d.get("warnings") or [] if not skip(x) and cut(x.get("message", "")) not in gone]
+# a warning that the Vulkan device of the platform explains (probe _vkcaps in jogo.log) is no goal: no patch of the code
+# gives the device the feature. On 2026-11-01 the 3 levels spent 50 min on "subgroup ballot/shuffle unavailable", and
+# the simulator GPU had only the basic subgroup operation (ops 0x1)
+_caps = ""
+_log = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "jogo.log")
+if os.path.exists(_log):
+    _m = re.search(r"probe: vkcaps .*", open(_log, encoding="utf-8", errors="replace").read())
+    _caps = _m.group(0) if _m else ""
+def _cap(rx):
+    m = re.search(rx, _caps)
+    return int(m.group(1), 0) if m else None
+_device = []   # (part of the warning, why the device explains it)
+if _caps:
+    if _cap(r"translator subgroup stages (0x[0-9a-f]+)") == 0:
+        _device.append(("subgroup ballot/shuffle unavailable", "the device gives no subgroup stage with ballot, shuffle and arithmetic"))
+    if (_cap(r"translator subgroup stages (0x[0-9a-f]+)") or 0) & 0x10 == 0:
+        _device.append(("fragment derivative convergence unavailable", "the device gives no subgroup operations in the fragment stage"))
+    if _cap(r"infnan64 (\d)") == 0:
+        _device.append(("FP64 float controls unavailable", "the device does not preserve inf and NaN in 64-bit floats"))
+    if _cap(r"shaderFloat64 (\d)") == 0:
+        _device.append(("shaderFloat64 is unavailable", "the device has no shaderFloat64"))
+def device(t):
+    return next((w for k, w in _device if k in t), None)
+_skipped = []
+def keep(t):
+    w = device(t)
+    if w:
+        _skipped.append("%s: %s" % (cut(t), w))
+    return not w
+m = [x for x in d.get("missed") or [] if not skip(x) and cut(name(x)) not in gone and keep(name(x))]
+w = [x for x in d.get("warnings") or [] if not skip(x) and cut(x.get("message", "")) not in gone and keep(x.get("message", ""))]
+if _skipped:
+    with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "avisos-do-device.txt"), "w") as f:
+        f.write("\n".join(dict.fromkeys(_skipped)) + "\n")
 print(cut(name(m[0])) if m else (cut(w[0].get("message", "")) if w else ""))
 PY
 }
@@ -800,18 +854,23 @@ TOQUE_JOGO="0.25|0.196"
 # ios_fps LIMITE TITLE_ID: o fps_limit do ini do jogo no iPhone. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
 ios_fps() {
-    # o runtime le o ini de Documents/recompiled/<id>/ (LICOES.md, 2026-10-30): o de Library/ nunca chegava ao jogo
-    local lim=$1 id=$2 remoto="Documents/recompiled/$2/$2.ini" tmp
+    # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
+    # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
+    # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
+    local lim=$1 id=$2 remoto tmp ok=""
     tmp=$(mktemp -d)
-    phone_get "$remoto" "$tmp/ini" || { info "ios_fps: sem o ini de $id no iPhone, faco um novo"; : > "$tmp/ini"; }
     mkdir -p "$HOME/snx-lab/iphone/ini-backups"
-    cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id.ini"
-    if grep -q '^fps_limit=' "$tmp/ini"; then
-        sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
-    else
-        printf '\n[Performance]\nfps_limit=%s\n' "$lim" >> "$tmp/ini"
-    fi
-    phone_put "$tmp/ini" "$remoto" && info "iPhone: fps_limit=$lim no ini de $id"
+    for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${remoto%%/*}.ini"
+        if grep -q '^fps_limit=' "$tmp/ini"; then
+            sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
+        else
+            printf '\n[Performance]\nfps_limit=%s\n' "$lim" >> "$tmp/ini"
+        fi
+        phone_put "$tmp/ini" "$remoto" && ok="$ok ${remoto%%/*}"
+    done
+    [ -n "$ok" ] && info "iPhone: fps_limit=$lim no ini de $id ($ok)"
     rm -rf "$tmp"
 }
 
@@ -1334,7 +1393,7 @@ historico() {
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
                 mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
             [ -s "$RUN/fatos.txt" ] && rel "historico: $(wc -l < "$RUN/fatos.txt" | tr -d ' ') fatos medidos antes (fatos.txt)"
-            rel "historico: $(grep -c '^## ' "$RUN/tentativas.txt") tentativas de $(basename "$velha"), com ${alvo_agora:+o mesmo aviso}${alvo_agora:-a mesma falha}"
+            rel "historico: $(grep -c '^## ' "$RUN/tentativas.txt") tentativas de $(basename "$velha"), com $([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")"
             break
         fi
     done
@@ -1356,8 +1415,41 @@ aceitos_diff() {
     git -C "$c" diff "$mb" "$ACEITOS_BRANCH" -- src tests cmake dist CMakeLists.txt > "$out"
     [ -s "$out" ]
 }
+# scan_da_base SRC: the log summary of the pass's base, not of main: the base can change the scanner (2026-11-01, the
+# shipped shaders that do not translate were in the workspace branch, and the wt-main scarletnx did not see them).
+# snx-logscan is 3 C files (src/common/CMakeLists.txt), so it builds in a second. SCAN_BIN becomes a wrapper that takes
+# the "--scan-log" of scarletnx. On a failure, SCAN_BIN stays the wt-main one
+scan_da_base() {
+    local src=$1 out=$RODADAS/.scan f
+    mkdir -p "$out"
+    for f in logscan_main logscan demangle; do
+        clang -std=c99 -O1 -w -I"$src/src" -c "$src/src/common/utilities/$f.c" -o "$out/$f.o" 2>> "$out/build.txt" || return 1
+    done
+    clang++ "$out"/logscan_main.o "$out"/logscan.o "$out"/demangle.o -o "$out/snx-logscan" 2>> "$out/build.txt" || return 1
+    printf '#!/bin/bash\n[ "${1:-}" = --scan-log ] && shift\nexec "%s" "$@"\n' "$out/snx-logscan" > "$out/scan.sh"
+    chmod +x "$out/scan.sh"
+    SCAN_BIN=$out/scan.sh
+}
 # pendentes_na_base ACU ACUM: the patches whose commit is PENDENTE ($PENDENTES/*.diff, by round), each one that
 # applies on ACU after the others, into ACU and ACUM. 0 when one went in
+# scan_da_base SRC: SCAN_BIN from the base of the pass. The summary ran with wt-main's scarletnx, so a fix of logscan.c in
+# the base (pendentes/ext-iphone-b7b8b459-logscan.diff, 2026-11-01) never reached it. snx-logscan is 3 files, built in
+# seconds. It takes the log with no --scan-log, so a wrapper keeps the calls of the pipeline
+scan_da_base() {
+    local src=$1 b=$HERE/bin
+    [ "$src" = "$TOOLS" ] && return 0
+    mkdir -p "$b"
+    if /usr/bin/clang -std=c99 -O2 -I"$src/src" -I"$TOOLS/build/macos/src/common/a64dec" -I"$HOME/snx-lab/cpm-cache/yyjson/4aac/src" \
+        "$src/src/common/utilities/logscan_main.c" "$src/src/common/utilities/logscan.c" "$src/src/common/utilities/demangle.c" \
+        -lc++ -o "$b/snx-logscan-base" > "$RODADAS/scan-base.txt" 2>&1; then
+        printf '#!/bin/bash\n# scarletnx --scan-log LOG [...] as snx-logscan LOG [...]: the scan of the base (scan_da_base)\n[ "$1" = --scan-log ] && shift\nexec "%s" "$@"\n' "$b/snx-logscan-base" > "$b/scan-base"
+        chmod +x "$b/scan-base"
+        SCAN_BIN=$b/scan-base
+        info "Base: o resumo do log usa o snx-logscan da base ($SCAN_BIN)."
+    else
+        aviso "O snx-logscan da base nao compilou ($RODADAS/scan-base.txt): o resumo usa o do wt-main"
+    fi
+}
 pendentes_na_base() {
     local acu=$1 acum=$2 p n=0
     for p in "$PENDENTES"/*.diff; do
@@ -1443,6 +1535,8 @@ etapa_auto() {
         git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
         pendentes_na_base "$acu" "$acum" && SRC=$acu
     fi
+    scan_da_base "$SRC" && info "Resumo do log: o scanner da base ($SCAN_BIN)." || aviso "O scanner da base nao compilou ($RODADAS/.scan/build.txt): fica o da wt-main."
+    scan_da_base "$SRC"
     # no iPhone, a etapa 1 roda o app que esta la: o da base vai antes (o AUTO_FROM=7 comeca na etapa 7 e nao precisa)
     if [ "$TARGET" = ios ] && [ "${AUTO_FROM:-1}" -lt 7 ]; then
         info "Instalando no iPhone o app da base (uns 15 min depois de uma main nova)..."
@@ -1543,6 +1637,8 @@ etapa_auto() {
         fi
         if [ "$obj" = aviso ]; then
             alvo_aviso "$RUN/scan.json" > "$RUN/alvo.txt"
+            [ -s "$RUN/avisos-do-device.txt" ] &&
+                rel "objetivo: $(grep -c . "$RUN/avisos-do-device.txt") aviso(s) que o device explica ficam de fora (avisos-do-device.txt, probe _vkcaps)"
             # a linha do log que tem o alvo descreve o aviso (o alvo sozinho pode ser um hash, como o de uma macro do
             # MME, 2026-10-29). O alvo continua o texto que a etapa 9 confere
             # um alvo "area kind what" (what curto): a primeira linha com kind e what como palavras
@@ -1562,6 +1658,10 @@ PY
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
             fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log" > "$RUN/fps-antes.txt"
             rel "objetivo ($TARGET): subir o fps ($(cat "$RUN/fps-antes.txt") fps sem o patch, sem limite de fps)"
+            # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba
+            if [ -n "${SNX_FPS_ALVO:-}" ] && awk -v f="$(cat "$RUN/fps-antes.txt")" -v a="$SNX_FPS_ALVO" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
+                rel "FIM: o jogo roda a $(cat "$RUN/fps-antes.txt") fps, na meta de $SNX_FPS_ALVO fps."; exit 0
+            fi
             # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
         elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
             rel "FIM: o log nao tem falha. Nada a corrigir."; exit 0
@@ -1748,7 +1848,27 @@ PY
             fi
             : > "$RUN/teste.txt"   # o resultado de um modelo antes nao vale para este
             # um patch que nao aplica no codigo nao vai para o build: em 2026-10-30 o teste rodou um assim, e deu vazio
+            # Fernando, 2026-11-01: 2 de 3 patches do nivel 2 morreram aqui. O do qwen-3.8-max tinha como contexto linhas
+            # que ele queria pôr, sem o "+". O erro e as linhas de verdade voltam ao mesmo gerador, uma vez
             if ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                local pf pl
+                pf=$(grep -m1 -oE 'patch failed: [^:]+:[0-9]+' "$RUN/patch-check.txt" | sed 's/patch failed: //')
+                pl=${pf##*:}; pf=${pf%:*}
+                if [ -n "$pf" ] && [ -f "$SRC/$pf" ]; then
+                    { printf 'Your diff does not apply: %s\n' "$(head -1 "$RUN/patch-check.txt")"
+                      printf 'These are the real lines of %s from %d to %d. Each line starts with its number:\n' "$pf" $((pl > 15 ? pl - 15 : 1)) $((pl + 25))
+                      awk -v a=$((pl > 15 ? pl - 15 : 1)) -v z=$((pl + 25)) 'NR>=a && NR<=z {printf "%d: %s\n", NR, $0}' "$SRC/$pf"
+                      printf 'A line that you add starts with "+", a line that you keep with a space. Write the diff again from these lines. Give only one unified diff.\n'
+                    } > "$RUN/nao-aplica.txt"
+                    rel "8a. $modelo: o patch nao aplica em $pf:$pl: o gerador escreve de novo com as linhas reais"
+                    mv "$RUN/patch.diff" "$RUN/patch-nao-aplica-$modelo.diff"
+                    export SNX_REVISAO=$RUN/nao-aplica.txt
+                    AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                    unset SNX_REVISAO
+                fi
+            fi
+            if ! novo patch.diff || ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                [ -s "$RUN/patch.diff" ] || { rel "8a. $modelo: sem patch novo"; continue; }
                 rel "8. $modelo: teste FALHOU (o patch nao aplica: $(head -1 "$RUN/patch-check.txt" | cut -c1-80))"
                 { printf '## %s, %s: o patch nao aplica\n' "$(date '+%H:%M')" "$modelo"
                   grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
@@ -1873,6 +1993,10 @@ PY
         if [ $paradas -lt 3 ]; then
             aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em 2 min."
             sleep 120
+            # o app do iPhone pode ser o da etapa 9 de antes (sem o autorun, 2026-11-01 00:46): o da base vai de novo
+            if [ "$TARGET" = ios ]; then
+                instala_base_ios "$SRC" "$acum" || aviso "O app da base nao instalou de novo ($RODADAS/base-instalada.txt)."
+            fi
             status=3
         else
             erro "Teste exploratorio: 3 paradas seguidas. Encerro a passada (veja o relatorio.md da ultima rodada)."
@@ -2105,6 +2229,13 @@ etapa_instalar_teste() {
     if [ -z "$probes" ] && tem analysis.json; then
         probes=$(lista_probes "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('category') or '')" "$RUN/analysis.json")")
     fi
+    # os patches de lab (_autorun-ios, _vkcaps) tambem: sem o _autorun, o modo sem senha deixou o app no menu, e a
+    # etapa 9 e as 3 rodadas seguintes de 2026-11-01 00:46 nao tiveram log
+    local lab
+    for lab in "$HERE"/probes/_*.patch; do
+        [ -f "$lab" ] || continue
+        git -C "$TESTE" apply "$lab" 2>/dev/null && aplicados="$aplicados $(basename "$lab" .patch)"
+    done
     for d2 in $probes; do git -C "$TESTE" apply "$HERE/probes/$d2.patch" 2>/dev/null && aplicados="$aplicados $d2"; done
     [ -n "$aplicados" ] && info "Diagnosticos no build:$aplicados"
     local ok=0
