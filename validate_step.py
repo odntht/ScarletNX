@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-# validate_step.py plan|patch RUN_DIR SRC: a free model of opencode checks the answer of a local model, after 3 rounds
-# in a row that did not change the failure (Fernando, 2026-10-30). The local models still write the plan and the code.
-# The opencode model only says OK or PROBLEM, and the step runs one more time with the problem in its prompt
-# (SNX_REVISAO, read by plan.py and gen_patch.py).
+# validate_step.py plan|patch RUN_DIR SRC: a reviewer checks the plan or the patch of a generator model. The reviewer
+# follows the level of the round (SNX_NIVEL, Fernando, 2026-10-31): 1 a local model of another family than the
+# generators (SNX_REVISOR_LOCAL, default devstral-small-2:24b), 2 the free models of opencode (oc.ask), 3 Claude Code
+# (oc.ask_claude). A round that does not change the failure goes up one level. The reviewer only says OK or PROBLEM,
+# and the step runs one more time with the problem in its prompt (SNX_REVISAO, read by plan.py and gen_patch.py).
 #
-# What leaves the machine, as in review_patch.py: the goal line, the plan or the diff, the runtime source around each
-# place (a public repository) and the facts of fatos.txt. No game log, no file of the game, no disassembly.
+# What leaves the machine at level 2 and 3, as in review_patch.py: the goal line, the plan or the diff, the runtime
+# source around each place (a public repository) and the facts of fatos.txt. No game log, no file of the game, no
+# disassembly. Level 1 sends the same prompt to Ollama on this machine.
 # Prints "OK" or "PROBLEMA: why", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA, 2 when no model
 # answered.
-import json, os, re, sys
+import json, os, re, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oc
@@ -63,11 +65,34 @@ elif step == "patch":
 else:
     sys.exit("validate_step.py: plan or patch")
 
-text, model = oc.ask(question)
+
+
+def ask_local(prompt, model, timeout=900):
+    body = {"model": model, "stream": False, "think": False,
+            "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
+            "messages": [{"role": "user", "content": prompt}]}
+    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            text = json.load(r).get("message", {}).get("content", "").strip()
+    except (OSError, ValueError) as e:
+        print("# %s: %s" % (model, e), file=sys.stderr)
+        return None, None
+    return (text, model) if text else (None, None)
+
+
+level = os.environ.get("SNX_NIVEL", "1")
+if level == "3":
+    text, model = oc.ask_claude(question)
+elif level == "2":
+    text, model = oc.ask(question)
+else:
+    text, model = ask_local(question, os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"))
 out = os.path.join(run, "valida-%s.txt" % step)
 if not text:
     open(out, "w").write("SEM RESPOSTA\n")
-    print("SEM RESPOSTA: nenhum modelo do opencode respondeu")
+    print("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level)
     sys.exit(2)
 m = re.search(r"PROBLEM:?\s*(.*)", text, re.S)
 if m and not re.match(r"\s*OK\b", text):
