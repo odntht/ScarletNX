@@ -105,11 +105,21 @@ escolhe_jogo() {
     JOGO=${ids[$((ESCOLHA - 1))]}
     info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
 }
+# escolhe_jogo_sw2 -> JOGO: um menu com os jogos de Switch 2 ja extraidos em $DATA/cache/work/04* (common.sh)
+escolhe_jogo_sw2() {
+    local nomes=() ids=() id
+    for id in $(sw2_ids); do nomes+=("$(sw2_nome "$id")"); ids+=("$id"); done
+    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum jogo de Switch 2 extraido em $DATA/cache/work/04*."; return 1; }
+    menu "Qual jogo de Switch 2?" "${nomes[@]}" "Voltar"
+    [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
+    JOGO=${ids[$((ESCOLHA - 1))]}
+    info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
+}
 pergunta_jogo() {
     # sem o modo automatico, a lista da pasta dos NSPs
     if [ -z "$AUTO" ]; then escolhe_jogo; return; fi
     while true; do
-        pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W ou um title ID)" "${AUTO_JOGO:-game-A}"
+        pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W, game-B ou um title ID)" "${AUTO_JOGO:-game-A}"
         JOGO=$(printf '%s' "$REPLY" | tr '[:lower:]' '[:upper:]')
         (game_id "$JOGO" >/dev/null 2>&1) && return 0
         erro "Jogo desconhecido: $REPLY"
@@ -200,7 +210,7 @@ pendencias() {
     info "A passada de antes parou com o gancho da 6d no codigo de $gp ($alvo): recompilando sem ele..."
     antes_de_pesar "a recompilacao"
     if [ "$alvo" = macos ]; then
-        (SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-macos.sh" "$gp") > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
+        (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gp") > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
     else
         { (SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gp") &&
           { [ "$alvo" != ios ] || "$HOME/snx-lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
@@ -475,7 +485,7 @@ etapa_investigar() {
     local id work
     id=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('title_id') or '')" "$RUN/scan.json")
     work="$DATA/cache/work/$id"
-    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/snx-lab/iphone/recompile-macos.sh antes."; pausa; return; }
+    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/snx-lab/logcls/recompila-mac.sh antes."; pausa; return; }
     escolhe_modelo "Modelo do investigador:" 4 || return
     local m=$MODELO
     remoto "$m" || precisa_ollama || { pausa; return; }
@@ -612,19 +622,27 @@ jogar_mac() {
     if [ "${SNX_TOQUES:-0}" = 1 ]; then
         for ((t = 6000; t < ${2:-60} * 1000 - 3000; t += 3000)); do toques="${toques:+$toques,}$t:1"; done
     fi
-    local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src
+    local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
+    # Switch 2 (Fernando, 2026-10-31): sempre a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura
+    # por segundo (a cada 15 presents). Um --fps_limit de quem chama sai, mesmo o 0 do objetivo fps
+    if is_sw2 "$gid"; then
+        local sw2=()
+        for a in "$@"; do case $a in --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
+        # shellcheck disable=SC2086
+        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=15 $SW2_ARGS --shot_every=15
+    fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
         info "Sem o jogo de macOS em $g: recompilando do NSP (de 4 a 60 minutos)..."
-        nice -n 10 "$HOME/snx-lab/iphone/recompile-macos.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
+        nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
             { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
     fi
     abi_game=$(head -1 "$g/$gid.abi" 2>/dev/null)
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
     if [ "$abi_game" != "$abi_src" ]; then
         info "O codigo do jogo e do ABI $abi_game e o runtime e do $abi_src: recompilando (pode demorar)..."
-        nice -n 10 "$HOME/snx-lab/iphone/recompile-macos.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
+        nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
             { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
     fi
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
@@ -953,7 +971,7 @@ etapa_medir() {
         printf '%s %s\n' "$TARGET" "$gpcs" > "$RODADAS/.pcs-pendente"   # a proxima passada desfaz, se esta parar
         antes_de_pesar "a recompilacao"
         if [ "$TARGET" = macos ]; then
-            (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HOME/snx-lab/iphone/recompile-macos.sh" "$gpcs") > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
+            (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HERE/recompila-mac.sh" "$gpcs") > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         else
             { (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gpcs") &&
               { [ "$TARGET" != ios ] || "$HOME/snx-lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
@@ -991,7 +1009,7 @@ etapa_medir() {
     if [ -n "${PROBE_PCS:-}" ]; then
         info "O codigo do jogo volta ao de antes, sem o gancho..."
         if [ "$TARGET" = macos ]; then
-            (SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-macos.sh" "$gpcs") >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
+            (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gpcs") >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         else
             { (SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gpcs") &&
               { [ "$TARGET" != ios ] || "$HOME/snx-lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
@@ -1243,10 +1261,27 @@ instala_base_ios() {
     local src=$1 diff=$2 extra rc=0
     git -C "$TESTE" checkout -q -- . && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
     if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { git -C "$TESTE" checkout -q -- .; return 1; }; fi
-    for extra in "$HERE"/probes/_*.patch; do [ -f "$extra" ] && git -C "$TESTE" apply "$extra" 2>/dev/null; done
+    for extra in "$HERE"/probes/_*.patch; do
+        [ -f "$extra" ] || continue
+        case $(basename "$extra") in
+        _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; git -C "$TESTE" checkout -q -- .; return 1; } ;;
+        *) git -C "$TESTE" apply "$extra" 2>/dev/null || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
+        esac
+    done
+    # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
+    # nao dizia o que a wt-test tinha na hora do build
+    { printf 'base: %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
+    python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1 ||
+        { erro "A base nao compila ($RODADAS/base-instalada.txt)."; git -C "$TESTE" checkout -q -- .; return 1; }
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
-      SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull; } > "$RODADAS/base-instalada.txt" 2>&1 || rc=1
+      SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
     git -C "$TESTE" checkout -q -- .
+    # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
+    if [ $rc -eq 0 ] && ! grep -q 'ScarletNX .*-dirty' "$RODADAS/base-instalada.txt" &&
+        ! strings "$(ls -1dt "$HOME"/snx-lab/ios-signed/*/scarletnx.app | head -1)/scarletnx" | grep -q -- '-dirty (clang'; then
+        erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
+        rc=1
+    fi
     return $rc
 }
 etapa_auto() {
@@ -2061,14 +2096,14 @@ plataforma() {
         # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
-            "macOS  -  automatico (testar-macos.sh)" "Sair"
+            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" "Sair"
         local onde=$ESCOLHA script
-        case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; esac
+        case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         case $onde in
         1) return ;;
         2) script=testar-iphone.sh ;;
         3) script=testar-simulador.sh ;;
-        4) script=testar-macos.sh ;;
+        4 | 5) script=testar-macos.sh ;;
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
