@@ -171,6 +171,31 @@ for _x in os.environ.get("SNX_PLAN_EXTRA", "").split():
     if _m and os.path.isfile(os.path.join(src, _m.group(1))):
         places.insert(0, {"file": _m.group(1), "line": int(_m.group(2)), "first": int(_m.group(2)),
                           "last": int(_m.group(3)), "asked": True, "why": "the last plan cited this code, outside its input"})
+# the service commands that the game sent and no interface declares ("[undeclared] nn::gsv::IUserSession cmd 1402"):
+# the runtime answered them with success and zeros. The place is the interface's .swipc declaration and the C code that
+# makes the object. On 2026-11-01 a Switch 2 game aborted after such commands, and 2 rounds found "0 places", because
+# the stand-in prints nothing that the fragment search could match. The newest 3 interfaces come first
+_und = {}
+for _l in log:
+    _m = re.search(r"\[undeclared\] (\S+) cmd (\d+)", _l)
+    if _m:
+        _und.setdefault(_m.group(1), []).append(_m.group(2))
+        _und[_m.group(1)] = _und.pop(_m.group(1))  # the newest goes to the end
+for _iface in list(_und)[::-1][:3]:
+    _cmds = ", ".join(dict.fromkeys(_und[_iface]))
+    _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^interface %s( |\{)" % re.escape(_iface), "--", "src/*.swipc",
+                         "src/**/*.swipc"], capture_output=True, text=True)
+    for _hit in _r.stdout.splitlines()[:1]:
+        _path, _num, _ = _hit.split(":", 2)
+        places.insert(0, {"file": _path, "line": int(_num), "keep": True,
+                          "why": "the game sent command(s) %s to %s, which this interface does not declare: the runtime "
+                                 "answered success with zeros (the log's [undeclared] lines)" % (_cmds, _iface)})
+    _c = subprocess.run(["git", "-C", src, "grep", "-n", "%s_new()" % _iface.replace("::", "_"), "--", "src/*.c",
+                         "src/**/*.c"], capture_output=True, text=True)
+    for _hit in _c.stdout.splitlines()[:1]:
+        _path, _num, _ = _hit.split(":", 2)
+        places.insert(1, {"file": _path, "line": int(_num), "keep": True,
+                          "why": "the C code that makes the %s object (its handlers go in this file)" % _iface})
 hints = sys.argv[4:]  # the category's suggested files, from the shell script
 for h in hints:
     if len(places) < MAX_PLACES + len(hints) and not any(p["file"] == h for p in places):
