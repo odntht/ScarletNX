@@ -25,6 +25,26 @@ if [ "${TARGET:-ios}" = ios ]; then
     STATUS=$HERE/testes/status-ios.txt
     export SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-ios
 fi
+# Fernando, 2026-10-31: um jogo de Switch 2 (SNX_SW2=1, que o testar-macos.sh liga para um title ID 04...) usa sempre
+# uma branch separada, com switch2 no nome: as rodadas, as worktrees e os patches aceitos (switch2/aceitos em
+# wt-commits-switch2) nunca se misturam com os do Switch 1 (logcls/aceitos em wt-commits). O lock e o mesmo do Mac
+if [ "${SNX_SW2:-0}" = 1 ]; then
+    RODADAS=$HERE/rodadas-switch2
+    TESTE=$HOME/snx-lab/wt-test-switch2
+    ACUM=$HOME/snx-lab/wt-acum-switch2
+    STATUS=$HERE/testes/status-switch2.txt
+    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
+fi
+# a branch dos patches aceitos e a worktree dela: commit_patch.py le as mesmas variaveis
+ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-logcls/aceitos}
+ACEITOS_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits}
+# branch-alvo-<TARGET>.conf ("BRANCH WORKTREE"): a branch de um workspace do Conductor recebe os commits e e a base das
+# passadas (Fernando, 2026-10-31). commit_patch.py le o mesmo arquivo
+if [ -z "${SNX_COMMIT_BRANCH:-}" ] && [ -s "$HERE/branch-alvo-${TARGET:-ios}.conf" ]; then
+    read -r ACEITOS_BRANCH ACEITOS_WT < "$HERE/branch-alvo-${TARGET:-ios}.conf"
+fi
+# os patches aceitos com o commit PENDENTE (o 1Password travado), um par .diff e .cmd por rodada, por branch
+PENDENTES=$HERE/pendentes/${ACEITOS_BRANCH//\//_}
 # pesado.sh (worcester, 2026-10-30): um trabalho pesado por vez no Mac (build, recompilacao, jogo no Mac), para todas
 # as passadas. MEU_LOCK e o lock desta passada, para outra_passada_ativa
 MEU_LOCK=$HERE/testes/.lock
@@ -534,9 +554,20 @@ SIMSET=$HOME/snx-lab/sims
 SIMDEV=${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}
 SIMAPP_ID=org.scarletnx
 WTSIM=$HOME/snx-lab/wt-sim
-simlab() { xcrun simctl --set "$SIMSET" "$@"; }
+simlab() { xcrun simctl ${SIMSET:+--set "$SIMSET"} "$@"; }
+# o simulador dos toques (2026-11-01): o snx-iPhone14Pro do conjunto padrao do Xcode. O xcodebuild (e o XCUITest que
+# toca na tela) nao enxerga o conjunto do lab (~/snx-lab/sims)
+SIMPLAY_DEV=${SIMPLAY_DEV:-18ECF6D7-933C-4C6A-A5F6-C45FE19CC16D}
+UITEST=$HOME/snx-lab/lab/ios-ui
 jogar_sim() {
-    local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid
+    local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid tipo=""
+    # com roteiros/<id>.toques, um jogador toca na tela (XCUITest) no simulador do conjunto padrao, sem script= e sem a
+    # probe do nome (Fernando, 2026-11-01: "clicar na tela e fazer tudo como se tivesse jogando")
+    local toques=$HERE/roteiros/$gid.toques upid="" SIMSET=$SIMSET SIMDEV=$SIMDEV
+    if [ -s "$toques" ]; then
+        SIMSET=""; SIMDEV=$SIMPLAY_DEV
+        xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
+    else toques=""; fi
     head=$(git -C "$raiz" rev-parse HEAD) || { erro "$raiz nao e um checkout."; return 1; }
     # 1. o app: wt-sim no commit da raiz, com o diff dela e o autorun do lab
     if [ ! -e "$WTSIM/.git" ]; then
@@ -592,24 +623,65 @@ jogar_sim() {
         { erro "Nao consegui copiar o pack para o simulador."; return 1; }
     : > "$cont/Library/scarletnx/state/recompiled/$gid/$gid.log"
     # 15 fps no simulador, como no iPhone e no Mac: o simulador e os modelos locais dividem o Mac (2026-10-30)
-    # o app le o ini de Documents/recompiled/<id>/, nao o de Library/ (LICOES.md, 2026-10-30). Depois do rsync --delete
-    local sini=$cont/Documents/recompiled/$gid/$gid.ini
-    mkdir -p "${sini%/*}"
-    if grep -q '^fps_limit=' "$sini" 2>/dev/null; then sed -i '' 's/^fps_limit=.*/fps_limit=15/' "$sini"
-    else printf '\n[Performance]\nfps_limit=15\n' >> "$sini"; fi
-    info "Simulador: fps_limit=15 no ini de $gid"
+    # os dois inis do jogo: o de Documents/recompiled/<id>/ (o do pack) e o de Library/scarletnx/config/recompiled/<id>/
+    # (SNX_USER_CONFIG de snx_game_files, o que o runtime le e reescreve 3 s depois de abrir). Em 2026-11-01 o roteiro
+    # so no de Documents nao chegou ao jogo: o game-A ficou na escolha de idioma. Depois do rsync --delete
+    local rot=$HERE/roteiros/$gid.ini sini
+    for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
+        mkdir -p "${sini%/*}"
+        if grep -q '^fps_limit=' "$sini" 2>/dev/null; then sed -i '' 's/^fps_limit=.*/fps_limit=15/' "$sini"
+        else printf '\n[Performance]\nfps_limit=15\n' >> "$sini"; fi
+        # o roteiro do jogo (roteiros/<id>.ini, Fernando 2026-11-01): script= e press_len= no topo, fora de secao, como
+        # o runtime le as chaves da execucao sem pessoa
+        if [ -s "$rot" ]; then
+            { grep -vE '^[[:space:]]*(#|$)|^tipo=' "$rot"
+              grep -vE '^(script|press_len|swkbd_text)=' "$sini"; } > "$sini.tmp" && mv "$sini.tmp" "$sini"
+        fi
+    done
+    info "Simulador: fps_limit=15 nos dois inis de $gid"
+    if [ -n "$toques" ]; then
+        # os toques no lugar do script=: os inis ficam sem ele
+        for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
+            grep -vE '^(script|press_len|swkbd_text)=' "$sini" > "$sini.tmp" && mv "$sini.tmp" "$sini"
+        done
+        [ "$secs" -lt "${SNX_SIM_TOQUES_SECS:-180}" ] && secs=${SNX_SIM_TOQUES_SECS:-180}
+        info "Simulador: os toques de $(basename "$toques") no $SIMDEV, $secs s de jogo"
+    elif [ -s "$rot" ]; then
+        # o roteiro passa dos 60 s (o game-A-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao
+        [ "$secs" -lt "${SNX_SIM_ROTEIRO_SECS:-130}" ] && secs=${SNX_SIM_ROTEIRO_SECS:-130}
+        # tipo=: o nome que a probe _lab-type digita na caixa de texto do runtime e confirma, como um jogador (2026-11-01)
+        tipo=$(sed -n 's/^tipo=//p' "$rot" | head -1)
+        info "Simulador: o roteiro $(basename "$rot") nos dois inis de $gid ($(grep -cE '^[a-z_]+=' "$rot") chaves), $secs s de jogo"
+    fi
     for d2 in Documents Library/scarletnx Library/scarletnx/state; do printf '%s' "$gid" > "$cont/$d2/autorun.txt"; done
     # 4. o jogo roda SEGUNDOS, com um print no fim
     antes_de_pesar "o jogo"
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-sim
     mkdir -p "$dir"
     info "Rodando $gid no simulador por $secs s com o app de $raiz..."
-    simlab launch --console-pty --terminate-running-process "$SIMDEV" "$SIMAPP_ID" --no-setup > "$dir/run.log" 2>&1 &
+    SIMCTL_CHILD_SNX_LAB_TYPE=$tipo simlab launch --console-pty --terminate-running-process "$SIMDEV" "$SIMAPP_ID" --no-setup > "$dir/run.log" 2>&1 &
     lpid=$!
+    if [ -n "$toques" ]; then
+        # a sessao de toques, junto com o jogo: um passo por linha do arquivo, "s" e o app
+        local steps xt
+        steps=$(grep -vE '^[[:space:]]*(#|$)' "$toques" | sed "s/|s|/|$SIMAPP_ID|/" | paste -sd ';' -)
+        xt=$(ls -t "$UITEST"/build-sim/Build/Products/*.xctestrun 2>/dev/null | head -1)
+        if [ -n "$xt" ]; then
+            (cd "$UITEST" && TEST_RUNNER_STEPS="$steps" xcodebuild test-without-building -xctestrun "$xt" \
+                -destination "platform=iOS Simulator,id=$SIMDEV" -only-testing:Driver/Driver/testSession) > "$dir/toques.log" 2>&1 &
+            upid=$!
+        else
+            aviso "Sem o executor de toques ($UITEST/build-sim): o jogo roda sem toques"
+        fi
+    fi
     sleep "$secs"
     simlab io "$SIMDEV" screenshot "$dir/shot.png" >/dev/null 2>&1 || :
     simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
     wait "$lpid" 2>/dev/null || :
+    if [ -n "$upid" ]; then
+        kill "$upid" 2>/dev/null; wait "$upid" 2>/dev/null
+        info "Simulador: $(grep -c '^SESSION' "$dir/toques.log") passos de toque feitos ($dir/toques.log)"
+    fi
     cp "$cont/Library/scarletnx/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
     [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
     info "Resultado no simulador: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
@@ -798,11 +870,17 @@ jogar_com_toques() {
     ios_fps 15 "$gid"
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
     if [ -z "$AUTO" ]; then
-        menu "Como abrir o jogo no iPhone?" "Sozinho: o script abre o StikDebug, liga o JIT e toca no jogo" \
+        menu "Como abrir o jogo no iPhone?" "Sozinho, digitando a senha: o driver de UI toca no StikDebug e no jogo" \
+            "Sozinho, sem senha: o link do JIT e o autorun.txt, sem driver de UI" \
             "Eu abro a mao (o script so espera e pega o log)"
-        [ "$ESCOLHA" = 2 ] && mao=1
+        [ "$ESCOLHA" = 2 ] && SNX_IOS_SEM_SENHA=1
+        [ "$ESCOLHA" = 3 ] && mao=1
     fi
-    if [ -z "$mao" ] && ! ios_vpn; then
+    # SNX_IOS_SEM_SENHA=1 (Fernando, 2026-10-31): sem o driver de UI, que pede o codigo do iPhone a cada sessao (3 por
+    # execucao do jogo). O LocalDevVPN fica sem checagem: sem ele o JIT nao liga, e o log diz isso
+    local sem_senha=${SNX_IOS_SEM_SENHA:-}
+    [ -n "$mao" ] && sem_senha=""
+    if [ -z "$mao" ] && [ -z "$sem_senha" ] && ! ios_vpn; then
         erro "$IOS_PAROU"
         mkdir -p "$HOME/snx-lab/iphone/runs"; printf '%s\n' "$IOS_PAROU" > "$HOME/snx-lab/iphone/runs/.parou"
         return 1
@@ -814,6 +892,24 @@ jogar_com_toques() {
     if [ -n "$mao" ]; then
         info "Abra o StikDebug, ligue o JIT do ScarletNX e abra o jogo $gid no iPhone."
         read -r -p "Aperte Enter quando o jogo comecar a abrir: " _
+    elif [ -n "$sem_senha" ]; then
+        info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
+        local p pid
+        for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
+            pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" '$0 ~ p {print $1; exit}')
+            [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+        done
+        # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
+        : > "$dir/vazio.log"
+        phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
+        # o build de lab abre o jogo de Documents/autorun.txt (probes/_autorun-ios.patch) e apaga o arquivo
+        printf '%s\n' "$gid" > "$dir/autorun.txt"
+        if ! phone_put "$dir/autorun.txt" "Documents/autorun.txt"; then
+            printf '%s\n' "o autorun.txt nao foi para o iPhone (o iPhone responde?)" > "$HOME/snx-lab/iphone/runs/.parou"
+            return 1
+        fi
+        xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
+            > "$dir/jit.log" 2>&1 || :
     else
     info "Abrindo o StikDebug, ligando o JIT e tocando em Games e no jogo (sem toque seu)..."
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
@@ -856,6 +952,11 @@ jogar_com_toques() {
         wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
     fi
     [ -s "$dir/game.log" ] || fim=no-log
+    if grep -a -q "only for an attached debugger" "$dir/game.log" 2>/dev/null; then
+        erro "O JIT nao ligou: o LocalDevVPN esta ligado? (pasta $dir)"
+        printf '%s\n' "o JIT nao ligou (o LocalDevVPN esta ligado?)" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
     info "Resultado: $fim (pasta $dir)"
     [ "$fim" = crash ] && grep -a -m1 "FATAL\|Crash (signal" "$dir/game.log" | cut -c1-160
     return 0
@@ -1249,11 +1350,26 @@ historico() {
 # starts from the newest main with them on top (Fernando, 2026-10-31): before, a pass started from main alone, and the
 # game-A rounds stopped again at the svcBreak that the layout_for patch of 10-30 had fixed. 0 with no patch to give
 aceitos_diff() {
-    local out=$1 src=$2 c=$HOME/snx-lab/wt-commits mb
-    git -C "$c" rev-parse -q --verify logcls/aceitos > /dev/null 2>&1 || return 1
-    mb=$(git -C "$c" merge-base logcls/aceitos "$(git -C "$src" rev-parse HEAD)" 2>/dev/null) || return 1
-    git -C "$c" diff "$mb" logcls/aceitos -- src tests cmake CMakeLists.txt > "$out"
+    local out=$1 src=$2 c=$ACEITOS_WT mb
+    git -C "$c" rev-parse -q --verify "$ACEITOS_BRANCH" > /dev/null 2>&1 || return 1
+    mb=$(git -C "$c" merge-base "$ACEITOS_BRANCH" "$(git -C "$src" rev-parse HEAD)" 2>/dev/null) || return 1
+    git -C "$c" diff "$mb" "$ACEITOS_BRANCH" -- src tests cmake dist CMakeLists.txt > "$out"
     [ -s "$out" ]
+}
+# pendentes_na_base ACU ACUM: the patches whose commit is PENDENTE ($PENDENTES/*.diff, by round), each one that
+# applies on ACU after the others, into ACU and ACUM. 0 when one went in
+pendentes_na_base() {
+    local acu=$1 acum=$2 p n=0
+    for p in "$PENDENTES"/*.diff; do
+        [ -f "$p" ] || continue
+        if git -C "$acu" apply --recount "$p" 2>/dev/null; then
+            cat "$p" >> "$acum"; n=$((n + 1))
+        else
+            aviso "$(basename "$p") (commit pendente) nao aplica na base: ficou de fora"
+        fi
+    done
+    [ $n -gt 0 ] && info "Base: mais $n patch(es) com o commit pendente ($PENDENTES)."
+    [ $n -gt 0 ]
 }
 # instala_base_ios SRC DIFF: the app of the pass's base (main + the accepted patches + the lab's _*.patch) on the
 # iPhone, before round 1. Step 1 runs the app that is on the iPhone, which can be the build of any earlier pass
@@ -1277,8 +1393,10 @@ instala_base_ios() {
       SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
     git -C "$TESTE" checkout -q -- .
     # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
-    if [ $rc -eq 0 ] && ! grep -q 'ScarletNX .*-dirty' "$RODADAS/base-instalada.txt" &&
-        ! strings "$(ls -1dt "$HOME"/snx-lab/ios-signed/*/scarletnx.app | head -1)/scarletnx" | grep -q -- '-dirty (clang'; then
+    # grep -c, nao -q: com pipefail, o -q fecha o pipe, o strings leva SIGPIPE, e um app certo dava "sem os patches"
+    local app
+    app=$(ls -1dt "$HOME"/snx-lab/ios-signed/*/scarletnx.app | head -1)
+    if [ $rc -eq 0 ] && [ "$(strings "$app/scarletnx" | grep -c -- '-dirty (clang')" -eq 0 ]; then
         erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
         rc=1
     fi
@@ -1296,7 +1414,11 @@ etapa_auto() {
     # SNX_ATE_CORRIGIR=1 (Fernando, 2026-10-30): quando os 3 geradores nao mudam a falha, a rodada seguinte tenta de
     # novo com o historico das tentativas (status 4), ate o jogo passar da falha. Teto: SNX_MAX_RODADAS, 50 nesse modo
     local maxv=${SNX_MAX_RODADAS:-$([ -n "${SNX_ATE_CORRIGIR:-}" ] && echo 50 || echo 10)}
-    [ -n "${SNX_ATE_CORRIGIR:-}" ] && info "Modo ate corrigir: no maximo $maxv rodadas."
+    # SNX_EXPLORA=1, o teste exploratorio (Fernando, 2026-10-31): sem teto. Cada patch aceito vira commit (logcls/aceitos)
+    # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
+    [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
+    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+C."
+    elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
     local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
     : > "$acum"
@@ -1308,12 +1430,18 @@ etapa_auto() {
         git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
         if git -C "$acu" apply --recount "$acum"; then
             SRC=$acu
-            info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com os patches aceitos ($n arquivos de logcls/aceitos)."
+            info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com os patches aceitos ($n arquivos de $ACEITOS_BRANCH)."
+            pendentes_na_base "$acu" "$acum"
         else
             git -C "$acu" checkout -q -- .
             : > "$acum"
-            aviso "Os patches aceitos (logcls/aceitos) nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD): a passada parte so da main."
+            aviso "Os patches aceitos ($ACEITOS_BRANCH) nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD): a passada parte so da main."
         fi
+    elif ls "$PENDENTES"/*.diff > /dev/null 2>&1; then
+        local acu=$ACUM
+        [ -e "$acu/.git" ] || git -C "$src0" worktree add --detach "$acu" "$(git -C "$src0" rev-parse HEAD)" >/dev/null
+        git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
+        pendentes_na_base "$acu" "$acum" && SRC=$acu
     fi
     # no iPhone, a etapa 1 roda o app que esta la: o da base vai antes (o AUTO_FROM=7 comeca na etapa 7 e nao precisa)
     if [ "$TARGET" = ios ] && [ "${AUTO_FROM:-1}" -lt 7 ]; then
@@ -1328,7 +1456,9 @@ etapa_auto() {
     # modelos locais. Se ela nao muda a falha, a 2a usa os modelos do opencode (os gratis dele e os do OpenRouter). Se
     # tambem nao muda, a 3a usa o proprio Claude Code (claude-opus-5-5 e claude-sonnet-5-5, sem ferramentas). O Wally saiu
     # por causa das travas dele (a chave no 1Password). Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
-    VALIDA_OC=""
+    # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores:
+    # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
+    VALIDA_OC=1
     NIVEL=$((falhas % 3 + 1))
     case $NIVEL in
     2) info "== a rodada de antes nao mudou a falha: nesta, os geradores sao os modelos do opencode ==" ;;
@@ -1383,14 +1513,16 @@ etapa_auto() {
         # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
         historico
         local obj=falha
-        [ "$TARGET" != ios ] && obj=$(objetivo)
-        # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba
-        if [ "$TARGET" = sim ] && [ "$obj" = fps ]; then
+        # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
+        { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
+        # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps ainda nao e
+        # objetivo (o jogar_local do fps roda no Mac)
+        if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
             # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
             local nd=0 nb=0
             [ -s "$DESISTIDOS" ] && nd=$(grep -c . "$DESISTIDOS")
             [ -s "${BASE_DIFF:-}" ] && nb=$(grep -c '^diff --git' "$BASE_DIFF")
-            rel "FIM: nenhum aviso para tentar no simulador. $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps do simulador nao e objetivo."; exit 0
+            rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo."; exit 0
         fi
         printf '%s\n' "$obj" > "$RUN/objetivo.txt"
         # as capacidades do device (probe _vkcaps) vao para os fatos: em 2026-10-31 o Opus disse que o fix do
@@ -1519,9 +1651,10 @@ PY
         # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
         local v
         if [ -n "${VALIDA_OC:-}" ]; then
-            painel 4 "um modelo gratis do opencode confere o plano do modelo local"
-            v=$(python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
-            rel "4v. opencode, plano: $v"
+            painel 4 "o revisor (nivel $NIVEL) confere o plano"
+            [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+            v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
+            rel "4v. revisor nivel $NIVEL, plano: $v"
             case $v in PROBLEMA*)
                 export SNX_REVISAO=$RUN/valida-plan.txt
                 AUTO_PICK=1 etapa_plano
@@ -1599,9 +1732,10 @@ PY
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt
             if [ -n "${VALIDA_OC:-}" ]; then
-                painel 7 "um modelo gratis do opencode confere o patch do $modelo" "$nger"
-                v=$(python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
-                rel "7v. opencode, patch do $modelo: $v"
+                painel 7 "o revisor (nivel $NIVEL) confere o patch do $modelo" "$nger"
+                [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
+                rel "7v. revisor nivel $NIVEL, patch do $modelo: $v"
                 case $v in PROBLEMA*)
                     export SNX_REVISAO=$RUN/valida-patch.txt
                     mv "$RUN/patch.diff" "$RUN/patch-antes-da-revisao-$modelo.diff"   # sem diff novo, nada fica de antes
@@ -1712,11 +1846,19 @@ PY
         local commit
         commit=$(python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" 2>> "$RUN/commit.err")
         rel "10. commit: ${commit:-PENDENTE: commit_patch.py nao respondeu (commit.err)}"
+        # um commit PENDENTE (o 1Password travado, 2026-10-31): o patch vai para $PENDENTES, e as passadas seguintes o
+        # poem na base depois dos de $ACEITOS_BRANCH. commita-pendentes.sh faz os commits com o Fernando no Mac
+        case $commit in COMMIT*) ;; *)
+            mkdir -p "$PENDENTES"
+            cp "$RUN/patch.diff" "$PENDENTES/$(basename "$RUN").diff"
+            printf '%q ' env SNX_COMMIT_BRANCH="$ACEITOS_BRANCH" SNX_COMMIT_WT="$ACEITOS_WT" python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" > "$PENDENTES/$(basename "$RUN").cmd"
+            rel "10. o patch fica em $PENDENTES/$(basename "$RUN").diff: as proximas passadas partem dele" ;;
+        esac
         printf -- '- Commit: %s\n' "${commit:-PENDENTE}" >> "$HERE/PATCHES.md"
         case $resultado in
         # no Mac o objetivo e o proximo da lista (falha, aviso, fps): um aviso que sumiu leva ao aviso seguinte. Em
         # 2026-10-30 o game-M parou no FIM depois do ssl:s, e o pedido e seguir ate o jogo rodar limpo
-        MELHOROU*) if [ "$TARGET" != ios ]; then
+        MELHOROU*) if [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; then
                 rel "PROXIMA: $resultado com o patch de $modelo. A rodada seguinte parte deste patch."; exit 2
             fi
             rel "FIM: o jogo passou da falha com o patch de $modelo. Revise o patch antes de qualquer commit." ;;
@@ -1724,6 +1866,20 @@ PY
         esac
     )
     status=$?
+    # no teste exploratorio, um PAROU (a VPN, um modelo que nao respondeu, o iPhone bloqueado) tenta de novo, ate 3
+    # seguidos: a passada roda a noite inteira. A 3a parada seguida encerra, porque a causa e fixa
+    if [ -n "${SNX_EXPLORA:-}" ] && [ $status -eq 1 ]; then
+        paradas=$((${paradas:-0} + 1))
+        if [ $paradas -lt 3 ]; then
+            aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em 2 min."
+            sleep 120
+            status=3
+        else
+            erro "Teste exploratorio: 3 paradas seguidas. Encerro a passada (veja o relatorio.md da ultima rodada)."
+        fi
+    else
+        paradas=0
+    fi
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
@@ -2083,9 +2239,21 @@ fi
 # ("1" ou vazio). O loop antes so aparecia no fim, e so quando a frase dos 3 geradores saia (o simulador nunca a deu)
 escolhe_loop() {
     menu "Quantas rodadas?" "Normal: no maximo ${SNX_MAX_RODADAS:-10} rodadas, ate o nivel 3 da escala" \
-        "Ate corrigir: em loop ate o jogo passar da falha (no maximo ${SNX_MAX_RODADAS:-50} rodadas)"
-    LOOP=""
+        "Ate corrigir: em loop ate o jogo passar da falha (no maximo ${SNX_MAX_RODADAS:-50} rodadas)" \
+        "Exploratorio: sem teto, ate voce parar (Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte"
+    LOOP="" EXPLORA=""
     [ "$ESCOLHA" = 2 ] && LOOP=1
+    [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
+    return 0
+}
+# escolhe_senha: no iPhone, como o script abre o jogo -> SEM_SENHA (Fernando, 2026-10-31). O driver de UI pede o codigo
+# do iPhone a cada sessao, 3 vezes por execucao do jogo: sem ele, a passada roda a noite toda sozinha
+escolhe_senha() {
+    menu "Como abrir o jogo no iPhone?" \
+        "Digitando a senha: o driver de UI confere a VPN, toca no JIT e no jogo (pede o codigo do iPhone a cada sessao)" \
+        "Sem senha: o link do JIT e o autorun.txt, sem driver de UI (a VPN tem de estar ligada; roda a noite toda)"
+    SEM_SENHA=""
+    [ "$ESCOLHA" = 2 ] && SEM_SENHA=1
     return 0
 }
 # o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o game-A, depois o script dessa plataforma (Fernando,
@@ -2107,7 +2275,9 @@ plataforma() {
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
-        SNX_ATE_CORRIGIR=$LOOP bash "$HERE/$script" "$JOGO"
+        SEM_SENHA=""
+        [ "$script" = testar-iphone.sh ] && escolhe_senha
+        SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA bash "$HERE/$script" "$JOGO"
         # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
         local ultima
         ultima=$(ls -1td "$HERE"/testes/20*/ 2>/dev/null | head -1)
@@ -2136,7 +2306,8 @@ while true; do
         "Trocar de rodada" \
         "Sair"
     case $ESCOLHA in
-    0) escolhe_loop; SNX_ATE_CORRIGIR=$LOOP etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
+    0) escolhe_loop; SEM_SENHA=""; [ "$TARGET" = ios ] && escolhe_senha
+       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
     7) etapa_patch ;; 8) etapa_teste ;; 9) etapa_instalar_teste; pausa ;; 10) etapa_jogar_teste ;; 11) etapa_avaliar ;;
     12) trocar_rodada ;; *) sair ;;
     esac
