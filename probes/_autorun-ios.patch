@@ -1,17 +1,8 @@
-commit cdd31bd854de7842c5aac7a790c6c2ff008bcc45
-Author: odntht <odntht@gmail.com>
-Date:   Tue Oct 27 00:57:57 2026 -0300
-
-    [lab] Play the game named in autorun.txt on iOS (from 4fcdba6c), and open Games when no finger can
-    
-    Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
-
-
 diff --git a/src/gui/main.c b/src/gui/main.c
-index 78132ed4..977b2108 100644
+index e21227c1..8ffcc237 100644
 --- a/src/gui/main.c
 +++ b/src/gui/main.c
-@@ -15238,6 +15238,56 @@ int snx_gui_migrate(const char* self, const char* option) {
+@@ -16696,6 +16696,56 @@ int snx_gui_migrate(const char* self, const char* option) {
      return 2;
  }
  #endif
@@ -68,7 +59,22 @@ index 78132ed4..977b2108 100644
  int snx_gui_main(const char* self) {
      App app;
      if (!initialize(&app, self)) {
-@@ -15287,6 +15337,9 @@ int snx_gui_main(const char* self) {
+@@ -16728,6 +16778,14 @@ int snx_gui_main(const char* self) {
+         return 1;
+     }
+     open_files(&app); /* here, not in initialize(), so the tests keep their own */
++#ifdef SNX_IOS
++    { /* LAB: a scripted run (autorun.txt) skips the setup, whose pages wait for a finger (a notice of a new version
++         held the autorun on 2026-11-02) */
++        char* lab_autorun = app.data_dir ? snx_path_join(app.data_dir, "autorun.txt") : NULL;
++        if (lab_autorun && snx_is_file(lab_autorun)) snx_setup_skip = 1;
++        free(lab_autorun);
++    }
++#endif
+     setup_start(&app);
+     app.games_fresh = true;
+     watch_start(&app);
+@@ -16745,6 +16803,9 @@ int snx_gui_main(const char* self) {
          while (SDL_PollEvent(&e)) event(&app, &e);
          pads_repeat(&app);
          pump(&app);

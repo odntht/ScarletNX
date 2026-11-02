@@ -19,7 +19,7 @@ for volta in $(seq 1 "$voltas"); do
     mkdir -p "$d"
     pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk '/ScarletNX.app\/scarletnx/ {print $1; exit}')
     [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" > /dev/null 2>&1
-    : > "$d/vazio.log"; phone_put "$d/vazio.log" "$glog" || :
+    printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$d/vazio.log"; phone_put "$d/vazio.log" "$glog" || :
     printf '%s\n' "$id" > "$d/autorun.txt"; phone_put "$d/autorun.txt" Documents/autorun.txt || { say "PAROU: o iPhone nao responde"; exit 1; }
     limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > /dev/null 2>&1 || { say "PAROU: o app nao abriu"; exit 1; }
     t0=$(date +%s) fim="" pc="" u_antes="" parado=0
@@ -37,6 +37,10 @@ for volta in $(seq 1 "$voltas"); do
     done
     # the wait of the run, for classify.py --morte: a log that stops long before it, with no FATAL, is a kill by the system
     printf '%s\n' "$(( $(date +%s) - t0 ))" > "$d/duracao.txt"
+    if ! grep -a -q '^\[ *[0-9]' "$d/game.log" 2> /dev/null; then
+        say "volta $volta: PAROU: o jogo nao abriu, o log so tem a marca da limpeza (capturas: nenhuma, veja o iPhone)"
+        exit 1
+    fi
     ultimo=$(grep -a -o '^\[ *[0-9.]*\]' "$d/game.log" | tail -1 | tr -d '[] ')
     fps=$(grep -a 'perf:' "$d/game.log" | tail -1 | grep -o '[0-9.]* frames a second' | cut -d' ' -f1)
     pc=$(printf '%s' "$fim" | grep -o 'reached code at [0-9a-f]* that the recompiler missed' | awk '{print $4}')

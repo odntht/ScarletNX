@@ -1017,7 +1017,9 @@ jogar_com_toques() {
             [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
         done
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
-        : > "$dir/vazio.log"
+        # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
+        # started left the log of the run before as this run's (2026-11-02, a notice of the setup held the autorun)
+        printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
         phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
         # o build de lab abre o jogo de Documents/autorun.txt (probes/_autorun-ios.patch) e apaga o arquivo
         printf '%s\n' "$gid" > "$dir/autorun.txt"
@@ -1078,6 +1080,11 @@ jogar_com_toques() {
     done
     # o tempo da espera: um log que para muito antes dele, sem FATAL, e o sistema que fechou o app (classify.py --morte)
     printf '%s\n' "$(( $(date +%s) - t0 ))" > "$dir/duracao.txt"
+    # no line of the game: the game never started (the marker of the clear is all), not a result
+    if ! grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null; then
+        aviso "O jogo nao abriu: o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        : > "$dir/game.log"; rm -f "$dir/parado.txt"; fim=no-log
+    fi
     if [ -n "$ui" ]; then
         kill "$ui" 2>/dev/null || :
         wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
