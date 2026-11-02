@@ -1,11 +1,11 @@
 diff --git a/src/nx/runtime/platform/backend/sdl3.c b/src/nx/runtime/platform/backend/sdl3.c
-index 747cd8a0..c151e27b 100644
+index 0395523..e0196ea 100644
 --- a/src/nx/runtime/platform/backend/sdl3.c
 +++ b/src/nx/runtime/platform/backend/sdl3.c
-@@ -261,10 +261,68 @@ void backend_window_safe(int* x, int* y, int* w, int* h) {
-         backend_window_size(w, h);
-     }
+@@ -310,10 +310,68 @@ static void pressure_watch(void) {
+     dispatch_resume(g_pressure);
  }
+ #endif
 +/* LAB PROBE (not a fix, never commit): 1 for an input event, which the probe in lifecycle does not log */
 +static int probe_sdl_input(u32 type) {
 +    switch (type) {
