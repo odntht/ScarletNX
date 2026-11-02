@@ -1,0 +1,53 @@
+diff --git a/src/nx/gpu/vk/surface.c b/src/nx/gpu/vk/surface.c
+index b7b2453e..cdedd354 100644
+--- a/src/nx/gpu/vk/surface.c
++++ b/src/nx/gpu/vk/surface.c
+@@ -1755,6 +1755,31 @@ static u32 g_forced;    /* the present a failed allocation last forced a trim (+
+ static u32 g_oom;       /* the present an image allocation last found no memory (+1) */
+ static u64 g_oom_bytes; /* the smallest size that found none in that present */
+ u64 vk_mem_trimmed(void) { return g_trimmed; }
++/* LAB PROBE (not a fix, never commit): each vk_mem_trim that frees memory, one line each second at most with the trims
++   since the line before, the first 900 lines. The line gives the last trim: usage and budget before it, the bytes that
++   each kind gave, and its host time */
++static void probe_trim(u64 usage, u64 budget, u64 extra, int force, int short_of, u64 freed, const u64 by[3],
++                       u64 superseded, u64 took) {
++    static u64 next, trims, bytes, ns;
++    static u32 lines;
++    trims++;
++    bytes += freed;
++    ns += took;
++    u64 now = probe_ns();
++    if (now < next || lines >= 900) return;
++    next = now + 1000000000ull;
++    lines++;
++    LOG("probe: trim: %llu trims freed %llu MiB in %llu us since the line before. The last at present %u: %llu of "
++        "%llu MiB in use (with %llu MiB asked%s), freed %llu MiB (textures %llu, buffers %llu, render targets %llu, "
++        "of them superseded %llu)%s, in %llu us. %llu MiB freed in all\n",
++        (unsigned long long)trims, (unsigned long long)(bytes >> 20), (unsigned long long)(ns / 1000), g_vk_present,
++        (unsigned long long)(usage >> 20), (unsigned long long)(budget >> 20), (unsigned long long)(extra >> 20),
++        force ? ", forced by an allocation" : "", (unsigned long long)(freed >> 20), (unsigned long long)(by[0] >> 20),
++        (unsigned long long)(by[1] >> 20), (unsigned long long)(by[2] >> 20), (unsigned long long)(superseded >> 20),
++        short_of ? ", short of its mark" : "", (unsigned long long)(took / 1000),
++        (unsigned long long)(g_trimmed >> 20));
++    trims = bytes = ns = 0;
++}
+ void vk_mem_trim(u64 extra, int force) {
+     u64 usage, budget, need = 0;
+     if (force) {
+@@ -1772,6 +1797,7 @@ void vk_mem_trim(u64 extra, int force) {
+     } else if (usage <= budget / 100 * 90)
+         return;
+     SNX_ZONE_V(z, "vk mem trim", force);
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
+     /* What goes first is what can be had again without loss: textures (loaded again from memory), own buffers (copied
+        again), then render targets memory holds. Those unused for a second go down to 80% of the budget, room for what
+        comes next. The working set itself (unused for two presents) goes only to stay under 95%: freeing it to 80%
+@@ -1814,6 +1840,8 @@ void vk_mem_trim(u64 extra, int force) {
+     }
+     g_trimmed += freed;
+     if (short_of) g_trim_dry = g_vk_present + 1;
++    if (freed) /* LAB PROBE (not a fix, never commit): usage is before the trim, with extra in it */
++        probe_trim(usage - extra, budget, extra, force, short_of, freed, by, superseded, probe_ns() - probe_t0);
+     if (freed || short_of)
+         LOG_LIMIT(20,
+                   "vulkan: %llu of %llu MB budgeted in use%s: freed %llu MB of textures, %llu of buffers, %llu of "
