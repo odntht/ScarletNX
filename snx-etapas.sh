@@ -1162,6 +1162,17 @@ probes_sempre() {
         printf '%s\n' "$n"
     done
 }
+# probes_hash: o hash dos patches que vao no app da base (os _*.patch e as probes_sempre), pelo nome e pelo conteudo.
+# instala_base_ios o grava em $RODADAS/.probes-base, e cada rodada depois da 1a o compara (2026-11-02: a rodada 3 nao
+# teve a probe nova, porque o app da base era mais velho que ela). So o iPhone guarda um app da base: o simulador aplica
+# as probes em cada build (jogar_sim), e o Mac roda a base da wt-main sem probes
+probes_hash() {
+    local p
+    (   cd "$HERE/probes" || exit 1
+        { for p in _*.patch; do [ -f "$p" ] && printf '%s\n' "$p"; done
+          for p in $(probes_sempre); do printf '%s.patch\n' "$p"; done; } | sort -u | while IFS= read -r p; do shasum -a 256 "$p"; done
+    ) | shasum -a 256 | cut -c1-16
+}
 
 # ---- etapa 6: medir (um build de lab com um patch de diagnostico, no iPhone, e as linhas "probe:" do log)
 # Os patches de diagnostico ficam em $HERE/probes/<nome>.patch, cada um com <nome>.txt dizendo o que registra.
@@ -1688,8 +1699,9 @@ instala_app_ios() {
     SNX_PROBE_PCS=${PROBE_PCS:-} nice -n 10 "$HERE/ios_sem_jit.sh" "$g" --tree "$TESTE" --keep $rec
 }
 instala_base_ios() {
-    local src=$1 diff=$2 extra rc=0
+    local src=$1 diff=$2 extra rc=0 hash
     echo desconhecido > "$RODADAS/.app-ios"   # o app do iPhone: base, teste ou desconhecido (os experimentos de ini)
+    hash=$(probes_hash)   # antes do build: uma probe que muda durante o build vale para a proxima base
     git -C "$TESTE" checkout -q -- . && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
     if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { git -C "$TESTE" checkout -q -- .; return 1; }; fi
     for extra in "$HERE"/probes/_*.patch; do
@@ -1704,7 +1716,7 @@ instala_base_ios() {
     done
     # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
     # nao dizia o que a wt-test tinha na hora do build
-    { printf 'base: %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
+    { printf 'base: %s, probes %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)" "$hash"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
     python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1 ||
         { erro "A base nao compila ($RODADAS/base-instalada.txt)."; git -C "$TESTE" checkout -q -- .; return 1; }
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
@@ -1718,7 +1730,7 @@ instala_base_ios() {
         erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
         rc=1
     fi
-    [ $rc -eq 0 ] && echo base > "$RODADAS/.app-ios"
+    [ $rc -eq 0 ] && { echo base > "$RODADAS/.app-ios"; printf '%s\n' "$hash" > "$RODADAS/.probes-base"; }
     return $rc
 }
 # t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
@@ -1979,6 +1991,17 @@ etapa_auto() {
     fi
     while [ $volta -le "$maxv" ] && { [ $status -eq 2 ] || [ $status -eq 3 ] || [ $status -eq 4 ]; }; do
     info "== rodada automatica $volta de $maxv =="
+    # as probes mudaram depois do app da base (o hash de probes_hash): a base de novo antes da rodada. Em 2026-11-02 a
+    # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
+    BASE_NOVA=""
+    if [ "$TARGET" = ios ] && [ $volta -gt 1 ] && [ "$(probes_hash)" != "$(cat "$RODADAS/.probes-base" 2>/dev/null)" ]; then
+        info "As probes mudaram depois do app da base: instalando a base de novo antes da rodada $volta..."
+        if instala_base_ios "$SRC" "$acum"; then
+            BASE_NOVA="o app da base foi refeito antes desta rodada, porque as probes mudaram (probes $(cat "$RODADAS/.probes-base"))"
+        else
+            BASE_NOVA="as probes mudaram, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
+        fi
+    fi
     # Fernando, 2026-10-30: depois de 3 rodadas seguidas que nao mudaram a falha, um modelo gratis do opencode confere o
     # que os modelos locais fizeram (o plano e cada patch). Os modelos locais continuam escrevendo o plano e o codigo
     # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. A 1a rodada usa os
@@ -2035,6 +2058,7 @@ etapa_auto() {
         novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
         printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
+        [ -n "${BASE_NOVA:-}" ] && rel "base: $BASE_NOVA"
         painel 2 "o resumo do log (--scan-log): se o jogo falhou, os avisos e o fps"
         etapa_scan
         novo scan.json || { rel "PAROU: a etapa 2 nao fez o resumo"; exit 1; }

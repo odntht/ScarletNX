@@ -18,8 +18,8 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
-eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
-for f in t_falha secs_do_teste memoria_nos_fatos; do
+eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
+for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash; do
     declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh"; exit 2; }
 done
 rel() { :; }
@@ -95,6 +95,21 @@ if [ -s "$T/gpu-oom/jogo.log" ] && [ -s "$T/morte-silenciosa/jogo.log" ]; then
     casos=$((casos + 1))
     compara cruzado "$OUT/cruzado.txt" "$T/cruzado.esperado.txt" || falhas=$((falhas + 1))
 fi
+# o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
+# outro com uma probe da base mudada ou nova
+(   mkdir -p "$OUT/ph"; cp -R "$HERE/probes" "$OUT/ph/probes"; HERE=$OUT/ph
+    h0=$(probes_hash); h1=$(probes_hash)
+    printf '# lab\n' >> "$HERE/probes/pcs-at.patch"; h2=$(probes_hash)
+    printf '# lab\n' >> "$HERE/probes/vma-heaps.patch"; h3=$(probes_hash)
+    printf 'x\n' > "$HERE/probes/nova-probe.patch"; h4=$(probes_hash)
+    echo "o mesmo hash duas vezes: $([ "$h0" = "$h1" ] && echo sim || echo nao)"
+    echo "o mesmo hash com a pcs-at mudada: $([ "$h0" = "$h2" ] && echo sim || echo nao)"
+    echo "outro hash com a vma-heaps mudada: $([ "$h2" != "$h3" ] && echo sim || echo nao)"
+    echo "outro hash com uma probe nova: $([ "$h3" != "$h4" ] && echo sim || echo nao)"
+    echo "o hash tem 16 caracteres: $([ ${#h0} = 16 ] && echo sim || echo nao)"
+) > "$OUT/probes-hash.txt" 2>&1
+casos=$((casos + 1))
+compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falhas=$((falhas + 1))
 # a etapa das melhorias (melhorias.py), numa rodada de exemplo, sem modelo
 if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     casos=$((casos + 1))
