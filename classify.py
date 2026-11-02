@@ -42,7 +42,8 @@ def compact(d):
 # GUEST_CRASH, GPU_DRIVER_CRASH and ADDRESS_SPACE_RESERVE_FAILED. The out-of-memory line is in the log (the probe
 # vma-heaps, the vulkan: line) or in the app console lines at its end, so a search finds it. Only for a failure: an
 # out-of-memory that the runtime survives is a warning
-OOM = re.compile(r"VK_ERROR_OUT_OF_DEVICE_MEMORY|probe: oom\b")
+# "vulkan: out of memory, heap" and "... with N descriptor pools": the runtime's own report since bb0ba146 (device.c)
+OOM = re.compile(r"VK_ERROR_OUT_OF_DEVICE_MEMORY|probe: oom\b|vulkan: out of memory(?:,| with)")
 
 
 def log_of(scan_path):
