@@ -117,3 +117,11 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: gravar em duracao.txt o tempo desde o launch do app, nao desde o fim dos toques, ou usar o tempo do log no inicio da espera como base. O classify.py --morte ja nao depende disso quando ha parado.txt, mas o texto engana o plano
   - origem: sessao Claude Code
   - chave: sessao:duracao-negativa
+- **M014**, aberta: o autoteste nao roda o plan.py, e um scan.json com failure em texto parou o planejador
+  - data: 2026-11-02
+  - rodada: a passada 9 de 2026-11-02 (ios)
+  - arquivo: testa-pipeline.sh, plan.py
+  - evidencia: /tmp/claude-501/passada-semjit9.out ("plan.py, line 281 ... AttributeError: 'str' object has no attribute 'get'", depois "PAROU: o planejador nao respondeu")
+  - mudanca: no testa-pipeline.sh, rodar a parte do plan.py que le o scan.json e monta os fatos (sem chamar o modelo, com uma opcao de so montar o prompt), para cada caso. Os commits 94b50ff e 66bc23e ja corrigiram o formato
+  - origem: sessao Claude Code
+  - chave: sessao:autoteste-plan
