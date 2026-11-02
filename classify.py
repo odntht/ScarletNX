@@ -159,8 +159,11 @@ def killed(log_path, run_dir=None):
     stop = next((os.path.join(x, "parado.txt") for x in ([run_dir] if run_dir else [])
                  if os.path.exists(os.path.join(x, "parado.txt"))), None)
     low = bool(stop) or (mem is not None and mem[2] is not None and mem[2] < LOW_FREE and last - mem[0] < 5)
-    if secs is None or secs - last < (2 if low else GAP):
+    # with parado.txt no gap is needed: the clock of the wait can start after the game (42 s against a log of 72 s)
+    if not stop and (secs is None or secs - last < (2 if low else GAP)):
         return None
+    if secs is None:
+        secs, how = last, "unknown, the log stopped (parado.txt)"
     k = {"last_line_s": last, "run_s": round(secs, 1), "run_s_source": how, "gap_s": round(secs - last, 1)}
     if mem:
         k.update(memory_at_s=mem[0], footprint_mib=mem[1], free_mib=mem[2], memory_source=mem[3])
