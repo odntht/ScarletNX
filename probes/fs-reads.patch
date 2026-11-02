@@ -1,5 +1,5 @@
 diff --git a/src/nx/hle/filesystem/fs.c b/src/nx/hle/filesystem/fs.c
-index f1106e23..eb9238f0 100644
+index 937b9954..68f3d4b8 100644
 --- a/src/nx/hle/filesystem/fs.c
 +++ b/src/nx/hle/filesystem/fs.c
 @@ -33,6 +33,8 @@
@@ -67,13 +67,13 @@ index f1106e23..eb9238f0 100644
      R_SUCCEED();
  }
 diff --git a/src/nx/hle/filesystem/fs.h b/src/nx/hle/filesystem/fs.h
-index 3a8dd20f..de726aac 100644
+index 393315ee..e38e606e 100644
 --- a/src/nx/hle/filesystem/fs.h
 +++ b/src/nx/hle/filesystem/fs.h
-@@ -12,6 +12,8 @@
- 
- /* Indexes the game's data folder and maps RomFS and ExeFS for the run. Called once, before any guest file is loaded */
- void fs_init(const char* keys, const char* title_keys);
+@@ -15,6 +15,8 @@ void fs_init(const char* keys, const char* title_keys);
+ /* save_layout=global's saves under root (the data folder's save/), this title's folders there now grafted: after the
+    users are known, before the game runs (fs.c's save_global) */
+ void fs_saves_init(const char* root);
 +/* LAB PROBE (not a fix, never commit): log the recent reads whose buffer holds one of the values */
 +void fs_probe_reads_covering(const u64* values, int n);
  extern u64 g_fs_bytes_read, g_fs_bytes_written; /* the game's file I/O, for the rate plot */
