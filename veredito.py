@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# veredito.py RUN OBJ ALVO FPS_BEFORE FPS_AFTER [GAME_RUN_DIR]: the verdict of step 10 (MELHOROU, MUDOU, PIOROU, IGUAL),
+# from RUN/scan.json (the run without the patch) and RUN/jogo-com-patch.scan.json and .log (the run with it).
+# GAME_RUN_DIR is the folder of the run with the patch (~/snx-lab/iphone/runs/<data>-<id>), for its screenshots.
+# Prints the verdict on one line. Writes the shader counts and the brightness to RUN/tela.txt.
+# Env: HERE (the logcls folder, for silences.py), TARGET (ios, macos, sim).
+# A run can pass the old failure because the game draws nothing: shaders that MoltenVK does not compile ("Shader
+# library compile failed" in the app console), failed pipelines, a black screen. A game that draws nothing allocates
+# less, so a GPU out-of-memory goes away, and the verdict from the log alone said MELHOROU. Now such a run is MUDOU
+# with the reason (2026-11-02).
+import json, os, subprocess, sys
+OUT = []
+
+
+def say(s):
+    OUT.append(s)
+
+
+r, obj, alvo, fa, fb = sys.argv[1:6]
+game_dir = sys.argv[6] if len(sys.argv) > 6 else ""
+a = json.load(open(os.path.join(r, "scan.json"))); b = json.load(open(os.path.join(r, "jogo-com-patch.scan.json")))
+sa, sb = a.get("signature") or a.get("outcome"), b.get("signature") or b.get("outcome")
+# the offset of a crash changes from run to run (three offsets in one function of the Mac's game-A, 2026-10-29): a crash
+# compares by its kind and module, always. An unstable signature (instavel.txt) does the same for any failure
+if os.path.exists(os.path.join(r, "instavel.txt")) or (a.get("outcome") or "").startswith("crash"):
+    import re
+    sa, sb = (re.sub(r"\+[0-9a-f]+\b", "", x or "") for x in (sa, sb))
+if obj == "aviso":
+    # "area kind what" and the message of each item: the goal of a short "what" is in that form (2026-10-30)
+    texts = "\n".join("%s %s %s %s" % (x.get("area", ""), x.get("kind", ""), x.get("what", ""), x.get("message", ""))
+                      for x in b.get("missed", []) + b.get("warnings", []))
+    if b.get("outcome") != "no failure logged":
+        say("PIOROU: o patch fez o jogo falhar (%s)" % sb)
+    elif (sil := subprocess.run([sys.executable, "-I", os.path.join(os.environ["HERE"], "silences.py"), r],
+                                capture_output=True, text=True)).returncode:
+        say("REJEITADO: %s" % sil.stdout.strip() if "rejected patch" in sil.stdout else
+              "ESCONDE: o patch so tira a linha do aviso, o que o aviso descreve continua")
+    elif alvo and alvo not in texts:
+        # o aviso sumiu, mas um aviso novo e sinal de estrago: em 2026-10-30 um patch fez um cabecalho do pushbuffer
+        # comer a palavra seguinte, e "gpu class 0" apareceu duas vezes. O juiz tinha dito MELHOROU
+        # a host pointer ("image 0x10fa38500") changes from run to run: on 2026-10-30 the same warning of the
+        # simulator, 4 times in each run before the patch, counted as new. Guest values (no 0x, "handle 00000130") stay
+        import re
+        def key(x):
+            return (x.get("area"), x.get("kind"),
+                    re.sub(r"\b0x[0-9a-f]{6,}\b", "0xADDR", str(x.get("what") or x.get("message") or "")))
+        antes = {key(x) for x in a.get("missed", []) + a.get("warnings", [])}
+        novos = [k for k in {key(x) for x in b.get("missed", []) + b.get("warnings", [])} - antes if alvo not in k[2]]
+        if novos:
+            say("PIOROU: o aviso \"%s\" sumiu, mas apareceu %s" % (alvo, "; ".join("%s %s %s" % k for k in novos[:3])))
+        else:
+            say("MELHOROU: o aviso \"%s\" sumiu" % alvo)
+    else:
+        say("IGUAL: o aviso \"%s\" continua" % alvo)
+elif obj == "fps":
+    if b.get("outcome") != "no failure logged":
+        say("PIOROU: o patch fez o jogo falhar (%s)" % sb)
+    elif fa and fb and float(fb) > float(fa) * 1.05:
+        say("MELHOROU: %s fps para %s fps" % (fa, fb))
+    else:
+        say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
+elif sb == sa:
+    say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, b.get("seconds")))
+elif b.get("outcome") == "no failure logged":
+    say("MELHOROU: sem falha no log com o patch (%s s de jogo)" % b.get("seconds"))
+else:
+    say("MUDOU: antes %s, com o patch %s (%s s)" % (sa, sb, b.get("seconds")))
+
+
+# ---- the screen and the shaders (2026-11-02): an improvement that draws nothing is a change, not an improvement
+def pipeline_failures(log):
+    """(console "Shader library compile failed" lines, log "vkCreateGraphicsPipelines(...) failed" lines)."""
+    sl = gp = 0
+    if os.path.exists(log):
+        for line in open(log, encoding="utf-8", errors="replace"):
+            if line.startswith("[console]") and "Shader library compile failed" in line:
+                sl += 1
+            elif "vkCreateGraphicsPipelines(" in line and "failed" in line:
+                gp += 1
+    return sl, gp
+
+
+def last_shot(d):
+    import glob
+    if not d:
+        return None
+    shots = sorted(p for p in glob.glob(os.path.join(d, "shots", "*.png")) if not os.path.basename(p).startswith("menu-"))
+    # the Mac writes one picture, shot.ppm (--shot)
+    shots = shots or sorted(glob.glob(os.path.join(d, "shot*.png")) + glob.glob(os.path.join(d, "shot*.ppm")),
+                            key=os.path.getmtime)
+    return shots[-1] if shots else None
+
+
+def brightness(png):
+    """The mean luma (0 to 255) of the picture, from a 32x32 BMP that sips makes (macOS has no PIL). A binary PPM (P6,
+    8 bits) is read directly, with one pixel of each 64."""
+    import tempfile
+    if png.endswith(".ppm"):
+        import re
+        data = open(png, "rb").read()
+        m = re.match(rb"P6\s+(?:#[^\n]*\s+)*(\d+)\s+(\d+)\s+(\d+)\s", data)
+        if not m or int(m.group(3)) > 255:
+            return None
+        px = data[m.end():]
+        tot = n = 0
+        for i in range(0, len(px) - 2, 3 * 64):
+            tot += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]
+            n += 1
+        return tot / n if n else None
+    with tempfile.TemporaryDirectory() as t:
+        out = os.path.join(t, "s.bmp")
+        if subprocess.run(["sips", "-z", "32", "32", "-s", "format", "bmp", png, "--out", out],
+                          capture_output=True).returncode or not os.path.exists(out):
+            return None
+        b = open(out, "rb").read()
+    off = int.from_bytes(b[10:14], "little")
+    w = int.from_bytes(b[18:22], "little", signed=True)
+    h = abs(int.from_bytes(b[22:26], "little", signed=True))
+    step = int.from_bytes(b[28:30], "little") // 8
+    if step < 3 or w <= 0:
+        return None
+    row = (w * step + 3) & ~3
+    tot = n = 0
+    for y in range(h):
+        px = b[off + y * row: off + y * row + w * step]
+        for x in range(0, len(px) - 2, step):
+            tot += 0.0722 * px[x] + 0.7152 * px[x + 1] + 0.2126 * px[x + 2]
+            n += 1
+    return tot / n if n else None
+
+
+# a black game screen with the touch controls of the iPhone gives 12 to 13, a scene of the game-A 27 to 47 (2026-11-02)
+DARK = float(os.environ.get("SNX_TELA_PRETA", "20"))
+MANY = int(os.environ.get("SNX_PIPELINES_FALHAS", "5"))
+verdict = OUT[0] if OUT else ""
+sl, gp = pipeline_failures(os.path.join(r, "jogo-com-patch.log"))
+sl0, gp0 = pipeline_failures(os.path.join(r, "jogo.log"))
+shot = last_shot(game_dir)
+lum = brightness(shot) if shot and os.environ.get("TARGET") != "sim" else None   # the simulator draws black (Metal)
+extra = []
+if sl or gp:
+    extra.append("%d shader libraries and %d graphics pipelines failed with the patch (%d and %d without it)" % (sl, gp, sl0, gp0))
+if lum is not None:
+    extra.append("the last screenshot (%s) has a mean brightness of %.0f of 255" % (os.path.basename(shot), lum))
+if verdict.startswith("MELHOROU"):
+    why = []
+    if lum is not None and lum < DARK:
+        why.append("a tela esta preta (brilho %.0f, abaixo de %.0f)" % (lum, DARK))
+    if sl + gp >= MANY:
+        why.append("%d bibliotecas de shader e %d pipelines graficos falharam (%d e %d sem o patch)" % (sl, gp, sl0, gp0))
+    if why:
+        verdict = "MUDOU: o jogo passou da falha de antes, mas %s. Antes: %s" % ("; ".join(why), verdict.split(": ", 1)[-1])
+# one line on stdout: the callers keep it as the verdict (jogo.txt, the diary, the commit). The counts go to tela.txt
+print(verdict)
+with open(os.path.join(r, "tela.txt"), "w") as f:
+    f.write("".join("- %s\n" % e for e in extra))

@@ -1713,6 +1713,17 @@ instala_base_ios() {
     fi
     return $rc
 }
+# t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
+t_falha() { grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$1" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ '; }
+# secs_do_teste LOG: o tempo do jogo na etapa 10 do iPhone, pelo menos o dobro do tempo da falha de LOG (60 a 600 s). Em
+# 2026-11-02 dois patches deram MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s
+secs_do_teste() {
+    local tb s=60
+    tb=$(t_falha "$1")
+    [ -n "$tb" ] && [ $((tb * 2)) -gt $s ] && s=$((tb * 2))
+    [ $s -gt 600 ] && s=600
+    printf '%s\n' "$s"
+}
 # memoria_nos_fatos: a linha do tempo da memoria antes da falha (memoria.py) vai para os fatos do planejador e, uma vez
 # por rodada, para o diario da falha. Em 2026-11-02 o game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
 # que achou a causa foi ler o que cresceu antes da falha: os descriptor pools de 5 para 15 em 0,3 s
@@ -2243,6 +2254,7 @@ PY
             else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi
             {   # o historico que o proximo gerador le (gen_patch.py): o que ja foi tentado e o que o jogo disse
                 printf '## %s, %s: %s\n' "$(date '+%H:%M')" "$modelo" "${resultado:-sem resultado}"
+                [ -s "$RUN/tela.txt" ] && cat "$RUN/tela.txt"   # as bibliotecas de shader, os pipelines e o brilho da tela
                 grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20
                 if [ -s "$RUN/jogo-com-patch.log" ] && grep -q 'probe:' "$RUN/jogo-com-patch.log"; then
                     printf 'What the game saw with this patch (probe lines that changed against the run without it):\n'
@@ -2644,11 +2656,9 @@ etapa_jogar_teste() {
         antes=$(date +%s)
         # o jogo com o patch roda pelo menos o dobro do tempo em que a base falhou: em 2026-11-02 dois patches deram
         # MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s. Um veredito antes da hora da falha nao prova nada
-        local tbase secs_t=60
-        tbase=$(grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$RUN/jogo.log" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ ')
-        [ -n "$tbase" ] && [ $((tbase * 2)) -gt $secs_t ] && secs_t=$((tbase * 2))
-        [ $secs_t -gt 600 ] && secs_t=600
-        [ $secs_t -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $tbase s."
+        local secs_t
+        secs_t=$(secs_do_teste "$RUN/jogo.log")
+        [ "$secs_t" -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $(t_falha "$RUN/jogo.log") s."
         jogar_com_toques "$gid" "$secs_t"
     fi
     if [ "$TARGET" = ios ]; then
@@ -2662,58 +2672,12 @@ etapa_jogar_teste() {
     cp "${d%/}/game.log" "$RUN/jogo-com-patch.log"
     "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
     python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
-    HERE="$HERE" python3 -I - "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" \
-        "$(fps_do "$RUN/jogo-com-patch.log")" > "$RUN/jogo.txt" <<'PY'
-import json, os, subprocess, sys
-r, obj, alvo, fa, fb = sys.argv[1:6]
-a = json.load(open(os.path.join(r, "scan.json"))); b = json.load(open(os.path.join(r, "jogo-com-patch.scan.json")))
-sa, sb = a.get("signature") or a.get("outcome"), b.get("signature") or b.get("outcome")
-# the offset of a crash changes from run to run (three offsets in one function of the Mac's game-A, 2026-10-29): a crash
-# compares by its kind and module, always. An unstable signature (instavel.txt) does the same for any failure
-if os.path.exists(os.path.join(r, "instavel.txt")) or (a.get("outcome") or "").startswith("crash"):
-    import re
-    sa, sb = (re.sub(r"\+[0-9a-f]+\b", "", x or "") for x in (sa, sb))
-if obj == "aviso":
-    # "area kind what" and the message of each item: the goal of a short "what" is in that form (2026-10-30)
-    texts = "\n".join("%s %s %s %s" % (x.get("area", ""), x.get("kind", ""), x.get("what", ""), x.get("message", ""))
-                      for x in b.get("missed", []) + b.get("warnings", []))
-    if b.get("outcome") != "no failure logged":
-        print("PIOROU: o patch fez o jogo falhar (%s)" % sb)
-    elif (sil := subprocess.run([sys.executable, "-I", os.path.join(os.environ["HERE"], "silences.py"), r],
-                                capture_output=True, text=True)).returncode:
-        print("REJEITADO: %s" % sil.stdout.strip() if "rejected patch" in sil.stdout else
-              "ESCONDE: o patch so tira a linha do aviso, o que o aviso descreve continua")
-    elif alvo and alvo not in texts:
-        # o aviso sumiu, mas um aviso novo e sinal de estrago: em 2026-10-30 um patch fez um cabecalho do pushbuffer
-        # comer a palavra seguinte, e "gpu class 0" apareceu duas vezes. O juiz tinha dito MELHOROU
-        # a host pointer ("image 0x10fa38500") changes from run to run: on 2026-10-30 the same warning of the
-        # simulator, 4 times in each run before the patch, counted as new. Guest values (no 0x, "handle 00000130") stay
-        import re
-        def key(x):
-            return (x.get("area"), x.get("kind"),
-                    re.sub(r"\b0x[0-9a-f]{6,}\b", "0xADDR", str(x.get("what") or x.get("message") or "")))
-        antes = {key(x) for x in a.get("missed", []) + a.get("warnings", [])}
-        novos = [k for k in {key(x) for x in b.get("missed", []) + b.get("warnings", [])} - antes if alvo not in k[2]]
-        if novos:
-            print("PIOROU: o aviso \"%s\" sumiu, mas apareceu %s" % (alvo, "; ".join("%s %s %s" % k for k in novos[:3])))
-        else:
-            print("MELHOROU: o aviso \"%s\" sumiu" % alvo)
-    else:
-        print("IGUAL: o aviso \"%s\" continua" % alvo)
-elif obj == "fps":
-    if b.get("outcome") != "no failure logged":
-        print("PIOROU: o patch fez o jogo falhar (%s)" % sb)
-    elif fa and fb and float(fb) > float(fa) * 1.05:
-        print("MELHOROU: %s fps para %s fps" % (fa, fb))
-    else:
-        print("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
-elif sb == sa:
-    print("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, b.get("seconds")))
-elif b.get("outcome") == "no failure logged":
-    print("MELHOROU: sem falha no log com o patch (%s s de jogo)" % b.get("seconds"))
-else:
-    print("MUDOU: antes %s, com o patch %s (%s s)" % (sa, sb, b.get("seconds")))
-PY
+    # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
+    # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
+    rm -f "$RUN/tela.txt"
+    HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+        "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+    [ -s "$RUN/tela.txt" ] && info "$(cat "$RUN/tela.txt")"
     cat "$RUN/jogo.txt"
     if [ -z "$AUTO" ] && [ -s "$RUN/jogo.txt" ]; then
         candidato_tira "$(cat "$RUN/.candidato" 2>/dev/null)"; rm -f "$RUN/.candidato"
