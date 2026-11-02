@@ -2132,6 +2132,12 @@ PY
                 # SEM PROVA (Fernando, 2026-11-01): o patch segue a dica de outro emulador, e so o jogo prova esse passo.
                 # Ele vai para o teste e para o jogo, que decidem
                 case $v in SEM\ PROVA*) rel "7w. $modelo: patch sem prova medida, da dica de outro emulador: o teste e o jogo decidem" ;; esac
+                # a candidate of the queue that the reviewer refuses leaves the queue: it has no generator to write it
+                # again. In pass 3 of 2026-11-02 the same refused candidate came back in each round
+                case $v in PROBLEMA*) if [ -n "$cand_file" ]; then
+                    rel "7c. $modelo: o revisor recusou o candidato, que sai da fila"
+                    candidato_tira "$cand_file"; continue
+                fi ;; esac
                 case $v in PROBLEMA*)
                     export SNX_REVISAO=$RUN/valida-patch.txt
                     mv "$RUN/patch.diff" "$RUN/patch-antes-da-revisao-$modelo.diff"   # sem diff novo, nada fica de antes
