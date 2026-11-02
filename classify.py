@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # classify.py MODEL SCAN...: one scan-log JSON in, one classification JSON out, through Ollama.
-import json, re, sys, time, urllib.request
+# classify.py --morte SCAN LOG [RUN_DIR]: when the log stops before the end of the run with no failure line, writes the
+# death into SCAN as the failure (outcome "killed by system") and prints it. RUN_DIR is the folder of the run.
+import json, os, re, sys, time, urllib.request
 
 CATS = ["ADDRESS_SPACE_RESERVE_FAILED", "GUEST_HEAP_INIT_FAILED", "HOST_THREAD_LIMIT", "JIT_NOT_ENABLED",
-        "CODE_MISSED_BY_RECOMPILER", "GPU_OOM", "GPU_DRIVER_CRASH", "HOST_ABORT_OOM_OR_DRIVER", "GUEST_CRASH",
+        "CODE_MISSED_BY_RECOMPILER", "KILLED_BY_SYSTEM", "GPU_OOM", "GPU_DRIVER_CRASH", "HOST_ABORT_OOM_OR_DRIVER", "GUEST_CRASH",
         "SERVICE_COMMAND_MISSING", "NO_FAILURE"]
 SYSTEM = """You classify one ScarletNX run summary. ScarletNX runs recompiled Switch games.
 The input is the JSON output of `scarletnx --scan-log`.
@@ -14,6 +16,7 @@ Categories:
 - HOST_THREAD_LIMIT: the runtime cannot start a host thread for a guest thread.
 - JIT_NOT_ENABLED: iOS does not let the app make memory executable, because JIT is not enabled.
 - CODE_MISSED_BY_RECOMPILER: the game reached code that the recompiler missed.
+- KILLED_BY_SYSTEM: the log stops long before the end of the run, with no FATAL, crash or shutdown line: the system ended the app (iOS jetsam, for its memory).
 - GPU_OOM: the GPU ran out of memory before the failure: VK_ERROR_OUT_OF_DEVICE_MEMORY, or a "probe: oom" line. Pick it before GPU_DRIVER_CRASH and HOST_ABORT_OOM_OR_DRIVER.
 - GPU_DRIVER_CRASH: a crash inside the GPU driver or MoltenVK (AGX, MVK names), or the GPU device was lost.
 - HOST_ABORT_OOM_OR_DRIVER: "host abort" with no driver frame: the OS killed the app, often for memory.
@@ -88,6 +91,115 @@ def rule_gpu_oom(scan, scan_path):
             "rule": "an out-of-memory line of Vulkan or of the probe vma-heaps, with no model"}
 
 
+# KILLED_BY_SYSTEM with no model (2026-11-02): iOS ends an app at its memory limit (jetsam) with no signal that the
+# app sees, so the log just stops. The game-A log of 17:58 stops at 70.67 s of a wait of about 280 s, with no FATAL, and its
+# last resources line says footprint 2445 MiB, may still take 1650 MiB. The summary said "no failure logged", and the
+# round ended with "nothing to fix". The end lines: a fatal error, a crash, the shutdown of an abort or an exception,
+# and the report of a clean exit ("kernel: over N s, cores ...", after --seconds)
+END = re.compile(r"FATAL|Crash \(signal|\*\*\* Shutdown:|kernel: over [0-9.]+ s, cores")
+TS = re.compile(r"^\[\s*([0-9]+(?:\.[0-9]+)?)\]")
+RES = re.compile(r"resources: footprint (\d+) MiB, may still take (\d+) MiB")
+PROBE_MEM = re.compile(r"probe: heap \d+ usage .*, footprint (\d+) MiB(?:, free (\d+) MiB)?")
+# the game log is read each 10 s, and the game starts some seconds after the wait starts: a gap below this is the end
+# of the wait, not a death
+GAP = float(__import__("os").environ.get("SNX_MORTE_FOLGA", "20"))
+
+
+def run_seconds(log_path, run_dir=None):
+    """(seconds, how) of the run that wrote the log, or (None, None). duracao.txt (the wait of the run, which
+    jogar_com_toques and ios_sem_jit_hints.sh write) beside the log, in run_dir or in the run folder that fonte.txt
+    beside the log names. Else an estimate from that run folder: the last write of its game.log minus its birth."""
+    import os
+    d = os.path.dirname(os.path.abspath(log_path))
+    runs = [run_dir] if run_dir else []
+    fonte = os.path.join(d, "fonte.txt")
+    if os.path.exists(fonte):
+        runs.append(os.path.dirname(open(fonte).read().strip()))
+    elif os.path.basename(log_path) == "game.log":
+        runs.append(d)   # the log is in its run folder
+    for x in [d] + runs:
+        f = os.path.join(x, "duracao.txt")
+        if os.path.exists(f):
+            try:
+                return float(open(f).read().split()[0]), "measured"
+            except (ValueError, IndexError):
+                pass
+    # never the folder of a round: its game log is a copy, with the time of the copy
+    for x in runs:
+        g = os.path.join(x, "game.log")
+        born = getattr(os.stat(x), "st_birthtime", None) if os.path.isdir(x) else None
+        if born and os.path.exists(g):
+            return os.path.getmtime(g) - born, "estimated from the file times"
+    return None, None
+
+
+def killed(log_path, run_dir=None):
+    """The death of a log with no end line, as a dict, or None."""
+    last = None
+    mem = None   # (t, footprint, free, source)
+    with open(log_path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if END.search(line):
+                return None
+            m = TS.match(line)
+            if not m:
+                continue
+            last = float(m.group(1))
+            if (r := RES.search(line)):
+                mem = (last, int(r.group(1)), int(r.group(2)), "resources")
+            elif (r := PROBE_MEM.search(line)):
+                mem = (last, int(r.group(1)), int(r.group(2)) if r.group(2) else None, "probe vma-heaps")
+    if last is None:
+        return None
+    secs, how = run_seconds(log_path, run_dir)
+    if secs is None or secs - last < GAP:
+        return None
+    k = {"last_line_s": last, "run_s": round(secs, 1), "run_s_source": how, "gap_s": round(secs - last, 1)}
+    if mem:
+        k.update(memory_at_s=mem[0], footprint_mib=mem[1], free_mib=mem[2], memory_source=mem[3])
+    return k
+
+
+def killed_text(k):
+    t = "the log stops at %.2f s of a run of %s%.0f s (%s), with no FATAL, crash or shutdown line" % (
+        k["last_line_s"], "about " if k["run_s_source"] != "measured" else "", k["run_s"], k["run_s_source"])
+    t2 = "%.0f s from the last log line to the end of the run" % k["gap_s"]
+    t3 = None
+    if "footprint_mib" in k:
+        t3 = "the last memory line (%s) at %.2f s: footprint %d MiB%s" % (
+            k["memory_source"], k["memory_at_s"], k["footprint_mib"],
+            ", may still take %d MiB" % k["free_mib"] if k.get("free_mib") is not None else "")
+    return [x for x in (t, t2, t3) if x]
+
+
+def mark_killed(scan_path, log_path, run_dir=None):
+    """Writes the death into the summary as its failure. Prints the failure, or nothing."""
+    d = json.load(open(scan_path))
+    if d.get("outcome") != "no failure logged":
+        return
+    k = killed(log_path, run_dir)
+    if not k:
+        return
+    d["outcome"] = "killed by system"
+    d["failure"] = "; ".join(killed_text(k))
+    # no numbers: each round with this death finds the same diary of the failure
+    d["signature"] = "killed by system: the log stops with no failure line"
+    d["killed"] = k
+    json.dump(d, open(scan_path, "w"), ensure_ascii=False)
+    print(d["failure"])
+
+
+def rule_killed(scan, scan_path):
+    if scan.get("outcome") != "killed by system":
+        return None
+    k = scan.get("killed") or {}
+    return {"category": "KILLED_BY_SYSTEM", "evidence": killed_text(k) if k else [scan.get("failure") or ""],
+            "next_step": "Read the memory before the end of the log (memoria.py: the footprint and the free memory), "
+                         "and run the ini experiments of experimentos/KILLED_BY_SYSTEM.txt before a patch.",
+            "rule": "the log stops before the end of the run with no failure line, with no model",
+            "killed": k}
+
+
 def ask(model, scan, temperature=0):
     body = {"model": model, "stream": False, "format": SCHEMA, "think": False,
             "options": {"temperature": temperature, "num_ctx": 8192, "num_predict": 1024},
@@ -111,11 +223,14 @@ def ask(model, scan, temperature=0):
 
 
 def main():
+    if sys.argv[1] == "--morte":
+        mark_killed(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] else None)
+        return
     model = sys.argv[1]
     for path in sys.argv[2:]:
         try:
             scan = json.load(open(path))
-            if (answer := rule_gpu_oom(scan, path)):
+            if (answer := rule_killed(scan, path) or rule_gpu_oom(scan, path)):
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue

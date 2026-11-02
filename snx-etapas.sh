@@ -341,6 +341,10 @@ etapa_scan() {
     local trav
     trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento: $trav (o scan.json o tem como a falha)"
+    # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
+    local morte
+    morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
+    [ -n "$morte" ] && aviso "Morto pelo sistema: $morte (o scan.json o tem como a falha)"
     "$SCAN_BIN" --scan-log "$RUN/jogo.log" --format markdown > "$RUN/scan.md" 2>/dev/null
     tem scan.json || { erro "O --scan-log nao gerou nada."; pausa; return; }
     head -40 "$RUN/scan.md"
@@ -1064,6 +1068,8 @@ jogar_com_toques() {
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
     done
+    # o tempo da espera: um log que para muito antes dele, sem FATAL, e o sistema que fechou o app (classify.py --morte)
+    printf '%s\n' "$(( $(date +%s) - t0 ))" > "$dir/duracao.txt"
     if [ -n "$ui" ]; then
         kill "$ui" 2>/dev/null || :
         wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
@@ -1716,7 +1722,18 @@ instala_base_ios() {
     return $rc
 }
 # t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
-t_falha() { grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$1" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ '; }
+t_falha() {
+    local t s
+    t=$(grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$1" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ ')
+    # sem linha de falha: o app morto pelo sistema (classify.py --morte) falhou na ultima linha do log, o "seconds" do
+    # resumo ao lado (jogo.log -> scan.json, X.log -> X.scan.json)
+    if [ -z "$t" ]; then
+        case $1 in */jogo.log) s=${1%/jogo.log}/scan.json ;; *.log) s=${1%.log}.scan.json ;; *) s="" ;; esac
+        [ -n "$s" ] && t=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(int(d['seconds']) if d.get('outcome')=='killed by system' else '')" "$s" 2>/dev/null)
+    fi
+    [ -n "$t" ] && printf '%s\n' "$t"
+    return 0
+}
 # secs_do_teste LOG: o tempo do jogo na etapa 10 do iPhone, pelo menos o dobro do tempo da falha de LOG (60 a 600 s). Em
 # 2026-11-02 dois patches deram MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s
 secs_do_teste() {
@@ -1825,6 +1842,7 @@ experimentos_da_falha() {
         cp "$RUN/experimento-$chave.log" "$tmp/jogo-com-patch.log"
         "$SCAN_BIN" --scan-log "$tmp/jogo-com-patch.log" > "$tmp/jogo-com-patch.scan.json" 2>/dev/null
         python3 -I "$HERE/travamento.py" "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" > /dev/null 2>&1 || :
+        python3 -I "$HERE/classify.py" --morte "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" "${dir%/}" > /dev/null 2>&1 || :
         cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
         v=$(HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
             sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
@@ -2516,6 +2534,8 @@ sugestao() {
     JIT_NOT_ENABLED) echo "src/nx/runtime/guest_jit.c" ;;
     CODE_MISSED_BY_RECOMPILER) echo "src/common/cpu/recompiler/llvm/jit_service.c" ;;
     GPU_OOM) echo "src/nx/gpu/vk/cmd.c src/nx/gpu/vk/device.c" ;;
+    # o footprint que o iOS conta tem a memoria do guest e a do Metal (2026-11-02)
+    KILLED_BY_SYSTEM) echo "src/nx/gpu/vk/memory.c src/nx/memory/mem.c" ;;
     GPU_DRIVER_CRASH) echo "src/nx/gpu/vk/pipeline.c" ;;
     HOST_ABORT_OOM_OR_DRIVER) echo "src/nx/gpu/vk/cmd.c" ;;
     # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do game-N foi para ele
@@ -2809,6 +2829,7 @@ etapa_jogar_teste() {
     cp "${d%/}/game.log" "$RUN/jogo-com-patch.log"
     "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
     python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
+    python3 -I "$HERE/classify.py" --morte "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" "${d%/}" > /dev/null 2>&1 || :
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
     rm -f "$RUN/tela.txt"

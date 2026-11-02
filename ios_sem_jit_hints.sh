@@ -28,6 +28,8 @@ for volta in $(seq 1 "$voltas"); do
         phone_get "$glog" "$d/game.log" 2> /dev/null || continue
         if grep -a -q "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"; then fim=$(grep -a -m1 "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"); break; fi
     done
+    # the wait of the run, for classify.py --morte: a log that stops long before it, with no FATAL, is a kill by the system
+    printf '%s\n' "$(( $(date +%s) - t0 ))" > "$d/duracao.txt"
     ultimo=$(grep -a -o '^\[ *[0-9.]*\]' "$d/game.log" | tail -1 | tr -d '[] ')
     fps=$(grep -a 'perf:' "$d/game.log" | tail -1 | grep -o '[0-9.]* frames a second' | cut -d' ' -f1)
     pc=$(printf '%s' "$fim" | grep -o 'reached code at [0-9a-f]* that the recompiler missed' | awk '{print $4}')
