@@ -9,6 +9,17 @@ wt = os.path.abspath(sys.argv[1])
 src = os.path.expanduser("~/snx-lab/wt-main")
 commands = {e["file"]: e for e in json.load(open(os.path.join(src, "build/macos/compile_commands.json")))}
 changed = subprocess.run(["git", "-C", wt, "diff", "--name-only"], capture_output=True, text=True).stdout.split()
+# the generated snx_settings.h is the one of wt-main: a settings.txt with new settings has members that header lacks.
+# Those errors are not the patch's: the full build generates the header again (2026-11-02, moltenvk_config)
+settings = "src/nx/runtime/settings.txt"
+def text(p):
+    try:
+        return open(p, "rb").read()
+    except OSError:
+        return b""
+new_settings = text(os.path.join(wt, settings)) != text(os.path.join(src, settings))
+def settings_error(line):
+    return new_settings and "in 'Settings'" in line and "no member named" in line
 bad = 0
 for path in changed:
     if not path.endswith(".c"):
@@ -24,9 +35,13 @@ for path in changed:
     for extra in ([], ["-DSNX_IOS"]):
         r = subprocess.run(a + extra + ["-fsyntax-only", os.path.join(wt, path)], cwd=e["directory"],
                            capture_output=True, text=True)
+        errs = [l for l in r.stderr.splitlines() if "error:" in l and not settings_error(l)][:3]
+        if r.returncode and not errs:
+            print("%s%s: only errors of settings that settings.txt adds, which the full build generates" %
+                  (path, " (with SNX_IOS)" if extra else ""))
+            continue
         if r.returncode:
             bad += 1
-            errs = [l for l in r.stderr.splitlines() if "error:" in l][:3]
             print("%s%s does not compile:\n  %s" % (path, " (with SNX_IOS)" if extra else "", "\n  ".join(errs)))
             break
     else:
