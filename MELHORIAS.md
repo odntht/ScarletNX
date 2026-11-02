@@ -101,3 +101,19 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: quando uma probe nao aplica, tentar git apply --3way e, sem conflito, gravar o patch novo em probes/. Com conflito, escrever uma entrada aqui com o nome da probe e o arquivo, para o Claude Code refazer a probe. O Fernando quer o maximo de probes e logs no iOS
   - origem: sessao Claude Code (a sdl-events foi refeita a mao no commit 9cdd402)
   - chave: sessao:probe-nao-aplica
+- **M013**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_200946 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-02_200946/relatorio.md:12
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o plano nao tem lugar no codigo que o modelo recebeu (plano.jso
+- **M013**, aberta: o tempo da run do iPhone comeca depois do jogo, e a folga da morte sai negativa
+  - data: 2026-11-02
+  - rodada: a passada 8 de 2026-11-02 (ios)
+  - arquivo: snx-etapas.sh (jogar_com_toques, o t0 do loop de espera)
+  - evidencia: /tmp/claude-501/passada-semjit8.out ("the log stops at 72.44 s of a run of 41 s (measured) ... -31 s from the last log line")
+  - mudanca: gravar em duracao.txt o tempo desde o launch do app, nao desde o fim dos toques, ou usar o tempo do log no inicio da espera como base. O classify.py --morte ja nao depende disso quando ha parado.txt, mas o texto engana o plano
+  - origem: sessao Claude Code
+  - chave: sessao:duracao-negativa
