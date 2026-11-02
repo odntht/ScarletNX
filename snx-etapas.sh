@@ -575,6 +575,7 @@ jogar_sim() {
     # com roteiros/<id>.toques, um jogador toca na tela (XCUITest) no simulador do conjunto padrao, sem script= e sem a
     # probe do nome (Fernando, 2026-11-01: "clicar na tela e fazer tudo como se tivesse jogando")
     local toques=$HERE/roteiros/$gid.toques upid="" SIMSET=$SIMSET SIMDEV=$SIMDEV
+    [ "${SNX_JOGA:-}" = 0 ] && toques=/nenhum   # o exploratorio sem jogar sozinho: sem os toques do roteiro
     if [ -s "$toques" ]; then
         SIMSET=""; SIMDEV=$SIMPLAY_DEV
         xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
@@ -720,9 +721,15 @@ jogar_sim() {
 jogar_mac() {
     # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
     # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
-    local toques="" t
+    local toques="" t nome="" press=300
     if [ "${SNX_TOQUES:-0}" = 1 ]; then
         for ((t = 6000; t < ${2:-60} * 1000 - 3000; t += 3000)); do toques="${toques:+$toques,}$t:1"; done
+    fi
+    # SNX_JOGA=1 (o exploratorio jogando sozinho): o roteiro do jogo, os botoes e o nome, como no iPhone (2026-11-02)
+    if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$HERE/roteiros/$1.ini" ]; then
+        toques=$(grep -m1 '^script=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        nome=$(grep -m1 '^tipo=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        press=1000
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
@@ -762,7 +769,8 @@ jogar_mac() {
     antes_de_pesar "o jogo"
     info "Rodando $gid no Mac por $secs s com $rt..."
     ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
-        nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} "$@" > "$dir/run.log" 2>&1 )
+        nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
+            ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 )
     cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
@@ -871,7 +879,18 @@ ios_roteiro() {
     [ -s "$r" ] || return 0
     sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
     nome=$(grep -m1 '^tipo=' "$r" | cut -d= -f2-)
-    [ -n "$sc" ] || return 0
+    # SNX_JOGA=0 (o exploratorio sem jogar sozinho): o roteiro sai dos inis, senao os botoes de antes continuam la
+    [ "${SNX_JOGA:-}" = 0 ] && sc="" nome=""
+    if [ -z "$sc" ]; then
+        tmp=$(mktemp -d)
+        for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+            phone_get "$remoto" "$tmp/ini" || continue
+            grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini" > "$tmp/novo"
+            cmp -s "$tmp/ini" "$tmp/novo" || phone_put "$tmp/novo" "$remoto" || :
+        done
+        rm -rf "$tmp"
+        return 0
+    fi
     tmp=$(mktemp -d)
     for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
         phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
@@ -2669,6 +2688,16 @@ escolhe_loop() {
     LOOP="" EXPLORA=""
     [ "$ESCOLHA" = 2 ] && LOOP=1
     [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
+    # Fernando, 2026-11-02: no exploratorio, o jogo pode jogar sozinho com o roteiro (roteiros/<id>.ini: os botoes e o
+    # nome), em todas as plataformas -> JOGA. Sem a pergunta (os outros modos), cada plataforma faz o de sempre
+    JOGA=""
+    if [ -n "$EXPLORA" ]; then
+        menu "Jogar sozinho?" \
+            "Sim: o roteiro do jogo aperta os botoes e digita o nome (roteiros/<id>.ini), e o jogo vai alem dos menus" \
+            "Nao: sem entrada, o jogo fica na tela em que abre"
+        JOGA=0
+        [ "$ESCOLHA" = 1 ] && JOGA=1
+    fi
     return 0
 }
 # escolhe_senha: no iPhone, como o script abre o jogo -> SEM_SENHA (Fernando, 2026-10-31). O driver de UI pede o codigo
@@ -2704,7 +2733,7 @@ plataforma() {
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
         SEM_SENHA=""
         [ "$script" = testar-iphone.sh ] && escolhe_senha
-        SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/$script" "$JOGO"
+        SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
         local ultima
         ultima=$(ls -1td "$HERE"/testes/20*/ 2>/dev/null | head -1)
@@ -2734,7 +2763,7 @@ while true; do
         "Sair"
     case $ESCOLHA in
     0) escolhe_loop; SEM_SENHA=""; [ "$TARGET" = ios ] && escolhe_senha
-       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
+       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
     7) etapa_patch ;; 8) etapa_teste ;; 9) etapa_instalar_teste; pausa ;; 10) etapa_jogar_teste ;; 11) etapa_avaliar ;;
     12) trocar_rodada ;; *) sair ;;
     esac
