@@ -200,24 +200,27 @@ def rule_killed(scan, scan_path):
             "killed": k}
 
 
-def ask(model, scan, temperature=0):
-    body = {"model": model, "stream": False, "format": SCHEMA, "think": False,
-            "options": {"temperature": temperature, "num_ctx": 8192, "num_predict": 1024},
-            "messages": [{"role": "system", "content": SYSTEM},
-                         {"role": "user", "content": json.dumps(compact(scan), ensure_ascii=False)}]}
+def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num_predict=1024, timeout=600):
+    """The answer of a model (Ollama, or a prefix of oc.chat) and its seconds. The analyst sends a summary. Another step
+    (melhorias.py) gives its own system, schema and user text."""
+    if user is None:
+        user = json.dumps(compact(scan), ensure_ascii=False)
+    body = {"model": model, "stream": False, "format": schema, "think": False,
+            "options": {"temperature": temperature, "num_ctx": 8192, "num_predict": num_predict},
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": user}]}
     t = time.time()
     if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         # Claude Code (Fernando, 2026-10-30): no schema, so the keys of the schema go in the prompt
-        import os
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
-        text = oc.chat(model, SYSTEM + "\nAnswer with one JSON object and nothing else, with these keys: " +
-                       ", ".join(SCHEMA.get("properties", {})), body["messages"][1]["content"], timeout=600)
+        text = oc.chat(model, system + "\nAnswer with one JSON object and nothing else, with these keys: " +
+                       ", ".join(schema.get("properties", {})), user, timeout=timeout)
         m = re.search(r"\{.*\}", text, re.S)
         return (m.group(0) if m else text), time.time() - t
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.load(r)
     return out["message"]["content"], time.time() - t
 

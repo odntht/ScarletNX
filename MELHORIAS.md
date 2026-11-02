@@ -1,0 +1,95 @@
+# Melhorias do pipeline
+
+So uma sessao do Claude Code implementa as entradas abertas e muda o estado de cada uma (aberta, feita ou
+descartada). O pipeline (melhorias.py, no fim de cada rodada automatica) so escreve entradas novas e nunca muda os
+proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
+./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
+
+- **M001**, feita: classificar sem modelo a morte silenciosa (KILLED_BY_SYSTEM)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_175813-title-id-A-semjit (ios, uma execucao do ios_sem_jit_hints.sh)
+  - arquivo: classify.py, snx-etapas.sh, ios_sem_jit_hints.sh
+  - evidencia: ~/snx-lab/iphone/runs/2026-11-02_175813-title-id-A-semjit/game.log:27270 (o ultimo resources: footprint 2445 MiB, may still take 1650 MiB. O log para aos 70,67 s, sem FATAL)
+  - mudanca: classify.py --morte escreve a morte no scan.json (outcome "killed by system"), a etapa 2, a 10 e os experimentos a usam, e o analista da KILLED_BY_SYSTEM sem modelo
+  - origem: sessao Claude Code (commit 6d0251d)
+  - chave: sessao:killed-by-system
+- **M002**, feita: o footprint e a memoria livre do processo na linha de cada segundo da probe vma-heaps
+  - data: 2026-11-02
+  - rodada: 2026-11-02_175813-title-id-A-semjit (ios)
+  - arquivo: probes/vma-heaps.patch, memoria.py
+  - evidencia: ~/snx-lab/iphone/runs/2026-11-02_175813-title-id-A-semjit/game.log:27270 (o resources vem a cada 5 s e nao mostra o ultimo segundo antes do jetsam)
+  - mudanca: no iOS a linha ganha ", footprint F MiB, free M MiB" (snx_footprint, snx_memory_available), e o memoria.py le os dois valores
+  - origem: sessao Claude Code (commit 1df50c6)
+  - chave: sessao:vma-heaps-footprint
+- **M003**, feita: refazer o app da base quando as probes mudam
+  - data: 2026-11-02
+  - rodada: a rodada 3 da passada de 2026-11-02 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: snx-etapas.sh:1701 (instala_base_ios so rodava antes da rodada 1, e a rodada 3 nao teve a probe nova)
+  - mudanca: probes_hash grava o hash dos patches da base em $RODADAS/.probes-base, e cada rodada depois da 1a refaz e instala a base quando o hash muda
+  - origem: sessao Claude Code (commit d50e27b)
+  - chave: sessao:probes-hash-base
+- **M004**, feita: o teste do proprio pipeline, sem iPhone, sem jogo e sem modelo (testa-pipeline.sh)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_171247 e 2026-11-02_175813 (ios, os logs de exemplo)
+  - arquivo: testa-pipeline.sh, testes-pipeline/
+  - evidencia: testes-pipeline/gpu-oom/esperado.txt:1 e testes-pipeline/morte-silenciosa/esperado.txt:1
+  - mudanca: o resumo, a classificacao por regra, o memoria.py, os fatos do planejador e o veredito.py rodam em cada caso e sao comparados com o esperado, e uma diferenca da saida 1
+  - origem: sessao Claude Code (commit eb8a359)
+  - chave: sessao:testa-pipeline
+- **M005**, feita: os dois experimentos de hoje no diario da falha, para a passada nao rodar de novo
+  - data: 2026-11-02
+  - rodada: 2026-11-02_172627 e 2026-11-02_173208 (ios, a mao)
+  - arquivo: progresso/title-id-A-ios/ (os diarios do host abort, do crash no MVKDescriptorPool e da morte pelo sistema)
+  - evidencia: ~/snx-lab/iphone/runs/2026-11-02_173208-title-id-A-semjit/game.log:56 (vk_descriptors=1, "graphics descriptor buffers unavailable, using sets")
+  - mudanca: as entradas "experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0: MUDOU" e "experimento vk_descriptors=1: IGUAL", com as linhas fact:
+  - origem: sessao Claude Code (commit f331a0f)
+  - chave: sessao:experimentos-no-diario
+- **M006**, feita: a etapa das melhorias no fim de cada rodada (melhorias.py e este arquivo)
+  - data: 2026-11-02
+  - rodada: todas as rodadas automaticas
+  - arquivo: melhorias.py, snx-etapas.sh
+  - evidencia: snx-etapas.sh:2532 (o bloco que chama o melhorias.py. Antes, nenhuma etapa guardava o que o pipeline podia fazer melhor)
+  - mudanca: regras sem modelo e um modelo local, sem limite de ideias, escrevem entradas novas aqui. So o Claude Code as implementa
+  - origem: sessao Claude Code (o commit desta entrada)
+  - chave: sessao:etapa-melhorias
+- **M007**, aberta: decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
+  - data: 2026-11-02
+  - rodada: 2026-11-02_172627-title-id-A-semjit (ios, o experimento dos argument buffers)
+  - arquivo: snx-etapas.sh (o fim da rodada em etapa_auto: "MUDOU*) ... exit 2") e veredito.py
+  - evidencia: veredito.py:152 (um MELHOROU com a tela preta ou com 5 ou mais falhas de shader e pipeline vira MUDOU, e um MUDOU faz a rodada seguinte partir do patch)
+  - mudanca: o Fernando ainda nao decidiu. Uma opcao: um MUDOU que vem da tela preta nao entra na base (status 4, nao 2). Nao mudar antes da decisao dele
+  - origem: sessao Claude Code (decisao do Fernando pendente)
+  - chave: sessao:mudou-tela-preta-base
+- **M008**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o analista nao respondeu
+  - data: 2026-11-02
+  - rodada: 2026-11-02_110244 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-11-02_110244/relatorio.md:6
+  - mudanca: dar ao analista uma segunda tentativa com outro modelo leve antes de parar a rodada
+  - origem: regra lab
+  - chave: lab:parou: o analista nao respondeu
+- **M009**, aberta: o revisor recusou todos os 3 patches da rodada (devstral-small-2:24b)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_154903 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/2026-11-02_154903/relatorio.md:16
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:devstral-small-2:24b
+- **M010**, aberta: o revisor recusou todos os 4 patches da rodada (glm-5.3-flash-free)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_160756 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/2026-11-02_160756/relatorio.md:18
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:glm-5.3-flash-free
+- **M011**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/surface.c)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_164512 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_164512/plano.json:1 (places[0] e [1] nas rodadas 2026-11-02_154903, 2026-11-02_160756, 2026-11-02_164512)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:crash (invalid memory access) in moltenvk _znNmvkdescriptorp

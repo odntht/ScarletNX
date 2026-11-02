@@ -74,6 +74,7 @@ compara() {   # compara NOME RESULTADO ESPERADO
 falhas=0 casos=0
 for c in "$T"/*/; do
     c=${c%/}; n=$(basename "$c")
+    case $n in rodada-*) continue ;; esac   # uma rodada sintetica, para o caso das melhorias abaixo
     [ -s "$(log_do_caso "$c")" ] || { echo "FALHOU $n: sem $n/jogo.log (o trecho do log fica fora do git)"; falhas=$((falhas + 1)); continue; }
     casos=$((casos + 1))
     RUN=$OUT/$n
@@ -110,12 +111,18 @@ fi
 ) > "$OUT/probes-hash.txt" 2>&1
 casos=$((casos + 1))
 compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falhas=$((falhas + 1))
-# a etapa das melhorias (melhorias.py), numa rodada de exemplo, sem modelo
+# a etapa das melhorias (melhorias.py), sem modelo, numa rodada sintetica: as regras, e a segunda vez nao repete nada
 if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/rm"; cp -R "$T/rodada-melhorias" "$OUT/rm"
-    SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$OUT/rm/rodada" "$OUT/rm/MELHORIAS.md" "$OUT/rm/rodadas" > "$OUT/rm/saida.txt" 2>&1
-    { cat "$OUT/rm/saida.txt"; echo "== MELHORIAS.md"; sed -E 's/^- \*\*[0-9-]+\*\*/- **DATA**/' "$OUT/rm/MELHORIAS.md"; } > "$OUT/melhorias.txt"
+    r=$(ls -1d "$OUT/rm/rodadas-exemplo"/*/ | tail -1)
+    {   for vez in 1 2; do
+            echo "== vez $vez"
+            SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "${r%/}" "$OUT/rm/MELHORIAS.md" "$OUT/rm/rodadas-exemplo"
+            echo "saida: $?"
+        done
+        echo "== MELHORIAS.md"; sed -E 's/^  - data: [0-9-]+$/  - data: DATA/' "$OUT/rm/MELHORIAS.md"
+    } 2>&1 | sed "s#$OUT/rm/#RM/#g" > "$OUT/melhorias.txt"
     compara melhorias "$OUT/melhorias.txt" "$T/melhorias.esperado.txt" || falhas=$((falhas + 1))
 fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi

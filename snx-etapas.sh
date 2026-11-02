@@ -1994,6 +1994,7 @@ etapa_auto() {
     # as probes mudaram depois do app da base (o hash de probes_hash): a base de novo antes da rodada. Em 2026-11-02 a
     # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
     BASE_NOVA=""
+    TEMPOS0=$(wc -l < "$HERE/tempos.tsv" 2>/dev/null | tr -d ' ')   # para a regra da etapa lenta do melhorias.py
     if [ "$TARGET" = ios ] && [ $volta -gt 1 ] && [ "$(probes_hash)" != "$(cat "$RODADAS/.probes-base" 2>/dev/null)" ]; then
         info "As probes mudaram depois do app da base: instalando a base de novo antes da rodada $volta..."
         if instala_base_ios "$SRC" "$acum"; then
@@ -2528,6 +2529,14 @@ PY
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
     diario_junta   # as tentativas desta rodada entram no diario da falha
+    # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
+    # regras e por um modelo local. So o Claude Code as implementa. Ela nunca para a rodada: um erro vira uma linha
+    if [ -n "$RUN" ] && [ -d "$RUN" ]; then
+        python3 -I "$HERE/melhorias.py" "$RUN" "$HERE/MELHORIAS.md" "$RODADAS" "${TEMPOS0:-}" > "$RUN/melhorias.txt" 2>&1 ||
+            rel "melhorias: $(grep -m1 '^melhorias: erro' "$RUN/melhorias.txt" || tail -1 "$RUN/melhorias.txt" | cut -c1-200)"
+        [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
+            rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
+    fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
     if [ $status -eq 2 ]; then
         # o patch aceito entra na base: wt-acum = main + os patches aceitos, e o proximo gerador le o codigo dela

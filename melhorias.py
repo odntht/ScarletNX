@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+# melhorias.py RUN MELHORIAS_MD RODADAS [TEMPOS_OFFSET]: the last step of each automatic round. It writes possible
+# improvements of the pipeline into MELHORIAS_MD, one entry for each improvement. It never changes a script: only a
+# Claude Code session implements an entry and sets its state (Fernando, 2026-11-02).
+# First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
+# An entry that already exists (the same key, or the same idea in other words) does not go in again.
+# TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
+# Env: SNX_MELHORIAS_MODELO (default qwen3.8:27b, "nenhum" for no model).
+# Prints one line for each new entry. On an error it prints one line that starts with "melhorias: erro" and exits 1:
+# the caller writes that line into the round report and the round continues.
+import fcntl, glob, json, os, re, statistics, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+run, md, rodadas = (os.path.abspath(x) for x in sys.argv[1:4])
+offset = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else None
+errors = []
+
+HEADER = """# Melhorias do pipeline
+
+So uma sessao do Claude Code implementa as entradas abertas e muda o estado de cada uma (aberta, feita ou
+descartada). O pipeline (melhorias.py, no fim de cada rodada automatica) so escreve entradas novas e nunca muda os
+proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
+./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
+
+"""
+
+
+def rel(path):
+    """A path in the logcls folder relative to it, another path whole."""
+    path = os.path.abspath(path)
+    return os.path.relpath(path, HERE) if path.startswith(HERE + os.sep) else path
+
+
+def read_lines(path):
+    try:
+        return open(path, encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        return []
+
+
+def report(r):
+    """[(line number, text)] of the report of a round, the text with no "- HH:MM:SS"."""
+    out = []
+    for i, l in enumerate(read_lines(os.path.join(r, "relatorio.md")), 1):
+        m = re.match(r"^- \d\d:\d\d:\d\d (.*)", l)
+        if m:
+            out.append((i, m.group(1)))
+    return out
+
+
+def norm(t):
+    t = t.lower()
+    t = re.sub(r"/users/[^ )]*|~/[^ )]*", "PATH", t)
+    t = re.sub(r"\b0x[0-9a-f]+\b|\b[0-9a-f]{7,}\b", "N", t)
+    t = re.sub(r"\d+(?:[.,]\d+)?", "N", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+STOP = set("a o e de do da das dos em no na nos nas um uma para por com sem que se the of to and in on for is it as at "
+           "by be or an this that with from each not no".split())
+
+
+def words(t):
+    return {w for w in re.findall(r"[a-z0-9_.]+", norm(t)) if len(w) > 2 and w not in STOP}
+
+
+def same_idea(a, b):
+    """True when two ideas are the same in other words: the same file and most words the same."""
+    wa, wb = words(a["ideia"] + " " + a.get("mudanca", "")), words(b["ideia"] + " " + b.get("mudanca", ""))
+    if not wa or not wb:
+        return False
+    j = len(wa & wb) / len(wa | wb)
+    return j >= 0.7 or (a.get("arquivo") == b.get("arquivo") and j >= 0.4)
+
+
+def platform_of(r):
+    try:
+        return open(os.path.join(r, "plataforma.txt")).read().strip()
+    except OSError:
+        return ""
+
+
+def rounds_same_platform():
+    plat = platform_of(run)
+    rs = sorted(d.rstrip("/") for d in glob.glob(os.path.join(rodadas, "*/")))
+    return [r for r in rs if platform_of(r) == plat and r <= run]
+
+
+def entry(key, ideia, arquivo, evidencia, mudanca, origem):
+    return {"chave": key, "ideia": ideia, "arquivo": arquivo, "evidencia": evidencia, "mudanca": mudanca,
+            "origem": origem}
+
+
+# ---- the rules
+LAB = [  # (pattern of a report line, file to change, change)
+    (r"PAROU: o analista", "classify.py",
+     "dar ao analista uma segunda tentativa com outro modelo leve antes de parar a rodada"),
+    (r"PAROU: o planejador", "plan.py", "tentar o planejador com o modelo local seguinte antes de parar a rodada"),
+    (r"PAROU: o jogo nao rodou|PAROU: a etapa 1 nao pegou|pre-voo", "snx-etapas.sh",
+     "conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou"),
+    (r"nao aplica", "snx-etapas.sh",
+     "refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou"),
+    (r"nao compila|build de", "check_compile.py",
+     "conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio"),
+    (r"nao instalou|ficou de fora", "snx-etapas.sh",
+     "parar a rodada com o motivo quando uma probe ou o app da base fica de fora, em vez de seguir sem ela"),
+    (r"PAROU", "snx-etapas.sh", "achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso"),
+]
+
+
+def rule_lab(rep):
+    out = []
+    for n, t in rep:
+        if not re.search(r"PAROU|nao aplica|nao compila|nao instalou|ficou de fora|build de", t):
+            continue
+        # a patch that does not apply because the generator gave wrong lines is the generator's: 8a writes it again
+        if "o gerador escreve de novo" in t:
+            continue
+        for pat, f, change in LAB:
+            if re.search(pat, t):
+                key = "lab:" + norm(re.sub(r"^[0-9a-z]+\. [^:]*: ", "", t))[:70]
+                out.append(entry(key, "uma etapa falhou por causa do lab, nao do jogo: %s" % t[:160], f,
+                                 "%s:%d" % (rel(os.path.join(run, "relatorio.md")), n), change, "regra lab"))
+                break
+    return out
+
+
+def plan_files(r, n=1):
+    """The files of the first n places of the plan of a round, in order."""
+    try:
+        pl = json.load(open(os.path.join(r, "plano.json"))).get("places") or []
+        return [x.get("file") for x in pl[:n] if x.get("file")]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def plan_first(r):
+    f = plan_files(r)
+    return f[0] if f else None
+
+
+def rule_same_plan():
+    rs = [r for r in rounds_same_platform() if os.path.exists(os.path.join(r, "plano.json"))][-3:]
+    if len(rs) < 3 or rs[-1] != run:
+        return []
+    # a file in the first two places of each plan: the order of the places changes from plan to plan (2026-11-02: cmd.c
+    # and surface.c in 4 rounds of the game-A, in both orders)
+    common = set(plan_files(rs[0], 2))
+    for r in rs[1:]:
+        common &= set(plan_files(r, 2))
+    if not common:
+        return []
+    f = ", ".join(sorted(common))
+    # one entry for the failure, with all the files: the same idea for each file is one idea
+    return [entry("plano-repetido:" + norm(failure_sig(run))[:60], "tres rodadas seguidas com o mesmo lugar no inicio do plano (%s)" % f,
+                  "plan.py", "%s:1 (places[0] e [1] nas rodadas %s)" % (rel(os.path.join(run, "plano.json")),
+                                                                       ", ".join(os.path.basename(r) for r in rs)),
+                  "dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo "
+                  "quando o plano volta a um lugar que o jogo ja refutou", "regra plano repetido")]
+
+
+def patch_files(r):
+    out = {}
+    for p in glob.glob(os.path.join(r, "patch-*.diff")):
+        b = os.path.basename(p)
+        if b.startswith(("patch-antes-da-revisao-", "patch-nao-aplica-", "patch-reply")):
+            continue
+        fs = set(re.findall(r"^\+\+\+ b/(\S+)", open(p, encoding="utf-8", errors="replace").read(), re.M))
+        if fs:
+            out[b] = fs
+    return out
+
+
+def failure_sig(r):
+    try:
+        return re.sub(r"\+[0-9a-f]+\b", "", json.load(open(os.path.join(r, "scan.json"))).get("signature") or "")
+    except (OSError, ValueError):
+        return ""
+
+
+def rule_patches_off_plan():
+    ps = patch_files(run)
+    first = plan_first(run)
+    if len(ps) < 2 or not first:
+        return []
+    allf = set().union(*ps.values())
+    if len(allf) != 1 or first in allf:
+        return []
+    f = next(iter(allf))
+    return [entry("patches-fora-do-plano:" + f, "todos os patches da rodada mudam so %s, e o plano deu primeiro %s" % (f, first),
+                  "gen_patch.py", "%s:1 (e %s)" % (rel(os.path.join(run, "plano.json")), ", ".join(sorted(ps))),
+                  "mandar o gerador comecar pelo primeiro lugar do plano, ou fazer o planejador por primeiro o lugar "
+                  "onde os geradores mexem", "regra patches fora do plano")]
+
+
+def rule_reviewer(rep):
+    revs = [(n, t) for n, t in rep if re.match(r"7v\. revisor .*, patch do ", t)]
+    if len(revs) < 2 or not all(": PROBLEMA" in t for _, t in revs):
+        return []
+    who = sorted({m.group(1) for _, t in revs if (m := re.search(r"PROBLEMA \(([^)]+)\)", t))})
+    return [entry("revisor-recusa-tudo:" + ",".join(who), "o revisor recusou todos os %d patches da rodada (%s)" % (
+                  len(revs), ", ".join(who)), "validate_step.py",
+                  "%s:%d" % (rel(os.path.join(run, "relatorio.md")), revs[0][0]),
+                  "comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), "
+                  "e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou", "regra revisor")]
+
+
+def rule_slow():
+    path = os.path.join(HERE, "tempos.tsv")
+    rows = [l.split("\t") for l in read_lines(path)]
+    if offset is None or offset > len(rows):
+        return []
+    plat = platform_of(run)
+    out = []
+    for i in range(offset, len(rows)):
+        r = rows[i]
+        if len(r) != 3 or r[0] != plat or not r[2].isdigit():
+            continue
+        before = [int(x[2]) for x in rows[:offset] if len(x) == 3 and x[0] == plat and x[1] == r[1] and x[2].isdigit()][-20:]
+        if len(before) < 3:
+            continue
+        usual = statistics.median(before)
+        secs = int(r[2])
+        if secs > 2 * usual and secs - usual >= 60:
+            out.append(entry("etapa-lenta:%s:%s" % (plat, r[1]), "a etapa %s levou %d s, mais que o dobro do tempo de "
+                             "sempre (%d s, a mediana das ultimas %d)" % (r[1], secs, usual, len(before)), "snx-etapas.sh",
+                             "tempos.tsv:%d" % (i + 1), "achar o que a etapa %s esperou nesta rodada (o relatorio e os "
+                             ".err da rodada) e dar a ela um limite de tempo ou um aviso" % r[1], "regra etapa lenta"))
+    return out
+
+
+EXP = re.compile(r"^## \d\d:\d\d, experimento (\S+): (\w+)")
+
+
+def rule_repeat():
+    out = []
+    lines = []
+    d = read_lines(os.path.join(run, ".diario"))
+    if d and d[0] and os.path.exists(d[0]):
+        lines = [(d[0], n, l) for n, l in enumerate(read_lines(d[0]), 1)]
+    lines += [(os.path.join(run, "tentativas.txt"), n, l) for n, l in enumerate(read_lines(os.path.join(run, "tentativas.txt")), 1)]
+    seen = {}
+    for f, n, l in lines:
+        m = EXP.match(l)
+        if not m:
+            continue
+        k = (m.group(1), m.group(2))
+        seen.setdefault(k, []).append((f, n))
+    for (kv, v), at in seen.items():
+        places = {(os.path.realpath(f), n) for f, n in at}
+        files = {f for f, _ in places}
+        # the same line in the diary and in the tentativas.txt of the round (a copy) is one run
+        if len(places) < 2 or (len(files) == 2 and len({n for _, n in places}) == 1):
+            continue
+        f, n = at[-1]
+        out.append(entry("experimento-repetido:" + kv, "o experimento %s rodou de novo com o mesmo resultado (%s)" % (kv, v),
+                         "snx-etapas.sh", "%s:%d" % (rel(f), n),
+                         "no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo "
+                         "jogo e plataforma antes de rodar", "regra experimento repetido"))
+    # a probe: the probe lines of this round are the same as those of the round before with the same failure
+    def probe_lines(r):
+        return sorted({re.sub(r"^\[[^]]*\]\s*", "", l) for l in read_lines(os.path.join(r, "valores.txt")) if "probe:" in l})
+    sig = failure_sig
+    mine = probe_lines(run)
+    if mine:
+        for r in reversed(rounds_same_platform()[:-1]):
+            if sig(r) == sig(run) and os.path.exists(os.path.join(r, "valores.txt")):
+                if probe_lines(r) == mine:
+                    out.append(entry("probe-repetida:" + norm(sig(run))[:60], "a medicao (as linhas probe:) deu o mesmo "
+                                     "resultado da rodada %s, com a mesma falha" % os.path.basename(r), "snx-etapas.sh",
+                                     "%s:1" % rel(os.path.join(run, "valores.txt")),
+                                     "na etapa 6, usar os valores da rodada de antes quando a base e a falha sao as mesmas, "
+                                     "e rodar so uma probe nova", "regra probe repetida"))
+                break
+    return out
+
+
+# ---- the model
+SYSTEM = """You read the report of one round of a lab pipeline. The pipeline runs a game on a phone or a Mac, reads the
+log, classifies the failure, plans a fix in the runtime, asks models for patches, tests them and runs the game again.
+You find improvements of the pipeline itself, not of the game or the runtime. Examples: a step that stops the round for
+a reason of the lab, a step that repeats work, a step whose input misses a fact that an earlier step had, a prompt that
+leads the models to the same wrong place.
+Give all the ideas that you find. For each idea give:
+- idea: one sentence, the improvement.
+- file: the file of the pipeline to change. Use only a name from the list of files.
+- evidence: one line of the report, copied exactly.
+- change: what to change in that file, in one to three sentences, so that a programmer can do it.
+Do not repeat an idea of the list of existing ideas. Answer in Portuguese."""
+SCHEMA = {"type": "object", "properties": {"ideas": {"type": "array", "items": {"type": "object", "properties": {
+    "idea": {"type": "string"}, "file": {"type": "string"}, "evidence": {"type": "string"}, "change": {"type": "string"}},
+    "required": ["idea", "file", "evidence", "change"]}}}, "required": ["ideas"]}
+
+
+def model_ideas(existing):
+    model = os.environ.get("SNX_MELHORIAS_MODELO", "qwen3.8:27b")
+    if model == "nenhum":
+        return []
+    import classify
+    rp = os.path.join(run, "relatorio.md")
+    text = "\n".join(read_lines(rp))[-12000:]
+    files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "*.sh")))
+    user = "Files of the pipeline: %s\n\nExisting ideas:\n%s\n\nThe report of the round:\n%s" % (
+        ", ".join(files), "\n".join("- " + e["ideia"] for e in existing) or "none", text)
+    answer, _ = classify.ask(model, None, system=SYSTEM, schema=SCHEMA, user=user, num_predict=4096, timeout=900)
+    ideas = json.loads(answer).get("ideas") or []
+    rep_lines = read_lines(rp)
+    out = []
+    for x in ideas:
+        ev = (x.get("evidence") or "").strip().strip('"')
+        f = os.path.basename((x.get("file") or "").strip())
+        # the evidence must be a line of the report, and the file a file of the pipeline: a model invents both
+        n = next((i for i, l in enumerate(rep_lines, 1) if ev and ev in l), None)
+        if n is None or f not in files or not x.get("idea") or not x.get("change"):
+            continue
+        out.append(entry("modelo:" + norm(x["idea"])[:70], x["idea"].strip(), f, "%s:%d" % (rel(rp), n),
+                         x["change"].strip(), "modelo %s" % model))
+    return out
+
+
+# ---- the file
+ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada): (.*)$")
+
+
+def parse(text):
+    """The entries of MELHORIAS.md as dicts with ideia, arquivo, mudanca and chave."""
+    out, cur = [], None
+    for l in text.split("\n"):
+        m = ENTRY.match(l)
+        if m:
+            cur = {"id": int(m.group(1)), "estado": m.group(2), "ideia": m.group(3)}
+            out.append(cur)
+        elif cur and (m := re.match(r"^  - (\w+): (.*)$", l)):
+            cur[m.group(1)] = m.group(2)
+    return out
+
+
+def render(i, e):
+    return ("- **M%03d**, aberta: %s\n  - data: %s\n  - rodada: %s (%s)\n  - arquivo: %s\n  - evidencia: %s\n"
+            "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n" % (
+                i, e["ideia"], time.strftime("%Y-%m-%d"), os.path.basename(run), platform_of(run) or "?",
+                e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"]))
+
+
+def main():
+    rep = report(run)
+    cands = []
+    for name, f in (("lab", lambda: rule_lab(rep)), ("plano", rule_same_plan), ("patches", rule_patches_off_plan),
+                    ("revisor", lambda: rule_reviewer(rep)), ("lenta", rule_slow), ("repetido", rule_repeat)):
+        try:
+            cands += f()
+        except Exception as ex:  # one rule never stops the others
+            errors.append("regra %s: %s" % (name, str(ex)[:120]))
+    lock = open(md + ".lock", "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
+    text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
+    existing = parse(text)
+    try:
+        cands += model_ideas(existing + cands)
+    except Exception as ex:
+        errors.append("modelo: %s" % str(ex)[:160])
+    nxt = max([e["id"] for e in existing] or [0]) + 1
+    added = []
+    for c in cands:
+        # two rules compare by their key, and an idea of the model also by its words
+        if any(c["chave"] == e.get("chave") or
+               ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
+               for e in existing + added):
+            continue
+        text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + render(nxt, c)
+        c["id"] = nxt
+        added.append(c)
+        nxt += 1
+    if added:
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(md), prefix=".melhorias.")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, md)
+    for c in added:
+        print("M%03d (%s): %s" % (c["id"], c["origem"], c["ideia"][:140]))
+    if errors:
+        print("melhorias: erro (%s), %d entrada(s) nova(s)" % ("; ".join(errors), len(added)))
+        sys.exit(1)
+
+
+try:
+    main()
+except Exception as ex:
+    print("melhorias: erro: %s" % str(ex)[:200])
+    sys.exit(1)
