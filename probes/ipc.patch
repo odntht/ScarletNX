@@ -56,9 +56,9 @@ index fd78420c..2a23f4bc 100644
 +    { /* LAB PROBE (not a fix, never commit): the time of each served command, and the commands above 5 ms */
 +        static _Thread_local u64 probe_t0;
 +        if (kind == IPC_REC_RUNNING)
-+            probe_t0 = plat_ns();
++            probe_t0 = probe_ns();
 +        else if (kind == IPC_REC_SERVED && probe_t0) {
-+            u64 now = plat_ns(), took = now - probe_t0;
++            u64 now = probe_ns(), took = now - probe_t0;
 +            probe_t0 = 0;
 +            if (took > 5000000)
 +                LOG_LIMIT(300, "probe: ipc slow %s cmd %u took %llu.%03llu ms (rc %x)\n", name, cmd,

@@ -6,7 +6,7 @@ index f6b2f2af..bdfcf115 100644
      if (id >= SYNCPT_IDS) return 0;
      if (syncpt_reached(id, thresh)) return 1;
      if (!timeout_ns) return 0;
-+    u64 probe_t0 = plat_ns(); /* LAB PROBE (not a fix, never commit) */
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      deadline = timeout_ns > 0 ? guest_ns() + (u64)timeout_ns : 0;
      /* syncpt_bump broadcasts under it, so no increment slips between the check and the wait */
      pm_lock(&g_host.nvdrv.sync_lk);
@@ -15,7 +15,7 @@ index f6b2f2af..bdfcf115 100644
      }
      pm_unlock(&g_host.nvdrv.sync_lk);
 +    { /* LAB PROBE (not a fix, never commit): a syncpoint or fence wait above 100 ms, or one that timed out */
-+        u64 took = plat_ns() - probe_t0;
++        u64 took = probe_ns() - probe_t0;
 +        if (took > 100000000ull || !reached)
 +            LOG_LIMIT(300, "probe: nvdrv syncpoint %u wait for %u (now %u, max %u) took %llu ms, timeout %lld ms: %s\n",
 +                      id, thresh, syncpt_read(id), __atomic_load_n(&g_hle.nvdrv.syncpt_max[id], __ATOMIC_RELAXED),
@@ -29,7 +29,7 @@ index f6b2f2af..bdfcf115 100644
          x = nv_buffer(extra);
          nx = x ? (extra.size > UINT32_MAX ? UINT32_MAX : (u32)extra.size) : 0;
      }
-+    u64 probe_t0 = plat_ns(); /* LAB PROBE (not a fix, never commit) */
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      switch (dev) {
          case DEV_NVMAP: r = ioctl_nvmap(cmd, d, (u32)n); break;
          case DEV_AS:
@@ -39,7 +39,7 @@ index f6b2f2af..bdfcf115 100644
      }
 +    { /* LAB PROBE (not a fix, never commit): an ioctl above 100 ms, or one that fails. A timeout goes apart, because
 +         an event wait that is not ready yet answers it in each frame */
-+        u64 took = plat_ns() - probe_t0;
++        u64 took = probe_ns() - probe_t0;
 +        if (took > 100000000ull)
 +            LOG_LIMIT(300, "probe: nvdrv slow ioctl %08x on device %d (fd %u, command %u) took %llu ms -> %x\n", cmd,
 +                      dev, fd, ipc, (unsigned long long)(took / 1000000), r);

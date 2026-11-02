@@ -15,10 +15,10 @@ index f6a23759..4cdf325e 100644
                                                  .module = m,
                                                  .pName = "main"},
                                        .layout = g_vk.cs_playout};
-+    u64 probe_t0 = plat_ns(); /* LAB PROBE (not a fix, never commit) */
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      if (!VK_OK(vkCreateComputePipelines(g_vk.dev, vk_pipeline_cache(), 1, &ci, NULL, &p->p))) p->failed = 1;
 +    { /* LAB PROBE: a compute pipeline that took more than 50 ms to make */
-+        u64 took = plat_ns() - probe_t0;
++        u64 took = probe_ns() - probe_t0;
 +        if (took > 50000000ull)
 +            LOG_LIMIT(300, "probe: shader compute pipeline %016llx took %llu ms%s\n", (unsigned long long)key,
 +                      (unsigned long long)(took / 1000000), p->failed ? ", failed" : "");
@@ -50,7 +50,7 @@ index 1008fac3..7d271dae 100644
      VkPipeline p = pipe_create(e);
      SNX_ZONE_END(z);
 +    { /* LAB PROBE (not a fix, never commit): a graphics pipeline that took more than 50 ms to make */
-+        u64 took = plat_ns() - t0;
++        u64 took = probe_ns() - t0;
 +        if (took > 50000000ull)
 +            LOG_LIMIT(300, "probe: shader pipeline %016llx took %llu ms (%s, record %d)%s\n", (unsigned long long)e->h,
 +                      (unsigned long long)(took / 1000000), e->prewarm ? "from the file" : "for a draw", record,

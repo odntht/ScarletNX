@@ -35,7 +35,7 @@ index 66bd2341..6106e547 100644
                     (unsigned long long)d.buffer, (unsigned long long)d.data_size,
                     (unsigned long long)d.data_offset);
 +    /* LAB PROBE (not a fix, never commit): one line each second, the values taken under the lock */
-+    u64 probe_now = plat_ns(), probe_released = g_probe_ao_released;
++    u64 probe_now = probe_ns(), probe_released = g_probe_ao_released;
 +    u32 probe_say = 0, probe_v[6] = {0};
 +    if (!g_probe_ao_next) g_probe_ao_next = probe_now + 1000000000ull;
 +    if (probe_now >= g_probe_ao_next) {
@@ -86,12 +86,12 @@ index bd0fece1..c0e07854 100644
      int rc;
      u32 rev;
      R_UNLESS(in.addr && out.addr && in.size >= 0x40, RC(153, 41)); /* not even an update's header */
-+    u64 probe_t0 = plat_ns(); /* LAB PROBE (not a fix, never commit) */
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      pm_lock(&g_host.audren.lk);
      rc = audren_state_update(r->s, GP(in.addr), in.size, GP(out.addr), out.size);
      pm_unlock(&g_host.audren.lk);
 +    { /* LAB PROBE: the count, the failures and the longest update */
-+        u32 us = (u32)((plat_ns() - probe_t0) / 1000), seen = __atomic_load_n(&g_probe_ar_max_us, __ATOMIC_RELAXED);
++        u32 us = (u32)((probe_ns() - probe_t0) / 1000), seen = __atomic_load_n(&g_probe_ar_max_us, __ATOMIC_RELAXED);
 +        __atomic_add_fetch(&g_probe_ar_updates, 1, __ATOMIC_RELAXED);
 +        if (rc < 0) __atomic_add_fetch(&g_probe_ar_failed, 1, __ATOMIC_RELAXED);
 +        while (us > seen && !__atomic_compare_exchange_n(&g_probe_ar_max_us, &seen, us, 1, __ATOMIC_RELAXED,
@@ -121,7 +121,7 @@ index bd0fece1..c0e07854 100644
      pm_unlock(&g_host.audren.lk);
 +    { /* LAB PROBE (not a fix, never commit): one line each second. Only audren_tick changes the tick counters, and
 +         one thread runs it */
-+        u64 now = plat_ns();
++        u64 now = probe_ns();
 +        if (!g_probe_ar_next) g_probe_ar_next = now + 1000000000ull;
 +        if (now >= g_probe_ar_next) {
 +            u32 updates = __atomic_exchange_n(&g_probe_ar_updates, 0, __ATOMIC_RELAXED);

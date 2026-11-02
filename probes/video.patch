@@ -15,7 +15,7 @@ index bd15ef36..d61d2e7c 100644
          job_fail(d, st, 0);
          return;
      }
-+    u64 probe_t0 = plat_ns(); /* LAB PROBE (not a fix, never commit) */
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      if (app == NVDEC_CODEC_H264)
          h264_job(d, r, st);
      else
@@ -28,6 +28,6 @@ index bd15ef36..d61d2e7c 100644
 +                app == NVDEC_CODEC_H264 ? "H.264" : "VP9",
 +                !st ? "no status" : rd32(st, NVDEC_STATUS_ERROR_STATUS) ? "failed" : "decoded",
 +                st ? rd32(st, NVDEC_STATUS_MBS_CORRECTLY_DECODED) + rd32(st, NVDEC_STATUS_MBS_IN_ERROR) : 0,
-+                (unsigned long long)((plat_ns() - probe_t0) / 1000));
++                (unsigned long long)((probe_ns() - probe_t0) / 1000));
 +    }
  }

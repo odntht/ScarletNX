@@ -18,7 +18,7 @@ index 29380fc4..e6b0835c 100644
 +    if (i < 0 || i > NVN_COUNT) return;
 +    __atomic_add_fetch(&g_probe_nvn_n[i], 1, __ATOMIC_RELAXED);
 +    if (__atomic_add_fetch(&g_probe_nvn_calls, 1, __ATOMIC_RELAXED) & 255) return;
-+    u64 now = plat_ns(), next = __atomic_load_n(&g_probe_nvn_next, __ATOMIC_RELAXED);
++    u64 now = probe_ns(), next = __atomic_load_n(&g_probe_nvn_next, __ATOMIC_RELAXED);
 +    if (now < next || !__atomic_compare_exchange_n(&g_probe_nvn_next, &next, now + 1000000000ull, 0, __ATOMIC_RELAXED,
 +                                                   __ATOMIC_RELAXED))
 +        return;
