@@ -103,6 +103,9 @@ PROBE_MEM = re.compile(r"probe: heap \d+ usage .*, footprint (\d+) MiB(?:, free 
 # the game log is read each 10 s, and the game starts some seconds after the wait starts: a gap below this is the end
 # of the wait, not a death
 GAP = float(__import__("os").environ.get("SNX_MORTE_FOLGA", "20"))
+# a log that stops with this little memory left is a death even when it stops close to the end of the run: the
+# launch takes part of the run's time (2026-11-02: 186 MiB left at 71.67 s, the log at 72.4 s of a 91 s run)
+LOW_FREE = int(__import__("os").environ.get("SNX_MORTE_LIVRE", "400"))
 
 
 def run_seconds(log_path, run_dir=None):
@@ -152,7 +155,11 @@ def killed(log_path, run_dir=None):
     if last is None:
         return None
     secs, how = run_seconds(log_path, run_dir)
-    if secs is None or secs - last < GAP:
+    # the wait loop saw the log stop (parado.txt): a death, whatever the gap to the end of the wait
+    stop = next((os.path.join(x, "parado.txt") for x in ([run_dir] if run_dir else [])
+                 if os.path.exists(os.path.join(x, "parado.txt"))), None)
+    low = bool(stop) or (mem is not None and mem[2] is not None and mem[2] < LOW_FREE and last - mem[0] < 5)
+    if secs is None or secs - last < (2 if low else GAP):
         return None
     k = {"last_line_s": last, "run_s": round(secs, 1), "run_s_source": how, "gap_s": round(secs - last, 1)}
     if mem:

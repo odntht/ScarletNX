@@ -22,11 +22,18 @@ for volta in $(seq 1 "$voltas"); do
     : > "$d/vazio.log"; phone_put "$d/vazio.log" "$glog" || :
     printf '%s\n' "$id" > "$d/autorun.txt"; phone_put "$d/autorun.txt" Documents/autorun.txt || { say "PAROU: o iPhone nao responde"; exit 1; }
     limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > /dev/null 2>&1 || { say "PAROU: o app nao abriu"; exit 1; }
-    t0=$(date +%s) fim="" pc=""
+    t0=$(date +%s) fim="" pc="" u_antes="" parado=0
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 30)) ]; do
         sleep 10
         phone_get "$glog" "$d/game.log" 2> /dev/null || continue
         if grep -a -q "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"; then fim=$(grep -a -m1 "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"); break; fi
+        # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with
+        # no FATAL, is an app that the system closed (2026-11-02: a wait of 15 s more than the run hid it). parado.txt
+        # tells classify.py --morte
+        u=$(grep -a -o '^\[ *[0-9.]*\]' "$d/game.log" | tail -1 | tr -d '[] ')
+        if [ -n "$u" ] && [ "$u" = "${u_antes:-}" ]; then parado=$((${parado:-0} + 1)); else parado=0; fi
+        u_antes=$u
+        if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$d/parado.txt"; fim="o log parou aos $u s, sem FATAL (o app morreu)"; break; fi
     done
     # the wait of the run, for classify.py --morte: a log that stops long before it, with no FATAL, is a kill by the system
     printf '%s\n' "$(( $(date +%s) - t0 ))" > "$d/duracao.txt"

@@ -1060,6 +1060,7 @@ jogar_com_toques() {
     fi
     t0=$(date +%s)
     : > "$dir/game.log"
+    rm -f "$dir/parado.txt"; u_antes="" parado=0
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
         sleep 10
         n=$((n + 1))
@@ -1067,6 +1068,13 @@ jogar_com_toques() {
             --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
+        # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with
+        # no FATAL, is an app that the system closed (2026-11-02: a wait of 15 s more than the run hid it). parado.txt
+        # tells classify.py --morte
+        u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
+        if [ -n "$u" ] && [ "$u" = "${u_antes:-}" ]; then parado=$((${parado:-0} + 1)); else parado=0; fi
+        u_antes=$u
+        if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
     # o tempo da espera: um log que para muito antes dele, sem FATAL, e o sistema que fechou o app (classify.py --morte)
     printf '%s\n' "$(( $(date +%s) - t0 ))" > "$dir/duracao.txt"
