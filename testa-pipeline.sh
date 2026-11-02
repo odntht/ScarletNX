@@ -31,7 +31,10 @@ resumo() {   # o resumo em uma linha por campo, sem o build nem os caminhos
 import json, sys
 d = json.load(open(sys.argv[1]))
 for k in ("outcome", "signature", "seconds", "failure"):
-    print("%s: %s" % (k, d.get(k)))
+    v = d.get(k)
+    if k == "failure" and isinstance(v, dict):  # the scanner and the lab write a dict: its text is fatal
+        v = v.get("fatal")
+    print("%s: %s" % (k, v))
 ' "$1"
 }
 classifica() {

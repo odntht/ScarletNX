@@ -278,6 +278,8 @@ for l in log[:15] + failed + wanted:
         cited.add(t)
         cite.append(t)
 f = scan.get("failure") or {}
+if isinstance(f, str):  # an older scan.json of the lab, with the failure as text
+    f = {"fatal": f}
 summary_lines = [x for x in (scan.get("signature"), f.get("fatal")) if x]
 ids = {"L%d" % (k + 1): t for k, t in enumerate(cite)}
 ids.update({"S%d" % (k + 1): t for k, t in enumerate(summary_lines)})

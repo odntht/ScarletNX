@@ -191,19 +191,20 @@ def mark_killed(scan_path, log_path, run_dir=None):
     if not k:
         return
     d["outcome"] = "killed by system"
-    d["failure"] = "; ".join(killed_text(k))
+    # a dict, as the scanner writes it: plan.py and investigate.py read failure.get("fatal") (2026-11-02)
+    d["failure"] = {"kind": "killed by system", "fatal": "; ".join(killed_text(k)), "frames": []}
     # no numbers: each round with this death finds the same diary of the failure
     d["signature"] = "killed by system: the log stops with no failure line"
     d["killed"] = k
     json.dump(d, open(scan_path, "w"), ensure_ascii=False)
-    print(d["failure"])
+    print(d["failure"]["fatal"])
 
 
 def rule_killed(scan, scan_path):
     if scan.get("outcome") != "killed by system":
         return None
     k = scan.get("killed") or {}
-    return {"category": "KILLED_BY_SYSTEM", "evidence": killed_text(k) if k else [scan.get("failure") or ""],
+    return {"category": "KILLED_BY_SYSTEM", "evidence": killed_text(k) if k else [(scan.get("failure") or {}).get("fatal") or ""],
             "next_step": "Read the memory before the end of the log (memoria.py: the footprint and the free memory), "
                          "and run the ini experiments of experimentos/KILLED_BY_SYSTEM.txt before a patch.",
             "rule": "the log stops before the end of the run with no failure line, with no model",

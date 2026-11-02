@@ -29,7 +29,7 @@ failure = "hang: no frame from %s s" % (first or "?")
 if waits:
     failure += ", %d host threads wait on a condition" % waits
 d["outcome"] = "hang"
-d["failure"] = failure
+d["failure"] = {"kind": "hang", "fatal": failure, "frames": []}  # a dict, as the scanner writes it
 d["signature"] = "hang: no frame, host threads wait on a condition" if waits else "hang: no frame"
 json.dump(d, open(scan_path, "w"), ensure_ascii=False)
 print(failure)
