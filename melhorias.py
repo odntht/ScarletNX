@@ -5,7 +5,7 @@
 # First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
 # An entry that already exists (the same key, or the same idea in other words) does not go in again.
 # TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
-# Env: SNX_MELHORIAS_MODELO (default qwen3.8:27b, "nenhum" for no model).
+# Env: SNX_MELHORIAS_MODELO (default huihui_ai/qwen3.5-abliterated:27b, which takes a JSON schema (qwen3.8:27b answers 501, 2026-11-02), "nenhum" for no model).
 # Prints one line for each new entry. On an error it prints one line that starts with "melhorias: erro" and exits 1:
 # the caller writes that line into the round report and the round continues.
 import fcntl, glob, json, os, re, statistics, sys, tempfile, time
@@ -294,7 +294,7 @@ SCHEMA = {"type": "object", "properties": {"ideas": {"type": "array", "items": {
 
 
 def model_ideas(existing):
-    model = os.environ.get("SNX_MELHORIAS_MODELO", "qwen3.8:27b")
+    model = os.environ.get("SNX_MELHORIAS_MODELO", "huihui_ai/qwen3.5-abliterated:27b")
     if model == "nenhum":
         return []
     import classify
