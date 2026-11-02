@@ -106,29 +106,78 @@ def ask_local(prompt, model, timeout=900):
     return (text, model) if text else (None, None)
 
 
+# The "causa" lens (from the zoom-out reviewer of Google's elephant-goldfish-model, 2026-11-02): a second, fresh question
+# that only asks if the change hits the cause. On 2026-10-30 the judge and the reviewer passed a game-D patch that made
+# a pushbuffer header eat a method word: the warning went, and the command stream broke. A person caught it.
+# Levels 2 and 3 only (SNX_LENTES sets it). It runs only when the first question finds no problem, so it costs one more call
+CAUSA = {
+    "plan": "Does the hypothesis explain WHY the failure happens (the state or value that is wrong, and where it comes "
+            "from), or only WHERE it shows? A plan that skips a check, a warning or an error path, or that returns "
+            "success without the work, hides the cause.",
+    "patch": "Does the patch fix the cause, or does it only silence the symptom? A patch that adds support that was "
+             "missing, or that removes a check that the facts or the code show is wrong, fixes the cause: answer OK. "
+             "Answer PROBLEM only when you can quote a line of the patch that makes the runtime consume, skip or drop "
+             "data (words, bytes, commands, arguments) that the code shown does not justify, or that answers success "
+             "without doing the work, so that the message goes away while the state stays wrong.",
+}[step]
+# The test of 2026-11-02 (the game-D patch of aceitos/rejeitados and the 2 patches of aceitos/, which the game proved):
+# devstral-small-2:24b (level 1) refused all 3 with a first, looser wording, and passed all 3 with this one, so level 1
+# has no lens. glm-5.3-flash-free (level 2) refused the game-D patch with the right mechanism ("case 0: makes pb_decode
+# treat a mode-0 word as a method-call header"), passed one good patch, and refused the other because no measured fact
+# showed the removed budget check was wrong
+causa_q = ("You check one %s for ScarletNX, a C99 runtime for Switch games. You do not check style or the details. "
+           "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s\n\nThe %s:\n%s\n\nThe runtime code "
+           "around the places:\n%s\n\n%s\nAnswer OK, or PROBLEM: and one to three sentences that name the symptom it "
+           "hides and the cause to fix instead." % (step, goal, facts or "none", step,
+                                                   diff if step == "patch" else plan_text, code or "none", CAUSA))
 level = os.environ.get("SNX_NIVEL", "1")
-if level == "3":
-    text, model = oc.ask_claude(question)
-elif level == "2":
-    text, model = oc.ask(question)
-else:
-    text, model = ask_local(question, os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"))
+lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "1" else "geral,causa").split(",")
+          if l in ("geral", "causa")] or ["geral"]
+
+
+def ask_level(q):
+    if level == "3":
+        return oc.ask_claude(q)
+    if level == "2":
+        return oc.ask(q)
+    return ask_local(q, os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"))
+
+
+def problem(text):
+    m = re.search(r"PROBLEM:?\s*(.*)", text, re.S)
+    return " ".join(m.group(1).split())[:600] if m and not re.match(r"\s*OK\b", text) else None
+
+
 out = os.path.join(run, "valida-%s.txt" % step)
-if not text:
-    open(out, "w").write("SEM RESPOSTA\n")
-    print("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level)
-    sys.exit(2)
-u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S)
-if dicas and u and not re.search(r"PROBLEM:", text):
-    verdict = "SEM PROVA (%s): %s" % (model.split("/")[-1], " ".join(u.group(1).split())[:600])
+
+
+def finish(verdict, code):
     open(out, "w").write(verdict + "\n")
     print(verdict)
-    sys.exit(3)
-m = re.search(r"PROBLEM:?\s*(.*)", text, re.S)
-if m and not re.match(r"\s*OK\b", text):
-    verdict = "PROBLEMA (%s): %s" % (model.split("/")[-1], " ".join(m.group(1).split())[:600])
-    open(out, "w").write(verdict + "\n")
-    print(verdict)
-    sys.exit(1)
-open(out, "w").write("OK (%s)\n" % model.split("/")[-1])
-print("OK (%s)" % model.split("/")[-1])
+    sys.exit(code)
+
+
+verdict, code = None, 0
+if "geral" in lenses:
+    text, model = ask_level(question)
+    if not text:
+        finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
+    name = model.split("/")[-1]
+    u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S)
+    p = problem(text)
+    if dicas and u and not re.search(r"PROBLEM:", text):
+        verdict, code = "SEM PROVA (%s): %s" % (name, " ".join(u.group(1).split())[:600]), 3
+    elif p:
+        finish("PROBLEMA (%s): %s" % (name, p), 1)
+    else:
+        verdict = "OK (%s)" % name
+if "causa" in lenses:
+    text, model = ask_level(causa_q)
+    if text:
+        p = problem(text)
+        if p:
+            finish("PROBLEMA (%s, causa): %s" % (model.split("/")[-1], p), 1)
+        verdict = verdict or "OK (%s, causa)" % model.split("/")[-1]
+    elif not verdict:
+        finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
+finish(verdict, code)
