@@ -21,7 +21,7 @@ for volta in $(seq 1 "$voltas"); do
     [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" > /dev/null 2>&1
     : > "$d/vazio.log"; phone_put "$d/vazio.log" "$glog" || :
     printf '%s\n' "$id" > "$d/autorun.txt"; phone_put "$d/autorun.txt" Documents/autorun.txt || { say "PAROU: o iPhone nao responde"; exit 1; }
-    xcrun devicectl device process launch --device "$UDID" "$BUNDLE" > /dev/null 2>&1 || { say "PAROU: o app nao abriu"; exit 1; }
+    limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > /dev/null 2>&1 || { say "PAROU: o app nao abriu"; exit 1; }
     t0=$(date +%s) fim="" pc=""
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 30)) ]; do
         sleep 10

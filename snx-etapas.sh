@@ -729,7 +729,8 @@ jogar_mac() {
     if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$HERE/roteiros/$1.ini" ]; then
         toques=$(grep -m1 '^script=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
         nome=$(grep -m1 '^tipo=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
-        press=1000
+        press=$(grep -m1 '^press=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        press=${press:-300}
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
@@ -875,9 +876,11 @@ TOQUE_JOGO="0.25|0.196"
 # accepted" aos 30 s), sem driver de UI e sem senha. Em 10-31 o swkbd_text estava so no ini de Documents/, e o runtime
 # le o de Library/. Sem roteiro, nada muda
 ios_roteiro() {
-    local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome
+    local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome press
     [ -s "$r" ] || return 0
     sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
+    # press= do roteiro (ms): 300, como um dedo. Com 1000, a caixa "Are you OK with this look?" do game-A ignorava o A
+    press=$(grep -m1 '^press=' "$r" | cut -d= -f2-)
     nome=$(grep -m1 '^tipo=' "$r" | cut -d= -f2-)
     # SNX_JOGA=0 (o exploratorio sem jogar sozinho): o roteiro sai dos inis, senao os botoes de antes continuam la
     [ "${SNX_JOGA:-}" = 0 ] && sc="" nome=""
@@ -894,7 +897,7 @@ ios_roteiro() {
     tmp=$(mktemp -d)
     for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
         phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
-        { printf 'script=%s\npress_len=1000\n' "$sc"; [ -n "$nome" ] && printf 'swkbd_text=%s\n' "$nome"
+        { printf 'script=%s\npress_len=%s\n' "$sc" "${press:-300}"; [ -n "$nome" ] && printf 'swkbd_text=%s\n' "$nome"
           grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini"; } > "$tmp/novo"
         phone_put "$tmp/novo" "$remoto" || :
     done
@@ -1018,7 +1021,7 @@ jogar_com_toques() {
             return 1
         fi
         if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
-            xcrun devicectl device process launch --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
+            limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
         else
         xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
             > "$dir/jit.log" 2>&1 || :
@@ -1065,6 +1068,23 @@ jogar_com_toques() {
         wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
     fi
     [ -s "$dir/game.log" ] || fim=no-log
+    # os erros do MoltenVK vao para o log do console do app (Documents/logs/scarletnx-console-<dia>.log), nao para o do
+    # jogo. Em 2026-11-02 o "VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory() ... 134217728 bytes" antes dos crashes do
+    # game-A so estava la, e o planejador apontou outro lugar. As linhas [mvk-*] desta execucao (depois do ultimo
+    # "ScarletNX starts") vao para o fim do game.log
+    if [ -s "$dir/game.log" ] && phone_get "Documents/logs/scarletnx-console-$(date +%Y-%m-%d).log" "$dir/console.log"; then
+        # os erros e as linhas do crash inteiros (ate 30), os avisos uma vez cada, com a contagem: 50 avisos iguais do
+        # "primitive restart" empurravam os erros para fora
+        awk '/===== ScarletNX starts/ {n = NR} {l[NR] = $0}
+             END {for (i = n; i <= NR; i++) {
+                     if ((l[i] ~ /^\[mvk-error\]/ || l[i] ~ /MoltenVK \+/) && e++ < 30) print l[i]
+                     else if (l[i] ~ /^\[mvk-warn\]/) w[l[i]]++ }
+                  for (k in w) printf "%s (%d times)\n", k, w[k] }' "$dir/console.log" > "$dir/console-mvk.txt"
+        if [ -s "$dir/console-mvk.txt" ]; then
+            { printf '[console] == the app console for this run: the MoltenVK lines (%s) ==\n' "$(wc -l < "$dir/console-mvk.txt" | tr -d ' ')"
+              sed 's/^/[console] /' "$dir/console-mvk.txt"; } >> "$dir/game.log"
+        fi
+    fi
     local falta
     falta=$(grep -a -m1 -o 'reached code at [0-9a-f]* that the recompiler missed' "$dir/game.log" 2>/dev/null | awk '{print $4}')
     if [ -n "${SNX_IOS_SEM_JIT:-}" ] && [ -n "$falta" ]; then
@@ -2576,7 +2596,14 @@ etapa_jogar_teste() {
         phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
         rm -f "$vazio"
         antes=$(date +%s)
-        jogar_com_toques "$gid" 60
+        # o jogo com o patch roda pelo menos o dobro do tempo em que a base falhou: em 2026-11-02 dois patches deram
+        # MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s. Um veredito antes da hora da falha nao prova nada
+        local tbase secs_t=60
+        tbase=$(grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$RUN/jogo.log" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ ')
+        [ -n "$tbase" ] && [ $((tbase * 2)) -gt $secs_t ] && secs_t=$((tbase * 2))
+        [ $secs_t -gt 600 ] && secs_t=600
+        [ $secs_t -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $tbase s."
+        jogar_com_toques "$gid" "$secs_t"
     fi
     if [ "$TARGET" = ios ]; then
         d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
