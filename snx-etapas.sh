@@ -862,6 +862,26 @@ TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.196"
 # ios_fps LIMITE TITLE_ID: o fps_limit do ini do jogo no iPhone. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
+# ios_roteiro ID: o roteiro de roteiros/<id>.ini (script= e tipo=) nos dois inis do jogo no iPhone: script=, press_len
+# e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
+# accepted" aos 30 s), sem driver de UI e sem senha. Em 10-31 o swkbd_text estava so no ini de Documents/, e o runtime
+# le o de Library/. Sem roteiro, nada muda
+ios_roteiro() {
+    local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome
+    [ -s "$r" ] || return 0
+    sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
+    nome=$(grep -m1 '^tipo=' "$r" | cut -d= -f2-)
+    [ -n "$sc" ] || return 0
+    tmp=$(mktemp -d)
+    for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        { printf 'script=%s\npress_len=1000\n' "$sc"; [ -n "$nome" ] && printf 'swkbd_text=%s\n' "$nome"
+          grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini"; } > "$tmp/novo"
+        phone_put "$tmp/novo" "$remoto" || :
+    done
+    rm -rf "$tmp"
+    info "iPhone: o roteiro de $id nos inis (os botoes ate $(printf '%s' "$sc" | tr ',' '\n' | tail -1 | cut -d: -f1) ms${nome:+, o nome $nome})"
+}
 ios_fps() {
     # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
     # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
@@ -936,6 +956,7 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
 }
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
+    ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
     ios_fps 10 "$gid"   # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02)
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
     if [ -z "$AUTO" ]; then
@@ -1711,6 +1732,14 @@ etapa_auto() {
             pausa; return
         fi
         ok "Pre-voo: o jogo abriu e deu log ($(wc -l < "${pv}game.log" | tr -d ' ') linhas)."
+        # sem JIT, o codigo que o AOT perdeu para o jogo: o ciclo dos hints (ios_sem_jit_hints.sh) o junta antes da rodada 1,
+        # ate o jogo passar 5 min sem pedir codigo. Em 2026-11-02 foram 4 enderecos ate a customizacao da aparencia
+        if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then
+            info "Sem JIT: o ciclo dos hints junta o codigo que o AOT perdeu (uns 5 min por endereco que falta)..."
+            ios_roteiro "$gid"
+            "$HERE/ios_sem_jit_hints.sh" "$gid" 10 300 > "$RODADAS/hints-$(date +%Y%m%d_%H%M).txt" 2>&1
+            info "Sem JIT, hints: $(tail -1 "$(ls -1t "$RODADAS"/hints-*.txt | head -1)" | cut -c1-160)"
+        fi
     fi
     while [ $volta -le "$maxv" ] && { [ $status -eq 2 ] || [ $status -eq 3 ] || [ $status -eq 4 ]; }; do
     info "== rodada automatica $volta de $maxv =="
@@ -2142,7 +2171,7 @@ PY
             # Na mesma noite, o juiz aceitou um patch do game-D que fazia um cabecalho comer a palavra seguinte
             case $resultado in MELHOROU* | MUDOU*)
                 local revisao
-                painel 10 "um modelo do opencode revisa o patch do $modelo. Se aprovar, vira commit local" "$nger"
+                painel 10 "3 modelos do opencode revisam o patch do $modelo, cada um sem ver os outros. Se nenhum recusar, vira commit local" "$nger"
                 revisao=$(python3 -I "$HERE/review_patch.py" "$RUN" "$SRC" 2>> "$RUN/revisao.err")
                 printf '%s\n' "$revisao" > "$RUN/revisao.txt"
                 rel "9b. revisao: $revisao"

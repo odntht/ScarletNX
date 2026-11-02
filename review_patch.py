@@ -67,18 +67,40 @@ The patch:
 """ % (goal_line, facts or "none", context or "none", diff[:8000])
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 from oc import ask, FREE  # noqa: E402
+
+# The council (2026-11-02, from the LLM Council idea): SNX_CONSELHO models (default 3) answer the same prompt at the
+# same time, and none sees the others. One RECUSA refuses the patch: a bad patch that goes to aceitos/ costs the next
+# rounds, as the game-D patch did. When fewer models answer, the verdicts that came decide. SNX_CONSELHO=1 is the old
+# behavior. shortcut: no peer ranking and no chairman, only the votes; add them if the council disagrees often
+want = max(1, int(os.environ.get("SNX_CONSELHO", "3")))
 left = os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else list(FREE)
-while left:  # a model that gives no verdict: the next one
-    text, model = ask(prompt, left)
+
+
+def vote(model):
+    text, model = ask(prompt, [model])
     if not text:
-        break
-    left = left[left.index(model) + 1:]
+        return None
     m = re.search(r"\b(APROVA|RECUSA)\b[:\s-]*(.*)", text, re.S)
-    if m:
-        why = " ".join(m.group(2).split())[:400]
-        print("%s: %s (%s)" % (m.group(1), why, model.split("/")[-1]))
-        sys.exit(0 if m.group(1) == "APROVA" else 1)
-    print("# %s: no verdict (%s)" % (model, text[-120:].replace("\n", " ")), file=sys.stderr)
-print("SEM REVISAO: nenhum modelo do opencode respondeu")
-sys.exit(2)
+    if not m:
+        print("# %s: no verdict (%s)" % (model, text[-120:].replace("\n", " ")), file=sys.stderr)
+        return None
+    print("# %s: %s" % (model, m.group(1)), file=sys.stderr)
+    return m.group(1), " ".join(m.group(2).split()).lstrip(".:;- ")[:400], model.split("/")[-1]
+
+
+votes = []
+with ThreadPoolExecutor(max_workers=want) as pool:
+    while left and len(votes) < want:  # a model that gives no verdict: the next one
+        batch, left = left[:want - len(votes)], left[want - len(votes):]
+        votes += [v for v in pool.map(vote, batch) if v]
+if not votes:
+    print("SEM REVISAO: nenhum modelo do opencode respondeu")
+    sys.exit(2)
+no = [v for v in votes if v[0] == "RECUSA"]
+if no:
+    print("RECUSA: %s (%s; %d de %d recusaram)" % (no[0][1], no[0][2], len(no), len(votes)))
+    sys.exit(1)
+print("APROVA: %s (%s)" % (votes[0][1], ", ".join(v[2] for v in votes)))
+sys.exit(0)
