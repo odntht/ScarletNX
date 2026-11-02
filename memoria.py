@@ -5,6 +5,7 @@
 # pools went from 5 to 15 in 0.3 s, and MoltenVK backs each one with Metal memory that VMA does not count).
 # It reads these lines from the SECONDS (10) before the failure:
 #   probe: heap N usage U MiB of B, VMA blocks V MiB, allocations A, descriptor pools P   (vma-heaps, each second)
+#     on iOS since 2026-11-02 also ", footprint F MiB, free M MiB": the memory of the process as jetsam counts it
 #   probe: descriptor pool N made (...)                                                    (vma-heaps)
 #   probe: oom heap N: usage U MiB, budget B MiB, VMA blocks n (V MiB), allocations n (A MiB), heap size S MiB
 #   vulkan: out of memory, heap N (device local): use U MiB, ... (the same, from the runtime since bb0ba146)
@@ -15,7 +16,8 @@
 import re, sys
 
 TS = re.compile(r"^\[\s*([0-9]+(?:\.[0-9]+)?)\]\s*(.*)")
-HEAP = re.compile(r"probe: heap (\d+) usage (\d+) MiB of (\d+), VMA blocks (\d+) MiB, allocations (\d+), descriptor pools (\d+)")
+HEAP = re.compile(r"probe: heap (\d+) usage (\d+) MiB of (\d+), VMA blocks (\d+) MiB, allocations (\d+), descriptor pools (\d+)"
+                  r"(?:, footprint (\d+) MiB(?:, free (\d+) MiB)?)?")
 POOL = re.compile(r"probe: descriptor pool (\d+) made")
 # the probe of the lab (vma-heaps before 2026-11-02), and the runtime's own report since bb0ba146 (device.c)
 OOM = re.compile(r"(?:probe: oom heap (\d+)|vulkan: out of memory, heap (\d+)(?: \(device local\))?): (?:usage|use) (\d+) MiB, "
@@ -66,10 +68,12 @@ def main():
     t_fail = next((t for t, s in rows if FAIL.search(s)), None)
     end = t_fail if t_fail is not None else rows[-1][0]
     win = [(t, s) for t, s in rows if end - secs <= t <= end]
-    heaps, pools, ooms, res, oom_pools = {}, [], {}, [], None
+    heaps, pools, ooms, res, oom_pools, proc = {}, [], {}, [], None, []
     for t, s in win:
         if (m := HEAP.search(s)):
-            heaps.setdefault(int(m.group(1)), []).append((t, *map(int, m.groups()[1:])))
+            heaps.setdefault(int(m.group(1)), []).append((t, *map(int, m.groups()[1:6])))
+            if m.group(7) is not None:   # (t, footprint, free or None), each second
+                proc.append((t, int(m.group(7)), int(m.group(8)) if m.group(8) is not None else None))
         elif (m := POOL.search(s)):
             pools.append((t, int(m.group(1))))
         elif (m := OOM.search(s)):
@@ -107,6 +111,16 @@ def main():
             out.append("memory: at the failure (%.2f s) heap %d usage %d MiB of a budget of %d MiB (%d%%), heap size %d MiB, "
                        "VMA blocks %d (%d MiB), VMA allocations %d (%d MiB)"
                        % (o[0], h, o[1], o[2], 100 * o[1] // max(1, o[2]), o[7], o[3], o[4], o[5], o[6]))
+    if proc:
+        # the probe gives the memory of the process each second: the footprint that grew, and the free memory that fell
+        if (g := growth([(t, f) for t, f, _ in proc])):
+            out.append("memory: " + say("process footprint (probe, each second)", g, "MiB"))
+        free = [(t, m) for t, _, m in proc if m is not None]
+        if (g := growth([(t, -m) for t, m in free])):
+            out.append("memory: " + say("free memory of the process (probe, each second)", (-g[0], -g[1], g[2], g[3]), "MiB"))
+        t, f, m = proc[-1]
+        out.append("memory: at %.2f s (the last probe line) footprint %d MiB%s" % (
+            t, f, ", the OS may still give %d MiB" % m if m is not None else ""))
     if res:
         for name, i in (("process footprint", 1), ("Metal memory", 3)):
             if (g := growth([(r[0], r[i]) for r in res])):
@@ -121,7 +135,7 @@ def main():
             len(mvk), ", ".join("%d MiB x%d" % (b >> 20, n) if b >= 1 << 20 else "%d bytes x%d" % (b, n)
                                 for b, n in sorted(sizes.items(), reverse=True))))
     # only resources lines with no change and no failure: no memory fact
-    if out and not (heaps or ooms or pools or mvk) and all("at %.2f s footprint" % res[-1][0] in l for l in out):
+    if out and not (heaps or ooms or pools or mvk or proc) and all("at %.2f s footprint" % res[-1][0] in l for l in out):
         return
     if out:
         print("memory: the window is %.2f to %.2f s, %s" % (

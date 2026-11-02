@@ -1,17 +1,40 @@
 diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
-index 9b45754..e60c3d4 100644
+index 9b45754a..d4ecc7fb 100644
 --- a/src/nx/gpu/vk/memory.c
 +++ b/src/nx/gpu/vk/memory.c
-@@ -238,6 +238,13 @@ void vk_mem_present(void) {
+@@ -14,6 +14,7 @@
+    command buffers submitted after it, on that queue or on the compute queue, without a semaphore each of them would
+    have to wait on, and an image this big is made once. */
+ #include <stdlib.h>
++#include "common/utilities/common.h" /* LAB PROBE: snx_footprint, snx_memory_available */
+ #include "nx/runtime/options.h"
+ #include "nx/runtime/platform/log.h"
+ #include "nx/runtime/platform/plat.h"
+@@ -238,6 +239,28 @@ void vk_mem_present(void) {
      g_clock[g_clock_at].present = g_vk_present;
      g_clock[g_clock_at].ns = now;
      if (g_clock_n < CLOCK_N) g_clock_n++;
 +    if (!(g_clock_n & 3) && g_clock_n <= 4 * 900) { /* LAB PROBE (never commit): each second, heap 0 and the pools */
 +        VmaBudget b[VK_MAX_MEMORY_HEAPS];
 +        vmaGetHeapBudgets(g_vk.vma, b);
-+        LOG("probe: heap 0 usage %llu MiB of %llu, VMA blocks %llu MiB, allocations %u, descriptor pools %u\n",
-+            (unsigned long long)(b[0].usage >> 20), (unsigned long long)(b[0].budget >> 20),
-+            (unsigned long long)(b[0].statistics.blockBytes >> 20), b[0].statistics.allocationCount, vk_desc_pools());
++#define PROBE_HEAP "probe: heap 0 usage %llu MiB of %llu, VMA blocks %llu MiB, allocations %u, descriptor pools %u"
++#define PROBE_HEAP_ARGS                                                                                            \
++    (unsigned long long)(b[0].usage >> 20), (unsigned long long)(b[0].budget >> 20),                               \
++        (unsigned long long)(b[0].statistics.blockBytes >> 20), b[0].statistics.allocationCount, vk_desc_pools()
++#ifdef SNX_IOS
++        /* and the memory of the process, as iOS counts it: jetsam ends the app when the footprint reaches the limit,
++           with no log line (2026-11-02) */
++        SnxU64 left = 0;
++        unsigned long long fp = (unsigned long long)(snx_footprint() >> 20);
++        if (snx_memory_available(&left))
++            LOG(PROBE_HEAP ", footprint %llu MiB, free %llu MiB\n", PROBE_HEAP_ARGS, fp, (unsigned long long)(left >> 20));
++        else
++            LOG(PROBE_HEAP ", footprint %llu MiB\n", PROBE_HEAP_ARGS, fp);
++#else
++        LOG(PROBE_HEAP "\n", PROBE_HEAP_ARGS);
++#endif
++#undef PROBE_HEAP
++#undef PROBE_HEAP_ARGS
 +    }
  }
  
