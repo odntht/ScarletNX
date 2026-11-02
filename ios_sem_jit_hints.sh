@@ -26,11 +26,16 @@ for volta in $(seq 1 "$voltas"); do
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 30)) ]; do
         sleep 10
         phone_get "$glog" "$d/game.log" 2> /dev/null || continue
-        if grep -a -q "FATAL\|Crash (signal" "$d/game.log"; then fim=$(grep -a -m1 "FATAL\|Crash (signal" "$d/game.log"); break; fi
+        if grep -a -q "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"; then fim=$(grep -a -m1 "FATAL\|Crash (signal\|\*\*\* Shutdown:" "$d/game.log"); break; fi
     done
     ultimo=$(grep -a -o '^\[ *[0-9.]*\]' "$d/game.log" | tail -1 | tr -d '[] ')
     fps=$(grep -a 'perf:' "$d/game.log" | tail -1 | grep -o '[0-9.]* frames a second' | cut -d' ' -f1)
     pc=$(printf '%s' "$fim" | grep -o 'reached code at [0-9a-f]* that the recompiler missed' | awk '{print $4}')
+    # a log that stops long before the wait time is a stop too (an abort, or the system killed the app): pass 3 of
+    # 2026-11-02 read 71.75 s of a 300 s wait as "no failure"
+    if [ -z "$fim" ] && [ "${ultimo%.*}" -lt $((secs * 9 / 10)) ] 2> /dev/null; then
+        fim="o log parou aos ${ultimo:-?} s de $secs s, sem FATAL"
+    fi
     if [ -z "$fim" ]; then
         say "volta $volta: ${ultimo:-?} s sem falha, ${fps:-?} fps. Fim: nenhum codigo faltou em $secs s ($d)"
         exit 0
