@@ -96,6 +96,11 @@ def checks(diff):
         seq = mine + [os.path.join(run, "probe-auto.diff")] if order == "after" else [os.path.join(run, "probe-auto.diff")] + mine
         for p in seq:
             r = git("apply", "--recount", p)
+            # a probe of the lab written on another base applies with one line of context, where its neighbours
+            # changed (2026-11-01: memory-svcs on the Switch 2 branch, whose svcGetInfo has more ids), as
+            # snx-etapas.sh applies it
+            if r.returncode and p in mine:
+                r = git("apply", "--recount", "-C1", p)
             if r.returncode:
                 git("checkout", "-q", "--", ".")
                 return "it does not apply %s the other probes (%s): %s" % (order, os.path.basename(p),
