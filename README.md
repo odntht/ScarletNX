@@ -14,29 +14,52 @@ Run: start `ollama serve`, then `cd ~/snx-lab/logcls && python3 -I eval.py herme
 ## The step assistant
 
 `snx-etapas.sh` (the app "ScarletNX Etapas" in ~/Applications opens it in Terminal) runs the steps one at a time.
-Each run of the steps has a folder in `rodadas/<date>/`.
+[`pipeline.html`](pipeline.html) draws one round of the automatic mode.
 
-1. Get the log: from the iPhone (`logs-ios.sh`), from the last `play-ios.sh` run, or from a file.
+The first menu asks where to test: 1 semi-automatic, 2 iPhone (`testar-iphone.sh`), 3 iOS Simulator (`testar-simulador.sh`), 4 macOS (`testar-macos.sh`), 5 Switch 2 on macOS (`testar-macos.sh` with `SNX_SW2=1`). Options 2 to 5 ask for the game and the loop mode first.
+Each run has a folder in `rodadas/<date>/` (macOS), `rodadas-ios/` (iPhone) or `rodadas-switch2/` (Switch 2). The patch worktree is `wt-test`, `wt-test-ios` or `wt-test-switch2`.
+
+The second menu has the steps:
+
+1. Get the log.
 2. Summary: `scarletnx --scan-log` writes `scan.json` and `scan.md`.
-3. Analyst: a small model writes `analysis.json` (category, evidence, next step).
-4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. A check compares it with the log and the code.
-5. Investigator: disassembles the functions of the frames (`tools/disasm.py`) and a model lists the conditions that reach the failure and the values that are missing (`investigacao.json`). Measured values go in `valores.txt`.
-6. Measure: applies a diagnostic patch from `probes/` in `~/snx-lab/wt-test`, installs it on the iPhone, runs the game and writes the `probe:` lines of the log to `valores.txt`. The worktree is clean again at the end.
-7. Patch generator: a larger model reads the files that you give and writes `patch.diff` (`gen_patch.py`). The models are qwen3-coder:30b, gpt-oss:20b, qwen3.8:27b, qwen3.6:35b-a3b-coding and devstral-small-2:24b.
-8. Tester: applies the patch in `~/snx-lab/wt-test`, builds the macOS preset and runs ctest. It writes `teste.txt`.
-9. Game: installs the build of `wt-test` on the iPhone and runs `play-ios.sh`.
-10. Evaluate: runs `eval.py` for the three small models.
+3. Analyst: 3 light models (hermes3:8b, qwen3.5 9b, qwen3.5 4B) classify the failure, and the majority wins. `analysis.json` keeps the votes.
+4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is claude-opus-5-5. Two critic models (qwen3.6 and Gemma4) flag the plan only when both find a contradiction with the log.
+5. Investigator: disassembles the functions of the frames (`tools/disasm.py`) and lists the conditions and the missing values (`investigacao.json`).
+6. Measure: applies a diagnostic patch from `probes/` in the test worktree, runs the game and writes the `probe:` lines to `valores.txt`. In the automatic mode, when the step-1 log already has `probe:` lines, they are the measure.
+7. Patch generator: a model writes `patch.diff` (`gen_patch.py`). `regras.py` then checks the diff against the hard rules of AGENTS.md (title ID, sleep, retry, SPDX, game data), with no model.
+8. Tester: `regras.py` again, then applies the patch, runs `check_compile.py`, builds and runs ctest. It writes `teste.txt`.
+9. Install the test build on the iPhone (the game does not open).
+10. Run the game with the test build: on the iPhone with `play-ios.sh`, on macOS and the simulator locally.
+11. Evaluate the analyst models (`eval.py`).
+12. Change the run. 13. Quit.
 
 `LICOES.md` lists each failure of the process, its cause and the change. Read it before you change a step.
+`logcls` is a git repository. Undo a change with git, not with a copy of the file.
 
 ## The automatic mode (menu option 0)
 
-Option 0 runs steps 1 to 9 with no questions. It uses the models that won the tests of 2026-10-29: Gemma4 plans, qwen3.6 investigates, qwen3.8 generates, and the `ctest` filter is `memory`. It stops at a lock and writes each step to `relatorio.md` in the run. It stops in these cases:
+Option 0 asks the loop mode first: Normal (at most `SNX_MAX_RODADAS`, 10 rounds), until fixed (at most 50), or exploratory (no limit, Ctrl+C stops it: failure, then warnings, then fps, and each accepted patch becomes the next base). On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
+Each round writes its steps to `relatorio.md`. It waits for the heavy-job lock and for free memory (up to 2 minutes), and then goes on.
 
-- the log has no failure
-- no diagnostic in `probes/` names the category
+The models climb a ladder of levels (`SNX_NIVEL`): a round that does not change the failure moves up one level.
+
+| Level | Generators | Reviewer of the plan (4v) and of each patch (7v) |
+|---|---|---|
+| 1 | qwen3.8, gpt-oss, qwen3.6 (local) | devstral-small-2:24b (local), one question |
+| 2 | nemotron-3-ultra, kimi-k3, qwen-3.8-max (free) | free opencode models, plus the "causa" question: does the change fix the cause or hide the symptom |
+| 3 | claude-opus-5-5 | Claude Code, plus the "causa" question |
+
+From level 2 the investigator is claude-opus-5-5 too. A reviewer PROBLEMA, or a `regras.py` fault, sends the step back to the same generator once.
+A round tries up to 3 generators, with the ctest filter `memory`. Patches that passed ctest with no game verdict wait in a queue (`candidatos/`), and the next round with the same failure tests them first.
+After the game says MELHOROU or MUDOU, 3 free models review the patch at the same time (`review_patch.py`, `SNX_CONSELHO`). One RECUSA refuses it, and the round goes to the next generator. An approved patch becomes a local commit on `logcls/aceitos` (`commit_patch.py`, 1Password must be unlocked, or the patch waits in `pendentes/`).
+
+The round stops when:
+
+- the log has no failure, or no diagnostic in `probes/` names the category and the log has no `probe:` lines
 - the measure did not write values (the game did not open)
-- the investigation asks for values that are not in `valores.txt`
-- the patch does not apply or does not compile, or the test fails
+- every generator of the round fails (no patch, a fault, no build, a failed test, a refusal). The next round starts one level up
+- no opencode model could review an approved patch (the patch stays in `PATCHES.md`, with no review)
 
 The iPhone must be unlocked, on Wi-Fi, with LocalDevVPN on and no iOS alert on the screen. An iOS alert (for example "Apple Account Sign In Requested") stops the JIT tap, and only the user can answer it.
+Switch 2 (`SNX_SW2=1`) uses its own base (`wt-switch2`, branch `switch2/game-B-boot`), the hints of `dicas/switch2.md` (`SNX_DICAS`) and a goal of 30 fps (`SNX_FPS_ALVO`).
