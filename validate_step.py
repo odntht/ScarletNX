@@ -8,8 +8,8 @@
 # What leaves the machine at level 2 and 3, as in review_patch.py: the goal line, the plan or the diff, the runtime
 # source around each place (a public repository) and the facts of fatos.txt. No game log, no file of the game, no
 # disassembly. Level 1 sends the same prompt to Ollama on this machine.
-# Prints "OK" or "PROBLEMA: why", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA, 2 when no model
-# answered.
+# Prints "OK", "PROBLEMA: why" or "SEM PROVA: step", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA,
+# 2 when no model answered, 3 for SEM PROVA (a step of the prior art that only the game can prove, with SNX_DICAS).
 import json, os, re, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,25 +43,49 @@ scan = read(os.path.join(run, "scan.json"))
 goal = "the failure: " + ((re.search(r'"signature":\s*"([^"]*)"', scan) or re.search(r"()", "")).group(1))
 facts = no_log("\n".join(l for l in read(os.path.join(run, "fatos.txt")).split("\n")
                          if not l.startswith("reject diff:"))[:3000])
+# the service commands that the game sent and no interface declares: the runtime's own "[undeclared] <interface> cmd
+# <n>" lines. They name a ScarletNX interface and a number, nothing of the game, so they can leave the machine. On
+# 2026-11-01 the reviewer said "no evidence shows that the game sends command 1402", because no_log drops every log line
+_und = {}
+for _l in read(os.path.join(run, "jogo.log")).split("\n"):
+    _m = re.search(r"\[undeclared\] (\S+) cmd (\d+)", _l)
+    if _m:
+        _und.setdefault(_m.group(1), [])
+        if _m.group(2) not in _und[_m.group(1)]:
+            _und[_m.group(1)].append(_m.group(2))
+if _und:
+    facts = (facts + "\n" if facts else "") + "\n".join(
+        "The runtime logged: the game sent command(s) %s to %s, which the runtime does not declare. The runtime answered "
+        "each with success and zeros." % (", ".join(c), i) for i, c in _und.items())
+# SNX_DICAS: notes from other emulators (hints, not facts), as plan.py and gen_patch.py get them
+_dp = os.environ.get("SNX_DICAS", "")
+dicas = read(_dp, 6000) if _dp else ""
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 places = plan.get("places") or []
 code = "\n\n".join(code_at(p["file"], p.get("first", 1), p.get("last", p.get("first", 1) + 20)) for p in places[:4])
 plan_text = no_log(json.dumps({k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps")}, ensure_ascii=False))
 
+# Fernando, 2026-11-01: a step that follows the prior art can only be proved in the game. When the one problem is that
+# no measure of this run proves it, the reviewer answers UNPROVEN, and the patch goes to the game test with a warning
+UNPROVEN = ""
+if dicas:
+    UNPROVEN = ("\n\nPRIOR ART from other emulators (hints, not facts):\n%s\n\nIf the only problem is that no measure "
+                "of this run proves a step, and the step follows the prior art above, answer UNPROVEN: and one sentence "
+                "that names the step. The game test decides such a step. Use PROBLEM: for any other fault." % dicas)
 if step == "plan":
     question = ("Another model wrote this plan to fix a failure in ScarletNX, a C99 runtime for Switch games.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe runtime code at the places of the "
                 "plan:\n%s\n\nCheck the plan against the code and the facts. Does the hypothesis agree with the facts? "
                 "Do the places hold the code that makes the failure? Answer OK, or PROBLEM: and one to three sentences "
-                "that say what is wrong and where to look." % (goal, facts or "none", plan_text, code or "none"))
+                "that say what is wrong and where to look.%s" % (goal, facts or "none", plan_text, code or "none", UNPROVEN))
 elif step == "patch":
     diff = read(os.path.join(run, "patch.diff"), 6000)
     question = ("Another model wrote this patch for ScarletNX, a C99 runtime for Switch games, from the plan below.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe patch:\n%s\n\nThe runtime code "
                 "around the places:\n%s\n\nCheck the patch. Does it do what the plan says, with a change that real "
                 "hardware would also make? Does it break other callers? Answer OK, or PROBLEM: and one to three sentences "
-                "that say what is wrong and what the patch must do instead." % (goal, facts or "none", plan_text, diff,
-                                                                                code or "none"))
+                "that say what is wrong and what the patch must do instead.%s" % (goal, facts or "none", plan_text, diff,
+                                                                                  code or "none", UNPROVEN))
 else:
     sys.exit("validate_step.py: plan or patch")
 
@@ -94,6 +118,12 @@ if not text:
     open(out, "w").write("SEM RESPOSTA\n")
     print("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level)
     sys.exit(2)
+u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S)
+if dicas and u and not re.search(r"PROBLEM:", text):
+    verdict = "SEM PROVA (%s): %s" % (model.split("/")[-1], " ".join(u.group(1).split())[:600])
+    open(out, "w").write(verdict + "\n")
+    print(verdict)
+    sys.exit(3)
 m = re.search(r"PROBLEM:?\s*(.*)", text, re.S)
 if m and not re.match(r"\s*OK\b", text):
     verdict = "PROBLEMA (%s): %s" % (model.split("/")[-1], " ".join(m.group(1).split())[:600])
