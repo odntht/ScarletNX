@@ -93,3 +93,11 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:crash (invalid memory access) in moltenvk _znNmvkdescriptorp
+- **M012**, aberta: uma probe que deixa de aplicar na base sai da build sem conserto (sdl-events)
+  - data: 2026-11-02
+  - rodada: a passada 7 de 2026-11-02 (ios)
+  - arquivo: snx-etapas.sh, ios_sem_jit.sh, probes/
+  - evidencia: /tmp/claude-501/passada-semjit7.out ("sdl-events (sempre ligada) nao aplica na base: ficou de fora", depois do commit 7a62af24 no sdl3.c)
+  - mudanca: quando uma probe nao aplica, tentar git apply --3way e, sem conflito, gravar o patch novo em probes/. Com conflito, escrever uma entrada aqui com o nome da probe e o arquivo, para o Claude Code refazer a probe. O Fernando quer o maximo de probes e logs no iOS
+  - origem: sessao Claude Code (a sdl-events foi refeita a mao no commit 9cdd402)
+  - chave: sessao:probe-nao-aplica
