@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# memoria.py LOG [SECONDS]: the memory timeline before the failure of a game log, as short facts, one a line.
+# On 2026-11-02 the game-A failed 5 rounds in a row on a GPU out-of-memory on the iPhone. Each plan pointed at the guest
+# memory. A person found the cause by hand: the read of what grew in the seconds before the failure (the descriptor
+# pools went from 5 to 15 in 0.3 s, and MoltenVK backs each one with Metal memory that VMA does not count).
+# It reads these lines from the SECONDS (10) before the failure:
+#   probe: heap N usage U MiB of B, VMA blocks V MiB, allocations A, descriptor pools P   (vma-heaps, each second)
+#   probe: descriptor pool N made (...)                                                    (vma-heaps)
+#   probe: oom heap N: usage U MiB, budget B MiB, VMA blocks n (V MiB), allocations n (A MiB), heap size S MiB
+#   vulkan: out of memory, heap N (device local): use U MiB, ... (the same, from the runtime since bb0ba146)
+#   resources: footprint F MiB, may still take M MiB, Metal X of Y MiB, ...               (iOS, each 5 s)
+#   [console] [mvk-error] VK_ERROR_OUT_OF_DEVICE_MEMORY: ... of size N bytes.             (the app console, at the end)
+# The failure is the first "probe: oom", "vulkan: out of memory", Vulkan out-of-memory, FATAL, crash or abort line. With none, the end of the log.
+# Prints nothing when the log has none of these lines.
+import re, sys
+
+TS = re.compile(r"^\[\s*([0-9]+(?:\.[0-9]+)?)\]\s*(.*)")
+HEAP = re.compile(r"probe: heap (\d+) usage (\d+) MiB of (\d+), VMA blocks (\d+) MiB, allocations (\d+), descriptor pools (\d+)")
+POOL = re.compile(r"probe: descriptor pool (\d+) made")
+# the probe of the lab (vma-heaps before 2026-11-02), and the runtime's own report since bb0ba146 (device.c)
+OOM = re.compile(r"(?:probe: oom heap (\d+)|vulkan: out of memory, heap (\d+)(?: \(device local\))?): (?:usage|use) (\d+) MiB, "
+                 r"budget (\d+) MiB, VMA blocks (\d+) \((\d+) MiB\), allocations (\d+) \((\d+) MiB\), heap size (\d+) MiB")
+OOM_POOLS = re.compile(r"(?:probe: oom|vulkan: out of memory) with (\d+) descriptor pools")
+RES = re.compile(r"resources: footprint (\d+) MiB, may still take (\d+) MiB, Metal (\d+) of (\d+) MiB")
+FAIL = re.compile(r"probe: oom|vulkan: out of memory|VK_ERROR_OUT_OF_DEVICE_MEMORY|FATAL|Crash \(signal|Shutdown: abort")
+MVK_OOM = re.compile(r"VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory\(\).* of size (\d+) bytes")
+
+
+def growth(series, frac=0.1):
+    """series: [(t, v)] in time order. Returns (v_from, v1, t_from, t_to) of a rise, or None with no rise.
+    t_from is the last sample still near the first value, t_to the first sample near the last value (frac of the
+    change): the 1 s samples of heap 0 go up and down by a few MiB, and that is not the growth. v_from is the value at
+    t_from, the value just before the growth."""
+    if len(series) < 2:
+        return None
+    v0, v1 = series[0][1], series[-1][1]
+    if v1 <= v0:
+        return None
+    tol = (v1 - v0) * frac
+    k = next(i for i, (_, v) in enumerate(series) if v >= v1 - tol)
+    near0 = [(t, v) for t, v in series[:k] if v <= v0 + tol]
+    t_from, v_from = near0[-1] if near0 else series[0]
+    if v1 <= v_from:
+        return None
+    return v_from, v1, t_from, series[k][0]
+
+
+def say(name, g, unit=""):
+    v0, v1, a, b = g
+    u = " " + unit if unit else ""
+    return "%s %d to %d%s (%+d%s) in %.2f s (%.2f to %.2f s)" % (name, v0, v1, u, v1 - v0, u, b - a, a, b)
+
+
+def main():
+    path = sys.argv[1]
+    secs = float(sys.argv[2]) if len(sys.argv) > 2 else 10.0
+    rows, console = [], []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        m = TS.match(line)
+        if m:
+            rows.append((float(m.group(1)), m.group(2)))
+        elif line.startswith("[console]"):
+            console.append(line.rstrip("\n"))
+    if not rows:
+        return
+    t_fail = next((t for t, s in rows if FAIL.search(s)), None)
+    end = t_fail if t_fail is not None else rows[-1][0]
+    win = [(t, s) for t, s in rows if end - secs <= t <= end]
+    heaps, pools, ooms, res, oom_pools = {}, [], {}, [], None
+    for t, s in win:
+        if (m := HEAP.search(s)):
+            heaps.setdefault(int(m.group(1)), []).append((t, *map(int, m.groups()[1:])))
+        elif (m := POOL.search(s)):
+            pools.append((t, int(m.group(1))))
+        elif (m := OOM.search(s)):
+            g = m.groups()
+            ooms.setdefault(int(g[0] if g[0] is not None else g[1]), (t, *map(int, g[2:])))
+        elif (m := OOM_POOLS.search(s)):
+            oom_pools = oom_pools or (t, int(m.group(1)))
+        elif (m := RES.search(s)):
+            res.append((t, *map(int, m.groups())))
+    mvk = [int(m.group(1)) for l in console if (m := MVK_OOM.search(l))]
+    out = []
+    # the descriptor pools: the count of the samples of heap 0, then each pool made, then the count at the oom
+    ps = [(t, p) for t, _, _, _, _, p in heaps.get(0, [])] + pools + ([oom_pools] if oom_pools else [])
+    ps.sort()
+    if (g := growth(ps, 0)):
+        # each "made" line is the growth itself: the growth starts at the first pool above the count before it
+        first = next((t for t, n in pools if n > g[0]), None)
+        if first is not None:
+            g = (g[0], g[1], first, g[3])
+        out.append("memory: " + say("descriptor pools", g) + (", %d pools made in the last 10 s" % len(pools) if pools else ""))
+    for h in sorted(set(heaps) | set(ooms)):
+        sm = heaps.get(h, [])   # (t, usage, of, vma, allocs, pools)
+        o = ooms.get(h)          # (t, usage, budget, vma_n, vma_mib, alloc_n, alloc_mib, size)
+        use = [(t, u) for t, u, _, _, _, _ in sm] + ([(o[0], o[1])] if o else [])
+        vma = [(t, v) for t, _, _, v, _, _ in sm] + ([(o[0], o[4])] if o else [])
+        cnt = [(t, a) for t, _, _, _, a, _ in sm] + ([(o[0], o[5])] if o else [])
+        outv = [(t, u - v) for (t, u), (_, v) in zip(use, vma)]
+        for name, ser, unit in (("usage", use, "MiB"), ("VMA blocks", vma, "MiB"), ("allocations", cnt, ""),
+                                ("memory outside VMA (usage minus VMA blocks)", outv, "MiB")):
+            if (g := growth(ser)):
+                out.append("memory: heap %d %s" % (h, say(name, g, unit)))
+        if outv and not growth(outv):
+            out.append("memory: heap %d memory outside VMA (usage minus VMA blocks) %d MiB, with no growth" % (h, outv[-1][1]))
+        if o:
+            out.append("memory: at the failure (%.2f s) heap %d usage %d MiB of a budget of %d MiB (%d%%), heap size %d MiB, "
+                       "VMA blocks %d (%d MiB), VMA allocations %d (%d MiB)"
+                       % (o[0], h, o[1], o[2], 100 * o[1] // max(1, o[2]), o[7], o[3], o[4], o[5], o[6]))
+    if res:
+        for name, i in (("process footprint", 1), ("Metal memory", 3)):
+            if (g := growth([(r[0], r[i]) for r in res])):
+                out.append("memory: " + say(name, g, "MiB"))
+        r = res[-1]
+        out.append("memory: at %.2f s footprint %d MiB, the OS may still give %d MiB, Metal %d of %d MiB" % r)
+    if mvk:
+        sizes = {}
+        for b in mvk:
+            sizes[b] = sizes.get(b, 0) + 1
+        out.append("memory: MoltenVK could not allocate device memory %d times (app console): %s" % (
+            len(mvk), ", ".join("%d MiB x%d" % (b >> 20, n) if b >= 1 << 20 else "%d bytes x%d" % (b, n)
+                                for b, n in sorted(sizes.items(), reverse=True))))
+    # only resources lines with no change and no failure: no memory fact
+    if out and not (heaps or ooms or pools or mvk) and all("at %.2f s footprint" % res[-1][0] in l for l in out):
+        return
+    if out:
+        print("memory: the window is %.2f to %.2f s, %s" % (
+            max(0.0, end - secs), end, "the failure at %.2f s" % t_fail if t_fail is not None else "the end of the log (no failure line)"))
+        print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

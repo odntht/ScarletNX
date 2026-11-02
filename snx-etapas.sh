@@ -460,6 +460,7 @@ etapa_plano() {
     escolhe_modelo "Modelo do planejador (os criticos continuam locais):" 14 || return
     local m=$MODELO
     precisa_ollama || { pausa; return; }
+    memoria_nos_fatos
     info "Procurando no codigo as linhas que imprimem o log, perguntando ao $m e depois ao critico..."
     # shellcheck disable=SC2046
     python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") || { erro "O planejador falhou."; pausa; return; }
@@ -1711,6 +1712,24 @@ instala_base_ios() {
         rc=1
     fi
     return $rc
+}
+# memoria_nos_fatos: a linha do tempo da memoria antes da falha (memoria.py) vai para os fatos do planejador e, uma vez
+# por rodada, para o diario da falha. Em 2026-11-02 o game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
+# que achou a causa foi ler o que cresceu antes da falha: os descriptor pools de 5 para 15 em 0,3 s
+memoria_nos_fatos() {
+    local mem
+    [ -s "$RUN/jogo.log" ] || return 0
+    mem=$(python3 -I "$HERE/memoria.py" "$RUN/jogo.log" 2>> "$RUN/memoria.err")
+    [ -n "$mem" ] || return 0
+    printf '%s\n' "$mem" > "$RUN/memoria.txt"
+    grep -qF "memory: the window is" "$RUN/fatos.txt" 2>/dev/null ||
+        { printf '%s\n' "$mem" >> "$RUN/fatos.txt"
+          [ -n "${AUTO:-}" ] && rel "historico: a memoria antes da falha entra nos fatos ($(grep -c . "$RUN/memoria.txt") linhas, memoria.txt)"; }
+    if [ ! -e "$RUN/.memoria" ]; then
+        { printf '## %s, memoria antes da falha (memoria.py, o log sem patch desta rodada)\n' "$(date '+%H:%M')"
+          printf '%s\n\n' "$mem"; } >> "$RUN/tentativas.txt"
+        : > "$RUN/.memoria"
+    fi
 }
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 9)"
