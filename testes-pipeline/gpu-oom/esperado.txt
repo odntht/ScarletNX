@@ -2,7 +2,7 @@
 outcome: host abort
 signature: host abort() (signal N), probably the video driver or out of memory
 seconds: 72.07
-failure: {'kind': 'host abort', 'details': [], 'fatal': None, 'pc': None, 'frames': [], 'place': None, 'function': None, 'signal': None, 'game_address': None, 'reason': None, 'result': None, 'imm': None, 'address': None, 'word': None, 'set': None, 'what': 'abort() (signal 6), probably the video driver or out of memory', 'code': None}
+failure: host abort
 == t_falha e secs_do_teste
 t_falha: 72
 secs_do_teste: 144

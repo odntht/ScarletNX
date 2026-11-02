@@ -33,7 +33,7 @@ d = json.load(open(sys.argv[1]))
 for k in ("outcome", "signature", "seconds", "failure"):
     v = d.get(k)
     if k == "failure" and isinstance(v, dict):  # the scanner and the lab write a dict: its text is fatal
-        v = v.get("fatal")
+        v = v.get("fatal") or v.get("kind")
     print("%s: %s" % (k, v))
 ' "$1"
 }
