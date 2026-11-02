@@ -1,0 +1,93 @@
+diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
+index 9b45754..0c3ee19 100644
+--- a/src/nx/gpu/vk/memory.c
++++ b/src/nx/gpu/vk/memory.c
+@@ -238,6 +238,15 @@ void vk_mem_present(void) {
+     g_clock[g_clock_at].present = g_vk_present;
+     g_clock[g_clock_at].ns = now;
+     if (g_clock_n < CLOCK_N) g_clock_n++;
++    if (!(g_clock_n & 3) && g_clock_n <= 4 * 900) { /* LAB PROBE (never commit): each second, heap 0 and the pools */
++        extern u32 g_probe_pools;
++        VmaBudget b[VK_MAX_MEMORY_HEAPS];
++        vmaGetHeapBudgets(g_vk.vma, b);
++        LOG("probe: heap 0 usage %llu MiB of %llu, VMA blocks %llu MiB, allocations %u, descriptor pools %u\n",
++            (unsigned long long)(b[0].usage >> 20), (unsigned long long)(b[0].budget >> 20),
++            (unsigned long long)(b[0].statistics.blockBytes >> 20), b[0].statistics.allocationCount,
++            __atomic_load_n(&g_probe_pools, __ATOMIC_RELAXED));
++    }
+ }
+ 
+ u32 vk_present_before(u64 ago_ns, u32 presents) {
+diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
+index 4cc83a1..74879b9 100644
+--- a/src/nx/gpu/vk/cmd.c
++++ b/src/nx/gpu/vk/cmd.c
+@@ -654,6 +654,10 @@ void vk_frame_hold(u64 frame_id) {
+ }
+ u32 vk_frame_slot(void) { return g_cur; }
+ 
++/* LAB PROBE (not a fix, never commit): the descriptor pools made, which MoltenVK backs with Metal memory that VMA
++   does not count */
++extern u32 g_probe_pools;
++u32 g_probe_pools;
+ VkDescriptorPool vk_desc_pool_new(void) {
+     /* a thousand sets of the stage layout (gpu/vk/pipeline.c), each with all its descriptors: a frame chains more
+        pools when it needs them */
+@@ -666,6 +670,12 @@ VkDescriptorPool vk_desc_pool_new(void) {
+     ci.pPoolSizes = sz;
+     VkDescriptorPool p = VK_NULL_HANDLE;
+     VK_OK(vkCreateDescriptorPool(g_vk.dev, &ci, NULL, &p));
++    {
++        u32 n = __atomic_add_fetch(&g_probe_pools, 1, __ATOMIC_RELAXED);
++        if (n <= 300)
++            LOG("probe: descriptor pool %u made (1024 sets, frame slot %u, %d pools in this frame)\n", n, g_cur,
++                g_fr[g_cur].npool + 1);
++    }
+     return p;
+ }
+ /* count sets of layout from the frame's pools into sets: count, or 1 when a pool can't hold that many, 0 on failure */
+diff --git a/src/nx/gpu/vk/device.c b/src/nx/gpu/vk/device.c
+index 3dba2a6..5fd259a 100644
+--- a/src/nx/gpu/vk/device.c
++++ b/src/nx/gpu/vk/device.c
+@@ -55,6 +55,24 @@ u32 vk_lock_owner(void) { return __atomic_load_n(&g_vk_owner, __ATOMIC_RELAXED);
+ int vk_ok_(VkResult r, const char* what, const char* file, int line) {
+     if (r >= 0) return 1;
+     WARN("vulkan: %s failed: %s (%d) at %s:%d\n", what, snx_vk_result_str(r), (int)r, file, line);
++    { /* LAB PROBE (not a fix, never commit): at an out-of-memory, each heap as VMA sees it, and the pools made */
++        static u32 probe_oom;
++        extern u32 g_probe_pools;
++        if ((r == VK_ERROR_OUT_OF_DEVICE_MEMORY || r == VK_ERROR_OUT_OF_HOST_MEMORY) && probe_oom++ < 10 && g_vk.vma) {
++            VmaBudget b[VK_MAX_MEMORY_HEAPS];
++            const VkPhysicalDeviceMemoryProperties* mp;
++            vmaGetHeapBudgets(g_vk.vma, b);
++            vmaGetMemoryProperties(g_vk.vma, &mp);
++            for (u32 q = 0; q < mp->memoryHeapCount; q++)
++                LOG("probe: oom heap %u: usage %llu MiB, budget %llu MiB, VMA blocks %u (%llu MiB), allocations %u "
++                    "(%llu MiB), heap size %llu MiB\n",
++                    q, (unsigned long long)(b[q].usage >> 20), (unsigned long long)(b[q].budget >> 20),
++                    b[q].statistics.blockCount, (unsigned long long)(b[q].statistics.blockBytes >> 20),
++                    b[q].statistics.allocationCount, (unsigned long long)(b[q].statistics.allocationBytes >> 20),
++                    (unsigned long long)(mp->memoryHeaps[q].size >> 20));
++            LOG("probe: oom with %u descriptor pools made\n", __atomic_load_n(&g_probe_pools, __ATOMIC_RELAXED));
++        }
++    }
+     return 0;
+ }
+ 
+diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
+index 1e8da65..f6a2375 100644
+--- a/src/nx/gpu/vk/compute.c
++++ b/src/nx/gpu/vk/compute.c
+@@ -426,6 +426,11 @@ static void cs_put_aside(void) {
+         dci.poolSizeCount = VK_POOL_TYPES;
+         dci.pPoolSizes = sz;
+         VK_OK(vkCreateDescriptorPool(g_vk.dev, &dci, NULL, &b->dpool));
++        { /* LAB PROBE: compute's pools too */
++            extern u32 g_probe_pools;
++            u32 n = __atomic_add_fetch(&g_probe_pools, 1, __ATOMIC_RELAXED);
++            if (n <= 300) LOG("probe: descriptor pool %u made (compute)\n", n);
++        }
+     }
+     cb = b->cb;
+     dp = b->dpool;

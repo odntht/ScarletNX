@@ -1,0 +1,1 @@
+Logs each heap as VMA sees it at a Vulkan out-of-memory (usage, budget, VMA blocks and allocations, heap size), a line each second with heap 0 and the descriptor pools made, and each descriptor pool made (the first 300). For GPU_DRIVER_CRASH and other GPU out-of-memory failures: MoltenVK backs each descriptor pool with Metal memory that VMA does not count.
