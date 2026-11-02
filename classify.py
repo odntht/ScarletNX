@@ -234,6 +234,9 @@ def main():
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue
+            if os.environ.get("SNX_SO_REGRAS"):   # testa-pipeline.sh: the rules only, never a model
+                print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "error": "no rule matched (SNX_SO_REGRAS)"}))
+                continue
             try:
                 text, s = ask(model, scan)
                 answer = json.loads(text)

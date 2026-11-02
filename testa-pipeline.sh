@@ -1,0 +1,108 @@
+#!/bin/bash
+# testa-pipeline.sh [--atualiza]: o teste do proprio pipeline, sem iPhone, sem jogo e sem modelo.
+# Para cada caso em testes-pipeline/<caso>/ (jogo.log, um trecho de um log de verdade, e duracao.txt quando o caso
+# precisa do tempo da execucao), roda as etapas que nao dependem do aparelho: o resumo (--scan-log, travamento.py e
+# classify.py --morte), a classificacao so por regra (SNX_SO_REGRAS), o t_falha e o secs_do_teste, o memoria.py, os
+# fatos do planejador (memoria_nos_fatos) e o veredito.py. Compara o resultado com testes-pipeline/<caso>/esperado.txt
+# e sai com 1 numa diferenca. --atualiza grava o resultado de agora como o esperado.
+# As funcoes do snx-etapas.sh vem do proprio script (awk), entao o teste confere o codigo que a passada roda.
+# Os trechos dos logs (*.log) ficam fora do git (.gitignore). Cada um tem menos de 2 MB. Um log escrito a mao, sem nada
+# do jogo, e jogo-sintetico.txt, e esse vai para o git.
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+T=$HERE/testes-pipeline
+SCAN_BIN=${SCAN_BIN:-$HOME/snx-lab/wt-main/build/macos/scarletnx}
+ATUALIZA=""
+[ "${1:-}" = --atualiza ] && ATUALIZA=1
+[ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
+OUT=$(mktemp -d)
+trap 'rm -rf "$OUT"' EXIT
+# as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
+eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
+for f in t_falha secs_do_teste memoria_nos_fatos; do
+    declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh"; exit 2; }
+done
+rel() { :; }
+AUTO=""
+export HERE
+
+resumo() {   # o resumo em uma linha por campo, sem o build nem os caminhos
+    python3 -I -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+for k in ("outcome", "signature", "seconds", "failure"):
+    print("%s: %s" % (k, d.get(k)))
+' "$1"
+}
+classifica() {
+    SNX_SO_REGRAS=1 python3 -I "$HERE/classify.py" regras "$1" | python3 -I -c '
+import json, sys
+d = json.loads(sys.stdin.readline())
+a = d.get("answer") or {}
+print("category: %s" % (a.get("category") or "ERRO " + d.get("error", "")))
+for e in a.get("evidence", []):
+    print("evidence: %s" % e)
+'
+}
+# o log de um caso: jogo.log (o trecho de um log de jogo, fora do git) ou jogo-sintetico.txt (escrito a mao, no git)
+log_do_caso() { if [ -s "$1/jogo.log" ]; then printf '%s\n' "$1/jogo.log"; else printf '%s\n' "$1/jogo-sintetico.txt"; fi; }
+prepara() {   # prepara CASO PASTA: o log do caso, o resumo e a morte, como a etapa 2
+    local c=$1 r=$2
+    mkdir -p "$r"
+    cp "$(log_do_caso "$c")" "$r/jogo.log"
+    [ -f "$c/duracao.txt" ] && cp "$c/duracao.txt" "$r/duracao.txt"
+    "$SCAN_BIN" --scan-log "$r/jogo.log" > "$r/scan.json" 2> /dev/null
+    python3 -I "$HERE/travamento.py" "$r/scan.json" "$r/jogo.log" > /dev/null 2>&1 || :
+    python3 -I "$HERE/classify.py" --morte "$r/scan.json" "$r/jogo.log" > /dev/null 2>&1 || :
+}
+veredito() {   # veredito SEM COM: o log de SEM como o sem patch, o de COM como o com patch
+    local v=$OUT/veredito-$$-$RANDOM
+    mkdir -p "$v"
+    cp "$1/scan.json" "$v/scan.json"; cp "$1/jogo.log" "$v/jogo.log"
+    cp "$2/scan.json" "$v/jogo-com-patch.scan.json"; cp "$2/jogo.log" "$v/jogo-com-patch.log"
+    HERE="$HERE" TARGET=ios python3 -I "$HERE/veredito.py" "$v" falha "" "" "" ""
+    [ -s "$v/tela.txt" ] && cat "$v/tela.txt"
+    return 0
+}
+compara() {   # compara NOME RESULTADO ESPERADO
+    if [ -n "$ATUALIZA" ]; then cp "$2" "$3"; echo "ATUALIZADO $1"; return 0; fi
+    if [ ! -f "$3" ]; then echo "FALHOU $1: sem o esperado ($3). Rode com --atualiza e confira o arquivo."; return 1; fi
+    if diff -u "$3" "$2" > "$OUT/diff.txt"; then echo "OK $1"; return 0; fi
+    echo "FALHOU $1:"; head -30 "$OUT/diff.txt"; return 1
+}
+
+falhas=0 casos=0
+for c in "$T"/*/; do
+    c=${c%/}; n=$(basename "$c")
+    [ -s "$(log_do_caso "$c")" ] || { echo "FALHOU $n: sem $n/jogo.log (o trecho do log fica fora do git)"; falhas=$((falhas + 1)); continue; }
+    casos=$((casos + 1))
+    RUN=$OUT/$n
+    prepara "$c" "$RUN"
+    {   echo "== resumo"; resumo "$RUN/scan.json"
+        echo "== t_falha e secs_do_teste"; echo "t_falha: $(t_falha "$RUN/jogo.log")"; echo "secs_do_teste: $(secs_do_teste "$RUN/jogo.log")"
+        echo "== classificacao"; classifica "$RUN/scan.json"
+        echo "== memoria"; python3 -I "$HERE/memoria.py" "$RUN/jogo.log"
+        echo "== fatos do planejador"; memoria_nos_fatos; cat "$RUN/fatos.txt" 2> /dev/null
+        echo "== veredito (o mesmo log com e sem o patch)"; veredito "$RUN" "$RUN"
+    } > "$RUN/resultado.txt" 2>&1
+    compara "$n" "$RUN/resultado.txt" "$c/esperado.txt" || falhas=$((falhas + 1))
+done
+# os casos cruzados: uma falha sem o patch e outra com ele
+if [ -s "$T/gpu-oom/jogo.log" ] && [ -s "$T/morte-silenciosa/jogo.log" ]; then
+    { echo "== veredito: sem o patch gpu-oom, com o patch morte-silenciosa"; veredito "$OUT/gpu-oom" "$OUT/morte-silenciosa"
+      echo "== veredito: sem o patch morte-silenciosa, com o patch gpu-oom"; veredito "$OUT/morte-silenciosa" "$OUT/gpu-oom"
+    } > "$OUT/cruzado.txt" 2>&1
+    casos=$((casos + 1))
+    compara cruzado "$OUT/cruzado.txt" "$T/cruzado.esperado.txt" || falhas=$((falhas + 1))
+fi
+# a etapa das melhorias (melhorias.py), numa rodada de exemplo, sem modelo
+if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/rm"; cp -R "$T/rodada-melhorias" "$OUT/rm"
+    SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$OUT/rm/rodada" "$OUT/rm/MELHORIAS.md" "$OUT/rm/rodadas" > "$OUT/rm/saida.txt" 2>&1
+    { cat "$OUT/rm/saida.txt"; echo "== MELHORIAS.md"; sed -E 's/^- \*\*[0-9-]+\*\*/- **DATA**/' "$OUT/rm/MELHORIAS.md"; } > "$OUT/melhorias.txt"
+    compara melhorias "$OUT/melhorias.txt" "$T/melhorias.esperado.txt" || falhas=$((falhas + 1))
+fi
+if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
+echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
+exit 0
