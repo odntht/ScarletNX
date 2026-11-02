@@ -54,7 +54,14 @@ elif [ -n "$base" ]; then
     # origin/main + the commits of the branch (the merge-base diff, as snx-etapas.sh aceitos_diff) + the probes
     git -C "$tree" fetch -q origin && git -C "$tree" checkout -q --detach origin/main || die "a main nao veio"
     git -C "$tree" diff "$(git -C "$tree" merge-base "$base" origin/main)" "$base" -- src tests cmake dist CMakeLists.txt > "$st/base.diff"
-    [ -s "$st/base.diff" ] && { git -C "$tree" apply --recount "$st/base.diff" || die "os commits de $base nao aplicam na main"; }
+    if [ -s "$st/base.diff" ] && ! git -C "$tree" apply --recount "$st/base.diff" 2> /dev/null; then
+        # commit por commit, e so o que nao aplica fica de fora (2026-11-02: a main ganhou o conserto de um deles)
+        for c in $(git -C "$tree" rev-list --reverse "$(git -C "$tree" merge-base "$base" origin/main)..$base"); do
+            git -C "$tree" show --format= "$c" -- src tests cmake dist CMakeLists.txt > "$st/one.diff"
+            [ -s "$st/one.diff" ] && { git -C "$tree" apply --recount "$st/one.diff" 2> /dev/null ||
+                say "o commit $(git -C "$tree" log -1 --format=%h "$c") de $base nao aplica na main: ficou de fora"; }
+        done
+    fi
     for p in "$HERE"/probes/*.patch; do
         case $(basename "$p" .patch) in _* | pcs-at | auto-*) continue ;; esac
         git -C "$tree" apply --recount "$p" 2> /dev/null || say "$(basename "$p" .patch) nao aplica: ficou de fora"

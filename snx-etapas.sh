@@ -1743,9 +1743,29 @@ etapa_auto() {
             info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com os patches aceitos ($n arquivos de $ACEITOS_BRANCH)."
             pendentes_na_base "$acu" "$acum"
         else
+            # commit por commit: em 2026-11-02 a main ganhou o mesmo conserto do logscan de um commit da branch, o diff
+            # inteiro nao aplicou, a passada partiu so da main, e o game-A caiu de novo no svcBreak que o layout_for da mesma
+            # branch corrige. Agora so o commit que nao aplica fica de fora
             git -C "$acu" checkout -q -- .
             : > "$acum"
-            aviso "Os patches aceitos ($ACEITOS_BRANCH) nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD): a passada parte so da main."
+            local c mb fora="" dentro=0 one
+            mb=$(git -C "$ACEITOS_WT" merge-base "$ACEITOS_BRANCH" "$(git -C "$src0" rev-parse HEAD)")
+            one=$(mktemp)
+            for c in $(git -C "$ACEITOS_WT" rev-list --reverse "$mb..$ACEITOS_BRANCH"); do
+                git -C "$ACEITOS_WT" show --format= "$c" -- src tests cmake dist CMakeLists.txt > "$one"
+                if [ -s "$one" ] && git -C "$acu" apply --recount "$one" 2> /dev/null; then
+                    cat "$one" >> "$acum"; dentro=$((dentro + 1))
+                else
+                    fora="$fora $(git -C "$ACEITOS_WT" log -1 --format='%h' "$c")"
+                fi
+            done
+            rm -f "$one"
+            if [ "$dentro" -gt 0 ]; then
+                SRC=$acu
+                info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com $dentro commit(s) de $ACEITOS_BRANCH."
+                pendentes_na_base "$acu" "$acum"
+            fi
+            [ -n "$fora" ] && aviso "Commits de $ACEITOS_BRANCH que nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD), fora desta passada:$fora (a main pode ja ter o mesmo conserto: rebase a branch)."
         fi
     elif ls "$PENDENTES"/*.diff > /dev/null 2>&1; then
         local acu=$ACUM
