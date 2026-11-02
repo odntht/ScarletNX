@@ -2020,6 +2020,19 @@ PY
                 unset SNX_REVISAO
                 if ! novo patch.diff; then rel "7p. $modelo: sem patch com o caminho certo"; continue; fi
             fi
+            # 7r (2026-11-02): regras.py confere no diff as hard rules do AGENTS.md (title ID, sleep, retry, SPDX, dado de
+            # jogo), sem modelo. Uma falta volta ao mesmo gerador uma vez. A etapa_teste confere de novo antes do build
+            if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+                rel "7r. $modelo: $(head -1 "$RUN/regras.txt" | cut -c1-140)"
+                { cat "$RUN/regras.txt"; printf 'Write the diff again without these faults. Give only one unified diff.\n'; } > "$RUN/regras-prompt.txt"
+                mv "$RUN/patch.diff" "$RUN/patch-regra-$modelo.diff"
+                export SNX_REVISAO=$RUN/regras-prompt.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if ! novo patch.diff || ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+                    rel "7r. $modelo: o patch ainda quebra uma regra (regras.txt)"; continue
+                fi
+            fi
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt
@@ -2324,6 +2337,11 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
 etapa_teste() {
     titulo "Etapa 8: testador (compila e roda os testes)"
     tem patch.diff || { aviso "Faca a etapa 7 antes."; pausa; return; }
+    # as hard rules do AGENTS.md antes de mexer na worktree (regras.py, 2026-11-02)
+    if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+        printf 'FALHOU (o patch quebra uma regra do AGENTS.md)\n' > "$RUN/teste.txt"; cat "$RUN/regras.txt" >> "$RUN/teste.txt"
+        erro "O patch quebra uma regra do AGENTS.md:"; head -3 "$RUN/regras.txt"; pausa; return
+    fi
     local base
     base=$(git -C "$SRC" rev-parse HEAD)
     if [ ! -e "$TESTE/.git" ]; then
