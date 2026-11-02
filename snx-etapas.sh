@@ -2349,6 +2349,7 @@ sugestao() {
     HOST_THREAD_LIMIT) echo "src/nx/hle/kernel/thread.c src/nx/runtime/platform/plat_posix.c" ;;
     JIT_NOT_ENABLED) echo "src/nx/runtime/guest_jit.c" ;;
     CODE_MISSED_BY_RECOMPILER) echo "src/common/cpu/recompiler/llvm/jit_service.c" ;;
+    GPU_OOM) echo "src/nx/gpu/vk/cmd.c src/nx/gpu/vk/device.c" ;;
     GPU_DRIVER_CRASH) echo "src/nx/gpu/vk/pipeline.c" ;;
     HOST_ABORT_OOM_OR_DRIVER) echo "src/nx/gpu/vk/cmd.c" ;;
     # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do game-N foi para ele
