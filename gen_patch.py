@@ -87,6 +87,9 @@ Rules:
   the investigation's "values_needed"), say which one and give no diff.
 - Then explain the mechanism: what the game expects, and what the runtime gives instead. Use 5 sentences or fewer.
 - Do not add delays, retries or special cases for one game.
+- Write the smallest diff that fixes the cause. Before you write new code, reuse the helpers, macros and tables that
+  the files already have. Add no option, flag, abstraction or code for later. Keep the checks and the error handling
+  of the code that you change. (From the Ponytail skill, 2026-11-02.)
 - Then give one unified diff in a ```diff block, with paths a/<file> and b/<file>, and correct @@ line numbers.
 - Do not put the line-number prefixes of the input into the diff.
 - If the files do not show the cause, say so and give no diff."""
