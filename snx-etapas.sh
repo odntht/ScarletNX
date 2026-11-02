@@ -1683,6 +1683,7 @@ instala_app_ios() {
 }
 instala_base_ios() {
     local src=$1 diff=$2 extra rc=0
+    echo desconhecido > "$RODADAS/.app-ios"   # o app do iPhone: base, teste ou desconhecido (os experimentos de ini)
     git -C "$TESTE" checkout -q -- . && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
     if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { git -C "$TESTE" checkout -q -- .; return 1; }; fi
     for extra in "$HERE"/probes/_*.patch; do
@@ -1711,6 +1712,7 @@ instala_base_ios() {
         erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
         rc=1
     fi
+    [ $rc -eq 0 ] && echo base > "$RODADAS/.app-ios"
     return $rc
 }
 # t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
@@ -1741,6 +1743,133 @@ memoria_nos_fatos() {
           printf '%s\n\n' "$mem"; } >> "$RUN/tentativas.txt"
         : > "$RUN/.memoria"
     fi
+}
+# exp_restaura: devolve ao iPhone o ini do jogo de antes de um experimento ($RODADAS/.exp-ini: "REMOTO COPIA"). Tambem
+# na rodada seguinte, se um experimento parou no meio (Ctrl+C) e deixou a chave no ini
+exp_restaura() {
+    local remoto bk
+    [ -s "$RODADAS/.exp-ini" ] || return 0
+    read -r remoto bk < "$RODADAS/.exp-ini"
+    if [ -f "$bk" ] && phone_put "$bk" "$remoto"; then rm -f "$RODADAS/.exp-ini"; return 0; fi
+    erro "Nao consegui devolver o ini do jogo ao iPhone ($remoto, copia em $bk)."
+    return 1
+}
+# experimentos_da_falha CATEGORIA TITLE_ID (2026-11-02): o jogo sem patch roda uma vez com cada chave de ini de
+# experimentos/<CATEGORIA>.txt ("chave=valor | motivo") que o diario da falha ainda nao mostra como feita, antes dos
+# geradores. O game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e um teste de chaves de ini, sem patch, mostrou
+# o mecanismo. No iPhone a chave vai para o ini do jogo, que volta ao de antes depois da execucao. No Mac ela vai na linha
+# de comando. O simulador fica de fora. O tempo e a execucao sao os da etapa 10. O veredito (veredito.py) compara com o
+# log sem a chave, e cada resultado entra no diario ("## ..., experimento CHAVE=VALOR: ...") e nos fatos ("fact: ...")
+experimentos_da_falha() {
+    local cat=$1 gid=$2 f=$HERE/experimentos/$1.txt d linha kv chave motivo secs tb t1 antes dir rc v tmp remoto bk global
+    [ -s "$f" ] || return 0
+    if [ "$TARGET" = sim ]; then rel "3e. experimentos: o simulador nao recebe chaves de ini (so o iPhone e o Mac)"; return 0; fi
+    d=$(cat "$RUN/.diario" 2>/dev/null)
+    tb=$(t_falha "$RUN/jogo.log")
+    secs=60
+    [ "$TARGET" = ios ] && secs=$(secs_do_teste "$RUN/jogo.log")
+    if [ "$TARGET" = ios ]; then
+        exp_restaura || { rel "3e. experimentos: PAROU, o ini de um experimento de antes nao voltou ao iPhone ($RODADAS/.exp-ini)"; return 0; }
+        if [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
+            rel "3e. experimentos: o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca')): ficam para a rodada que comeca com o app da base"
+            return 0
+        fi
+    fi
+    exec 3< "$f"
+    while IFS= read -r -u 3 linha; do
+        case $linha in '#'* | '') continue ;; esac
+        kv=${linha%% | *}; motivo=""
+        [ "$kv" != "$linha" ] && motivo=${linha#* | }
+        chave=${kv%%=*}
+        if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt"; then
+            info "Experimento $kv: ja feito (diario da falha)."; continue
+        fi
+        rel "3e. experimento $kv: o jogo sem patch, $secs s"
+        antes=$(date +%s); global=""
+        if [ "$TARGET" = ios ]; then
+            remoto="Library/scarletnx/config/recompiled/$gid/$gid.ini"
+            tmp=$(mktemp -d)
+            if ! phone_get "$remoto" "$tmp/orig"; then
+                rel "3e. experimentos: PAROU, nao li o ini do jogo no iPhone ($remoto)"; rm -rf "$tmp"; break
+            fi
+            mkdir -p "$HOME/snx-lab/iphone/ini-backups"
+            bk=$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$gid-experimento.ini
+            cp "$tmp/orig" "$bk"
+            printf '%s %s\n' "$remoto" "$bk" > "$RODADAS/.exp-ini"
+            { grep -v -E "^[[:space:]]*$chave[[:space:]]*=" "$tmp/orig"; printf '%s\n' "$kv"; } > "$tmp/novo"
+            # o settings.ini global vence o ini do jogo (o fps_limit=30 de 2026-11-02): uma chave la e um aviso no diario
+            phone_get "Library/scarletnx/config/settings.ini" "$tmp/global" 2>/dev/null &&
+                grep -qE "^[[:space:]]*$chave[[:space:]]*=" "$tmp/global" &&
+                global="o settings.ini global tambem tem $chave ($(grep -m1 -E "^[[:space:]]*$chave[[:space:]]*=" "$tmp/global")), e ele pode vencer"
+            if ! phone_put "$tmp/novo" "$remoto"; then
+                rel "3e. experimentos: PAROU, a chave $kv nao foi para o ini do iPhone"; rm -f "$RODADAS/.exp-ini"; rm -rf "$tmp"; break
+            fi
+            rm -rf "$tmp"
+            jogar_com_toques "$gid" "$secs"; rc=$?
+            exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; break; }
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"; rc=0   # a idade do log decide, como na etapa 10
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        if [ $rc -ne 0 ] || [ -z "$dir" ] || [ ! -s "${dir%/}/game.log" ] || [ "$(stat -f %m "${dir%/}/game.log")" -lt "$antes" ]; then
+            rel "3e. experimento $kv: sem resultado (o jogo nao abriu ou o log e antigo). $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"
+            printf '## %s, experimento %s sem resultado: o jogo nao abriu ou o log e antigo\n\n' "$(date '+%H:%M')" "$kv" >> "$RUN/tentativas.txt"
+            continue
+        fi
+        # o veredito da etapa 10, numa pasta com o log sem a chave como "sem patch" e o log com a chave como "com patch"
+        tmp=$(mktemp -d)
+        ln -s "$RUN/scan.json" "$tmp/scan.json"; ln -s "$RUN/jogo.log" "$tmp/jogo.log"
+        [ -e "$RUN/instavel.txt" ] && ln -s "$RUN/instavel.txt" "$tmp/instavel.txt"
+        cp "${dir%/}/game.log" "$RUN/experimento-$chave.log"
+        cp "$RUN/experimento-$chave.log" "$tmp/jogo-com-patch.log"
+        "$SCAN_BIN" --scan-log "$tmp/jogo-com-patch.log" > "$tmp/jogo-com-patch.scan.json" 2>/dev/null
+        python3 -I "$HERE/travamento.py" "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" > /dev/null 2>&1 || :
+        cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
+        v=$(HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
+            sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
+        [ -s "$tmp/tela.txt" ] && cp "$tmp/tela.txt" "$RUN/experimento-$chave.tela.txt"
+        t1=$(t_falha "$RUN/experimento-$chave.log")
+        local com="nenhuma falha"
+        [ -n "$t1" ] && com="a falha aos $t1 s"
+        rel "3e. experimento $kv: ${v:-sem veredito} (sem a chave a falha aos ${tb:-?} s, com a chave $com)"
+        {   printf '## %s, experimento %s: %s\n' "$(date '+%H:%M')" "$kv" "${v:-sem veredito}"
+            printf -- '- sem a chave, a falha aos %s s. Com a chave: %s, numa execucao de %s s (pasta %s)\n' "${tb:-?}" \
+                "$com" "$secs" "$(basename "${dir%/}")"
+            [ -n "$motivo" ] && printf -- '- motivo da chave: %s\n' "$motivo"
+            [ -n "$global" ] && printf -- '- cuidado: %s\n' "$global"
+            [ -s "$tmp/tela.txt" ] && cat "$tmp/tela.txt"
+            python3 -I - "$kv" "${v:-}" "${tb:-}" "${t1:-}" "$secs" "$RUN/experimento-$chave.scan.json" "$tmp/tela.txt" <<'PY'
+import json, os, sys
+kv, v, tb, t1, secs, scan, tela = sys.argv[1:8]
+s = json.load(open(scan)) if os.path.exists(scan) and os.path.getsize(scan) else {}
+word = v.split(":", 1)[0]
+what = {"IGUAL": "the same failure", "MELHOROU": "no failure in %s s of play" % (s.get("seconds") or secs),
+        "MUDOU": "the failure changed", "PIOROU": "a new failure"}.get(word, "no verdict")
+out = "fact: ini experiment %s, no patch (the base build): %s." % (kv, what)
+out += " Without the key, the failure at %s s." % (tb or "?")
+if t1:
+    out += " With the key: %s at %s s." % (s.get("signature") or s.get("outcome") or "a failure", t1)
+if word == "MUDOU" and not t1:
+    out += " The run passed the old failure, but the screen was black or many pipelines failed, so the game may draw nothing."
+if os.path.exists(tela) and os.path.getsize(tela):
+    out += " " + " ".join((lambda x: x[:1].upper() + x[1:])(l.strip("- \n").rstrip(".")) + "." for l in open(tela) if l.strip())
+print(out)
+PY
+            printf '\n'; } >> "$RUN/tentativas.txt"
+        rm -rf "$tmp"
+    done
+    exec 3<&-
+    # os resultados desta rodada e das de antes (o diario) vao para os fatos do planejador
+    local fatos
+    fatos=$(grep -h '^fact: ini experiment' "$d" "$RUN/tentativas.txt" 2>/dev/null | sort -u | sed 's/^fact: //')
+    if [ -n "$fatos" ]; then
+        printf '%s\n' "$fatos" | while IFS= read -r linha; do
+            grep -qxF "$linha" "$RUN/fatos.txt" 2>/dev/null || printf '%s\n' "$linha" >> "$RUN/fatos.txt"
+        done
+        rel "3e. experimentos: $(printf '%s\n' "$fatos" | grep -c .) resultado(s) nos fatos do planejador"
+    fi
+    return 0
 }
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 9)"
@@ -1961,6 +2090,12 @@ PY
         local cat
         cat=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['category'])" "$RUN/analysis.json")
         rel "3. analista: $cat ($(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('%s de %s modelos' % (d.get('agree','?'), d.get('answered','?')))" "$RUN/analysis.json"))"
+        # 3e: as chaves de ini de experimentos/<categoria>.txt, uma execucao do jogo sem patch para cada uma, antes dos
+        # geradores (2026-11-02). Os resultados vao para o diario da falha e para os fatos do planejador
+        if [ "$obj" = falha ] && [ -s "$HERE/experimentos/$cat.txt" ]; then
+            painel 3 "os experimentos de ini de experimentos/$cat.txt, uma execucao do jogo sem patch para cada chave"
+            experimentos_da_falha "$cat" "$gid"
+        fi
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
         novo plano.json || { rel "PAROU: o planejador nao respondeu"; exit 1; }
@@ -2621,8 +2756,10 @@ etapa_instalar_teste() {
     done
     [ -n "$aplicados" ] && info "Diagnosticos no build:$aplicados"
     local ok=0
+    echo desconhecido > "$RODADAS/.app-ios"
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios teste; } || ok=1
+    [ $ok -eq 0 ] && echo teste > "$RODADAS/.app-ios"
     for d2 in $aplicados; do git -C "$TESTE" apply -R "$HERE/probes/$d2.patch" 2>/dev/null || :; done
     if [ $ok -ne 0 ]; then erro "A instalacao falhou."; pausa; return 1; fi
     printf '%s\n' "$(date +%s)" > "$RUN/.instalado"

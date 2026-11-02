@@ -1,0 +1,7 @@
+# experimentos/GPU_OOM.txt: the ini experiments for a GPU out-of-memory. One a line: key=value | reason.
+# In the first round of a failure, the base game runs one time with each key that its diary does not show as done
+# (experimentos_da_falha in snx-etapas.sh), before the generators. The results go to the diary and to the plan.
+moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 | MoltenVK backs each descriptor pool with Metal memory that VMA does not count. Without argument buffers, the pools may take less of it.
+vk_descriptors=1 | descriptor buffers in place of descriptor sets and pools: the pools that grew before the failure go away.
+vk_budget_mb=1024 | the caches of the renderer keep within 1024 MiB of the GPU heap.
+resolution=0.5 | half the scale of the 3D rendering: the render targets take less device memory.
