@@ -129,16 +129,28 @@ if goal == "aviso" and re.search(r"sm: \S+ is not implemented", goal_line):
                "svc_register(\"a\", ctor) and svc_register(\"b:c\", ctor), and services.c calls it.")
 # facts that earlier measures and tests proved (fatos.txt): a plan can still point at a place they rule out. On
 # 2026-10-30 the re-plan of the Mac's game-A pointed at the budget check that a test had ruled out
+# SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
+# runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
+_dicas_path = os.environ.get("SNX_DICAS", "")
+dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:6000] if _dicas_path and os.path.exists(_dicas_path) else ""
 facts = _read("fatos.txt")
 # a measured line whose result a fact rules out ("LimitReached is not the cause") leaves the prompt: on 2026-10-30
 # qwen3.8 looped over the LimitReached line and the fact until num_predict ran out
 _ruled = set(re.findall(r"(\w+) is not the cause", facts))
 measured = "\n".join(l for l in measured.split("\n") if not any("(%s)" % w in l for w in _ruled))
 facts = "\n".join(l for l in facts.split("\n") if not any("(%s)" % w in l for w in _ruled))
+if dicas:
+    SYSTEM += ("\n- Notes from other emulators are given as PRIOR ART. They are hints, not facts. Follow one only "
+               "when the game's code or this run's log agrees with it."
+               "\n- When the patch follows the PRIOR ART, credit it, as the license of that code requires. Put a comment "
+               "above the new code that names the project and its file, for example \"From Eden-NS2 "
+               "(graphics_supervisor.cpp), GPL-3.0-or-later\". Add a line for that project to docs/CREDITS.md in the "
+               "same diff. Do not state a guess of the prior art as a fact in a comment.")
 if facts:
     SYSTEM += ("\n- Facts proved before are given. If the plan points at a cause that they rule out, do not follow "
                "the plan there. Say so, and give no diff for that place.")
-user = ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log. Change only the code "
+user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
+       ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log. Change only the code "
                                          "that prints it or its condition" % goal_line,
                                 "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
        ("Run summary:\n%s\n\nAnalysis:\n%s\n\nPlan (a hypothesis, not a fact; its problems are listed):\n%s\n\n"
