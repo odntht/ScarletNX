@@ -414,7 +414,11 @@ etapa_analista() {
     for m in "${lista[@]}"; do
         f=$RUN/analistas/$(printf '%s' "$m" | tr '/:' '__').json
         info "Perguntando ao $m..."
-        python3 -I "$HERE/classify.py" "$m" "$RUN/scan.json" > "$f"
+        # um limite por modelo: em 2026-11-03 a etapa 3 levou 324 s, e a mediana das ultimas 20 e 16 s (tempos.tsv:720).
+        # Sem resposta no limite, o modelo conta como ERRO e a comparacao segue com os outros
+        limite 180 python3 -I "$HERE/classify.py" "$m" "$RUN/scan.json" > "$f" ||
+            { [ -s "$f" ] || { printf '{"error": "sem resposta em 180 s (limite)"}\n' > "$f"
+                               aviso "O $m nao respondeu em 180 s: sigo sem ele."; }; }
     done
     python3 -I - "$RUN" "${lista[@]}" <<'PY' || { pausa; return; }
 import json, os, sys
