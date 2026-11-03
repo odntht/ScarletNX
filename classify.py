@@ -33,7 +33,7 @@ SCHEMA = {"type": "object", "properties": {
 
 # the second analyst (2026-11-02): a round stopped because the analyst did not answer, a fault of the lab and not of the
 # game. When the model fails two times, another small model gets one try before the round stops. "" turns it off
-RESERVE = os.environ.get("SNX_ANALISTA_RESERVA", "qwen2.5:3b")
+RESERVE = os.environ.get("SNX_ANALISTA_RESERVA", "hermes3:8b")  # installed here: qwen2.5:3b, the first choice, is not
 
 
 def compact(d):
