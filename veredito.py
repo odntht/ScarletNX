@@ -60,7 +60,13 @@ elif obj == "fps":
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
 elif sb == sa:
-    say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, b.get("seconds")))
+    # the same failure much later is a change (2026-11-02: a patch moved a death by memory from 72 s to 181 s, and the
+    # verdict IGUAL dropped it). MUDOU sends it to the review, and the next round starts from it
+    ta, tb = a.get("seconds"), b.get("seconds")
+    if isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta > 0 and tb >= ta * 1.5:
+        say("MUDOU: a mesma falha bem mais tarde (%s s contra %s s): %s" % (tb, ta, sb))
+    else:
+        say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, tb))
 elif b.get("outcome") == "no failure logged":
     say("MELHOROU: sem falha no log com o patch (%s s de jogo)" % b.get("seconds"))
 else:
