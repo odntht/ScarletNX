@@ -181,7 +181,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de leitura do histórico para identificar e agrupar tentativas com a mesma falha e data, marcando-as como 'já investigadas'. Isso permitirá que a etapa de experimentos (bench_gen.py) pule a execução de testes redundantes para falhas que já foram submetidas a variação de parâmetros nas tentativas anteriores.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o histórico de tentativas deve ser consolidado antes da análise para e
-- **M022**, aberta: a etapa 7 levou 237 s, mais que o dobro do tempo de sempre (109 s, a mediana das ultimas 20)
+- **M022**, feita (commit da26913, sessao Claude Code): a etapa 7 levou 237 s, mais que o dobro do tempo de sempre (109 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_204311 (ios)
   - arquivo: snx-etapas.sh
@@ -221,11 +221,19 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au
-- **M022**, aberta: o veredito chamou de IGUAL um patch que adiou a mesma falha de 72 s para 181 s
+- **M027**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-02
-  - rodada: rodadas-ios/2026-11-02_213153 (ios)
-  - arquivo: veredito.py
-  - evidencia: rodadas-ios/2026-11-02_213153/relatorio.md ("9. qwen3.6: IGUAL: a mesma falha com o patch (killed by system ..., 181.01 s)"; sem o patch, 5 runs morreram entre 70 e 73 s). O patch: candidatos-tempo/2026-11-02-qwen3.6-bar_room-181s.diff
-  - mudanca: com a mesma assinatura, comparar o tempo da falha com o da base: com o patch 1,5 vezes mais tarde ou mais, dar MUDOU com o motivo "a mesma falha bem mais tarde (X s contra Y s)", para o patch ir a revisao e virar a base da rodada seguinte, como um MUDOU. Abaixo disso, IGUAL como hoje
-  - origem: sessao Claude Code
-  - chave: sessao:veredito-tempo
+  - rodada: 2026-11-02_213153 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_213153/plano.json:1 (places[0] e [1] nas rodadas 2026-11-02_204311, 2026-11-02_211248, 2026-11-02_213153)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:killed by system: the log stops with no failure line
+- **M028**, aberta: a etapa 8 levou 119 s, mais que o dobro do tempo de sempre (31 s, a mediana das ultimas 20)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_213153 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:759
+  - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:8
