@@ -255,7 +255,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:async_pipelines=1
-- **M031**, aberta: o experimento vk_max_allocation_mb=64 rodou de novo com o mesmo resultado (MUDOU)
+- **M031**, feita (commit 6400a34, pelo pipeline): o experimento vk_max_allocation_mb=64 rodou de novo com o mesmo resultado (MUDOU)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
   - arquivo: snx-etapas.sh
