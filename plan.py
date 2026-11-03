@@ -18,6 +18,13 @@ CRITIC = "qwen3.6:35b-a3b-coding,hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-Ha
 CTX = 30            # lines of code before and after each place
 MAX_PLACES = 14     # places sent to the model
 MAX_LINES = 1400    # code lines sent to the model, in total
+# the local models of this host, in order. When the planner does not answer (a timeout or a refused connection), the
+# round asks the next model of this list one time before it stops. On 2026-11-02 the iPhone round 202808 stopped with
+# "PAROU: o planejador nao respondeu", and the game had no part in it
+LOCAL = ["qwen3.6:35b-a3b-coding", "devstral-small-2:24b", "huihui_ai/qwen3.5-abliterated:4B", "hermes3:8b",
+         "huihui_ai/qwen3.5-abliterated:9b",
+         "hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M",
+         "huihui_ai/qwen3.5-abliterated:27b", "qwen3.8:27b", "qwen3-coder:30b", "gpt-oss:20b"]
 
 scan = json.load(open(os.path.join(run, "scan.json")))
 analysis = json.load(open(os.path.join(run, "analysis.json")))
@@ -453,10 +460,21 @@ def ask_once(temperature, schema):
 
 
 try:
+    try:
+        plan = ask(0)
+    except Exception as e:  # a broken or cut JSON: one more time, with some randomness
+        print("the answer was not valid JSON (%s): asking one more time" % str(e)[:80], flush=True)
+        plan = ask(0.4)
+except OSError as e:  # no answer (a timeout, a refused connection, an HTTP error): the next local model, one time
+    if model not in LOCAL:
+        nxt = LOCAL[0]
+    elif LOCAL.index(model) + 1 < len(LOCAL):
+        nxt = LOCAL[LOCAL.index(model) + 1]
+    else:
+        raise
+    print("the planner %s did not answer (%s): asking the next local model, %s" % (model, str(e)[:80], nxt), flush=True)
+    model = nxt
     plan = ask(0)
-except Exception as e:  # a broken or cut JSON: one more time, with some randomness
-    print("the answer was not valid JSON (%s): asking one more time" % str(e)[:80], flush=True)
-    plan = ask(0.4)
 for k in list(plan):  # {"type": "text"} where a string belongs: take the string
     if isinstance(plan[k], dict) and len(plan[k]) == 1 and isinstance(next(iter(plan[k].values())), str):
         plan[k] = next(iter(plan[k].values()))
