@@ -2370,15 +2370,32 @@ PY
         # AUTO_PATCH=<diff> (Fernando, 2026-10-31): a rodada usa esse diff no lugar de um gerador, e segue da etapa 8. Para
         # o replay da rodada de 2026-10-30 23:38, que parou antes da etapa 8 com o patch certo do layout_for
         [ -n "${AUTO_PATCH:-}" ] && geradores="11"
+        # 3 respostas de cada gerador local, em temperaturas diferentes (2026-11-03): a 1a a 0.2, e a 2a e a 3a
+        # (SNX_AMOSTRAS) so quando a de antes nao chegou ao jogo. Vai para o jogo so a 1a que aplica, compila e passa no
+        # ctest. So o Ollama recebe a temperatura: o opencode e o Claude Code dao uma resposta
+        local g lista="" temp no_jogo=""
+        for g in $geradores; do
+            lista="$lista $g"
+            if [ -z "${AUTO_PATCH:-}" ] && ! remoto "${MODELOS[$((g - 1))]}"; then
+                for temp in ${SNX_AMOSTRAS-0.5 0.8}; do lista="$lista $g@$temp"; done
+            fi
+        done
+        geradores=${lista# }
         local reais=$geradores filas cand_file=""
         filas=$(candidatos_da_falha)
         [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && geradores="$filas$geradores" &&
             rel "7. fila: $(set -- $filas; echo $#) candidato(s) que passaram no ctest sem veredito do jogo vao antes dos geradores"
         nger=$(set -- $geradores; echo $#)
         for tentativa in $geradores; do
-            cand_file=""
-            case $tentativa in c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *} ;; esac
+            cand_file="" temp=""
+            case $tentativa in
+            c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *} ;;
+            *@*) temp=${tentativa#*@}; tentativa=${tentativa%@*}
+                 case " $no_jogo " in *" $tentativa "*) continue ;; esac ;;   # outra resposta dele ja foi ao jogo
+            esac
+            if [ -n "$temp" ]; then export SNX_TEMPERATURA=$temp; else unset SNX_TEMPERATURA; fi
             modelo=$(printf '%s' "${MODELOS[$((tentativa - 1))]}" | sed -E 's|.*/||; s|:.*||')
+            [ -n "$temp" ] && modelo="$modelo-t$temp"
             [ -n "$cand_file" ] && modelo="cand-$(basename "$cand_file" .diff | cut -c1-40)"
             rm -f "$RUN/patch.diff"
             nger=$((nger - 1))
@@ -2530,6 +2547,7 @@ PY
                 continue
             fi
             # passou no ctest: entra na fila ate o jogo dar um veredito (um candidato ja esta nela)
+            [ -z "$cand_file" ] && no_jogo="$no_jogo $tentativa"   # as outras respostas dele ficam de fora
             [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
             painel 9 "o jogo no $TARGET com o patch do $modelo: o objetivo mudou?" "$nger"
             rm -f "$RUN/jogo.txt"   # o veredito de um patch de antes nao vale para este
