@@ -484,6 +484,40 @@ except OSError as e:  # no answer (a timeout, a refused connection, an HTTP erro
     print("the planner %s did not answer (%s): asking the next local model, %s" % (model, str(e)[:80], nxt), flush=True)
     model = nxt
     plan = ask(0)
+# a plan that goes back to a place of a refuted plan with no new fact: ask one more time, with that problem in the
+# prompt. On 2026-11-03 three iPhone runs in a row (011918, 015123, 024113) put src/nx/gpu/vk/cmd.c first in the plan,
+# and the check below only wrote the problem down
+def _refuted(p):
+    """The places of p that overlap a place of an earlier plan, when p cites no line that that plan did not cite."""
+    ev = p.get("evidence") if isinstance(p.get("evidence"), list) else []
+    new_ev = {_same(ids.get(str(e).strip(), e)) for e in ev}
+    out = []
+    for _d, _o in earlier:
+        if not new_ev <= {_same(e) for e in _o.get("evidence", [])}:
+            continue
+        for x in p.get("places") if isinstance(p.get("places"), list) else []:
+            try:
+                f, a, b = str(x["file"]).lstrip("/"), int(x["first"]), int(x["last"])
+            except (TypeError, KeyError, ValueError):
+                continue
+            if any(str(y.get("file", "")).endswith(f) and y.get("first", 0) <= b and a <= y.get("last", 0)
+                   for y in _o.get("places", [])):
+                out.append("%s:%d-%d (run %s)" % (f, a, b, _d))
+    return out
+
+
+_back = _refuted(plan) if isinstance(plan, dict) else []
+if _back:
+    print("the plan goes back to %d refuted place(s) with no new fact: asking one more time" % len(_back), flush=True)
+    user += ("\n\nYour last answer went back to places that the game refuted, with no new fact: %s. For each such "
+             "place, give in \"evidence\" a log line that the refuted plan did not cite, or choose other places."
+             % ", ".join(dict.fromkeys(_back)))
+    _first = plan
+    try:
+        plan = ask(0)
+    except Exception as e:  # no second answer: the first plan stays, and the check below names the problem
+        print("no second answer (%s): the first plan stays" % str(e)[:80], flush=True)
+        plan = _first
 for k in list(plan):  # {"type": "text"} where a string belongs: take the string
     if isinstance(plan[k], dict) and len(plan[k]) == 1 and isinstance(next(iter(plan[k].values())), str):
         plan[k] = next(iter(plan[k].values()))
