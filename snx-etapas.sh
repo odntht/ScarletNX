@@ -2028,12 +2028,19 @@ etapa_auto() {
     # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
     BASE_NOVA=""
     TEMPOS0=$(wc -l < "$HERE/tempos.tsv" 2>/dev/null | tr -d ' ')   # para a regra da etapa lenta do melhorias.py
-    if [ "$TARGET" = ios ] && [ $volta -gt 1 ] && [ "$(probes_hash)" != "$(cat "$RODADAS/.probes-base" 2>/dev/null)" ]; then
-        info "As probes mudaram depois do app da base: instalando a base de novo antes da rodada $volta..."
+    # the app of a refused patch stays on the phone after its round, and the etapa 1 of the next round ran it as the
+    # base (2026-11-02 night: the "before" of round 2 was the device lost of a refused patch). The base again
+    local por=""
+    if [ "$TARGET" = ios ] && [ $volta -gt 1 ]; then
+        [ "$(probes_hash)" != "$(cat "$RODADAS/.probes-base" 2>/dev/null)" ] && por="as probes mudaram"
+        [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ] && por="${por:+$por, e }o app do iPhone era o de um teste"
+    fi
+    if [ -n "$por" ]; then
+        info "Antes da rodada $volta: $por. Instalando a base de novo..."
         if instala_base_ios "$SRC" "$acum"; then
-            BASE_NOVA="o app da base foi refeito antes desta rodada, porque as probes mudaram (probes $(cat "$RODADAS/.probes-base"))"
+            BASE_NOVA="o app da base foi refeito antes desta rodada, porque $por (probes $(cat "$RODADAS/.probes-base"))"
         else
-            BASE_NOVA="as probes mudaram, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
+            BASE_NOVA="$por, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
         fi
     fi
     # Fernando, 2026-10-30: depois de 3 rodadas seguidas que nao mudaram a falha, um modelo gratis do opencode confere o
