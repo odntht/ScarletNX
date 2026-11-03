@@ -16,7 +16,7 @@
 # goes to tela.txt (a caller of before 2026-11-03 took a verdict of one run as final)
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from memoria import peak_footprint  # noqa: E402
+from memoria import burst_peak, peak_footprint  # noqa: E402
 OUT = []
 PICOS = []   # the peaks, for tela.txt and from it the diary
 
@@ -82,6 +82,12 @@ elif sb == sa or mem:
     pa, end = peak_footprint(os.path.join(r, "jogo.log"))
     logs = [os.path.join(r, "jogo-com-patch.log")] + os.environ.get("SNX_LOGS_EXTRA", "").split()
     peaks = [peak_footprint(p, end)[0] if os.path.isfile(p) else None for p in logs]
+    # the peak in the burst of the scene when the base has one: a run with no burst did not reach the scene and does
+    # not count ("?"), and a window by time no longer takes the peak before a burst that came later
+    ba, _ = burst_peak(os.path.join(r, "jogo.log"))
+    if ba is not None:
+        pa = ba
+        peaks = [burst_peak(p)[0] if os.path.isfile(p) else None for p in logs]
     medida = ""
     if pa is not None and peaks[0] is not None:
         lista = ", ".join("%d MiB" % p if p is not None else "?" for p in peaks)

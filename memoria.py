@@ -41,6 +41,22 @@ def peak_footprint(path, end=None, secs=10.0):
     return (max(fp) if fp else None), end
 
 
+def burst_peak(path, after=5.0):
+    """The peak footprint in the burst of the scene: from the first probe sample where the descriptor pools grow by 20
+    or more, or the VMA blocks by 400 MiB or more, against the sample before, to after s later. None with no burst: the
+    run did not reach the scene. A window by time took the peak before the burst of a run whose burst came later, and
+    the verdict saw a cut that was not there (2026-11-03: 2506 MiB in a run with 4 pools, against 3947 MiB)."""
+    rows = []
+    for m in map(TS.match, open(path, encoding="utf-8", errors="replace")):
+        if m and (h := HEAP.search(m.group(2))) and h.group(7):
+            rows.append((float(m.group(1)), int(h.group(4)), int(h.group(6)), int(h.group(7))))
+    for (t0, vma0, pools0, _), (t, vma, pools, _) in zip(rows, rows[1:]):
+        if pools - pools0 >= 20 or vma - vma0 >= 400:
+            fp = [f for tt, _, _, f in rows if t0 <= tt <= t + after]
+            return max(fp), t
+    return None, None
+
+
 def growth(series, frac=0.1):
     """series: [(t, v)] in time order. Returns (v_from, v1, t_from, t_to) of a rise, or None with no rise.
     t_from is the last sample still near the first value, t_to the first sample near the last value (frac of the
