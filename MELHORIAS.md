@@ -556,12 +556,13 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de atualização de estado do passo para incluir uma validação explícita do retorno da compilação. Se o build falhar, o passo não deve ser marcado como 'feito' e o pipeline deve gerar um relatório de erro específico para o passo atual antes de decidir a continuação da rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de passos de feature deve verificar o estado de co
-- **M069**, aberta: decidir depois da comparacao (o Fernando quer medir antes): uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
+- **M069**, aberta: uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
   - data: 2026-11-03
   - rodada: a feature #731 (ios)
   - arquivo: feature.py, snx-etapas.sh
   - evidencia: features/estado/731.md (o passo 6 muda os parametros do tex_create e deixa a chamada em texture.c:1400 para um passo depois: "too few arguments to function call, expected 18, have 17" em 3 rodadas, e a feature parou). Os prompts dos revisores estao em ~/.claude/plugins/marketplaces/egm/agents/ (implementation_readiness.md, design_critic.md, codebase_details.md)
-  - mudanca: depois do desenho do Opus (o elefante, com o contexto), 2 ou 3 revisores sem a conversa leem so o desenho e o codigo que ele cita, cada um com o prompt de um revisor do EGM (implementation_readiness, codebase_details, design_critic). Os achados voltam ao Opus, que escreve o desenho de novo, e so entao os geradores comecam. Os revisores podem ser modelos gratis ou locais. Gravar os achados no estado da feature. So para um desenho novo
+  - mudanca: depois do desenho do Opus (o elefante, com o contexto), 3 revisores sem a conversa leem so o desenho e o codigo que ele cita, em paralelo, cada um com o prompt de um revisor do EGM (~/.claude/plugins/marketplaces/egm/agents/implementation_readiness.md, codebase_details.md e design_critic.md). Os revisores sao o Opus (claude/claude-opus-5-5), nunca um modelo local. Os achados voltam ao Opus, que escreve o desenho de novo uma vez, e so entao os geradores comecam. Gravar os achados no estado da feature (features/estado/<issue>-revisao.md). So para um desenho novo
   - origem: sessao Claude Code (ideia do Fernando, o Elephant-Goldfish Model)
   - chave: sessao:feature-revisao-egm
   - prioridade: alta
+  - comparacao: em 2026-11-03 o Fernando mandou medir antes. No desenho de 11 passos da #731, os 3 revisores Opus (5 a 6 min cada) acharam os mesmos defeitos graves sozinhos (os shaders veem o tamanho errado, o blit do DRAW_TEXTURE fora da imagem, o teste tex_upload_rows quebrado, uma abordagem 6 passos menor) e nenhum alarme falso. Um revisor local (qwen3.6, 91 s) nao achou defeito real e deu 2 alarmes falsos
