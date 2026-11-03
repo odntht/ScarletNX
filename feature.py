@@ -7,7 +7,8 @@
 # round or pass continues it.
 # Commands:
 #   proxima CAT                  the issue of the first feature of features/CAT.txt that is not done
-#   desenho ISSUE CAT RUN SRC    Opus writes the design, when the state has none
+#   desenho ISSUE CAT RUN SRC    Opus writes the design, when the state has none. Then 3 EGM reviewers read it, and
+#                                Opus writes it again once (review)
 #   passo ISSUE SRC              the next step, "N|FILE|SPEC|CHECK" (SPEC for gen_patch.py), nothing at the end
 #   prompt ISSUE N [ERRO]        the text of step N for gen_patch.py (SNX_PASSO), with the error of the last try
 #   marca ISSUE ok N MODEL | falhou N TEXT | jogo VERDICT    one line in the history, and the state
@@ -19,6 +20,12 @@ sys.path.insert(0, HERE)
 EST = os.path.join(HERE, "features", "estado")
 MAX_FALHAS = 3          # rounds with the same step failing: then the feature stops for a person
 MAX_JOGO = 2            # ends with no verdict of the game
+# the reviewers of a new design: the EGM agent prompts, always Opus, never a local model. Step 6 of #731 changed the
+# parameters of tex_create and left the call at texture.c:1400 for a later step, and the feature stopped after 3 rounds
+# of "too few arguments" (2026-11-03). A reviewer with no context reads only the design and the code that it names
+REVISORES = ("implementation_readiness", "codebase_details", "design_critic")
+REVISOR_MODELO = "claude/claude-opus-5-5"
+REVISOR_DIR = os.path.expanduser("~/.claude/plugins/marketplaces/egm/agents")
 FIELD = re.compile(r"^- ([a-z][a-z ]*): (.*)$")
 STEP = re.compile(r"^STEP (\d+)\b.*$", re.M)
 
@@ -135,6 +142,40 @@ change: what to change, so that a small model can write it from this text and th
 check: ctest NAME, or compile"""
 
 
+def review(issue, text, src):
+    """[(reviewer, findings)] of the 3 reviewers, in parallel, also in features/estado/<issue>-revisao.md."""
+    import concurrent.futures
+    import oc
+    code, total = "", 0
+    for p in dict.fromkeys(s["file"] for s in steps(text)):
+        if not os.path.isfile(os.path.join(src, p)):
+            continue
+        lines = open(os.path.join(src, p), encoding="utf-8", errors="replace").read().split("\n")[:3000]
+        if total + len(lines) > 12000:
+            break
+        total += len(lines)
+        code += "\n=== %s (%d lines)\n%s\n" % (p, len(lines), "\n".join(lines))
+    user = ("A design of a feature for ScarletNX, a recompiler and runtime for Switch games, in strict C99 (Clang only). "
+            "Small models write it one step at a time, and each step must compile and pass its check alone. You have no "
+            "tool: the design and the code that it names are below.\n\nThe rules of the steps:\n%s\n\nTHE DESIGN:\n%s\n\n"
+            "THE CODE THAT THE DESIGN NAMES:%s" % (FORMAT, text, code or " none (only new files)"))
+
+    def one(name):
+        try:
+            system = open(os.path.join(REVISOR_DIR, name + ".md"), encoding="utf-8").read()
+            return name, oc.chat(REVISOR_MODELO, system, user, timeout=1800).strip()
+        except Exception as e:
+            return name, "(no answer: %s)" % " ".join(str(e).split())[:300]
+    with concurrent.futures.ThreadPoolExecutor(len(REVISORES)) as ex:
+        out = list(ex.map(one, REVISORES))
+    os.makedirs(EST, exist_ok=True)
+    rev = "# Revisao do desenho da feature #%s (%s, %s)\n" % (
+        issue, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), REVISOR_MODELO)
+    rev += "".join("\n## %s\n\n%s\n" % (n, f or "(empty answer)") for n, f in out)
+    open(os.path.join(EST, "%s-revisao.md" % issue), "w", encoding="utf-8").write(rev)
+    return out
+
+
 def design(issue, cat, run, src):
     st = load(issue)
     if st and st["design"] and not problems(st["design"], src):
@@ -174,10 +215,29 @@ def design(issue, cat, run, src):
     if bad:
         sys.exit("feature.py: the design of #%s has problems: %s" % (issue, "; ".join(bad)))
     text = text[text.index("STEP 1"):].strip() if "STEP 1" in text else text.strip()
+    # a new design only: 3 reviewers with no context read it, and Opus writes it again once with their findings
+    rev_note = ""
+    if not os.environ.get("SNX_FEATURE_RESPOSTA"):
+        found = [(n, x) for n, x in review(issue, text, src) if x and not x.startswith("(no answer")]
+        if not found:
+            rev_note = ", sem revisao (nenhum revisor respondeu)"
+        else:
+            again = ask(SYSTEM, user + "\n\nYour design before:\n" + text + "\n\nThree reviewers that did not see this "
+                        "conversation read only the design and the code that it names. Their findings:\n"
+                        + "\n".join("\n== %s\n%s" % (n, x) for n, x in found)
+                        + "\n\nWrite the design again, once. Use the findings that are correct, and leave out the ones "
+                        "that the code shows are wrong.")
+            if problems(again, src):
+                rev_note = ", revisto por %d revisores, mas o desenho novo tinha problemas: fica o primeiro" % len(found)
+            else:
+                text = again[again.index("STEP 1"):].strip() if "STEP 1" in again else again.strip()
+                rev_note = ", revisto por %d revisores" % len(found)
+        rev_note += " (%s-revisao.md)" % issue
     st = {"head": "# Feature #%s: %s" % (issue, f["title"]), "design": text, "history": (st or {}).get("history", []),
           "fields": {"categoria": cat, "estado": "passos", "passos feitos": "0", "falhas do passo": "0",
                      "jogos sem veredito": "0"}}
-    save(issue, st, "desenho: %d passos (%s)" % (len(steps(text)), os.environ.get("SNX_FEATURE_MODELO", "claude/claude-opus-5-5")))
+    save(issue, st, "desenho: %d passos (%s)%s" % (len(steps(text)), os.environ.get("SNX_FEATURE_MODELO", "claude/claude-opus-5-5"),
+                                                   rev_note))
     print("%d passos" % len(steps(text)))
     return 0
 

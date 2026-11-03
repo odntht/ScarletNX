@@ -2033,7 +2033,8 @@ rodada_feature() {
     FEAT_ISSUE=$issue
     est=$HERE/features/estado/$issue
     feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao ficou pronta ($FEATWT)"; return 1; }
-    painel 4 "o Opus escreve o desenho da feature #$issue, em passos pequenos"
+    # um desenho novo: 3 revisores do EGM (o Opus, sem a conversa) o leem, e o Opus o escreve de novo uma vez (2026-11-03)
+    painel 4 "o Opus escreve o desenho da feature #$issue, em passos pequenos (num desenho novo, 3 revisores o leem e ele o escreve de novo)"
     if ! python3 -I "$HERE/feature.py" desenho "$issue" "$cat" "$RUN" "$FEATWT" > "$RUN/feature-desenho.txt" 2>&1; then
         rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200))"; return 1
     fi
