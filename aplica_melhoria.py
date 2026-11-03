@@ -77,7 +77,7 @@ def write(lines):
     os.replace(tmp, md)
 
 
-def diff_of(e, files):
+def diff_of(e, files, erro=""):
     if os.environ.get("SNX_MELHORIA_PATCH"):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
     import oc
@@ -97,6 +97,8 @@ def diff_of(e, files):
         tags = []
     user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
         e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), ", ".join(tags) or "?", code)
+    if erro:  # the second try: the diff before did not apply, and git said where
+        user += "\n\nYour diff before did not apply. git apply said:\n%s\nCopy the context lines exactly from the files above." % erro
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
     m = re.search(r"```(?:diff)?\n(.*?)```", text, re.S)
     return (m.group(1) if m else text).strip("\n") + "\n"
@@ -137,14 +139,27 @@ def main():
         return
     pf = os.path.join(tempfile.mkdtemp(prefix="snx-melhoria-"), "m.diff")
     open(pf, "w", encoding="utf-8").write(diff)
+    # a diff of a model often has a context line that is not exact (2026-11-03, M032): less context, then one more try
+    # of the model with the error of git
+    ctx = []
+    if git("apply", "--check", "--recount", pf).returncode:
+        ctx = ["-C1"]
+        err = git("apply", "--check", "--recount", *ctx, pf).stderr.strip()
+        if err and not os.environ.get("SNX_MELHORIA_PATCH"):
+            try:
+                diff = diff_of(e, files, err)
+                open(pf, "w", encoding="utf-8").write(diff)
+                ctx = [] if not git("apply", "--check", "--recount", pf).returncode else ["-C1"]
+            except Exception:
+                pass
     touched = [l[6:].strip() for l in diff.split("\n") if l.startswith("+++ b/")]
     why = None
     if not touched or any(t not in files for t in touched):
         why = "o patch muda arquivos fora da entrada (%s)" % " ".join(touched)[:120]
-    elif git("apply", "--check", "--recount", pf).returncode:
-        why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", pf).stderr.strip()[:140]
+    elif git("apply", "--check", "--recount", *ctx, pf).returncode:
+        why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", *ctx, pf).stderr.strip()[:140]
     else:
-        git("apply", "--recount", pf)
+        git("apply", "--recount", *ctx, pf)
         why = checks(touched)
         if why:
             git("checkout", "--", *touched)   # the files had no change before the patch (checked above)

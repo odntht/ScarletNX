@@ -270,3 +270,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-repetir
   - prioridade: alta
+- **M033**, aberta: O pipeline deve interromper a geração de patches se múltiplos experimentos de diagnóstico indicarem que a falha persiste com o mesmo tempo de ocorrência, evitando a criação de soluções para um problema de estabilidade de tempo.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:12
+  - mudanca: Adicionar uma verificação no início da etapa de planejamento que analisa os resultados dos experimentos anteriores. Se a maioria dos experimentos retornar 'IGUAL' com tempos de falha dentro de uma margem de 5% do tempo original, o planejador deve gerar um plano de diagnóstico adicional em vez de um plano de correção de código.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se múltiplos experime
+- **M034**, aberta: O pipeline deve consolidar os resultados de experimentos com o mesmo parâmetro de configuração antes de iniciar a etapa de planejamento para evitar a repetição de análises de variáveis já testadas.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: pcs_facts.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:19
+  - mudanca: Implementar uma lógica de agregação que agrupa experimentos com o mesmo nome de configuração (ex: vk_budget_mb) e calcula uma estatística média de tempo de falha antes de escrever os fatos para o planejador. Isso garantirá que o plano seja baseado em uma visão consolidada dos dados de diagnóstico em vez de entradas individuais.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de experimentos com o mesmo p
+- **M035**, aberta: A etapa de geração de patches deve verificar a aplicabilidade do patch no arquivo alvo antes de iniciar o processo de compilação e teste, evitando ciclos de reescrita desnecessários.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:36
+  - mudanca: Inserir uma etapa de pré-validação que aplica o patch gerado em um ambiente de teste local para verificar conflitos de linha ou contexto antes de enviar para a etapa de compilação. Se a aplicação falhar, o gerador deve ser acionado imediatamente para reescrever o patch com as linhas reais do arquivo alvo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de geração de patches deve verificar a aplicabilidade do patch
+- **M036**, aberta: O pipeline deve implementar um mecanismo de decisão de parada antecipada quando todos os geradores de patches falharem em alterar o comportamento da falha, evitando rodadas subsequentes redundantes.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:39
+  - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
