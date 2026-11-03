@@ -1,13 +1,17 @@
 #!/bin/bash
-# noite.sh [HH:MM] [JOGO]: the exploratory iPhone pass in a loop until HH:MM (default 08:00 of the next morning), with
+# noite.sh [HH:MM|sempre] [JOGO]: the exploratory iPhone pass in a loop until HH:MM (default 08:00 of the next morning), with
 # no person (Fernando, 2026-11-02: "rodando a exploratoria ate, pelo menos, as 8 horas"). When a pass ends before
 # that time, the loop waits 1 min, removes a lock whose owner is gone, and starts the next pass. caffeinate keeps the
 # Mac awake while it runs. The log of each pass: noites/<data>/passada-N.out, and the loop's own lines: noite.log.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ate=${1:-08:00} jogo=${2:-game-A}
-fim=$(date -j -f "%H:%M" "$ate" +%s)
-[ "$fim" -le "$(date +%s)" ] && fim=$((fim + 86400))   # 08:00 already past today: the one of tomorrow
+if [ "$ate" = sempre ]; then   # until a person stops it (Fernando, 2026-11-03: "segue")
+    fim=$(( $(date +%s) + 365 * 86400 ))
+else
+    fim=$(date -j -f "%H:%M" "$ate" +%s)
+    [ "$fim" -le "$(date +%s)" ] && fim=$((fim + 86400))   # 08:00 already past today: the one of tomorrow
+fi
 dir=$HERE/noites/$(date +%Y-%m-%d_%H%M)
 mkdir -p "$dir"
 say() { printf '== %s %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$dir/noite.log"; }
