@@ -204,6 +204,8 @@ def main():
             diff = diff_of(e, files, str(ex))
     except Skip as ex:   # a person can open the entry again with a clearer change
         save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
+        git("add", "--", md)
+        git("commit", "-q", "-m", "melhorias: M%03d descartada pelo modelo" % e["id"])
         print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
         return
     except Exception as ex:

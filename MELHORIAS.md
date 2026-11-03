@@ -175,7 +175,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir um wrapper de execução com limite de tempo (por exemplo, 120 segundos) ao redor da chamada principal do planejador. Caso o tempo limite seja excedido, o script deve registrar um erro de 'TIMEOUT_PLANNER' no log e encerrar o processo, em vez de aguardar indefinidamente até a falha do sistema.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:implementar um mecanismo de timeout com alerta explícito para a etapa 
-- **M021**, aberta: O histórico de tentativas deve ser consolidado antes da análise para evitar a repetição de experimentos já executados em rodadas anteriores do mesmo dia.
+- **M021**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py reads one crash log and has no attempt history, and the files do not show the history format, the "already investigated" marker, or how bench_gen.py would read it.): O histórico de tentativas deve ser consolidado antes da análise para evitar a repetição de experimentos já executados em rodadas anteriores do mesmo dia.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: crash_history.py
@@ -199,7 +199,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início do script que consulta o histórico de tentativas do dia atual. Se o número de tentativas com a mesma falha exceder um limite (ex: 3), o script deve retornar um status de 'SKIP' em vez de solicitar novos patches aos modelos, evitando trabalho redundante.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se o histórico indica
-- **M024**, aberta: A etapa de classificação deve considerar o contexto de avisos vazios para evitar a classificação de falhas genéricas quando o log indica ausência de erros explícitos.
+- **M024**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a new category 'Aviso de Dispositivo' that is not in CATS, and the files do not show how plan.py, investigate.py or experimentos/ handle it. Also, rule_gpu_oom already returns None ): A etapa de classificação deve considerar o contexto de avisos vazios para evitar a classificação de falhas genéricas quando o log indica ausência de erros explícitos.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
   - arquivo: classify.py
@@ -207,7 +207,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar a lógica de classificação para detectar o padrão 'no failure logged' e, em vez de classificar como falha de GPU genérica, marcar o caso como 'Aviso de Dispositivo' para direcionar a investigação para logs específicos do dispositivo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de classificação deve considerar o contexto de avisos vazios p
-- **M025**, aberta: O pipeline deve garantir que os fatos de capacidades Vulkan sejam integrados ao plano de ação apenas quando houver evidência de falha relacionada a recursos gráficos.
+- **M025**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: region_facts.py only prints svcGetInfo memory facts and has no Vulkan capability data, no plan step and no memory or GPU error check, so the filter needs a file and a format that the files do not show): O pipeline deve garantir que os fatos de capacidades Vulkan sejam integrados ao plano de ação apenas quando houver evidência de falha relacionada a recursos gráficos.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
   - arquivo: region_facts.py
@@ -215,7 +215,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma condição de filtro que verifica a presença de erros de memória ou GPU antes de incluir os dados de capacidades Vulkan no conjunto de fatos, evitando ruído em casos onde o problema é de outra natureza.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os fatos de capacidades vulkan sejam inte
-- **M026**, aberta: A etapa de revisão de patches deve incluir um mecanismo de fallback automático quando todos os modelos de nível 1 falham em gerar uma solução.
+- **M026**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py only reviews a patch that already exists, and it has no "nível 1"/"nível 2" model tiers, no record of rejected patches across a round, and no file or format that sets up the models or ): A etapa de revisão de patches deve incluir um mecanismo de fallback automático quando todos os modelos de nível 1 falham em gerar uma solução.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
   - arquivo: review_patch.py
@@ -320,7 +320,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
-- **M039**, aberta: O pipeline deve interromper a geração de patches se o revisor identificar que o patch não implementa os passos críticos definidos no plano, evitando ciclos de revisão para correções estruturais.
+- **M039**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py does not read the plan or know its critical steps, and it does not control step 7c or the choice of patch generator. The new "Estruturalmente Inviável" status needs a new output line o): O pipeline deve interromper a geração de patches se o revisor identificar que o patch não implementa os passos críticos definidos no plano, evitando ciclos de revisão para correções estruturais.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: review_patch.py
@@ -400,7 +400,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma condição de parada no script principal que verifica o status de todos os geradores de patches; se todos retornarem 'sem mudança' ou 'recusado', o script deve encerrar a rodada atual e gerar um relatório de estagnação em vez de iniciar imediatamente uma nova rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se todos os gerador
-- **M049**, aberta: A etapa de investigação deve ser executada apenas se houver dados de memória ou capacidades Vulkan disponíveis, evitando a geração de planos vazios quando os dados de entrada estão ausentes.
+- **M049**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py does not read any memory or Vulkan capability file (it reads only scan.json, plano.json and valores.txt), so the names and format of those files are unknown. Also, the planner runs befo): A etapa de investigação deve ser executada apenas se houver dados de memória ou capacidades Vulkan disponíveis, evitando a geração de planos vazios quando os dados de entrada estão ausentes.
   - data: 2026-11-03
   - rodada: 2026-11-03_034640 (ios)
   - arquivo: investigate.py
@@ -426,7 +426,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-acaso
   - prioridade: alta
-- **M052**, aberta: O pipeline deve interromper a geração de patches se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+- **M052**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not read any investigation output or count of conditions, and it does not show how a stop reason is recorded, so the file name, the format and the stop mechanism would be guesses.): O pipeline deve interromper a geração de patches se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
   - data: 2026-11-03
   - rodada: 2026-11-03_041405 (ios)
   - arquivo: plan.py
@@ -434,7 +434,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da etapa de planejamento que lê o resultado da investigação. Se o número de condições for zero, o script deve abortar a geração de patches e registrar um motivo de parada específico para 'investigação vazia', evitando o desperdício de recursos em modelos que não têm contexto suficiente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se a etapa de investi
-- **M053**, aberta: O pipeline deve consolidar o histórico de tentativas antes da etapa de geração de patches para evitar a criação de soluções quando múltiplos geradores já falharam em rodadas anteriores do mesmo dia.
+- **M053**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs a history file across the runs of one day, and no file here shows one (tentativas.txt is per run), nor its format, how to match "the same failure", or a "histórico exausto" status that): O pipeline deve consolidar o histórico de tentativas antes da etapa de geração de patches para evitar a criação de soluções quando múltiplos geradores já falharam em rodadas anteriores do mesmo dia.
   - data: 2026-11-03
   - rodada: 2026-11-03_041405 (ios)
   - arquivo: gen_patch.py
@@ -467,7 +467,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:claude-opus-5-5
-- **M057**, aberta: O pipeline deve interromper a geração de patches imediatamente se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+- **M057**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry needs a specific exit code, but no file shows which code the pipeline reads to stop the patch generator, and the script has no main function. The planner also runs before this step, not afte): O pipeline deve interromper a geração de patches imediatamente se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
   - data: 2026-11-03
   - rodada: 2026-11-03_060629 (ios)
   - arquivo: investigate.py
@@ -492,7 +492,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 9 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:9
-- **M060**, aberta: O pipeline deve interromper a geração de patches imediatamente se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+- **M060**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not show the format of a history file with dates or a failure classification per attempt (tentativas.txt has no visible date or class fields), and it does not show the early-stop status t): O pipeline deve interromper a geração de patches imediatamente se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_081812 (ios)
   - arquivo: plan.py
@@ -500,7 +500,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função de planejamento que conta o número de tentativas no arquivo de histórico para o dia atual. Se o contador exceder 50 e a classificação da falha for idêntica à atual, o script deve retornar um status de parada antecipada antes de gerar novos planos ou patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se o hi
-- **M061**, aberta: O pipeline deve consolidar os resultados de experimentos de diagnóstico antes de iniciar a etapa de geração de patches para evitar a criação de soluções baseadas em dados parciais.
+- **M061**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only runs plan.py per model and writes a summary. It does not read experiment results, and it does not call a patch stage. The files do not show where the 12 results come from, their for): O pipeline deve consolidar os resultados de experimentos de diagnóstico antes de iniciar a etapa de geração de patches para evitar a criação de soluções baseadas em dados parciais.
   - data: 2026-11-03
   - rodada: 2026-11-03_081812 (ios)
   - arquivo: bench_plan.py
@@ -525,7 +525,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de transição entre passos para que, ao detectar uma falha de build no passo atual, o script interrompa a sequência de passos da feature e sinalize a necessidade de uma nova rodada focada na correção do build, em vez de apenas registrar a falha e continuar.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de features deve verificar o estado de compilação 
-- **M064**, aberta: O pipeline deve interromper a execução de uma feature em andamento se todos os modelos de geração de patches falharem em produzir uma mudança aplicável no mesmo passo.
+- **M064**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The loop that tries each generator is in snx-etapas.sh (rodada_feature), which is not shown. feature.py gets only one "marca falhou" per round, after all generators fail, and it already stops the feat): O pipeline deve interromper a execução de uma feature em andamento se todos os modelos de geração de patches falharem em produzir uma mudança aplicável no mesmo passo.
   - data: 2026-11-03
   - rodada: 2026-11-03_095912 (ios)
   - arquivo: feature.py
@@ -533,7 +533,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no loop de execução da feature que conta o número de tentativas consecutivas sem sucesso (sem diff aplicável) no passo atual. Se esse contador atingir o número total de modelos disponíveis (3 no caso), o script deve marcar a feature como 'bloqueada' e sugerir a pausa da rodada em vez de prosseguir para a próxima rodada automaticamente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a execução de uma feature em andamento se 
-- **M065**, aberta: A etapa de geração de patches deve incluir um mecanismo de fallback automático quando todos os modelos falharem em gerar um diff aplicável, evitando a continuação da rodada com um passo vazio.
+- **M065**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: gen_patch.py runs one model per call (MODEL is argv[1]), so it cannot see whether every model failed the same step. The loop over the models and the step order live in the caller (feature.py or the ro): A etapa de geração de patches deve incluir um mecanismo de fallback automático quando todos os modelos falharem em gerar um diff aplicável, evitando a continuação da rodada com um passo vazio.
   - data: 2026-11-03
   - rodada: 2026-11-03_095912 (ios)
   - arquivo: gen_patch.py
@@ -541,7 +541,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de controle de fluxo que capture o status de 'sem mudanca que aplique' de todos os modelos chamados em sequência. Ao detectar que todos os modelos falharam no mesmo passo, o script deve acionar um sinal de parada ou solicitar uma reavaliação do prompt de entrada antes de prosseguir para o próximo passo da feature.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de geração de patches deve incluir um mecanismo de fallback au
-- **M067**, aberta: O pipeline deve interromper a execução da feature atual se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+- **M067**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The history logs one line per round, not per try, and has no ID for "the same failure", so a count of more than 50 tries a day cannot come from it. MAX_FALHAS = 3 already stops a feature at 3 failed r): O pipeline deve interromper a execução da feature atual se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_101216 (ios)
   - arquivo: feature.py
@@ -549,7 +549,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da execução da feature que consulta o arquivo de histórico para contar o número de tentativas da falha atual no dia corrente. Se o contador exceder 50, o script deve marcar a feature como 'estagnada' e interromper a geração de novos passos, sugerindo uma revisão manual ou mudança de estratégia.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a execução da feature atual se o histórico
-- **M068**, aberta: A etapa de execução de passos de feature deve verificar o estado de compilação antes de registrar o passo como concluído, garantindo que falhas de build não sejam ignoradas.
+- **M068**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: feature.py does not run the build or read its result (the compile and the check run in snx-etapas.sh, which is not given), and the entry names an error report for the step whose file and format the fi): A etapa de execução de passos de feature deve verificar o estado de compilação antes de registrar o passo como concluído, garantindo que falhas de build não sejam ignoradas.
   - data: 2026-11-03
   - rodada: 2026-11-03_101216 (ios)
   - arquivo: feature.py
