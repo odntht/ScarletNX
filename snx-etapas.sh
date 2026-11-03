@@ -1126,8 +1126,10 @@ jogar_com_toques() {
     local slog_pid=""
     : > "$dir/.inicio"   # the JetsamEvent reports newer than this file are of this run
     if command -v idevicesyslog >/dev/null; then
-        idevicesyslog -n -u "$UDID" 2>/dev/null | grep -a --line-buffered -i -E 'scarletnx|memorystatus|jetsam|runningboard' \
-            > "$dir/syslog.txt" &
+        # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
+        # (2026-11-03, a preflight of 23 min)
+        idevicesyslog -n -u "$UDID" 2>/dev/null \
+            > >(grep -a --line-buffered -i -E 'scarletnx|memorystatus|jetsam|runningboard' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
@@ -1147,7 +1149,7 @@ jogar_com_toques() {
     done
     if [ -n "$slog_pid" ]; then
         sleep 3   # the lines of the kill come a moment after the last line of the game
-        kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null   # the grep: idevicesyslog then ends at its next write
+        kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null
         k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam' | tail -1)
         [ -n "$k" ] && info "O iOS fechou o app: ${k:0:220} (syslog.txt)"
     fi
