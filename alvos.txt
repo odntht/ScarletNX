@@ -1,7 +1,7 @@
 # alvos.txt: the code behind each probe line, for plan.py. One a line: regex | functions | why.
 # plan.py counts each regex in the last 3 s of the log and puts the functions of the 3 most frequent ones first in the
 # plan. A death by memory has no failure line, so without this the plan went to unrelated lines (2026-11-02).
-probe: vk ring | ring_take,ring_reset | a ring of the frame grew to two times its size, and the slot kept the old ring
+probe: vk ring | ring_take,frame_recycle,vk_frame_check | a ring of the frame grew to two times its size, and the slot kept the old ring. Issue #712: dead_push keeps each old ring until frame_recycle, and vk_frame_check ends a frame for pools and sets but never for ring bytes
 probe: vk alloc .* ring | ring_take | a large allocation for a ring of the frame
 probe: vk alloc .* image | vk_image_create_r | a large image allocation
 probe: vk alloc .* block | ring_take,vk_image_create_r | a new device memory block of VMA

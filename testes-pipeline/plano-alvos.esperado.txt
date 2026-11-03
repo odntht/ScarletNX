@@ -1,3 +1,3 @@
 src/nx/gpu/vk/cmd.c ring_take()
-src/nx/gpu/vk/cmd.c ring_reset()
-src/nx/gpu/vk/memory.c vk_image_create_r()
+src/nx/gpu/vk/cmd.c frame_recycle()
+src/nx/gpu/vk/cmd.c vk_frame_check()
