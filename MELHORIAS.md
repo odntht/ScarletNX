@@ -125,6 +125,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no testa-pipeline.sh, rodar a parte do plan.py que le o scan.json e monta os fatos (sem chamar o modelo, com uma opcao de so montar o prompt), para cada caso. Os commits 94b50ff e 66bc23e ja corrigiram o formato
   - origem: sessao Claude Code
   - chave: sessao:autoteste-plan
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 12 caso(s) com diferenca)
 - **M015**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -539,3 +540,28 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de controle de fluxo que capture o status de 'sem mudanca que aplique' de todos os modelos chamados em sequência. Ao detectar que todos os modelos falharam no mesmo passo, o script deve acionar um sinal de parada ou solicitar uma reavaliação do prompt de entrada antes de prosseguir para o próximo passo da feature.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de geração de patches deve incluir um mecanismo de fallback au
+- **M067**, aberta: O pipeline deve interromper a execução da feature atual se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_101216 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_101216/relatorio.md:6
+  - mudanca: Adicionar uma verificação no início da execução da feature que consulta o arquivo de histórico para contar o número de tentativas da falha atual no dia corrente. Se o contador exceder 50, o script deve marcar a feature como 'estagnada' e interromper a geração de novos passos, sugerindo uma revisão manual ou mudança de estratégia.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a execução da feature atual se o histórico
+- **M068**, aberta: A etapa de execução de passos de feature deve verificar o estado de compilação antes de registrar o passo como concluído, garantindo que falhas de build não sejam ignoradas.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_101216 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_101216/relatorio.md:12
+  - mudanca: Modificar a lógica de atualização de estado do passo para incluir uma validação explícita do retorno da compilação. Se o build falhar, o passo não deve ser marcado como 'feito' e o pipeline deve gerar um relatório de erro específico para o passo atual antes de decidir a continuação da rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de execução de passos de feature deve verificar o estado de co
+- **M069**, aberta: uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
+  - data: 2026-11-03
+  - rodada: a feature #731 (ios)
+  - arquivo: feature.py, snx-etapas.sh
+  - evidencia: features/estado/731.md (o passo 6 muda os parametros do tex_create e deixa a chamada em texture.c:1400 para um passo depois: "too few arguments to function call, expected 18, have 17" em 3 rodadas, e a feature parou). Os prompts dos revisores estao em ~/.claude/plugins/marketplaces/egm/agents/ (implementation_readiness.md, design_critic.md, codebase_details.md)
+  - mudanca: depois do desenho do Opus (o elefante, com o contexto), 2 ou 3 revisores sem a conversa leem so o desenho e o codigo que ele cita, cada um com o prompt de um revisor do EGM (implementation_readiness, codebase_details, design_critic). Os achados voltam ao Opus, que escreve o desenho de novo, e so entao os geradores comecam. Os revisores podem ser modelos gratis ou locais. Gravar os achados no estado da feature. So para um desenho novo
+  - origem: sessao Claude Code (ideia do Fernando, o Elephant-Goldfish Model)
+  - chave: sessao:feature-revisao-egm
+  - prioridade: alta
