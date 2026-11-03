@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # melhorias.py RUN MELHORIAS_MD RODADAS [TEMPOS_OFFSET]: the last step of each automatic round. It writes possible
-# improvements of the pipeline into MELHORIAS_MD, one entry for each improvement. It never changes a script: only a
-# Claude Code session implements an entry and sets its state (Fernando, 2026-11-02).
+# improvements of the pipeline into MELHORIAS_MD, one entry for each improvement. It never changes a script itself:
+# aplica_melhoria.py implements one open entry after it (Fernando, 2026-11-02), and a Claude Code session can too.
 # First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
 # An entry that already exists (the same key, or the same idea in other words) does not go in again.
 # TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
@@ -18,9 +18,9 @@ errors = []
 
 HEADER = """# Melhorias do pipeline
 
-So uma sessao do Claude Code implementa as entradas abertas e muda o estado de cada uma (aberta, feita ou
-descartada). O pipeline (melhorias.py, no fim de cada rodada automatica) so escreve entradas novas e nunca muda os
-proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
+No fim de cada rodada automatica, o melhorias.py escreve entradas novas, e o aplica_melhoria.py implementa a entrada
+aberta mais antiga: um patch do modelo, a sintaxe e o testa-pipeline.sh, e o commit so quando tudo passa. Uma entrada
+que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pode implementar uma entrada. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
 ./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
 
 """
@@ -320,7 +320,7 @@ def model_ideas(existing):
 
 
 # ---- the file
-ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada): (.*)$")
+ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(?: \([^)]*\))?: (.*)$")  # "feita (commit X): "
 
 
 def parse(text):

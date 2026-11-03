@@ -2568,12 +2568,18 @@ PY
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
     diario_junta   # as tentativas desta rodada entram no diario da falha
     # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
-    # regras e por um modelo local. So o Claude Code as implementa. Ela nunca para a rodada: um erro vira uma linha
+    # regras e por um modelo local. O aplica_melhoria.py implementa uma delas. Nunca param a rodada: um erro vira uma linha
     if [ -n "$RUN" ] && [ -d "$RUN" ]; then
         python3 -I "$HERE/melhorias.py" "$RUN" "$HERE/MELHORIAS.md" "$RODADAS" "${TEMPOS0:-}" > "$RUN/melhorias.txt" 2>&1 ||
             rel "melhorias: $(grep -m1 '^melhorias: erro' "$RUN/melhorias.txt" || tail -1 "$RUN/melhorias.txt" | cut -c1-200)"
         [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
             rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
+        # o pipeline implementa uma entrada aberta por rodada (Fernando, 2026-11-02): o patch do modelo, a sintaxe e o
+        # testa-pipeline.sh, e o commit so quando tudo passa. SNX_APLICA_MELHORIAS=0 desliga
+        if [ "${SNX_APLICA_MELHORIAS:-1}" != 0 ]; then
+            python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" > "$RUN/aplica-melhoria.txt" 2>&1
+            rel "$(tail -1 "$RUN/aplica-melhoria.txt" | cut -c1-220)"
+        fi
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
     if [ $status -eq 2 ]; then

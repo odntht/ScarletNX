@@ -1,8 +1,8 @@
 # Melhorias do pipeline
 
-So uma sessao do Claude Code implementa as entradas abertas e muda o estado de cada uma (aberta, feita ou
-descartada). O pipeline (melhorias.py, no fim de cada rodada automatica) so escreve entradas novas e nunca muda os
-proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
+No fim de cada rodada automatica, o melhorias.py escreve entradas novas, e o aplica_melhoria.py implementa a entrada
+aberta mais antiga: um patch do modelo, a sintaxe e o testa-pipeline.sh, e o commit so quando tudo passa. Uma entrada
+que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pode implementar uma entrada. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
 ./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
 
 - **M001**, feita: classificar sem modelo a morte silenciosa (KILLED_BY_SYSTEM)
@@ -197,3 +197,27 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: Adicionar uma verificação no início do script que consulta o histórico de tentativas do dia atual. Se o número de tentativas com a mesma falha exceder um limite (ex: 3), o script deve retornar um status de 'SKIP' em vez de solicitar novos patches aos modelos, evitando trabalho redundante.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se o histórico indica
+- **M024**, aberta: A etapa de classificação deve considerar o contexto de avisos vazios para evitar a classificação de falhas genéricas quando o log indica ausência de erros explícitos.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:4
+  - mudanca: Atualizar a lógica de classificação para detectar o padrão 'no failure logged' e, em vez de classificar como falha de GPU genérica, marcar o caso como 'Aviso de Dispositivo' para direcionar a investigação para logs específicos do dispositivo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de classificação deve considerar o contexto de avisos vazios p
+- **M025**, aberta: O pipeline deve garantir que os fatos de capacidades Vulkan sejam integrados ao plano de ação apenas quando houver evidência de falha relacionada a recursos gráficos.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: region_facts.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:7
+  - mudanca: Adicionar uma condição de filtro que verifica a presença de erros de memória ou GPU antes de incluir os dados de capacidades Vulkan no conjunto de fatos, evitando ruído em casos onde o problema é de outra natureza.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve garantir que os fatos de capacidades vulkan sejam inte
+- **M026**, aberta: A etapa de revisão de patches deve incluir um mecanismo de fallback automático quando todos os modelos de nível 1 falham em gerar uma solução.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:17
+  - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au

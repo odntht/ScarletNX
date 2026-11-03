@@ -11,9 +11,9 @@ saida: 0
 == MELHORIAS.md
 # Melhorias do pipeline
 
-So uma sessao do Claude Code implementa as entradas abertas e muda o estado de cada uma (aberta, feita ou
-descartada). O pipeline (melhorias.py, no fim de cada rodada automatica) so escreve entradas novas e nunca muda os
-proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
+No fim de cada rodada automatica, o melhorias.py escreve entradas novas, e o aplica_melhoria.py implementa a entrada
+aberta mais antiga: um patch do modelo, a sintaxe e o testa-pipeline.sh, e o commit so quando tudo passa. Uma entrada
+que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pode implementar uma entrada. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
 ./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
 
 - **M001**, aberta: uma etapa falhou por causa do lab, nao do jogo: 6. probe vma-heaps nao aplica na base: ficou de fora
