@@ -239,7 +239,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:8
-- **M029**, aberta: a etapa 1 levou 277 s, mais que o dobro do tempo de sempre (127 s, a mediana das ultimas 20)
+- **M029**, feita (commit 0d1e577, pelo pipeline): a etapa 1 levou 277 s, mais que o dobro do tempo de sempre (127 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
   - arquivo: snx-etapas.sh
