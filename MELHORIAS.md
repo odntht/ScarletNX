@@ -117,7 +117,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: gravar em duracao.txt o tempo desde o launch do app, nao desde o fim dos toques, ou usar o tempo do log no inicio da espera como base. O classify.py --morte ja nao depende disso quando ha parado.txt, mas o texto engana o plano
   - origem: sessao Claude Code
   - chave: sessao:duracao-negativa
-- **M014**, aberta: o autoteste nao roda o plan.py, e um scan.json com failure em texto parou o planejador
+- **M014**, feita (commit fff2f41, pelo pipeline): o autoteste nao roda o plan.py, e um scan.json com failure em texto parou o planejador
   - data: 2026-11-02
   - rodada: a passada 9 de 2026-11-02 (ios)
   - arquivo: testa-pipeline.sh, plan.py
@@ -125,7 +125,8 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no testa-pipeline.sh, rodar a parte do plan.py que le o scan.json e monta os fatos (sem chamar o modelo, com uma opcao de so montar o prompt), para cada caso. Os commits 94b50ff e 66bc23e ja corrigiram o formato
   - origem: sessao Claude Code
   - chave: sessao:autoteste-plan
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 12 caso(s) com diferenca)
+  - esperados: gpu-oom morte-silenciosa probe-memoria
+  - tentativas: 1 (2026-11-03, sessao Claude Code: as 2 tentativas falharam so porque a secao nova do autoteste muda o esperado dos 3 casos, e a entrada nao tinha esperados:. A diferenca e so a secao nova, conferida a mao)
 - **M015**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
