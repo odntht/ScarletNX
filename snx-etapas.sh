@@ -2043,6 +2043,9 @@ etapa_auto() {
             BASE_NOVA="$por, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
         fi
     fi
+    # an experiment that a stop cut leaves its key in the game ini, and the etapa 1 ran with it (2026-11-03: a stop of
+    # the night loop left vk_descriptors=1). The ini of before goes back first
+    [ "$TARGET" = ios ] && { exp_restaura || aviso "O ini de um experimento cortado nao voltou ao iPhone ($RODADAS/.exp-ini)."; }
     # Fernando, 2026-10-30: depois de 3 rodadas seguidas que nao mudaram a falha, um modelo gratis do opencode confere o
     # que os modelos locais fizeram (o plano e cada patch). Os modelos locais continuam escrevendo o plano e o codigo
     # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. A 1a rodada usa os
