@@ -101,7 +101,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando uma probe nao aplica, tentar git apply --3way e, sem conflito, gravar o patch novo em probes/. Com conflito, escrever uma entrada aqui com o nome da probe e o arquivo, para o Claude Code refazer a probe. O Fernando quer o maximo de probes e logs no iOS
   - origem: sessao Claude Code (a sdl-events foi refeita a mao no commit 9cdd402)
   - chave: sessao:probe-nao-aplica
-- **M013**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)
+- **M013**, feita (commit a8e7eb4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)
   - data: 2026-11-02
   - rodada: 2026-11-02_200946 (ios)
   - arquivo: snx-etapas.sh
@@ -515,3 +515,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:feature-continua
   - prioridade: alta
+- **M063**, aberta: A etapa de execução de features deve verificar o estado de compilação do passo anterior antes de iniciar o próximo passo, garantindo que falhas de build não sejam ignoradas e causem a continuação da rodada.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_093820 (ios)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/2026-11-03_093820/relatorio.md:15
+  - mudanca: Modificar a lógica de transição entre passos para que, ao detectar uma falha de build no passo atual, o script interrompa a sequência de passos da feature e sinalize a necessidade de uma nova rodada focada na correção do build, em vez de apenas registrar a falha e continuar.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de execução de features deve verificar o estado de compilação 
