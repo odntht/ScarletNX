@@ -126,10 +126,22 @@ for f in sorted(glob.glob(os.path.join(d, "metrickit", "*.json"))):
 # the launcher's lines of the last start, from the app console
 cons = lines(os.path.join(d, "console.log"))
 start = max((i for i, l in enumerate(cons) if "===== ScarletNX starts" in l), default=0)
-keep = [l for l in cons[start:] if re.match(r"\s*(last start|lifecycle|state|memory|disk|metrickit):", l)]
+# and an exception that nothing caught (apple.m's handler, or libc++abi), with the first frames of its stack
+keep, frames_left = [], 0
+for l in cons[start:]:
+    if re.match(r"\s*(uncaught exception|libc\+\+abi)", l):
+        keep.append(l)
+        frames_left = 8
+    elif frames_left and l.startswith("  "):
+        keep.append(l)
+        frames_left -= 1
+    else:
+        frames_left = 0
+        if re.match(r"\s*(last start|lifecycle|state|memory|disk|metrickit|threads):", l):
+            keep.append(l)
 if keep:
     say("== the app console of the last start: what the system did to the app (%d lines) ==" % len(keep))
-    for l in keep[:12]:
+    for l in keep[:24]:
         say(l)
 
 err = [l for l in lines(os.path.join(d, "error.log")) if l.strip()]
