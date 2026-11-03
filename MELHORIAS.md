@@ -127,7 +127,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - chave: sessao:autoteste-plan
   - esperados: gpu-oom morte-silenciosa probe-memoria
   - tentativas: 1 (2026-11-03, sessao Claude Code: as 2 tentativas falharam so porque a secao nova do autoteste muda o esperado dos 3 casos, e a entrada nao tinha esperados:. A diferenca e so a secao nova, conferida a mao)
-- **M015**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
+- **M015**, feita (commit 7585b55, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: plan.py
