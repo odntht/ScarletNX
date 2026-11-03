@@ -208,6 +208,14 @@ if [ -f "$T/rodada-aplica/MELHORIAS.md" ]; then
     printf '%s\n' "M006 plan.py" > "$OUT/aplica.esperado"
     compara aplica "$OUT/aplica.txt" "$OUT/aplica.esperado" || falhas=$((falhas + 1))
 fi
+# a ordem do aplica_melhoria.py (2026-11-03): as entradas das regras e das sessoes antes das ideias do modelo local
+if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/ao"; mkdir -p "$OUT/ao"; cp "$T/rodada-aplica-ordem/MELHORIAS.md" "$OUT/ao/"
+    python3 -I "$HERE/aplica_melhoria.py" "$OUT/ao/MELHORIAS.md" --escolhe > "$OUT/aplica-ordem.txt" 2>&1
+    printf '%s\n' "M003 veredito.py" > "$OUT/aplica-ordem.esperado"
+    compara aplica-ordem "$OUT/aplica-ordem.txt" "$OUT/aplica-ordem.esperado" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

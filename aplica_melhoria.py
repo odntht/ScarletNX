@@ -44,8 +44,10 @@ def files_of(e):
 
 
 def pick(entries):
-    # an entry with "  - prioridade: alta" goes first, then the oldest (2026-11-03: an important entry waited behind 14)
-    for e in sorted(entries, key=lambda x: (x.get("prioridade", "").strip() != "alta", x["id"])):
+    # an entry with "  - prioridade: alta" goes first (2026-11-03: an important entry waited behind 14), then the entries
+    # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each
+    for e in sorted(entries, key=lambda x: (x.get("prioridade", "").strip() != "alta",
+                                            x.get("origem", "").startswith("modelo"), x["id"])):
         tries = int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
             return e, tries
