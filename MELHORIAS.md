@@ -93,7 +93,7 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:crash (invalid memory access) in moltenvk _znNmvkdescriptorp
-- **M012**, aberta: uma probe que deixa de aplicar na base sai da build sem conserto (sdl-events)
+- **M012**, feita (parte: o git apply -C1 quando a main muda as linhas em volta; um conflito de verdade ainda fica de fora): uma probe que deixa de aplicar na base sai da build sem conserto (sdl-events)
   - data: 2026-11-02
   - rodada: a passada 7 de 2026-11-02 (ios)
   - arquivo: snx-etapas.sh, ios_sem_jit.sh, probes/

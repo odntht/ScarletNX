@@ -66,7 +66,9 @@ elif [ -n "$base" ]; then
         # the other lab patches with "_" too (_probe-ns: the clock of the probes, 2026-11-02): the build that left it
         # out stopped on probe_ns in nvdec.c. _ios-macho and _autorun-ios go on below
         case $(basename "$p" .patch) in _ios-macho | _autorun-ios | pcs-at | auto-*) continue ;; esac
-        git -C "$tree" apply --recount "$p" 2> /dev/null || say "$(basename "$p" .patch) nao aplica: ficou de fora"
+        # with less context (-C1) when a new main moved the lines around the probe (2026-11-02)
+        git -C "$tree" apply --recount "$p" 2> /dev/null || git -C "$tree" apply --recount -C1 "$p" 2> /dev/null ||
+            say "$(basename "$p" .patch) nao aplica: ficou de fora"
     done
 fi
 [ -n "$keep" ] || for p in "$HERE"/probes/_ios-macho.patch "$HERE"/probes/_autorun-ios.patch; do

@@ -1169,6 +1169,13 @@ valores_da_medicao() {
 # probes_sempre: os diagnosticos que vao em todo build de lab, e o log da etapa 1 ja traz os valores (Fernando,
 # 2026-11-01). Fora: a pcs-at (recompila o jogo com os enderecos da investigacao, etapa 6d) e as auto-* (de uma
 # investigacao antiga, disputam o crash.c com as outras)
+# aplica_lab TREE PATCH: a lab patch, or the same with less context (-C1) when a new main moved the lines around it.
+# On 2026-11-02 two probes fell out of the base in one day (sdl-events, fs-reads) for one changed line next to them
+aplica_lab() {
+    git -C "$1" apply --recount "$2" 2>/dev/null && return 0
+    git -C "$1" apply --recount -C1 "$2" 2>/dev/null && { aviso "$(basename "$2"): aplicou com menos contexto (-C1)"; return 0; }
+    return 1
+}
 probes_sempre() {
     local f n
     for f in "$HERE"/probes/*.patch; do
@@ -1723,11 +1730,11 @@ instala_base_ios() {
         [ -f "$extra" ] || continue
         case $(basename "$extra") in
         _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; git -C "$TESTE" checkout -q -- .; return 1; } ;;
-        *) git -C "$TESTE" apply "$extra" 2>/dev/null || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
+        *) aplica_lab "$TESTE" "$extra" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
         esac
     done
     for extra in $(probes_sempre); do
-        git -C "$TESTE" apply "$HERE/probes/$extra.patch" 2>/dev/null || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
+        aplica_lab "$TESTE" "$HERE/probes/$extra.patch" || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
     done
     # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
     # nao dizia o que a wt-test tinha na hora do build
