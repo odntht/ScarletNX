@@ -125,3 +125,75 @@ proprios scripts a partir deste arquivo. Para agir numa entrada: leia a evidenci
   - mudanca: no testa-pipeline.sh, rodar a parte do plan.py que le o scan.json e monta os fatos (sem chamar o modelo, com uma opcao de so montar o prompt), para cada caso. Os commits 94b50ff e 66bc23e ja corrigiram o formato
   - origem: sessao Claude Code
   - chave: sessao:autoteste-plan
+- **M015**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:15
+  - mudanca: tentar o planejador com o modelo local seguinte antes de parar a rodada
+  - origem: regra lab
+  - chave: lab:parou: o planejador nao respondeu
+- **M016**, aberta: a etapa 3 levou 324 s, mais que o dobro do tempo de sempre (16 s, a mediana das ultimas 20)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:720
+  - mudanca: achar o que a etapa 3 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:3
+- **M017**, aberta: o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-02_202808/tentativas.txt:18
+  - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
+  - origem: regra experimento repetido
+  - chave: experimento-repetido:vk_budget_mb=1024
+- **M018**, aberta: o experimento resolution=0.5 rodou de novo com o mesmo resultado (IGUAL)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-02_202808/tentativas.txt:24
+  - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
+  - origem: regra experimento repetido
+  - chave: experimento-repetido:resolution=0.5
+- **M019**, aberta: O pipeline deve interromper a rodada imediatamente se os experimentos de diagnóstico retornarem o mesmo resultado da falha original, evitando a geração de planos inúteis.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:10
+  - mudanca: Adicionar uma verificação no início da função de planejamento que lê os resultados dos experimentos recentes. Se todos os experimentos retornarem o status 'IGUAL' com a mesma descrição de falha, o script deve encerrar a rodada com um código de saída específico indicando 'diagnóstico inconclusivo', impedindo a chamada ao planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se os experimentos 
+- **M020**, aberta: Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:15
+  - mudanca: Inserir um wrapper de execução com limite de tempo (por exemplo, 120 segundos) ao redor da chamada principal do planejador. Caso o tempo limite seja excedido, o script deve registrar um erro de 'TIMEOUT_PLANNER' no log e encerrar o processo, em vez de aguardar indefinidamente até a falha do sistema.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:implementar um mecanismo de timeout com alerta explícito para a etapa 
+- **M021**, aberta: O histórico de tentativas deve ser consolidado antes da análise para evitar a repetição de experimentos já executados em rodadas anteriores do mesmo dia.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:5
+  - mudanca: Modificar a lógica de leitura do histórico para identificar e agrupar tentativas com a mesma falha e data, marcando-as como 'já investigadas'. Isso permitirá que a etapa de experimentos (bench_gen.py) pule a execução de testes redundantes para falhas que já foram submetidas a variação de parâmetros nas tentativas anteriores.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o histórico de tentativas deve ser consolidado antes da análise para e
+- **M022**, aberta: a etapa 7 levou 237 s, mais que o dobro do tempo de sempre (109 s, a mediana das ultimas 20)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_204311 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:731
+  - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:7
+- **M023**, aberta: O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_204311 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-02_204311/relatorio.md:6
+  - mudanca: Adicionar uma verificação no início do script que consulta o histórico de tentativas do dia atual. Se o número de tentativas com a mesma falha exceder um limite (ex: 3), o script deve retornar um status de 'SKIP' em vez de solicitar novos patches aos modelos, evitando trabalho redundante.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se o histórico indica
