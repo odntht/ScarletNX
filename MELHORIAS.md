@@ -358,3 +358,20 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:4
+- **M044**, aberta: um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
+  - data: 2026-11-03
+  - rodada: rodadas-ios/2026-11-03_024113 (ios)
+  - arquivo: plan.py, validate_step.py
+  - evidencia: rodadas-ios/2026-11-03_024113/patch-antes-da-revisao-claude-opus-5-5.diff (5 linhas: o anel novo do mesmo tamanho, nao do dobro). O revisor 7v disse PROBLEMA porque o plano so tinha medicoes, e o patch revisto (77 linhas, so logs) foi para o jogo e para a revisao, que o recusou
+  - mudanca: o plano de uma falha que ja tem as probes medidas deve ter pelo menos um passo que muda o comportamento. Um plano so de medicoes vai para a etapa 6 (medir), nao para os geradores. O revisor 7v nao pede ao gerador para seguir um plano so de medicoes
+  - origem: sessao Claude Code
+  - chave: sessao:plano-so-medicao
+- **M045**, aberta: um patch so de logs viveu ate 171 s, entao um MUDOU por tempo de uma run e acaso
+  - data: 2026-11-03
+  - rodada: rodadas-ios/2026-11-03_024113 (ios)
+  - arquivo: veredito.py, snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md ("9. claude-opus-5-5: MUDOU ... 171.77 s" com um patch que so loga). Ver a M032
+  - mudanca: a mesma da M032 (3 runs). Ate ela existir, um MUDOU por tempo nao vira commit: vai para candidatos-tempo/ com o tempo, para a rodada seguinte repetir
+  - origem: sessao Claude Code
+  - chave: sessao:mudou-tempo-acaso
+  - prioridade: alta
