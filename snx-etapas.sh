@@ -1006,10 +1006,14 @@ jogar_com_toques() {
     rm -f "$HOME/snx-lab/iphone/runs/.parou"
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid
     mkdir -p "$dir/shots"
-    local ui=""
+    # ta: a hora do launch do app, a base do duracao.txt. O t0 vem depois dos toques (ate 120 s do menu), e a folga da
+    # morte saia negativa: um log de 72 s numa espera de 41 s (2026-11-03)
+    local ui="" ta
+    ta=$(date +%s)
     if [ -n "$mao" ]; then
         info "Abra o StikDebug, ligue o JIT do ScarletNX e abra o jogo $gid no iPhone."
         read -r -p "Aperte Enter quando o jogo comecar a abrir: " _
+        ta=$(date +%s)
     elif [ -n "$sem_senha" ]; then
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
         local p pid
@@ -1079,8 +1083,9 @@ jogar_com_toques() {
         u_antes=$u
         if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
-    # o tempo da espera: um log que para muito antes dele, sem FATAL, e o sistema que fechou o app (classify.py --morte)
-    printf '%s\n' "$(( $(date +%s) - t0 ))" > "$dir/duracao.txt"
+    # o tempo desde o launch do app (ta), nao desde o fim dos toques: um log que para muito antes dele, sem FATAL, e o
+    # sistema que fechou o app (classify.py --morte)
+    printf '%s\n' "$(( $(date +%s) - ta ))" > "$dir/duracao.txt"
     # the app gone from the phone at the end of the wait, with no FATAL: iOS closed it. The wait can end before two
     # reads of a stopped log (2026-11-02, pass 10: 148 MiB free 1.6 s before the end, and the goal became an empty
     # warning). An empty list of processes is a devicectl that did not answer, not a death
