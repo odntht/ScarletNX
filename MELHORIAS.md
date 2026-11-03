@@ -556,7 +556,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de atualização de estado do passo para incluir uma validação explícita do retorno da compilação. Se o build falhar, o passo não deve ser marcado como 'feito' e o pipeline deve gerar um relatório de erro específico para o passo atual antes de decidir a continuação da rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de passos de feature deve verificar o estado de co
-- **M069**, aberta: uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
+- **M069**, aberta: decidir depois da comparacao (o Fernando quer medir antes): uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
   - data: 2026-11-03
   - rodada: a feature #731 (ios)
   - arquivo: feature.py, snx-etapas.sh
