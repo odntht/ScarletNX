@@ -473,7 +473,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função principal que verifica se o número de condições geradas é zero. Se for zero, o script deve retornar um código de saída específico e uma mensagem de erro que sinaliza a falta de dados, impedindo a chamada subsequente do planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se a et
-- **M058**, aberta: a main andou 123 commits, 7 dos 9 commits da branch iphone nao aplicaram, e a base nao compilou
+- **M058**, feita (commit 4453ca6, pelo pipeline): a main andou 123 commits, 7 dos 9 commits da branch iphone nao aplicaram, e a base nao compilou
   - data: 2026-11-03
   - rodada: a passada 5 da noite (ios)
   - arquivo: base_main.sh, snx-etapas.sh
@@ -482,3 +482,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:rebase-branch
   - prioridade: alta
+- **M059**, aberta: a etapa 9 levou 1017 s, mais que o dobro do tempo de sempre (386 s, a mediana das ultimas 16)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_070359 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:953
+  - mudanca: achar o que a etapa 9 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:9
