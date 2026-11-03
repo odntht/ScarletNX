@@ -211,11 +211,16 @@ def main():
         # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
         # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
         allowed = [c for c in re.split(r"[,\s]+", e.get("esperados", "")) if c]
-        if why and why.startswith("testa-pipeline") and allowed:
+        # a patch to testa-pipeline.sh that only adds lines to the expected results (a new section of the self-test)
+        # also passes with no esperados: field (2026-11-03: M014 failed 2 times only for this reason)
+        new_section = "testa-pipeline.sh" in touched
+        if why and why.startswith("testa-pipeline") and (allowed or new_section):
             subprocess.run([os.path.join(HERE, "testa-pipeline.sh"), "--atualiza"], capture_output=True, text=True,
                            timeout=900)
             moved = [x for x in git("diff", "--name-only", "--", "testes-pipeline").stdout.split() if x]
-            if moved and all(any(c in x for c in allowed) for x in moved):
+            removed = [l for l in git("diff", "-U0", "--", "testes-pipeline").stdout.split("\n")
+                       if l.startswith("-") and not l.startswith("---")]
+            if moved and (all(any(c in x for c in allowed) for x in moved) or (new_section and not removed)):
                 why = checks(touched)
                 touched += moved
             else:
