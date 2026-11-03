@@ -1936,7 +1936,7 @@ experimentos_da_falha() {
         python3 -I "$HERE/travamento.py" "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" > /dev/null 2>&1 || :
         python3 -I "$HERE/classify.py" --morte "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" "${dir%/}" > /dev/null 2>&1 || :
         cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
-        v=$(HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
+        v=$(SNX_REPETE=1 HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
             sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
         # um veredito de uma run (o tempo ou o pico do footprint): mais 2 runs com a mesma chave, e o veredito com as 3
         # vezes (2 de 3 tem de passar)
@@ -3120,7 +3120,7 @@ etapa_jogar_teste() {
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
     rm -f "$RUN/tela.txt"
-    HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+    SNX_REPETE=1 HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
         "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
     # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
     # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base

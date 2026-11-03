@@ -12,6 +12,8 @@
 # death of the base, in the same window of each run. 100 MiB less is MELHOROU and 100 MiB more is PIOROU, even if the
 # game still dies. A night of rounds died near the iOS limit of about 4 GiB, and the time of the death was noise.
 # SNX_LOGS_EXTRA has the logs of the 2 more runs ("?" for a run with no log), as SNX_TEMPOS_EXTRA has their times.
+# SNX_REPETE=1: the caller runs the game 2 more times for a verdict "numa run". Without it, the measure of one run only
+# goes to tela.txt (a caller of before 2026-11-03 took a verdict of one run as final)
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from memoria import peak_footprint  # noqa: E402
@@ -88,6 +90,8 @@ elif sb == sa or mem:
         down = [p for p in peaks if p is not None and p <= pa - lim]
         up = [p for p in peaks if p is not None and p >= pa + lim]
         if os.environ.get("SNX_TEMPOS_EXTRA") is None:
+            if os.environ.get("SNX_REPETE") != "1":
+                down = up = []
             if down:
                 medida = "MELHOROU: o pico do footprint caiu de %d para %d MiB (%+d MiB) nos 10 s antes da morte da base, numa run: %s" % (
                     pa, peaks[0], peaks[0] - pa, sb)

@@ -63,7 +63,7 @@ veredito() {   # veredito SEM COM: o log de SEM como o sem patch, o de COM como 
     mkdir -p "$v"
     cp "$1/scan.json" "$v/scan.json"; cp "$1/jogo.log" "$v/jogo.log"
     cp "$2/scan.json" "$v/jogo-com-patch.scan.json"; cp "$2/jogo.log" "$v/jogo-com-patch.log"
-    HERE="$HERE" TARGET=ios python3 -I "$HERE/veredito.py" "$v" falha "" "" "" ""
+    SNX_REPETE=${SNX_REPETE-1} HERE="$HERE" TARGET=ios python3 -I "$HERE/veredito.py" "$v" falha "" "" "" ""
     [ -s "$v/tela.txt" ] && cat "$v/tela.txt"
     return 0
 }
@@ -109,6 +109,7 @@ if [ -d "$T/rodada-medida" ]; then
     {   echo "== numa run, 250 MiB a menos"; veredito "$OUT/md/base" "$OUT/md/menos"
         echo "== numa run, 200 MiB a mais"; veredito "$OUT/md/base" "$OUT/md/mais"
         echo "== numa run, 30 MiB a menos"; veredito "$OUT/md/base" "$OUT/md/pouco"
+        echo "== numa run, 250 MiB a menos, para quem nao roda mais 2 vezes (sem SNX_REPETE)"; SNX_REPETE="" veredito "$OUT/md/base" "$OUT/md/menos"
         echo "== 3 runs, 2 com 100 MiB a menos"
         SNX_TEMPOS_EXTRA="79.5 80.5" SNX_LOGS_EXTRA="$OUT/md/menos-2/jogo.log $OUT/md/pouco/jogo.log" veredito "$OUT/md/base" "$OUT/md/menos"
         echo "== 3 runs, so 1 com 100 MiB a menos"
