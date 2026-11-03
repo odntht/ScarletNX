@@ -1080,6 +1080,17 @@ jogar_com_toques() {
     done
     # o tempo da espera: um log que para muito antes dele, sem FATAL, e o sistema que fechou o app (classify.py --morte)
     printf '%s\n' "$(( $(date +%s) - t0 ))" > "$dir/duracao.txt"
+    # the app gone from the phone at the end of the wait, with no FATAL: iOS closed it. The wait can end before two
+    # reads of a stopped log (2026-11-02, pass 10: 148 MiB free 1.6 s before the end, and the goal became an empty
+    # warning). An empty list of processes is a devicectl that did not answer, not a death
+    if [ ! -f "$dir/parado.txt" ] && [ -s "$dir/game.log" ] && ! grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then
+        local procs
+        procs=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
+        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -q 'ScarletNX.app/scarletnx'; then
+            grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ' > "$dir/parado.txt"
+            aviso "O app saiu do iPhone sem FATAL no fim da espera: o sistema o fechou (parado.txt)."
+        fi
+    fi
     # no line of the game: the game never started (the marker of the clear is all), not a result
     if ! grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null; then
         aviso "O jogo nao abriu: o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
@@ -2136,6 +2147,11 @@ for l in open(sys.argv[2], encoding="utf-8", errors="replace"):
         print(re.sub(r"^\[[^]]*\] *", "", l.rstrip("\n")))
         break
 PY
+            # an empty warning is no goal (2026-11-02, pass 10: a whole level of generators on 'o aviso ""')
+            if [ ! -s "$RUN/alvo-linha.txt" ] && [ -z "$(tr -d '[:space:]' < "$RUN/alvo.txt" 2>/dev/null)" ]; then
+                rel "PAROU: o objetivo e um aviso vazio (alvo.txt): a etapa 2 nao achou falha nem aviso"
+                exit 1
+            fi
             rel "objetivo ($TARGET): o aviso \"$(cat "$RUN/alvo-linha.txt" 2>/dev/null || cat "$RUN/alvo.txt")\" tem de sumir"
         elif [ "$obj" = fps ]; then
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
