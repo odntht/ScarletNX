@@ -125,6 +125,8 @@ goes in src/nx/runtime/settings.txt (the build generates snx_settings.h from it)
 FORMAT = """Split the feature into steps, in order. Each step changes one file, with at most about 40 lines, and has a
 check. The check is "ctest NAME" (a test of tests/ that the step makes pass, a regular expression for ctest -R) or
 "compile". Each step must compile and pass its check on top of the steps before it. The game runs only at the end.
+A step that changes the parameters of a function also changes each call of that function in the same file, so that the
+step compiles alone. A call in another file goes in the same step only if the step names that file too.
 Write each step in this form, and nothing after the last step:
 STEP 1: a short title
 file: path/of/the/file.c
@@ -219,6 +221,10 @@ def prompt(issue, n, erro):
            "Write only this step, in this file. Steps 1 to %d are already in the files. The whole design, for the context:\n%s"
            % (n, len(sts), issue, st["head"].split(": ", 1)[-1], s["file"], s.get("where", ""), s.get("change", ""),
               s.get("check", ""), n - 1, st["design"]))
+    # a step that changes the parameters of a function and leaves its calls compiles only with a later step: step 6 of
+    # #731 failed 3 rounds on "too few arguments" at a call in the same file (2026-11-03)
+    out += ("\n\nIf this step changes the parameters of a function, also change each call of that function in this file,"
+            " in the same step, so that the step compiles alone.")
     if erro:
         out += "\n\nThe last try of this step failed:\n%s\nWrite the step again, so that it does not fail." % erro
     print(out)
