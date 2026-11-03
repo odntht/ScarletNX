@@ -1130,7 +1130,7 @@ jogar_com_toques() {
         # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
         # (2026-11-03, a preflight of 23 min)
         idevicesyslog -n -u "$UDID" 2>/dev/null \
-            > >(grep -a --line-buffered -i -E 'memorystatus: .*(scarletnx|killing|exceeded)|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|ReportSystemMemory|ReportCrash.*scarletnx' |
+            > >(grep -a --line-buffered -i -E 'memorystatus: .*scarletnx|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|(ReportSystemMemory|ReportCrash).*scarletnx' |
                 grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
