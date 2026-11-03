@@ -1932,9 +1932,13 @@ experimentos_da_falha() {
         # async_pipelines=1 rodou de novo com o mesmo IGUAL (rodadas-ios/2026-11-02_220758/tentativas.txt:109)
         # e os diarios gravados sem idnow (progresso/jogo-<plataforma>/, diario_de): o vk_max_allocation_mb=64 rodou de
         # novo com o mesmo MUDOU (rodadas-ios/2026-11-02_220758/tentativas.txt:115)
+        # e as pastas de diario com o title ID duas vezes no nome (o idnow de duas linhas, antes do grep -o de 2026-11-03):
+        # o moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 rodou de novo com o mesmo MUDOU
+        # (rodadas-ios/2026-11-03_011918/tentativas.txt:192)
         # shellcheck disable=SC2086
         if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt" "$HERE/progresso/${idnow:-jogo}-$TARGET"/*.md \
-            "$HERE/progresso/$gid-$TARGET"/*.md "$HERE/progresso/jogo-$TARGET"/*.md $velhas; then
+            "$HERE/progresso/$gid-$TARGET"/*.md "$HERE/progresso/jogo-$TARGET"/*.md \
+            "$HERE/progresso/"*"$gid"*"-$TARGET"/*.md $velhas; then
             info "Experimento $kv: ja feito (diario da falha, de outra assinatura do jogo ou de uma rodada de antes)."; continue
         fi
         rel "3e. experimento $kv: o jogo sem patch, $secs s"
