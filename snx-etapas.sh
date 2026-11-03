@@ -169,6 +169,8 @@ solta_modelos() {
 }
 memoria_livre() { memory_pressure 2>/dev/null | awk -F': ' '/free percentage/ {gsub("%", "", $2); print $2 + 0}'; }
 antes_de_pesar() {
+    local e0
+    e0=$(date +%s)
     # o lock de trabalho pesado, com um limite de seguranca pelo tipo do trabalho (pesado.sh)
     case $1 in "o jogo") pesado_pega "$1 ($TARGET)" 600 ;; "a recompilacao") pesado_pega "$1 ($TARGET)" 3600 ;;
     *) pesado_pega "$1 ($TARGET)" 1800 ;; esac
@@ -182,6 +184,11 @@ antes_de_pesar() {
         livre=$(memoria_livre)
     done
     [ "${livre:-100}" -lt 20 ] && aviso "Memoria livre ainda em ${livre}% depois de 2 min: sigo com $1."
+    # tempos.tsv:762: a etapa 1 levou 277 s, e a mediana das ultimas 20 e 127 s. A espera do lock e da memoria livre
+    # soma em ESPERA_PESADO (a etapa 1 do modo automatico a leva ao relatorio), e uma espera de mais de 60 s vira um aviso
+    local e=$(( $(date +%s) - e0 ))
+    ESPERA_PESADO=$(( ${ESPERA_PESADO:-0} + e ))
+    [ "$e" -gt 60 ] && aviso "Espera de $e s antes de $1 (o lock de pesado.sh ou a memoria livre)."
     return 0
 }
 precisa_ollama() {
@@ -988,6 +995,8 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
 }
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
+    local t_ini
+    t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
     ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
     ios_fps 10 "$gid"   # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02)
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
@@ -1070,6 +1079,12 @@ jogar_com_toques() {
         "at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
     fi
     t0=$(date +%s)
+    # tempos.tsv:762: a etapa 1 levou 277 s, e a mediana das ultimas 20 e 127 s. A espera antes do jogo (os inis, a VPN,
+    # o JIT e o menu) vai para espera.txt, e uma espera de mais de 60 s vira um aviso. Sem a espera da pessoa (mao)
+    if [ -z "$mao" ]; then
+        printf '%s\n' "$((t0 - t_ini))" > "$dir/espera.txt"
+        [ $((t0 - t_ini)) -gt 60 ] && aviso "Espera de $((t0 - t_ini)) s antes do jogo no iPhone (os inis, a VPN, o JIT e o menu: $dir/espera.txt)."
+    fi
     : > "$dir/game.log"
     rm -f "$dir/parado.txt"; u_antes="" parado=0
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
@@ -2258,6 +2273,7 @@ etapa_auto() {
     (
         AUTO=1; T0=$(date +%s); AUTO_JOGO=$gid; PROX_LOG=$prox; BASE_DIFF=$acum
         trap 'painel fim' EXIT   # o tempo da ultima etapa da rodada
+        ESPERA_PESADO=0   # a espera de antes_de_pesar na etapa 1
         painel 1 "o jogo roda no $TARGET sem patch, e o log dessa execucao vira a entrada da rodada"
         # 1. reproduz a falha com o app que esta no iPhone e pega o log dessa execucao
         if [ "$TARGET" = ios ]; then
@@ -2297,6 +2313,11 @@ etapa_auto() {
         novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
         printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
+        # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre
+        local esp1
+        esp1=$(cat "$(dirname "$(cat "$RUN/fonte.txt")")/espera.txt" 2>/dev/null)
+        [ "${esp1:-0}" -gt 60 ] && rel "1. espera de $esp1 s antes do jogo no iPhone (os inis, a VPN, o JIT e o menu: espera.txt da execucao)"
+        [ "${ESPERA_PESADO:-0}" -gt 60 ] && rel "1. espera de $ESPERA_PESADO s pelo lock de pesado.sh e pela memoria livre (antes_de_pesar)"
         [ -n "${BASE_NOVA:-}" ] && rel "base: $BASE_NOVA"
         painel 2 "o resumo do log (--scan-log): se o jogo falhou, os avisos e o fps"
         etapa_scan
