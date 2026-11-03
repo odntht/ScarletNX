@@ -8,8 +8,15 @@
 # library compile failed" in the app console), failed pipelines, a black screen. A game that draws nothing allocates
 # less, so a GPU out-of-memory goes away, and the verdict from the log alone said MELHOROU. Now such a run is MUDOU
 # with the reason (2026-11-02).
+# The same failure is also judged by a measure (2026-11-03): the peak footprint of the probe lines in the 10 s before the
+# death of the base, in the same window of each run. 100 MiB less is MELHOROU and 100 MiB more is PIOROU, even if the
+# game still dies. A night of rounds died near the iOS limit of about 4 GiB, and the time of the death was noise.
+# SNX_LOGS_EXTRA has the logs of the 2 more runs ("?" for a run with no log), as SNX_TEMPOS_EXTRA has their times.
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from memoria import peak_footprint  # noqa: E402
 OUT = []
+PICOS = []   # the peaks, for tela.txt and from it the diary
 
 
 def say(s):
@@ -67,10 +74,38 @@ elif obj == "fps":
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
 elif sb == sa or mem:
+    # the measure first: the peak footprint in the 10 s before the death of the base. One run gives a verdict "numa run",
+    # and the caller runs the game 2 more times (M032): then 2 of the 3 runs must agree
+    lim = float(os.environ.get("SNX_PICO_MIB", "100"))
+    pa, end = peak_footprint(os.path.join(r, "jogo.log"))
+    logs = [os.path.join(r, "jogo-com-patch.log")] + os.environ.get("SNX_LOGS_EXTRA", "").split()
+    peaks = [peak_footprint(p, end)[0] if os.path.isfile(p) else None for p in logs]
+    medida = ""
+    if pa is not None and peaks[0] is not None:
+        lista = ", ".join("%d MiB" % p if p is not None else "?" for p in peaks)
+        PICOS.append("the peak footprint in the 10 s before the death of the base (%.2f to %.2f s): %d MiB in the base "
+                     "run, %s in the run%s with the change" % (max(0.0, end - 10), end, pa, lista, "s" if len(peaks) > 1 else ""))
+        down = [p for p in peaks if p is not None and p <= pa - lim]
+        up = [p for p in peaks if p is not None and p >= pa + lim]
+        if os.environ.get("SNX_TEMPOS_EXTRA") is None:
+            if down:
+                medida = "MELHOROU: o pico do footprint caiu de %d para %d MiB (%+d MiB) nos 10 s antes da morte da base, numa run: %s" % (
+                    pa, peaks[0], peaks[0] - pa, sb)
+            elif up:
+                medida = "PIOROU: o pico do footprint subiu de %d para %d MiB (%+d MiB) nos 10 s antes da morte da base, numa run: %s" % (
+                    pa, peaks[0], peaks[0] - pa, sb)
+        elif len(down) >= 2:
+            medida = "MELHOROU: o pico do footprint caiu %d MiB ou mais em %d de %d runs (%s, contra %d MiB): %s" % (
+                lim, len(down), len(peaks), lista, pa, sb)
+        elif len(up) >= 2:
+            medida = "PIOROU: o pico do footprint subiu %d MiB ou mais em %d de %d runs (%s, contra %d MiB): %s" % (
+                lim, len(up), len(peaks), lista, pa, sb)
     # the same failure much later is a change (2026-11-02: a patch moved a death by memory from 72 s to 181 s, and the
     # verdict IGUAL dropped it). MUDOU sends it to the review, and the next round starts from it
     ta, tb = a.get("seconds"), b.get("seconds")
-    if isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta > 0 and tb >= ta * 1.5:
+    if medida:
+        say(medida)
+    elif isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta > 0 and tb >= ta * 1.5:
         # one run is not enough (2026-11-03: the same key lived 141 s in one run and 78 s in another, and the base died
         # between 70 and 84 s). SNX_TEMPOS_EXTRA has the "seconds" of 2 more runs with the same patch or key ("?" for a
         # run with no log). MUDOU only when at least 2 of the 3 runs pass 1.5 times the base
@@ -169,7 +204,7 @@ sl, gp = pipeline_failures(os.path.join(r, "jogo-com-patch.log"))
 sl0, gp0 = pipeline_failures(os.path.join(r, "jogo.log"))
 shot = last_shot(game_dir)
 lum = brightness(shot) if shot and os.environ.get("TARGET") != "sim" else None   # the simulator draws black (Metal)
-extra = []
+extra = list(PICOS)
 if sl or gp:
     extra.append("%d shader libraries and %d graphics pipelines failed with the patch (%d and %d without it)" % (sl, gp, sl0, gp0))
 if lum is not None:

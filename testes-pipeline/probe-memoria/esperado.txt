@@ -29,3 +29,4 @@ memory: at 69.90 s (the last probe line) footprint 2499 MiB, the OS may still gi
 memory: at 69.50 s footprint 2490 MiB, the OS may still give 1610 MiB, Metal 806 of 4096 MiB
 == veredito (o mesmo log com e sem o patch)
 IGUAL: a mesma falha com o patch (killed by system: the log stops with no failure line, 69.9 s)
+- the peak footprint in the 10 s before the death of the base (59.90 to 69.90 s): 2499 MiB in the base run, 2499 MiB in the run with the change

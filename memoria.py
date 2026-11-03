@@ -28,6 +28,19 @@ FAIL = re.compile(r"probe: oom|vulkan: out of memory|VK_ERROR_OUT_OF_DEVICE_MEMO
 MVK_OOM = re.compile(r"VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory\(\).* of size (\d+) bytes")
 
 
+def peak_footprint(path, end=None, secs=10.0):
+    """(the peak footprint of the probe lines in the secs before end, end). With no end, end is the failure of this log:
+    its first FAIL line, or its last line. The peak is None when the window has no footprint. veredito.py compares the
+    peak of the run with a patch in the window of the base run (2026-11-03)."""
+    rows = [(float(m.group(1)), m.group(2)) for m in map(TS.match, open(path, encoding="utf-8", errors="replace")) if m]
+    if not rows:
+        return None, end
+    if end is None:
+        end = next((t for t, s in rows if FAIL.search(s)), rows[-1][0])
+    fp = [int(m.group(7)) for t, s in rows if end - secs <= t <= end and (m := HEAP.search(s)) and m.group(7)]
+    return (max(fp) if fp else None), end
+
+
 def growth(series, frac=0.1):
     """series: [(t, v)] in time order. Returns (v_from, v1, t_from, t_to) of a rise, or None with no rise.
     t_from is the last sample still near the first value, t_to the first sample near the last value (frac of the

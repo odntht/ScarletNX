@@ -18,8 +18,8 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
-eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
-for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash; do
+eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
+for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash uma_run; do
     declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh"; exit 2; }
 done
 rel() { :; }
@@ -98,6 +98,28 @@ if [ -s "$T/gpu-oom/jogo.log" ] && [ -s "$T/morte-silenciosa/jogo.log" ]; then
     } > "$OUT/cruzado.txt" 2>&1
     casos=$((casos + 1))
     compara cruzado "$OUT/cruzado.txt" "$T/cruzado.esperado.txt" || falhas=$((falhas + 1))
+fi
+# o veredito pela medida (2026-11-03): o pico do footprint nos 10 s antes da morte da base, numa run e em 3 runs (2 de 3)
+if [ -d "$T/rodada-medida" ]; then
+    casos=$((casos + 1))
+    for n in base menos menos-2 mais pouco; do
+        mkdir -p "$OUT/md/$n"; cp "$T/rodada-medida/$n/scan.json" "$OUT/md/$n/"
+        cp "$T/rodada-medida/$n/jogo-sintetico.txt" "$OUT/md/$n/jogo.log"
+    done
+    {   echo "== numa run, 250 MiB a menos"; veredito "$OUT/md/base" "$OUT/md/menos"
+        echo "== numa run, 200 MiB a mais"; veredito "$OUT/md/base" "$OUT/md/mais"
+        echo "== numa run, 30 MiB a menos"; veredito "$OUT/md/base" "$OUT/md/pouco"
+        echo "== 3 runs, 2 com 100 MiB a menos"
+        SNX_TEMPOS_EXTRA="79.5 80.5" SNX_LOGS_EXTRA="$OUT/md/menos-2/jogo.log $OUT/md/pouco/jogo.log" veredito "$OUT/md/base" "$OUT/md/menos"
+        echo "== 3 runs, so 1 com 100 MiB a menos"
+        SNX_TEMPOS_EXTRA="80.5 ?" SNX_LOGS_EXTRA="$OUT/md/pouco/jogo.log ?" veredito "$OUT/md/base" "$OUT/md/menos"
+        echo "== uma_run pede mais 2 runs"
+        for v in "MELHOROU: o pico do footprint caiu de 1 para 2 MiB (-1 MiB) nos 10 s antes da morte da base, numa run: x" \
+                 "MELHOROU: o pico do footprint caiu 100 MiB ou mais em 2 de 3 runs (x): x" "MUDOU: a mesma falha bem mais tarde (1 s contra 2 s): x"; do
+            printf '%s: %s\n' "$(printf '%s\n' "$v" | uma_run && echo sim || echo nao)" "${v:0:60}"
+        done
+    } 2>&1 | sed "s#$OUT/#OUT/#g" > "$OUT/medida.txt"
+    compara medida "$OUT/medida.txt" "$T/medida.esperado.txt" || falhas=$((falhas + 1))
 fi
 # o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
 # outro com uma probe da base mudada ou nova

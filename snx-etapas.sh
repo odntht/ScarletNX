@@ -1791,10 +1791,11 @@ secs_do_teste() {
 # repete_tarde N PREFIXO TITLE_ID COMANDO (2026-11-03): um MUDOU por "a mesma falha bem mais tarde" vem de uma run so, e a
 # margem de memoria da rajada varia de run para run (o vk_descriptors viveu 141 s numa run e 78 s em outra). COMANDO (uma
 # execucao do jogo, por eval) roda N vezes mais. O log de cada uma vai para PREFIXO-<i>.log, e REPETE_TEMPOS recebe o
-# "seconds" de cada uma, separados por espaco ("?" quando o jogo nao abriu ou o log e antigo). veredito.py le esses tempos
+# "seconds" de cada uma, separados por espaco ("?" quando o jogo nao abriu ou o log e antigo). veredito.py le esses tempos,
+# e os logs de REPETE_LOGS (SNX_LOGS_EXTRA) para o pico do footprint
 repete_tarde() {
     local n=$1 pre=$2 gid=$3 cmd=$4 i antes dir vazio s
-    REPETE_TEMPOS=""
+    REPETE_TEMPOS="" REPETE_LOGS=""
     for ((i = 1; i <= n; i++)); do
         if [ "$TARGET" = ios ]; then
             vazio=$(mktemp)
@@ -1817,9 +1818,13 @@ repete_tarde() {
             s=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('seconds') or '')" "$pre-$i.scan.json" 2>/dev/null)
         fi
         REPETE_TEMPOS="$REPETE_TEMPOS ${s:-?}"
+        if [ -n "$s" ]; then REPETE_LOGS="$REPETE_LOGS $pre-$i.log"; else REPETE_LOGS="$REPETE_LOGS ?"; fi
     done
-    REPETE_TEMPOS=${REPETE_TEMPOS# }
+    REPETE_TEMPOS=${REPETE_TEMPOS# } REPETE_LOGS=${REPETE_LOGS# }
 }
+# uma_run: o veredito na entrada vem de uma run so e precisa de mais 2 (M032): a mesma falha bem mais tarde, ou o pico do
+# footprint que caiu ou subiu 100 MiB (2026-11-03)
+uma_run() { grep -qE '^MUDOU: a mesma falha bem mais tarde|o pico do footprint.*numa run'; }
 # exp_joga_ios REMOTO INI COPIA TITLE_ID SEGUNDOS: uma execucao do jogo no iPhone com o ini do experimento, e o ini de
 # antes volta depois (exp_restaura)
 exp_joga_ios() {
@@ -1932,17 +1937,18 @@ experimentos_da_falha() {
         cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
         v=$(HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
             sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
-        # um MUDOU so por tempo: mais 2 runs com a mesma chave, e o veredito com as 3 vezes (2 de 3 tem de passar)
-        case $v in "MUDOU: a mesma falha bem mais tarde"*)
-            rel "3e. experimento $kv: MUDOU so por tempo, o jogo roda mais 2 vezes com a chave"
+        # um veredito de uma run (o tempo ou o pico do footprint): mais 2 runs com a mesma chave, e o veredito com as 3
+        # vezes (2 de 3 tem de passar)
+        if printf '%s\n' "$v" | uma_run; then
+            rel "3e. experimento $kv: $(printf '%s' "$v" | cut -d: -f1) de uma run so, o jogo roda mais 2 vezes com a chave"
             if [ "$TARGET" = ios ]; then
                 repete_tarde 2 "$RUN/experimento-$chave" "$gid" 'exp_joga_ios "$remoto" "$RUN/experimento-$chave.ini" "$bk" "$gid" "$secs"'
             else
                 repete_tarde 2 "$RUN/experimento-$chave" "$gid" 'jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"'
             fi
-            v=$(SNX_TEMPOS_EXTRA=$REPETE_TEMPOS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
-                sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g') ;;
-        esac
+            v=$(SNX_TEMPOS_EXTRA=$REPETE_TEMPOS SNX_LOGS_EXTRA=$REPETE_LOGS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
+                sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
+        fi
         [ -s "$tmp/tela.txt" ] && cp "$tmp/tela.txt" "$RUN/experimento-$chave.tela.txt"
         t1=$(t_falha "$RUN/experimento-$chave.log")
         local com="nenhuma falha"
@@ -1961,6 +1967,8 @@ s = json.load(open(scan)) if os.path.exists(scan) and os.path.getsize(scan) else
 word = v.split(":", 1)[0]
 what = {"IGUAL": "the same failure", "MELHOROU": "no failure in %s s of play" % (s.get("seconds") or secs),
         "MUDOU": "the failure changed", "PIOROU": "a new failure"}.get(word, "no verdict")
+if "pico do footprint" in v:   # the measure (2026-11-03): the game can still die
+    what = "the peak footprint %s by 100 MiB or more" % ("fell" if word == "MELHOROU" else "rose")
 out = "fact: ini experiment %s, no patch (the base build): %s." % (kv, what)
 out += " Without the key, the failure at %s s." % (tb or "?")
 if t1:
@@ -2976,14 +2984,14 @@ etapa_jogar_teste() {
         "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
     # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
     # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base
-    if grep -q '^MUDOU: a mesma falha bem mais tarde' "$RUN/jogo.txt"; then
-        info "MUDOU so por tempo: o jogo com o patch roda mais 2 vezes. 2 de 3 runs tem de passar de 1,5 vezes o tempo da base."
+    if uma_run < "$RUN/jogo.txt"; then
+        info "$(cut -d: -f1 "$RUN/jogo.txt") de uma run so: o jogo com o patch roda mais 2 vezes. 2 de 3 runs tem de concordar."
         if [ "$TARGET" = ios ]; then
             repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_com_toques "$gid" "$secs_t"'
         else
             repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_local "$gid" 60 "$TESTE" --fps_limit=15'
         fi
-        SNX_TEMPOS_EXTRA=$REPETE_TEMPOS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+        SNX_TEMPOS_EXTRA=$REPETE_TEMPOS SNX_LOGS_EXTRA=$REPETE_LOGS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
             "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
     fi
     [ -s "$RUN/tela.txt" ] && info "$(cat "$RUN/tela.txt")"
