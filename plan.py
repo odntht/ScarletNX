@@ -356,6 +356,12 @@ if dicas:
 if facts:
     SYSTEM += ("\n- Facts measured in earlier runs of this game are given (each with the number of runs that showed "
                "it). Do not plan a cause that they rule out.")
+# the probes of this run are measured (valores.txt): a plan with only measures sends the generator to write logs. On
+# 2026-11-03 such a plan made the reviewer refuse a 5-line patch that changed the code, and a 77-line patch of logs won
+measured = os.path.exists(vpath) and "probe:" in open(vpath, encoding="utf-8", errors="replace").read()
+if measured:
+    SYSTEM += ("\n- This run already measured the probes (the facts and failed lines below). Give at least one step "
+               "that changes the runtime's behavior. A step that only logs, prints or measures does not fix the failure.")
 # the conclusions of this run's measure: a "0 GPU-owned" or "never mapped" line has no failed result, but it rules out
 facts += "\n" + "\n".join(l.strip() for l in open(vpath, encoding="utf-8", errors="replace")
                            if re.search(r"probe: (the crash address|page [0-9a-f]+:)", l))[:2000] if os.path.exists(vpath) else ""
@@ -463,6 +469,17 @@ for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps",
         problems.append("special case for one game in %s: \"%s\"" % (k, m.group(0)))
 if len(plan.get("hypothesis", "")) > 1200:
     problems.append("the hypothesis has %d characters: the model put the whole plan in it" % len(plan["hypothesis"]))
+# a plan with only measures (each step logs, prints or measures, and no step changes code) goes to etapa 6 (medir),
+# not to the generators. With the probes already measured, it is a problem: the plan must change a behavior
+MEASURE = re.compile(r"\b(log|logs|logging|LOG|print|prints|printf|measure|measures|probe|probes|trace|instrument|dump)\b", re.I)
+CHANGE = re.compile(r"\b(change|set|return|replace|remove|allocate|double|fix|handle|implement|use|map|grow|resize|"
+                    r"skip|call|add support|declare|answer)\b", re.I)
+if plan.get("steps") and all(MEASURE.search(str(s)) and not CHANGE.search(str(s)) for s in plan["steps"]):
+    plan["so_medicoes"] = True
+    print("the plan has only measures: it goes to etapa 6 (medir), not to the generators", flush=True)
+    if measured:
+        problems.append("the plan has only measures, and this run already measured the probes: give at least one "
+                        "step that changes the behavior")
 plan["lines"] = ids  # the lines that the planner saw, for the critic (and to test a critic later)
 
 # the critic: another model looks for a step or a verification that contradicts a log line

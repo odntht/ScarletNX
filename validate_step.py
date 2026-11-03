@@ -80,12 +80,17 @@ if step == "plan":
                 "that say what is wrong and where to look.%s" % (goal, facts or "none", plan_text, code or "none", UNPROVEN))
 elif step == "patch":
     diff = read(os.path.join(run, "patch.diff"), 6000)
+    # a plan with only measures (plan.py sets so_medicoes): the reviewer does not ask the generator to follow it. On
+    # 2026-11-03 a PROBLEM "the plan has only measures" replaced a 5-line fix with a 77-line patch of logs
+    follow = ("The plan has only measures: do not ask the patch to follow it, and do not ask for logs or measures. "
+              "Does the patch change the runtime's behavior toward the goal, with" if plan.get("so_medicoes")
+              else "Does it do what the plan says, with")
     question = ("Another model wrote this patch for ScarletNX, a C99 runtime for Switch games, from the plan below.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe patch:\n%s\n\nThe runtime code "
-                "around the places:\n%s\n\nCheck the patch. Does it do what the plan says, with a change that real "
+                "around the places:\n%s\n\nCheck the patch. %s a change that real "
                 "hardware would also make? Does it break other callers? Answer OK, or PROBLEM: and one to three sentences "
                 "that say what is wrong and what the patch must do instead.%s" % (goal, facts or "none", plan_text, diff,
-                                                                                  code or "none", UNPROVEN))
+                                                                                  code or "none", follow, UNPROVEN))
 else:
     sys.exit("validate_step.py: plan or patch")
 
