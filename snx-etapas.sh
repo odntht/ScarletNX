@@ -2769,6 +2769,13 @@ PY
     fi
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
+    # uma morte por memoria vai ao nivel 3 (o Opus) depois de uma rodada sem mudanca, e nao de duas (2026-11-03): os
+    # geradores do nivel 2 escrevem patches pequenos, e o jogo precisa de mais memoria livre
+    if [ $status -eq 4 ] && [ $((falhas % 3)) -eq 1 ] && [ -n "$RUN" ] &&
+        grep -qsE '"category": *"(GPU_OOM|KILLED_BY_SYSTEM)"' "$RUN/analysis.json"; then
+        falhas=$((falhas + 1))
+        info "Morte por memoria: a rodada seguinte vai direto ao nivel 3 (o Opus)."
+    fi
     diario_junta   # as tentativas desta rodada entram no diario da falha
     # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
     # regras e por um modelo local. O aplica_melhoria.py implementa uma delas. Nunca param a rodada: um erro vira uma linha
