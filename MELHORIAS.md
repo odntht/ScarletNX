@@ -247,7 +247,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:1
-- **M030**, aberta: o experimento async_pipelines=1 rodou de novo com o mesmo resultado (IGUAL)
+- **M030**, feita (commit 1528c46, pelo pipeline): o experimento async_pipelines=1 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
   - arquivo: snx-etapas.sh
