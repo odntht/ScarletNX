@@ -223,7 +223,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au
-- **M027**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
+- **M027**, feita (commit 95b2bee, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-02
   - rodada: 2026-11-02_213153 (ios)
   - arquivo: plan.py
