@@ -523,3 +523,19 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de transição entre passos para que, ao detectar uma falha de build no passo atual, o script interrompa a sequência de passos da feature e sinalize a necessidade de uma nova rodada focada na correção do build, em vez de apenas registrar a falha e continuar.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de features deve verificar o estado de compilação 
+- **M064**, aberta: O pipeline deve interromper a execução de uma feature em andamento se todos os modelos de geração de patches falharem em produzir uma mudança aplicável no mesmo passo.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_095912 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_095912/relatorio.md:15
+  - mudanca: Adicionar uma verificação no loop de execução da feature que conta o número de tentativas consecutivas sem sucesso (sem diff aplicável) no passo atual. Se esse contador atingir o número total de modelos disponíveis (3 no caso), o script deve marcar a feature como 'bloqueada' e sugerir a pausa da rodada em vez de prosseguir para a próxima rodada automaticamente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a execução de uma feature em andamento se 
+- **M065**, aberta: A etapa de geração de patches deve incluir um mecanismo de fallback automático quando todos os modelos falharem em gerar um diff aplicável, evitando a continuação da rodada com um passo vazio.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_095912 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_095912/relatorio.md:12
+  - mudanca: Implementar uma lógica de controle de fluxo que capture o status de 'sem mudanca que aplique' de todos os modelos chamados em sequência. Ao detectar que todos os modelos falharam no mesmo passo, o script deve acionar um sinal de parada ou solicitar uma reavaliação do prompt de entrada antes de prosseguir para o próximo passo da feature.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de geração de patches deve incluir um mecanismo de fallback au
