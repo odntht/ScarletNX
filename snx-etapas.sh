@@ -3162,8 +3162,23 @@ PY
 # diagnosticos). 10: rodar o jogo, com o script ou a mao, e comparar com a rodada sem o patch. O modo automatico faz as
 # duas em seguida (etapa_jogo)
 etapa_jogo() {
+    # tempos.tsv:953: a etapa 9 levou 1017 s, e a mediana das ultimas 16 e 386 s. O tempo da instalacao (com a espera
+    # de antes_de_pesar), o do jogo e o das 2 runs a mais de um veredito de uma run so (repete_tarde) vao para
+    # tempo-jogo.txt, e uma etapa de mais de 800 s vira um aviso
+    local t9 t9i t9f
+    t9=$(date +%s)
+    ESPERA_PESADO=0 T9_REPETE=0
     etapa_instalar_teste || return 0
+    t9i=$(date +%s)
     etapa_jogar_teste
+    t9f=$(date +%s)
+    printf '%s s na instalacao (%s s de espera em antes_de_pesar), %s s no jogo, %s s nas runs a mais (repete_tarde)\n' \
+        $((t9i - t9)) "${ESPERA_PESADO:-0}" $((t9f - t9i - T9_REPETE)) "$T9_REPETE" > "$RUN/tempo-jogo.txt"
+    if [ $((t9f - t9)) -gt 800 ]; then
+        aviso "A etapa 9 levou $((t9f - t9)) s: $(cat "$RUN/tempo-jogo.txt")"
+        [ -n "$AUTO" ] && rel "9. etapa lenta, $((t9f - t9)) s: $(cat "$RUN/tempo-jogo.txt") (tempo-jogo.txt)"
+    fi
+    return 0
 }
 etapa_instalar_teste() {
     titulo "Etapa 9: instalar o build do teste ($TARGET)"
@@ -3257,6 +3272,7 @@ etapa_jogar_teste() {
     # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
     # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base
     if uma_run < "$RUN/jogo.txt"; then
+        T9_REPETE=$(date +%s)
         info "$(cut -d: -f1 "$RUN/jogo.txt") de uma run so: o jogo com o patch roda mais 2 vezes. 2 de 3 runs tem de concordar."
         if [ "$TARGET" = ios ]; then
             repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_com_toques "$gid" "$secs_t"'
@@ -3265,6 +3281,7 @@ etapa_jogar_teste() {
         fi
         SNX_TEMPOS_EXTRA=$REPETE_TEMPOS SNX_LOGS_EXTRA=$REPETE_LOGS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
             "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+        T9_REPETE=$(( $(date +%s) - T9_REPETE ))
     fi
     [ -s "$RUN/tela.txt" ] && info "$(cat "$RUN/tela.txt")"
     cat "$RUN/jogo.txt"
