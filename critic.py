@@ -33,6 +33,9 @@ EXAMPLE = '{"contradictions": [{"item": "step 2", "line": "L3", "why": "text"}]}
 def ask(model, user, schema):
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 2048},
+            # unload at once: the next critic is a large model too, and the two of them (24 + 18 GB) do not fit together
+            # in the 36 GB of this Mac (Fernando, 2026-11-03)
+            "keep_alive": 0,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
     if schema:
         body["format"] = SCHEMA
@@ -128,6 +131,9 @@ PATCH_EXAMPLE = ('{"values_agree_with_log": true, "values_reason": "text", "chan
 def ask_patch(model, user, schema):
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
+            # unload at once: the next critic is a large model too, and the two of them (24 + 18 GB) do not fit together
+            # in the 36 GB of this Mac (Fernando, 2026-11-03)
+            "keep_alive": 0,
             "messages": [{"role": "system", "content": PATCH_SYSTEM}, {"role": "user", "content": user}]}
     if schema:
         body["format"] = PATCH_SCHEMA
