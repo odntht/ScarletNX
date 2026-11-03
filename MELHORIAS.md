@@ -350,3 +350,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma lógica de decisão no `plan.py` que, ao final da etapa de geração de patches, verifique se houve mudança na falha. Se nenhum dos geradores tiver sucesso, o script deve sinalizar uma parada da rodada atual e sugerir uma revisão do plano de ação, em vez de iniciar automaticamente uma nova rodada com o mesmo estado.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve parar a rodada imediatamente se todos os geradores de 
+- **M043**, aberta: a etapa 4 levou 201 s, mais que o dobro do tempo de sempre (58 s, a mediana das ultimas 20)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_015123 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:840
+  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:4

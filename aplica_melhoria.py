@@ -106,7 +106,11 @@ def diff_of(e, files, erro=""):
     if erro:  # the second try: the blocks before did not apply
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
+    open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     return blocks_to_diff(text, files)
+
+
+BODIES = {}   # the new text of each file of the last blocks: written directly when git apply refuses their diff
 
 
 def blocks_to_diff(text, files):
@@ -124,6 +128,8 @@ def blocks_to_diff(text, files):
         if n != 1:
             raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, n, old[:80]))
         new[f] = cur.replace(old, rep, 1)
+    BODIES.clear()
+    BODIES.update(new)
     if not new:
         raise ValueError("the answer has no block")
     out = ""
@@ -191,10 +197,14 @@ def main():
     why = None
     if not touched or any(t not in files for t in touched):
         why = "o patch muda arquivos fora da entrada (%s)" % " ".join(touched)[:120]
-    elif git("apply", "--check", "--recount", *ctx, pf).returncode:
+    elif git("apply", "--check", "--recount", *ctx, pf).returncode and not BODIES:
         why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", *ctx, pf).stderr.strip()[:140]
     else:
-        git("apply", "--recount", *ctx, pf)
+        if git("apply", "--check", "--recount", *ctx, pf).returncode:
+            for f, body in BODIES.items():   # the blocks applied in memory: their text goes in, the checks decide
+                open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
+        else:
+            git("apply", "--recount", *ctx, pf)
         why = checks(touched)
         if why:
             git("checkout", "--", *touched)   # the files had no change before the patch (checked above)
