@@ -159,7 +159,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:resolution=0.5
-- **M019**, feita (commit 683a410, pelo pipeline): O pipeline deve interromper a rodada imediatamente se os experimentos de diagnóstico retornarem o mesmo resultado da falha original, evitando a geração de planos inúteis.
+- **M019**, descartada (2026-11-03, sessao Claude Code: o commit 683a410 lia um experimentos.json que nenhuma rodada escreve, revertido em ff2fe69): O pipeline deve interromper a rodada imediatamente se os experimentos de diagnóstico retornarem o mesmo resultado da falha original, evitando a geração de planos inúteis.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: bench_plan.py
@@ -167,7 +167,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função de planejamento que lê os resultados dos experimentos recentes. Se todos os experimentos retornarem o status 'IGUAL' com a mesma descrição de falha, o script deve encerrar a rodada com um código de saída específico indicando 'diagnóstico inconclusivo', impedindo a chamada ao planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se os experimentos 
-- **M020**, feita (commit d33ff4c, pelo pipeline): Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
+- **M020**, descartada (2026-11-03, sessao Claude Code: o commit d33ff4c punha 120 s no planejador todo, menos que o Opus e a trava de memoria, e cortava a troca de modelo da M015. Revertido em 95b6fb8. A M015 ja avisa quando o planejador nao responde): Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: plan.py

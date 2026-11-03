@@ -96,7 +96,9 @@ def diff_of(e, files, erro=""):
     system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
               "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer only "
               "with blocks in this form, one for each change:\nFILE: path\n<<<<<<< OLD\n(lines copied exactly from the "
-              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW")
+              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nIf the entry is vague, or the "
+              "change needs a file, a format or a behavior that the files do not show, do not guess. Then answer only "
+              "with one line: SKIP: the reason")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
         import json, urllib.request
@@ -109,7 +111,33 @@ def diff_of(e, files, erro=""):
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
+    if text.strip().startswith("SKIP:"):
+        raise Skip(" ".join(text.strip()[5:].split())[:200])
     return blocks_to_diff(text, files)
+
+
+class Skip(Exception):
+    """The model found the entry too vague to change the files with no guess."""
+
+
+def review(e, files):
+    """None when a second model finds no defect in the change, else the defect. The self-test passed two changes
+    that broke the rounds (2026-11-03): M019 read a file that no round writes, and M020 stopped the planner at 120 s,
+    before the Opus answers and before the memory gate lets a model run."""
+    import oc
+    q = ("You review a change to the scripts of a test pipeline in this folder. The self-test passed. Find a defect "
+         "that the self-test does not see. Read the callers and the other files of the folder with your tools.\n"
+         "These are defects:\n- The change reads a file, a field or a format that no script writes.\n"
+         "- A time limit stops a step that can take longer: an Opus call takes minutes, and memoria_mac.py waits 300 s "
+         "or more before a local model of more than 9B runs.\n- The change removes or skips an older behavior.\n"
+         "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. The first line of your answer must be OK or PROBLEM: the "
+         "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
+             e["ideia"], e.get("mudanca", ""), git("diff", "--", *files).stdout[:60000]))
+    text, _ = oc.ask_claude(q, timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
+    if not text:
+        return "revisao: sem resposta do revisor"
+    first = text.strip().split("\n")[0].strip()
+    return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 
 
 BODIES = {}   # the new text of each file of the last blocks: written directly when git apply refuses their diff
@@ -174,6 +202,10 @@ def main():
             diff = diff_of(e, files)
         except ValueError as ex:   # a block that does not apply: one more try with the reason
             diff = diff_of(e, files, str(ex))
+    except Skip as ex:   # a person can open the entry again with a clearer change
+        save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
+        print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
+        return
     except Exception as ex:
         why = " ".join(str(ex).split())[:160]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
@@ -226,6 +258,8 @@ def main():
             else:
                 git("checkout", "--", "testes-pipeline")
                 why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
+        if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
+            why = review(e, touched)
         if why:
             git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline")])
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
