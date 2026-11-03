@@ -245,7 +245,7 @@ if [ -f "$T/rodada-sistema/esperado.txt" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/sis"; cp -R "$T/rodada-sistema" "$OUT/sis"   # .txt in git: .gitignore takes every *.log
     mv "$OUT/sis/console.txt" "$OUT/sis/console.log"; mv "$OUT/sis/error.txt" "$OUT/sis/error.log"
-    python3 -I "$HERE/sistema_ios.py" "$OUT/sis" > "$OUT/sistema.txt" 2>&1
+    SNX_SIMBOLOS=$OUT/sis/simbolos python3 -I "$HERE/sistema_ios.py" "$OUT/sis" > "$OUT/sistema.txt" 2>&1
     compara sistema "$OUT/sistema.txt" "$T/rodada-sistema/esperado.txt" || falhas=$((falhas + 1))
 fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi

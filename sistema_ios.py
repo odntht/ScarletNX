@@ -8,7 +8,7 @@
 #   - console.log: the launcher's lines of the last start (last start, lifecycle, state, memory, disk)
 #   - error.log: the last lines of the app's error log
 # The block never has "FATAL" or "Crash (signal": those words make a crash of the run for the scan and for the loop.
-import glob, json, os, re, sys
+import bisect, glob, gzip, json, os, re, sys
 
 d = sys.argv[1]
 out = []
@@ -64,12 +64,40 @@ KINDS = {"crashDiagnostics": "crash report", "hangDiagnostics": "hang", "cpuExce
          "diskWriteExceptionDiagnostics": "disk write exception", "appLaunchDiagnostics": "slow launch"}
 
 
-def frames(stack, n=6):
+SYMS = {}   # UUID: (the offsets of the functions in __TEXT, their names), from guarda_simbolos of snx-etapas.sh
+
+
+def symbols(uuid):
+    if uuid not in SYMS:
+        SYMS[uuid] = None
+        path = os.path.join(os.environ.get("SNX_SIMBOLOS", ""), "%s.txt.gz" % uuid)
+        try:
+            with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+                text = int(f.readline().split()[1], 16)
+                rows = [l.split(" ", 2) for l in f]
+            SYMS[uuid] = ([int(r[0], 16) - text for r in rows], [r[2].strip() for r in rows])
+        except (OSError, ValueError, IndexError):
+            pass
+    return SYMS[uuid]
+
+
+def frame(node):
+    """binary+offset, and the function with its offset when the symbols of that build are kept."""
+    name, off = node.get("binaryName", "?"), node.get("offsetIntoBinaryTextSegment")
+    s = symbols(node.get("binaryUUID")) if isinstance(off, int) else None
+    if s:
+        i = bisect.bisect_right(s[0], off) - 1
+        if i >= 0:
+            return "%s(%s+%d)" % (name, s[1][i][:80], off - s[0][i])
+    return "%s+%s" % (name, off if off is not None else "?")
+
+
+def frames(stack, n=8):
     """The frames from the top of a callStackTree thread: each root frame's subFrames is its caller."""
     got = []
     node = (stack.get("callStackRootFrames") or [None])[0]
     while node and len(got) < n:
-        got.append("%s+%s" % (node.get("binaryName", "?"), node.get("offsetIntoBinaryTextSegment", "?")))
+        got.append(frame(node))
         node = (node.get("subFrames") or [None])[0]
     return got
 

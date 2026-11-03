@@ -5,7 +5,7 @@
 [system] app pid 123: 4096 MiB resident, at most 4140 MiB in its life, reason per-process-limit, states frontmost
 [system] the most resident: scarletnx 4096 MiB, SpringBoard 100 MiB
 [system] == MetricKit, crash report (metrickit-2026-11-03_144000.json, 2026-11-03 14:40:00 to 2026-11-03 14:40:00): exceptionType 1, signal 6 ==
-[system] its stack: libsystem_kernel.dylib+45520 < scarletnx+99
+[system] its stack: libsystem_kernel.dylib+45520 < scarletnx(_bar+5)
 [system] == the app console of the last start: what the system did to the app (3 lines) ==
 [system] last start: pid 1 did not end with exit(). The system ended it
 [system] lifecycle: the system warns of low memory

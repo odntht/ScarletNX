@@ -1022,7 +1022,7 @@ sistema_da_run() {
             phone_get "Documents/logs/$f" "$dir/metrickit/$f" || :
         done
     phone_get Documents/logs/scarletnx-error.log "$dir/error.log" || :
-    python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
+    SNX_SIMBOLOS=$RODADAS/simbolos python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
     [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
     return 0
 }
@@ -1838,7 +1838,24 @@ instala_app_ios() {
     local g=${AUTO_JOGO:-$(grep -a -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null)} rec=--no-recompile
     [ -n "$g" ] || g=$(game_id "${JOGO:-game-A}")
     { [ "$1" = base ] || { [ "$1" = medida ] && [ -n "${PROBE_PCS:-}" ]; }; } && rec=""
-    SNX_PROBE_PCS=${PROBE_PCS:-} nice -n 10 "$HERE/ios_sem_jit.sh" "$g" --tree "$TESTE" --keep $rec
+    SNX_PROBE_PCS=${PROBE_PCS:-} nice -n 10 "$HERE/ios_sem_jit.sh" "$g" --tree "$TESTE" --keep $rec || return
+    guarda_simbolos "$TESTE/build/ios-static/scarletnx.app/scarletnx"
+}
+# guarda_simbolos BIN: the functions of the app that went to the iPhone, by its UUID, for sistema_ios.py: a MetricKit
+# report gives each frame as the binary's UUID and an offset in its __TEXT, and the report of a crash comes at the next
+# start, often of a later build (2026-11-03: the CPU exception's frames were of an older app). The list of symbols,
+# compressed (about 8 MB), not the binary (565 MB). The newest 20 stay
+guarda_simbolos() {
+    local bin=$1 dir=$RODADAS/simbolos uuid
+    [ -f "$bin" ] || return 0
+    uuid=$(dwarfdump --uuid "$bin" 2>/dev/null | awk '/arm64/ {print $2; exit}')
+    [ -n "$uuid" ] || return 0
+    mkdir -p "$dir"
+    [ -s "$dir/$uuid.txt.gz" ] && return 0
+    { otool -l "$bin" | awk '/segname __TEXT$/ {f=1} f && /vmaddr/ {print "text", $2; exit}'
+      nm -n --defined-only "$bin" | grep -E '^[0-9a-f]+ [tT] '; } | gzip -6 > "$dir/$uuid.txt.gz" || rm -f "$dir/$uuid.txt.gz"
+    ls -t "$dir"/*.txt.gz 2>/dev/null | tail -n +21 | while read -r f; do rm -f "$f"; done
+    return 0
 }
 instala_base_ios() {
     local src=$1 diff=$2 extra rc=0 hash
