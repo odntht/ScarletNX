@@ -337,6 +337,27 @@ if tried:
     SYSTEM += ("\n- Some patches were already tried (given below), with the result in the game. IGUAL means the same "
                "failure: the code that such a patch changed is not the cause. Do not plan that change again, and "
                "use what it rules out to choose other places.")
+# the earlier plans for the same failure (the plano.json of the earlier runs beside this one, with the same scan
+# signature), each with its verdict. On 2026-11-02 three iPhone runs in a row (154903, 160756, 164512) put
+# src/nx/gpu/vk/surface.c first in the plan, and the game had refuted it each time
+_here = os.path.abspath(run)
+_sig = scan.get("signature")
+earlier = []
+for _d in sorted(os.listdir(os.path.dirname(_here))) if _sig else []:
+    _pd = os.path.join(os.path.dirname(_here), _d)
+    if _d >= os.path.basename(_here) or not os.path.exists(os.path.join(_pd, "plano.json")):
+        continue
+    try:
+        if json.load(open(os.path.join(_pd, "scan.json"))).get("signature") != _sig:
+            continue
+        earlier.append((_d, json.load(open(os.path.join(_pd, "plano.json")))))
+    except (OSError, ValueError):
+        continue
+earlier = earlier[-5:]
+if earlier:
+    SYSTEM += ("\n- The earlier plans for this same failure are given below, each with its verdict. IGUAL means that "
+               "the game showed the same failure after that plan: the game refuted the places of that plan. If you "
+               "cite such a place again, give in \"evidence\" a new fact for it: a line that the refuted plan did not cite.")
 if goal == "aviso" and goal_line:
     SYSTEM += ("\n- The goal of this run is one warning, given below as THE GOAL. The game does not fail. Plan only "
                "for the code that prints that warning and the condition that makes it print. Ignore the other "
@@ -371,6 +392,11 @@ user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
        ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
         % (tried[:3000] or "none", json.dumps(compact(scan), ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
            "\n".join("%s: %s" % kv for kv in ids.items()), "\n\n".join(blocks)))
+if earlier:
+    user += "\n\nEarlier plans for this failure (the newest last):\n" + "\n".join(
+        "run %s: places %s. Hypothesis: %s Verdict: IGUAL (the game showed the same failure in a later run)" % (
+            _d, ", ".join("%s:%s-%s" % (x.get("file"), x.get("first"), x.get("last")) for x in _o.get("places", [])[:4]),
+            str(_o.get("hypothesis", ""))[:300]) for _d, _o in earlier)
 def ask(temperature):
     try:
         return ask_once(temperature, True)
@@ -469,6 +495,16 @@ for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps",
         problems.append("special case for one game in %s: \"%s\"" % (k, m.group(0)))
 if len(plan.get("hypothesis", "")) > 1200:
     problems.append("the hypothesis has %d characters: the model put the whole plan in it" % len(plan["hypothesis"]))
+# a place of a refuted plan, again, with no new fact: the evidence must have a line that the refuted plan did not cite
+for _d, _o in earlier:
+    _old_ev = set(_o.get("evidence", []))
+    for x in plan.get("places", []):
+        if set(plan["evidence"]) <= _old_ev and any(
+                y.get("file") == x["file"] and y.get("first", 0) <= x["last"] and x["first"] <= y.get("last", 0)
+                for y in _o.get("places", [])):
+            problems.append("%s:%d-%d goes back to a place that the game refuted (run %s), with no new fact: give a "
+                            "log line that that plan did not cite" % (x["file"], x["first"], x["last"], _d))
+            break
 # a plan with only measures (each step logs, prints or measures, and no step changes code) goes to etapa 6 (medir),
 # not to the generators. With the probes already measured, it is a problem: the plan must change a behavior
 MEASURE = re.compile(r"\b(log|logs|logging|LOG|print|prints|printf|measure|measures|probe|probes|trace|instrument|dump)\b", re.I)
