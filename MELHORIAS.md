@@ -312,7 +312,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
   - chave: lab:teste falhou (o patch nao aplica: error: patch failed: src/nx/gpu/vk/c
-- **M038**, aberta: o experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 rodou de novo com o mesmo resultado (MUDOU)
+- **M038**, feita (commit 886cf9f, pelo pipeline): o experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 rodou de novo com o mesmo resultado (MUDOU)
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: snx-etapas.sh
