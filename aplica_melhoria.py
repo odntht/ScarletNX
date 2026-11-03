@@ -141,13 +141,14 @@ def checks(files):
     return None if r.returncode == 0 else "testa-pipeline: %s" % (r.stdout.strip().split("\n") or ["?"])[-1][:160]
 
 
-def save(eid, state, note):
+def save(eid, state, note, ideia=None):
     """The state or the tries of entry eid, in the file as it is now: the model takes minutes, and an entry that came in
     meanwhile was lost when the copy of the start went back (2026-11-03, two entries of the night)."""
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)   # melhorias.py of another pass can write at the same time
         lines = open(md, encoding="utf-8").read().split("\n")
-        e = next((x for x in parse(lines) if x["id"] == eid), None)
+        # the id and the idea: two entries had one id (M013), and the second stayed open after its commit (2026-11-03)
+        e = next((x for x in parse(lines) if x["id"] == eid and (ideia is None or x["ideia"] == ideia)), None)
         if e:
             mark(lines, e, state, note)
             write(lines)
@@ -175,7 +176,7 @@ def main():
             diff = diff_of(e, files, str(ex))
     except Exception as ex:
         why = " ".join(str(ex).split())[:160]
-        save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why))
+        save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
         return
     pf = os.path.join(tempfile.mkdtemp(prefix="snx-melhoria-"), "m.diff")
@@ -225,7 +226,7 @@ def main():
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
     if why:
         why = " ".join(why.split())   # one line in MELHORIAS.md
-        save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why))
+        save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         print("aplica_melhoria: M%03d: desfeito, %s" % (e["id"], why))
         return
     git("add", "--", *touched)
@@ -236,7 +237,7 @@ def main():
         print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], c.stderr.strip()[:120]))
         return
     h = git("log", "-1", "--format=%h").stdout.strip()
-    save(e["id"], "feita", "commit %s, pelo pipeline" % h)
+    save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
     git("add", "--", md)
     git("commit", "-q", "-m", "melhorias: M%03d feita (%s)" % (e["id"], h))
     print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)" % (e["id"], h, " ".join(touched)))

@@ -109,7 +109,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: o plano nao tem lugar no codigo que o modelo recebeu (plano.jso
-- **M013**, aberta: o tempo da run do iPhone comeca depois do jogo, e a folga da morte sai negativa
+- **M066**, feita (commit 4804fa7, pelo pipeline; numero novo, era um segundo M013): o tempo da run do iPhone comeca depois do jogo, e a folga da morte sai negativa
   - data: 2026-11-02
   - rodada: a passada 8 de 2026-11-02 (ios)
   - arquivo: snx-etapas.sh (jogar_com_toques, o t0 do loop de espera)
