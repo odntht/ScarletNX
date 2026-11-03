@@ -484,7 +484,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:rebase-branch
   - prioridade: alta
-- **M059**, aberta: a etapa 9 levou 1017 s, mais que o dobro do tempo de sempre (386 s, a mediana das ultimas 16)
+- **M059**, feita (commit b2ea746, pelo pipeline): a etapa 9 levou 1017 s, mais que o dobro do tempo de sempre (386 s, a mediana das ultimas 16)
   - data: 2026-11-03
   - rodada: 2026-11-03_070359 (ios)
   - arquivo: snx-etapas.sh
