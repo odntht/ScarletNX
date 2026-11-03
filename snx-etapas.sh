@@ -1930,9 +1930,11 @@ experimentos_da_falha() {
         # novo com outra assinatura da mesma falta de memoria, e deu IGUAL outra vez
         # o title ID da rodada (gid) tambem: sem idnow, os diarios das outras assinaturas ficavam de fora, e o
         # async_pipelines=1 rodou de novo com o mesmo IGUAL (rodadas-ios/2026-11-02_220758/tentativas.txt:109)
+        # e os diarios gravados sem idnow (progresso/jogo-<plataforma>/, diario_de): o vk_max_allocation_mb=64 rodou de
+        # novo com o mesmo MUDOU (rodadas-ios/2026-11-02_220758/tentativas.txt:115)
         # shellcheck disable=SC2086
         if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt" "$HERE/progresso/${idnow:-jogo}-$TARGET"/*.md \
-            "$HERE/progresso/$gid-$TARGET"/*.md $velhas; then
+            "$HERE/progresso/$gid-$TARGET"/*.md "$HERE/progresso/jogo-$TARGET"/*.md $velhas; then
             info "Experimento $kv: ja feito (diario da falha, de outra assinatura do jogo ou de uma rodada de antes)."; continue
         fi
         rel "3e. experimento $kv: o jogo sem patch, $secs s"
