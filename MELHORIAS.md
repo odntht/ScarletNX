@@ -61,7 +61,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o Fernando ainda nao decidiu. Uma opcao: um MUDOU que vem da tela preta nao entra na base (status 4, nao 2). Nao mudar antes da decisao dele
   - origem: sessao Claude Code (decisao do Fernando pendente)
   - chave: sessao:mudou-tela-preta-base
-- **M008**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o analista nao respondeu
+- **M008**, feita (commit 525197d, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o analista nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_110244 (ios)
   - arquivo: classify.py
@@ -237,3 +237,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:8
+- **M029**, aberta: a etapa 1 levou 277 s, mais que o dobro do tempo de sempre (127 s, a mediana das ultimas 20)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_220758 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:762
+  - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios:1
+- **M030**, aberta: o experimento async_pipelines=1 rodou de novo com o mesmo resultado (IGUAL)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_220758 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-02_220758/tentativas.txt:109
+  - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
+  - origem: regra experimento repetido
+  - chave: experimento-repetido:async_pipelines=1
+- **M031**, aberta: o experimento vk_max_allocation_mb=64 rodou de novo com o mesmo resultado (MUDOU)
+  - data: 2026-11-02
+  - rodada: 2026-11-02_220758 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-02_220758/tentativas.txt:115
+  - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
+  - origem: regra experimento repetido
+  - chave: experimento-repetido:vk_max_allocation_mb=64
