@@ -163,7 +163,14 @@ def review(issue, text, src):
     def one(name):
         try:
             system = open(os.path.join(REVISOR_DIR, name + ".md"), encoding="utf-8").read()
-            return name, oc.chat(REVISOR_MODELO, system, user, timeout=1800).strip()
+            # with read tools in the source tree: a reviewer must find the callers and the users that the design does
+            # not name (the shaders, render.c and a test of the first #731 design)
+            text, _ = oc.ask_claude(system + "\n\n" + user + "\n\nYou can read and search the source tree with your "
+                                    "tools: look also at the code that the design does not name.",
+                                    [REVISOR_MODELO.split("/", 1)[1]], timeout=1800, tools="Read,Grep,Glob", cwd=src)
+            if not text:
+                raise RuntimeError("no answer from %s" % REVISOR_MODELO)
+            return name, text.strip()
         except Exception as e:
             return name, "(no answer: %s)" % " ".join(str(e).split())[:300]
     with concurrent.futures.ThreadPoolExecutor(len(REVISORES)) as ex:

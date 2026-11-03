@@ -53,10 +53,12 @@ def ask(prompt, models=None, timeout=300):
 CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
 
 
-def ask_claude(prompt, models=None, timeout=900):
+def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
+    """tools: "" for none, or a list such as "Read,Grep,Glob" with cwd the tree that they read (the reviewers of a
+    feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03)."""
     prompt = prompt.replace("@", "\uff20")   # no file mention
-    work = tempfile.mkdtemp(prefix="snx-claude-")
-    flags = ["-p", "--tools", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
+    work = cwd or tempfile.mkdtemp(prefix="snx-claude-")
+    flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
     for model in models or CLAUDE:
         try:
             r = subprocess.run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, capture_output=True,
