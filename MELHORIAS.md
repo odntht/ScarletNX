@@ -465,3 +465,20 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:claude-opus-5-5
+- **M057**, aberta: O pipeline deve interromper a geração de patches imediatamente se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_060629 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_060629/relatorio.md:14
+  - mudanca: Adicionar uma verificação no início da função principal que verifica se o número de condições geradas é zero. Se for zero, o script deve retornar um código de saída específico e uma mensagem de erro que sinaliza a falta de dados, impedindo a chamada subsequente do planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se a et
+- **M058**, aberta: a main andou 123 commits, 7 dos 9 commits da branch iphone nao aplicaram, e a base nao compilou
+  - data: 2026-11-03
+  - rodada: a passada 5 da noite (ios)
+  - arquivo: base_main.sh, snx-etapas.sh
+  - evidencia: rodadas-ios/base-instalada.txt ("memory.c:537: use of undeclared identifier 'vk_desc_pools'", a probe vma-heaps usa o fix dos pools, que ficou de fora). A base: "main 8407b6fa com 2 commit(s) de iphone"
+  - mudanca: quando um commit da branch alvo nao aplica na main nova, fazer o rebase da branch num worktree temporario com o Opus (um commit por vez, o conflito com o codigo da main em volta), conferir com o check_compile.py e o build, e so entao montar a base. Com conflito que o Opus nao resolve, parar a passada com o nome do commit, em vez de montar uma base sem ele
+  - origem: sessao Claude Code
+  - chave: sessao:rebase-branch
+  - prioridade: alta
