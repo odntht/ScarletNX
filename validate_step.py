@@ -10,7 +10,7 @@
 # disassembly. Level 1 sends the same prompt to Ollama on this machine.
 # Prints "OK", "PROBLEMA: why" or "SEM PROVA: step", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA,
 # 2 when no model answered, 3 for SEM PROVA (a step of the prior art that only the game can prove, with SNX_DICAS).
-import json, os, re, sys, urllib.error, urllib.request
+import hashlib, json, os, re, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oc
@@ -134,13 +134,50 @@ level = os.environ.get("SNX_NIVEL", "1")
 lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "1" else "geral,causa").split(",")
           if l in ("geral", "causa")] or ["geral"]
 
+# Fernando, 2026-11-03: on 2026-11-02 devstral-small-2:24b refused all 3 patches of a round. Each patch that a level 1
+# reviewer refuses goes to RECUSAS (model and sha1 of the diff). A level 1 reviewer that refused a patch that the game
+# then approved (a diff in aceitos/ of the candidate queue, SNX_FILA) does not review again: the next model of
+# SNX_REVISOR_LOCAL_ALT (default gpt-oss:20b, another family) that has no such refusal reviews instead
+RECUSAS = os.environ.get("SNX_RECUSAS", os.path.join(os.path.dirname(os.path.abspath(run)), "recusas-revisor.txt"))
+FILA = os.environ.get("SNX_FILA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fila"))
+
+
+def sha(text):
+    return hashlib.sha1(text.strip().encode("utf-8", "replace")).hexdigest()
+
+
+def refused_approved(model):
+    d = os.path.join(FILA, "aceitos")
+    approved = set(sha(read(os.path.join(d, f))) for f in (os.listdir(d) if os.path.isdir(d) else [])
+                   if f.endswith((".diff", ".patch")))
+    return [l for l in read(RECUSAS).split("\n") if "\t" in l and l.split("\t")[0] == model
+            and l.split("\t")[1].strip() in approved]
+
+
+def local_model():
+    first = os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b")
+    others = [m for m in os.environ.get("SNX_REVISOR_LOCAL_ALT", "gpt-oss:20b").split(",") if m and m != first]
+    for m in [first] + others:
+        bad = refused_approved(m)
+        if not bad:
+            return m
+        print("# %s refused %d patch(es) that the game approved" % (m, len(bad)), file=sys.stderr)
+    return others[-1] if others else first
+
+
+def record_refusal(model):
+    # only a refused patch of level 1, so that the game verdict of the same diff can show a wrong refusal later
+    if level == "1" and step == "patch":
+        with open(RECUSAS, "a") as f:
+            f.write("%s\t%s\n" % (model, sha(read(os.path.join(run, "patch.diff")))))
+
 
 def ask_level(q):
     if level == "3":
         return oc.ask_claude(q)
     if level == "2":
         return oc.ask(q)
-    return ask_local(q, os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"))
+    return ask_local(q, local_model())
 
 
 def problem(text):
@@ -168,6 +205,7 @@ if "geral" in lenses:
     if dicas and u and not re.search(r"PROBLEM:", text):
         verdict, code = "SEM PROVA (%s): %s" % (name, " ".join(u.group(1).split())[:600]), 3
     elif p:
+        record_refusal(model)
         finish("PROBLEMA (%s): %s" % (name, p), 1)
     else:
         verdict = "OK (%s)" % name
@@ -176,6 +214,7 @@ if "causa" in lenses:
     if text:
         p = problem(text)
         if p:
+            record_refusal(model)
             finish("PROBLEMA (%s, causa): %s" % (model.split("/")[-1], p), 1)
         verdict = verdict or "OK (%s, causa)" % model.split("/")[-1]
     elif not verdict:
