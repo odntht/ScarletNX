@@ -30,7 +30,8 @@ seen, kill = set(), []
 for l in lines(os.path.join(d, "syslog.txt")):
     if not re.search(r"scarletnx", l, re.I):
         continue
-    if not re.search(r"memorystatus|jetsam|kill|terminat|exceed|limit|exit", l, re.I):
+    # the end of the app only: RunningBoard writes a state update of the app each second, with "termination" in it
+    if not re.search(r"memorystatus|jetsam|killing|termination reported|exceeded|crashed|exited (with|due)", l, re.I):
         continue
     msg = re.sub(r"^\w{3}\s+\d+\s+[\d:.]+\s+", "", l)   # no date, for the check of the same line
     key = re.sub(r"\d+", "#", msg)
