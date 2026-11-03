@@ -69,7 +69,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao analista uma segunda tentativa com outro modelo leve antes de parar a rodada
   - origem: regra lab
   - chave: lab:parou: o analista nao respondeu
-- **M009**, aberta: o revisor recusou todos os 3 patches da rodada (devstral-small-2:24b)
+- **M009**, feita (commit 158e116, pelo pipeline): o revisor recusou todos os 3 patches da rodada (devstral-small-2:24b)
   - data: 2026-11-02
   - rodada: 2026-11-02_154903 (ios)
   - arquivo: validate_step.py
@@ -398,3 +398,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma condição de parada no script principal que verifica o status de todos os geradores de patches; se todos retornarem 'sem mudança' ou 'recusado', o script deve encerrar a rodada atual e gerar um relatório de estagnação em vez de iniciar imediatamente uma nova rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se todos os gerador
+- **M049**, aberta: A etapa de investigação deve ser executada apenas se houver dados de memória ou capacidades Vulkan disponíveis, evitando a geração de planos vazios quando os dados de entrada estão ausentes.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_034640 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_034640/relatorio.md:14
+  - mudanca: Implementar uma validação de entrada que verifica a existência e o conteúdo dos arquivos de memória e capacidades Vulkan antes de iniciar a lógica de investigação. Se os dados estiverem ausentes ou vazios, o script deve registrar um aviso e pular a etapa de geração de condições, passando diretamente para a etapa de planejamento com os dados existentes.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de investigação deve ser executada apenas se houver dados de m
