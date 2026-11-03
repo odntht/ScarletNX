@@ -212,7 +212,7 @@ sair() {
     solta_modelos
     if [ -n "$SUBI_OLLAMA" ]; then kill "$SUBI_OLLAMA" 2>/dev/null && info "ollama serve parado."; fi
     # so quando a passada parou no meio (um sinal): a saida pelo menu deixa a wt-test como esta
-    [ "${1:-}" = sinal ] && { git -C "$TESTE" checkout -q -- . 2>/dev/null || :; }
+    [ "${1:-}" = sinal ] && { limpa_teste 2>/dev/null || :; }
     local gt
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
     if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
@@ -1181,6 +1181,10 @@ valores_da_medicao() {
 # probes_sempre: os diagnosticos que vao em todo build de lab, e o log da etapa 1 ja traz os valores (Fernando,
 # 2026-11-01). Fora: a pcs-at (recompila o jogo com os enderecos da investigacao, etapa 6d) e as auto-* (de uma
 # investigacao antiga, disputam o crash.c com as outras)
+# limpa_teste: the test tree back to its commit, with the new files of a patch out too. checkout alone left the new
+# mip_skip.h of a feature step, and the sum of the next steps did not apply on it (2026-11-03). Only src/ and tests/:
+# out/ and the build stay
+limpa_teste() { git -C "$TESTE" checkout -q -- . && git -C "$TESTE" clean -fdq -- src tests; }
 # aplica_lab TREE PATCH: a lab patch, or the same with less context (-C1) when a new main moved the lines around it.
 # On 2026-11-02 two probes fell out of the base in one day (sdl-events, fs-reads) for one changed line next to them
 aplica_lab() {
@@ -1268,7 +1272,7 @@ etapa_medir() {
     if [ -n "$(git -C "$TESTE" status --porcelain --untracked-files=no)" ]; then
         git -C "$TESTE" diff > "$RUN/wt-test-anterior.diff"
         info "A $TESTE tinha mudancas: guardadas em $RUN/wt-test-anterior.diff."
-        git -C "$TESTE" checkout -q -- .
+        limpa_teste
     fi
     git -C "$TESTE" checkout -q --detach "$base"
     apply_base
@@ -1290,13 +1294,13 @@ etapa_medir() {
         [ -f "$extra" ] || continue
         # so o _autorun e obrigatorio: sem o _vkcaps (2026-10-31), o build segue
         case $(basename "$extra") in
-        _autorun*) git -C "$TESTE" apply "$extra" || { git -C "$TESTE" checkout -q -- .; erro "$(basename "$extra") nao aplica em ${base:0:8}."; pausa; return; } ;;
+        _autorun*) git -C "$TESTE" apply "$extra" || { limpa_teste; erro "$(basename "$extra") nao aplica em ${base:0:8}."; pausa; return; } ;;
         *) git -C "$TESTE" apply "$extra" || aviso "$(basename "$extra") nao aplica em ${base:0:8}: ficou de fora" ;;
         esac
     done
     # alguns segundos de compilacao antes de 15 minutos de build (check_compile.py)
     if ! python3 -I "$HERE/check_compile.py" "$TESTE"; then
-        git -C "$TESTE" checkout -q -- .
+        limpa_teste
         erro "Os patches nao compilam: nada foi instalado."; pausa; return
     fi
     local antes inicio
@@ -1308,10 +1312,10 @@ etapa_medir() {
         # no Mac: o build de macOS da wt-test com o diagnostico, e o jogo roda com esse runtime (jogar_mac)
         if ! (cd "$TESTE" && antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" >/dev/null &&
             nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-medir.txt" 2>&1 < /dev/null; then
-            erro "O build de macOS com o diagnostico falhou ($RUN/build-medir.txt)."; git -C "$TESTE" checkout -q -- .; pausa; return
+            erro "O build de macOS com o diagnostico falhou ($RUN/build-medir.txt)."; limpa_teste; pausa; return
         fi
     elif ! { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos"; instala_app_ios medida; }; then
-        erro "A instalacao falhou."; git -C "$TESTE" checkout -q -- .; pausa; return
+        erro "A instalacao falhou."; limpa_teste; pausa; return
     fi
     # PROBE_PCS (etapa 6d, Fernando 2026-10-30): o codigo do jogo recompilado pelo recompilador da wt-test, com o gancho
     # do pcs-at.patch antes de cada endereco. Depois da medicao, o codigo volta ao de antes (recompile sem o gancho)
@@ -1326,7 +1330,7 @@ etapa_medir() {
         else
             { (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gpcs") &&
               { [ "$TARGET" != ios ] || "$HOME/snx-lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
-        fi || { erro "A recompilacao com o gancho falhou ($RUN/recompile-pcs.txt)."; git -C "$TESTE" checkout -q -- .; pausa; return; }
+        fi || { erro "A recompilacao com o gancho falhou ($RUN/recompile-pcs.txt)."; limpa_teste; pausa; return; }
         grep -q 'SNX_PROBE_PCS has' "$RUN/recompile-pcs.txt" || aviso "O recompilador nao leu o SNX_PROBE_PCS ($RUN/recompile-pcs.txt)."
     fi
     # o log do jogo no iPhone precisa estar vazio: em 2026-10-29 ele tinha o FATAL de uma execucao anterior, e o
@@ -1336,11 +1340,11 @@ etapa_medir() {
     if [ "$TARGET" = ios ]; then
     info "O log do jogo no iPhone fica vazio antes de rodar (o de antes iria enganar a leitura)."
     sim "Esvaziar Library/scarletnx/state/recompiled/$gid/$gid.log no iPhone?" ||
-        { git -C "$TESTE" checkout -q -- .; info "Sem esvaziar, a medicao nao e confiavel. Parei."; pausa; return; }
+        { limpa_teste; info "Sem esvaziar, a medicao nao e confiavel. Parei."; pausa; return; }
     local vazio
     vazio=$(mktemp)
     phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" ||
-        { rm -f "$vazio"; git -C "$TESTE" checkout -q -- .; erro "Nao consegui esvaziar o log no iPhone."; pausa; return; }
+        { rm -f "$vazio"; limpa_teste; erro "Nao consegui esvaziar o log no iPhone."; pausa; return; }
     rm -f "$vazio"
     # o autorun do build de lab le o autorun.txt da pasta de dados do app. O play-ios.sh o grava em Documents/, a
     # pasta de dados de 10-27. No main de hoje ela e Library/scarletnx (com config/, cache/ e state/): o arquivo vai
@@ -1356,7 +1360,7 @@ etapa_medir() {
     else
         jogar_com_toques "$gid" "$secs"
     fi
-    git -C "$TESTE" checkout -q -- .   # o diagnostico sai da worktree: nunca fica para um teste ou um commit
+    limpa_teste   # o diagnostico sai da worktree: nunca fica para um teste ou um commit
     if [ -n "${PROBE_PCS:-}" ]; then
         info "O codigo do jogo volta ao de antes, sem o gancho..."
         if [ "$TARGET" = macos ]; then
@@ -1736,12 +1740,12 @@ instala_base_ios() {
     local src=$1 diff=$2 extra rc=0 hash
     echo desconhecido > "$RODADAS/.app-ios"   # o app do iPhone: base, teste ou desconhecido (os experimentos de ini)
     hash=$(probes_hash)   # antes do build: uma probe que muda durante o build vale para a proxima base
-    git -C "$TESTE" checkout -q -- . && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
-    if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { git -C "$TESTE" checkout -q -- .; return 1; }; fi
+    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
+    if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { limpa_teste; return 1; }; fi
     for extra in "$HERE"/probes/_*.patch; do
         [ -f "$extra" ] || continue
         case $(basename "$extra") in
-        _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; git -C "$TESTE" checkout -q -- .; return 1; } ;;
+        _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; limpa_teste; return 1; } ;;
         *) aplica_lab "$TESTE" "$extra" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
         esac
     done
@@ -1752,10 +1756,10 @@ instala_base_ios() {
     # nao dizia o que a wt-test tinha na hora do build
     { printf 'base: %s, probes %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)" "$hash"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
     python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1 ||
-        { erro "A base nao compila ($RODADAS/base-instalada.txt)."; git -C "$TESTE" checkout -q -- .; return 1; }
+        { erro "A base nao compila ($RODADAS/base-instalada.txt)."; limpa_teste; return 1; }
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
-    git -C "$TESTE" checkout -q -- .
+    limpa_teste
     # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
     # grep -c, nao -q: com pipefail, o -q fecha o pipe, o strings leva SIGPIPE, e um app certo dava "sem os patches"
     local app
@@ -2936,7 +2940,7 @@ etapa_teste() {
         aviso "A $TESTE tem um patch de antes:"; git -C "$TESTE" diff --stat | tail -3
         sim "Desfazer esse patch e aplicar o desta rodada?" || return
         git -C "$TESTE" diff > "$RUN/wt-test-anterior.diff"
-        git -C "$TESTE" checkout -q -- .
+        limpa_teste
     fi
     git -C "$TESTE" checkout -q --detach "$base"
     apply_base
