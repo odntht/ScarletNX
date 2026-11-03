@@ -1006,6 +1006,26 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
     done
     return 1
 }
+# sistema_da_run DIR: what iOS said about the run, as a [system] block at the end of DIR/game.log (sistema_ios.py), where
+# the scan, memoria.py and the planner read it (Fernando, 2026-11-03: "atualize nosso script para pegar todos esses logs
+# e dados"). It takes the MetricKit reports that the app wrote since the run started (crashes, hangs, CPU and disk
+# exceptions with the call stack: iOS gives a crash at the next start of the app), and the app's error log. The system
+# log (syslog.txt) and the JetsamEvent reports (jetsam/) come from jogar_com_toques
+sistema_da_run() {
+    local dir=$1 f desde
+    # from 3 min before the run (.inicio comes after the launch, and the report of an earlier crash comes at the launch)
+    desde=$(date -r $(( $(stat -f %m "$dir/.inicio" 2>/dev/null || date +%s) - 180 )) +%Y-%m-%d_%H%M%S)
+    limite 60 afcclient -n -u "$UDID" --container "$BUNDLE" -- ls Documents/logs 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
+        while read -r f; do
+            [[ "${f#metrickit-}" > "$desde" ]] || continue
+            mkdir -p "$dir/metrickit"
+            phone_get "Documents/logs/$f" "$dir/metrickit/$f" || :
+        done
+    phone_get Documents/logs/scarletnx-error.log "$dir/error.log" || :
+    python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
+    [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
+    return 0
+}
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
     local t_ini
@@ -1202,6 +1222,7 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
               sed 's/^/[console] /' "$dir/console-mvk.txt"; } >> "$dir/game.log"
         fi
     fi
+    [ -s "$dir/game.log" ] && sistema_da_run "$dir"
     local falta
     falta=$(grep -a -m1 -o 'reached code at [0-9a-f]* that the recompiler missed' "$dir/game.log" 2>/dev/null | awk '{print $4}')
     if [ -n "${SNX_IOS_SEM_JIT:-}" ] && [ -n "$falta" ]; then
@@ -1925,8 +1946,14 @@ exp_joga_ios() {
 # por rodada, para o diario da falha. Em 2026-11-02 o game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
 # que achou a causa foi ler o que cresceu antes da falha: os descriptor pools de 5 para 15 em 0,3 s
 memoria_nos_fatos() {
-    local mem
+    local mem sis
     [ -s "$RUN/jogo.log" ] || return 0
+    # what iOS said about the run (sistema_da_run): the kill, the memory report, MetricKit, the launcher's lines
+    sis=$(grep -a '^\[system\] ' "$RUN/jogo.log" | head -40)
+    if [ -n "$sis" ] && ! grep -qF '[system] ' "$RUN/fatos.txt" 2>/dev/null; then
+        printf '%s\n' "$sis" >> "$RUN/fatos.txt"
+        [ -n "${AUTO:-}" ] && rel "historico: o que o iOS disse da run entra nos fatos ($(printf '%s\n' "$sis" | grep -c .) linhas [system])"
+    fi
     mem=$(python3 -I "$HERE/memoria.py" "$RUN/jogo.log" 2>> "$RUN/memoria.err")
     [ -n "$mem" ] || return 0
     printf '%s\n' "$mem" > "$RUN/memoria.txt"

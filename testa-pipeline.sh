@@ -240,6 +240,14 @@ print("cabe:", m.cabe(18 * G, False), m.cabe(19 * G, False), m.cabe(25 * G, True
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
+# o que o iOS disse da run (sistema_ios.py): o kill do log do sistema uma vez, o JetsamEvent, o MetricKit, o console
+if [ -f "$T/rodada-sistema/esperado.txt" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/sis"; cp -R "$T/rodada-sistema" "$OUT/sis"   # .txt in git: .gitignore takes every *.log
+    mv "$OUT/sis/console.txt" "$OUT/sis/console.log"; mv "$OUT/sis/error.txt" "$OUT/sis/error.log"
+    python3 -I "$HERE/sistema_ios.py" "$OUT/sis" > "$OUT/sistema.txt" 2>&1
+    compara sistema "$OUT/sistema.txt" "$T/rodada-sistema/esperado.txt" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

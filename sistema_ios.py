@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+# sistema_ios.py DIR: what iOS said about an iPhone run, as a "[system] " block for the end of DIR/game.log, where the
+# scan, memoria.py and the planner read it (Fernando, 2026-11-03: "atualize nosso script para pegar todos esses logs e
+# dados"). iOS ends the app for memory with no line in the game log, so these are the only record of why:
+#   - syslog.txt: the system log of the run (jogar_com_toques), the lines of memorystatus and RunningBoard on the app
+#   - jetsam/*.ips: the memory report of iOS (JetsamEvent), the app's pages, limit and reason, and the largest process
+#   - metrickit/*.json: the MetricKit reports of the app (crashes, hangs, CPU and disk exceptions, with the call stack)
+#   - console.log: the launcher's lines of the last start (last start, lifecycle, state, memory, disk)
+#   - error.log: the last lines of the app's error log
+# The block never has "FATAL" or "Crash (signal": those words make a crash of the run for the scan and for the loop.
+import glob, json, os, re, sys
+
+d = sys.argv[1]
+out = []
+
+
+def say(text):
+    out.append("[system] " + " ".join(str(text).split())[:300])
+
+
+def lines(path):
+    try:
+        return open(path, encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        return []
+
+
+# the system log: the kill and the app's end, each message one time (the same line comes from several processes)
+seen, kill = set(), []
+for l in lines(os.path.join(d, "syslog.txt")):
+    if not re.search(r"scarletnx", l, re.I):
+        continue
+    if not re.search(r"memorystatus|jetsam|kill|terminat|exceed|limit|exit", l, re.I):
+        continue
+    msg = re.sub(r"^\w{3}\s+\d+\s+[\d:.]+\s+", "", l)   # no date, for the check of the same line
+    key = re.sub(r"\d+", "#", msg)
+    if key not in seen:
+        seen.add(key)
+        kill.append(msg)
+if kill:
+    say("== the system log of the run: the end of the app (%d lines, syslog.txt) ==" % len(kill))
+    for m in kill[-8:]:
+        say(m)
+
+# the JetsamEvent reports: a first line of JSON (the header), then the report
+for f in sorted(glob.glob(os.path.join(d, "jetsam", "*.ips"))):
+    try:
+        text = open(f, encoding="utf-8", errors="replace").read()
+        body = json.loads(text[text.index("\n") + 1:])
+    except (OSError, ValueError):
+        continue
+    page = body.get("memoryStatus", {}).get("pageSize") or 16384
+    app = [p for p in body.get("processes", []) if "scarletnx" in str(p.get("name", "")).lower()]
+    say("== the memory report of iOS (%s), the largest process: %s ==" % (os.path.basename(f), body.get("largestProcess")))
+    for p in app:
+        say("app pid %s: %d MiB resident, at most %d MiB in its life, reason %s, states %s" % (
+            p.get("pid"), (p.get("rpages") or 0) * page >> 20, (p.get("lifetimeMax") or 0) * page >> 20,
+            p.get("reason", "none"), ",".join(p.get("states", []))))
+    top = sorted(body.get("processes", []), key=lambda p: -(p.get("rpages") or 0))[:3]
+    say("the most resident: " + ", ".join("%s %d MiB" % (p.get("name"), (p.get("rpages") or 0) * page >> 20) for p in top))
+
+# the MetricKit reports: each diagnostic with its kind, its cause and the top of the stack of the thread at fault
+KINDS = {"crashDiagnostics": "crash report", "hangDiagnostics": "hang", "cpuExceptionDiagnostics": "CPU exception",
+         "diskWriteExceptionDiagnostics": "disk write exception", "appLaunchDiagnostics": "slow launch"}
+
+
+def frames(stack, n=6):
+    """The frames from the top of a callStackTree thread: each root frame's subFrames is its caller."""
+    got = []
+    node = (stack.get("callStackRootFrames") or [None])[0]
+    while node and len(got) < n:
+        got.append("%s+%s" % (node.get("binaryName", "?"), node.get("offsetIntoBinaryTextSegment", "?")))
+        node = (node.get("subFrames") or [None])[0]
+    return got
+
+
+for f in sorted(glob.glob(os.path.join(d, "metrickit", "*.json"))):
+    try:
+        j = json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError):
+        continue
+    for kind, name in KINDS.items():
+        for x in j.get(kind, [])[:4]:
+            m = x.get("diagnosticMetaData", {})
+            cause = ", ".join("%s %s" % (k, m[k]) for k in ("exceptionType", "exceptionCode", "signal",
+                                                            "terminationReason", "hangDuration", "totalCPUTime",
+                                                            "totalSampledTime", "writesCaused") if m.get(k) is not None)
+            say("== MetricKit, %s (%s, %s to %s): %s ==" % (name, os.path.basename(f), j.get("timeStampBegin", "?"),
+                                                            j.get("timeStampEnd", "?"), cause or "no cause given"))
+            stacks = x.get("callStackTree", {}).get("callStacks", [])
+            at = next((s for s in stacks if s.get("threadAttributed")), stacks[0] if stacks else None)
+            if at:
+                say("its stack: " + " < ".join(frames(at)))
+            region = m.get("virtualMemoryRegionInfo")
+            if region:
+                say("its address: " + region.split("\n")[0])
+
+# the launcher's lines of the last start, from the app console
+cons = lines(os.path.join(d, "console.log"))
+start = max((i for i, l in enumerate(cons) if "===== ScarletNX starts" in l), default=0)
+keep = [l for l in cons[start:] if re.match(r"\s*(last start|lifecycle|state|memory|disk|metrickit):", l)]
+if keep:
+    say("== the app console of the last start: what the system did to the app (%d lines) ==" % len(keep))
+    for l in keep[:12]:
+        say(l)
+
+err = [l for l in lines(os.path.join(d, "error.log")) if l.strip()]
+if err:
+    say("== the app's error log, the last lines (error.log) ==")
+    for l in err[-5:]:
+        say(l)
+
+print("\n".join(out))

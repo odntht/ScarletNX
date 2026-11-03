@@ -1,0 +1,6 @@
+old line
+===== ScarletNX starts
+last start: pid 1 did not end with exit(). The system ended it
+lifecycle: the system warns of low memory
+state: thermal nominal, low power mode off
+other
