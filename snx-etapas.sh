@@ -1896,6 +1896,15 @@ experimentos_da_falha() {
             return 0
         fi
     fi
+    # e os tentativas.txt das rodadas de antes do mesmo jogo e plataforma: uma rodada que parou no meio nao chega ao
+    # diario (diario_junta), e o resolution=0.5 rodou de novo com o mesmo IGUAL (2026-11-02_202808/tentativas.txt:24)
+    local velhas="" v
+    for v in "$RODADAS"/*/; do
+        [ "${v%/}" = "$RUN" ] && continue
+        [ -s "${v}tentativas.txt" ] && mesma_plat "${v%/}" &&
+            [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] &&
+            velhas="$velhas ${v}tentativas.txt"
+    done
     exec 3< "$f"
     while IFS= read -r -u 3 linha; do
         case $linha in '#'* | '') continue ;; esac
@@ -1904,8 +1913,9 @@ experimentos_da_falha() {
         chave=${kv%%=*}
         # e nos diarios das outras assinaturas do mesmo jogo e plataforma: em 2026-11-02 o vk_budget_mb=1024 rodou de
         # novo com outra assinatura da mesma falta de memoria, e deu IGUAL outra vez
-        if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt" "$HERE/progresso/${idnow:-jogo}-$TARGET"/*.md; then
-            info "Experimento $kv: ja feito (diario da falha ou de outra assinatura do jogo)."; continue
+        # shellcheck disable=SC2086
+        if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt" "$HERE/progresso/${idnow:-jogo}-$TARGET"/*.md $velhas; then
+            info "Experimento $kv: ja feito (diario da falha, de outra assinatura do jogo ou de uma rodada de antes)."; continue
         fi
         rel "3e. experimento $kv: o jogo sem patch, $secs s"
         antes=$(date +%s); global=""
