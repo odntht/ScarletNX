@@ -1902,8 +1902,10 @@ experimentos_da_falha() {
         kv=${linha%% | *}; motivo=""
         [ "$kv" != "$linha" ] && motivo=${linha#* | }
         chave=${kv%%=*}
-        if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt"; then
-            info "Experimento $kv: ja feito (diario da falha)."; continue
+        # e nos diarios das outras assinaturas do mesmo jogo e plataforma: em 2026-11-02 o vk_budget_mb=1024 rodou de
+        # novo com outra assinatura da mesma falta de memoria, e deu IGUAL outra vez
+        if grep -qsF "experimento $kv:" "$d" "$RUN/tentativas.txt" "$HERE/progresso/${idnow:-jogo}-$TARGET"/*.md; then
+            info "Experimento $kv: ja feito (diario da falha ou de outra assinatura do jogo)."; continue
         fi
         rel "3e. experimento $kv: o jogo sem patch, $secs s"
         antes=$(date +%s); global=""
