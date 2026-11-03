@@ -2084,6 +2084,13 @@ rodada_feature() {
     rel "4f. feature #$issue: todos os passos feitos ($(git -C "$FEATWT" diff --shortstat | sed 's/^ *//')): o jogo roda com a soma"
     return 0
 }
+# feature_em_andamento CAT: 0 quando a feature seguinte de features/CAT.txt tem o estado "passos" em features/estado/
+# (2026-11-03: a passada nova comecou com uma rodada normal de geradores, uns 30 a 40 min antes de voltar a #731)
+feature_em_andamento() {
+    local issue
+    issue=$(python3 -I "$HERE/feature.py" proxima "$1" 2>/dev/null)
+    [ -n "$issue" ] && grep -qE '^- estado: *passos' "$HERE/features/estado/$issue.md" 2>/dev/null
+}
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 9)"
     pergunta_jogo || return
@@ -2355,10 +2362,12 @@ PY
         fi
         # a rodada de feature (2026-11-03): uma morte por memoria que os experimentos e um nivel de geradores nao mudaram
         # precisa de mais memoria livre, e um patch pequeno nao da isso. Uma feature de features/<categoria>.txt toma o
-        # lugar das etapas 4 a 6 (rodada_feature). SNX_FEATURES=0 desliga
+        # lugar das etapas 4 a 6 (rodada_feature). SNX_FEATURES=0 desliga. Uma feature com o estado "passos" (de uma
+        # passada de antes) faz a rodada ser de feature ja, sem esperar uma rodada sem mudanca (feature_em_andamento)
         FEAT_DIFF="" FEAT_ISSUE=""
-        if [ "$obj" = falha ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] && [ "${falhas:-0}" -ge 1 ] &&
-            { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; } && [ -s "$HERE/features/$cat.txt" ]; then
+        if [ "$obj" = falha ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] &&
+            { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; } && [ -s "$HERE/features/$cat.txt" ] &&
+            { [ "${falhas:-0}" -ge 1 ] || feature_em_andamento "$cat"; }; then
             rodada_feature "$cat"
             case $? in
             0) ;;
