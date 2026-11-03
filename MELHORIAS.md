@@ -406,3 +406,20 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma validação de entrada que verifica a existência e o conteúdo dos arquivos de memória e capacidades Vulkan antes de iniciar a lógica de investigação. Se os dados estiverem ausentes ou vazios, o script deve registrar um aviso e pular a etapa de geração de condições, passando diretamente para a etapa de planejamento com os dados existentes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de investigação deve ser executada apenas se houver dados de m
+- **M050**, aberta: um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
+  - data: 2026-11-03
+  - rodada: rodadas-ios/2026-11-03_024113 (ios)
+  - arquivo: plan.py, validate_step.py
+  - evidencia: rodadas-ios/2026-11-03_024113/patch-antes-da-revisao-claude-opus-5-5.diff (5 linhas: o anel novo do mesmo tamanho, nao do dobro). O revisor 7v disse PROBLEMA porque o plano so tinha medicoes, e o patch revisto (77 linhas, so logs) foi para o jogo e para a revisao, que o recusou
+  - mudanca: o plano de uma falha que ja tem as probes medidas deve ter pelo menos um passo que muda o comportamento. Um plano so de medicoes vai para a etapa 6 (medir), nao para os geradores. O revisor 7v nao pede ao gerador para seguir um plano so de medicoes
+  - origem: sessao Claude Code
+  - chave: sessao:plano-so-medicao
+- **M051**, feita (a M032 cobre isto, commit e82249d): um patch so de logs viveu ate 171 s, entao um MUDOU por tempo de uma run e acaso
+  - data: 2026-11-03
+  - rodada: rodadas-ios/2026-11-03_024113 (ios)
+  - arquivo: veredito.py, snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md ("9. claude-opus-5-5: MUDOU ... 171.77 s" com um patch que so loga). Ver a M032
+  - mudanca: a mesma da M032 (3 runs). Ate ela existir, um MUDOU por tempo nao vira commit: vai para candidatos-tempo/ com o tempo, para a rodada seguinte repetir
+  - origem: sessao Claude Code
+  - chave: sessao:mudou-tempo-acaso
+  - prioridade: alta
