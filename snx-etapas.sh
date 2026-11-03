@@ -2128,6 +2128,22 @@ etapa_auto() {
                 fi
             done
             rm -f "$one"
+            # um commit que nao aplica na main nova: o rebase da branch num worktree temporario, com o Opus nos conflitos,
+            # o check_compile.py e o build (rebase_alvo, base_main.sh). Em 2026-11-03 a main andou 123 commits, 7 dos 9
+            # commits ficaram de fora, e a base sem o fix dos vk_desc_pools nao compilou. Um conflito sem solucao para a passada
+            if [ -n "$fora" ]; then
+                info "Commits de $ACEITOS_BRANCH que nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD):$fora. Rebase num worktree temporario, com o Opus nos conflitos (uns 30 min com o build)..."
+                [ -s "$acum" ] && { git -C "$acu" apply -R --recount "$acum" || git -C "$acu" checkout -q -- .; }
+                . "$HERE/base_main.sh"
+                antes_de_pesar "o build"
+                if ! rebase_alvo "$src0" "$ACEITOS_BRANCH" "$ACEITOS_WT" "$acum" "$RODADAS/rebase-alvo.txt" ||
+                    ! git -C "$acu" apply --recount "$acum"; then
+                    erro "O rebase de $ACEITOS_BRANCH parou: ${REBASE_PAROU:-o diff do rebase nao aplica na $acu} ($RODADAS/rebase-alvo.txt). A passada nao monta uma base sem esse commit."
+                    pausa; return
+                fi
+                ok "Rebase: os commits de $ACEITOS_BRANCH aplicam na main, com check_compile.py e build OK ($RODADAS/rebase-alvo.txt)."
+                dentro=$(git -C "$ACEITOS_WT" rev-list --count "$mb..$ACEITOS_BRANCH") fora=""
+            fi
             if [ "$dentro" -gt 0 ]; then
                 SRC=$acu
                 info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com $dentro commit(s) de $ACEITOS_BRANCH."
