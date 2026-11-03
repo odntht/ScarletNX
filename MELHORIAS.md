@@ -189,7 +189,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:7
-- **M023**, feita (commit ab60148, sessao Claude Code: o modo feature troca os patches por uma feature depois de um nivel de geradores): O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
+- **M023**, feita (commit ab60148, sessao Claude Code, o modo feature troca os patches por uma feature depois de um nivel de geradores): O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
   - data: 2026-11-02
   - rodada: 2026-11-02_204311 (ios)
   - arquivo: gen_patch.py
@@ -302,7 +302,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
-- **M037**, feita (commit ddde827, sessao Claude Code: os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
+- **M037**, feita (commit ddde827, sessao Claude Code, os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: snx-etapas.sh
@@ -358,7 +358,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:4
-- **M044**, feita (commit ddde827, sessao Claude Code: os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
+- **M044**, feita (commit ddde827, sessao Claude Code, os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: snx-etapas.sh
