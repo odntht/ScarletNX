@@ -118,6 +118,13 @@ def blocks_to_diff(text, root, allowed=None):
             old = NUM.sub("", old)
             rep = NUM.sub("", rep) if all(NUM.match(l) for l in rep.split("\n") if l.strip()) else rep
         n = cur.count(old) if old else 0
+        if n == 0 and old.strip():
+            # the same words with other spaces: a model copied a declaration of two lines with less indent in its
+            # second line, and the OLD text was there 0 times (2026-11-03, step 6 of feature #731). One match only
+            rx = re.compile(r"\s+".join(re.escape(w) for w in old.split()))
+            hits = list(rx.finditer(cur))
+            if len(hits) == 1:
+                old, n = hits[0].group(0), 1
         if n != 1:
             raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, n, old[:80]))
         new[f] = cur.replace(old, rep, 1)
