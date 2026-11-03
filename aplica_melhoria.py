@@ -114,29 +114,16 @@ BODIES = {}   # the new text of each file of the last blocks: written directly w
 
 
 def blocks_to_diff(text, files):
-    """The blocks of the answer as one unified diff of the files, for git apply. Raises with the reason of a block
-    whose OLD text is not in its file exactly one time."""
-    import difflib
-    new = {}
-    for f, old, rep in re.findall(r"FILE:\s*(\S+)\s*\n<<<<<<< OLD\n(.*?)\n?=======\n(.*?)\n?>>>>>>> NEW", text, re.S):
-        f = f.strip()
-        f = f[2:] if f.startswith(("a/", "b/")) else f
-        if f not in files:
-            raise ValueError("a block for %s, which is not a file of the entry" % f)
-        cur = new.get(f) or open(os.path.join(HERE, f), encoding="utf-8").read()
-        n = cur.count(old)
-        if n != 1:
-            raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, n, old[:80]))
-        new[f] = cur.replace(old, rep, 1)
+    """The blocks of the answer as one unified diff of the files, for git apply (repair_diff.blocks_to_diff, which the
+    generators of the rounds also use). Raises with the reason of a block whose OLD text is not in its file exactly one
+    time."""
+    from repair_diff import blocks_to_diff as to_diff
+    diff, bodies = to_diff(text, HERE, files)
     BODIES.clear()
-    BODIES.update(new)
-    if not new:
+    BODIES.update(bodies)
+    if not bodies:
         raise ValueError("the answer has no block")
-    out = ""
-    for f, body in new.items():
-        a = open(os.path.join(HERE, f), encoding="utf-8").read().splitlines(True)
-        out += "".join(difflib.unified_diff(a, body.splitlines(True), "a/" + f, "b/" + f))
-    return out
+    return diff
 
 
 def checks(files):

@@ -121,6 +121,24 @@ if [ -d "$T/rodada-medida" ]; then
     } 2>&1 | sed "s#$OUT/#OUT/#g" > "$OUT/medida.txt"
     compara medida "$OUT/medida.txt" "$T/medida.esperado.txt" || falhas=$((falhas + 1))
 fi
+# os blocos de texto velho e novo dos geradores (gen_patch.py, 2026-11-03), sem modelo: o diff que sai deles aplica, o
+# ```diff e o substituto, e um bloco que nao esta no arquivo nao da patch
+if [ -d "$T/rodada-blocos" ]; then
+    casos=$((casos + 1))
+    B=$T/rodada-blocos
+    {   for r in blocos diff errada nova; do
+            rm -rf "$OUT/bl"; mkdir -p "$OUT/bl/run"; cp -R "$B/src" "$OUT/bl/src"; git -C "$OUT/bl" init -q
+            cp "$B/scan.json" "$B/analysis.json" "$OUT/bl/run/"
+            echo "== resposta $r"
+            SNX_GEN_RESPOSTA=$B/resposta-$r.txt python3 -I -B "$HERE/gen_patch.py" nenhum "$OUT/bl/run" "$OUT/bl" src/nx/ring.c 2>&1 | grep -v '^$'
+            if [ -s "$OUT/bl/run/patch.diff" ]; then
+                cat "$OUT/bl/run/patch.diff"
+                git -C "$OUT/bl" apply --check --recount "$OUT/bl/run/patch.diff" && echo "aplica: sim"
+            fi
+        done
+    } > "$OUT/blocos.txt" 2>&1
+    compara blocos "$OUT/blocos.txt" "$T/blocos.esperado.txt" || falhas=$((falhas + 1))
+fi
 # o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
 # outro com uma probe da base mudada ou nova
 (   mkdir -p "$OUT/ph"; cp -R "$HERE/probes" "$OUT/ph/probes"; HERE=$OUT/ph

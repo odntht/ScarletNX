@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 # gen_patch.py MODEL RUN_DIR SRC FILE[:FIRST-LAST]...
-# Asks a local model (Ollama) for a unified diff, from the run's scan (scan.json), the analysis (analysis.json)
+# Asks a local model (Ollama) for a change, from the run's scan (scan.json), the analysis (analysis.json)
 # and the parts of the source files given. Writes RUN_DIR/patch-reply.md (the whole answer) and RUN_DIR/patch.diff.
 # The patch is not applied here: the test step applies it in its own worktree.
+# The change comes as blocks of old and new text (2026-11-03), the format of aplica_melhoria.py: about half of the
+# diffs of the generators did not apply in the night of 11-02. The blocks become the unified diff that the next steps
+# read (repair_diff.blocks_to_diff), and a ```diff block is the fallback.
+# Env: SNX_TEMPERATURA (the temperature of a local model, 0.2), SNX_GEN_RESPOSTA (a file with an answer, in place of
+# the model, for testa-pipeline.sh).
 import json, os, re, subprocess, sys, urllib.request
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -90,9 +95,15 @@ Rules:
 - Write the smallest diff that fixes the cause. Before you write new code, reuse the helpers, macros and tables that
   the files already have. Add no option, flag, abstraction or code for later. Keep the checks and the error handling
   of the code that you change. (From the Ponytail skill, 2026-11-02.)
-- Then give one unified diff in a ```diff block, with paths a/<file> and b/<file>, and correct @@ line numbers.
-- Do not put the line-number prefixes of the input into the diff.
-- If the files do not show the cause, say so and give no diff."""
+- Then give the change as blocks of old and new text, one block for each place, in this form:
+FILE: path/of/the/file.c
+<<<<<<< OLD
+(lines copied exactly from the file, without the line-number prefixes, enough of them to be found one time)
+=======
+(the new lines)
+>>>>>>> NEW
+- If you cannot write blocks, give one unified diff in a ```diff block instead.
+- If the files do not show the cause, say so and give no change."""
 # the investigation (etapa 5) and the values that somebody measured since (valores.txt, written by hand)
 inv = json.load(open(os.path.join(run, "investigacao.json"))) if os.path.exists(os.path.join(run, "investigacao.json")) else {}
 inv = {k: inv.get(k) for k in ("functions", "conditions", "values_needed", "how_to_get_them")} if inv else {}
@@ -173,7 +184,9 @@ if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
              open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
 
-if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
+if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
+    text = open(os.environ["SNX_GEN_RESPOSTA"], encoding="utf-8").read()
+elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
     # Fernando, 2026-10-30: the round after a failed round of the local models asks a free opencode model for the
     # patch. What leaves the machine, as in review_patch.py: the goal, the facts, the plan, the patches tried, the
     # measured values that are not game log lines, and the runtime source (a public repository). No game log line,
@@ -207,7 +220,7 @@ if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "ki
         sys.exit("gen_patch.py: no answer from %s" % model)
 else:
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
-            "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 4096},
+            "options": {"temperature": float(os.environ.get("SNX_TEMPERATURA", "0.2")), "num_ctx": 32768, "num_predict": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
@@ -219,6 +232,8 @@ else:
 # outside lines 632 to 704") gets that code, and the same model answers one more time. On 2026-10-30 Opus found the
 # mechanism of the game-A failure on the iPhone, and gave no diff only because layout_for was not in its input
 def _call_again(extra):
+    if os.environ.get("SNX_GEN_RESPOSTA"):
+        return ""
     if model.startswith("claude/"):
         t, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user + extra, [_c] + [m for m in oc.CLAUDE if m != _c])
         return t or ""
@@ -262,7 +277,24 @@ def _code_it_asks_for(answer):
     return out[:4]
 
 
-if not re.search(r"```diff\n(?:(?!```).)*@@", text, re.S):
+from repair_diff import BLOCK, blocks_to_diff  # noqa: E402
+
+
+def _diff_of(t):
+    """(the diff of an answer, the reason why its blocks do not apply). The blocks of old and new text first, then a
+    ```diff block with a hunk. A diff block with no hunk ("No diff" inside, 2026-10-29) is no patch."""
+    err = ""
+    try:
+        d, _ = blocks_to_diff(t, src)
+        if d:
+            return d, ""
+    except ValueError as ex:
+        err = str(ex)
+    m = re.search(r"```diff\n(.*?)```", t, re.S)
+    return (m.group(1) if m and "@@" in m.group(1) else ""), err
+
+
+if not _diff_of(text)[0] and not BLOCK.search(text):
     _more = _code_it_asks_for(text)
     if _more:
         _extra = []
@@ -273,16 +305,24 @@ if not re.search(r"```diff\n(?:(?!```).)*@@", text, re.S):
         print("no diff, and the answer names code outside its lines: asking again with %s" %
               ", ".join("%s:%d-%d" % m for m in _more), flush=True)
         _second = _call_again("\n\nYour last answer gave no diff, because this code was not in the input. Here it "
-                              "is. Answer again, and end with one ```diff block:\n\n" + "\n\n".join(_extra))
+                              "is. Answer again, and end with the blocks of old and new text:\n\n" + "\n\n".join(_extra))
         if _second:
             open(os.path.join(run, "patch-reply-1.md"), "w").write(text)   # the first answer, with no diff
             text = _second
 
+raw, berr = _diff_of(text)
+if not raw and berr:
+    # a block whose OLD text is not in the file: the same model once more, with the reason
+    print("the blocks do not apply (%s): asking again" % berr[:120], flush=True)
+    _second = _call_again("\n\nYour blocks did not apply: %s\nCopy each OLD text exactly from the files above, without "
+                          "the line-number prefixes, and give all the blocks again." % berr)
+    if _second:
+        open(os.path.join(run, "patch-reply-1.md"), "w").write(text)
+        text = _second
+        raw, berr = _diff_of(text)
+if berr:
+    print("BLOCKS: %s" % berr[:200])
 open(os.path.join(run, "patch-reply.md"), "w").write(text)
-m = re.search(r"```diff\n(.*?)```", text, re.S)
-# a diff block with no hunk ("No diff" inside, 2026-10-29) is no patch
-if m and "@@" not in m.group(1):
-    m = None
 def add_headers(diff):
     # Some models write "diff --git a/X b/X" and then the @@ hunks, with no ---/+++ lines. git apply needs them.
     out, lines = [], diff.split("\n")
@@ -301,8 +341,8 @@ def changes_nothing(diff):
     return rem == add
 
 
-if m and changes_nothing(m.group(1)):
-    open(os.path.join(run, "patch.diff.noop"), "w").write(add_headers(m.group(1)))
+if raw and changes_nothing(raw):
+    open(os.path.join(run, "patch.diff.noop"), "w").write(add_headers(raw))
     if os.path.exists(os.path.join(run, "patch.diff")):
         os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))
     print("the diff changes nothing (patch.diff.noop)")
@@ -310,16 +350,16 @@ still_missing = missing_values() if inv else []
 # the lock blocks only with no measure at all. With a measure, what is still unknown goes to the model (above), the
 # model writes what it assumes, and the tester and the game run (etapas 8 and 9) judge the patch. A hard lock stopped
 # every run on 2026-10-29: the return values of calls do not survive until the svcBreak
-if m and inv.get("values_needed") and not measured:
+if raw and inv.get("values_needed") and not measured:
     # the lock: the investigation lists values that nobody measured, so no patch can know which path it changes.
     # On 2026-10-29, 4 of 10 generators wrote "no values were measured" and gave a diff all the same
-    open(os.path.join(run, "patch.diff.blocked"), "w").write(add_headers(m.group(1)))
+    open(os.path.join(run, "patch.diff.blocked"), "w").write(add_headers(raw))
     if os.path.exists(os.path.join(run, "patch.diff")):
         os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))
     print("BLOCKED: the investigation needs values that nobody measured (%s). Measure them first (etapa 6). "
           "The model's diff is in patch.diff.blocked" % ", ".join((still_missing or inv["values_needed"])[:4]))
-elif m:
-    diff = add_headers(m.group(1))
+elif raw:
+    diff = add_headers(raw)
     path = os.path.join(run, "patch.diff")
     open(path, "w").write(diff)
     # a broken diff (no line numbers, no ---, context that skips lines): rebuild it from the file (repair_diff.py).

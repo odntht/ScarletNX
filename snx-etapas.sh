@@ -2397,8 +2397,8 @@ PY
             if ! novo patch.diff && [ -s "$RUN/patch-reply.md" ] && [ "$(stat -f %m "$RUN/patch-reply.md")" -ge "$T0" ]; then
                 { printf '## %s, %s: sem diff. A analise que ele escreveu:\n' "$(date '+%H:%M')" "$modelo"
                   grep -v '^[[:space:]]*$' "$RUN/patch-reply.md" | head -25; printf '\n'; } >> "$RUN/tentativas.txt"
-                { printf 'Your last answer had no unified diff. Here is your answer:\n\n'; head -c 6000 "$RUN/patch-reply.md"
-                  printf '\n\nWrite the change that this answer describes. Give only one unified diff (--- a/ +++ b/ @@), with no prose.\n'
+                { printf 'Your last answer had no change in the form of the rules. Here is your answer:\n\n'; head -c 6000 "$RUN/patch-reply.md"
+                  printf '\n\nWrite the change that this answer describes. Give only the change as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW), with no prose.\n'
                 } > "$RUN/sem-diff.txt"
                 export SNX_REVISAO=$RUN/sem-diff.txt
                 AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
@@ -2416,7 +2416,7 @@ PY
                       printf -- '- %s. Files with that name: %s\n' "$f" \
                           "$(git -C "$SRC" ls-files | grep -E "(^|/)$(basename "$f")\$" | head -3 | tr '\n' ' ')"
                   done <<< "$faltam"
-                  printf 'Write the diff again with the correct paths. Give only one unified diff.\n'; } > "$RUN/caminho.txt"
+                  printf 'Write the change again with the correct paths, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/caminho.txt"
                 rel "7p. $modelo: caminho que nao existe ($(printf '%s' "$faltam" | tr '\n' ' ')): o gerador escreve de novo"
                 mv "$RUN/patch.diff" "$RUN/patch-caminho-errado-$modelo.diff"
                 export SNX_REVISAO=$RUN/caminho.txt
@@ -2428,7 +2428,7 @@ PY
             # jogo), sem modelo. Uma falta volta ao mesmo gerador uma vez. A etapa_teste confere de novo antes do build
             if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
                 rel "7r. $modelo: $(head -1 "$RUN/regras.txt" | cut -c1-140)"
-                { cat "$RUN/regras.txt"; printf 'Write the diff again without these faults. Give only one unified diff.\n'; } > "$RUN/regras-prompt.txt"
+                { cat "$RUN/regras.txt"; printf 'Write the change again without these faults, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/regras-prompt.txt"
                 mv "$RUN/patch.diff" "$RUN/patch-regra-$modelo.diff"
                 export SNX_REVISAO=$RUN/regras-prompt.txt
                 AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
@@ -2481,7 +2481,7 @@ PY
                     { printf 'Your diff does not apply: %s\n' "$(head -1 "$RUN/patch-check.txt")"
                       printf 'These are the real lines of %s from %d to %d. Each line starts with its number:\n' "$pf" $((pl > 15 ? pl - 15 : 1)) $((pl + 25))
                       awk -v a=$((pl > 15 ? pl - 15 : 1)) -v z=$((pl + 25)) 'NR>=a && NR<=z {printf "%d: %s\n", NR, $0}' "$SRC/$pf"
-                      printf 'A line that you add starts with "+", a line that you keep with a space. Write the diff again from these lines. Give only one unified diff.\n'
+                      printf 'Write the change again from these lines, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW). Copy each OLD text exactly, without the line numbers.\n'
                     } > "$RUN/nao-aplica.txt"
                     rel "8a. $modelo: o patch nao aplica em $pf:$pl: o gerador escreve de novo com as linhas reais"
                     mv "$RUN/patch.diff" "$RUN/patch-nao-aplica-$modelo.diff"

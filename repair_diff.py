@@ -3,7 +3,8 @@
 # On 2026-10-29, 4 of 10 diffs did not apply: "@@" with no line numbers, " a/file" with no "---", context lines
 # that skipped lines of the file. The repair keeps only what the model meant to change (its "-" and "+" lines),
 # finds the "-" lines in the file, and writes each hunk again with the file's own context and numbers.
-# As a module: repair(diff_text, src) -> (new_text or None, notes). As a program: repair_diff.py SRC DIFF.
+# As a module: repair(diff_text, src) -> (new_text or None, notes), and blocks_to_diff(text, root) for blocks of
+# old and new text. As a program: repair_diff.py SRC DIFF.
 import os, re, sys
 
 CTX = 3
@@ -83,6 +84,53 @@ def repair(text, src):
             out += [k + t for k, t in body]
             shift += n_new - n_old
     return ("\n".join(out) + "\n" if out else None), notes
+
+
+# blocks of old and new text (2026-11-03): aplica_melhoria.py asks for them since a diff of a model missed its context
+# lines in a file of 3000 lines, and about half of the diffs of the generators did not apply in the night of 11-02
+BLOCK = re.compile(r"FILE:\s*`?(\S+?)`?\s*\n<<<<<<< OLD\n(.*?)\n?=======\n(.*?)\n?>>>>>>> NEW", re.S)
+NUM = re.compile(r"^\d+: ?", re.M)   # the "123: " of a numbered input line
+
+
+def blocks_to_diff(text, root, allowed=None):
+    """The blocks of an answer ("FILE: path", "<<<<<<< OLD", old lines, "=======", new lines, ">>>>>>> NEW") as one
+    unified diff of the files under root. Returns (diff, {path: new text}), or ("", {}) when the answer has no block.
+    Raises ValueError for a block whose OLD text is not in its file exactly one time, or whose file is not in allowed.
+    An empty OLD text for a file that does not exist makes that file. When the OLD text has the line-number prefixes of
+    the input on each line and is not in the file with them, the prefixes go away."""
+    import difflib
+    new, made = {}, set()
+    for f, old, rep in BLOCK.findall(text):
+        f = f[2:] if f.startswith(("a/", "b/")) else f
+        if os.path.isabs(f) or os.path.normpath(f).startswith(".."):
+            raise ValueError("a block for %s, which is not a path under the tree" % f)
+        if allowed is not None and f not in allowed:
+            raise ValueError("a block for %s, which is not a file of the entry" % f)
+        p = os.path.join(root, f)
+        if f not in new and not os.path.isfile(p):
+            if old.strip():
+                raise ValueError("a block for %s, which does not exist (a new file has an empty OLD text)" % f)
+            new[f] = rep + "\n"
+            made.add(f)
+            continue
+        cur = new[f] if f in new else open(p, encoding="utf-8").read()
+        if cur.count(old) != 1 and all(NUM.match(l) for l in old.split("\n") if l.strip()):
+            old = NUM.sub("", old)
+            rep = NUM.sub("", rep) if all(NUM.match(l) for l in rep.split("\n") if l.strip()) else rep
+        n = cur.count(old) if old else 0
+        if n != 1:
+            raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, n, old[:80]))
+        new[f] = cur.replace(old, rep, 1)
+    out = ""
+    for f, body in new.items():
+        a = [] if f in made else open(os.path.join(root, f), encoding="utf-8").read().splitlines(True)
+        lines = list(difflib.unified_diff(a, body.splitlines(True), "/dev/null" if f in made else "a/" + f, "b/" + f))
+        if not lines:
+            continue
+        # the "diff --git" line: without it, git apply --recount takes the "--- a/" of the next file as a removed line
+        out += "diff --git a/%s b/%s\n%s" % (f, f, "new file mode 100644\n" if f in made else "")
+        out += "".join(l if l.endswith("\n") else l + "\n\\ No newline at end of file\n" for l in lines)
+    return out, new
 
 
 if __name__ == "__main__":
