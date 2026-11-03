@@ -440,3 +440,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma leitura do arquivo de histórico no início do script para contar o número de tentativas anteriores com a mesma falha no dia atual. Se o contador exceder um limite pré-definido (ex: 30 tentativas), o script deve retornar um status de 'histórico exausto' e pular a geração de novos patches, sugerindo uma mudança de estratégia de diagnóstico.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas antes da etapa de
+- **M054**, aberta: a run leu so a marca da limpeza do log, mas o jogo rodou e escreveu o log inteiro no iPhone
+  - data: 2026-11-03
+  - rodada: a rodada 2 da passada 4 da noite (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: ~/snx-lab/iphone/runs/2026-11-03_044403-title-id-A/shots/002-46s.png (o jogo na tela de escolhas, 9,9 fps), e depois da run o log do iPhone tinha 31086 linhas ate 74,46 s. A run disse "O jogo nao abriu: o log do iPhone so tem a marca da limpeza"
+  - mudanca: no fim da espera, antes de dar "o jogo nao abriu", ler o log do iPhone mais uma vez (phone_get), e se as capturas mostram o jogo, dizer "o log nao veio" e nao "o jogo nao abriu". Talvez o runtime troque o arquivo do log no comeco da run e o afcclient leia o antigo: conferir a ordem no log_open do runtime
+  - origem: sessao Claude Code
+  - chave: sessao:log-so-marca
