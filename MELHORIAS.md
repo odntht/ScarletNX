@@ -77,7 +77,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:devstral-small-2:24b
-- **M010**, aberta: o revisor recusou todos os 4 patches da rodada (glm-5.3-flash-free)
+- **M010**, feita (commit b9e67c6, pelo pipeline): o revisor recusou todos os 4 patches da rodada (glm-5.3-flash-free)
   - data: 2026-11-02
   - rodada: 2026-11-02_160756 (ios)
   - arquivo: validate_step.py
@@ -457,3 +457,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:familia-memoria
   - prioridade: alta
+- **M056**, aberta: o revisor recusou todos os 2 patches da rodada (claude-opus-5-5)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_054121 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/2026-11-03_054121/relatorio.md:23
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:claude-opus-5-5
