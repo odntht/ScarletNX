@@ -53,7 +53,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: regras sem modelo e um modelo local, sem limite de ideias, escrevem entradas novas aqui. So o Claude Code as implementa
   - origem: sessao Claude Code (o commit desta entrada)
   - chave: sessao:etapa-melhorias
-- **M007**, aberta: decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
+- **M007**, descartada (o Fernando decidiu em 2026-11-03: uma mudanca de comportamento e um progresso, e o MUDOU com a tela preta continua podendo virar a base): decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
   - data: 2026-11-02
   - rodada: 2026-11-02_172627-title-id-A-semjit (ios, o experimento dos argument buffers)
   - arquivo: snx-etapas.sh (o fim da rodada em etapa_auto: "MUDOU*) ... exit 2") e veredito.py
