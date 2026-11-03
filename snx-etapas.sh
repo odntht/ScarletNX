@@ -1511,7 +1511,7 @@ historico() {
     # e do mesmo jogo: "no failure logged" e a assinatura de todo jogo que nao falha. Em 2026-10-29 o game-E
     # recebeu as tentativas do game-G
     # idnow fica global: o fim da rodada o usa (desistidos/<id>)
-    idnow=$(grep -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log")
+    idnow=$(grep -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log" | head -1)   # -o gives each match of the line: a line with the ID two times split the diary path (2026-11-03)
     # e da mesma plataforma: em 2026-10-30 a primeira rodada do simulador recebeu as tentativas do Mac. Uma rodada
     # antiga nao tem plataforma.txt: ela e do Mac ou do iPhone, nunca do simulador
     printf '%s\n' "$TARGET" > "$RUN/plataforma.txt"
@@ -1526,7 +1526,7 @@ historico() {
     for velha in $(ls -1dt "$RODADAS"/*/ | sed 1d); do
         velha=${velha%/}
         [ -s "$velha/tentativas.txt" ] && [ -s "$velha/scan.json" ] || continue
-        [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "$velha/jogo.log" 2>/dev/null)" = "$idnow" ] && mesma_plat "$velha" || continue
+        [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "$velha/jogo.log" 2>/dev/null | head -1)" = "$idnow" ] && mesma_plat "$velha" || continue
         if [ -n "$alvo_agora" ]; then
             case $(cat "$velha/alvo.txt" 2>/dev/null) in "$alvo_agora"*) ;; *) continue ;; esac
         fi
@@ -1536,7 +1536,7 @@ historico() {
             # medicoes ja tinham descartado (0 GPU-owned range no endereco do crash)
             local v
             for v in $(ls -1dt "$RODADAS"/*/ | sed 1d); do
-                [ -s "${v}valores.txt" ] && [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null)" = "$idnow" ] && mesma_plat "${v%/}" &&
+                [ -s "${v}valores.txt" ] && [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] && mesma_plat "${v%/}" &&
                 # Fernando, 2026-10-30: so os fatos medidos no mesmo commit. O LimitReached do 112db409 sumiu no 254d4cb8
                 grep -q -m1 "^# .*, build ${base8} " "${v}valores.txt" &&
                     { grep -hE "probe: (the crash address|page [0-9a-f]+:|svc[A-game-A-z]+ .*-> [1-9a-f])" "${v}valores.txt" \
@@ -2412,7 +2412,7 @@ PY
             fi
             if ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
                 local pf pl
-                pf=$(grep -m1 -oE 'patch failed: [^:]+:[0-9]+' "$RUN/patch-check.txt" | sed 's/patch failed: //')
+                pf=$(grep -m1 -oE 'patch failed: [^:]+:[0-9]+' "$RUN/patch-check.txt" | head -1 | sed 's/patch failed: //')
                 pl=${pf##*:}; pf=${pf%:*}
                 if [ -n "$pf" ] && [ -f "$SRC/$pf" ]; then
                     { printf 'Your diff does not apply: %s\n' "$(head -1 "$RUN/patch-check.txt")"
