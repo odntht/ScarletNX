@@ -3007,10 +3007,15 @@ etapa_teste() {
     fi
     pergunta "Filtro do ctest (-R), vazio = todos" ""
     local filtro=$REPLY
+    # tempos.tsv:759: a etapa 8 levou 119 s, e a mediana das ultimas 20 e 31 s. A espera antes do build (wait_machine_free,
+    # o lock e a memoria livre de antes_de_pesar) vai para espera-teste.txt, e uma espera de mais de 60 s vira um aviso
+    local espera0 espera
+    espera0=$(date +%s)
+    rm -f "$RUN/.build-inicio"
     wait_machine_free
     info "Compilando (a primeira vez demora mais)..."
     local res=FALHOU motivo=
-    if ! (cd "$TESTE" && antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" >/dev/null &&
+    if ! (cd "$TESTE" && antes_de_pesar "o build" && date +%s > "$RUN/.build-inicio" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" >/dev/null &&
         nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build.txt" 2>&1 < /dev/null; then
         motivo="o build falhou"
         # um build que falha numa biblioteca de fora (FFmpeg, OpenSSL) e sem erro de compilacao nosso e do lab, nao do
@@ -3060,6 +3065,12 @@ PY
                 motivo="o patch quebrou:$novos"
             fi
         fi
+    fi
+    espera=$(( $(cat "$RUN/.build-inicio" 2>/dev/null || date +%s) - espera0 ))
+    printf '%s s de espera antes do build (wait_machine_free e antes_de_pesar, as linhas dele em build.txt)\n' "$espera" > "$RUN/espera-teste.txt"
+    if [ "$espera" -gt 60 ]; then
+        aviso "A etapa 8 esperou $espera s antes do build (a outra passada, o lock ou a memoria livre: veja $RUN/build.txt)."
+        [ -n "$AUTO" ] && rel "8. espera de $espera s antes do build (espera-teste.txt, build.txt)"
     fi
     {
         printf '%s %s\n' "$res" "${motivo:+($motivo)}"
