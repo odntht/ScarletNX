@@ -269,3 +269,4 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando o veredito ou um experimento da MUDOU por "a mesma falha bem mais tarde", rodar o jogo mais 2 vezes com a mesma chave ou o mesmo patch, e dar MUDOU so se pelo menos 2 das 3 runs passarem de 1,5 vezes o tempo da base. Gravar as 3 vezes no diario
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-repetir
+  - prioridade: alta

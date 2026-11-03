@@ -11,3 +11,6 @@
   - arquivo: nao-existe.py
 - **M005**, aberta: a entrada que o pipeline pega
   - arquivo: veredito.py, testes-pipeline/x.esperado.txt
+- **M006**, aberta: uma entrada com prioridade alta
+  - arquivo: plan.py
+  - prioridade: alta

@@ -147,7 +147,7 @@ if [ -f "$T/rodada-aplica/MELHORIAS.md" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/ap"; mkdir -p "$OUT/ap"; cp "$T/rodada-aplica/MELHORIAS.md" "$OUT/ap/"
     python3 -I "$HERE/aplica_melhoria.py" "$OUT/ap/MELHORIAS.md" --escolhe > "$OUT/aplica.txt" 2>&1
-    printf '%s\n' "M005 veredito.py" > "$OUT/aplica.esperado"
+    printf '%s\n' "M006 plan.py" > "$OUT/aplica.esperado"
     compara aplica "$OUT/aplica.txt" "$OUT/aplica.esperado" || falhas=$((falhas + 1))
 fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
