@@ -31,6 +31,11 @@ SCHEMA = {"type": "object", "properties": {
     "next_step": {"type": "string"}}, "required": ["category", "evidence", "next_step"]}
 
 
+# the second analyst (2026-11-02): a round stopped because the analyst did not answer, a fault of the lab and not of the
+# game. When the model fails two times, another small model gets one try before the round stops. "" turns it off
+RESERVE = os.environ.get("SNX_ANALISTA_RESERVA", "qwen2.5:3b")
+
+
 def compact(d):
     f = d.get("failure") or {}
     return {"build": d.get("build"), "system": d.get("system"), "seconds": d.get("seconds"),
@@ -255,8 +260,15 @@ def main():
                 text, s = ask(model, scan)
                 answer = json.loads(text)
             except Exception:  # a small model sometimes breaks the JSON (or Ollama answers 500): ask one more time
-                text, s = ask(model, scan, 0.4)
-                answer = json.loads(text)
+                try:
+                    text, s = ask(model, scan, 0.4)
+                    answer = json.loads(text)
+                except Exception:  # the analyst did not answer again: another small model, before the round stops
+                    if not RESERVE or RESERVE == model:
+                        raise
+                    text, s = ask(RESERVE, scan)
+                    answer = json.loads(text)
+                    answer["fallback_model"] = RESERVE
             # evidence must be text of the input: a model mixed a frame with a category's definition (2026-10-29),
             # and the planner then cited it. The rest is kept apart, in "evidence_dropped"
             known = json.dumps(compact(scan), ensure_ascii=False)
