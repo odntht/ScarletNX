@@ -88,8 +88,14 @@ def diff_of(e, files):
     system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
               "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer with one "
               "unified diff and nothing else, in a ```diff block, with the paths a/FILE and b/FILE as given below.")
-    user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe files:%s" % (
-        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), code)
+    # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
+    try:
+        import json, urllib.request
+        tags = [m["name"] for m in json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=10))["models"]]
+    except Exception:
+        tags = []
+    user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
+        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), ", ".join(tags) or "?", code)
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
     m = re.search(r"```(?:diff)?\n(.*?)```", text, re.S)
     return (m.group(1) if m else text).strip("\n") + "\n"
