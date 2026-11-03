@@ -143,7 +143,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 3 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:3
-- **M017**, aberta: o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
+- **M017**, feita (commit 9025c56, pelo pipeline): o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: snx-etapas.sh
