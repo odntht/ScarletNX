@@ -85,7 +85,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:glm-5.3-flash-free
-- **M011**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/surface.c)
+- **M011**, feita (commit eb6b040, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/surface.c)
   - data: 2026-11-02
   - rodada: 2026-11-02_164512 (ios)
   - arquivo: plan.py
@@ -490,3 +490,19 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 9 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:9
+- **M060**, aberta: O pipeline deve interromper a geração de patches imediatamente se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_081812 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_081812/relatorio.md:7
+  - mudanca: Adicionar uma verificação no início da função de planejamento que conta o número de tentativas no arquivo de histórico para o dia atual. Se o contador exceder 50 e a classificação da falha for idêntica à atual, o script deve retornar um status de parada antecipada antes de gerar novos planos ou patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se o hi
+- **M061**, aberta: O pipeline deve consolidar os resultados de experimentos de diagnóstico antes de iniciar a etapa de geração de patches para evitar a criação de soluções baseadas em dados parciais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_081812 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-03_081812/relatorio.md:11
+  - mudanca: Modificar o fluxo de entrada do planejador para aguardar a conclusão e consolidação de todos os 12 resultados de experimentos antes de passar os dados para a etapa de geração de patches. Isso garante que o plano seja construído com a visão completa dos dados de diagnóstico disponíveis.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de experimentos de diagnóstic
