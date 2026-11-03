@@ -1,5 +1,5 @@
 diff --git a/src/nx/hle/kernel/sync.c b/src/nx/hle/kernel/sync.c
-index 471172d5..6afdb65a 100644
+index 9fea4c8d7..c014e7d14 100644
 --- a/src/nx/hle/kernel/sync.c
 +++ b/src/nx/hle/kernel/sync.c
 @@ -25,6 +25,15 @@
@@ -18,10 +18,10 @@ index 471172d5..6afdb65a 100644
  static u32* wait_list_for(int kind, u64 word) {
      switch (kind) {
          case 2: return &g_hle.sync.mwait;
-@@ -168,9 +177,11 @@ u32 svc_arbitrate_lock(KThread* t, u32 owner, u64 addr, u32 tag) {
-     t->wait_tag = tag;
-     t->wait_svc = WAIT_SVC_LOCK;
+@@ -196,9 +205,11 @@ u32 svc_arbitrate_lock(KThread* t, u32 owner, u64 addr, u32 tag) {
      mutex_wait_nl((KThread*)o, t);
+     *mwait_how(t) =
+         __atomic_load_n(&g_host.thread.handed[kt_ix((KThread*)o) - 1], __ATOMIC_RELAXED) ? MWAIT_LATE : MWAIT_LOCK;
 +    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      sleep_nl(t, -1); /* until it is handed the mutex: nothing cancels this wait */
      r = (u32)t->wait_result;
@@ -30,7 +30,7 @@ index 471172d5..6afdb65a 100644
      return r;
  }
  /* svcArbitrateUnlock (Eden's KConditionVariable::SignalToAddress): the owner unlocks a mutex with waiters, the best of
-@@ -243,8 +254,10 @@ u32 svc_wait_cv(KThread* t, u64 maddr, u64 key, u32 tag, i64 timeout) {
+@@ -273,8 +284,10 @@ u32 svc_wait_cv(KThread* t, u64 maddr, u64 key, u32 tag, i64 timeout) {
      t->wait_tag = tag;
      t->wait_svc = WAIT_SVC_CV;
      list_add(wait_list(t), t);
@@ -41,7 +41,7 @@ index 471172d5..6afdb65a 100644
      return r;
  }
  /* svcSignalProcessWideKey (Eden's KConditionVariable::Signal): wakes count waiters (all of them when count <= 0), and
-@@ -302,8 +315,11 @@ u32 svc_wait_addr(KThread* t, u64 addr, u32 type, i32 value, i64 timeout) {
+@@ -345,8 +358,11 @@ u32 svc_wait_addr(KThread* t, u64 addr, u32 type, i64 value, i64 timeout) {
      t->wait_addr = addr;
      t->wait_svc = WAIT_SVC_ADDR;
      list_add(wait_list(t), t);
@@ -53,7 +53,7 @@ index 471172d5..6afdb65a 100644
      return r;
  }
  /* svcSignalToAddress (Eden's KAddressArbiter::Signal, SignalAndIncrementIfEqual and
-@@ -386,6 +402,7 @@ u32 svc_wait_sync(KThread* t, u64 hptr, u32 n, i64 timeout, u32* out_idx) {
+@@ -429,6 +445,7 @@ u32 svc_wait_sync(KThread* t, u64 hptr, u32 n, i64 timeout, u32* out_idx) {
      u32 hs[64];
      KObj* objs[64];
      u32 i, r = 0;
@@ -61,7 +61,7 @@ index 471172d5..6afdb65a 100644
      R_UNLESS(n <= 64, R_OUTOFRANGE);
      if (n && (hptr > AS_SIZE || AS_SIZE - hptr < 4ull * n)) R_THROW(R_BADPOINTER);
      if (n) memcpy(hs, GP(hptr), 4 * (size_t)n);
-@@ -425,9 +442,15 @@ u32 svc_wait_sync(KThread* t, u64 hptr, u32 n, i64 timeout, u32* out_idx) {
+@@ -468,9 +485,15 @@ u32 svc_wait_sync(KThread* t, u64 hptr, u32 n, i64 timeout, u32* out_idx) {
                          : "no handles");
          t->wait_tid = n && objs[0]->type == KO_THREAD ? ((KThread*)objs[0])->id : 0; /* a join */
          for (i = 0; i < n; i++) waiter_add(objs[i], t);

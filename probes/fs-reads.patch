@@ -1,17 +1,17 @@
 diff --git a/src/nx/hle/filesystem/fs.c b/src/nx/hle/filesystem/fs.c
-index 937b9954..68f3d4b8 100644
+index b147c94f6..3d590dc61 100644
 --- a/src/nx/hle/filesystem/fs.c
 +++ b/src/nx/hle/filesystem/fs.c
-@@ -33,6 +33,8 @@
- #else
+@@ -35,6 +35,8 @@
  #include <sys/stat.h>
  #include <unistd.h>
+ #endif
 +/* LAB PROBE (fs-reads): defined below the RomFS reads that call it */
 +static void probe_read(u64 addr, u64 size, u64 off, u64 bytes, const char* name);
- #endif
  
  /* nn::fs results */
-@@ -1251,6 +1253,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
+ #define FS_NOTFOUND            RC(2, 1)
+@@ -1276,6 +1278,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      if (!data) { /* the RomFS */
          R_UNLESS(sz <= (u64)INT64_MAX - off && romfs_in(off, sz), FS_OUT_OF_RANGE);
          R_UNLESS(buffer_valid(a, sz), FS_OUT_OF_RANGE);
@@ -19,7 +19,7 @@ index 937b9954..68f3d4b8 100644
          return romfs_read(off, GP(a), sz, 0) ? FS_OUT_OF_RANGE : 0;
      }
      R_UNLESS(sz <= (u64)INT64_MAX - off && buffer_valid(a, sz), FS_OUT_OF_RANGE);
-@@ -1265,6 +1268,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
+@@ -1290,6 +1293,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      pm_unlock(&g_hle.fs.tree.lock);
      return rc;
  }
@@ -58,7 +58,7 @@ index 937b9954..68f3d4b8 100644
  static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i64 size_in) {
      u64 off = (u64)offset, sz = (u64)size_in, a = buffer.addr;
      int rc = check_transfer(offset, buffer, size_in);
-@@ -1375,6 +1410,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
+@@ -1400,6 +1435,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
      plat_ww_close(GP(a), sz);
      if (rc) return rc;
      __atomic_add_fetch(&g_fs_bytes_read, n, __ATOMIC_RELAXED);
@@ -67,7 +67,7 @@ index 937b9954..68f3d4b8 100644
      R_SUCCEED();
  }
 diff --git a/src/nx/hle/filesystem/fs.h b/src/nx/hle/filesystem/fs.h
-index 393315ee..e38e606e 100644
+index 698ed3177..9cdfde7d8 100644
 --- a/src/nx/hle/filesystem/fs.h
 +++ b/src/nx/hle/filesystem/fs.h
 @@ -15,6 +15,8 @@ void fs_init(const char* keys, const char* title_keys);
@@ -76,11 +76,11 @@ index 393315ee..e38e606e 100644
  void fs_saves_init(const char* root);
 +/* LAB PROBE (not a fix, never commit): log the recent reads whose buffer holds one of the values */
 +void fs_probe_reads_covering(const u64* values, int n);
- extern u64 g_fs_bytes_read, g_fs_bytes_written; /* the game's file I/O, for the rate plot */
- /* Lookups by a path in the index. *size is 0 when the file isn't there */
- FILE* fs_open_read(const char* path, u64* size);
+ /* the folders of uid's saves this run reaches, out of the index for acc's DeleteUser to move to the Trash: the data
+    folder's save/user.<uid>/ (save_layout=global's, every title's) and this game's own save/user.<uid> (game's). Their
+    host paths into paths, max of them; how many */
 diff --git a/src/nx/runtime/crash.c b/src/nx/runtime/crash.c
-index e2152665..7ca977e8 100644
+index d4a6e3b47..e59c6a98b 100644
 --- a/src/nx/runtime/crash.c
 +++ b/src/nx/runtime/crash.c
 @@ -161,6 +161,10 @@ void crash_report(void* host_pc, void* fault, int sig) {
@@ -91,6 +91,6 @@ index e2152665..7ca977e8 100644
 +        void fs_probe_reads_covering(const u64* values, int n);
 +        fs_probe_reads_covering(t->cpu.x, 31);
 +    }
-     if (g_mem) {
+     if (mem_reserved()) {
          mem_report(memory, sizeof memory);
          WARN("  memory: %s\n", memory);

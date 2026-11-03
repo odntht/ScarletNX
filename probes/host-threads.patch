@@ -1,8 +1,8 @@
 diff --git a/src/nx/hle/kernel/thread.c b/src/nx/hle/kernel/thread.c
-index 5bf38909..f90260b8 100644
+index 833b3c764..338145ff7 100644
 --- a/src/nx/hle/kernel/thread.c
 +++ b/src/nx/hle/kernel/thread.c
-@@ -462,6 +462,18 @@ void kthread_start(KThread* t) {
+@@ -528,6 +528,18 @@ void kthread_start(KThread* t) {
           t->prio, t->core);
      {
          size_t stack = (size_t)g_settings.thread_stack_mb << 20;
@@ -21,12 +21,13 @@ index 5bf38909..f90260b8 100644
          if (plat_thread(thread_main, t, stack)) {
              int reason = errno; /* plat_thread's */
              u64 mapped = 0, hole = 0;
-@@ -483,9 +495,15 @@ void svc_exit_thread(KThread* t) {
+@@ -549,10 +561,16 @@ void svc_exit_thread(KThread* t) {
      kobj_signal_nl(&t->o);
      klock_unlock();
      LOGV("ExitThread %llu\n", (unsigned long long)t->id);
 +    unsigned long long probe_id = (unsigned long long)t->id; /* LAB PROBE: before the unref */
      core_leave(t);
+     guest_stats_thread_end(kt_ix(t));
      kobj_unref(&t->o);
 -    __atomic_sub_fetch(&g_host.thread.nhost, 1, __ATOMIC_ACQ_REL);
 +    {
