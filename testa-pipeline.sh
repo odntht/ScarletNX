@@ -226,16 +226,18 @@ if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
     printf '%s\n' "M003 veredito.py" > "$OUT/aplica-ordem.esperado"
     compara aplica-ordem "$OUT/aplica-ordem.txt" "$OUT/aplica-ordem.esperado" || falhas=$((falhas + 1))
 fi
-# a trava de memoria (memoria_mac.py): um modelo de 9B ou menos nao espera, e um nome desconhecido tambem nao
+# a trava de memoria (memoria_mac.py): um modelo de 9B ou menos nao espera, um nome desconhecido tambem nao, e um modelo
+# grande roda abaixo de 19 GB de pico ou quando o Ollama ja o tem
 if [ -f "$HERE/memoria_mac.py" ]; then
     casos=$((casos + 1))
     {   t0=$(date +%s)
         SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" hermes3:8b 2>&1
         SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" nao-existe:70b 2>&1
         echo "esperou: $([ $(( $(date +%s) - t0 )) -lt 10 ] && echo nao || echo sim)"
-        python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import memoria_mac as m; print("usada > 1 GB:", m.usada() > 1e9)' "$HERE"
+        python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import memoria_mac as m; print("usada > 1 GB:", m.usada() > 1e9); G = 1e9
+print("cabe:", m.cabe(18 * G, False), m.cabe(19 * G, False), m.cabe(25 * G, True))' "$HERE"
     } > "$OUT/memoria-mac.txt" 2>&1
-    printf '%s\n' "esperou: nao" "usada > 1 GB: True" > "$OUT/memoria-mac.esperado"
+    printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # memoria_mac.py MODEL: wait until a local Ollama model fits in the memory of the Mac (Fernando, 2026-11-03: a large
 # local model made the Mac almost stop while he worked). A model of more than 9B runs only when the peak of the memory
-# that the Mac uses in a window of 5 min, plus the size of the model, stays at 30 GB or less. Otherwise it watches
-# another window of 5 min, and again, until the model fits. A model that Ollama has loaded already counts 0: its
-# memory is in the peak. A model of 9B or less runs at once.
-# Env: SNX_MEM_LIMITE_GB (30), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off.
+# that the Mac uses in a window of 5 min stays below 19 GB. Otherwise it watches another window of 5 min, and again.
+# Fernando, 2026-11-03: the Mac uses 16.5 GB with only the Conductor open, so below 19 GB nothing else of his is open
+# (the first rule, peak plus the model at 30 GB at most, let no critic run). A model that Ollama has loaded already
+# runs at once: its memory is in the peak. A model of 9B or less runs at once.
+# Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off.
 # The lines of each wait go to stderr and to memoria_mac.log beside this file.
 import json, os, re, subprocess, sys, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GB = 10 ** 9
-LIMITE = float(os.environ.get("SNX_MEM_LIMITE_GB", "30")) * GB
+PISO = float(os.environ.get("SNX_MEM_PISO_GB", "19")) * GB
 JANELA = float(os.environ.get("SNX_MEM_JANELA_S", "300"))
 AMOSTRA = float(os.environ.get("SNX_MEM_AMOSTRA_S", "15"))
 MAX_B = 9.0   # billions of parameters: a model above this waits for memory
@@ -43,6 +44,11 @@ def modelo(name):
     return b, tag["size"], loaded
 
 
+def cabe(pico, loaded):
+    """True when a large model can run: Ollama has it already, or the Mac used less than PISO in the window."""
+    return loaded or pico < PISO
+
+
 def log(text):
     line = "%s memoria_mac: %s" % (time.strftime("%H:%M:%S"), text)
     print(line, file=sys.stderr, flush=True)
@@ -73,13 +79,12 @@ def espera(name):
                 break
             time.sleep(AMOSTRA)
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
-        total = pico + (0 if loaded else size)
-        if total <= LIMITE:
-            log("%s (%.0fB, %.1f GB%s): pico de %.1f GB em %.0f s, total %.1f de %.0f GB, roda" % (
-                name, b, size / GB, ", ja carregado" if loaded else "", pico / GB, JANELA, total / GB, LIMITE / GB))
+        if cabe(pico, loaded):
+            log("%s (%.0fB, %.1f GB%s): pico de %.1f GB em %.0f s, abaixo de %.0f GB, roda" % (
+                name, b, size / GB, ", ja carregado" if loaded else "", pico / GB, JANELA, PISO / GB))
             return
-        log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, total %.1f GB passa de %.0f GB, espera mais %.0f s" % (
-            name, b, size / GB, pico / GB, JANELA, total / GB, LIMITE / GB, JANELA))
+        log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, de %.0f GB ou mais, espera mais %.0f s" % (
+            name, b, size / GB, pico / GB, JANELA, PISO / GB, JANELA))
 
 
 if __name__ == "__main__":
