@@ -1130,8 +1130,26 @@ jogar_com_toques() {
         fi
     fi
     # no line of the game: the game never started (the marker of the clear is all), not a result
+    # one more read before that: on 2026-11-03 the run saw only the marker, but the game ran (shots/002-46s.png, 9,9 fps)
+    # and the log on the iPhone had 31086 lines to 74,46 s. The runtime can replace the log file at the start of the run
+    # (log_open), and afcclient can then read the old file
+    grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null || phone_get "$glog" "$dir/game.log" || :
     if ! grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null; then
-        aviso "O jogo nao abriu: o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        # the game on the screen: the last two captures differ (the game draws frames) and the last is not the beige
+        # menu of the ScarletNX (brightness above 150, as in espera_menu)
+        local s1 s2 bl=""
+        s1=$(ls -1 "$dir/shots/"[0-9]*.png 2>/dev/null | tail -2 | head -1)
+        s2=$(ls -1 "$dir/shots/"[0-9]*.png 2>/dev/null | tail -1)
+        if [ -n "$s2" ]; then
+            bl=$(sips -z 8 8 -s format bmp "$s2" --out "$s2.bmp" >/dev/null 2>&1 && python3 -I -c "import sys
+d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];print(sum(p)//max(1,len(p)))" "$s2.bmp")
+            rm -f "$s2.bmp"
+        fi
+        if [ -n "$s1" ] && [ "$s1" != "$s2" ] && ! cmp -s "$s1" "$s2" && [ "${bl:-255}" -le 150 ]; then
+            aviso "O log nao veio: as capturas mostram o jogo, mas o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        else
+            aviso "O jogo nao abriu: o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        fi
         : > "$dir/game.log"; rm -f "$dir/parado.txt"; fim=no-log
     fi
     if [ -n "$ui" ]; then
