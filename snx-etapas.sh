@@ -42,6 +42,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     STATUS=$HERE/testes/status-switch2.txt
     export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
 fi
+FEATWT=${TESTE/wt-test/wt-feature}   # a soma dos passos de uma feature (rodada_feature), sem build
 # a branch dos patches aceitos e a worktree dela: commit_patch.py le as mesmas variaveis
 ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-logcls/aceitos}
 ACEITOS_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits}
@@ -1994,6 +1995,91 @@ PY
     fi
     return 0
 }
+# os geradores do nivel da rodada, pelos numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2
+# nemotron-3-ultra (OpenRouter, o que achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o
+# Claude Code Opus 5.5
+geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "11 15 16" ;; 3) echo 14 ;; *) echo "5 6 4" ;; esac; }
+# feature_prepara ESTADO: a worktree da feature ($FEATWT) com a base desta rodada no indice (o HEAD do SRC e os patches
+# aceitos) e os passos feitos (ESTADO.diff) por cima, sem build. git diff nela da so a feature
+feature_prepara() {
+    local est=$1 head
+    head=$(git -C "$SRC" rev-parse HEAD)
+    [ -e "$FEATWT/.git" ] || git -C "$src0" worktree add --detach "$FEATWT" "$head" > /dev/null || return 1
+    git -C "$FEATWT" reset -q --hard && git -C "$FEATWT" clean -fdq && git -C "$FEATWT" checkout -q --detach "$head" || return 1
+    if [ -s "${BASE_DIFF:-}" ]; then git -C "$FEATWT" apply --recount --index "$BASE_DIFF" || return 1; fi
+    if [ -s "$est.diff" ]; then git -C "$FEATWT" apply --recount --intent-to-add "$est.diff" || return 1; fi
+    return 0
+}
+# rodada_feature CAT (2026-11-03): uma noite de rodadas nao passou da primeira cutscene no iPhone. O jogo precisa de
+# uns 4 GiB, o limite do iOS e uns 4 GiB, e os patches pequenos dos geradores nao mudam isso. A feature seguinte de
+# features/CAT.txt: o Opus escreve o desenho (passos de um arquivo, umas 40 linhas e um teste cada), e os geradores do
+# nivel escrevem um passo de cada vez. Cada passo compila e passa no teste dele (etapa_teste com o filtro do passo), em
+# cima dos passos de antes. O estado fica em features/estado/<issue>.md e a soma em <issue>.diff, para a rodada ou a
+# passada seguinte. Retorna 0 com FEAT_DIFF (todos os passos feitos: o jogo roda com a soma), 4 quando um passo falhou
+# em todos os geradores, ou 1 sem feature aberta ou sem desenho
+rodada_feature() {
+    local cat=$1 issue est passo n file spec check g ok_passo m filtro
+    issue=$(python3 -I "$HERE/feature.py" proxima "$cat" 2>> "$RUN/feature.err")
+    if [ -z "$issue" ]; then rel "4f. feature: nenhuma feature aberta em features/$cat.txt"; return 1; fi
+    FEAT_ISSUE=$issue
+    est=$HERE/features/estado/$issue
+    feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao ficou pronta ($FEATWT)"; return 1; }
+    painel 4 "o Opus escreve o desenho da feature #$issue, em passos pequenos"
+    if ! python3 -I "$HERE/feature.py" desenho "$issue" "$cat" "$RUN" "$FEATWT" > "$RUN/feature-desenho.txt" 2>&1; then
+        rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200))"; return 1
+    fi
+    rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3-), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
+    while passo=$(python3 -I "$HERE/feature.py" passo "$issue" "$FEATWT" 2>> "$RUN/feature.err") && [ -n "$passo" ]; do
+        IFS='|' read -r n file spec check <<< "$passo"   # | e nao tab: o read junta tabs seguidos, e SPEC pode ser vazio
+        filtro=memory   # o filtro do ctest do modo automatico, quando o passo so tem de compilar
+        case $check in ctest\ *) filtro=${check#ctest }; filtro=${filtro%% *} ;; esac
+        ok_passo=""
+        rm -f "$RUN/feature-erro.txt"
+        for g in $(geradores_do_nivel); do
+            m=$(printf '%s' "${MODELOS[$((g - 1))]}" | sed -E 's|.*/||; s|:.*||')
+            painel 7 "o $m escreve o passo $n da feature #$issue ($file)"
+            python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" > "$RUN/feature-passo.txt"
+            rm -f "$RUN/patch.diff"
+            # shellcheck disable=SC2086
+            SNX_PASSO=$RUN/feature-passo.txt python3 -I -B "$HERE/gen_patch.py" "${MODELOS[$((g - 1))]}" "$RUN" "$FEATWT" $spec \
+                > "$RUN/feature-gen-$n-$m.txt" 2>&1
+            if [ ! -s "$RUN/patch.diff" ] || ! git -C "$FEATWT" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                { printf 'The model gave no change that applies. %s\n' "$(tail -1 "$RUN/feature-gen-$n-$m.txt")"
+                  cat "$RUN/patch-check.txt" 2>/dev/null; } | head -8 > "$RUN/feature-erro.txt"
+                rel "4f. passo $n, $m: sem mudanca que aplique ($(head -1 "$RUN/feature-erro.txt" | cut -c1-120))"; continue
+            fi
+            cp "$RUN/patch.diff" "$RUN/feature-passo-$n-$m.diff"
+            git -C "$FEATWT" apply --recount --intent-to-add "$RUN/patch.diff"
+            # o teste da soma dos passos na base, como o de um patch: o build e o ctest com o filtro do passo
+            git -C "$FEATWT" diff > "$RUN/patch.diff"
+            : > "$RUN/teste.txt"
+            painel 8 "o build e o ctest ($filtro) com os passos 1 a $n da feature #$issue"
+            AUTO_REPLY=$filtro etapa_teste > "$RUN/feature-teste-$n-$m.txt" 2>&1
+            if [ -e "$RUN/lab-build-falhou" ]; then
+                rel "PAROU: o build do lab falhou numa biblioteca de fora, sem relacao com o passo ($RUN/build.txt)"; exit 1
+            fi
+            if grep -q '^PASSOU' "$RUN/teste.txt"; then
+                cp "$RUN/patch.diff" "$est.diff"
+                python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $(head -1 "$RUN/teste.txt")"
+                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $(head -1 "$RUN/teste.txt")"
+                ok_passo=1; break
+            fi
+            { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
+            rel "4f. passo $n, $m: $(head -1 "$RUN/teste.txt")"
+            feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao voltou aos passos feitos"; return 1; }
+        done
+        if [ -z "$ok_passo" ]; then
+            python3 -I "$HERE/feature.py" marca "$issue" falhou "$n" "$(head -1 "$RUN/feature-erro.txt" 2>/dev/null)"
+            { printf '## %s, feature #%s: o passo %s falhou em todos os geradores do nivel %s\n' "$(date '+%H:%M')" "$issue" "$n" "${NIVEL:-1}"
+              head -4 "$RUN/feature-erro.txt" 2>/dev/null; printf '\n'; } >> "$RUN/tentativas.txt"
+            return 4
+        fi
+    done
+    [ -s "$est.diff" ] || { rel "4f. feature #$issue: nenhum passo deu mudanca"; return 1; }
+    FEAT_DIFF=$est.diff
+    rel "4f. feature #$issue: todos os passos feitos ($(git -C "$FEATWT" diff --shortstat | sed 's/^ *//')): o jogo roda com a soma"
+    return 0
+}
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 9)"
     pergunta_jogo || return
@@ -2247,6 +2333,20 @@ PY
             painel 3 "os experimentos de ini de experimentos/$cat.txt, uma execucao do jogo sem patch para cada chave"
             experimentos_da_falha "$cat" "$gid"
         fi
+        # a rodada de feature (2026-11-03): uma morte por memoria que os experimentos e um nivel de geradores nao mudaram
+        # precisa de mais memoria livre, e um patch pequeno nao da isso. Uma feature de features/<categoria>.txt toma o
+        # lugar das etapas 4 a 6 (rodada_feature). SNX_FEATURES=0 desliga
+        FEAT_DIFF="" FEAT_ISSUE=""
+        if [ "$obj" = falha ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] && [ "${falhas:-0}" -ge 1 ] &&
+            { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; } && [ -s "$HERE/features/$cat.txt" ]; then
+            rodada_feature "$cat"
+            case $? in
+            0) ;;
+            4) rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."; exit 4 ;;
+            *) FEAT_DIFF="" FEAT_ISSUE="" ;;
+            esac
+        fi
+        if [ -z "$FEAT_DIFF" ]; then
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
         novo plano.json || { rel "PAROU: o planejador nao respondeu"; exit 1; }
@@ -2358,15 +2458,15 @@ PY
         else
             rel "5 e 6: sem falha, sem investigacao nem medicao (o objetivo e $(cat "$RUN/objetivo.txt"))"
         fi
+        fi   # fim das etapas 4 a 6 (sem feature)
         fi   # fim das etapas 1 a 6 (AUTO_FROM)
         # 7 a 9: ate 3 geradores. O teste e o jogo no iPhone julgam cada patch: uma falha igual passa para o proximo
         local tentativa modelo resultado=""
         local nger=3   # os geradores que faltam, para o painel
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
-        local geradores="5 6 4"
-        [ "${NIVEL:-1}" = 2 ] && geradores="11 15 16"
-        [ "${NIVEL:-1}" = 3 ] && geradores="14"
+        local geradores
+        geradores=$(geradores_do_nivel)
         # AUTO_PATCH=<diff> (Fernando, 2026-10-31): a rodada usa esse diff no lugar de um gerador, e segue da etapa 8. Para
         # o replay da rodada de 2026-10-30 23:38, que parou antes da etapa 8 com o patch certo do layout_for
         [ -n "${AUTO_PATCH:-}" ] && geradores="11"
@@ -2381,15 +2481,18 @@ PY
             fi
         done
         geradores=${lista# }
-        local reais=$geradores filas cand_file=""
+        # a rodada de feature: a soma dos passos e o unico patch, sem a fila e sem geradores
+        [ -n "${FEAT_DIFF:-}" ] && geradores="f:$FEAT_DIFF"
+        local reais=$geradores filas cand_file="" feat_file="" feat_res=""
         filas=$(candidatos_da_falha)
-        [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && geradores="$filas$geradores" &&
+        [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && [ -z "${FEAT_DIFF:-}" ] && geradores="$filas$geradores" &&
             rel "7. fila: $(set -- $filas; echo $#) candidato(s) que passaram no ctest sem veredito do jogo vao antes dos geradores"
         nger=$(set -- $geradores; echo $#)
         for tentativa in $geradores; do
-            cand_file="" temp=""
+            cand_file="" temp="" feat_file=""
             case $tentativa in
             c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *} ;;
+            f:*) feat_file=${tentativa#f:}; tentativa=14 ;;
             *@*) temp=${tentativa#*@}; tentativa=${tentativa%@*}
                  case " $no_jogo " in *" $tentativa "*) continue ;; esac ;;   # outra resposta dele ja foi ao jogo
             esac
@@ -2397,10 +2500,14 @@ PY
             modelo=$(printf '%s' "${MODELOS[$((tentativa - 1))]}" | sed -E 's|.*/||; s|:.*||')
             [ -n "$temp" ] && modelo="$modelo-t$temp"
             [ -n "$cand_file" ] && modelo="cand-$(basename "$cand_file" .diff | cut -c1-40)"
+            [ -n "$feat_file" ] && modelo="feature-$FEAT_ISSUE"
             rm -f "$RUN/patch.diff"
             nger=$((nger - 1))
             painel 7 "o $modelo escreve um patch para o objetivo" "$nger"
-            if [ -n "$cand_file" ]; then
+            if [ -n "$feat_file" ]; then
+                cp "$feat_file" "$RUN/patch.diff"; touch "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
+                rel "7. $modelo: a soma dos passos da feature #$FEAT_ISSUE, sem gerador"
+            elif [ -n "$cand_file" ]; then
                 cp "$cand_file" "$RUN/patch.diff"; touch "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
                 rel "7. $modelo: o candidato da fila, sem gerador"
             elif [ -n "${AUTO_PATCH:-}" ]; then
@@ -2456,8 +2563,9 @@ PY
             fi
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
-            # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt
-            if [ -n "${VALIDA_OC:-}" ]; then
+            # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
+            # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
+            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
                 painel 7 "o revisor (nivel $NIVEL) confere o patch do $modelo" "$nger"
                 [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
@@ -2553,6 +2661,7 @@ PY
             rm -f "$RUN/jogo.txt"   # o veredito de um patch de antes nao vale para este
             AUTO_PROBES=$(lista_probes "$cat") etapa_jogo
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
+            [ -n "$feat_file" ] && feat_res=$resultado
             rel "9. $modelo: ${resultado:-sem resultado do jogo}"
             if [ -n "$resultado" ]; then candidato_tira "$cand_file"
             else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi
@@ -2588,6 +2697,12 @@ PY
             esac
             resultado=""
         done
+        # o estado da feature: feita (MELHOROU ou MUDOU), testada (IGUAL ou PIOROU), ou mais uma vez sem veredito
+        if [ -n "${FEAT_ISSUE:-}" ]; then
+            python3 -I "$HERE/feature.py" marca "$FEAT_ISSUE" jogo "${feat_res:-sem veredito do jogo: $(tail -1 "$RUN/relatorio.md" | cut -c12-200)}" ||
+                rel "feature: o estado da #$FEAT_ISSUE nao foi gravado"
+            rel "feature #$FEAT_ISSUE: $(grep -m1 '^- estado:' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null)"
+        fi
         if [ -z "$resultado" ]; then
             # Fernando, 2026-10-31: um aviso passa pelos 3 niveis antes de ir para desistidos. Antes ia no nivel 1, o
             # status 3 zerava a contagem, e o opencode e o Claude Code nunca entravam (10 rodadas no nivel 1, 2026-10-31)

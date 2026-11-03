@@ -1,0 +1,8 @@
+# features/GPU_OOM.txt: the features for a death by memory (GPU_OOM). One a line: issue | title | short description.
+# A round becomes a feature round when the experiments and one level of generators did not change the failure
+# (rodada_feature in snx-etapas.sh). Opus writes a design of small steps, the generators write one step at a time, and
+# the game runs at the end. The state of each feature is in features/estado/<issue>.md (feature.py).
+731 | load textures from a smaller mip level on low-memory devices | On a device with little memory, upload each texture from a smaller mip level, so that the textures take less device memory.
+800 | decode BC textures to ASTC, not RGBA8, where the GPU has ASTC | A BC texture that the host cannot sample becomes RGBA8. Where the GPU has ASTC, decode it to ASTC, so that it stays compressed.
+801 | the dispatch table of 203 MiB, and the pack that the loader reads whole | The dispatch table of the game module takes 203 MiB, and the loader reads its pack whole. Take less memory for the two.
+836 | the shader cache files of about 230 MiB | The shader cache files take about 230 MiB. Take less memory for them.

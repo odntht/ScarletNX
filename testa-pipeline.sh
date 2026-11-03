@@ -139,6 +139,24 @@ if [ -d "$T/rodada-blocos" ]; then
     } > "$OUT/blocos.txt" 2>&1
     compara blocos "$OUT/blocos.txt" "$T/blocos.esperado.txt" || falhas=$((falhas + 1))
 fi
+# o modo feature (feature.py, 2026-11-03), sem modelo: a feature seguinte, o desenho, os passos, o prompt e o estado
+if [ -d "$T/rodada-feature" ]; then
+    casos=$((casos + 1))
+    F=$OUT/ft; rm -rf "$F"; mkdir -p "$F/features" "$F/run"
+    cp "$HERE/feature.py" "$HERE/memoria.py" "$F/"; cp "$T/rodada-feature/TESTE.txt" "$F/features/"
+    {   fp() { SNX_FEATURE_RESPOSTA=$T/rodada-feature/desenho.txt python3 -I "$F/feature.py" "$@"; echo "saida: $?"; }
+        echo "== proxima"; fp proxima TESTE
+        echo "== desenho"; fp desenho 901 TESTE "$F/run" "$T/rodada-blocos"
+        echo "== passo"; fp passo 901 "$T/rodada-blocos"
+        echo "== prompt do passo 1, com o erro"; echo "error: x" > "$F/erro.txt"; fp prompt 901 1 "$F/erro.txt" > "$F/p.txt"; head -6 "$F/p.txt"; tail -4 "$F/p.txt"
+        echo "== passo 1 feito, passo 2"; fp marca 901 ok 1 m5; fp passo 901 "$T/rodada-blocos"
+        echo "== passo 2 feito, nenhum passo"; fp marca 901 ok 2 m6; fp passo 901 "$T/rodada-blocos"
+        echo "== o jogo sem veredito, a feature continua"; fp marca 901 jogo "sem veredito do jogo"; fp proxima TESTE
+        echo "== IGUAL: a feature seguinte"; fp marca 901 jogo "IGUAL: a mesma falha"; fp proxima TESTE
+        echo "== o estado"; sed -E 's/^- [0-9-]+ [0-9:]+ /- DATA /' "$F/features/estado/901.md" | sed -n '1,7p;/## historico/,$p'
+    } > "$OUT/feature.txt" 2>&1
+    compara feature "$OUT/feature.txt" "$T/feature.esperado.txt" || falhas=$((falhas + 1))
+fi
 # o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
 # outro com uma probe da base mudada ou nova
 (   mkdir -p "$OUT/ph"; cp -R "$HERE/probes" "$OUT/ph/probes"; HERE=$OUT/ph

@@ -95,15 +95,18 @@ Rules:
 - Write the smallest diff that fixes the cause. Before you write new code, reuse the helpers, macros and tables that
   the files already have. Add no option, flag, abstraction or code for later. Keep the checks and the error handling
   of the code that you change. (From the Ponytail skill, 2026-11-02.)
-- Then give the change as blocks of old and new text, one block for each place, in this form:
+- If the files do not show the cause, say so and give no change.
+"""
+FORMAT = """- Give the change as blocks of old and new text, one block for each place, in this form:
 FILE: path/of/the/file.c
 <<<<<<< OLD
 (lines copied exactly from the file, without the line-number prefixes, enough of them to be found one time)
 =======
 (the new lines)
 >>>>>>> NEW
-- If you cannot write blocks, give one unified diff in a ```diff block instead.
-- If the files do not show the cause, say so and give no change."""
+- A new file is a block with an empty OLD text.
+- If you cannot write blocks, give one unified diff in a ```diff block instead."""
+SYSTEM += FORMAT
 # the investigation (etapa 5) and the values that somebody measured since (valores.txt, written by hand)
 inv = json.load(open(os.path.join(run, "investigacao.json"))) if os.path.exists(os.path.join(run, "investigacao.json")) else {}
 inv = {k: inv.get(k) for k in ("functions", "conditions", "values_needed", "how_to_get_them")} if inv else {}
@@ -180,6 +183,15 @@ user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
            "\n\n".join(parts)))
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
+# SNX_PASSO (feature.py, 2026-11-03): one step of a feature design, in place of the goal of the run
+if os.environ.get("SNX_PASSO"):
+    SYSTEM = ("You write one step of a feature for ScarletNX, a recompiler and runtime for Switch games, in C99.\nRules:\n"
+              "- Write only the step that the user gives, in the file that it names. Keep the style of the file.\n"
+              "- Reuse the helpers and macros that the files have. Add no option or code that the step does not ask for.\n"
+              "- Do not add delays, retries or special cases for one game.\n"
+              "- A new file starts with \"/* SPDX-License-Identifier: GPL-3.0-or-later\" and \"   Copyright 2026 the "
+              "ScarletNX contributors */\".\n- The step must compile, and its check must pass.\n" + FORMAT)
+    user = open(os.environ["SNX_PASSO"], encoding="utf-8", errors="replace").read().strip() + "\n\n" + "\n\n".join(parts)
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
              open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
@@ -207,7 +219,7 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
     if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
         oc_user += "\n\nA reviewer found this problem in the last answer. Fix it:\n" + open(os.environ["SNX_REVISAO"]).read()
     # the named model first, then the other free models: a free limit must not end the attempt
-    if os.environ.get("SNX_FILTRA_JOGO") != "1":
+    if os.environ.get("SNX_FILTRA_JOGO") != "1" or os.environ.get("SNX_PASSO"):
         oc_user = user
     if model.startswith("claude/"):
         # level 3: the named Claude model first, then the other one
