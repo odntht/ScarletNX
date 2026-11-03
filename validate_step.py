@@ -170,9 +170,17 @@ def local_model():
     return others[-1] if others else first
 
 
+# Fernando, 2026-11-03: on 2026-11-02 glm-5.3-flash-free (level 2) refused all 4 patches of a round. A level 2 refusal
+# also goes to RECUSAS. When a level 2 reviewer that refused a patch that the game then approved refuses again, the
+# question runs one more time with STRICT, and that answer counts
+STRICT = ("\n\nThis reviewer refused patches that the game test then approved. A step that no measure of this run "
+          "proves is not a fault by itself. Answer PROBLEM only when you can quote a line of the %s and say what it "
+          "breaks." % step)
+
+
 def record_refusal(model):
-    # only a refused patch of level 1, so that the game verdict of the same diff can show a wrong refusal later
-    if level == "1" and step == "patch":
+    # only a refused patch of level 1 or 2, so that the game verdict of the same diff can show a wrong refusal later
+    if level in ("1", "2") and step == "patch":
         with open(RECUSAS, "a") as f:
             f.write("%s\t%s\n" % (model, sha(read(os.path.join(run, "patch.diff")))))
 
@@ -181,7 +189,14 @@ def ask_level(q):
     if level == "3":
         return oc.ask_claude(q)
     if level == "2":
-        return oc.ask(q)
+        text, model = oc.ask(q)
+        if text and model and problem(text) and refused_approved(model):
+            print("# %s refused %d patch(es) that the game approved: ask again with STRICT"
+                  % (model, len(refused_approved(model))), file=sys.stderr)
+            t2, m2 = oc.ask(q + STRICT)
+            if t2:
+                return t2, m2
+        return text, model
     return ask_local(q, local_model())
 
 
