@@ -413,6 +413,10 @@ def ask(temperature):
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
              open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
+# SNX_PLAN_SO_PROMPT=1: write the prompt to RUN_DIR/prompt.txt and stop. No model reads it (testa-pipeline.sh)
+if os.environ.get("SNX_PLAN_SO_PROMPT"):
+    open(os.path.join(run, "prompt.txt"), "w", encoding="utf-8").write(SYSTEM + "\n\n" + user + "\n")
+    sys.exit(0)
 
 
 def ask_once(temperature, schema):

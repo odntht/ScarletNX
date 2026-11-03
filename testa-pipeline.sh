@@ -3,7 +3,8 @@
 # Para cada caso em testes-pipeline/<caso>/ (jogo.log, um trecho de um log de verdade, e duracao.txt quando o caso
 # precisa do tempo da execucao), roda as etapas que nao dependem do aparelho: o resumo (--scan-log, travamento.py e
 # classify.py --morte), a classificacao so por regra (SNX_SO_REGRAS), o t_falha e o secs_do_teste, o memoria.py, os
-# fatos do planejador (memoria_nos_fatos) e o veredito.py. Compara o resultado com testes-pipeline/<caso>/esperado.txt
+# fatos do planejador (memoria_nos_fatos), o plan.py ate o prompt (SNX_PLAN_SO_PROMPT, sem modelo) e o veredito.py.
+# Compara o resultado com testes-pipeline/<caso>/esperado.txt
 # e sai com 1 numa diferenca. --atualiza grava o resultado de agora como o esperado.
 # As funcoes do snx-etapas.sh vem do proprio script (awk), entao o teste confere o codigo que a passada roda.
 # Os trechos dos logs (*.log) ficam fora do git (.gitignore). Cada um tem menos de 2 MB. Um log escrito a mao, sem nada
@@ -87,6 +88,14 @@ for c in "$T"/*/; do
         echo "== classificacao"; classifica "$RUN/scan.json"
         echo "== memoria"; python3 -I "$HERE/memoria.py" "$RUN/jogo.log"
         echo "== fatos do planejador"; memoria_nos_fatos; cat "$RUN/fatos.txt" 2> /dev/null
+        # o plan.py le o scan.json e monta os fatos e o prompt, sem modelo: um failure em texto parou a passada 9
+        echo "== prompt do planejador (linhas do resumo)"
+        [ -f "$RUN/analysis.json" ] || SNX_SO_REGRAS=1 python3 -I "$HERE/classify.py" regras "$RUN/scan.json" | python3 -I -c '
+import json, sys
+print(json.dumps(json.loads(sys.stdin.readline()).get("answer") or {}))
+' > "$RUN/analysis.json"
+        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/snx-lab/wt-main" > /dev/null
+        echo "saida: $?"; grep '^S[0-9]*: ' "$RUN/prompt.txt" 2> /dev/null
         echo "== veredito (o mesmo log com e sem o patch)"; veredito "$RUN" "$RUN"
     } > "$RUN/resultado.txt" 2>&1
     compara "$n" "$RUN/resultado.txt" "$c/esperado.txt" || falhas=$((falhas + 1))

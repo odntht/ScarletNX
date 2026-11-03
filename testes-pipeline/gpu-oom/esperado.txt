@@ -31,5 +31,8 @@ memory: heap 0 memory outside VMA (usage minus VMA blocks) 187 to 495 MiB (+308 
 memory: at the failure (72.06 s) heap 0 usage 1971 MiB of a budget of 4096 MiB (48%), heap size 5662 MiB, VMA blocks 724 (1476 MiB), VMA allocations 1143 (1131 MiB)
 memory: process footprint 2483 to 2576 MiB (+93 MiB) in 5.00 s (65.22 to 70.22 s)
 memory: at 70.22 s footprint 2576 MiB, the OS may still give 1519 MiB, Metal 941 of 4096 MiB
+== prompt do planejador (linhas do resumo)
+saida: 0
+S1: host abort() (signal N), probably the video driver or out of memory
 == veredito (o mesmo log com e sem o patch)
 IGUAL: a mesma falha com o patch (host abort() (signal N), probably the video driver or out of memory, 72.07 s)
