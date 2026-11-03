@@ -448,3 +448,12 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no fim da espera, antes de dar "o jogo nao abriu", ler o log do iPhone mais uma vez (phone_get), e se as capturas mostram o jogo, dizer "o log nao veio" e nao "o jogo nao abriu". Talvez o runtime troque o arquivo do log no comeco da run e o afcclient leia o antigo: conferir a ordem no log_open do runtime
   - origem: sessao Claude Code
   - chave: sessao:log-so-marca
+- **M055**, aberta: o host abort() e a morte silenciosa sao a mesma morte por memoria, e o veredito as chama de falhas diferentes
+  - data: 2026-11-03
+  - rodada: a rodada 2 da passada 4 da noite (ios)
+  - arquivo: veredito.py
+  - evidencia: "9. kimi-k3: MUDOU: antes host abort() ..., com o patch killed by system ... (169.34 s)": a assinatura mudou, entao o MUDOU nao foi "a mesma falha bem mais tarde", e as 2 runs a mais da M032 nao rodaram. O patch nao mudava nada (a revisao viu que dead_bytes nao conta os aneis)
+  - mudanca: uma familia de falhas por memoria: "host abort() ... out of memory", "killed by system", "GPU device was lost" e um OOM do Vulkan. Duas falhas da mesma familia comparam pelo tempo, como a mesma assinatura, e um MUDOU so por tempo roda as 2 vezes a mais
+  - origem: sessao Claude Code
+  - chave: sessao:familia-memoria
+  - prioridade: alta
