@@ -406,7 +406,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma validação de entrada que verifica a existência e o conteúdo dos arquivos de memória e capacidades Vulkan antes de iniciar a lógica de investigação. Se os dados estiverem ausentes ou vazios, o script deve registrar um aviso e pular a etapa de geração de condições, passando diretamente para a etapa de planejamento com os dados existentes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de investigação deve ser executada apenas se houver dados de m
-- **M050**, aberta: um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
+- **M050**, feita (commit 1ac97d6, pelo pipeline): um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-03_024113 (ios)
   - arquivo: plan.py, validate_step.py
@@ -424,3 +424,19 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-acaso
   - prioridade: alta
+- **M052**, aberta: O pipeline deve interromper a geração de patches se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_041405 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_041405/relatorio.md:12
+  - mudanca: Adicionar uma verificação no início da etapa de planejamento que lê o resultado da investigação. Se o número de condições for zero, o script deve abortar a geração de patches e registrar um motivo de parada específico para 'investigação vazia', evitando o desperdício de recursos em modelos que não têm contexto suficiente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se a etapa de investi
+- **M053**, aberta: O pipeline deve consolidar o histórico de tentativas antes da etapa de geração de patches para evitar a criação de soluções quando múltiplos geradores já falharam em rodadas anteriores do mesmo dia.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_041405 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_041405/relatorio.md:5
+  - mudanca: Implementar uma leitura do arquivo de histórico no início do script para contar o número de tentativas anteriores com a mesma falha no dia atual. Se o contador exceder um limite pré-definido (ex: 30 tentativas), o script deve retornar um status de 'histórico exausto' e pular a geração de novos patches, sugerindo uma mudança de estratégia de diagnóstico.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas antes da etapa de
