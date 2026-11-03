@@ -1122,14 +1122,16 @@ jogar_com_toques() {
     rm -f "$dir/parado.txt"; u_antes="" parado=0
     # o log do sistema do iPhone durante a run (Fernando, 2026-11-03: "quanto mais logs ... melhor"). O iOS mata o app
     # por memoria sem linha no log do jogo, e o kernel escreve o motivo ("memorystatus: killing ... (per-process-limit)").
-    # So as linhas do app, da memoria e do RunningBoard: o log todo tem uns 2000 linhas por segundo
+    # So as linhas do kill e da saida do app: o log todo tem uns 2000 linhas por segundo, e "runningboard" pegava o
+    # RunningBoardServices de todo processo (10000 linhas numa run de 2026-11-03, sem o kill)
     local slog_pid=""
     : > "$dir/.inicio"   # the JetsamEvent reports newer than this file are of this run
     if command -v idevicesyslog >/dev/null; then
         # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
         # (2026-11-03, a preflight of 23 min)
         idevicesyslog -n -u "$UDID" 2>/dev/null \
-            > >(grep -a --line-buffered -i -E 'scarletnx|memorystatus|jetsam|runningboard' > "$dir/syslog.txt") &
+            > >(grep -a --line-buffered -i -E 'memorystatus: .*(scarletnx|killing|exceeded)|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|ReportSystemMemory|ReportCrash.*scarletnx' |
+                grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
@@ -1147,8 +1149,18 @@ jogar_com_toques() {
         u_antes=$u
         if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
+    # a log that stops is not yet a dead app: on 2026-11-03 the log stopped at 87.8 s, and iOS killed the app 30 s later
+    # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most
+    if [ "$fim" = parado ]; then
+        local espera_fim=0
+        while [ $espera_fim -lt 90 ] &&
+            limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | grep -q 'ScarletNX.app/scarletnx'; do
+            sleep 5; espera_fim=$((espera_fim + 5))
+        done
+        printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the stopped log to the app's end
+    fi
     if [ -n "$slog_pid" ]; then
-        sleep 3   # the lines of the kill come a moment after the last line of the game
+        sleep 3   # the lines of the kill come a moment after the app's end
         kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null
         k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam' | tail -1)
         [ -n "$k" ] && info "O iOS fechou o app: ${k:0:220} (syslog.txt)"
@@ -1157,7 +1169,7 @@ jogar_com_toques() {
     # Ajustes > Privacidade e Seguranca > Analise e Melhorias > Compartilhar Analise do iPhone ligado
     if [ "$fim" = parado ] && command -v idevicecrashreport >/dev/null; then
         local jt; jt=$(mktemp -d)
-        sleep 10   # iOS writes the report some seconds after the kill
+        sleep 5   # iOS writes the report some seconds after the kill
         idevicecrashreport -n -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
         find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i 'scarletnx' {} + 2>/dev/null |
             while read -r f; do mkdir -p "$dir/jetsam"; cp "$f" "$dir/jetsam/"; done
