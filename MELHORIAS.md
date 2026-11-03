@@ -261,7 +261,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_max_allocation_mb=64
-- **M032**, aberta: um MUDOU por tempo vem de uma run so, e a margem de memoria da rajada varia de run para run
+- **M032**, feita (commit e82249d, pelo pipeline): um MUDOU por tempo vem de uma run so, e a margem de memoria da rajada varia de run para run
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-02_235042 (ios)
   - arquivo: snx-etapas.sh, veredito.py
@@ -358,20 +358,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:4
-- **M044**, aberta: um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
+- **M044**, aberta: uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
   - data: 2026-11-03
-  - rodada: rodadas-ios/2026-11-03_024113 (ios)
-  - arquivo: plan.py, validate_step.py
-  - evidencia: rodadas-ios/2026-11-03_024113/patch-antes-da-revisao-claude-opus-5-5.diff (5 linhas: o anel novo do mesmo tamanho, nao do dobro). O revisor 7v disse PROBLEMA porque o plano so tinha medicoes, e o patch revisto (77 linhas, so logs) foi para o jogo e para a revisao, que o recusou
-  - mudanca: o plano de uma falha que ja tem as probes medidas deve ter pelo menos um passo que muda o comportamento. Um plano so de medicoes vai para a etapa 6 (medir), nao para os geradores. O revisor 7v nao pede ao gerador para seguir um plano so de medicoes
-  - origem: sessao Claude Code
-  - chave: sessao:plano-so-medicao
-- **M045**, aberta: um patch so de logs viveu ate 171 s, entao um MUDOU por tempo de uma run e acaso
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:30
+  - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
+  - origem: regra lab
+  - chave: lab:o patch nao aplicava (sem as linhas diff --git, ou com o contexto desl
+- **M045**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-03
-  - rodada: rodadas-ios/2026-11-03_024113 (ios)
-  - arquivo: veredito.py, snx-etapas.sh
-  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md ("9. claude-opus-5-5: MUDOU ... 171.77 s" com um patch que so loga). Ver a M032
-  - mudanca: a mesma da M032 (3 runs). Ate ela existir, um MUDOU por tempo nao vira commit: vai para candidatos-tempo/ com o tempo, para a rodada seguinte repetir
-  - origem: sessao Claude Code
-  - chave: sessao:mudou-tempo-acaso
-  - prioridade: alta
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_024113/plano.json:1 (places[0] e [1] nas rodadas 2026-11-03_011918, 2026-11-03_015123, 2026-11-03_024113)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:host abort() (signal n), probably the video driver or out of
+- **M046**, aberta: O pipeline deve consolidar os resultados de todos os experimentos de diagnóstico antes de iniciar a etapa de planejamento para evitar a geração de planos baseados em dados parciais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:18
+  - mudanca: Modificar o script para aguardar a conclusão de todos os experimentos listados na etapa 3e antes de invocar a função de geração do plano. Isso garante que o arquivo de fatos (facts) contenha todas as métricas de tempo e memória dos experimentos antes da análise do planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de todos os experimentos de d
+- **M047**, aberta: O pipeline deve implementar um loop de correção automática para patches que falham na aplicação devido a erros de contexto ou formato, evitando a necessidade de intervenção manual ou reescrita completa.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:30
+  - mudanca: Adicionar uma lógica de retry no script que captura erros de aplicação de patch, analisa a mensagem de erro para identificar problemas de contexto e reenvia o patch para o modelo com instruções específicas de correção de formato antes de tentar aplicar novamente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um loop de correção automática para patche
+- **M048**, aberta: O pipeline deve interromper a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:34
+  - mudanca: Inserir uma condição de parada no script principal que verifica o status de todos os geradores de patches; se todos retornarem 'sem mudança' ou 'recusado', o script deve encerrar a rodada atual e gerar um relatório de estagnação em vez de iniciar imediatamente uma nova rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se todos os gerador
