@@ -221,3 +221,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au
+- **M022**, aberta: o veredito chamou de IGUAL um patch que adiou a mesma falha de 72 s para 181 s
+  - data: 2026-11-02
+  - rodada: rodadas-ios/2026-11-02_213153 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-02_213153/relatorio.md ("9. qwen3.6: IGUAL: a mesma falha com o patch (killed by system ..., 181.01 s)"; sem o patch, 5 runs morreram entre 70 e 73 s). O patch: candidatos-tempo/2026-11-02-qwen3.6-bar_room-181s.diff
+  - mudanca: com a mesma assinatura, comparar o tempo da falha com o da base: com o patch 1,5 vezes mais tarde ou mais, dar MUDOU com o motivo "a mesma falha bem mais tarde (X s contra Y s)", para o patch ir a revisao e virar a base da rodada seguinte, como um MUDOU. Abaixo disso, IGUAL como hoje
+  - origem: sessao Claude Code
+  - chave: sessao:veredito-tempo
