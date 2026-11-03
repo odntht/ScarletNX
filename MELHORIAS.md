@@ -151,7 +151,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_budget_mb=1024
-- **M018**, aberta: o experimento resolution=0.5 rodou de novo com o mesmo resultado (IGUAL)
+- **M018**, feita (commit b4e94af, pelo pipeline): o experimento resolution=0.5 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: snx-etapas.sh
