@@ -128,6 +128,20 @@ if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     } 2>&1 | sed "s#$OUT/rm/#RM/#g" > "$OUT/melhorias.txt"
     compara melhorias "$OUT/melhorias.txt" "$T/melhorias.esperado.txt" || falhas=$((falhas + 1))
 fi
+# os lugares do plano numa morte por memoria (alvos.txt): as funcoes das linhas de probe vem primeiro, sem modelo
+if [ -d "$T/rodada-plano-alvos" ] && [ -d "$HOME/snx-lab/wt-main/src" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/pa"; mkdir -p "$OUT/pa"
+    cp "$T/rodada-plano-alvos/scan.json" "$T/rodada-plano-alvos/analysis.json" "$OUT/pa/"
+    cp "$T/rodada-plano-alvos/jogo-sintetico.txt" "$OUT/pa/jogo.log"
+    SNX_CRITIC=off perl -e 'alarm 60; exec @ARGV' python3 -I "$HERE/plan.py" nenhum "$OUT/pa" "$HOME/snx-lab/wt-main" > /dev/null 2>&1
+    python3 -I -c '
+import json, sys
+for p in json.load(open(sys.argv[1]))[:3]:
+    print(p["file"], p["why"].split(":")[1].strip())
+' "$OUT/pa/locais.json" > "$OUT/plano-alvos.txt" 2>&1
+    compara plano-alvos "$OUT/plano-alvos.txt" "$T/plano-alvos.esperado.txt" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

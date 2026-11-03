@@ -196,6 +196,29 @@ for _iface in list(_und)[::-1][:3]:
         _path, _num, _ = _hit.split(":", 2)
         places.insert(1, {"file": _path, "line": int(_num), "keep": True,
                           "why": "the C code that makes the %s object (its handlers go in this file)" % _iface})
+# alvos.txt: the probe lines of the last 3 s of the log name what grew or waited, and the table names the code behind
+# them. A death by memory has no failure line, and the plan went to lines that only print (2026-11-02, pass 9)
+_alvos = []
+_ap = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alvos.txt")
+if os.path.exists(_ap):
+    for _l in open(_ap, encoding="utf-8"):
+        _p = [x.strip() for x in _l.split("|")]
+        if len(_p) == 3 and not _l.startswith("#"):
+            _alvos.append((re.compile(_p[0]), _p[1].split(","), _p[2]))
+_ts = [float(_m.group(1)) for _l in log if (_m := re.match(r"\[\s*([\d.]+)\]", _l))]
+_tail = [_l for _l in log if (_m := re.match(r"\[\s*([\d.]+)\]", _l)) and _ts and float(_m.group(1)) >= _ts[-1] - 3]
+_count = sorted(((sum(1 for _l in _tail if rx.search(_l)), fns, why) for rx, fns, why in _alvos), key=lambda x: -x[0])
+_put = 0
+for _n, _fns, _why in [x for x in _count if x[0]][:3]:
+    for _fn in _fns:
+        _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(_fn), "--", "src/*.c",
+                             "src/**/*.c"], capture_output=True, text=True)
+        _hit = next((h for h in _r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
+        if _hit and not any(p.get("why", "").startswith("alvos.txt: %s()" % _fn) for p in places):
+            _path, _num, _ = _hit.split(":", 2)
+            places.insert(_put, {"file": _path, "line": int(_num), "keep": True,
+                                 "why": "alvos.txt: %s(): %s (%d probe lines in the last 3 s of the log)" % (_fn, _why, _n)})
+            _put += 1
 hints = sys.argv[4:]  # the category's suggested files, from the shell script
 for h in hints:
     if len(places) < MAX_PLACES + len(hints) and not any(p["file"] == h for p in places):
