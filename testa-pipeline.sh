@@ -217,6 +217,18 @@ if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
     printf '%s\n' "M003 veredito.py" > "$OUT/aplica-ordem.esperado"
     compara aplica-ordem "$OUT/aplica-ordem.txt" "$OUT/aplica-ordem.esperado" || falhas=$((falhas + 1))
 fi
+# a trava de memoria (memoria_mac.py): um modelo de 9B ou menos nao espera, e um nome desconhecido tambem nao
+if [ -f "$HERE/memoria_mac.py" ]; then
+    casos=$((casos + 1))
+    {   t0=$(date +%s)
+        SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" hermes3:8b 2>&1
+        SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" nao-existe:70b 2>&1
+        echo "esperou: $([ $(( $(date +%s) - t0 )) -lt 10 ] && echo nao || echo sim)"
+        python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import memoria_mac as m; print("usada > 1 GB:", m.usada() > 1e9)' "$HERE"
+    } > "$OUT/memoria-mac.txt" 2>&1
+    printf '%s\n' "esperou: nao" "usada > 1 GB: True" > "$OUT/memoria-mac.esperado"
+    compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

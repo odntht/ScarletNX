@@ -38,6 +38,7 @@ def ask(model, user, schema):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
+    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -132,6 +133,7 @@ def ask_patch(model, user, schema):
         body["format"] = PATCH_SCHEMA
     else:
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
+    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:

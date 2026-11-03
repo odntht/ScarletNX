@@ -234,6 +234,7 @@ else:
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": float(os.environ.get("SNX_TEMPERATURA", "0.2")), "num_ctx": 32768, "num_predict": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1800) as r:
@@ -254,6 +255,7 @@ def _call_again(extra):
         return t or ""
     b = dict(body)
     b["messages"] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
+    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
     rq = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(b).encode(),
                                 {"Content-Type": "application/json"})
     with urllib.request.urlopen(rq, timeout=1800) as r:
