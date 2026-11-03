@@ -5,7 +5,8 @@
 # commits only when every case passes. Otherwise it restores the files and counts the try in the entry: after 2 tries
 # the entry waits for a person. An entry whose idea starts with "decidir" is a decision of Fernando, never a patch.
 # --escolhe: print the entry that a run would take, and change nothing (for testa-pipeline.sh).
-# Env: SNX_MELHORIA_MODELO (default claude/claude-opus-5-5), SNX_MELHORIA_PATCH (a diff file in place of the model).
+# Env: SNX_MELHORIA_MODELO (default claude/claude-opus-5-5), SNX_MELHORIA_PATCH (a diff file in place of the model),
+# SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Prints one line, which the caller puts in the round report. It never stops the round.
 import fcntl, os, re, subprocess, sys, tempfile
 
@@ -80,15 +81,20 @@ def write(lines):
 def diff_of(e, files, erro=""):
     if os.environ.get("SNX_MELHORIA_PATCH"):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
+    if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
+        return blocks_to_diff(open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read(), files)
     import oc
     code = ""
     for f in files:
         body = open(os.path.join(HERE, f), encoding="utf-8", errors="replace").read().split("\n")
         code += "\n=== %s (%d lines%s)\n%s\n" % (f, len(body), ", the first %d" % MAX_LINES if len(body) > MAX_LINES else "",
                                               "\n".join(body[:MAX_LINES]))
+    # blocks of old and new text, not a unified diff: a diff of a model missed its context lines or line numbers in a
+    # file of 3000 lines two times (2026-11-03, M032). A block applies only when its old text is in the file one time
     system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
-              "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer with one "
-              "unified diff and nothing else, in a ```diff block, with the paths a/FILE and b/FILE as given below.")
+              "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer only "
+              "with blocks in this form, one for each change:\nFILE: path\n<<<<<<< OLD\n(lines copied exactly from the "
+              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
         import json, urllib.request
@@ -97,11 +103,34 @@ def diff_of(e, files, erro=""):
         tags = []
     user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
         e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), ", ".join(tags) or "?", code)
-    if erro:  # the second try: the diff before did not apply, and git said where
-        user += "\n\nYour diff before did not apply. git apply said:\n%s\nCopy the context lines exactly from the files above." % erro
+    if erro:  # the second try: the blocks before did not apply
+        user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
-    m = re.search(r"```(?:diff)?\n(.*?)```", text, re.S)
-    return (m.group(1) if m else text).strip("\n") + "\n"
+    return blocks_to_diff(text, files)
+
+
+def blocks_to_diff(text, files):
+    """The blocks of the answer as one unified diff of the files, for git apply. Raises with the reason of a block
+    whose OLD text is not in its file exactly one time."""
+    import difflib
+    new = {}
+    for f, old, rep in re.findall(r"FILE:\s*(\S+)\s*\n<<<<<<< OLD\n(.*?)\n?=======\n(.*?)\n?>>>>>>> NEW", text, re.S):
+        f = f.strip()
+        f = f[2:] if f.startswith(("a/", "b/")) else f
+        if f not in files:
+            raise ValueError("a block for %s, which is not a file of the entry" % f)
+        cur = new.get(f) or open(os.path.join(HERE, f), encoding="utf-8").read()
+        n = cur.count(old)
+        if n != 1:
+            raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, n, old[:80]))
+        new[f] = cur.replace(old, rep, 1)
+    if not new:
+        raise ValueError("the answer has no block")
+    out = ""
+    for f, body in new.items():
+        a = open(os.path.join(HERE, f), encoding="utf-8").read().splitlines(True)
+        out += "".join(difflib.unified_diff(a, body.splitlines(True), "a/" + f, "b/" + f))
+    return out
 
 
 def checks(files):
@@ -133,9 +162,15 @@ def main():
         print("aplica_melhoria: M%03d: %s tem mudancas sem commit, fica para depois" % (e["id"], " ".join(files)))
         return
     try:
-        diff = diff_of(e, files)
+        try:
+            diff = diff_of(e, files)
+        except ValueError as ex:   # a block that does not apply: one more try with the reason
+            diff = diff_of(e, files, str(ex))
     except Exception as ex:
-        print("aplica_melhoria: M%03d: o modelo nao respondeu (%s)" % (e["id"], str(ex)[:120]))
+        why = " ".join(str(ex).split())[:160]
+        mark(lines, e, None, "%d (a ultima: %s)" % (tries + 1, why))
+        write(lines)
+        print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
         return
     pf = os.path.join(tempfile.mkdtemp(prefix="snx-melhoria-"), "m.diff")
     open(pf, "w", encoding="utf-8").write(diff)

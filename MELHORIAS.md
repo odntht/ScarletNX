@@ -302,3 +302,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
+- **M037**, aberta: uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:21
+  - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
+  - origem: regra lab
+  - chave: lab:teste falhou (o patch nao aplica: error: patch failed: src/nx/gpu/vk/c
+- **M038**, aberta: o experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 rodou de novo com o mesmo resultado (MUDOU)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-03_011918/tentativas.txt:192
+  - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
+  - origem: regra experimento repetido
+  - chave: experimento-repetido:moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
+- **M039**, aberta: O pipeline deve interromper a geração de patches se o revisor identificar que o patch não implementa os passos críticos definidos no plano, evitando ciclos de revisão para correções estruturais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:18
+  - mudanca: Adicionar uma verificação no `review_patch.py` que, ao detectar a palavra-chave 'does not implement' ou 'missing' na justificativa do revisor referente a passos do plano, marque o patch como 'Estruturalmente Inviável'. Isso deve impedir a geração de um patch revisado (etapa 7c) e forçar a seleção de um novo gerador de patches ou a reavaliação do plano.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se o revisor identifi
+- **M040**, aberta: O pipeline deve consolidar o histórico de tentativas do mesmo dia antes da etapa de investigação para evitar a repetição de análises quando a falha já foi classificada como 'KILLED_BY_SYSTEM' em tentativas anteriores.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:5
+  - mudanca: Modificar o `investigate.py` para ler o arquivo de histórico e verificar se a classificação atual ('KILLED_BY_SYSTEM') já ocorreu em tentativas do mesmo dia. Se confirmado, a etapa deve pular a geração de novas condições de investigação e passar diretamente para a consolidação de fatos, evitando a repetição de diagnósticos idênticos.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas do mesmo dia ante
+- **M041**, aberta: O pipeline deve implementar um mecanismo de fallback automático para a etapa de geração de patches quando o primeiro gerador falha na aplicação do patch devido a erros de linha, evitando a reescrita manual do mesmo arquivo.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:21
+  - mudanca: Atualizar o `gen_patch.py` para capturar erros de aplicação de patch (como 'patch failed') e, em vez de apenas solicitar uma reescrita do mesmo modelo, acionar imediatamente um modelo alternativo ou ajustar o contexto de entrada com as linhas reais do arquivo alvo antes de tentar a próxima geração.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de fallback automático para a
+- **M042**, aberta: O pipeline deve parar a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:26
+  - mudanca: Inserir uma lógica de decisão no `plan.py` que, ao final da etapa de geração de patches, verifique se houve mudança na falha. Se nenhum dos geradores tiver sucesso, o script deve sinalizar uma parada da rodada atual e sugerir uma revisão do plano de ação, em vez de iniciar automaticamente uma nova rodada com o mesmo estado.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve parar a rodada imediatamente se todos os geradores de 
