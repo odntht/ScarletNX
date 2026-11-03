@@ -474,9 +474,11 @@ etapa_plano() {
     # notas do teste de 2026-10-29 (um log): Gemma4 7, qwen3.5 6-7, devstral 5, qwen3.6 5, qwen3.8 5, gpt-oss 3, qwen3-coder 3
     # o padrao e o Opus (Fernando, 2026-10-30): no game-A, so ele achou o layout de memoria. O melhor local e o Gemma4
     escolhe_modelo "Modelo do planejador (os criticos continuam locais):" 14 || return
-    local m=$MODELO
+    local m=$MODELO t4 t4p t4f segunda=""
+    t4=$(date +%s)
     precisa_ollama || { pausa; return; }
     memoria_nos_fatos
+    t4p=$(date +%s)
     info "Procurando no codigo as linhas que imprimem o log, perguntando ao $m e depois ao critico..."
     # shellcheck disable=SC2046
     python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") || { erro "O planejador falhou."; pausa; return; }
@@ -493,9 +495,20 @@ for c in p.get('check') or []:
 print(' '.join(out[:4]))" "$RUN/plano.json" 2>/dev/null)
     if [ -n "$fora" ] && [ -z "${SNX_PLAN_EXTRA:-}" ]; then
         info "O plano citou codigo fora do que recebeu ($fora): o planejador responde de novo com esse trecho."
+        segunda=" (com a segunda resposta, $fora)"
         cp "$RUN/plano.json" "$RUN/plano-1.json"
         SNX_PLAN_EXTRA=$fora python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") ||
             { cp "$RUN/plano-1.json" "$RUN/plano.json"; aviso "A segunda resposta do planejador falhou: fica a primeira."; }
+    fi
+    # tempos.tsv:840: a etapa 4 levou 201 s, e a mediana das ultimas 20 e 58 s. O tempo antes do planejador (o ollama
+    # serve e o memoria.py) e o do plan.py (o planejador, os criticos e a segunda resposta) vao para tempo-plano.txt, e
+    # uma etapa de mais de 120 s vira um aviso
+    t4f=$(date +%s)
+    printf '%s s antes do planejador (precisa_ollama, memoria_nos_fatos), %s s no plan.py com %s%s\n' \
+        $((t4p - t4)) $((t4f - t4p)) "$m" "$segunda" > "$RUN/tempo-plano.txt"
+    if [ $((t4f - t4)) -gt 120 ]; then
+        aviso "A etapa 4 levou $((t4f - t4)) s: $(cat "$RUN/tempo-plano.txt")"
+        [ -n "$AUTO" ] && rel "4. etapa lenta, $((t4f - t4)) s: $(cat "$RUN/tempo-plano.txt") (tempo-plano.txt)"
     fi
     python3 -I - "$RUN" <<'PY'
 import json, sys, os
