@@ -6,6 +6,15 @@ import json, os, subprocess, sys, time, urllib.request
 
 here = os.path.dirname(os.path.abspath(__file__))
 run = sys.argv[1]
+# Stop the run when every diagnostic experiment gives the same result as the original failure.
+# A new plan cannot help then. Exit code 3 means "diagnosis inconclusive".
+# ASSUMPTION: RUN_DIR/experimentos.json is a list of {"status": ..., "falha": ...}. Check the real format.
+exp_path = os.path.join(run, "experimentos.json")
+if os.path.exists(exp_path):
+    exps = json.load(open(exp_path))
+    if exps and all(e.get("status") == "IGUAL" for e in exps) and len({e.get("falha") for e in exps}) == 1:
+        print("diagnosis inconclusive: every experiment is IGUAL with the same failure", file=sys.stderr)
+        sys.exit(3)
 src = os.path.expanduser("~/snx-lab/wt-main")
 hints = ["src/nx/hle/svc/svc_mem.c", "src/nx/memory/mem.c"]
 models = sys.argv[2:] or [m["name"] for m in json.load(urllib.request.urlopen("http://localhost:11434/api/tags"))["models"]]
