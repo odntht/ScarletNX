@@ -506,7 +506,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o fluxo de entrada do planejador para aguardar a conclusão e consolidação de todos os 12 resultados de experimentos antes de passar os dados para a etapa de geração de patches. Isso garante que o plano seja construído com a visão completa dos dados de diagnóstico disponíveis.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de experimentos de diagnóstic
-- **M062**, aberta: uma passada nova comeca com uma rodada normal, mesmo com uma feature em andamento
+- **M062**, feita (commit 78dacc7, pelo pipeline): uma passada nova comeca com uma rodada normal, mesmo com uma feature em andamento
   - data: 2026-11-03
   - rodada: a passada das 08:53 (ios)
   - arquivo: snx-etapas.sh
