@@ -231,7 +231,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:killed by system: the log stops with no failure line
-- **M028**, aberta: a etapa 8 levou 119 s, mais que o dobro do tempo de sempre (31 s, a mediana das ultimas 20)
+- **M028**, feita (commit f8351fa, pelo pipeline): a etapa 8 levou 119 s, mais que o dobro do tempo de sempre (31 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_213153 (ios)
   - arquivo: snx-etapas.sh
