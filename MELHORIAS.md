@@ -189,7 +189,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:7
-- **M023**, aberta: O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
+- **M023**, feita (commit ab60148, sessao Claude Code: o modo feature troca os patches por uma feature depois de um nivel de geradores): O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
   - data: 2026-11-02
   - rodada: 2026-11-02_204311 (ios)
   - arquivo: gen_patch.py
@@ -270,7 +270,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-repetir
   - prioridade: alta
-- **M033**, aberta: O pipeline deve interromper a geração de patches se múltiplos experimentos de diagnóstico indicarem que a falha persiste com o mesmo tempo de ocorrência, evitando a criação de soluções para um problema de estabilidade de tempo.
+- **M033**, descartada (repete a M019): O pipeline deve interromper a geração de patches se múltiplos experimentos de diagnóstico indicarem que a falha persiste com o mesmo tempo de ocorrência, evitando a criação de soluções para um problema de estabilidade de tempo.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
   - arquivo: plan.py
@@ -278,7 +278,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da etapa de planejamento que analisa os resultados dos experimentos anteriores. Se a maioria dos experimentos retornar 'IGUAL' com tempos de falha dentro de uma margem de 5% do tempo original, o planejador deve gerar um plano de diagnóstico adicional em vez de um plano de correção de código.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se múltiplos experime
-- **M034**, aberta: O pipeline deve consolidar os resultados de experimentos com o mesmo parâmetro de configuração antes de iniciar a etapa de planejamento para evitar a repetição de análises de variáveis já testadas.
+- **M034**, descartada (repete a M021, e as M030, M031 e M038 das regras): O pipeline deve consolidar os resultados de experimentos com o mesmo parâmetro de configuração antes de iniciar a etapa de planejamento para evitar a repetição de análises de variáveis já testadas.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
   - arquivo: pcs_facts.py
@@ -286,7 +286,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de agregação que agrupa experimentos com o mesmo nome de configuração (ex: vk_budget_mb) e calcula uma estatística média de tempo de falha antes de escrever os fatos para o planejador. Isso garantirá que o plano seja baseado em uma visão consolidada dos dados de diagnóstico em vez de entradas individuais.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de experimentos com o mesmo p
-- **M035**, aberta: A etapa de geração de patches deve verificar a aplicabilidade do patch no arquivo alvo antes de iniciar o processo de compilação e teste, evitando ciclos de reescrita desnecessários.
+- **M035**, descartada (repete a M037, e a etapa 8a ja confere o git apply antes do build): A etapa de geração de patches deve verificar a aplicabilidade do patch no arquivo alvo antes de iniciar o processo de compilação e teste, evitando ciclos de reescrita desnecessários.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
   - arquivo: gen_patch.py
@@ -294,7 +294,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma etapa de pré-validação que aplica o patch gerado em um ambiente de teste local para verificar conflitos de linha ou contexto antes de enviar para a etapa de compilação. Se a aplicação falhar, o gerador deve ser acionado imediatamente para reescrever o patch com as linhas reais do arquivo alvo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de geração de patches deve verificar a aplicabilidade do patch
-- **M036**, aberta: O pipeline deve implementar um mecanismo de decisão de parada antecipada quando todos os geradores de patches falharem em alterar o comportamento da falha, evitando rodadas subsequentes redundantes.
+- **M036**, descartada (repete a M023): O pipeline deve implementar um mecanismo de decisão de parada antecipada quando todos os geradores de patches falharem em alterar o comportamento da falha, evitando rodadas subsequentes redundantes.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
   - arquivo: veredito.py
@@ -302,7 +302,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
-- **M037**, aberta: uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
+- **M037**, feita (commit ddde827, sessao Claude Code: os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: snx-etapas.sh
@@ -326,7 +326,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no `review_patch.py` que, ao detectar a palavra-chave 'does not implement' ou 'missing' na justificativa do revisor referente a passos do plano, marque o patch como 'Estruturalmente Inviável'. Isso deve impedir a geração de um patch revisado (etapa 7c) e forçar a seleção de um novo gerador de patches ou a reavaliação do plano.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se o revisor identifi
-- **M040**, aberta: O pipeline deve consolidar o histórico de tentativas do mesmo dia antes da etapa de investigação para evitar a repetição de análises quando a falha já foi classificada como 'KILLED_BY_SYSTEM' em tentativas anteriores.
+- **M040**, descartada (repete a M021): O pipeline deve consolidar o histórico de tentativas do mesmo dia antes da etapa de investigação para evitar a repetição de análises quando a falha já foi classificada como 'KILLED_BY_SYSTEM' em tentativas anteriores.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: investigate.py
@@ -334,7 +334,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o `investigate.py` para ler o arquivo de histórico e verificar se a classificação atual ('KILLED_BY_SYSTEM') já ocorreu em tentativas do mesmo dia. Se confirmado, a etapa deve pular a geração de novas condições de investigação e passar diretamente para a consolidação de fatos, evitando a repetição de diagnósticos idênticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas do mesmo dia ante
-- **M041**, aberta: O pipeline deve implementar um mecanismo de fallback automático para a etapa de geração de patches quando o primeiro gerador falha na aplicação do patch devido a erros de linha, evitando a reescrita manual do mesmo arquivo.
+- **M041**, descartada (repete a M037): O pipeline deve implementar um mecanismo de fallback automático para a etapa de geração de patches quando o primeiro gerador falha na aplicação do patch devido a erros de linha, evitando a reescrita manual do mesmo arquivo.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: gen_patch.py
@@ -342,7 +342,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o `gen_patch.py` para capturar erros de aplicação de patch (como 'patch failed') e, em vez de apenas solicitar uma reescrita do mesmo modelo, acionar imediatamente um modelo alternativo ou ajustar o contexto de entrada com as linhas reais do arquivo alvo antes de tentar a próxima geração.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de fallback automático para a
-- **M042**, aberta: O pipeline deve parar a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+- **M042**, descartada (repete a M036 e a M023): O pipeline deve parar a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
   - arquivo: plan.py
@@ -358,7 +358,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:4
-- **M044**, aberta: uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
+- **M044**, feita (commit ddde827, sessao Claude Code: os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: snx-etapas.sh
@@ -374,7 +374,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:host abort() (signal n), probably the video driver or out of
-- **M046**, aberta: O pipeline deve consolidar os resultados de todos os experimentos de diagnóstico antes de iniciar a etapa de planejamento para evitar a geração de planos baseados em dados parciais.
+- **M046**, descartada (repete a M021, e a etapa 3e ja roda antes do plano): O pipeline deve consolidar os resultados de todos os experimentos de diagnóstico antes de iniciar a etapa de planejamento para evitar a geração de planos baseados em dados parciais.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: plan.py
@@ -382,7 +382,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o script para aguardar a conclusão de todos os experimentos listados na etapa 3e antes de invocar a função de geração do plano. Isso garante que o arquivo de fatos (facts) contenha todas as métricas de tempo e memória dos experimentos antes da análise do planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de todos os experimentos de d
-- **M047**, aberta: O pipeline deve implementar um loop de correção automática para patches que falham na aplicação devido a erros de contexto ou formato, evitando a necessidade de intervenção manual ou reescrita completa.
+- **M047**, descartada (repete a M037 e a M041): O pipeline deve implementar um loop de correção automática para patches que falham na aplicação devido a erros de contexto ou formato, evitando a necessidade de intervenção manual ou reescrita completa.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: commit_patch.py
@@ -390,7 +390,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica de retry no script que captura erros de aplicação de patch, analisa a mensagem de erro para identificar problemas de contexto e reenvia o patch para o modelo com instruções específicas de correção de formato antes de tentar aplicar novamente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um loop de correção automática para patche
-- **M048**, aberta: O pipeline deve interromper a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+- **M048**, descartada (repete a M036 e a M042): O pipeline deve interromper a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: base_main.sh
