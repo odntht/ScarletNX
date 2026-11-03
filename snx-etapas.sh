@@ -2386,6 +2386,15 @@ PY
         # o game-A antes da probe nova fs-reads rodar
         if [ "$obj" != falha ] &&
             [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
+            # 2026-11-03: um plano sem lugar e uma resposta ruim do planejador, nao uma falha do lab. A rodada seguinte
+            # sobe de nivel, como num aviso que os geradores nao tiram. No nivel 3, o aviso vai para desistidos
+            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -ge 3 ] && [ -n "$idnow" ] && [ -s "$RUN/alvo.txt" ]; then
+                mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora) nos 3 niveis. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
+            fi
+            if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora). A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+            fi
             rel "PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
         fi
         if [ "$(cat "$RUN/objetivo.txt")" = falha ]; then
