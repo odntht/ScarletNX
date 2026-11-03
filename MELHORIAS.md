@@ -414,6 +414,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o plano de uma falha que ja tem as probes medidas deve ter pelo menos um passo que muda o comportamento. Um plano so de medicoes vai para a etapa 6 (medir), nao para os geradores. O revisor 7v nao pede ao gerador para seguir um plano so de medicoes
   - origem: sessao Claude Code
   - chave: sessao:plano-so-medicao
+  - prioridade: alta
 - **M051**, feita (a M032 cobre isto, commit e82249d): um patch so de logs viveu ate 171 s, entao um MUDOU por tempo de uma run e acaso
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-03_024113 (ios)
