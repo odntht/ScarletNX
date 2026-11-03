@@ -448,7 +448,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no fim da espera, antes de dar "o jogo nao abriu", ler o log do iPhone mais uma vez (phone_get), e se as capturas mostram o jogo, dizer "o log nao veio" e nao "o jogo nao abriu". Talvez o runtime troque o arquivo do log no comeco da run e o afcclient leia o antigo: conferir a ordem no log_open do runtime
   - origem: sessao Claude Code
   - chave: sessao:log-so-marca
-- **M055**, aberta: o host abort() e a morte silenciosa sao a mesma morte por memoria, e o veredito as chama de falhas diferentes
+- **M055**, feita (sessao Claude Code, com o esperado do caso cruzado): o host abort() e a morte silenciosa sao a mesma morte por memoria, e o veredito as chama de falhas diferentes
   - data: 2026-11-03
   - rodada: a rodada 2 da passada 4 da noite (ios)
   - arquivo: veredito.py

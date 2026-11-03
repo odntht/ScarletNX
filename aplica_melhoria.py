@@ -217,8 +217,23 @@ def main():
         else:
             git("apply", "--recount", *ctx, pf)
         why = checks(touched)
+        # an entry can name the self-test cases that it changes ("  - esperados: cruzado"), and only a person or a
+        # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
+        # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
+        allowed = [c for c in re.split(r"[,\s]+", e.get("esperados", "")) if c]
+        if why and why.startswith("testa-pipeline") and allowed:
+            subprocess.run([os.path.join(HERE, "testa-pipeline.sh"), "--atualiza"], capture_output=True, text=True,
+                           timeout=900)
+            moved = [x for x in git("diff", "--name-only", "--", "testes-pipeline").stdout.split() if x]
+            if moved and all(any(c in x for c in allowed) for x in moved):
+                why = checks(touched)
+                touched += moved
+            else:
+                git("checkout", "--", "testes-pipeline")
+                why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
         if why:
-            git("checkout", "--", *touched)   # the files had no change before the patch (checked above)
+            git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline")])
+            git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
     if why:
         why = " ".join(why.split())   # one line in MELHORIAS.md
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why))

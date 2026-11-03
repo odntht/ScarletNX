@@ -25,6 +25,13 @@ sa, sb = a.get("signature") or a.get("outcome"), b.get("signature") or b.get("ou
 if os.path.exists(os.path.join(r, "instavel.txt")) or (a.get("outcome") or "").startswith("crash"):
     import re
     sa, sb = (re.sub(r"\+[0-9a-f]+\b", "", x or "") for x in (sa, sb))
+# a death by memory has more than one signature (2026-11-03: the base died with "host abort() ... out of memory", the
+# patch with "killed by system", and the verdict said MUDOU with no 2 more runs). Two failures of this family compare
+# by their time, as one signature
+import re
+MEM = re.compile(r"host abort\(\).*out of memory|killed by system|GPU device was lost|VK_ERROR_OUT_OF_(DEVICE|HOST)_MEMORY",
+                 re.I)
+mem = bool(sa and sb and MEM.search(sa) and MEM.search(sb))
 if obj == "aviso":
     # "area kind what" and the message of each item: the goal of a short "what" is in that form (2026-10-30)
     texts = "\n".join("%s %s %s %s" % (x.get("area", ""), x.get("kind", ""), x.get("what", ""), x.get("message", ""))
@@ -59,7 +66,7 @@ elif obj == "fps":
         say("MELHOROU: %s fps para %s fps" % (fa, fb))
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
-elif sb == sa:
+elif sb == sa or mem:
     # the same failure much later is a change (2026-11-02: a patch moved a death by memory from 72 s to 181 s, and the
     # verdict IGUAL dropped it). MUDOU sends it to the review, and the next round starts from it
     ta, tb = a.get("seconds"), b.get("seconds")
