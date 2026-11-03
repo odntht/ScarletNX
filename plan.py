@@ -6,7 +6,7 @@
 #   2. plan (model): the model reads the scan, the analysis and the code around each place, and writes
 #      RUN_DIR/plano.json: a hypothesis, the evidence, the places to change (file and lines) and the steps.
 # The model may cite only the places that it received.
-import json, os, re, signal, subprocess, sys, urllib.error, urllib.request
+import json, os, re, subprocess, sys, urllib.error, urllib.request
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,10 +25,6 @@ LOCAL = ["qwen3.6:35b-a3b-coding", "devstral-small-2:24b", "huihui_ai/qwen3.5-ab
          "huihui_ai/qwen3.5-abliterated:9b",
          "hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M",
          "huihui_ai/qwen3.5-abliterated:27b", "qwen3.8:27b", "qwen3-coder:30b", "gpt-oss:20b"]
-# the time limit of the planner call, in seconds (SNX_PLAN_TIMEOUT sets it). When it ends, the script writes
-# TIMEOUT_PLANNER to the log and stops. The round 202808 (rodadas-ios/2026-11-02_202808/relatorio.md:15) stopped
-# with no message of the cause
-PLAN_TIMEOUT = int(os.environ.get("SNX_PLAN_TIMEOUT", "120"))
 
 scan = json.load(open(os.path.join(run, "scan.json")))
 analysis = json.load(open(os.path.join(run, "analysis.json")))
@@ -472,14 +468,6 @@ def ask_once(temperature, schema):
     return loads(text)
 
 
-def _timeout(signum, frame):
-    # SystemExit is no Exception and no OSError: the retry and the next local model below do not catch it
-    print("TIMEOUT_PLANNER: the planner %s did not answer in %d s: the round stops" % (model, PLAN_TIMEOUT), flush=True)
-    sys.exit(1)
-
-
-signal.signal(signal.SIGALRM, _timeout)
-signal.alarm(PLAN_TIMEOUT)
 try:
     try:
         plan = ask(0)
@@ -496,7 +484,6 @@ except OSError as e:  # no answer (a timeout, a refused connection, an HTTP erro
     print("the planner %s did not answer (%s): asking the next local model, %s" % (model, str(e)[:80], nxt), flush=True)
     model = nxt
     plan = ask(0)
-signal.alarm(0)
 # a plan that goes back to a place of a refuted plan with no new fact: ask one more time, with that problem in the
 # prompt. On 2026-11-03 three iPhone runs in a row (011918, 015123, 024113) put src/nx/gpu/vk/cmd.c first in the plan,
 # and the check below only wrote the problem down
