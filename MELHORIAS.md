@@ -442,7 +442,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma leitura do arquivo de histórico no início do script para contar o número de tentativas anteriores com a mesma falha no dia atual. Se o contador exceder um limite pré-definido (ex: 30 tentativas), o script deve retornar um status de 'histórico exausto' e pular a geração de novos patches, sugerindo uma mudança de estratégia de diagnóstico.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas antes da etapa de
-- **M054**, aberta: a run leu so a marca da limpeza do log, mas o jogo rodou e escreveu o log inteiro no iPhone
+- **M054**, feita (commit 25e5cb7, pelo pipeline): a run leu so a marca da limpeza do log, mas o jogo rodou e escreveu o log inteiro no iPhone
   - data: 2026-11-03
   - rodada: a rodada 2 da passada 4 da noite (ios)
   - arquivo: snx-etapas.sh
