@@ -135,7 +135,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: tentar o planejador com o modelo local seguinte antes de parar a rodada
   - origem: regra lab
   - chave: lab:parou: o planejador nao respondeu
-- **M016**, aberta: a etapa 3 levou 324 s, mais que o dobro do tempo de sempre (16 s, a mediana das ultimas 20)
+- **M016**, feita (commit 2dc84b4, pelo pipeline): a etapa 3 levou 324 s, mais que o dobro do tempo de sempre (16 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: snx-etapas.sh
