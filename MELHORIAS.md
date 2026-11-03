@@ -459,7 +459,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:familia-memoria
   - prioridade: alta
-- **M056**, aberta: o revisor recusou todos os 2 patches da rodada (claude-opus-5-5)
+- **M056**, feita (commit ceb862e, pelo pipeline): o revisor recusou todos os 2 patches da rodada (claude-opus-5-5)
   - data: 2026-11-03
   - rodada: 2026-11-03_054121 (ios)
   - arquivo: validate_step.py
