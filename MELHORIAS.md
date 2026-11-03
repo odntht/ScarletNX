@@ -567,3 +567,67 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - chave: sessao:feature-revisao-egm
   - prioridade: alta
   - comparacao: em 2026-11-03 o Fernando mandou medir antes. No desenho de 11 passos da #731, os 3 revisores Opus (5 a 6 min cada) acharam os mesmos defeitos graves sozinhos (os shaders veem o tamanho errado, o blit do DRAW_TEXTURE fora da imagem, o teste tex_upload_rows quebrado, uma abordagem 6 passos menor) e nenhum alarme falso. Um revisor local (qwen3.6, 91 s) nao achou defeito real e deu 2 alarmes falsos
+- **M070**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for the cause of the stop, but the files do not show relatorio.md, medicao.log or the last screenshot. In snx-etapas.sh, the message "PAROU: a medicao nao gravou valores" comes from `no): uma etapa falhou por causa do lab, nao do jogo: PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:11
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
+- **M071**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/plano.json:1 (places[0] e [1] nas rodadas 2026-11-01_204130, 2026-11-01_222643, 2026-11-03_174042)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:svcbreak in N sdk
+- **M072**, aberta: a etapa 4 levou 1584 s, mais que o dobro do tempo de sempre (59 s, a mediana das ultimas 20)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1086
+  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:4
+- **M073**, aberta: a etapa 5 levou 938 s, mais que o dobro do tempo de sempre (44 s, a mediana das ultimas 20)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1087
+  - mudanca: achar o que a etapa 5 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:5
+- **M074**, aberta: O pipeline deve interromper a rodada imediatamente se a etapa de medição falhar em gravar valores, evitando a continuação do fluxo com dados de investigação incompletos.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:11
+  - mudanca: Adicionar uma verificação de integridade no arquivo de saída da medição (medicao.log) antes de prosseguir para a etapa de investigação. Se o arquivo estiver vazio ou não contiver os valores esperados, o script deve lançar uma exceção de parada crítica com um relatório detalhado.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se a etapa de mediç
+- **M075**, aberta: O pipeline deve consolidar o histórico de tentativas anteriores do mesmo dia antes da etapa de planejamento para evitar a geração de planos redundantes quando a falha já foi investigada múltiplas vezes sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:6
+  - mudanca: Implementar uma lógica de pré-processamento que agrupa e analisa as tentativas do mesmo dia antes de chamar o modelo de planejamento. Se o histórico indicar múltiplas tentativas com a mesma classificação de falha, o script deve sinalizar para o planejador priorizar novas abordagens ou interromper a rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas anteriores do mes
+- **M076**, aberta: O pipeline deve implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente na geração do plano.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:8
+  - mudanca: Inserir um monitor de tempo de execução dentro do script que interrompa o processo se o tempo exceder um limite pré-definido (ex: 1200s) e gerar um log de alerta específico. Isso permitirá que o pipeline decida se deve tentar um modelo alternativo ou encerrar a rodada com um diagnóstico de timeout.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de timeout com alerta explíci
+- **M077**, aberta: A etapa de investigação deve registrar explicitamente as condições ausentes identificadas no log para que o planejador possa ajustar o escopo do plano de ação com base nessas lacunas de dados.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:10
+  - mudanca: Modificar a saída do script para incluir uma seção dedicada de 'condições ausentes' no arquivo de relatório de investigação. Essa seção deve ser formatada para ser facilmente consumida pelo script de planejamento, permitindo que o modelo de IA receba um contexto mais rico sobre as limitações dos dados disponíveis.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de investigação deve registrar explicitamente as condições aus
