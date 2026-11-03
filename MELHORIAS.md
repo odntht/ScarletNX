@@ -167,7 +167,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função de planejamento que lê os resultados dos experimentos recentes. Se todos os experimentos retornarem o status 'IGUAL' com a mesma descrição de falha, o script deve encerrar a rodada com um código de saída específico indicando 'diagnóstico inconclusivo', impedindo a chamada ao planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se os experimentos 
-- **M020**, aberta: Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
+- **M020**, feita (commit d33ff4c, pelo pipeline): Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
   - arquivo: plan.py
