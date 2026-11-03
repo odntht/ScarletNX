@@ -1788,6 +1788,46 @@ secs_do_teste() {
     [ $s -gt 600 ] && s=600
     printf '%s\n' "$s"
 }
+# repete_tarde N PREFIXO TITLE_ID COMANDO (2026-11-03): um MUDOU por "a mesma falha bem mais tarde" vem de uma run so, e a
+# margem de memoria da rajada varia de run para run (o vk_descriptors viveu 141 s numa run e 78 s em outra). COMANDO (uma
+# execucao do jogo, por eval) roda N vezes mais. O log de cada uma vai para PREFIXO-<i>.log, e REPETE_TEMPOS recebe o
+# "seconds" de cada uma, separados por espaco ("?" quando o jogo nao abriu ou o log e antigo). veredito.py le esses tempos
+repete_tarde() {
+    local n=$1 pre=$2 gid=$3 cmd=$4 i antes dir vazio s
+    REPETE_TEMPOS=""
+    for ((i = 1; i <= n; i++)); do
+        if [ "$TARGET" = ios ]; then
+            vazio=$(mktemp)
+            phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
+            rm -f "$vazio"
+        fi
+        antes=$(date +%s)
+        eval "$cmd"
+        if [ "$TARGET" = ios ]; then
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        s=""
+        if [ -n "$dir" ] && [ -s "${dir%/}/game.log" ] && [ "$(stat -f %m "${dir%/}/game.log")" -ge "$antes" ]; then
+            cp "${dir%/}/game.log" "$pre-$i.log"
+            "$SCAN_BIN" --scan-log "$pre-$i.log" > "$pre-$i.scan.json" 2>/dev/null
+            python3 -I "$HERE/travamento.py" "$pre-$i.scan.json" "$pre-$i.log" > /dev/null 2>&1 || :
+            python3 -I "$HERE/classify.py" --morte "$pre-$i.scan.json" "$pre-$i.log" "${dir%/}" > /dev/null 2>&1 || :
+            s=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('seconds') or '')" "$pre-$i.scan.json" 2>/dev/null)
+        fi
+        REPETE_TEMPOS="$REPETE_TEMPOS ${s:-?}"
+    done
+    REPETE_TEMPOS=${REPETE_TEMPOS# }
+}
+# exp_joga_ios REMOTO INI COPIA TITLE_ID SEGUNDOS: uma execucao do jogo no iPhone com o ini do experimento, e o ini de
+# antes volta depois (exp_restaura)
+exp_joga_ios() {
+    printf '%s %s\n' "$1" "$3" > "$RODADAS/.exp-ini"
+    phone_put "$2" "$1" || { rm -f "$RODADAS/.exp-ini"; return 1; }
+    jogar_com_toques "$4" "$5"
+    exp_restaura
+}
 # memoria_nos_fatos: a linha do tempo da memoria antes da falha (memoria.py) vai para os fatos do planejador e, uma vez
 # por rodada, para o diario da falha. Em 2026-11-02 o game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
 # que achou a causa foi ler o que cresceu antes da falha: os descriptor pools de 5 para 15 em 0,3 s
@@ -1866,6 +1906,7 @@ experimentos_da_falha() {
             if ! phone_put "$tmp/novo" "$remoto"; then
                 rel "3e. experimentos: PAROU, a chave $kv nao foi para o ini do iPhone"; rm -f "$RODADAS/.exp-ini"; rm -rf "$tmp"; break
             fi
+            cp "$tmp/novo" "$RUN/experimento-$chave.ini"   # para as runs a mais de um MUDOU por tempo (repete_tarde)
             rm -rf "$tmp"
             jogar_com_toques "$gid" "$secs"; rc=$?
             exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; break; }
@@ -1891,6 +1932,17 @@ experimentos_da_falha() {
         cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
         v=$(HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
             sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g')
+        # um MUDOU so por tempo: mais 2 runs com a mesma chave, e o veredito com as 3 vezes (2 de 3 tem de passar)
+        case $v in "MUDOU: a mesma falha bem mais tarde"*)
+            rel "3e. experimento $kv: MUDOU so por tempo, o jogo roda mais 2 vezes com a chave"
+            if [ "$TARGET" = ios ]; then
+                repete_tarde 2 "$RUN/experimento-$chave" "$gid" 'exp_joga_ios "$remoto" "$RUN/experimento-$chave.ini" "$bk" "$gid" "$secs"'
+            else
+                repete_tarde 2 "$RUN/experimento-$chave" "$gid" 'jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"'
+            fi
+            v=$(SNX_TEMPOS_EXTRA=$REPETE_TEMPOS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |
+                sed 's/com o patch/com a chave/g; s/sem o patch/sem a chave/g') ;;
+        esac
         [ -s "$tmp/tela.txt" ] && cp "$tmp/tela.txt" "$RUN/experimento-$chave.tela.txt"
         t1=$(t_falha "$RUN/experimento-$chave.log")
         local com="nenhuma falha"
@@ -2922,6 +2974,18 @@ etapa_jogar_teste() {
     rm -f "$RUN/tela.txt"
     HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
         "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+    # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
+    # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base
+    if grep -q '^MUDOU: a mesma falha bem mais tarde' "$RUN/jogo.txt"; then
+        info "MUDOU so por tempo: o jogo com o patch roda mais 2 vezes. 2 de 3 runs tem de passar de 1,5 vezes o tempo da base."
+        if [ "$TARGET" = ios ]; then
+            repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_com_toques "$gid" "$secs_t"'
+        else
+            repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_local "$gid" 60 "$TESTE" --fps_limit=15'
+        fi
+        SNX_TEMPOS_EXTRA=$REPETE_TEMPOS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+            "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+    fi
     [ -s "$RUN/tela.txt" ] && info "$(cat "$RUN/tela.txt")"
     cat "$RUN/jogo.txt"
     if [ -z "$AUTO" ] && [ -s "$RUN/jogo.txt" ]; then

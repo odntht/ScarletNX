@@ -64,7 +64,26 @@ elif sb == sa:
     # verdict IGUAL dropped it). MUDOU sends it to the review, and the next round starts from it
     ta, tb = a.get("seconds"), b.get("seconds")
     if isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta > 0 and tb >= ta * 1.5:
-        say("MUDOU: a mesma falha bem mais tarde (%s s contra %s s): %s" % (tb, ta, sb))
+        # one run is not enough (2026-11-03: the same key lived 141 s in one run and 78 s in another, and the base died
+        # between 70 and 84 s). SNX_TEMPOS_EXTRA has the "seconds" of 2 more runs with the same patch or key ("?" for a
+        # run with no log). MUDOU only when at least 2 of the 3 runs pass 1.5 times the base
+        extra = os.environ.get("SNX_TEMPOS_EXTRA")
+        if extra is None:
+            say("MUDOU: a mesma falha bem mais tarde (%s s contra %s s): %s" % (tb, ta, sb))
+        else:
+            def num(x):
+                try:
+                    return float(x)
+                except ValueError:
+                    return None
+            ts = [tb] + [num(x) for x in extra.split()]
+            n = sum(1 for t in ts if t is not None and t >= ta * 1.5)
+            lista = ", ".join("%g s" % t if t is not None else "? s" for t in ts)
+            if n >= 2:
+                say("MUDOU: a mesma falha bem mais tarde em %d de %d runs (%s, contra %s s): %s" % (n, len(ts), lista, ta, sb))
+            else:
+                say("IGUAL: a mesma falha, so %d de %d runs passou de 1,5 vezes o tempo da base (%s, contra %s s): %s"
+                    % (n, len(ts), lista, ta, sb))
     else:
         say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, tb))
 elif b.get("outcome") == "no failure logged":
