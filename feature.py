@@ -200,7 +200,12 @@ def next_step(issue, src):
             spec = "%s:1-%d" % (s["file"], len(lines))
         else:
             # the place that the step names: its text, or else the first long name in it
-            keys = [s.get("where", "")] + re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{3,}", s.get("where", ""))
+            # the quoted text first, then names with "_" or a capital, then the other words: "table g_graphics_ini, after
+            # the block "setting Anisotropic filtering"" found "table" in line 3 and sent lines 1 to 205 (2026-11-03)
+            w = s.get("where", "")
+            names = re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{3,}", w)
+            keys = ([w] + re.findall(r'"([^"]{4,})"', w) + [k for k in names if "_" in k or k[0].isupper()] +
+                    [k for k in names if "_" not in k and not k[0].isupper()])
             at = next((i for k in keys if k for i, l in enumerate(lines) if k in l), 0)
             spec = "%s:%d-%d" % (s["file"], max(1, at - 60), min(len(lines), at + 200))
     print("%d|%s|%s|%s" % (s["n"], s["file"], spec, s.get("check", "compile")))
