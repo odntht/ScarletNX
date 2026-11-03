@@ -261,3 +261,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_max_allocation_mb=64
+- **M032**, aberta: um MUDOU por tempo vem de uma run so, e a margem de memoria da rajada varia de run para run
+  - data: 2026-11-03
+  - rodada: rodadas-ios/2026-11-02_235042 (ios)
+  - arquivo: snx-etapas.sh, veredito.py
+  - evidencia: rodadas-ios/2026-11-02_235042/experimento-vk_descriptors.log (vivo ate 141 s a 0,8 fps com 28 MiB livres, mas a mesma chave morreu aos 78 s numa run anterior). Na mesma noite: vk_max_allocation_mb=64 aos 185 s, o patch do bar_room aos 181 s, e a base entre 70 e 84 s
+  - mudanca: quando o veredito ou um experimento da MUDOU por "a mesma falha bem mais tarde", rodar o jogo mais 2 vezes com a mesma chave ou o mesmo patch, e dar MUDOU so se pelo menos 2 das 3 runs passarem de 1,5 vezes o tempo da base. Gravar as 3 vezes no diario
+  - origem: sessao Claude Code
+  - chave: sessao:mudou-tempo-repetir
