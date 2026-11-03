@@ -368,7 +368,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
   - chave: lab:o patch nao aplicava (sem as linhas diff --git, ou com o contexto desl
-- **M045**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
+- **M045**, feita (commit 95c4ee8, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
   - arquivo: plan.py
