@@ -259,7 +259,7 @@ else:
             sys.exit("gen_patch.py: no answer from opencode or Opus")
         print("gen_patch: %s, respondeu %s" % (_motivo, model), flush=True)
         _c = model[len("claude/"):] if model.startswith("claude/") else ""
-        oc_user = user if model.startswith("claude/") else oc.sem_jogo(user)
+        oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" and not model.startswith("claude/") else user
 
 
 # Fernando, 2026-10-30: an answer with no diff that names a function or a macro outside the lines it got ("layout_for is
