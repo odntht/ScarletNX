@@ -2381,16 +2381,24 @@ etapa_auto() {
         # pre-voo: o jogo abre e da um log em 25 s? Uma falha de ambiente (a VPN, o JIT, o app sem o autorun) para aqui,
         # com o motivo, e nao 30 min depois na etapa 1 (14 paradas assim de 10-31 a 11-01)
         info "Pre-voo: o jogo abre no iPhone e da um log? (uns 2 min)"
-        local pv
-        AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
-        pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
-        # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
-        # over Wi-Fi. The read 8 min later got the log
-        local k
-        for k in 1 2 3; do
-            [ -s "${pv}game.log" ] && break
-            sleep 10
-            phone_get "Library/scarletnx/state/recompiled/$gid/$gid.log" "${pv}game.log" || :
+        local pv k tent pvlog="Library/scarletnx/state/recompiled/$gid/$gid.log" m
+        for tent in 1 2; do
+            AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
+            pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
+            # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
+            # over Wi-Fi. The read 8 min later got the log
+            for k in 1 2 3; do
+                [ -s "${pv}game.log" ] && break
+                sleep 10
+                phone_get "$pvlog" "${pv}game.log" || :
+            done
+            # the log of this run changed on the phone after the run started. The runtime replaces the file at its
+            # start, so the marker of the clear can go. On 2026-11-04 13:23 the game stayed on the menu, and the log
+            # of 12:05 passed as this run's
+            m=$(phone_mtime "$pvlog")
+            if [ -s "${pv}game.log" ] && [ "${m:-0}" -ge "$(stat -f %m "${pv}.inicio" 2>/dev/null || echo 0)" ]; then break; fi
+            [ -s "${pv}game.log" ] && mv "${pv}game.log" "${pv}game.log.de-antes"
+            aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
         done
         if [ ! -s "${pv}game.log" ]; then
             erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
