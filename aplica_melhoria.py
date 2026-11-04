@@ -5,12 +5,14 @@
 # commits only when every case passes. Otherwise it restores the files and counts the try in the entry: after 2 tries
 # the entry waits for a person. An entry whose idea starts with "decidir" is a decision of Fernando, never a patch.
 # --escolhe: print the entry that a run would take, and change nothing (for testa-pipeline.sh).
-# Env: SNX_MELHORIA_MODELO (default claude/claude-opus-5-5), SNX_MELHORIA_PATCH (a diff file in place of the model),
+# The patch and the review come only from Opus, with no fallback to another model (Fernando, 2026-11-04: "sempre o Opus").
+# Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Prints one line, which the caller puts in the round report. It never stops the round.
 import fcntl, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OPUS = "claude-opus-5-5"
 sys.path.insert(0, HERE)
 md = os.path.abspath(sys.argv[1])
 only_pick = "--escolhe" in sys.argv[2:]
@@ -135,7 +137,7 @@ def diff_of(e, files, erro=""):
     user += round_context(e.get("rodada", ""))
     if erro:  # the second try: the blocks before did not apply
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
-    text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
+    text = oc.chat("claude/" + OPUS, system, user, timeout=1800)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):
         raise Skip(" ".join(text.strip()[5:].split())[:200])
@@ -159,7 +161,7 @@ def review(e, files):
          "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. The first line of your answer must be OK or PROBLEM: the "
          "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
              e["ideia"], e.get("mudanca", ""), git("diff", "--", *files).stdout[:60000]))
-    text, _ = oc.ask_claude(q, timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
+    text, _ = oc.ask_claude(q, [OPUS], timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
     if not text:
         return "revisao: sem resposta do revisor"
     first = text.strip().split("\n")[0].strip()
