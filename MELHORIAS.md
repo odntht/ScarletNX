@@ -517,7 +517,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:feature-continua
   - prioridade: alta
-- **M063**, aberta: A etapa de execução de features deve verificar o estado de compilação do passo anterior antes de iniciar o próximo passo, garantindo que falhas de build não sejam ignoradas e causem a continuação da rodada.
+- **M063**, descartada (2026-11-04, o Fernando decidiu: o arquivo esta errado, a logica fica no feature.py e no snx-etapas.sh, e a M064 quase igual ja mostrou que o feature.py para a feature depois de 3 falhas): A etapa de execução de features deve verificar o estado de compilação do passo anterior antes de iniciar o próximo passo, garantindo que falhas de build não sejam ignoradas e causem a continuação da rodada.
   - data: 2026-11-03
   - rodada: 2026-11-03_093820 (ios)
   - arquivo: aplica_melhoria.py
