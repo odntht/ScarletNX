@@ -1024,7 +1024,7 @@ sistema_da_run() {
             phone_get "Documents/logs/$f" "$dir/metrickit/$f" || :
         done
     phone_get Documents/logs/scarletnx-error.log "$dir/error.log" || :
-    SNX_SIMBOLOS=$RODADAS/simbolos python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
+    SNX_SIMBOLOS=$RODADAS-simbolos python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
     [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
     return 0
 }
@@ -1889,9 +1889,10 @@ instala_app_ios() {
 # guarda_simbolos BIN: the functions of the app that went to the iPhone, by its UUID, for sistema_ios.py: a MetricKit
 # report gives each frame as the binary's UUID and an offset in its __TEXT, and the report of a crash comes at the next
 # start, often of a later build (2026-11-03: the CPU exception's frames were of an older app). The list of symbols,
-# compressed (about 8 MB), not the binary (565 MB). The newest 20 stay
+# compressed (about 8 MB), not the binary (565 MB). The newest 20 stay. Beside RODADAS, not in it: each reader of
+# "$RODADAS"/*/ took the folder for the newest round (2026-11-04: melhorias.py wrote 7 entries on rodadas-ios/simbolos)
 guarda_simbolos() {
-    local bin=$1 dir=$RODADAS/simbolos uuid
+    local bin=$1 dir=$RODADAS-simbolos uuid
     [ -f "$bin" ] || return 0
     uuid=$(dwarfdump --uuid "$bin" 2>/dev/null | awk '/arm64/ {print $2; exit}')
     [ -n "$uuid" ] || return 0

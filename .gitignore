@@ -31,3 +31,4 @@ features/estado/
 memoria_mac.log
 melhorias-todas.log
 .trava-memoria-desligada
+rodadas-*-simbolos/
