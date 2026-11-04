@@ -907,3 +907,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: depois de um rebase_alvo que passou (etapas/auto.sh:59-64), guardar o $acum em $RODADAS/rebase-cache/<sha da main>-<sha da ponta de $ACEITOS_BRANCH>.diff. Antes do rebase, quando esse arquivo existe e aplica na $acu com git apply --check --recount, usar ele como $acum, dizer "Rebase: do cache (...)" e pular o rebase_alvo. A chave tem os dois sha, entao um commit novo na branch ou uma main nova faz o rebase de novo. Sem o arquivo, ou se ele nao aplica, o rebase roda como hoje
   - origem: sessao Claude Code (a passada de iPhone de 18:22)
   - chave: sessao:rebase-cache
+- **M112**, aberta: os criticos do plano e o revisor nivel 1 desistem da trava de memoria depois de 2 janelas, como o gerador (M108)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios, a passada testes/2026-11-04_1822-ios)
+  - arquivo: critic.py, validate_step.py
+  - evidencia: memoria_mac.log de 18:41:02 a 19:13:02 (o qwen3.6:35b-a3b-coding, com 23,6 GB, esperou 15 min no plano 4 e 10 min no 4b, com pico do Mac de 22 a 26 GB, e so andou com a tecla i). rodadas-ios/2026-11-04_184005/tempo-plano.txt (1173 s e 839 s no plan.py, cerca de 1 min de cada no Opus). critic.py:44 e :142 e validate_step.py:102 chamam espera() sem max_janelas
+  - mudanca: nas 3 chamadas, passar mm.MAX_JANELAS para espera(), como o classify.ask faz (classify.py, depois da M108). Quando espera() devolve False, o critico pergunta ao claude/claude-opus-5-5 com oc.ask_claude (o mesmo SYSTEM e o mesmo user, e o JSON pedido no texto, sem schema) e diz no log "critico: sem memoria para MODELO, o Opus le". Se o primeiro critico ja caiu no Opus, o segundo que tambem desiste e pulado, com uma linha no log: dois Opus iguais nao acrescentam nada. espera() devolve True no i e no j, entao as teclas continuam iguais
+  - origem: sessao Claude Code (o tempo do planejador na passada de 18:22)
+  - chave: sessao:criticos-desistem
