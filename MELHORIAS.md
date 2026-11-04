@@ -900,3 +900,4 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 17 caso(s) com diferenca)
