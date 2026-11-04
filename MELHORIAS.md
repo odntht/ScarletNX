@@ -691,7 +691,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:7
-- **M085**, aberta: O pipeline deve consolidar os resultados de todos os geradores de patches antes de iniciar a etapa de teste, garantindo que apenas patches que atendam aos critérios de implementação do plano sejam submetidos à compilação.
+- **M085**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py already exits 1 on RECUSA, and blocking etapa 8 and forcing a new patch iteration is pipeline orchestration that lives in a file not shown here. Consolidating the results of all patch ): O pipeline deve consolidar os resultados de todos os geradores de patches antes de iniciar a etapa de teste, garantindo que apenas patches que atendam aos critérios de implementação do plano sejam submetidos à compilação.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: review_patch.py
