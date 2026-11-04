@@ -17,7 +17,9 @@ ARGS="--seconds=120 --press_len=300 --script=15000:1,20000:8000,25000:1,30000:80
 rm -rf "$O"; mkdir -p "$O" "$B"
 fim() { printf '%s\n' "$*" >> "$O/teste.txt"; echo DONE > "$O/DONE"; exit 0; }
 livre() { df -BG --output=avail "$R" | tail -1 | tr -dc 0-9; }
-box() { docker run --rm --name "snx-prs-$N" --device /dev/dri -e HOME=$R/data -e SDL_AUDIO_DRIVER=dummy \
+# SNX_NO_WW=1: with write tracking on, main 60733c7f loses the GPU device on the HD 520 (Mesa 25.0.7 ANV) right after
+# the first present, in 2 of 2 runs. With it off, the same main runs the 120 s (2026-11-04, base-60733c7f/run*.log)
+box() { docker run --rm --name "snx-prs-$N" --device /dev/dri -e HOME=$R/data -e SDL_AUDIO_DRIVER=dummy -e SNX_NO_WW=${SNX_NO_WW:-1} \
     -e CPM_SOURCE_CACHE=$R/src/main/.cache/cpm -v $R:$R -w "$1" snx-play bash -c "git config --global --add safe.directory '*'; $2; r=\$?; chown -R 1000:1000 $R/src/pr816 $R/data $P; exit \$r"; }
 build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/scarletnx/recompiled && cmake --build build -j4" > "$1" 2>&1; }
 tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
