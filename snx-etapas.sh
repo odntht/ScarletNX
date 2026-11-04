@@ -19,6 +19,8 @@ if [ -z "${SNX_MEM_PULA:-}" ]; then
         [ -e "$f" ] && ! kill -0 "${f##*-}" 2>/dev/null && rm -f "$f"
     done
     export SNX_MEM_PULA="$HERE/testes/.memoria-pulada-$$"
+    # o j que valia para este Terminal (memoria_mac.py, PULA_TTY) e de um script de antes
+    rm -f "$HERE/testes/.memoria-pulada-tty-$(ps -o tty= -p $$ | tr -d ' ?')"
 fi
 . "$HERE/lib/config.sh"
 . "$HERE/lib/menu.sh"

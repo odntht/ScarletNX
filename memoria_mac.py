@@ -73,6 +73,22 @@ DESLIGA = os.path.join(HERE, ".trava-memoria-desligada")
 PULA = os.environ.get("SNX_MEM_PULA", "")
 
 
+def _tty():
+    """The Terminal of this process (ttys000), or "". """
+    try:
+        return subprocess.run(["ps", "-o", "tty=", "-p", str(os.getpid())], capture_output=True, text=True,
+                              timeout=5).stdout.strip().replace("?", "")
+    except Exception:
+        return ""
+
+
+# the key j also holds for the Terminal where the person pressed it: a pass that started before SNX_MEM_PULA existed
+# has no PULA, and its j did only what i does (2026-11-04 19:47). snx-etapas.sh removes this file of its Terminal at its
+# start, so a new start begins with the gate on
+_T = _tty()
+PULA_TTY = os.path.join(HERE, "testes", ".memoria-pulada-tty-" + _T) if _T else ""
+
+
 def tecla(segundos):
     """Wait up to segundos for the key i or j on the terminal: "i", "j", or "" when no key came. Others are dropped."""
     try:
@@ -132,7 +148,8 @@ def destaque(name, desde, pico=None):
 
 
 def desligada():
-    return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA) or bool(PULA and os.path.exists(PULA))
+    return (os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA) or bool(PULA and os.path.exists(PULA))
+            or bool(PULA_TTY and os.path.exists(PULA_TTY)))
 
 
 def espera(name, max_janelas=None):
@@ -164,18 +181,20 @@ def espera(name, max_janelas=None):
             if time.time() >= fim:
                 break
             k = tecla(AMOSTRA)
-            if k == "j" and PULA:
-                try:
-                    open(PULA, "w").close()
-                except OSError:
-                    pass
+            if k == "j":
+                # j: this model and every later one run now, with no wait for memory and never Opus in their place
+                for f in (PULA, PULA_TTY):
+                    if f:
+                        try:
+                            open(f, "w").close()
+                        except OSError:
+                            pass
                 log("%s: a pessoa apertou j, todas as travas de memoria ficam fora ate o script terminar" % name)
-                na_tela("Tecla j: %s roda agora, e as travas de memoria ficam fora ate o script terminar" % name)
+                na_tela("Tecla j: %s roda agora, e os proximos modelos tambem rodam sem esperar a memoria" % name)
                 return True   # not None: for a caller with max_janelas, a false value means "use Opus" (M108)
             if k:
                 log("%s: a pessoa apertou %s, roda sem esperar a trava" % (name, k))
-                na_tela("Tecla %s: %s roda agora, sem esperar a memoria%s" % (
-                    k, name, "" if k == "i" else " (o j desta passada vale so nesta espera: a passada comecou antes do j)"))
+                na_tela("Tecla i: %s roda agora, sem esperar a memoria" % name)
                 return True
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
         if cabe(pico, loaded):
