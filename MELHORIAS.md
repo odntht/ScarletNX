@@ -835,7 +835,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: so no TARGET mini, onde o mini-pr.sh roda a base e o PR no mini-server. Rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs, guardar os 3 scan.json numa pasta da passada) e o PR 3 vezes. O veredito.py da MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (main 2/3, PR 1/3). O pr_relatorio.py traduz INCERTO para "Result: not clear, the failure is intermittent on this machine (main N/3, PR M/3)."
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-base-repetida
-- **M103**, aberta: um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
+- **M103**, feita (commit 47ef562, pelo pipeline): um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: testar-prs.sh, mini-pr.sh, pr_relatorio.py
