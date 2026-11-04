@@ -52,7 +52,11 @@ if not hit:
     sys.exit("write_test.py: the neighbor %s is not in tests/CMakeLists.txt" % neighbor)
 first = hit[0]
 last = first
-while last + 1 < len(cm_lines) and cm_lines[last + 1].strip() and not cm_lines[last + 1].lstrip().startswith(("add_executable", "#", "endif", "if(", "if (")):
+# to the add_test of the neighbor, past its if()/endif() lines: the loop stopped at "if(NOT WIN32)", and the block of
+# the prompt had no add_test, so the model wrote none and the answer was refused (2026-11-04, M080, shader_structure)
+while (last + 1 < len(cm_lines) and last - first < 15 and cm_lines[last + 1].strip()
+       and not cm_lines[last + 1].lstrip().startswith(("add_executable", "#"))
+       and not cm_lines[last].lstrip().startswith("add_test")):
     last += 1
 block = "\n".join(cm_lines[first:last + 1])
 
@@ -95,6 +99,11 @@ else:
     with urllib.request.urlopen(req, timeout=900) as r:
         text = json.load(r)["message"]["content"]
 open(os.path.join(run, "teste-novo-reply.md"), "w", encoding="utf-8").write(text or "")
+# each reply kept too: a later call wrote over the replies that the checks refused (2026-11-04, M080)
+_n = 1
+while os.path.exists(os.path.join(run, "teste-novo-reply-%d.md" % _n)):
+    _n += 1
+open(os.path.join(run, "teste-novo-reply-%d.md" % _n), "w", encoding="utf-8").write(text or "")
 
 m = re.search(r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH), text or "", re.M | re.S)
 if not m:
