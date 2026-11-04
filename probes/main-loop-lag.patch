@@ -1,8 +1,8 @@
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index 262778fc..81f6f629 100644
+index 69c516682..b9f6a772e 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -572,6 +572,37 @@ static void write_threads(u64 second) {
+@@ -612,6 +612,37 @@ static void write_threads(u64 second) {
      fclose(f);
  }
  
@@ -40,7 +40,7 @@ index 262778fc..81f6f629 100644
  /* the host threads blocked on a mutex or waiting on a condition variable: the caller as an offset from pm_lock and the
     mutex as one from pm_wait_base, which the runtime's symbols name (nm, addr2line). The watchdog's own report of a
     deadlock, where no thread notes what it waits for in game terms */
-@@ -589,6 +620,9 @@ static void frontend_loop(void) {
+@@ -734,6 +765,9 @@ static void frontend_loop(void) {
      int frames = 0, stalls = 0, rate_frames = 0;
      while (!g_quit) {
          int shown, paused;
@@ -49,10 +49,10 @@ index 262778fc..81f6f629 100644
 +#endif
          SNX_ZONE(z_frontend, "frontend tick");
          video_poll();
-         /* the game's input and its display's vsync are guest work, which a pause holds back with the rest */
-@@ -625,6 +659,9 @@ static void frontend_loop(void) {
-             save_hints();
+         options_tv_mode_update();
+@@ -772,6 +806,9 @@ static void frontend_loop(void) {
              if (g_renderer->save) g_renderer->save(0);
+             plat_crash_handler_check(); /* a driver may take the crash filter once its device is up */
          }
 +#ifndef _WIN32
 +        probe_lag_mark(1); /* LAB PROBE (not a fix, never commit) */
@@ -60,7 +60,7 @@ index 262778fc..81f6f629 100644
          /* Walking every guest stack is diagnostic work, not a normal frontend tick. Real stalls still dump below;
             a verbose run explicitly opts into periodic snapshots. */
          if (tick % 900 == 0 && g_settings.log_level >= 2) write_threads(tick / VI_REFRESH_HZ);
-@@ -666,6 +703,10 @@ static void frontend_loop(void) {
+@@ -820,6 +857,10 @@ static void frontend_loop(void) {
              next = now;
          else if (next > now)
              plat_sleep_ns((i64)(next - now));

@@ -1,5 +1,5 @@
 diff --git a/src/nx/hle/kernel/kernel.c b/src/nx/hle/kernel/kernel.c
-index d59ffd66..67cb9433 100644
+index d59ffd665..67cb94337 100644
 --- a/src/nx/hle/kernel/kernel.c
 +++ b/src/nx/hle/kernel/kernel.c
 @@ -221,6 +221,50 @@ void kobj_signal_nl(KObj* o) {
@@ -74,11 +74,11 @@ index d59ffd66..67cb9433 100644
  }
  
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index a6afc2ca..e8da3f43 100644
+index 959bea5c4..52d4afc3f 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -667,6 +667,12 @@ static void frontend_loop(void) {
-         video_poll();
+@@ -813,6 +813,12 @@ static void frontend_loop(void) {
+         options_tv_mode_update();
          /* the game's input and its display's vsync are guest work, which a pause holds back with the rest */
          paused = game_paused();
 +#ifndef _WIN32
