@@ -827,7 +827,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
-- **M102**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change needs snx-etapas.sh too, and that file is not in the list. pr_mini in snx-etapas.sh copies only `base-<MAIN>/run.log` and the PR `run.log`. It makes scan.json on the Mac with SCAN_BIN and g): o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
+- **M102**, feita (commit 77bf2c9, a mao: o aplicador muda no maximo 3 arquivos): o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: mini-pr.sh, veredito.py, pr_relatorio.py
