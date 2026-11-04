@@ -70,6 +70,11 @@ def ask_opus(system, user, example):
     return loads(text)
 
 
+def local_falhou(model, e, system, user, example):
+    print("# critico: %s falhou (%s), le um modelo online do opencode, ou o Opus" % (model, str(e)[:120]), file=sys.stderr)
+    return ask_opus(system, user, example)
+
+
 def ask(model, user, schema):
     if model == "fora":
         return ask_opus(SYSTEM, user, EXAMPLE)
@@ -85,8 +90,17 @@ def ask(model, user, schema):
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        text = json.load(r)["message"]["content"]
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            text = json.load(r)["message"]["content"]
+        if not text.strip():
+            raise ValueError("empty answer")
+    except urllib.error.HTTPError as e:
+        if e.code == 501:   # no schema on this runner: critique() asks again without it
+            raise
+        return local_falhou(model, e, SYSTEM, user, EXAMPLE)
+    except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
+        return local_falhou(model, e, SYSTEM, user, EXAMPLE)
     m = re.search(r"\{.*\}", text, re.S)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads
@@ -191,8 +205,17 @@ def ask_patch(model, user, schema):
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        text = json.load(r)["message"]["content"]
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            text = json.load(r)["message"]["content"]
+        if not text.strip():
+            raise ValueError("empty answer")
+    except urllib.error.HTTPError as e:
+        if e.code == 501:   # no schema on this runner: critique() asks again without it
+            raise
+        return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
+    except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
+        return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
     m = re.search(r"\{.*\}", text, re.S)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads

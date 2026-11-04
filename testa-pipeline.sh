@@ -282,9 +282,19 @@ oc.ask = lambda p, models, **k: (sent.append((models[0], p)) or ("ok" if models[
 oc.ask_claude = lambda p, models, **k: (claude.append(1) or "opus", models[0])
 t, who = oc.ask_fora("question\n[  64.80] memory: a log line\nend")
 print("fora: respondeu", who == oc.FREE[1], "tentou", len(sent), "opus", len(claude), "log fora", all("64.80" not in p for _, p in sent))
+# a local model that fails (the Ollama down, a timeout) after the key i or j: opencode, then Opus, and not a lost step
+import urllib.request, classify
+def caiu(*a, **k):
+    raise OSError("connection refused")
+urllib.request.urlopen = caiu
+mm.espera = lambda name, max_janelas=None: True
+got = []
+oc.ask_fora = lambda p, **k: (got.append(1) or '{"contradictions": []}', "opencode/x")
+print("local caiu: critico", critic.ask_patch("big:35b", "u", True), "analista", classify.ask("big:35b", {}, user="u")[0], "fora", len(got))
 PY
     printf '%s\n' "plano: leram ['big:35b'] opus ['claude-opus-5-5'] contradicoes 1" "patch: votaram ['big:35b'] opus 2" \
-        "modo programa: limite [None]" "fora: respondeu True tentou 2 opus 0 log fora True" > "$OUT/criticos.esperado"
+        "modo programa: limite [None]" "fora: respondeu True tentou 2 opus 0 log fora True" \
+        "local caiu: critico {'contradictions': []} analista {\"contradictions\": []} fora 2" > "$OUT/criticos.esperado"
     compara criticos "$OUT/criticos.txt" "$OUT/criticos.esperado" || falhas=$((falhas + 1))
 fi
 # o que o iOS disse da run (sistema_ios.py): o kill do log do sistema uma vez, o JetsamEvent, o MetricKit, o console

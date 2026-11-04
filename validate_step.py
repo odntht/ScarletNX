@@ -114,8 +114,13 @@ def ask_local(prompt, model, timeout=900):
             text = json.load(r).get("message", {}).get("content", "").strip()
     except (OSError, ValueError) as e:
         print("# %s: %s" % (model, e), file=sys.stderr)
-        return None, None
-    return (text, model) if text else (None, None)
+        text = ""
+    if text:
+        return text, model
+    # the local model failed or gave nothing: opencode, then Opus (Fernando, 2026-11-04)
+    print("# %s falhou: revisa um modelo online do opencode, ou o Opus" % model, file=sys.stderr)
+    text, who = oc.ask_fora(prompt)
+    return (text.strip(), who) if text else (None, None)
 
 
 # The lenses (from the goldfish reviewers of Google's elephant-goldfish-model, 2026-11-02 and 2026-11-04): each lens is a

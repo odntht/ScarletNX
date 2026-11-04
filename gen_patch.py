@@ -235,23 +235,31 @@ else:
             "options": {"temperature": float(os.environ.get("SNX_TEMPERATURA", "0.2")), "num_ctx": 32768, "num_predict": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
     _mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
+    _motivo = None
     if not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
-        # M108: no room for the local model in MAX_JANELAS windows: the free opencode models, then Opus (oc.ask_fora).
-        # _call_again then asks the same model
+        _motivo = "sem memoria para o modelo local em 2 janelas"
+    else:
+        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=1800) as r:
+                text = json.load(r)["message"]["content"]
+            if not text.strip():
+                _motivo = "o modelo local deu uma resposta vazia"
+        except (OSError, ValueError, KeyError) as e:
+            _motivo = "o modelo local falhou (%s)" % str(e)[:100]
+    if _motivo:
+        # M108, and the local model that fails (Fernando, 2026-11-04): the free opencode models, then Opus
+        # (oc.ask_fora). _call_again then asks the same model
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
         text, model = oc.ask_fora(SYSTEM + "\n\n" + user)
         if not text:
             open(os.path.join(run, "patch-reply.md"), "w").write("no answer from opencode or Opus\n")
             sys.exit("gen_patch.py: no answer from opencode or Opus")
-        print("gen_patch: sem memoria para o modelo local, respondeu %s" % model, flush=True)
+        print("gen_patch: %s, respondeu %s" % (_motivo, model), flush=True)
         _c = model[len("claude/"):] if model.startswith("claude/") else ""
         oc_user = user if model.startswith("claude/") else oc.sem_jogo(user)
-    else:
-        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=1800) as r:
-            text = json.load(r)["message"]["content"]
 
 
 # Fernando, 2026-10-30: an answer with no diff that names a function or a macro outside the lines it got ("layout_for is
@@ -271,8 +279,16 @@ def _call_again(extra):
     (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
     rq = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(b).encode(),
                                 {"Content-Type": "application/json"})
-    with urllib.request.urlopen(rq, timeout=1800) as r:
-        return json.load(r)["message"]["content"]
+    try:
+        with urllib.request.urlopen(rq, timeout=1800) as r:
+            t = json.load(r)["message"]["content"]
+        if t.strip():
+            return t
+    except (OSError, ValueError, KeyError) as e:
+        print("gen_patch: o modelo local falhou de novo (%s)" % str(e)[:100], flush=True)
+    import oc   # the local model failed: opencode, then Opus
+    t, _ = oc.ask_fora(SYSTEM + "\n\n" + user + extra)
+    return t or ""
 
 
 def _code_it_asks_for(answer):

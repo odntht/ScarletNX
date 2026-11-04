@@ -235,20 +235,29 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
         m = re.search(r"\{.*\}", text, re.S)
         return (m.group(0) if m else text), time.time() - t
     mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
-    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
-        # M108: no room in 2 windows: the free opencode models, then Opus (oc.ask_fora)
+
+    def fora(motivo):
+        # no room in 2 windows (M108), or the local model failed: the free opencode models, then Opus (oc.ask_fora)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
+        print("# %s: %s, responde um modelo online do opencode, ou o Opus" % (model, motivo), file=sys.stderr)
         text, _ = oc.ask_fora(system + "\nAnswer with one JSON object and nothing else, with these keys: " +
                               ", ".join(schema.get("properties", {})) + "\n\n" + user)
         if not text:
             raise RuntimeError("no answer from opencode or Opus in place of %s" % model)
         m = re.search(r"\{.*\}", text, re.S)
         return (m.group(0) if m else text), time.time() - t
+    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
+        return fora("sem memoria em 2 janelas")
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        out = json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            out = json.load(r)
+        if not str(out["message"]["content"]).strip():
+            raise ValueError("empty answer")
+    except (OSError, ValueError, KeyError) as e:
+        return fora("falhou (%s)" % str(e)[:100])
     return out["message"]["content"], time.time() - t
 
 
