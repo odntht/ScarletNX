@@ -860,7 +860,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: ler o tempo de jogo do scan.json de cada lado (ou do ultimo carimbo de tempo do log) e nao comparar fps quando as duas execucoes tem tempos muito diferentes
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-tempo-de-jogo
-- **M106**, aberta: as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
+- **M106**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs the call form of oc.chat (as aplica_melhoria.py uses it) and the function of jsonfix.py, and the files do not show aplica_melhoria.py, oc.py or jsonfix.py.): as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: melhorias.py
