@@ -859,3 +859,44 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: ler o tempo de jogo do scan.json de cada lado (ou do ultimo carimbo de tempo do log) e nao comparar fps quando as duas execucoes tem tempos muito diferentes
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-tempo-de-jogo
+- **M106**, aberta: as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: melhorias.py
+  - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:62-66 (de 15:12 a 16:01, 49 min na trava de memoria para o huihui_ai/qwen3.5-abliterated:27b, e a rodada so andou com a tecla i). As ideias dele (M099 a M101) repetem a M098 ou sao vagas
+  - mudanca: o default de SNX_MELHORIAS_MODELO (melhorias.py:8 e :300) passa a ser claude/claude-opus-5-5, chamado com oc.chat como o aplica_melhoria.py faz. O Opus nao aceita o JSON schema do Ollama: pedir o mesmo JSON no texto e ler com jsonfix.py. "nenhum" continua desligando as ideias
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:melhorias-ideias-opus
+- **M107**, aberta: refazer a probe vma-heaps contra a base, e as 5 probes que so aplicam com -C1
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: probes/vma-heaps.patch, probes/frames-at-break.patch, probes/main-loop-lag.patch, probes/metal-mem.patch, probes/sync-short.patch, probes/thermal.patch
+  - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:15-20 ("vma-heaps (sempre ligada) nao aplica na base: ficou de fora", e as outras 5 com "aplicou com menos contexto (-C1)"), snx-etapas.sh:1922
+  - mudanca: aplicar cada patch na base de iphone (wt-main com os commits de iphone), resolver os conflitos, gerar o patch de novo com contexto inteiro e conferir que todos aplicam sem -C1. A regra: uma probe que sai do build e um defeito, e se refaz logo
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:probes-refazer-base
+  - tentativas: 2 (para uma sessao do Claude Code: refazer o patch precisa do codigo da base, que o aplicador nao ve)
+- **M108**, aberta: a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: memoria_mac.py, gen_patch.py, melhorias.py
+  - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:62-66 (10 janelas de 300 s seguidas, pico de 19,7 a 25,4 GB) e :393-394 e :417-418 (o qwen3.8:27b do gerador esperou de novo, duas vezes)
+  - mudanca: espera() ganha um limite de janelas (SNX_MEM_MAX_JANELAS, default 2) e devolve False quando ele acaba. Nos chamadores, False troca o modelo local por claude/claude-opus-5-5 e diz isso no log. A tecla i e SNX_MEM_GATE=0 continuam iguais
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:memoria-desiste
+- **M109**, aberta: o autorun.txt vai de novo para o iPhone depois de uma queda de conexao do devicectl, antes de parar a rodada
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: snx-etapas.sh
+  - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:36-59 (7 vezes CoreDeviceError 7000, "The connection to the remote device was interrupted"), snx-etapas.sh:1078-1081
+  - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com `xcrun devicectl device info details --device $UDID` (com limite 30) e tentar ate mais 2 vezes. So depois disso gravar o .parou com o erro do devicectl
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:autorun-repete
+- **M110**, aberta: o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_161010/relatorio.md (o plano levou 601 s, a 5b disse "faltam: nada", e o 4b levou mais 414 s), snx-etapas.sh:2714-2717
+  - mudanca: antes do 4b, comparar o valores.txt e o investigacao.json com os da etapa 4. Sem valor novo e sem condicao nova, pular o 4b, manter o plano.json e escrever no relatorio "4b. pulado: a medicao nao trouxe nada novo"
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:plano-4b-so-com-novo
