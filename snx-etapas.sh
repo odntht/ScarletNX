@@ -1996,7 +1996,7 @@ repete_tarde() {
 }
 # uma_run: o veredito na entrada vem de uma run so e precisa de mais 2 (M032): a mesma falha bem mais tarde, ou o pico do
 # footprint que caiu ou subiu 100 MiB (2026-11-03)
-uma_run() { grep -qE '^MUDOU: a mesma falha bem mais tarde|o pico do footprint.*numa run'; }
+uma_run() { grep -qE '^MUDOU: a mesma falha bem mais tarde|o pico do footprint.*numa run|^MUDOU: na cena.*numa run'; }
 # exp_joga_ios REMOTO INI COPIA TITLE_ID SEGUNDOS: uma execucao do jogo no iPhone com o ini do experimento, e o ini de
 # antes volta depois (exp_restaura)
 exp_joga_ios() {

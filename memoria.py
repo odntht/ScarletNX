@@ -62,6 +62,37 @@ def burst_peak(path, after=5.0):
     return None, None
 
 
+CENA_MIB = 3000   # the footprint where the cutscene starts: about 2.5 GiB before it, about 4.1 GiB at the kill
+FP_ANY = re.compile(r"footprint (\d+) MiB")
+
+
+def scene(path):
+    """The cutscene of a run, measured from its start: (the time where the footprint first reaches CENA_MIB, the end of
+    the log or the failure, the footprint samples as (t, MiB)). None when the footprint never gets there. A run that dies
+    by memory caps its peak near the limit of the phone, with or without a change, so the peak alone cannot tell a cut.
+    The time after the start of the scene, and the footprint at a fixed time after it, can (2026-11-04). The samples
+    come from each line with a footprint: the probe each 1.2 s, the resources line each second, the floor lines."""
+    samples, all_rows = [], []
+    for m in map(TS.match, open(path, encoding="utf-8", errors="replace")):
+        if not m:
+            continue
+        t, text = float(m.group(1)), m.group(2)
+        all_rows.append((t, text))
+        if (f := FP_ANY.search(text)):
+            samples.append((t, int(f.group(1))))
+    if not all_rows:
+        return None
+    end = next((t for t, s in all_rows if FAIL.search(s)), all_rows[-1][0])
+    start = next((t for t, f in samples if f >= CENA_MIB and t <= end), None)
+    return (start, end, samples) if start is not None else None
+
+
+def footprint_at(samples, t):
+    """The footprint of the last sample at or before t, None before the first."""
+    got = [f for tt, f in samples if tt <= t]
+    return got[-1] if got else None
+
+
 def growth(series, frac=0.1):
     """series: [(t, v)] in time order. Returns (v_from, v1, t_from, t_to) of a rise, or None with no rise.
     t_from is the last sample still near the first value, t_to the first sample near the last value (frac of the

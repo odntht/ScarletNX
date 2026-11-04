@@ -16,7 +16,7 @@
 # goes to tela.txt (a caller of before 2026-11-03 took a verdict of one run as final)
 import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from memoria import burst_peak, peak_footprint  # noqa: E402
+from memoria import burst_peak, footprint_at, peak_footprint, scene  # noqa: E402
 OUT = []
 PICOS = []   # the peaks, for tela.txt and from it the diary
 
@@ -110,6 +110,36 @@ elif sb == sa or mem:
         elif len(up) >= 2:
             medida = "PIOROU: o pico do footprint subiu %d MiB ou mais em %d de %d runs (%s, contra %d MiB): %s" % (
                 lim, len(up), len(peaks), lista, pa, sb)
+    # the scene measure of a death by memory: the seconds that each run lives after its footprint reaches 3000 MiB, and
+    # its footprint at the moment after the start where the base died. The peak sits at the kill in each run, and a run
+    # that lived 30 s more in the scene was only 1.14 times the base in total, so IGUAL took it (2026-11-04)
+    if not medida and mem:
+        sa_ = scene(os.path.join(r, "jogo.log"))
+        if sa_:
+            base_live = sa_[1] - sa_[0]
+            base_fp = footprint_at(sa_[2], sa_[1])
+            runs = [scene(p) if os.path.isfile(p) else None for p in logs]
+            lives = [x[1] - x[0] if x else None for x in runs]
+            fps = [footprint_at(x[2], x[0] + base_live) if x else None for x in runs]
+            longer = sum(1 for v in lives if v is not None and v >= base_live + 10)
+            lower = sum(1 for f in fps if f is not None and base_fp is not None and f <= base_fp - 150)
+            shorter = sum(1 for v in lives if v is not None and v <= base_live - 10)
+            lista = ", ".join("%.1f s" % v if v is not None else "?" for v in lives)
+            PICOS.append("the scene (footprint from %d MiB): the base lived %.1f s in it, the run%s with the change %s"
+                         % (3000, base_live, "s" if len(lives) > 1 else "", lista))
+            three = os.environ.get("SNX_TEMPOS_EXTRA") is not None
+            if not three and os.environ.get("SNX_REPETE") == "1" and (longer or lower):
+                # one run: snx-etapas.sh sees "numa run" (uma_run) and runs the game 2 more times
+                medida = "MUDOU: na cena, %s contra %.1f s da base, numa run: %s" % (lista, base_live, sb)
+            elif three and longer >= 2:
+                medida = "MELHOROU: o jogo viveu na cena 10 s ou mais alem da base em %d de %d runs (%s, contra %.1f s): %s" % (
+                    longer, len(lives), lista, base_live, sb)
+            elif three and lower >= 2:
+                medida = "MELHOROU: o footprint caiu 150 MiB ou mais no mesmo ponto da cena em %d de %d runs (contra %d MiB): %s" % (
+                    lower, len(fps), base_fp, sb)
+            elif three and shorter >= 2 and base_live >= 12:
+                medida = "PIOROU: o jogo viveu na cena 10 s ou menos que a base em %d de %d runs (%s, contra %.1f s): %s" % (
+                    shorter, len(lives), lista, base_live, sb)
     # the same failure much later is a change (2026-11-02: a patch moved a death by memory from 72 s to 181 s, and the
     # verdict IGUAL dropped it). MUDOU sends it to the review, and the next round starts from it
     ta, tb = a.get("seconds"), b.get("seconds")

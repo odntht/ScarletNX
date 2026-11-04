@@ -111,7 +111,7 @@ fi
 # o veredito pela medida (2026-11-03): o pico do footprint nos 10 s antes da morte da base, numa run e em 3 runs (2 de 3)
 if [ -d "$T/rodada-medida" ]; then
     casos=$((casos + 1))
-    for n in base menos menos-2 mais pouco; do
+    for n in base menos menos-2 mais pouco cena-base cena-vive cena-vive-2 cena-curta; do
         mkdir -p "$OUT/md/$n"; cp "$T/rodada-medida/$n/scan.json" "$OUT/md/$n/"
         cp "$T/rodada-medida/$n/jogo-sintetico.txt" "$OUT/md/$n/jogo.log"
     done
@@ -123,9 +123,15 @@ if [ -d "$T/rodada-medida" ]; then
         SNX_TEMPOS_EXTRA="79.5 80.5" SNX_LOGS_EXTRA="$OUT/md/menos-2/jogo.log $OUT/md/pouco/jogo.log" veredito "$OUT/md/base" "$OUT/md/menos"
         echo "== 3 runs, so 1 com 100 MiB a menos"
         SNX_TEMPOS_EXTRA="80.5 ?" SNX_LOGS_EXTRA="$OUT/md/pouco/jogo.log ?" veredito "$OUT/md/base" "$OUT/md/menos"
+        echo "== a cena (2026-11-04): numa run, o jogo vive 16 s a mais depois de 3000 MiB"; veredito "$OUT/md/cena-base" "$OUT/md/cena-vive"
+        echo "== a cena: 3 runs, 2 vivem 10 s a mais"
+        SNX_TEMPOS_EXTRA="88.5 75.0" SNX_LOGS_EXTRA="$OUT/md/cena-vive-2/jogo.log $OUT/md/cena-curta/jogo.log" veredito "$OUT/md/cena-base" "$OUT/md/cena-vive"
+        echo "== a cena: 3 runs, so 1 vive mais"
+        SNX_TEMPOS_EXTRA="75.0 75.0" SNX_LOGS_EXTRA="$OUT/md/cena-curta/jogo.log $OUT/md/cena-curta/jogo.log" veredito "$OUT/md/cena-base" "$OUT/md/cena-vive"
         echo "== uma_run pede mais 2 runs"
         for v in "MELHOROU: o pico do footprint caiu de 1 para 2 MiB (-1 MiB) nos 10 s antes da morte da base, numa run: x" \
-                 "MELHOROU: o pico do footprint caiu 100 MiB ou mais em 2 de 3 runs (x): x" "MUDOU: a mesma falha bem mais tarde (1 s contra 2 s): x"; do
+                 "MELHOROU: o pico do footprint caiu 100 MiB ou mais em 2 de 3 runs (x): x" "MUDOU: a mesma falha bem mais tarde (1 s contra 2 s): x" \
+                 "MUDOU: na cena, 18.5 s contra 2.5 s da base, numa run: x"; do
             printf '%s: %s\n' "$(printf '%s\n' "$v" | uma_run && echo sim || echo nao)" "${v:0:60}"
         done
     } 2>&1 | sed "s#$OUT/#OUT/#g" > "$OUT/medida.txt"
