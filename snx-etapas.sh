@@ -1166,7 +1166,21 @@ jogar_com_toques() {
     if [ -n "$slog_pid" ]; then
         sleep 3   # the lines of the kill come a moment after the app's end
         kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null
-        k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam' | tail -1)
+        k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+        # no kill in the live capture of an app that died: the log archive of the phone, from the start of the run
+        # (Fernando, 2026-11-03: "poe o 2"). It holds what the live relay drops, as the kill of 15:54 showed. About
+        # 35 s and 300 MB for each minute, in a folder that goes at once
+        if [ -z "$k" ] && { [ -n "$morre" ] || [ "$fim" = crash ]; }; then
+            local arq; arq=$(mktemp -d)
+            if limite 240 idevicesyslog -n -u "$UDID" archive "$arq/a.tar" --start-time "$(stat -f %m "$dir/.inicio")" > /dev/null 2>&1 &&
+                mkdir -p "$arq/a.logarchive" && tar -xf "$arq/a.tar" -C "$arq/a.logarchive" 2> /dev/null; then
+                rm -f "$arq/a.tar"
+                /usr/bin/log show --archive "$arq/a.logarchive" --style syslog --predicate 'eventMessage CONTAINS[c] "scarletnx" AND (eventMessage CONTAINS[c] "exceeded" OR eventMessage CONTAINS[c] "killing" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "termination reported" OR eventMessage CONTAINS[c] "Process exited")' 2> /dev/null |
+                    grep -a -v -E 'state update|SUPPRESSING|reaper|^Timestamp' | sed 's/^/[archive] /' >> "$dir/syslog.txt"
+                k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+            fi
+            rm -rf "$arq"
+        fi
         [ -n "$k" ] && info "O iOS fechou o app: ${k:0:220} (syslog.txt)"
     fi
     # o relatorio de memoria do iOS (JetsamEvent): o footprint e o limite do app na hora em que o iOS o fechou. So com
