@@ -1155,24 +1155,22 @@ jogar_com_toques() {
     # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most
     # also a run that ends on its time with the log stopped at the last read (2026-11-03 22:54: the log stopped at 84.9 s,
     # the time ended first, and the capture stopped before the kill)
-    local morre=""
-    # a run that ended on its time with a log that moved at the last read: one read more after 10 s. A log that did not
-    # move is an app that dies (2026-11-04 01:24: the log stopped at 73 s, between two reads, and the kill came later)
-    if [ "$fim" = ran ] && [ "${parado:-0}" -lt 1 ]; then
-        sleep 10
-        if phone_get "$glog" "$dir/game.log"; then
-            u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
-            [ -n "$u" ] && [ "$u" = "${u_antes:-}" ] && parado=1
-        fi
-    fi
-    if [ "$fim" = parado ] || { [ "$fim" = ran ] && [ "${parado:-0}" -ge 1 ]; }; then
-        morre=1
-        local espera_fim=0
-        while [ $espera_fim -lt 90 ] &&
-            limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | grep -qi 'scarletnx.app/scarletnx'; do
-            sleep 5; espera_fim=$((espera_fim + 5))
+    local morre="" espera_fim=0
+    # each run that did not crash waits until the app is gone, 90 s at most, with the capture still on: the kill comes
+    # after the log stops, and the log can stop after the run's time (2026-11-04 03:27: the app died after the time of
+    # the run, and the capture had stopped). An app gone in the wait is an app that died
+    if [ "$fim" != crash ]; then
+        local lista vivo=""
+        while [ $espera_fim -lt 90 ]; do
+            lista=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
+            [ -n "$lista" ] || { vivo=desconhecido; break; }   # no answer: no death to say
+            printf '%s' "$lista" | grep -qi 'scarletnx.app/scarletnx' || { vivo=""; break; }
+            vivo=1; sleep 5; espera_fim=$((espera_fim + 5))
         done
-        printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the stopped log to the app's end
+        if [ -z "$vivo" ]; then
+            morre=1
+            printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the end of the run to the app's end
+        fi
     fi
     if [ -n "$slog_pid" ]; then
         sleep 3   # the lines of the kill come a moment after the app's end
