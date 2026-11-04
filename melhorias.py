@@ -5,7 +5,9 @@
 # First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
 # An entry that already exists (the same key, or the same idea in other words) does not go in again.
 # TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
-# Env: SNX_MELHORIAS_MODELO (default huihui_ai/qwen3.5-abliterated:27b, which takes a JSON schema (qwen3.8:27b answers 501, 2026-11-02), "nenhum" for no model).
+# Env: SNX_MELHORIAS_MODELO (default claude/claude-opus-5-5 through oc.chat, with the JSON shape in the prompt: the
+# huihui_ai/qwen3.5-abliterated:27b waited 49 min for memory and gave vague ideas, 2026-11-04. An Ollama model still
+# takes the JSON schema. "nenhum" for no model).
 # Prints one line for each new entry. On an error it prints one line that starts with "melhorias: erro" and exits 1:
 # the caller writes that line into the round report and the round continues.
 import fcntl, glob, json, os, re, statistics, sys, tempfile, time
@@ -294,20 +296,29 @@ Do not repeat an idea of the list of existing ideas. Answer in Portuguese."""
 SCHEMA = {"type": "object", "properties": {"ideas": {"type": "array", "items": {"type": "object", "properties": {
     "idea": {"type": "string"}, "file": {"type": "string"}, "evidence": {"type": "string"}, "change": {"type": "string"}},
     "required": ["idea", "file", "evidence", "change"]}}}, "required": ["ideas"]}
+# Claude Code takes no JSON schema: an example with values goes in the prompt (as in plan.py)
+EXAMPLE = '{"ideas": [{"idea": "text", "file": "name.py", "evidence": "text", "change": "text"}]}'
 
 
 def model_ideas(existing):
-    model = os.environ.get("SNX_MELHORIAS_MODELO", "huihui_ai/qwen3.5-abliterated:27b")
+    model = os.environ.get("SNX_MELHORIAS_MODELO", "claude/claude-opus-5-5")
     if model == "nenhum":
         return []
-    import classify
     rp = os.path.join(run, "relatorio.md")
     text = "\n".join(read_lines(rp))[-12000:]
     files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "*.sh")))
     user = "Files of the pipeline: %s\n\nExisting ideas:\n%s\n\nThe report of the round:\n%s" % (
         ", ".join(files), "\n".join("- " + e["ideia"] for e in existing) or "none", text)
-    answer, _ = classify.ask(model, None, system=SYSTEM, schema=SCHEMA, user=user, num_predict=4096, timeout=900)
-    ideas = json.loads(answer).get("ideas") or []
+    if model.startswith("claude/"):
+        # Claude Code (oc.chat, as aplica_melhoria.py): no JSON schema, so the shape goes in the prompt
+        import oc, jsonfix
+        answer = oc.chat(model, SYSTEM + "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE,
+                         user, timeout=900)
+        ideas = jsonfix.loads(answer).get("ideas") or []
+    else:
+        import classify
+        answer, _ = classify.ask(model, None, system=SYSTEM, schema=SCHEMA, user=user, num_predict=4096, timeout=900)
+        ideas = json.loads(answer).get("ideas") or []
     rep_lines = read_lines(rp)
     out = []
     for x in ideas:
