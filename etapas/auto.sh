@@ -54,14 +54,25 @@ etapa_auto() {
             if [ -n "$fora" ]; then
                 info "Commits de $ACEITOS_BRANCH que nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD):$fora. Rebase num worktree temporario, com o Opus nos conflitos (uns 30 min com o build)..."
                 [ -s "$acum" ] && { git -C "$acu" apply -R --recount "$acum" || git -C "$acu" checkout -q -- .; }
-                . "$HERE/base_main.sh"
-                antes_de_pesar "o build"
-                if ! rebase_alvo "$src0" "$ACEITOS_BRANCH" "$ACEITOS_WT" "$acum" "$RODADAS/rebase-alvo.txt" ||
-                    ! git -C "$acu" apply --recount "$acum"; then
-                    erro "O rebase de $ACEITOS_BRANCH parou: ${REBASE_PAROU:-o diff do rebase nao aplica na $acu} ($RODADAS/rebase-alvo.txt). A passada nao monta uma base sem esse commit."
-                    pausa; return
+                # M111: o rebase da mesma ponta da branch sobre a mesma main sai do cache (2026-11-04: duas passadas
+                # refizeram o mesmo rebase, uns 30 min cada). Fora de $RODADAS: cada pasta la e uma rodada. A chave tem
+                # os dois sha, entao um commit novo na branch ou uma main nova faz o rebase de novo
+                local cache
+                cache=$HERE/rebase-cache/${TARGET:-ios}/$(git -C "$src0" rev-parse HEAD)-$(git -C "$ACEITOS_WT" rev-parse "$ACEITOS_BRANCH").diff
+                if [ -s "$cache" ] && git -C "$acu" apply --check --recount "$cache" 2>/dev/null; then
+                    cp "$cache" "$acum" && git -C "$acu" apply --recount "$acum"
+                    ok "Rebase: do cache ($cache), sem refazer."
+                else
+                    . "$HERE/base_main.sh"
+                    antes_de_pesar "o build"
+                    if ! rebase_alvo "$src0" "$ACEITOS_BRANCH" "$ACEITOS_WT" "$acum" "$RODADAS/rebase-alvo.txt" ||
+                        ! git -C "$acu" apply --recount "$acum"; then
+                        erro "O rebase de $ACEITOS_BRANCH parou: ${REBASE_PAROU:-o diff do rebase nao aplica na $acu} ($RODADAS/rebase-alvo.txt). A passada nao monta uma base sem esse commit."
+                        pausa; return
+                    fi
+                    mkdir -p "${cache%/*}" && cp "$acum" "$cache"
+                    ok "Rebase: os commits de $ACEITOS_BRANCH aplicam na main, com check_compile.py e build OK ($RODADAS/rebase-alvo.txt)."
                 fi
-                ok "Rebase: os commits de $ACEITOS_BRANCH aplicam na main, com check_compile.py e build OK ($RODADAS/rebase-alvo.txt)."
                 dentro=$(git -C "$ACEITOS_WT" rev-list --count "$mb..$ACEITOS_BRANCH") fora=""
             fi
             if [ "$dentro" -gt 0 ]; then
