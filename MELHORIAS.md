@@ -667,7 +667,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code (singapore)
   - feita: sessao Claude Code, commit b7667ee (o Fernando pediu em 2026-11-04)
   - chave: sessao:feature-fps
-- **M082**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/shader/spirv_translate.c)
+- **M082**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change: `earlier` reads the plano.json of earlier runs with the same scan signature, the prompt gives each plan with the verdict IGUAL, and `_refuted()` asks again for a new ): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/shader/spirv_translate.c)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: plan.py
@@ -723,3 +723,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a função de construção do prompt em `aplica_melhoria.py` para incluir a leitura e o anexo do conteúdo dos arquivos `relatorio.md` e `.err` gerados pela etapa 4 antes de enviar a solicitação ao modelo. Isso garante que o modelo tenha acesso aos dados de diagnóstico necessários para identificar a causa da espera, em vez de depender apenas de metadados.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de relatório e erro da etapa 
+- **M089**, aberta: O pipeline deve integrar os arquivos de diagnóstico da etapa 5 na entrada do modelo para elucidar as causas de atrasos significativos nessa fase.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:3
+  - mudanca: Atualizar a lógica de ingestão de dados em `aplica_melhoria.py` para incluir os arquivos de saída da etapa 5, especificamente os logs de `write_probe.py` e `etapa_medir`. Essa alteração permitirá que o modelo correlacione o tempo de execução de 938s com eventos específicos registrados nesses arquivos, evitando conclusões baseadas em suposições.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve integrar os arquivos de diagnóstico da etapa N na entr
