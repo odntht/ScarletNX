@@ -851,7 +851,8 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando o git apply falha na wt-main, tentar de novo sobre a origin/main. Se aplicar, dizer no relatorio que a wt-main esta atras e nao gerar o comentario. Se falhar nas duas, pedir o rebase citando a origin/main
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-apply-origin-main
-- **M105**, aberta: o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
+  - tentativas: 2 (a ultima: revisao: PROBLEM: in the "wt-main is behind" case, `mini-pr.sh:56` still writes a non-empty `teste.txt`, so `testar-prs.sh:67` marks the PR as tested in `prs/testados.tsv`. The PR is then never tested again. This is the same defect the previous review found (MELHORIAS.md:854). The new diff does not fix it. 1)
+- **M105**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: scan.json gives "seconds" as None, and the files do not show which scan.json field or which log timestamp format holds the real game time, and the entry gives no threshold for "muito diferentes".): o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: veredito.py, pr_relatorio.py
