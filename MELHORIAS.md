@@ -715,7 +715,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o `plan.py` para monitorar o tempo de execução da etapa de planejamento. Se o tempo exceder um limiar definido (ex: 1800s), o script deve expandir o plano para incluir uma etapa de diagnóstico adicional focada na análise de recursos antes de prosseguir para a geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve considerar o tempo excessivo de execução 
-- **M088**, aberta: O pipeline deve garantir que os arquivos de relatório e erro da etapa 4 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera.
+- **M088**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve garantir que os arquivos de relatório e erro da etapa 4 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -723,7 +723,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a função de construção do prompt em `aplica_melhoria.py` para incluir a leitura e o anexo do conteúdo dos arquivos `relatorio.md` e `.err` gerados pela etapa 4 antes de enviar a solicitação ao modelo. Isso garante que o modelo tenha acesso aos dados de diagnóstico necessários para identificar a causa da espera, em vez de depender apenas de metadados.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de relatório e erro da etapa 
-- **M089**, aberta: O pipeline deve integrar os arquivos de diagnóstico da etapa 5 na entrada do modelo para elucidar as causas de atrasos significativos nessa fase.
+- **M089**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada, e o relatorio tem a linha de etapa lenta com os tempos): O pipeline deve integrar os arquivos de diagnóstico da etapa 5 na entrada do modelo para elucidar as causas de atrasos significativos nessa fase.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -731,7 +731,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar a lógica de ingestão de dados em `aplica_melhoria.py` para incluir os arquivos de saída da etapa 5, especificamente os logs de `write_probe.py` e `etapa_medir`. Essa alteração permitirá que o modelo correlacione o tempo de execução de 938s com eventos específicos registrados nesses arquivos, evitando conclusões baseadas em suposições.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve integrar os arquivos de diagnóstico da etapa N na entr
-- **M090**, aberta: O pipeline deve evitar a rejeição de melhorias que já foram implementadas no planejador, verificando o histórico de mudanças no arquivo plano.json antes de submeter ao modelo.
+- **M090**, descartada (2026-11-04, sessao Claude Code: o SKIP do aplica_melhoria ja descarta uma entrada que o codigo ja faz, com o motivo): O pipeline deve evitar a rejeição de melhorias que já foram implementadas no planejador, verificando o histórico de mudanças no arquivo plano.json antes de submeter ao modelo.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -739,7 +739,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma etapa de pré-validação em `aplica_melhoria.py` que compara a descrição da melhoria proposta com as alterações recentes registradas no `plano.json` e no histórico de execuções anteriores. Se a melhoria já estiver presente na lógica do planejador, o sistema deve pular a submissão ao modelo e registrar a melhoria como 'já implementada'.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve evitar a rejeição de melhorias que já foram implementa
-- **M091**, aberta: O pipeline deve incluir explicitamente os arquivos relatorio.md e .err da rodada atual na entrada da etapa de aplicação de melhorias para permitir a análise precisa das causas de espera.
+- **M091**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve incluir explicitamente os arquivos relatorio.md e .err da rodada atual na entrada da etapa de aplicação de melhorias para permitir a análise precisa das causas de espera.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -747,7 +747,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a função de carregamento de contexto em aplica_melhoria.py para ler e anexar o conteúdo dos arquivos relatorio.md e .err da rodada corrente antes de enviar o prompt ao modelo. Isso garantirá que o modelo tenha acesso aos logs detalhados necessários para diagnosticar as causas de espera nas etapas específicas.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve incluir explicitamente os arquivos relatorio.md e .err
-- **M092**, aberta: A etapa de aplicação de melhorias deve integrar os dados de tempos da etapa 5 (tempos.tsv) na entrada do modelo para investigar causas de atrasos prolongados.
+- **M092**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada, e o relatorio tem a linha de etapa lenta com os tempos): A etapa de aplicação de melhorias deve integrar os dados de tempos da etapa 5 (tempos.tsv) na entrada do modelo para investigar causas de atrasos prolongados.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -755,7 +755,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o script para incluir a leitura e o processamento do arquivo tempos.tsv, especificamente filtrando as linhas correspondentes à etapa 5, e injetar essas métricas no prompt de entrada. Isso permitirá ao modelo correlacionar o tempo de execução com os eventos registrados nos logs para identificar gargalos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de aplicação de melhorias deve integrar os dados de tempos da 
-- **M093**, aberta: A entrada da etapa de aplicação de melhorias deve ser expandida para incluir os arquivos de relatório e erro da rodada, bem como as linhas de tempos.tsv, para permitir a análise completa das causas de espera na etapa 1.
+- **M093**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): A entrada da etapa de aplicação de melhorias deve ser expandida para incluir os arquivos de relatório e erro da rodada, bem como as linhas de tempos.tsv, para permitir a análise completa das causas de espera na etapa 1.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
@@ -763,7 +763,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Reestruturar o módulo de preparação de entrada em aplica_melhoria.py para garantir que, além dos arquivos padrão, os arquivos relatorio.md, .err e a seção relevante de tempos.tsv sejam sempre anexados ao contexto do prompt. Isso resolverá a lacuna de informações que impede o diagnóstico preciso das esperas na etapa 1.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a entrada da etapa de aplicação de melhorias deve ser expandida para i
-- **M094**, aberta: O pipeline deve garantir que os arquivos de diagnóstico da etapa 7 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera entre os painéis.
+- **M094**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve garantir que os arquivos de diagnóstico da etapa 7 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera entre os painéis.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: aplica_melhoria.py
