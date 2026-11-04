@@ -9,6 +9,9 @@ set -uo pipefail
 {
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+# o Mac acordado enquanto o script roda, tambem no menu e nas etapas uma por uma (Fernando, 2026-11-04). -w: o
+# caffeinate sai junto com o script. Os testar-*.sh ja tem o deles, e dois juntos nao fazem mal
+caffeinate -dimsu -w $$ &
 . "$HERE/lib/config.sh"
 . "$HERE/lib/menu.sh"
 . "$HERE/etapas/log-scan.sh"
