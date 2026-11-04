@@ -84,8 +84,12 @@ if pulado and first.startswith("PASSOU") and not pulado.startswith("o PR nao mud
 if b:
     # veredito.py says "o fps nao compara" when one run has less than half the seconds of game of the other
     nofps = "o fps nao compara" in verdict
-    en += ["- Before (main): %s%s." % (result(a), ", %s fps" % fa if fa and not nofps else ""),
-           "- With the PR: %s%s." % (result(b), ", %s fps" % fb if fb and not nofps else "")]
+    # with 3 runs on each side (M102) the scan and the fps are of the first run only: say so, or a clean first run
+    # reads as the result when 2 of 3 runs failed (pr1141, 2026-11-04)
+    first_of = ", run 1 of %s" % _n.group(2) if _n else ""
+    en += ["- Before (main)%s: %s%s." % (first_of, result(a), ", %s fps" % fa if fa and not nofps else ""),
+           "- With the PR%s: %s%s." % (", run 1 of %s" % _n.group(4) if _n else "", result(b),
+                                       ", %s fps" % fb if fb and not nofps else "")]
     if game_en:
         en.append("- Result: %s" % game_en)
 # mini-pr.sh: the patch fails on the wt-main but applies on origin/main, so the PR has no fault and gets no comment
