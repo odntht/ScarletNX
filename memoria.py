@@ -11,6 +11,11 @@
 #   vulkan: out of memory, heap N (device local): use U MiB, ... (the same, from the runtime since bb0ba146)
 #   resources: footprint F MiB, may still take M MiB, Metal X of Y MiB, ...               (iOS, each 5 s)
 #   [console] [mvk-error] VK_ERROR_OUT_OF_DEVICE_MEMORY: ... of size N bytes.             (the app console, at the end)
+#   probe: vk alloc ...; device memory of VMA D MiB, images alive I MiB; ...            (vk-allocs, each big allocation)
+#   probe: vk ring R of slot S from A to B MiB for K KiB ...; the slot keeps N dead objects, X MiB of memory, ...;
+#     rings of all slots T MiB                                                            (vk-allocs, each ring growth)
+#     The planner saw no use of the GPU memory before 2026-11-04: VMA held 1830 MiB at the cutscene's death, of which the
+#     images alive were 655 MiB and the rings 480 MiB, and each plan went to the descriptor pools
 # The failure is the first "probe: oom", "vulkan: out of memory", Vulkan out-of-memory, FATAL, crash or abort line. With none, the end of the log.
 # Prints nothing when the log has none of these lines.
 import re, sys
@@ -82,6 +87,11 @@ def say(name, g, unit=""):
     return "%s %d to %d%s (%+d%s) in %.2f s (%.2f to %.2f s)" % (name, v0, v1, u, v1 - v0, u, b - a, a, b)
 
 
+ALLOC = re.compile(r"probe: vk alloc .*?device memory of VMA (\d+) MiB, images alive (\d+) MiB")
+RING = re.compile(r"probe: vk ring (\w+) of slot (\d+) from (\d+) to (\d+) MiB for (\d+) KiB.*?keeps (\d+) dead objects, "
+                  r"(\d+) MiB of memory.*?rings of all slots (\d+) MiB")
+
+
 def main():
     path = sys.argv[1]
     secs = float(sys.argv[2]) if len(sys.argv) > 2 else 10.0
@@ -113,7 +123,22 @@ def main():
         elif (m := RES.search(s)):
             res.append((t, *map(int, m.groups())))
     mvk = [int(m.group(1)) for l in console if (m := MVK_OOM.search(l))]
+    # these come at a burst, not each second: the last one before the end, and the ring growths of the last 30 s
+    # (the rings of the cutscene grew 20 s before its death, out of the window of 10 s)
+    allocs = [(t, int(m.group(1)), int(m.group(2))) for t, s in rows if t <= end and (m := ALLOC.search(s))]
+    rings = [(t, *m.groups()) for t, s in rows if end - 30 <= t <= end and (m := RING.search(s))]
     out = []
+    # what the GPU memory of VMA holds by use: images, rings, and the rest (buffers, readback)
+    if allocs:
+        t, vma, img = allocs[-1]
+        r_all = int(rings[-1][8]) if rings else None
+        out.append("memory: at %.2f s VMA holds %d MiB: images alive %d MiB, %s" % (
+            t, vma, img, "rings of all slots %d MiB, the rest (buffers, readback) %d MiB" % (r_all, vma - img - r_all)
+            if r_all is not None else "the rest (rings, buffers, readback) %d MiB" % (vma - img)))
+    # each ring that grew, with what its slot keeps dead: a ring doubles for one request
+    for t, name, slot, a, b, kib, dead_n, dead_mib, r_all in rings[-4:]:
+        out.append("memory: at %.2f s ring %s of slot %s grew from %s to %s MiB for a request of %d KiB; the slot keeps "
+                   "%s dead objects (%s MiB); rings of all slots %s MiB" % (t, name, slot, a, b, int(kib), dead_n, dead_mib, r_all))
     # the descriptor pools: the count of the samples of heap 0, then each pool made, then the count at the oom
     ps = [(t, p) for t, _, _, _, _, p in heaps.get(0, [])] + pools + ([oom_pools] if oom_pools else [])
     ps.sort()
@@ -164,7 +189,7 @@ def main():
             len(mvk), ", ".join("%d MiB x%d" % (b >> 20, n) if b >= 1 << 20 else "%d bytes x%d" % (b, n)
                                 for b, n in sorted(sizes.items(), reverse=True))))
     # only resources lines with no change and no failure: no memory fact
-    if out and not (heaps or ooms or pools or mvk or proc) and all("at %.2f s footprint" % res[-1][0] in l for l in out):
+    if out and not (heaps or ooms or pools or mvk or proc or allocs or rings) and all("at %.2f s footprint" % res[-1][0] in l for l in out):
         return
     if out:
         print("memory: the window is %.2f to %.2f s, %s" % (

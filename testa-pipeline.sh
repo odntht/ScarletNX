@@ -261,6 +261,13 @@ if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/snx-lab/wt-main/tests
     printf '%s\n' "saida: 0" "aplica: sim" "snx-test-lab-novo" > "$OUT/testador.esperado"
     compara testador "$OUT/testador.txt" "$OUT/testador.esperado" || falhas=$((falhas + 1))
 fi
+# a memoria dos rings e das imagens (memoria.py): o uso da memoria do VMA e cada ring que cresceu nos ultimos 30 s
+if [ -f "$T/rodada-memoria-rings/esperado.txt" ]; then
+    casos=$((casos + 1))
+    cp "$T/rodada-memoria-rings/jogo.txt" "$OUT/rings.log"   # .txt in git: .gitignore takes every *.log
+    python3 -I "$HERE/memoria.py" "$OUT/rings.log" > "$OUT/rings.txt" 2>&1
+    compara memoria-rings "$OUT/rings.txt" "$T/rodada-memoria-rings/esperado.txt" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

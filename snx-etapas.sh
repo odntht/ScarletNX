@@ -2011,7 +2011,10 @@ memoria_nos_fatos() {
     local mem sis
     [ -s "$RUN/jogo.log" ] || return 0
     # what iOS said about the run (sistema_da_run): the kill, the memory report, MetricKit, the launcher's lines
-    sis=$(grep -a '^\[system\] ' "$RUN/jogo.log" | head -40)
+    # without the lines that every run has the same (the address space of the start) and with the last 2 "threads:"
+    # lines alone: on 2026-11-04 the 40 lines had 9 of the start and 7 of threads, and no line on the GPU memory
+    sis=$( { grep -a '^\[system\] ' "$RUN/jogo.log" | grep -a -v -E "\] (memory: (the task's address space|[0-9]+ [GK]iB of address space|[0-9]+ KiB host pages|no traps)|metrickit: subscribed|threads:)"
+             grep -a '^\[system\] threads:' "$RUN/jogo.log" | tail -2; } | head -40)
     if [ -n "$sis" ] && ! grep -qF '[system] ' "$RUN/fatos.txt" 2>/dev/null; then
         printf '%s\n' "$sis" >> "$RUN/fatos.txt"
         [ -n "${AUTO:-}" ] && rel "historico: o que o iOS disse da run entra nos fatos ($(printf '%s\n' "$sis" | grep -c .) linhas [system])"
@@ -2866,7 +2869,7 @@ PY
                 continue
             fi
             painel 8 "o build e o ctest com o patch do $modelo" "$nger"
-            TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
+            AUTO_REPLY=memory etapa_teste
             rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
             [ -s "$RUN/teste-novo.txt" ] && rel "8t. $modelo: $(head -1 "$RUN/teste-novo.txt" | cut -c1-140)"
             # 8t (M080): o teste novo falha com o patch. O mesmo gerador recebe a saida e o teste, uma vez, e o mesmo
@@ -2880,7 +2883,7 @@ PY
                     cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                     : > "$RUN/teste.txt"
                     painel 8 "o build e o ctest com o patch do $modelo, depois do teste novo" "$nger"
-                    SNX_TESTADOR_REUSA=1 TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
+                    SNX_TESTADOR_REUSA=1 AUTO_REPLY=memory etapa_teste
                     rel "8t. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null), $(head -1 "$RUN/teste-novo.txt" 2>/dev/null | cut -c1-100)"
                 else
                     rel "8t. $modelo: sem patch novo que aplique"
@@ -2900,7 +2903,7 @@ PY
                     cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                     : > "$RUN/teste.txt"
                     painel 8 "o build e o ctest com o patch do $modelo, com os nomes da arvore" "$nger"
-                    TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
+                    AUTO_REPLY=memory etapa_teste
                     rel "8n. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
                 else
                     rel "8n. $modelo: sem patch novo que aplique"
@@ -3175,7 +3178,8 @@ teste_novo_roda() {   # NAO_COMPILA, PASSA ou FALHA do lab_novo na $TESTE de ago
 testador_novo() {
     [ "${SNX_TESTADOR:-on}" = off ] && return 0
     tem plano.json || return 0
-    local modelo=${TESTADOR:-${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5}} alvo sem com
+    # Opus writes the test, not the generator's local model: qwen3.6 looped before === CMAKE (Fernando, 2026-11-04)
+    local modelo=${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5} alvo sem com
     if [ -z "${SNX_TESTADOR_REUSA:-}" ] || [ ! -s "$RUN/teste-novo.diff" ]; then
         rm -f "$RUN/teste-novo.diff"
         if ! python3 -I -B "$HERE/write_test.py" "$modelo" "$RUN" "$TESTE" > "$RUN/teste-novo-gera.txt" 2>&1; then
