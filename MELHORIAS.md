@@ -699,7 +699,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o `review_patch.py` para bloquear a passagem para a etapa de teste (etapa 8) se o patch for rejeitado por falta de implementação de lógica crítica, forçando uma nova iteração de geração de patch antes de qualquer compilação.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de todos os geradores de patc
-- **M086**, aberta: A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+- **M086**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already does this check: it exits 1 when the CMake lines have no add_executable of lab_novo.c or no add_test NAME lab_novo, and a generated skeleton needs a format that the files do not ): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: write_test.py
