@@ -1076,10 +1076,23 @@ jogar_com_toques() {
         phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
         # o build de lab abre o jogo de Documents/autorun.txt (probes/_autorun-ios.patch) e apaga o arquivo
         printf '%s\n' "$gid" > "$dir/autorun.txt"
-        if ! phone_put "$dir/autorun.txt" "Documents/autorun.txt"; then
-            printf '%s\n' "o autorun.txt nao foi para o iPhone (o iPhone responde?)" > "$HOME/snx-lab/iphone/runs/.parou"
-            return 1
-        fi
+        # a queda de conexao do devicectl (CoreDeviceError 7000, "The connection to the remote device was interrupted",
+        # 2026-11-04 15:07) parou a rodada na primeira falha. Agora: 30 s, o iPhone conferido (devicectl-info.txt) e mais
+        # 2 tentativas. O .parou leva a ultima linha do erro do devicectl (autorun.err)
+        local tent_a erro_a
+        for tent_a in 1 2 3; do
+            phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" && break
+            if [ "$tent_a" -eq 3 ]; then
+                erro_a=$(grep -v -E '^[[:space:]-]*$' "$dir/autorun.err" | tail -1 | sed 's/^[[:space:]]*//')
+                printf '%s\n' "o autorun.txt nao foi para o iPhone depois de 3 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$HOME/snx-lab/iphone/runs/.parou"
+                return 1
+            fi
+            aviso "O autorun.txt nao foi para o iPhone (tentativa $tent_a de 3): espero 30 s e confiro o iPhone."
+            sleep 30
+            limite 30 xcrun devicectl device info details --device "$UDID" >> "$dir/devicectl-info.txt" 2>&1 || :
+        done
+        # ta de novo: sem isso o duracao.txt conta a espera das tentativas, e a rodada parece uma morte do app
+        ta=$(date +%s)
         if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
             limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
         else
