@@ -1156,6 +1156,15 @@ jogar_com_toques() {
     # also a run that ends on its time with the log stopped at the last read (2026-11-03 22:54: the log stopped at 84.9 s,
     # the time ended first, and the capture stopped before the kill)
     local morre=""
+    # a run that ended on its time with a log that moved at the last read: one read more after 10 s. A log that did not
+    # move is an app that dies (2026-11-04 01:24: the log stopped at 73 s, between two reads, and the kill came later)
+    if [ "$fim" = ran ] && [ "${parado:-0}" -lt 1 ]; then
+        sleep 10
+        if phone_get "$glog" "$dir/game.log"; then
+            u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
+            [ -n "$u" ] && [ "$u" = "${u_antes:-}" ] && parado=1
+        fi
+    fi
     if [ "$fim" = parado ] || { [ "$fim" = ran ] && [ "${parado:-0}" -ge 1 ]; }; then
         morre=1
         local espera_fim=0
