@@ -867,7 +867,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o default de SNX_MELHORIAS_MODELO (melhorias.py:8 e :300) passa a ser claude/claude-opus-5-5, chamado com oc.chat como o aplica_melhoria.py faz. O Opus nao aceita o JSON schema do Ollama: pedir o mesmo JSON no texto e ler com jsonfix.py. "nenhum" continua desligando as ideias
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:melhorias-ideias-opus
-- **M107**, aberta: refazer a probe vma-heaps contra a base, e as 5 probes que so aplicam com -C1
+- **M107**, feita (commit 09a2841): refazer a probe vma-heaps contra a base, e as 5 probes que so aplicam com -C1
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: probes/vma-heaps.patch, probes/frames-at-break.patch, probes/main-loop-lag.patch, probes/metal-mem.patch, probes/sync-short.patch, probes/thermal.patch
@@ -875,7 +875,6 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: aplicar cada patch na base de iphone (wt-main com os commits de iphone), resolver os conflitos, gerar o patch de novo com contexto inteiro e conferir que todos aplicam sem -C1. A regra: uma probe que sai do build e um defeito, e se refaz logo
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:probes-refazer-base
-  - tentativas: 2 (para uma sessao do Claude Code: refazer o patch precisa do codigo da base, que o aplicador nao ve)
 - **M108**, aberta: a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
