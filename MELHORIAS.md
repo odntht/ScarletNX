@@ -859,7 +859,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o scan.json do mini da "seconds": null. Quando seconds e null, o veredito.py soma os "over 5.0 s" das linhas "perf: N frames a second over 5.0 s" do log do jogo (jogo.log e jogo-com-patch.log) e usa essa soma como segundos de jogo. Nao comparar fps quando um lado tem menos da metade dos segundos do outro, e dizer isso no veredito
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-tempo-de-jogo
-- **M106**, aberta: as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
+- **M106**, feita (commit 1d07e5d, pelo pipeline): as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: melhorias.py
