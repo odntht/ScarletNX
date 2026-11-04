@@ -1,37 +1,24 @@
-# base_main.sh: each pass starts from the newest main (Fernando, 2026-10-31). Source it after the pass takes its lock.
+# base_main.sh: the passes use the local wt-main as it is. Fernando, 2026-11-04: main moves too much, and each move gave
+# conflicts in the iPhone commits, so a pass no longer moves wt-main to origin/main. It only says how far behind it is.
 #
-#   atualiza_main LOG   fetches origin and moves wt-main to origin/main, when no other pass runs. One line in LOG
+#   atualiza_main LOG   fetches origin, and writes one line in LOG with the number of commits that wt-main is behind
+#                       origin/main. It never moves wt-main. It builds wt-main for macOS when that build is missing or old
 #
-# wt-main is the base of every pass (Mac, simulator, iPhone). A pass that runs reads its HEAD at step 8, so the move
-# waits for a time when no other pass holds testes/.lock, testes/.lock-ios or testes/.pesado. The patches that the
-# rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of the new main.
+# To move wt-main by hand: git -C ~/snx-lab/wt-main checkout --detach origin/main, with no pass running.
+# The patches that the rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of wt-main.
 atualiza_main() {
-    local log=$1 w=$HOME/snx-lab/wt-main t=$HOME/snx-lab/logcls/testes l antes depois outro=""
-    for l in "$t/.lock" "$t/.lock-ios"; do
-        [ -d "$l" ] || continue
-        grep -q "PID $$," "$l/dono" 2>/dev/null && continue
-        outro="$outro $(basename "$l")"
-    done
-    [ -d "$t/.pesado" ] && outro="$outro .pesado"
-    antes=$(git -C "$w" rev-parse --short=8 HEAD)
-    if [ -n "$outro" ]; then
-        echo "== $(date +%H:%M) main: outra passada roda ($outro), a wt-main fica em $antes" | tee -a "$log"
-        return 0
-    fi
-    if [ -n "$(git -C "$w" status --porcelain --untracked-files=no)" ]; then
-        echo "== $(date +%H:%M) main: a wt-main tem mudancas, fica em $antes (git -C $w diff)" | tee -a "$log"
-        return 0
-    fi
-    if ! git -C "$w" fetch -q origin 2>> "$log"; then
-        echo "== $(date +%H:%M) main: o fetch falhou (rede?), a wt-main fica em $antes" | tee -a "$log"
-        return 0
-    fi
-    git -C "$w" checkout -q --detach origin/main
+    local log=$1 w=$HOME/snx-lab/wt-main t=$HOME/snx-lab/logcls/testes depois atras
     depois=$(git -C "$w" rev-parse --short=8 HEAD)
-    if [ "$antes" = "$depois" ]; then
-        echo "== $(date +%H:%M) main: a wt-main ja esta na main de agora ($depois)" | tee -a "$log"
+    # a fetch only moves origin/main, not the checkout, so it is safe while another pass runs
+    if git -C "$w" fetch -q origin 2>> "$log"; then
+        atras=$(git -C "$w" rev-list --count HEAD..origin/main)
+        if [ "$atras" -gt 0 ]; then
+            echo "== $(date +%H:%M) AVISO: a wt-main ($depois) esta $atras commits atras da origin/main. A passada usa a wt-main local" | tee -a "$log"
+        else
+            echo "== $(date +%H:%M) main: a wt-main ($depois) esta na origin/main de agora" | tee -a "$log"
+        fi
     else
-        echo "== $(date +%H:%M) main: a wt-main foi de $antes para $depois ($(git -C "$w" rev-list --count "$antes..$depois") commits)" | tee -a "$log"
+        echo "== $(date +%H:%M) main: o fetch falhou (rede?), sem a conta de commits atras. A passada usa a wt-main local ($depois)" | tee -a "$log"
     fi
     # a build de macOS da wt-main e o recompilador, o --scan-log e os headers gerados que o check_compile.py le. Velha,
     # ela deu "no member named ir_stats" numa probe sem erro (2026-10-31): a medicao parou sem rodar

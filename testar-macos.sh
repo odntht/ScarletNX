@@ -45,7 +45,7 @@ if [ ${#jogos[@]} -eq 0 ]; then
     jogos=(${prontos[@]+"${prontos[@]}"} ${novos[@]+"${novos[@]}"})
 fi
 echo "passada: ${#jogos[@]} jogos: ${jogos[*]}" | tee "$passada/passada.log"
-# cada passada parte da main de agora, com os patches aceitos por cima (Fernando, 2026-10-31, base_main.sh)
+# cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
 . "$HERE/base_main.sh"
 atualiza_main "$passada/passada.log"
 for id in "${jogos[@]}"; do

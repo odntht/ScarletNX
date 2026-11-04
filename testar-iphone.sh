@@ -42,7 +42,7 @@ passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios
 mkdir -p "$passada"
 [ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 echo "passada iOS: $#: $*" | tee "$passada/passada.log"
-# cada passada parte da main de agora, com os patches aceitos por cima (Fernando, 2026-10-31, base_main.sh)
+# cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
 . "$HERE/base_main.sh"
 atualiza_main "$passada/passada.log"
 "$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
