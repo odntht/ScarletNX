@@ -3686,11 +3686,8 @@ plataforma() {
             local alvo
             case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; 4) alvo=mini ;; *) continue ;; esac
             if [ "$alvo" = mini ]; then
-                # o OK do mini-server na hora, com o que roda, o tempo e o peso (a regra das maquinas remotas)
-                info "No mini-server, para cada PR: o build e o ctest no Docker snx-play (4 nucleos), e o game-A 2 min headless."
-                info "De 20 a 40 min por PR. Com uma main nova: mais o build da main, e 40 min de recompilacao se o ABI mudou (pede 10 GB livres)."
-                info "Usa a arvore src/pr816 e volta ela ao commit de antes. O save do game-A volta ao backup no fim."
-                sim "Rodar no mini-server?" || continue
+                # sem pedir OK (Fernando, 2026-11-04: "deixe ele rodar de forma automatizada")
+                info "No mini-server: de 20 a 40 min por PR, e mais 40 min de recompilacao do game-A quando a main muda o ABI."
                 JOGO=title-id-A
             else
                 escolhe_jogo || continue

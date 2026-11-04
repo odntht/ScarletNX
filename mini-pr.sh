@@ -1,5 +1,5 @@
 #!/bin/bash
-# mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). snx-etapas.sh --pr copies
+# mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). With PR "base", only step 1. snx-etapas.sh --pr copies
 # it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
 # snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
 #   1. the base, one time for each MAIN: the build, ctest, the recompile of game-A when its .abi is older than SNX_ABI,
@@ -26,7 +26,7 @@ game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo e
 [ -z "$(git -C "$T" status --porcelain --untracked-files=no)" ] || fim "FALHOU (a arvore $T tem mudancas: o teste nao mexe nela)"
 prev=$(git -C "$T" rev-parse HEAD)
 [ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
-volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; cp -a "$P/save-backup" "$SV"; }; }
+volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; mkdir -p "${SV%/*}"; cp -a "$P/save-backup" "$SV"; }; }
 trap volta EXIT
 git -C "$T" fetch -q origin main && git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
 [ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
@@ -35,13 +35,18 @@ if [ ! -s "$B/run.log" ]; then
     tests "$B/ctest.txt"
     abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$T/src/common/cpu/aarch64/cpu.h")
     if [ "$(head -1 "$G/$ID.abi" 2>/dev/null)" != "$abi" ]; then
-        # the recompile writes about 6 GB next to the old code (2026-10-26: 6.3 GB for the game folder)
-        [ "$(livre)" -ge 10 ] || fim "FALHOU (o codigo do jogo e do ABI $(head -1 "$G/$ID.abi"), a main e do $abi, e a recompilacao pede 10 GB livres: ha $(livre) GB)"
+        # the old code goes first (Fernando, 2026-11-04: "pode apagar o antigo"): the runtime of the new ABI refuses it,
+        # and the disk has no room for two copies. The recompile writes the game folder again, about 6.3 GB with the
+        # romfs, and deploys the runtime. The save is in save-backup, and volta puts it back
+        old=$(head -1 "$G/$ID.abi" 2>/dev/null)
+        rm -rf "$G" "$R/data/.cache/scarletnx/recompiled/$ID"
+        [ "$(livre)" -ge 7 ] || fim "FALHOU (o codigo velho do jogo, ABI $old, saiu, mas a recompilacao para o ABI $abi pede 7 GB livres: ha $(livre) GB)"
         box "$T" "./build/scarletnx -r $R/data/.cache/scarletnx/work/Game" > "$B/recompile.txt" 2>&1 ||
             fim "FALHOU (a recompilacao do jogo falhou no mini-server)"
     fi
     game "$B/run.log"
 fi
+[ "$N" = base ] && { echo DONE > "$O/DONE"; exit 0; }
 git -C "$T" apply --index "$D" || fim "FALHOU (o patch nao aplicou)
 base ${MAIN:0:8}, patch $D"
 build "$O/build.txt" || fim "FALHOU (o build falhou)
