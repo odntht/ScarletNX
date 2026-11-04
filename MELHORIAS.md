@@ -658,11 +658,12 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - feita: sessao Claude Code, commits 43e564d e 5a8f690
   - chave: sessao:testador-escreve-teste
-- **M081**, aberta: decidir: rodadas de feature tambem para o objetivo fps, com features/FPS.txt
+- **M081**, feita: rodadas de feature tambem para o objetivo fps, com features/FPS.txt
   - data: 2026-11-04
   - rodada: nenhuma (vem das issues criadas a partir do LASRecomp)
   - arquivo: snx-etapas.sh (rodada_feature, so para GPU_OOM e KILLED_BY_SYSTEM), features/
   - evidencia: snx-etapas.sh, perto da linha 2560 (a rodada de feature exige obj = falha e uma categoria de memoria). As issues de fps no iOS nao tem como entrar: #1146 (STORAGE sem image store, compressao no Metal), #1148 (x19 a x28 em cada chamada), #1149 (jump tables), #850 (QoS das threads), #388 (contadores com o tempo real da GPU)
   - mudanca: uma lista features/FPS.txt com essas issues, e a rodada de feature quando obj = fps e uma rodada de geradores nao mudou o fps. O juiz compara o fps medio contra o da base
   - origem: sessao Claude Code (singapore)
+  - feita: sessao Claude Code, commit b7667ee (o Fernando pediu em 2026-11-04)
   - chave: sessao:feature-fps
