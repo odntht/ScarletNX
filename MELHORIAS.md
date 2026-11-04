@@ -771,7 +771,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar lógica específica para a etapa 7 que identifique e anexe os arquivos `relatorio.md` e `.err` correspondentes, além de extrair o intervalo de tempo entre o painel 7 e 8 do arquivo de tempos, enriquecendo o prompt com esses dados faltantes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de diagnóstico da etapa N sej
-- **M095**, aberta: A etapa de validação deve integrar a leitura e gravação do arquivo medicao.log para garantir que as medições de valores esperados sejam registradas e disponíveis para análise.
+- **M095**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not show medicao.log, its format, or the step that reads it, and the entry asks me to invent a "standard format", so the change needs a file and a format that I cannot see.): A etapa de validação deve integrar a leitura e gravação do arquivo medicao.log para garantir que as medições de valores esperados sejam registradas e disponíveis para análise.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: validate_step.py
@@ -787,3 +787,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Expandir `bench_plan.py` para executar o `plan.py` em múltiplas rodadas e consolidar os resultados em um único relatório. O script deve incluir a formatação de execuções anteriores, a classificação de falhas e a definição de sinais que o planejador pode receber para ajustar seu comportamento.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de benchmark do planejador em
+- **M097**, aberta: A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:18
+  - mudanca: Refinar a lógica de verificação em `write_test.py` para garantir que a presença de testes unitários específicos seja um critério obrigatório para a conclusão da etapa. Adicionar validação explícita das linhas do CMake para assegurar a cobertura de teste adequada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
