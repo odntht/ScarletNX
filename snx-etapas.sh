@@ -3034,12 +3034,14 @@ PY
     fi
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
-    # uma morte por memoria vai ao nivel 3 (o Opus) depois de uma rodada sem mudanca, e nao de duas (2026-11-03): os
-    # geradores do nivel 2 escrevem patches pequenos, e o jogo precisa de mais memoria livre
-    if [ $status -eq 4 ] && [ $((falhas % 3)) -eq 1 ] && [ -n "$RUN" ] &&
-        grep -qsE '"category": *"(GPU_OOM|KILLED_BY_SYSTEM)"' "$RUN/analysis.json"; then
-        falhas=$((falhas + 1))
-        info "Morte por memoria: a rodada seguinte vai direto ao nivel 3 (o Opus)."
+    # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
+    # melhorias"): os geradores dos niveis 1 e 2 escrevem patches pequenos, nomes que nao existem e codigo que nao compila,
+    # e o jogo precisa de centenas de MiB a menos. Antes era so depois de uma rodada, e a pasta simbolos em RODADAS fazia
+    # este teste ler a rodada errada, e nenhuma rodada da noite de 2026-11-04 chegou ao Opus
+    if [ $status -eq 4 ] && [ -n "$RUN" ] &&
+        grep -qsE '"category": *"(GPU_OOM|KILLED_BY_SYSTEM|HOST_ABORT_OOM_OR_DRIVER)"' "$RUN/analysis.json"; then
+        falhas=2   # NIVEL=$((falhas % 3 + 1)) da 3
+        info "Morte por memoria: a rodada seguinte usa o nivel 3 (o Opus)."
     fi
     diario_junta   # as tentativas desta rodada entram no diario da falha
     # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
