@@ -819,7 +819,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica no início do planejador que leia o histórico de tentativas do dia atual e, ao detectar um número elevado de repetições da mesma falha (ex: >50), pule a geração de novos experimentos e direcione o fluxo para uma análise de causa raiz ou parada da rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de N tentativas com a mesma fal
-- **M101**, aberta: A etapa de planejamento deve integrar explicitamente os dados de capacidades Vulkan e memória pré-falha como pré-requisitos obrigatórios para a geração do plano de ação.
+- **M101**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already reads fatos.txt and puts it in the prompt as "Facts measured before", and relatorio.md:7 says that the Vulkan capabilities and memoria.txt already go into those facts. The files do not): A etapa de planejamento deve integrar explicitamente os dados de capacidades Vulkan e memória pré-falha como pré-requisitos obrigatórios para a geração do plano de ação.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
   - arquivo: plan.py
