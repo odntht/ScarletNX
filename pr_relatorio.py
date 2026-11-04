@@ -68,6 +68,13 @@ game_en = {
     "REJEITADO": "The verdict script rejected the run.",
     "ESCONDE": "The warning line is gone, but its cause seems to stay.",
 }.get(word, "")
+# M102: 3 runs on each side, and a failure in only some of them gives no verdict
+_n = re.search(r"main (\d+)/(\d+), PR (\d+)/(\d+) runs", verdict)
+if word == "INCERTO":
+    game_en = "Not clear. The failure is intermittent on this machine (%s)." % (
+        "it shows in %s of %s runs on main and %s of %s with the PR" % _n.groups() if _n else "the runs do not agree")
+elif _n and game_en:
+    game_en += " (The failure shows in %s of %s runs on main and %s of %s with the PR.)" % _n.groups()
 
 en = ["Tested on %s%s with %s, PR head `%s` on main `%s`, from the start of the game." % (
     plat, " (%s)" % hw if hw else "", title, head or "?", base or "?"), "", "- Build and ctest: %s" % build_en]

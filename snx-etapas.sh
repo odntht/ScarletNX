@@ -3590,8 +3590,10 @@ pr_mini() {
     done
     local f
     # um arquivo por vez: o scp de agora usa o SFTP, que nao expande {a,b}
-    for f in teste.txt build.txt ctest.txt run.log pulado.txt; do scp -q "mini-server:$o/$f" "$RUN/" 2>/dev/null; done
+    for f in teste.txt build.txt ctest.txt run.log run2.log run3.log pulado.txt; do scp -q "mini-server:$o/$f" "$RUN/" 2>/dev/null; done
     scp -q "mini-server:$rr/base-$main/run.log" "$RUN/jogo.log" 2>/dev/null
+    local k
+    for k in 2 3; do scp -q "mini-server:$rr/base-$main/run$k.log" "$RUN/jogo-$k.log" 2>/dev/null; done
     [ -s "$RUN/teste.txt" ] && head -1 "$RUN/teste.txt"
     if [ -s "$RUN/jogo.log" ] && [ -s "$RUN/run.log" ]; then
         mv "$RUN/run.log" "$RUN/jogo-com-patch.log"
@@ -3600,7 +3602,21 @@ pr_mini() {
         python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" > /dev/null 2>&1 || :
         python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
         fps_do "$RUN/jogo.log" > "$RUN/fps-antes.txt"; fps_do "$RUN/jogo-com-patch.log" > "$RUN/fps-depois.txt"
-        HERE="$HERE" TARGET=mini python3 -I "$HERE/veredito.py" "$RUN" falha "" "$(cat "$RUN/fps-antes.txt")" "$(cat "$RUN/fps-depois.txt")" > "$RUN/jogo.txt"
+        # M102: 3 runs de cada lado. Com falha so em parte das runs de um lado, a falha e intermitente na maquina e
+        # nenhum veredito vale (2026-11-04: o #1143, que so muda .github/, saiu "The game does better")
+        local fa=0 fb=0 na=0 nb=0 l s
+        for l in "$RUN/jogo.log" "$RUN/jogo-2.log" "$RUN/jogo-3.log" "$RUN/jogo-com-patch.log" "$RUN/run2.log" "$RUN/run3.log"; do
+            [ -s "$l" ] || continue
+            s=$("$SCAN_BIN" --scan-log "$l" 2>/dev/null | python3 -I -c 'import json,sys;print(json.load(sys.stdin).get("outcome"))' 2>/dev/null)
+            case $l in "$RUN"/jogo.log | "$RUN"/jogo-[23].log) na=$((na + 1)); [ "$s" = "no failure logged" ] || fa=$((fa + 1)) ;;
+            *) nb=$((nb + 1)); [ "$s" = "no failure logged" ] || fb=$((fb + 1)) ;; esac
+        done
+        if { [ $fa -gt 0 ] && [ $fa -lt $na ]; } || { [ $fb -gt 0 ] && [ $fb -lt $nb ]; }; then
+            echo "INCERTO: a falha e intermitente nesta maquina (main $fa/$na, PR $fb/$nb runs com falha)" > "$RUN/jogo.txt"
+        else
+            HERE="$HERE" TARGET=mini python3 -I "$HERE/veredito.py" "$RUN" falha "" "$(cat "$RUN/fps-antes.txt")" "$(cat "$RUN/fps-depois.txt")" > "$RUN/jogo.txt"
+            [ $na -gt 1 ] && sed -i '' "1s|\$| (main $fa/$na, PR $fb/$nb runs com falha)|" "$RUN/jogo.txt"
+        fi
         cat "$RUN/jogo.txt"
     elif [ -s "$RUN/jogo.log" ]; then
         "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null

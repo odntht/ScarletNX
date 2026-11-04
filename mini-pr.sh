@@ -3,9 +3,10 @@
 # it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
 # snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
 #   1. the base, one time for each MAIN: the build, ctest, the recompile of game-A when its .abi is older than SNX_ABI,
-#      and one game run (results/prs/base-<MAIN>/)
+#      and three game runs (results/prs/base-<MAIN>/run.log, run2.log, run3.log)
 #   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run, only when
-#      the PR changes src/, cmake/ or CMakeLists.txt (a PR without code is a control of the noise, and gets no game verdict)
+#      the PR changes src/, cmake/ or CMakeLists.txt (a PR without code is a control of the noise, and gets no game verdict).
+#      Three game runs too: the HD 520 loses the GPU device in about half of the runs, with or without a PR (M102)
 # The game runs headless for 120 s with a new save, with the menu script that reaches the first cutscene. The save
 # goes back at the end, and the tree goes back to its commit. Out: results/prs/pr<PR>-<MAIN>/ with teste.txt (the first
 # line is PASSOU or FALHOU, as snx-etapas.sh writes it), build.txt, ctest.txt, run.log, and DONE at the end.
@@ -33,7 +34,8 @@ volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -
 trap volta EXIT
 git -C "$T" fetch -q origin main && git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
 [ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
-if [ ! -s "$B/run.log" ]; then
+# a base of before M102 has run.log only: the main is built again, and the runs that are missing run
+if [ ! -s "$B/run.log" ] || [ ! -s "$B/run2.log" ] || [ ! -s "$B/run3.log" ]; then
     build "$B/build.txt" || fim "FALHOU (o build da main falhou no mini-server)"
     tests "$B/ctest.txt"
     abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$T/src/common/cpu/aarch64/cpu.h")
@@ -47,7 +49,7 @@ if [ ! -s "$B/run.log" ]; then
         box "$T" "./build/scarletnx -r $R/data/.cache/scarletnx/work/Game" > "$B/recompile.txt" 2>&1 ||
             fim "FALHOU (a recompilacao do jogo falhou no mini-server)"
     fi
-    game "$B/run.log"
+    for k in "" 2 3; do [ -s "$B/run$k.log" ] || game "$B/run$k.log"; done
 fi
 [ "$N" = base ] && { echo DONE > "$O/DONE"; exit 0; }
 if ! git -C "$T" apply --index "$D"; then
@@ -75,6 +77,6 @@ if ! grep -qE '^(\+\+\+ b|--- a)/(src/|cmake/|CMakeLists\.txt)' "$D"; then
 elif grep -qE '^[-+].*#define SNX_ABI\b' "$D"; then
     echo "o PR muda o SNX_ABI, e o jogo precisa ser recompilado com ele (o jogo com o PR ficou de fora)" > "$O/pulado.txt"
 else
-    game "$O/run.log"
+    for k in "" 2 3; do game "$O/run$k.log"; done
 fi
 echo DONE > "$O/DONE"
