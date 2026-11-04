@@ -795,3 +795,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Refinar a lógica de verificação em `write_test.py` para garantir que a presença de testes unitários específicos seja um critério obrigatório para a conclusão da etapa. Adicionar validação explícita das linhas do CMake para assegurar a cobertura de teste adequada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+- **M098**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files show no way to check if the iPhone is unlocked or on Wi-Fi (no lock-state or network query in snx-etapas.sh or the shown helpers), so the pre-round checks need commands the files do not show): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o autorun.txt nao foi para o iPhone (o iPhone responde?)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:13
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: o jogo nao rodou no iphone: o autorun.txt nao foi para o iphone
+- **M099**, aberta: O pipeline deve interromper a rodada imediatamente se o arquivo autorun.txt não for transferido para o dispositivo, evitando a execução de etapas subsequentes com base em uma falha de infraestrutura.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:13
+  - mudanca: Adicionar uma verificação de existência e conteúdo do arquivo autorun.txt no dispositivo após a etapa de transferência. Se o arquivo estiver ausente ou vazio, o script deve encerrar a execução com um código de erro específico e uma mensagem de parada antecipada, em vez de prosseguir para a execução do jogo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se o arquivo autoru
+- **M100**, aberta: O pipeline deve consolidar o histórico de 62 tentativas com a mesma falha antes de iniciar a etapa de experimentos para evitar a repetição de diagnósticos já exaustivamente testados.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:5
+  - mudanca: Implementar uma lógica no início do planejador que leia o histórico de tentativas do dia atual e, ao detectar um número elevado de repetições da mesma falha (ex: >50), pule a geração de novos experimentos e direcione o fluxo para uma análise de causa raiz ou parada da rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de N tentativas com a mesma fal
+- **M101**, aberta: A etapa de planejamento deve integrar explicitamente os dados de capacidades Vulkan e memória pré-falha como pré-requisitos obrigatórios para a geração do plano de ação.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:7
+  - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
