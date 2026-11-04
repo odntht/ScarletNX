@@ -683,7 +683,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:1
-- **M084**, aberta: a etapa 7 levou 1033 s, mais que o dobro do tempo de sempre (139 s, a mediana das ultimas 20)
+- **M084**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs the round's relatorio.md and .err files to find what step 7 waited for, and only snx-etapas.sh is shown. In auto mode the step 7 time (painel 7 to painel 8) covers several calls: etapa): a etapa 7 levou 1033 s, mais que o dobro do tempo de sempre (139 s, a mediana das ultimas 20)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: snx-etapas.sh
@@ -739,3 +739,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma etapa de pré-validação em `aplica_melhoria.py` que compara a descrição da melhoria proposta com as alterações recentes registradas no `plano.json` e no histórico de execuções anteriores. Se a melhoria já estiver presente na lógica do planejador, o sistema deve pular a submissão ao modelo e registrar a melhoria como 'já implementada'.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve evitar a rejeição de melhorias que já foram implementa
+- **M091**, aberta: O pipeline deve incluir explicitamente os arquivos relatorio.md e .err da rodada atual na entrada da etapa de aplicação de melhorias para permitir a análise precisa das causas de espera.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:1
+  - mudanca: Modificar a função de carregamento de contexto em aplica_melhoria.py para ler e anexar o conteúdo dos arquivos relatorio.md e .err da rodada corrente antes de enviar o prompt ao modelo. Isso garantirá que o modelo tenha acesso aos logs detalhados necessários para diagnosticar as causas de espera nas etapas específicas.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve incluir explicitamente os arquivos relatorio.md e .err
+- **M092**, aberta: A etapa de aplicação de melhorias deve integrar os dados de tempos da etapa 5 (tempos.tsv) na entrada do modelo para investigar causas de atrasos prolongados.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:3
+  - mudanca: Atualizar o script para incluir a leitura e o processamento do arquivo tempos.tsv, especificamente filtrando as linhas correspondentes à etapa 5, e injetar essas métricas no prompt de entrada. Isso permitirá ao modelo correlacionar o tempo de execução com os eventos registrados nos logs para identificar gargalos.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de aplicação de melhorias deve integrar os dados de tempos da 
+- **M093**, aberta: A entrada da etapa de aplicação de melhorias deve ser expandida para incluir os arquivos de relatório e erro da rodada, bem como as linhas de tempos.tsv, para permitir a análise completa das causas de espera na etapa 1.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:7
+  - mudanca: Reestruturar o módulo de preparação de entrada em aplica_melhoria.py para garantir que, além dos arquivos padrão, os arquivos relatorio.md, .err e a seção relevante de tempos.tsv sejam sempre anexados ao contexto do prompt. Isso resolverá a lacuna de informações que impede o diagnóstico preciso das esperas na etapa 1.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a entrada da etapa de aplicação de melhorias deve ser expandida para i
