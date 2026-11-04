@@ -45,7 +45,11 @@ elif first.startswith("PASSOU"):
     if "so falhas que ja existem no main" in first:
         build_en += " Some tests fail, but they also fail on main."
 elif "nao aplicou" in first:
-    build_en = "The PR does not apply on main %s. It needs a rebase." % base
+    om = re.search(r"origin/main ([0-9a-f]{8})", teste)
+    if om:
+        build_en = "The PR does not apply on main %s or on origin/main %s. It needs a rebase." % (base, om.group(1))
+    else:
+        build_en = "The PR does not apply on main %s. It needs a rebase." % base
 elif "build falhou" in first or "build da main falhou" in first:
     err = re.search(r"^.*error:.*$", txt("build.txt"), re.M)
     build_en = "The %s build fails%s" % ({"mini": "Linux"}.get(target, "macOS"), ": `%s`" % err.group(0).strip()[:200] if err else ".")
@@ -75,7 +79,10 @@ if b:
            "- With the PR: %s%s." % (result(b), ", %s fps" % fb if fb else "")]
     if game_en:
         en.append("- Result: %s" % game_en)
-open(os.path.join(run, "comentario.md"), "w").write("\n".join(en) + "\n")
+# mini-pr.sh: the patch fails on the wt-main but applies on origin/main, so the PR has no fault and gets no comment
+atras = "a wt-main do Mac esta atras" in pulado
+if not atras:
+    open(os.path.join(run, "comentario.md"), "w").write("\n".join(en) + "\n")
 
 pt = ["# PR #%s: %s" % (pr.get("number", "?"), pr.get("title", "?")), "",
       "- autor: %s, %s" % ((pr.get("author") or {}).get("login", "?"), pr.get("url", "")),
@@ -91,6 +98,9 @@ if b:
     pt += ["- antes (main): %s, %s fps" % (result(a), fa or "?"),
            "- com o PR: %s, %s fps" % (result(b), fb or "?"),
            "- veredito: %s" % verdict]
-pt += ["", "Rascunho do comentario (comentario.md). Leia antes de postar:", "", "```", *en, "```"]
+if atras:
+    pt += ["", "Sem comentario: a wt-main esta atras da origin/main, e o PR nao conta como testado."]
+else:
+    pt += ["", "Rascunho do comentario (comentario.md). Leia antes de postar:", "", "```", *en, "```"]
 open(os.path.join(run, "RELATORIO.md"), "w").write("\n".join(pt) + "\n")
 print(verdict or first or pulado)

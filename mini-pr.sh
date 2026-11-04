@@ -50,8 +50,18 @@ if [ ! -s "$B/run.log" ]; then
     game "$B/run.log"
 fi
 [ "$N" = base ] && { echo DONE > "$O/DONE"; exit 0; }
-git -C "$T" apply --index "$D" || fim "FALHOU (o patch nao aplicou)
-base ${MAIN:0:8}, patch $D"
+if ! git -C "$T" apply --index "$D"; then
+    # MAIN (the wt-main of the Mac) can be some commits behind origin/main (pr1179, 2026-11-04: 3 commits behind, and on
+    # origin/main the merge-tree has no conflict). The PR needs a rebase only when it also fails on origin/main
+    om=$(git -C "$T" rev-parse -q --verify origin/main)
+    if [ -n "$om" ] && git -C "$T" checkout -q --detach "$om" && git -C "$T" apply --check "$D"; then
+        # no teste.txt: with one, testar-prs.sh:67 marks the PR as tested, and no later pass runs it again
+        echo "o patch nao aplicou na main ${MAIN:0:8}, mas aplica na origin/main ${om:0:8}: a wt-main do Mac esta atras (o PR roda de novo na proxima passada)" > "$O/pulado.txt"
+        echo DONE > "$O/DONE"; exit 0
+    fi
+    fim "FALHOU (o patch nao aplicou)
+base ${MAIN:0:8}, patch $D, origin/main ${om:0:8}"
+fi
 build "$O/build.txt" || fim "FALHOU (o build falhou)
 base ${MAIN:0:8}, patch $D"
 tests "$O/ctest.txt"
