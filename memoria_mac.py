@@ -68,32 +68,36 @@ def log(text):
 # the gate off while this file exists (Fernando, 2026-11-04: "pode ignorar a trava de memoria"): a pass that runs
 # already keeps its environment, so SNX_MEM_GATE=0 cannot reach it. The wait checks it again at each window
 DESLIGA = os.path.join(HERE, ".trava-memoria-desligada")
+# the key j: the gate off for the rest of the script that the person started (snx-etapas.sh exports this file, one for
+# each start of the script). Fernando, 2026-11-04: "a letra j sirva para pular todos os checks de memoria"
+PULA = os.environ.get("SNX_MEM_PULA", "")
 
 
 def tecla(segundos):
-    """Wait up to segundos for the key i on the terminal. True when it came. Other keys are dropped."""
+    """Wait up to segundos for the key i or j on the terminal: "i", "j", or "" when no key came. Others are dropped."""
     try:
         fd = os.open("/dev/tty", os.O_RDONLY | os.O_NONBLOCK)
     except OSError:
         time.sleep(segundos)
-        return False
+        return ""
     try:
         old = termios.tcgetattr(fd)
     except termios.error:
         os.close(fd)
         time.sleep(segundos)
-        return False
+        return ""
     try:
         tty.setcbreak(fd)
         fim = time.time() + segundos
         while (falta := fim - time.time()) > 0:
             if select.select([fd], [], [], falta)[0]:
                 try:
-                    if os.read(fd, 64).strip().lower().startswith(b"i"):
-                        return True
+                    k = os.read(fd, 64).strip().lower()[:1]
+                    if k in (b"i", b"j"):
+                        return k.decode()
                 except BlockingIOError:
                     pass
-        return False
+        return ""
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old)
         os.close(fd)
@@ -105,7 +109,8 @@ def destaque(name, desde, pico=None):
     agora = "" if pico is None else ", o pico dos ultimos %.0f s foi %.1f GB" % (JANELA, pico / GB)
     linhas = ["AGUARDANDO A MEMORIA DO MAC LIBERAR (ha %d min)" % ((time.time() - desde) // 60),
               "%s precisa do Mac abaixo de %.0f GB%s" % (name, PISO / GB, agora),
-              "Aperte i neste Terminal para ignorar a trava e rodar agora"]
+              "Aperte i neste Terminal para ignorar a trava so nesta espera",
+              "Aperte j para ignorar todas as travas de memoria ate o script terminar"]
     w = max(len(l) for l in linhas) + 2
     box = ["\033[1;30;43m" + " " * (w + 2) + "\033[0m"] + \
           ["\033[1;30;43m  " + l.ljust(w) + "\033[0m" for l in linhas] + ["\033[1;30;43m" + " " * (w + 2) + "\033[0m"]
@@ -117,7 +122,7 @@ def destaque(name, desde, pico=None):
 
 
 def desligada():
-    return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA)
+    return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA) or bool(PULA and os.path.exists(PULA))
 
 
 def espera(name, max_janelas=None):
@@ -136,7 +141,7 @@ def espera(name, max_janelas=None):
     b, size, loaded = info
     desde = time.time()
     destaque(name, desde)
-    log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera" % (
+    log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera, ou j para todas ate o script terminar" % (
         name, b, PISO / GB, JANELA))
     janelas = 0
     while True:
@@ -148,8 +153,16 @@ def espera(name, max_janelas=None):
             pico = max(pico, usada())
             if time.time() >= fim:
                 break
-            if tecla(AMOSTRA):
-                log("%s: a pessoa apertou i, roda sem esperar a trava" % name)
+            k = tecla(AMOSTRA)
+            if k == "j" and PULA:
+                try:
+                    open(PULA, "w").close()
+                except OSError:
+                    pass
+                log("%s: a pessoa apertou j, todas as travas de memoria ficam fora ate o script terminar" % name)
+                return
+            if k:
+                log("%s: a pessoa apertou %s, roda sem esperar a trava" % (name, k))
                 return True
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
         if cabe(pico, loaded):

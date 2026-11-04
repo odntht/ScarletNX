@@ -12,6 +12,14 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # o Mac acordado enquanto o script roda, tambem no menu e nas etapas uma por uma (Fernando, 2026-11-04). -w: o
 # caffeinate sai junto com o script. Os testar-*.sh ja tem o deles, e dois juntos nao fazem mal
 caffeinate -dimsu -w $$ &
+# a tecla j na espera da trava de memoria (memoria_mac.py): este arquivo desliga a trava ate este script sair. So o
+# primeiro snx-etapas.sh cria o nome, e os de dentro (--auto, os testar-*.sh) herdam. Os de um script que ja saiu vao
+if [ -z "${SNX_MEM_PULA:-}" ]; then
+    for f in "$HERE"/testes/.memoria-pulada-*; do
+        [ -e "$f" ] && ! kill -0 "${f##*-}" 2>/dev/null && rm -f "$f"
+    done
+    export SNX_MEM_PULA="$HERE/testes/.memoria-pulada-$$"
+fi
 . "$HERE/lib/config.sh"
 . "$HERE/lib/menu.sh"
 . "$HERE/etapas/log-scan.sh"
