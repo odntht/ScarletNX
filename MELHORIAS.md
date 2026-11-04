@@ -615,7 +615,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de pré-processamento que agrupa e analisa as tentativas do mesmo dia antes de chamar o modelo de planejamento. Se o histórico indicar múltiplas tentativas com a mesma classificação de falha, o script deve sinalizar para o planejador priorizar novas abordagens ou interromper a rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas anteriores do mes
-- **M076**, aberta: O pipeline deve implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente na geração do plano.
+- **M076**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already sets a 900 s timeout on the Ollama call and prints a message before it asks the next local model. The entry gives 1200 s only as an example and does not name the alert format or its fi): O pipeline deve implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente na geração do plano.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: plan.py
@@ -771,3 +771,19 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar lógica específica para a etapa 7 que identifique e anexe os arquivos `relatorio.md` e `.err` correspondentes, além de extrair o intervalo de tempo entre o painel 7 e 8 do arquivo de tempos, enriquecendo o prompt com esses dados faltantes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de diagnóstico da etapa N sej
+- **M095**, aberta: A etapa de validação deve integrar a leitura e gravação do arquivo medicao.log para garantir que as medições de valores esperados sejam registradas e disponíveis para análise.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:10
+  - mudanca: Adicionar funcionalidade em `validate_step.py` para ler o arquivo `medicao.log` e escrever os resultados da validação nele. Incluir uma etapa de medição que capture os valores esperados e defina um formato padrão para esses dados, permitindo que etapas subsequentes de investigação acessem essas informações.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de validação deve integrar a leitura e gravação do arquivo med
+- **M096**, aberta: O pipeline deve consolidar os resultados de benchmark do planejador em múltiplas execuções, incluindo a classificação de falhas e sinais de mudança, para evitar análises baseadas em uma única execução.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:12
+  - mudanca: Expandir `bench_plan.py` para executar o `plan.py` em múltiplas rodadas e consolidar os resultados em um único relatório. O script deve incluir a formatação de execuções anteriores, a classificação de falhas e a definição de sinais que o planejador pode receber para ajustar seu comportamento.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de benchmark do planejador em
