@@ -149,7 +149,7 @@ if goal == "aviso" and re.search(r"sm: \S+ is not implemented", goal_line):
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
 _dicas_path = os.environ.get("SNX_DICAS", "")
-dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:6000] if _dicas_path and os.path.exists(_dicas_path) else ""
+dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:9000] if _dicas_path and os.path.exists(_dicas_path) else ""
 facts = _read("fatos.txt")
 # a measured line whose result a fact rules out ("LimitReached is not the cause") leaves the prompt: on 2026-10-30
 # qwen3.8 looped over the LimitReached line and the fact until num_predict ran out

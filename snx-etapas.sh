@@ -2558,6 +2558,19 @@ PY
         local cat
         cat=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['category'])" "$RUN/analysis.json")
         rel "3. analista: $cat ($(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('%s de %s modelos' % (d.get('agree','?'), d.get('answered','?')))" "$RUN/analysis.json"))"
+        # 3i (Fernando, 2026-11-04): as issues do GitHub parecidas com a falha (issues.py, a busca e local) vao como
+        # dica para o planejador e o gerador desta rodada, depois das dicas de antes (SNX_DICAS). SNX_ISSUES=0 desliga
+        if [ "${SNX_ISSUES:-1}" != 0 ]; then
+            local iss
+            iss=$(python3 -I "$HERE/issues.py" "$RUN" "$RUN/issues.md" "$TARGET" 2>> "$RUN/issues.err")
+            if [ -s "$RUN/issues.md" ]; then
+                { [ -n "${SNX_DICAS:-}" ] && [ -s "$SNX_DICAS" ] && { cat "$SNX_DICAS"; printf '\n'; }; cat "$RUN/issues.md"; } > "$RUN/dicas.md"
+                export SNX_DICAS=$RUN/dicas.md
+                rel "3i. issues parecidas, como dica: $iss"
+            else
+                rel "3i. nenhuma issue parecida com a falha$([ -s "$RUN/issues.err" ] && echo " ($(tail -1 "$RUN/issues.err" | cut -c1-100))")"
+            fi
+        fi
         # 3e: as chaves de ini de experimentos/<categoria>.txt, uma execucao do jogo sem patch para cada uma, antes dos
         # geradores (2026-11-02). Os resultados vao para o diario da falha e para os fatos do planejador
         if [ "$obj" = falha ] && [ -s "$HERE/experimentos/$cat.txt" ]; then
@@ -3220,8 +3233,9 @@ testador_novo() {
 etapa_teste() {
     titulo "Etapa 8: testador (compila e roda os testes)"
     tem patch.diff || { aviso "Faca a etapa 7 antes."; pausa; return; }
-    # as hard rules do AGENTS.md antes de mexer na worktree (regras.py, 2026-11-02)
-    if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+    # as hard rules do AGENTS.md antes de mexer na worktree (regras.py, 2026-11-02). O PR de uma pessoa (SNX_PR) e
+    # testado mesmo assim: regras.txt vai para o relatorio do PR
+    if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt" && [ -z "${SNX_PR:-}" ]; then
         printf 'FALHOU (o patch quebra uma regra do AGENTS.md)\n' > "$RUN/teste.txt"; cat "$RUN/regras.txt" >> "$RUN/teste.txt"
         erro "O patch quebra uma regra do AGENTS.md:"; head -3 "$RUN/regras.txt"; pausa; return
     fi
@@ -3296,7 +3310,8 @@ etapa_teste() {
             # patch) e esperada: o teste fixa o comportamento antigo. O patch segue para o jogo como experimento, e
             # o teste fica para atualizar. Em 2026-10-29 o memory_accounting fixava o heap de 8 GiB do layout_for
             local fixa=""
-            if [ -n "$novos" ]; then
+            # num PR (SNX_PR) um teste que quebra e um achado para a pessoa, nunca um experimento
+            if [ -n "$novos" ] && [ -z "${SNX_PR:-}" ]; then
                 fixa=$(python3 -I - "$RUN/ctest.txt" "$RUN/patch.diff" $novos <<'PY'
 import re, sys
 ctest, patch, tests = open(sys.argv[1]).read(), open(sys.argv[2]).read(), sys.argv[3:]
@@ -3517,6 +3532,68 @@ trocar_rodada() {
     [ "$ESCOLHA" -le ${#lista[@]} ] && RUN=$RODADAS/${lista[$((ESCOLHA - 1))]}
 }
 
+# ---- o teste de um pull request aberto (Fernando, 2026-11-04: "testar os pull requests da galera e montar relatorios")
+# O diff do PR e o patch, e a base e a main de agora, sem os patches aceitos do lab. As etapas 8 a 10 de sempre: o build
+# e todos os testes, o jogo com o PR e o veredito contra a base. A execucao da base vale para todos os PRs da mesma main,
+# do mesmo jogo e da mesma plataforma (prs/<TARGET>/base-<main>-<jogo>). O relatorio e o rascunho do comentario em
+# ingles ficam em prs/<TARGET>/<data>-pr<N>-<jogo>/ (pr_relatorio.py). Nada vai ao GitHub: o Fernando le e posta
+ghx() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
+etapa_pr() {
+    local pr=$1 gid sha base d
+    gid=$(game_id "$AUTO_JOGO") || { erro "Jogo desconhecido: $AUTO_JOGO"; return 1; }
+    sha=$(git -C "$SRC" rev-parse --short=8 HEAD)
+    RUN=$HERE/prs/$TARGET/$(date +%Y-%m-%d_%H%M%S)-pr$pr-$gid
+    mkdir -p "$RUN"
+    T0=$(date +%s)
+    printf '%s\n' "$sha" > "$RUN/base-sha.txt"
+    ghx pr view "$pr" -R scarletnx/ScarletNX --json number,title,author,headRefOid,isDraft,url > "$RUN/pr.json" &&
+        ghx pr diff "$pr" -R scarletnx/ScarletNX > "$RUN/patch.diff" && [ -s "$RUN/patch.diff" ] ||
+        { echo "o gh nao deu o PR ou o diff dele" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
+    titulo "PR #$pr: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUN/pr.json")"
+    # a base: o jogo sem o PR, uma vez por main
+    base=$HERE/prs/$TARGET/base-$sha-$gid
+    if [ ! -s "$base/scan.json" ]; then
+        info "A base: o jogo na main $sha, sem o PR (uma vez para todos os PRs desta main)..."
+        mkdir -p "$base"
+        if [ "$TARGET" = ios ]; then
+            instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
+                { echo "a base nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||
+                { echo "a base nao rodou no $TARGET" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        cp "${d%/}/game.log" "$base/jogo.log" && printf '%s\n' "${d%/}/game.log" > "$base/fonte.txt"
+        (RUN=$base; etapa_scan) > "$base/scan.txt" 2>&1
+        [ -s "$base/scan.json" ] || { rm -rf "$base"; echo "a base nao deu log" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
+    fi
+    cp "$base"/jogo.log "$base"/fonte.txt "$base"/scan.json "$RUN/"
+    fps_do "$RUN/jogo.log" > "$RUN/fps-antes.txt"
+    # o veredito de um PR: a falha da base, ou nenhuma falha nova (veredito.py com obj falha)
+    echo falha > "$RUN/objetivo.txt"
+    : > "$RUN/alvo.txt"
+    SNX_PR=1 AUTO_REPLY="" etapa_teste
+    if grep -q '^PASSOU' "$RUN/teste.txt" 2>/dev/null; then
+        # um PR que muda o SNX_ABI precisa do codigo do jogo recompilado com ele: o runtime recusaria o modulo de agora
+        if grep -qE '^[-+].*#define SNX_ABI\b' "$RUN/patch.diff"; then
+            echo "o PR muda o SNX_ABI, e o jogo precisa ser recompilado com ele (o jogo com o PR ficou de fora)" > "$RUN/pulado.txt"
+        else
+            etapa_jogo
+            fps_do "$RUN/jogo-com-patch.log" > "$RUN/fps-depois.txt"
+        fi
+    fi
+    limpa_teste
+    python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"
+    return 0
+}
+
+# snx-etapas.sh --pr PR JOGO: o teste de um pull request, sem pergunta (o testar-prs.sh chama assim)
+if [ "${1:-}" = --pr ]; then
+    AUTO=1 AUTO_JOGO=${3:-game-A}
+    etapa_pr "$2"
+    exit $?
+fi
 # snx-etapas.sh --auto JOGO: a opcao 0 sem nenhuma pergunta, e sai no fim (o testar-macos.sh chama assim)
 if [ "${1:-}" = --auto ]; then
     AUTO=1 AUTO_JOGO=${2:-game-A}
@@ -3564,9 +3641,25 @@ plataforma() {
         # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
-            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" "Sair"
+            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
+            "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
+        # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
+        if [ "$onde" = 6 ]; then
+            menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "Voltar"
+            local alvo
+            case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; *) continue ;; esac
+            escolhe_jogo || continue
+            menu "Quais PRs?" "Todos os abertos (sem rascunho) que ainda nao testei neste commit" "Um ou mais PRs (digito os numeros)" "Voltar"
+            local lista=""
+            case $ESCOLHA in 1) ;; 2) pergunta "Numeros dos PRs, separados por espaco"; lista=$REPLY ;; *) continue ;; esac
+            SEM_SENHA="" SEM_JIT=""
+            [ "$alvo" = ios ] && escolhe_senha
+            # shellcheck disable=SC2086
+            SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-prs.sh" "$alvo" "$JOGO" $lista
+            pausa; continue
+        fi
         case $onde in
         1) return ;;
         2) script=testar-iphone.sh ;;

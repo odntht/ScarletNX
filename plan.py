@@ -387,7 +387,7 @@ elif goal == "fps":
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
 _dicas_path = os.environ.get("SNX_DICAS", "")
-dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:6000] if _dicas_path and os.path.exists(_dicas_path) else ""
+dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:9000] if _dicas_path and os.path.exists(_dicas_path) else ""
 facts = _read("fatos.txt")
 if dicas:
     SYSTEM += ("\n- Notes from other emulators are given as PRIOR ART. They are hints, not facts. Use one only when the "
