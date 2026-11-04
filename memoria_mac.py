@@ -55,6 +55,13 @@ def cabe(pico, loaded):
 def log(text):
     line = "%s memoria_mac: %s" % (time.strftime("%H:%M:%S"), text)
     print(line, file=sys.stderr, flush=True)
+    # stderr can be a file (melhorias.py > melhorias.txt): the person at the Terminal saw no wait for 47 min (2026-11-04)
+    if not sys.stderr.isatty():
+        try:
+            with open("/dev/tty", "w") as t:
+                t.write(line + " (tecla i: roda agora)\n")
+        except OSError:
+            pass
     try:
         with open(os.path.join(HERE, "memoria_mac.log"), "a", encoding="utf-8") as f:
             f.write(line + "\n")
