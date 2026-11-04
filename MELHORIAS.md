@@ -591,7 +591,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:4
-- **M073**, aberta: a etapa 5 levou 938 s, mais que o dobro do tempo de sempre (44 s, a mediana das ultimas 20)
+- **M073**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the round's relatorio.md and .err files are not in the input, so the cause of the 938 s wait in step 5 is unknown (one candidate: in step 6b, write_probe.py and etapa_medir run under the "painel 5" ti): a etapa 5 levou 938 s, mais que o dobro do tempo de sempre (44 s, a mediana das ultimas 20)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: snx-etapas.sh
@@ -715,3 +715,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o `plan.py` para monitorar o tempo de execução da etapa de planejamento. Se o tempo exceder um limiar definido (ex: 1800s), o script deve expandir o plano para incluir uma etapa de diagnóstico adicional focada na análise de recursos antes de prosseguir para a geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve considerar o tempo excessivo de execução 
+- **M088**, aberta: O pipeline deve garantir que os arquivos de relatório e erro da etapa 4 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:1
+  - mudanca: Modificar a função de construção do prompt em `aplica_melhoria.py` para incluir a leitura e o anexo do conteúdo dos arquivos `relatorio.md` e `.err` gerados pela etapa 4 antes de enviar a solicitação ao modelo. Isso garante que o modelo tenha acesso aos dados de diagnóstico necessários para identificar a causa da espera, em vez de depender apenas de metadados.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve garantir que os arquivos de relatório e erro da etapa 
