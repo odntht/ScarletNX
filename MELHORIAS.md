@@ -787,7 +787,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Expandir `bench_plan.py` para executar o `plan.py` em múltiplas rodadas e consolidar os resultados em um único relatório. O script deve incluir a formatação de execuções anteriores, a classificação de falhas e a definição de sinais que o planejador pode receber para ajustar seu comportamento.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de benchmark do planejador em
-- **M097**, aberta: A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+- **M097**, descartada (2026-11-04, sessao Claude Code: a mesma ideia da M086, que write_test.py ja faz): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: write_test.py
