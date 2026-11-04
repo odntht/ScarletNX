@@ -2245,7 +2245,7 @@ rodada_feature() {
             git -C "$FEATWT" diff > "$RUN/patch.diff"
             : > "$RUN/teste.txt"
             painel 8 "o build e o ctest ($filtro) com os passos 1 a $n da feature #$issue"
-            AUTO_REPLY=$filtro etapa_teste > "$RUN/feature-teste-$n-$m.txt" 2>&1
+            SNX_TESTADOR=off AUTO_REPLY=$filtro etapa_teste > "$RUN/feature-teste-$n-$m.txt" 2>&1
             if [ -e "$RUN/lab-build-falhou" ]; then
                 rel "PAROU: o build do lab falhou numa biblioteca de fora, sem relacao com o passo ($RUN/build.txt)"; exit 1
             fi
@@ -2855,8 +2855,27 @@ PY
                 continue
             fi
             painel 8 "o build e o ctest com o patch do $modelo" "$nger"
-            AUTO_REPLY=memory etapa_teste
+            TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
             rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
+            [ -s "$RUN/teste-novo.txt" ] && rel "8t. $modelo: $(head -1 "$RUN/teste-novo.txt" | cut -c1-140)"
+            # 8t (M080): o teste novo falha com o patch. O mesmo gerador recebe a saida e o teste, uma vez, e o mesmo
+            # teste roda de novo (SNX_TESTADOR_REUSA)
+            if grep -q '^FALHOU (o teste novo falha com o patch)' "$RUN/teste.txt"; then
+                mv "$RUN/patch.diff" "$RUN/patch-teste-novo-$modelo.diff"
+                export SNX_REVISAO=$RUN/teste-novo-revisao.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if novo patch.diff && git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                    cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+                    : > "$RUN/teste.txt"
+                    painel 8 "o build e o ctest com o patch do $modelo, depois do teste novo" "$nger"
+                    SNX_TESTADOR_REUSA=1 TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
+                    rel "8t. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null), $(head -1 "$RUN/teste-novo.txt" 2>/dev/null | cut -c1-100)"
+                else
+                    rel "8t. $modelo: sem patch novo que aplique"
+                    printf 'FALHOU (o teste novo falha com o patch)\n' > "$RUN/teste.txt"
+                fi
+            fi
             # um build que falha num nome que nao existe (THREAD_MAX sem o include, g_thread_stack_mb no lugar de
             # g_settings.thread_stack_mb, 2026-10-31): o mesmo gerador recebe o erro e os nomes da arvore, uma vez
             if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt" && [ ! -e "$RUN/lab-build-falhou" ] &&
@@ -2870,7 +2889,7 @@ PY
                     cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                     : > "$RUN/teste.txt"
                     painel 8 "o build e o ctest com o patch do $modelo, com os nomes da arvore" "$nger"
-                    AUTO_REPLY=memory etapa_teste
+                    TESTADOR=${MODELOS[$((tentativa - 1))]} AUTO_REPLY=memory etapa_teste
                     rel "8n. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
                 else
                     rel "8n. $modelo: sem patch novo que aplique"
@@ -3133,6 +3152,53 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
 }
 
 # ---- etapa 5: testador (sem IA): aplica, compila e roda o ctest
+# M080 (2026-11-04): o testador escreve um teste novo (write_test.py) para o mecanismo do plano, e o roda sem o patch
+# (deve falhar) e com o patch (deve passar). O resultado vai para teste-novo.txt. Em 2026-10-31 um patch que so apagava
+# o aviso passou no ctest, porque o ctest so roda os testes que ja existem. Um teste que nao compila, ou que passa sem o
+# patch, so vira nota. Um teste que falha com o patch da FALHOU uma vez (o auto manda o patch de volta ao gerador com
+# SNX_TESTADOR_REUSA=1). Na segunda vez o mesmo teste so vira nota: o teste de um modelo tambem pode estar errado
+teste_novo_roda() {   # NAO_COMPILA, PASSA ou FALHA do lab_novo na $TESTE de agora
+    (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS" --target "$1") >> "$RUN/teste-novo-build.txt" 2>&1 < /dev/null || { echo NAO_COMPILA; return; }
+    if ctest --test-dir "$TESTE/build/macos" -R '^lab_novo$' --output-on-failure >> "$RUN/teste-novo-ctest.txt" 2>&1; then echo PASSA; else echo FALHA; fi
+}
+testador_novo() {
+    [ "${SNX_TESTADOR:-on}" = off ] && return 0
+    tem plano.json || return 0
+    local modelo=${TESTADOR:-${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5}} alvo sem com
+    if [ -z "${SNX_TESTADOR_REUSA:-}" ] || [ ! -s "$RUN/teste-novo.diff" ]; then
+        rm -f "$RUN/teste-novo.diff"
+        if ! python3 -I -B "$HERE/write_test.py" "$modelo" "$RUN" "$TESTE" > "$RUN/teste-novo-gera.txt" 2>&1; then
+            printf 'sem teste novo (%s)\n' "$(tail -1 "$RUN/teste-novo-gera.txt" | cut -c1-140)" > "$RUN/teste-novo.txt"; return 0
+        fi
+    fi
+    alvo=$(cat "$RUN/teste-novo-alvo.txt")
+    if ! git -C "$TESTE" apply --recount "$RUN/teste-novo.diff" 2> "$RUN/teste-novo-build.txt"; then
+        printf 'sem teste novo (o diff do teste nao aplicou)\n' > "$RUN/teste-novo.txt"; return 0
+    fi
+    : > "$RUN/teste-novo-build.txt"; : > "$RUN/teste-novo-ctest.txt"
+    # sem o patch primeiro: no fim o build fica com o patch, como a etapa 9 espera
+    git -C "$TESTE" apply -R --recount "$RUN/patch.diff"
+    sem=$(teste_novo_roda "$alvo")
+    git -C "$TESTE" apply --recount "$RUN/patch.diff"
+    com=$(teste_novo_roda "$alvo")
+    git -C "$TESTE" apply -R --recount "$RUN/teste-novo.diff"
+    case "$com/$sem" in
+        PASSA/FALHA) echo "o teste novo prova o patch (falha sem ele, passa com ele)" ;;
+        PASSA/PASSA) echo "nota: o teste novo passa tambem sem o patch, entao nao prova nada" ;;
+        PASSA/NAO_COMPILA) echo "nota: o teste novo usa um nome novo do patch e nao compila sem ele" ;;
+        NAO_COMPILA/*) echo "nota: o teste novo nao compila (teste-novo-build.txt)" ;;
+        FALHA/*) if [ -n "${SNX_TESTADOR_REUSA:-}" ]; then echo "nota: o teste novo ainda falha com o patch novo (o jogo decide)"
+                 else echo "FALHA COM O PATCH: o teste novo falha com o patch (sem o patch: $sem)"; fi ;;
+    esac > "$RUN/teste-novo.txt"
+    if grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt"; then
+        { printf 'A new test, tests/lab_novo.c, checks the mechanism of the plan. It fails with your patch. Its output:\n'
+          grep -v '^[[:space:]]*$' "$RUN/teste-novo-ctest.txt" | tail -30
+          printf '\nThe test:\n'; sed -n 's/^+//p' "$RUN/teste-novo.diff" | sed '/^++ b\//d' | head -200
+          printf '\nWrite the change again so that this test passes, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/teste-novo-revisao.txt"
+    fi
+    return 0
+}
+
 etapa_teste() {
     titulo "Etapa 8: testador (compila e roda os testes)"
     tem patch.diff || { aviso "Faca a etapa 7 antes."; pausa; return; }
@@ -3237,6 +3303,12 @@ PY
             fi
         fi
     fi
+    rm -f "$RUN/teste-novo.txt"
+    if [ $res = PASSOU ]; then
+        info "Testador: um teste novo para o mecanismo do plano (write_test.py)..."
+        testador_novo
+        grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt" 2>/dev/null && { res=FALHOU; motivo="o teste novo falha com o patch"; }
+    fi
     espera=$(( $(cat "$RUN/.build-inicio" 2>/dev/null || date +%s) - espera0 ))
     printf '%s s de espera antes do build (wait_machine_free e antes_de_pesar, as linhas dele em build.txt)\n' "$espera" > "$RUN/espera-teste.txt"
     if [ "$espera" -gt 60 ]; then
@@ -3246,6 +3318,7 @@ PY
     {
         printf '%s %s\n' "$res" "${motivo:+($motivo)}"
         printf 'base %s, patch %s, filtro %s\n' "${base:0:8}" "$RUN/patch.diff" "${filtro:-todos}"
+        [ -s "$RUN/teste-novo.txt" ] && head -1 "$RUN/teste-novo.txt"
     } > "$RUN/teste.txt"
     if [ $res = PASSOU ]; then
         ok "PASSOU: build e ctest."

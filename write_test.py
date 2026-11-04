@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# write_test.py MODEL RUN_DIR TREE: the tester of etapa 8 (M080, 2026-11-04). A patch that only deleted the warning
+# passed the ctest on 2026-10-31 (rodada 2026-10-31_100721), because the ctest runs only the tests that exist. Here a
+# model gets the plan (hypothesis, steps, edge_cases), the patch and one neighbor test, and writes one new test,
+# tests/lab_novo.c, with its lines for tests/CMakeLists.txt. TREE is the worktree with the patch applied.
+# Writes RUN_DIR/teste-novo.diff (never inside patch.diff) and RUN_DIR/teste-novo-alvo.txt (the CMake target).
+# The shell builds it and runs it without and with the patch: it must fail without and pass with.
+# Env: SNX_TESTADOR_RESPOSTA (a file with an answer, in place of the model, for testa-pipeline.sh).
+# Exit 0 with the diff, 1 when there is no usable answer. It never touches TREE.
+import difflib, json, os, re, sys, urllib.request
+
+model, run, tree = sys.argv[1], sys.argv[2], sys.argv[3]
+NAME = "lab_novo"
+PATH = "tests/%s.c" % NAME
+
+
+def read(path, limit=None):
+    try:
+        t = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return ""
+    return t[:limit] if limit else t
+
+
+plan_all = json.loads(read(os.path.join(run, "plano.json")) or "{}")
+plan = {k: plan_all.get(k) for k in ("hypothesis", "steps", "edge_cases") if plan_all.get(k)}
+patch = read(os.path.join(run, "patch.diff"))
+if not plan or not patch:
+    sys.exit("write_test.py: no plano.json or no patch.diff")
+
+# the neighbor: the shortest test in tests/ that includes the header of a file of the patch, or names its basename
+changed = [p for p in re.findall(r"^\+\+\+ b/(\S+)", patch, re.M) if p.startswith("src/")]
+keys = set()
+for p in changed:
+    keys.add(re.sub(r"^src/|\.c$", "", p) + ".h")
+    keys.add(os.path.basename(p))
+tests_dir = os.path.join(tree, "tests")
+cands = []
+for f in sorted(os.listdir(tests_dir)):
+    if f.endswith(".c") and f != NAME + ".c":
+        body = read(os.path.join(tests_dir, f))
+        if any(k in body for k in keys):
+            cands.append((body.count("\n"), f, body))
+if not cands:
+    sys.exit("write_test.py: no test in tests/ includes a file of the patch")
+_, neighbor, nbody = min(cands)
+cmake = read(os.path.join(tests_dir, "CMakeLists.txt"))
+cm_lines = cmake.split("\n")
+stem = neighbor[:-2]
+hit = [i for i, l in enumerate(cm_lines) if re.search(r"[\s(]%s\.c\b" % re.escape(stem), l)]
+if not hit:
+    sys.exit("write_test.py: the neighbor %s is not in tests/CMakeLists.txt" % neighbor)
+first = hit[0]
+last = first
+while last + 1 < len(cm_lines) and cm_lines[last + 1].strip() and not cm_lines[last + 1].lstrip().startswith(("add_executable", "#", "endif", "if(", "if (")):
+    last += 1
+block = "\n".join(cm_lines[first:last + 1])
+
+SYSTEM = """You write one C99 test for ScarletNX, a static recompiler and runtime for Switch games.
+A patch changes the runtime. Your test proves the mechanism that the plan describes. It must fail on the code before
+the patch, and pass on the code after it. A test that passes on both proves nothing.
+Rules:
+- Copy the form of the neighbor test: its includes, its helpers and its way to fail (a nonzero exit).
+- The file starts with "// SPDX-License-Identifier: GPL-3.0-or-later" and the copyright line of the neighbor.
+- Test each edge case of the plan that the patched code can see.
+- No game data, no title ID, no sleep, no retry, no environment variable.
+- The CMake lines copy the block of the neighbor. The target is snx-test-lab-novo, the source %s.c, and the test
+  NAME is %s.
+Answer with exactly two sections and nothing else:
+=== %s
+(the whole C file)
+=== CMAKE
+(the CMake lines)""" % (NAME, NAME, PATH)
+
+user = "The plan:\n%s\n\nThe patch:\n%s\n\nThe neighbor test, tests/%s:\n%s\n\nIts block in tests/CMakeLists.txt:\n%s\n" % (
+    json.dumps(plan, ensure_ascii=False)[:3000], patch[:8000], neighbor, nbody[:12000], block)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+if os.environ.get("SNX_TESTADOR_RESPOSTA"):
+    text = read(os.environ["SNX_TESTADOR_RESPOSTA"])
+elif model.startswith("claude/"):
+    import oc
+    _c = model[len("claude/"):]
+    text, _ = oc.ask_claude(SYSTEM + "\n\n" + user, [_c] + [m for m in oc.CLAUDE if m != _c])
+elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    import oc
+    text, _ = oc.ask(SYSTEM + "\n\n" + user, [model] + [m for m in oc.FREE if m != model], timeout=900)
+else:
+    __import__("memoria_mac").espera(model)   # a large local model waits for memory
+    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+            "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 6144},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=900) as r:
+        text = json.load(r)["message"]["content"]
+open(os.path.join(run, "teste-novo-reply.md"), "w", encoding="utf-8").write(text or "")
+
+m = re.search(r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH), text or "", re.M | re.S)
+if not m:
+    sys.exit("write_test.py: the answer has not the two sections")
+strip = lambda s: re.sub(r"^```[a-z]*\n|\n```\s*$", "", s.strip()).strip("\n")   # noqa: E731
+csrc, cm_new = strip(m.group(1)), strip(m.group(2))
+target = re.search(r"add_executable\(\s*([A-game-A-z0-9_.-]+)\s+%s\.c" % NAME, cm_new)
+if not target or not re.search(r"add_test\(\s*NAME\s+%s\b" % NAME, cm_new):
+    sys.exit("write_test.py: the CMake lines have no add_executable of %s.c or no add_test NAME %s" % (NAME, NAME))
+if "SPDX-License-Identifier: GPL-3.0-or-later" not in csrc.split("\n", 1)[0]:
+    sys.exit("write_test.py: the test does not start with the SPDX line")
+
+# the diff, made here and not from git: the patch can change tests/CMakeLists.txt too, and it must stay out
+new_cm = cm_lines[:last + 1] + cm_new.split("\n") + cm_lines[last + 1:]
+c_lines = csrc.split("\n")
+diff = "diff --git a/%s b/%s\nnew file mode 100644\n--- /dev/null\n+++ b/%s\n@@ -0,0 +1,%d @@\n%s\n" % (
+    PATH, PATH, PATH, len(c_lines), "\n".join("+" + l for l in c_lines))
+diff += "diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt\n" + "".join(
+    l + "\n" for l in difflib.unified_diff(cm_lines, new_cm, "a/tests/CMakeLists.txt", "b/tests/CMakeLists.txt",
+                                           n=3, lineterm=""))
+open(os.path.join(run, "teste-novo.diff"), "w", encoding="utf-8").write(diff)
+open(os.path.join(run, "teste-novo-alvo.txt"), "w").write(target.group(1) + "\n")
+print("teste novo: %s (vizinho tests/%s, alvo %s)" % (PATH, neighbor, target.group(1)))

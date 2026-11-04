@@ -63,7 +63,7 @@ dicas = read(_dp, 6000) if _dp else ""
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 places = plan.get("places") or []
 code = "\n\n".join(code_at(p["file"], p.get("first", 1), p.get("last", p.get("first", 1) + 20)) for p in places[:4])
-plan_text = no_log(json.dumps({k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps")}, ensure_ascii=False))
+plan_text = no_log(json.dumps({k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases")}, ensure_ascii=False))
 
 # Fernando, 2026-11-01: a step that follows the prior art can only be proved in the game. When the one problem is that
 # no measure of this run proves it, the reviewer answers UNPROVEN, and the patch goes to the game test with a warning

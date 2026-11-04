@@ -7,7 +7,7 @@
 # What leaves the machine: the goal line, the diff, the runtime source around each hunk (a public repository) and
 # the facts of fatos.txt (measured values and addresses). No game log, no file of the game.
 # Prints "APROVA: why" or "RECUSA: why". Exit 0 for APROVA, 1 for RECUSA, 2 when no model answered.
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 run, src = sys.argv[1], sys.argv[2]
 diff_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(run, "patch.diff")
@@ -26,6 +26,11 @@ goal_line = read(os.path.join(run, "alvo-linha.txt")) or read(os.path.join(run, 
 if goal != "aviso":
     goal_line = "the failure: " + (re.search(r'"signature":\s*"([^"]*)"', read(os.path.join(run, "scan.json"))) or
                                    re.search(r"()", "")).group(1)
+# the plan of etapa 4 (M079): without it the council judged the diff with no idea of what the patch must do
+_pp = os.path.join(run, "plano.json")
+_p = json.load(open(_pp)) if os.path.exists(_pp) else {}
+plan_text = json.dumps({k: _p.get(k) for k in ("hypothesis", "steps", "edge_cases") if _p.get(k)},
+                       ensure_ascii=False)[:2000] if _p else ""
 facts = "\n".join(l for l in read(os.path.join(run, "fatos.txt")).split("\n") if not l.startswith("reject diff:"))[:3000]
 
 # the source around each hunk, from SRC (the code before the patch)
@@ -52,6 +57,7 @@ Check:
 2. Does the patch change the behavior for other inputs in a way that is wrong for the hardware or the SDK? Look at
    the comments in the source: they often tell why the code is as it is.
 3. Does it contradict a measured fact?
+4. When a plan is given: does the patch do what the plan asks, and does it handle each edge case of the plan?
 Answer with one line that starts with APROVA or RECUSA, then one to three sentences why. Nothing else.
 
 Goal: %s
@@ -59,12 +65,15 @@ Goal: %s
 Facts measured before (values, not advice):
 %s
 
+The plan (etapa 4):
+%s
+
 The source before the patch:
 %s
 
 The patch:
 %s
-""" % (goal_line, facts or "none", context or "none", diff[:8000])
+""" % (goal_line, facts or "none", plan_text or "none", context or "none", diff[:8000])
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from concurrent.futures import ThreadPoolExecutor  # noqa: E402

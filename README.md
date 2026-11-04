@@ -29,6 +29,7 @@ The second menu has the steps:
 6. Measure: applies a diagnostic patch from `probes/` in the test worktree, runs the game and writes the `probe:` lines to `valores.txt`. In the automatic mode, when the step-1 log already has `probe:` lines, they are the measure.
 7. Patch generator: a model writes `patch.diff` (`gen_patch.py`). `regras.py` then checks the diff against the hard rules of AGENTS.md (title ID, sleep, retry, SPDX, game data), with no model.
 8. Tester: `regras.py` again, then applies the patch, runs `check_compile.py`, builds and runs ctest. It writes `teste.txt`.
+   Then `write_test.py` writes one new test for the mechanism of the plan (`tests/lab_novo.c`, kept in `teste-novo.diff`). It must fail without the patch and pass with it (`teste-novo.txt`). A fail with the patch sends the patch back to the same generator once. `SNX_TESTADOR=off` turns it off.
 9. Install the test build on the iPhone (the game does not open).
 10. Run the game with the test build: on the iPhone with `play-ios.sh`, on macOS and the simulator locally.
 11. Evaluate the analyst models (`eval.py`).

@@ -325,14 +325,17 @@ Rules:
 - Give at most 5 steps. Each step is one action.
 - Say how to verify the fix: which log line must change, and which scene to run.
 - If the places do not show the cause, say what is missing in "missing". Do not guess.
+- In "edge_cases", give at most 5 inputs or states that the change must handle (M078).
+- In each place, copy into "signature" the signature of the function at that place, from the input.
 - No delays, no retries, no special cases for one game."""
 SCHEMA = {"type": "object", "properties": {
     "hypothesis": {"type": "string"},
     "evidence": {"type": "array", "items": {"type": "string", "pattern": "^[LS][0-9]+$"}, "maxItems": 6},
     "places": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
         "place": {"type": "string"}, "file": {"type": "string"}, "first": {"type": "integer"},
-        "last": {"type": "integer"}, "why": {"type": "string"}}, "required": ["place", "file", "first", "last", "why"]}},
+        "last": {"type": "integer"}, "why": {"type": "string"}, "signature": {"type": "string"}}, "required": ["place", "file", "first", "last", "why"]}},
     "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    "edge_cases": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "verify": {"type": "string"},
     "missing": {"type": "string"}},
     "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
@@ -449,7 +452,7 @@ def ask_once(temperature, schema):
         body["messages"][0]["content"] += (
             "\nAnswer with one JSON object and nothing else, in this shape:\n"
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
-            '"src/...", "first": 10, "last": 40, "why": "text"}], "steps": ["text"], "verify": "text", '
+            '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
             '"missing": "text"}')
     if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
@@ -521,7 +524,7 @@ if _back:
 for k in list(plan):  # {"type": "text"} where a string belongs: take the string
     if isinstance(plan[k], dict) and len(plan[k]) == 1 and isinstance(next(iter(plan[k].values())), str):
         plan[k] = next(iter(plan[k].values()))
-for k, v in (("hypothesis", ""), ("evidence", []), ("places", []), ("steps", []), ("verify", ""), ("missing", "")):
+for k, v in (("hypothesis", ""), ("evidence", []), ("places", []), ("steps", []), ("edge_cases", []), ("verify", ""), ("missing", "")):
     plan.setdefault(k, v)  # without the schema, a model can leave out a key
 plan["places"] = [x for x in plan["places"] if isinstance(x, dict) and {"file", "first", "last"} <= x.keys()]
 for x in plan["places"]:

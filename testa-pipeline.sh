@@ -248,6 +248,18 @@ if [ -f "$T/rodada-sistema/esperado.txt" ]; then
     SNX_SIMBOLOS=$OUT/sis/simbolos python3 -I "$HERE/sistema_ios.py" "$OUT/sis" > "$OUT/sistema.txt" 2>&1
     compara sistema "$OUT/sistema.txt" "$T/rodada-sistema/esperado.txt" || falhas=$((falhas + 1))
 fi
+# o testador (write_test.py, M080): uma resposta pronta vira um diff que aplica na wt-main, com o alvo do CMake
+if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/snx-lab/wt-main/tests" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/tt"; cp -R "$T/rodada-testador" "$OUT/tt"
+    {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$HOME/snx-lab/wt-main" > /dev/null 2>&1
+        echo "saida: $?"
+        git -C "$HOME/snx-lab/wt-main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
+        cat "$OUT/tt/teste-novo-alvo.txt"
+    } > "$OUT/testador.txt" 2>&1
+    printf '%s\n' "saida: 0" "aplica: sim" "snx-test-lab-novo" > "$OUT/testador.esperado"
+    compara testador "$OUT/testador.txt" "$OUT/testador.esperado" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

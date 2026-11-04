@@ -22,7 +22,7 @@ analysis = json.load(open(os.path.join(run, "analysis.json")))
 plan = {}
 if os.path.exists(os.path.join(run, "plano.json")):
     p = json.load(open(os.path.join(run, "plano.json")))
-    plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "verify", "missing")}
+    plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases", "verify", "missing")}
     plan["problems found in the plan"] = p.get("check", [])
 
 parts = []
