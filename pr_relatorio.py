@@ -67,7 +67,7 @@ game_en = {
 
 en = ["Tested on %s%s with %s, PR head `%s` on main `%s`, from the start of the game." % (
     plat, " (%s)" % hw if hw else "", title, head or "?", base or "?"), "", "- Build and ctest: %s" % build_en]
-if pulado and first.startswith("PASSOU"):
+if pulado and first.startswith("PASSOU") and not pulado.startswith("o PR nao muda codigo"):
     en.append("- Game: not run (%s)." % {"o PR muda o SNX_ABI": "the PR changes SNX_ABI, so the game code needs a recompile"}.get(
         pulado.split(",")[0], pulado))
 if b:

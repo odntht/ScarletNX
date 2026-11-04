@@ -4,7 +4,8 @@
 # snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
 #   1. the base, one time for each MAIN: the build, ctest, the recompile of game-A when its .abi is older than SNX_ABI,
 #      and one game run (results/prs/base-<MAIN>/)
-#   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run
+#   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run, only when
+#      the PR changes src/, cmake/ or CMakeLists.txt (a PR without code is a control of the noise, and gets no game verdict)
 # The game runs headless for 120 s with a new save, with the menu script that reaches the first cutscene. The save
 # goes back at the end, and the tree goes back to its commit. Out: results/prs/pr<PR>-<MAIN>/ with teste.txt (the first
 # line is PASSOU or FALHOU, as snx-etapas.sh writes it), build.txt, ctest.txt, run.log, and DONE at the end.
@@ -59,7 +60,9 @@ if [ -n "$novos" ]; then fim "FALHOU (o patch quebrou: $novos)
 base ${MAIN:0:8}, patch $D, filtro todos"; fi
 antigos=$(tr '\n' ' ' < "$O/ctest.txt.falhas")
 printf 'PASSOU %s\nbase %s, patch %s, filtro todos\n' "${antigos:+(so falhas que ja existem no main: $antigos)}" "${MAIN:0:8}" "$D" > "$O/teste.txt"
-if grep -qE '^[-+].*#define SNX_ABI\b' "$D"; then
+if ! grep -qE '^(\+\+\+ b|--- a)/(src/|cmake/|CMakeLists\.txt)' "$D"; then
+    echo "o PR nao muda codigo (nada em src/, cmake/ ou CMakeLists.txt: o jogo com o PR ficou de fora)" > "$O/pulado.txt"
+elif grep -qE '^[-+].*#define SNX_ABI\b' "$D"; then
     echo "o PR muda o SNX_ABI, e o jogo precisa ser recompilado com ele (o jogo com o PR ficou de fora)" > "$O/pulado.txt"
 else
     game "$O/run.log"
