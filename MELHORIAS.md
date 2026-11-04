@@ -875,7 +875,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: aplicar cada patch na base de iphone (wt-main com os commits de iphone), resolver os conflitos, gerar o patch de novo com contexto inteiro e conferir que todos aplicam sem -C1. A regra: uma probe que sai do build e um defeito, e se refaz logo
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:probes-refazer-base
-- **M108**, aberta: a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
+- **M108**, feita (commit 1ff2b8d, a mao, depois de 2 tentativas do pipeline): a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: memoria_mac.py, gen_patch.py, classify.py
@@ -883,7 +883,6 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: espera() ganha um limite de janelas (SNX_MEM_MAX_JANELAS, default 2) e devolve False quando ele acaba (True quando o modelo cabe, ou a tecla i, ou a trava desligada). Os chamadores sao gen_patch.py (o caminho principal e _call_again) e classify.ask, que o melhorias.py usa. Em False, trocar o modelo local por claude/claude-opus-5-5 com oc.ask_claude e dizer isso no log
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:memoria-desiste
-  - tentativas: 2 (a ultima: revisao: PROBLEM: espera() now stops waiting after 2 windows for every caller (memoria_mac.py:161-164), but only gen_patch.py and classify.py check the False. The other callers ignore it and start the large local model with no memory. Examples: critic.py:44, critic.py:142, plan.py:463, investigate.py:193, va)
 - **M109**, feita (commit d747f93, pelo pipeline): o autorun.txt vai de novo para o iPhone depois de uma queda de conexao do devicectl, antes de parar a rodada
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -900,4 +899,3 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
-  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 17 caso(s) com diferenca)
