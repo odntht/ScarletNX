@@ -623,7 +623,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir um monitor de tempo de execução dentro do script que interrompa o processo se o tempo exceder um limite pré-definido (ex: 1200s) e gerar um log de alerta específico. Isso permitirá que o pipeline decida se deve tentar um modelo alternativo ou encerrar a rodada com um diagnóstico de timeout.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de timeout com alerta explíci
-- **M077**, aberta: A etapa de investigação deve registrar explicitamente as condições ausentes identificadas no log para que o planejador possa ajustar o escopo do plano de ação com base nessas lacunas de dados.
+- **M077**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py writes only disasm.txt and investigacao.json, not a report file, and the files do not show the planner's input format or what a "missing condition" is beyond the existing values_needed ): A etapa de investigação deve registrar explicitamente as condições ausentes identificadas no log para que o planejador possa ajustar o escopo do plano de ação com base nessas lacunas de dados.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: investigate.py
