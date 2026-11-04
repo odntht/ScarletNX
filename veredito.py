@@ -41,6 +41,28 @@ import re
 MEM = re.compile(r"host abort\(\).*out of memory|killed by system|GPU device was lost|VK_ERROR_OUT_OF_(DEVICE|HOST)_MEMORY",
                  re.I)
 mem = bool(sa and sb and MEM.search(sa) and MEM.search(sb))
+
+
+# the scan.json of the mini has "seconds": null (2026-11-04, the 7 verdicts said "None s de jogo"). The seconds of game
+# are then the sum of the "over 5.0 s" of the "perf: N frames a second over 5.0 s" lines of the game log
+def perf_seconds(log):
+    if not os.path.isfile(log):
+        return None
+    tot = None
+    for line in open(log, encoding="utf-8", errors="replace"):
+        m = re.search(r"perf: [0-9.]+ frames a second over ([0-9.]+) s", line)
+        if m:
+            tot = (tot or 0.0) + float(m.group(1))
+    return round(tot, 1) if tot is not None else None
+
+
+for s_, log_ in ((a, "jogo.log"), (b, "jogo-com-patch.log")):
+    if s_.get("seconds") is None:
+        s_["seconds"] = perf_seconds(os.path.join(r, log_))
+# the fps of a run with less than half the seconds of the other does not compare: the verdict says so
+sec_a, sec_b = a.get("seconds"), b.get("seconds")
+curto = (isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float))
+         and min(sec_a, sec_b) < max(sec_a, sec_b) / 2)
 if obj == "aviso":
     # "area kind what" and the message of each item: the goal of a short "what" is in that form (2026-10-30)
     texts = "\n".join("%s %s %s %s" % (x.get("area", ""), x.get("kind", ""), x.get("what", ""), x.get("message", ""))
@@ -71,8 +93,10 @@ if obj == "aviso":
 elif obj == "fps":
     if b.get("outcome") != "no failure logged":
         say("PIOROU: o patch fez o jogo falhar (%s)" % sb)
-    elif fa and fb and float(fb) > float(fa) * 1.05:
+    elif fa and fb and not curto and float(fb) > float(fa) * 1.05:
         say("MELHOROU: %s fps para %s fps" % (fa, fb))
+    elif curto:
+        say("IGUAL: %s fps para %s fps" % (fa or "?", fb or "?"))
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
 elif sb == sa or mem:
@@ -257,6 +281,9 @@ if verdict.startswith("MELHOROU"):
         why.append("%d bibliotecas de shader e %d pipelines graficos falharam (%d e %d sem o patch)" % (sl, gp, sl0, gp0))
     if why:
         verdict = "MUDOU: o jogo passou da falha de antes, mas %s. Antes: %s" % ("; ".join(why), verdict.split(": ", 1)[-1])
+if verdict and curto and (fa or fb):
+    verdict += " (o fps nao compara: %g s de jogo sem o patch e %g s com ele, um lado tem menos da metade do outro)" % (
+        sec_a, sec_b)
 # one line on stdout: the callers keep it as the verdict (jogo.txt, the diary, the commit). The counts go to tela.txt
 print(verdict)
 with open(os.path.join(r, "tela.txt"), "w") as f:

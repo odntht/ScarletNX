@@ -75,8 +75,10 @@ if pulado and first.startswith("PASSOU") and not pulado.startswith("o PR nao mud
     en.append("- Game: not run (%s)." % {"o PR muda o SNX_ABI": "the PR changes SNX_ABI, so the game code needs a recompile"}.get(
         pulado.split(",")[0], pulado))
 if b:
-    en += ["- Before (main): %s%s." % (result(a), ", %s fps" % fa if fa else ""),
-           "- With the PR: %s%s." % (result(b), ", %s fps" % fb if fb else "")]
+    # veredito.py says "o fps nao compara" when one run has less than half the seconds of game of the other
+    nofps = "o fps nao compara" in verdict
+    en += ["- Before (main): %s%s." % (result(a), ", %s fps" % fa if fa and not nofps else ""),
+           "- With the PR: %s%s." % (result(b), ", %s fps" % fb if fb and not nofps else "")]
     if game_en:
         en.append("- Result: %s" % game_en)
 # mini-pr.sh: the patch fails on the wt-main but applies on origin/main, so the PR has no fault and gets no comment
