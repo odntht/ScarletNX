@@ -103,6 +103,16 @@ def tecla(segundos):
         os.close(fd)
 
 
+def na_tela(texto):
+    """One line on the Terminal: the stderr of the callers goes to a file, and the person saw no answer to the key
+    (2026-11-04)."""
+    try:
+        with open("/dev/tty", "w") as t:
+            t.write("\033[1;32m%s\033[0m\n" % texto)
+    except OSError:
+        pass
+
+
 def destaque(name, desde, pico=None):
     """A box on the Terminal for each wait. Its stderr can be a file (melhorias.py > melhorias.txt): on 2026-11-04 a
     round waited 47 min with no line on the screen. Fernando asked for the wait and the i key in a box"""
@@ -160,9 +170,12 @@ def espera(name, max_janelas=None):
                 except OSError:
                     pass
                 log("%s: a pessoa apertou j, todas as travas de memoria ficam fora ate o script terminar" % name)
-                return
+                na_tela("Tecla j: %s roda agora, e as travas de memoria ficam fora ate o script terminar" % name)
+                return True   # not None: for a caller with max_janelas, a false value means "use Opus" (M108)
             if k:
                 log("%s: a pessoa apertou %s, roda sem esperar a trava" % (name, k))
+                na_tela("Tecla %s: %s roda agora, sem esperar a memoria%s" % (
+                    k, name, "" if k == "i" else " (o j desta passada vale so nesta espera: a passada comecou antes do j)"))
                 return True
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
         if cabe(pico, loaded):
