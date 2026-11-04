@@ -575,7 +575,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
-- **M071**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
+- **M071**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change (the `earlier` plans with the IGUAL verdict, the SYSTEM rule that asks for a new fact, and the re-ask in `_refuted`), and the files do not show why it did not act in r): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: plan.py
@@ -667,3 +667,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code (singapore)
   - feita: sessao Claude Code, commit b7667ee (o Fernando pediu em 2026-11-04)
   - chave: sessao:feature-fps
+- **M082**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/shader/spirv_translate.c)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-04_005747/plano.json:1 (places[0] e [1] nas rodadas 2026-11-02_133640, 2026-11-02_134821, 2026-11-04_005747)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:
+- **M083**, aberta: a etapa 1 levou 150 s, mais que o dobro do tempo de sempre (7 s, a mediana das ultimas 15)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1106
+  - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:1
+- **M084**, aberta: a etapa 7 levou 1033 s, mais que o dobro do tempo de sempre (139 s, a mediana das ultimas 20)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1122
+  - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:7
+- **M085**, aberta: O pipeline deve consolidar os resultados de todos os geradores de patches antes de iniciar a etapa de teste, garantindo que apenas patches que atendam aos critérios de implementação do plano sejam submetidos à compilação.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:23
+  - mudanca: Atualizar o `review_patch.py` para bloquear a passagem para a etapa de teste (etapa 8) se o patch for rejeitado por falta de implementação de lógica crítica, forçando uma nova iteração de geração de patch antes de qualquer compilação.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de todos os geradores de patc
+- **M086**, aberta: A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: write_test.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:20
+  - mudanca: Implementar no `write_test.py` uma validação que verifica a presença de `add_executable` e `add_test` no arquivo CMake gerado. Se ausentes, o script deve gerar automaticamente um esqueleto de teste ou sinalizar a necessidade de intervenção antes de prosseguir para a execução do teste.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+- **M087**, aberta: A etapa de planejamento deve considerar o tempo excessivo de execução como um indicador de complexidade, ajustando o escopo do plano para incluir etapas de diagnóstico adicionais antes da geração de patches.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:9
+  - mudanca: Modificar o `plan.py` para monitorar o tempo de execução da etapa de planejamento. Se o tempo exceder um limiar definido (ex: 1800s), o script deve expandir o plano para incluir uma etapa de diagnóstico adicional focada na análise de recursos antes de prosseguir para a geração de patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de planejamento deve considerar o tempo excessivo de execução 
