@@ -899,3 +899,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
+- **M111**, aberta: o rebase dos commits de iphone sobre a mesma main sai de um cache, e nao roda de novo a cada passada
+  - data: 2026-11-04
+  - rodada: as passadas testes/2026-11-04_1420-ios e testes/2026-11-04_1822-ios (ios)
+  - arquivo: etapas/auto.sh, base_main.sh
+  - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:7-10 e testes/2026-11-04_1822-ios/title-id-A.txt:7 (os mesmos commits c2b6a0437 e a7a004aa2 sobre a mesma main 98173761, uns 30 min com o build nas duas). rodadas-ios/acumulado-20261104_131228.diff, _133707 e _142455 tem o mesmo tamanho (81318 bytes)
+  - mudanca: depois de um rebase_alvo que passou (etapas/auto.sh:59-64), guardar o $acum em $RODADAS/rebase-cache/<sha da main>-<sha da ponta de $ACEITOS_BRANCH>.diff. Antes do rebase, quando esse arquivo existe e aplica na $acu com git apply --check --recount, usar ele como $acum, dizer "Rebase: do cache (...)" e pular o rebase_alvo. A chave tem os dois sha, entao um commit novo na branch ou uma main nova faz o rebase de novo. Sem o arquivo, ou se ele nao aplica, o rebase roda como hoje
+  - origem: sessao Claude Code (a passada de iPhone de 18:22)
+  - chave: sessao:rebase-cache
