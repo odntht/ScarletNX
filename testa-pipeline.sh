@@ -19,9 +19,9 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
-eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
+eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
 for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash uma_run; do
-    declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh"; exit 2; }
+    declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh, em lib/ nem em etapas/"; exit 2; }
 done
 rel() { :; }
 AUTO=""

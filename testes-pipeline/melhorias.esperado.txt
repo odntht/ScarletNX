@@ -19,7 +19,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
 - **M001**, aberta: uma etapa falhou por causa do lab, nao do jogo: 6. probe vma-heaps nao aplica na base: ficou de fora
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: lib/historico.sh
   - evidencia: RM/rodadas-exemplo/2026-01-01_120000/relatorio.md:10
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
@@ -59,7 +59,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
 - **M006**, aberta: o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: lib/experimentos.sh
   - evidencia: RM/rodadas-exemplo/2026-01-01_120000/tentativas.txt:4
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido

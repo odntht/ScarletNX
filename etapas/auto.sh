@@ -1,0 +1,841 @@
+# etapas/auto.sh: step 0: the automatic round. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+etapa_auto() {
+    titulo "Tudo automatico (etapas 1 a 9)"
+    pergunta_jogo || return
+    local g=$JOGO gid
+    gid=$(game_id "$g")
+    info "Precisa: iPhone desbloqueado, no Wi-Fi, LocalDevVPN ligado, e nenhum aviso do iOS na tela."
+    sim "Comecar?" || return
+    pendencias
+    precisa_ollama || { pausa; return; }
+    # SNX_ATE_CORRIGIR=1 (Fernando, 2026-10-30): quando os 3 geradores nao mudam a falha, a rodada seguinte tenta de
+    # novo com o historico das tentativas (status 4), ate o jogo passar da falha. Teto: SNX_MAX_RODADAS, 50 nesse modo
+    local maxv=${SNX_MAX_RODADAS:-$([ -n "${SNX_ATE_CORRIGIR:-}" ] && echo 50 || echo 10)}
+    # SNX_EXPLORA=1, o teste exploratorio (Fernando, 2026-10-31): sem teto. Cada patch aceito vira commit (logcls/aceitos)
+    # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
+    [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
+    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+C."
+    elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
+    local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
+    local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
+    : > "$acum"
+    # a passada parte da main de agora com os patches aceitos por cima (aceitos_diff, Fernando, 2026-10-31)
+    if aceitos_diff "$acum" "$src0"; then
+        local acu=$ACUM n
+        n=$(grep -c '^diff --git' "$acum")
+        [ -e "$acu/.git" ] || git -C "$src0" worktree add --detach "$acu" "$(git -C "$src0" rev-parse HEAD)" >/dev/null
+        git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
+        if git -C "$acu" apply --recount "$acum"; then
+            SRC=$acu
+            info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com os patches aceitos ($n arquivos de $ACEITOS_BRANCH)."
+            pendentes_na_base "$acu" "$acum"
+        else
+            # commit por commit: em 2026-11-02 a main ganhou o mesmo conserto do logscan de um commit da branch, o diff
+            # inteiro nao aplicou, a passada partiu so da main, e o game-A caiu de novo no svcBreak que o layout_for da mesma
+            # branch corrige. Agora so o commit que nao aplica fica de fora
+            git -C "$acu" checkout -q -- .
+            : > "$acum"
+            local c mb fora="" dentro=0 one
+            mb=$(git -C "$ACEITOS_WT" merge-base "$ACEITOS_BRANCH" "$(git -C "$src0" rev-parse HEAD)")
+            one=$(mktemp)
+            for c in $(git -C "$ACEITOS_WT" rev-list --reverse "$mb..$ACEITOS_BRANCH"); do
+                git -C "$ACEITOS_WT" show --format= "$c" -- src tests cmake dist CMakeLists.txt > "$one"
+                if [ -s "$one" ] && git -C "$acu" apply --recount "$one" 2> /dev/null; then
+                    cat "$one" >> "$acum"; dentro=$((dentro + 1))
+                else
+                    fora="$fora $(git -C "$ACEITOS_WT" log -1 --format='%h' "$c")"
+                fi
+            done
+            rm -f "$one"
+            # um commit que nao aplica na main nova: o rebase da branch num worktree temporario, com o Opus nos conflitos,
+            # o check_compile.py e o build (rebase_alvo, base_main.sh). Em 2026-11-03 a main andou 123 commits, 7 dos 9
+            # commits ficaram de fora, e a base sem o fix dos vk_desc_pools nao compilou. Um conflito sem solucao para a passada
+            if [ -n "$fora" ]; then
+                info "Commits de $ACEITOS_BRANCH que nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD):$fora. Rebase num worktree temporario, com o Opus nos conflitos (uns 30 min com o build)..."
+                [ -s "$acum" ] && { git -C "$acu" apply -R --recount "$acum" || git -C "$acu" checkout -q -- .; }
+                . "$HERE/base_main.sh"
+                antes_de_pesar "o build"
+                if ! rebase_alvo "$src0" "$ACEITOS_BRANCH" "$ACEITOS_WT" "$acum" "$RODADAS/rebase-alvo.txt" ||
+                    ! git -C "$acu" apply --recount "$acum"; then
+                    erro "O rebase de $ACEITOS_BRANCH parou: ${REBASE_PAROU:-o diff do rebase nao aplica na $acu} ($RODADAS/rebase-alvo.txt). A passada nao monta uma base sem esse commit."
+                    pausa; return
+                fi
+                ok "Rebase: os commits de $ACEITOS_BRANCH aplicam na main, com check_compile.py e build OK ($RODADAS/rebase-alvo.txt)."
+                dentro=$(git -C "$ACEITOS_WT" rev-list --count "$mb..$ACEITOS_BRANCH") fora=""
+            fi
+            if [ "$dentro" -gt 0 ]; then
+                SRC=$acu
+                info "Base: main $(git -C "$src0" rev-parse --short=8 HEAD) com $dentro commit(s) de $ACEITOS_BRANCH."
+                pendentes_na_base "$acu" "$acum"
+            fi
+            [ -n "$fora" ] && aviso "Commits de $ACEITOS_BRANCH que nao aplicam na main $(git -C "$src0" rev-parse --short=8 HEAD), fora desta passada:$fora (a main pode ja ter o mesmo conserto: rebase a branch)."
+        fi
+    elif ls "$PENDENTES"/*.diff > /dev/null 2>&1; then
+        local acu=$ACUM
+        [ -e "$acu/.git" ] || git -C "$src0" worktree add --detach "$acu" "$(git -C "$src0" rev-parse HEAD)" >/dev/null
+        git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
+        pendentes_na_base "$acu" "$acum" && SRC=$acu
+    fi
+    scan_da_base "$SRC" && info "Resumo do log: o scanner da base ($SCAN_BIN)." || aviso "O scanner da base nao compilou ($RODADAS/.scan/build.txt): fica o da wt-main."
+    scan_da_base "$SRC"
+    # no iPhone, a etapa 1 roda o app que esta la: o da base vai antes (o AUTO_FROM=7 comeca na etapa 7 e nao precisa)
+    if [ "$TARGET" = ios ] && [ "${AUTO_FROM:-1}" -lt 7 ]; then
+        info "Instalando no iPhone o app da base (uns 15 min depois de uma main nova)..."
+        instala_base_ios "$SRC" "$acum" || { erro "O app da base nao instalou ($RODADAS/base-instalada.txt)."; pausa; return; }
+        # pre-voo: o jogo abre e da um log em 25 s? Uma falha de ambiente (a VPN, o JIT, o app sem o autorun) para aqui,
+        # com o motivo, e nao 30 min depois na etapa 1 (14 paradas assim de 10-31 a 11-01)
+        info "Pre-voo: o jogo abre no iPhone e da um log? (uns 2 min)"
+        local pv k tent pvlog="Library/scarletnx/state/recompiled/$gid/$gid.log" m
+        for tent in 1 2; do
+            AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
+            pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
+            # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
+            # over Wi-Fi. The read 8 min later got the log
+            for k in 1 2 3; do
+                [ -s "${pv}game.log" ] && break
+                sleep 10
+                phone_get "$pvlog" "${pv}game.log" || :
+            done
+            # the log of this run changed on the phone after the run started. The runtime replaces the file at its
+            # start, so the marker of the clear can go. On 2026-11-04 13:23 the game stayed on the menu, and the log
+            # of 12:05 passed as this run's
+            m=$(phone_mtime "$pvlog")
+            if [ -s "${pv}game.log" ] && [ "${m:-0}" -ge "$(stat -f %m "${pv}.inicio" 2>/dev/null || echo 0)" ]; then break; fi
+            [ -s "${pv}game.log" ] && mv "${pv}game.log" "${pv}game.log.de-antes"
+            aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
+        done
+        if [ ! -s "${pv}game.log" ]; then
+            erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
+            info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
+            pausa; return
+        fi
+        ok "Pre-voo: o jogo abriu e deu log ($(wc -l < "${pv}game.log" | tr -d ' ') linhas)."
+        # sem JIT, o codigo que o AOT perdeu para o jogo: o ciclo dos hints (ios_sem_jit_hints.sh) o junta antes da rodada 1,
+        # ate o jogo passar 5 min sem pedir codigo. Em 2026-11-02 foram 4 enderecos ate a customizacao da aparencia
+        if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then
+            info "Sem JIT: o ciclo dos hints junta o codigo que o AOT perdeu (uns 5 min por endereco que falta)..."
+            ios_roteiro "$gid"
+            "$HERE/ios_sem_jit_hints.sh" "$gid" 10 300 > "$RODADAS/hints-$(date +%Y%m%d_%H%M).txt" 2>&1
+            info "Sem JIT, hints: $(tail -1 "$(ls -1t "$RODADAS"/hints-*.txt | head -1)" | cut -c1-160)"
+        fi
+    fi
+    while [ $volta -le "$maxv" ] && { [ $status -eq 2 ] || [ $status -eq 3 ] || [ $status -eq 4 ]; }; do
+    info "== rodada automatica $volta de $maxv =="
+    # as probes mudaram depois do app da base (o hash de probes_hash): a base de novo antes da rodada. Em 2026-11-02 a
+    # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
+    BASE_NOVA=""
+    TEMPOS0=$(wc -l < "$HERE/tempos.tsv" 2>/dev/null | tr -d ' ')   # para a regra da etapa lenta do melhorias.py
+    # the app of a refused patch stays on the phone after its round, and the etapa 1 of the next round ran it as the
+    # base (2026-11-02 night: the "before" of round 2 was the device lost of a refused patch). The base again
+    local por=""
+    if [ "$TARGET" = ios ] && [ $volta -gt 1 ]; then
+        [ "$(probes_hash)" != "$(cat "$RODADAS/.probes-base" 2>/dev/null)" ] && por="as probes mudaram"
+        [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ] && por="${por:+$por, e }o app do iPhone era o de um teste"
+    fi
+    if [ -n "$por" ]; then
+        info "Antes da rodada $volta: $por. Instalando a base de novo..."
+        if instala_base_ios "$SRC" "$acum"; then
+            BASE_NOVA="o app da base foi refeito antes desta rodada, porque $por (probes $(cat "$RODADAS/.probes-base"))"
+        else
+            BASE_NOVA="$por, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
+        fi
+    fi
+    # an experiment that a stop cut leaves its key in the game ini, and the etapa 1 ran with it (2026-11-03: a stop of
+    # the night loop left vk_descriptors=1). The ini of before goes back first
+    [ "$TARGET" = ios ] && { exp_restaura || aviso "O ini de um experimento cortado nao voltou ao iPhone ($RODADAS/.exp-ini)."; }
+    # Fernando, 2026-10-30: depois de 3 rodadas seguidas que nao mudaram a falha, um modelo gratis do opencode confere o
+    # que os modelos locais fizeram (o plano e cada patch). Os modelos locais continuam escrevendo o plano e o codigo
+    # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. A 1a rodada usa os
+    # modelos locais. Se ela nao muda a falha, a 2a usa os modelos do opencode (os gratis dele e os do OpenRouter). Se
+    # tambem nao muda, a 3a usa o proprio Claude Code (claude-opus-5-5 e claude-sonnet-5-5, sem ferramentas). O Wally saiu
+    # por causa das travas dele (a chave no 1Password). Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
+    # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores:
+    # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
+    VALIDA_OC=1
+    NIVEL=$((falhas % 3 + 1))
+    case $NIVEL in
+    2) info "== a rodada de antes nao mudou a falha: nesta, os geradores sao os modelos do opencode ==" ;;
+    3) info "== duas rodadas sem mudanca: nesta, os geradores sao os do Claude Code ==" ;;
+    esac
+    (
+        AUTO=1; T0=$(date +%s); AUTO_JOGO=$gid; PROX_LOG=$prox; BASE_DIFF=$acum
+        trap 'painel fim' EXIT   # o tempo da ultima etapa da rodada
+        ESPERA_PESADO=0   # a espera de antes_de_pesar na etapa 1
+        painel 1 "o jogo roda no $TARGET sem patch, e o log dessa execucao vira a entrada da rodada"
+        # 1. reproduz a falha com o app que esta no iPhone e pega o log dessa execucao
+        if [ "$TARGET" = ios ]; then
+            local vazio
+            vazio=$(mktemp)
+            phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
+            rm -f "$vazio"
+        fi
+        if [ "${AUTO_FROM:-1}" -ge 7 ] && [ -n "$RUN" ] && [ -s "$RUN/valores.txt" ]; then
+            T0=0   # o que a rodada ja tem vale como novo
+            rel "recomeco na etapa 7 (AUTO_FROM=7), com os valores e a investigacao desta rodada"
+            cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['category'])" "$RUN/analysis.json")
+        else
+        if [ -n "${PROX_LOG:-}" ]; then
+            AUTO_PICK=3 AUTO_REPLY=$PROX_LOG etapa_log   # o log do jogo com o patch da rodada anterior
+        elif [ "$TARGET" != ios ]; then
+            # duas vezes: no Mac o crash do game-A mudou de lugar entre duas execucoes sem patch (2026-10-29). Com a
+            # assinatura instavel, a comparacao da etapa 9 usa so o tipo e o modulo (estavel.txt)
+            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            local primeiro
+            primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
+            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            AUTO_PICK=2 etapa_log
+            local s1 s2
+            s1=$("$SCAN_BIN" --scan-log "${primeiro}game.log" 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin).get('signature') or '')")
+            s2=$("$SCAN_BIN" --scan-log "$RUN/jogo.log" 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin).get('signature') or '')")
+            if [ "$s1" != "$s2" ]; then
+                printf '1\n' > "$RUN/instavel.txt"
+                rel "a falha muda de lugar sem patch ($s1 / $s2): a etapa 9 compara so o tipo e o modulo"
+            fi
+        else
+            # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
+            jogar_com_toques "$gid" 60 ||
+                { rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
+            AUTO_PICK=2 etapa_log
+        fi
+        novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
+        printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
+        rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
+        # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre
+        local esp1
+        esp1=$(cat "$(dirname "$(cat "$RUN/fonte.txt")")/espera.txt" 2>/dev/null)
+        [ "${esp1:-0}" -gt 60 ] && rel "1. espera de $esp1 s antes do jogo no iPhone (os inis, a VPN, o JIT e o menu: espera.txt da execucao)"
+        [ "${ESPERA_PESADO:-0}" -gt 60 ] && rel "1. espera de $ESPERA_PESADO s pelo lock de pesado.sh e pela memoria livre (antes_de_pesar)"
+        [ -n "${BASE_NOVA:-}" ] && rel "base: $BASE_NOVA"
+        painel 2 "o resumo do log (--scan-log): se o jogo falhou, os avisos e o fps"
+        etapa_scan
+        novo scan.json || { rel "PAROU: a etapa 2 nao fez o resumo"; exit 1; }
+        rel "2. resumo: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get('outcome'),'|',d.get('signature'))" "$RUN/scan.json")"
+        # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
+        historico
+        diario_herda
+        local obj=falha
+        # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
+        { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
+        # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps ainda nao e
+        # objetivo (o jogar_local do fps roda no Mac)
+        if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
+            # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
+            local nd=0 nb=0
+            [ -s "$DESISTIDOS" ] && nd=$(grep -c . "$DESISTIDOS")
+            [ -s "${BASE_DIFF:-}" ] && nb=$(grep -c '^diff --git' "$BASE_DIFF")
+            rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo."; exit 0
+        fi
+        printf '%s\n' "$obj" > "$RUN/objetivo.txt"
+        # as capacidades do device (probe _vkcaps) vao para os fatos: em 2026-10-31 o Opus disse que o fix do
+        # "derivative convergence" dependia de supportedStages, que ninguem tinha medido. O log de agora, ou o mais novo
+        # da mesma plataforma (o Mac roda sem as probes de lab, e so o build de teste as tem)
+        local caps="" lv
+        caps=$(grep -a -m1 -oE 'probe: vkcaps .*' "$RUN/jogo.log" 2>/dev/null)
+        if [ -z "$caps" ]; then
+            for lv in $(ls -1dt "$RODADAS"/*/ 2>/dev/null | sed 1d | head -20); do
+                [ "$(cat "${lv}plataforma.txt" 2>/dev/null)" = "$TARGET" ] || continue
+                caps=$(grep -a -h -m1 -oE 'probe: vkcaps .*' "${lv}jogo.log" "${lv}jogo-com-patch.log" 2>/dev/null | head -1)
+                [ -n "$caps" ] && break
+            done
+        fi
+        if [ -n "$caps" ] && ! grep -qF "probe: vkcaps" "$RUN/fatos.txt" 2>/dev/null; then
+            printf '%s (the Vulkan device of this platform)\n' "$caps" >> "$RUN/fatos.txt"
+            rel "historico: as capacidades do Vulkan entram nos fatos (probe _vkcaps)"
+        fi
+        if [ "$obj" = aviso ]; then
+            alvo_aviso "$RUN/scan.json" > "$RUN/alvo.txt"
+            [ -s "$RUN/avisos-do-device.txt" ] &&
+                rel "objetivo: $(grep -c . "$RUN/avisos-do-device.txt") aviso(s) que o device explica ficam de fora (avisos-do-device.txt, probe _vkcaps)"
+            # a linha do log que tem o alvo descreve o aviso (o alvo sozinho pode ser um hash, como o de uma macro do
+            # MME, 2026-10-29). O alvo continua o texto que a etapa 9 confere
+            # um alvo "area kind what" (what curto): a primeira linha com kind e what como palavras
+            python3 -I - "$RUN/alvo.txt" "$RUN/jogo.log" > "$RUN/alvo-linha.txt" <<'PY'
+import re, sys
+alvo = open(sys.argv[1]).read().strip()
+parts = alvo.split()
+for l in open(sys.argv[2], encoding="utf-8", errors="replace"):
+    hit = alvo in l if len(parts) != 3 or len(parts[2]) >= 6 else \
+        re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l)
+    if hit:
+        print(re.sub(r"^\[[^]]*\] *", "", l.rstrip("\n")))
+        break
+PY
+            # an empty warning is no goal (2026-11-02, pass 10: a whole level of generators on 'o aviso ""')
+            if [ ! -s "$RUN/alvo-linha.txt" ] && [ -z "$(tr -d '[:space:]' < "$RUN/alvo.txt" 2>/dev/null)" ]; then
+                rel "PAROU: o objetivo e um aviso vazio (alvo.txt): a etapa 2 nao achou falha nem aviso"
+                exit 1
+            fi
+            rel "objetivo ($TARGET): o aviso \"$(cat "$RUN/alvo-linha.txt" 2>/dev/null || cat "$RUN/alvo.txt")\" tem de sumir"
+        elif [ "$obj" = fps ]; then
+            jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
+            fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log" > "$RUN/fps-antes.txt"
+            rel "objetivo ($TARGET): subir o fps ($(cat "$RUN/fps-antes.txt") fps sem o patch, sem limite de fps)"
+            # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba
+            if [ -n "${SNX_FPS_ALVO:-}" ] && awk -v f="$(cat "$RUN/fps-antes.txt")" -v a="$SNX_FPS_ALVO" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
+                rel "FIM: o jogo roda a $(cat "$RUN/fps-antes.txt") fps, na meta de $SNX_FPS_ALVO fps."; exit 0
+            fi
+            # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
+        elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
+            rel "FIM: o log nao tem falha. Nada a corrigir."; exit 0
+        fi
+        painel 3 "3 modelos leves classificam o que o log mostra"
+        etapa_analista
+        novo analysis.json || { rel "PAROU: o analista nao respondeu"; exit 1; }
+        local cat
+        cat=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['category'])" "$RUN/analysis.json")
+        rel "3. analista: $cat ($(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('%s de %s modelos' % (d.get('agree','?'), d.get('answered','?')))" "$RUN/analysis.json"))"
+        # 3i (Fernando, 2026-11-04): as issues do GitHub parecidas com a falha (issues.py, a busca e local) vao como
+        # dica para o planejador e o gerador desta rodada, depois das dicas de antes (SNX_DICAS). SNX_ISSUES=0 desliga
+        if [ "${SNX_ISSUES:-1}" != 0 ]; then
+            local iss
+            iss=$(python3 -I "$HERE/issues.py" "$RUN" "$RUN/issues.md" "$TARGET" 2>> "$RUN/issues.err")
+            if [ -s "$RUN/issues.md" ]; then
+                { [ -n "${SNX_DICAS:-}" ] && [ -s "$SNX_DICAS" ] && { cat "$SNX_DICAS"; printf '\n'; }; cat "$RUN/issues.md"; } > "$RUN/dicas.md"
+                export SNX_DICAS=$RUN/dicas.md
+                rel "3i. issues parecidas, como dica: $iss"
+            else
+                rel "3i. nenhuma issue parecida com a falha$([ -s "$RUN/issues.err" ] && echo " ($(tail -1 "$RUN/issues.err" | cut -c1-100))")"
+            fi
+        fi
+        # 3e: as chaves de ini de experimentos/<categoria>.txt, uma execucao do jogo sem patch para cada uma, antes dos
+        # geradores (2026-11-02). Os resultados vao para o diario da falha e para os fatos do planejador
+        if [ "$obj" = falha ] && [ -s "$HERE/experimentos/$cat.txt" ]; then
+            painel 3 "os experimentos de ini de experimentos/$cat.txt, uma execucao do jogo sem patch para cada chave"
+            experimentos_da_falha "$cat" "$gid"
+        fi
+        # a rodada de feature (2026-11-03): uma morte por memoria que os experimentos e um nivel de geradores nao mudaram
+        # precisa de mais memoria livre, e um patch pequeno nao da isso. Uma feature de features/<categoria>.txt toma o
+        # lugar das etapas 4 a 6 (rodada_feature). SNX_FEATURES=0 desliga. Uma feature com o estado "passos" (de uma
+        # passada de antes) faz a rodada ser de feature ja, sem esperar uma rodada sem mudanca (feature_em_andamento)
+        # O objetivo fps usa features/FPS.txt (M081, 2026-11-04): uma rodada de geradores que nao subiu o fps passa para a
+        # feature seguinte da lista, como numa morte por memoria
+        FEAT_DIFF="" FEAT_ISSUE=""
+        local fcat=""
+        if [ "$obj" = falha ] && { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; }; then fcat=$cat
+        elif [ "$obj" = fps ]; then fcat=FPS; fi
+        if [ -n "$fcat" ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] && [ -s "$HERE/features/$fcat.txt" ] &&
+            { [ "${falhas:-0}" -ge 1 ] || feature_em_andamento "$fcat"; }; then
+            rodada_feature "$fcat"
+            case $? in
+            0) ;;
+            4) rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."; exit 4 ;;
+            *) FEAT_DIFF="" FEAT_ISSUE="" ;;
+            esac
+        fi
+        if [ -z "$FEAT_DIFF" ]; then
+        painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
+        AUTO_PICK=1 etapa_plano
+        novo plano.json || { rel "PAROU: o planejador nao respondeu"; exit 1; }
+        rel "4. plano: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('places',[])),'lugares,',len(d.get('check',[])),'problemas na checagem')" "$RUN/plano.json")"
+        # um plano sem lugar no codigo que recebeu nao da patch: em 2026-10-30 os 3 geradores do game-A gastaram 20 min
+        # num lugar que um fato tinha tirado
+        # so sem medicao (aviso, fps): numa falha o plano 4b, com os valores, decide. Em 2026-10-30 esta parada cortou
+        # o game-A antes da probe nova fs-reads rodar
+        if [ "$obj" != falha ] &&
+            [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
+            # 2026-11-03: um plano sem lugar e uma resposta ruim do planejador, nao uma falha do lab. A rodada seguinte
+            # sobe de nivel, como num aviso que os geradores nao tiram. No nivel 3, o aviso vai para desistidos
+            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -ge 3 ] && [ -n "$idnow" ] && [ -s "$RUN/alvo.txt" ]; then
+                mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora) nos 3 niveis. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
+            fi
+            if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora). A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+            fi
+            rel "PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
+        fi
+        if [ "$(cat "$RUN/objetivo.txt")" = falha ]; then
+        painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+        novo investigacao.json || { rel "PAROU: o investigador nao respondeu"; exit 1; }
+        rel "5. investigacao: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]))" "$RUN/investigacao.json")"
+        # 6. todos os diagnosticos cuja descricao cita a categoria, juntos
+        local i=0 pick=0 f probes=""
+        for f in "$HERE"/probes/*.patch; do
+            case $(basename "$f") in _*) continue ;; esac
+            i=$((i + 1))
+            if grep -q "$cat" "${f%.patch}.txt" 2>/dev/null; then
+                [ $pick -eq 0 ] && pick=$i
+                probes="$probes $(basename "$f" .patch)"
+            fi
+        done
+        # o build da etapa 1 ja tem as probes sempre ligadas (probes_sempre): o log dela e a medicao, e a etapa 6 nao
+        # compila nem roda nada (Fernando, 2026-11-01). Sem linhas probe: (o Mac roda a wt-main pura), a etapa 6 de antes
+        if grep -a -q 'probe:' "$RUN/jogo.log" 2>/dev/null; then
+            cp "$RUN/jogo.log" "$RUN/medicao.log"
+            valores_da_medicao "$g" "$(git -C "$SRC" rev-parse HEAD)" "sempre:$(probes_sempre | tr '\n' ' ')" ||
+                { rel "PAROU: o log da etapa 1 tem linhas probe:, mas o valores.txt saiu vazio"; exit 1; }
+            rel "6. valores do log da etapa 1 (probes sempre ligadas): $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
+            probes=" $(probes_sempre | tr '\n' ' ')"
+            [ $pick -eq 0 ] && pick=1
+        else
+        if [ $pick -eq 0 ]; then
+            rel "PAROU: nenhum diagnostico em probes/ cita $cat. Escreva um (probes/<nome>.patch e .txt)."; exit 1
+        fi
+        painel 6 "os valores que faltam, com os diagnosticos de probes/ no jogo"
+        AUTO_PICK=$pick AUTO_PROBES=$probes etapa_medir
+        novo valores.txt || { rel "PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)"; exit 1; }
+        rel "6. medicao com$probes: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe, $(grep -c 'probe: entry' "$RUN/valores.txt") argumentos lidos da pilha"
+        fi
+        # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
+        painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+        rel "5b. investigacao com os valores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+        # 6b: o que a investigacao ainda pede vira uma probe nova, escrita por um modelo gratis do opencode
+        # (write_probe.py, opcao C do Fernando, 2026-10-30). Uma probe nova por rodada, e a medicao roda de novo com ela
+        if [ ! -e "$RUN/probe-auto.txt" ] && python3 -I -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('values_needed') else 1)" "$RUN/investigacao.json"; then
+            local nova rc
+            nova=$(python3 -I "$HERE/write_probe.py" "$RUN" "$SRC" "$cat" 2>> "$RUN/probe-auto.err"); rc=$?
+            printf '%s\n' "$nova" > "$RUN/probe-auto.txt"
+            if [ $rc -eq 0 ]; then
+                rel "6b. probe nova: $nova ($(head -1 "$HERE/probes/$nova.txt" | cut -c1-120))"
+                AUTO_PICK=$pick AUTO_PROBES="$probes $nova" etapa_medir
+                novo valores.txt && rel "6c. medicao com$probes $nova: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
+                painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+                rel "5c. investigacao com os valores novos: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+            else
+                rel "6b. sem probe nova: $(printf '%s' "$nova" | cut -c1-200)"
+            fi
+        fi
+        # 6d: um registrador num endereco do codigo do jogo ("w9 at e2b6164"), que nenhuma probe do runtime le. O
+        # pcs-at.patch poe um gancho antes de cada endereco, e o jogo e recompilado com ele (Fernando, 2026-10-30)
+        local pcs
+        pcs=$(python3 -I "$HERE/pcs_needed.py" "$RUN/investigacao.json" 2>> "$RUN/pcs-at.err")
+        if [ -n "$pcs" ] && [ ! -e "$RUN/pcs-at.txt" ]; then
+            printf '%s\n' "$pcs" > "$RUN/pcs-at.txt"
+            painel 6 "os registradores do jogo antes de $(printf '%s' "$pcs" | tr ',' '\n' | wc -l | tr -d ' ') enderecos (o jogo recompilado com o gancho)"
+            AUTO_PICK=$pick AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
+            if novo valores.txt; then
+                rel "6d. registradores em enderecos ($pcs): $(grep -c -E '^- (these listed addresses|the instruction at|registers before)' "$RUN/valores.txt") fatos do caminho"
+                painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
+                AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+                rel "5d. investigacao com os registradores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+            else
+                rel "6d. a medicao com o gancho nao gravou valores (veja recompile-pcs.txt e medicao.log)"
+            fi
+        fi
+        # 4b: o plano de novo, com os valores: uma chamada que falhou na medicao vira lugar e evidencia
+        painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
+        AUTO_PICK=1 etapa_plano
+        rel "4b. plano com os valores: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+        # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
+        local v
+        if [ -n "${VALIDA_OC:-}" ]; then
+            painel 4 "o revisor (nivel $NIVEL) confere o plano"
+            [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+            v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
+            rel "4v. revisor nivel $NIVEL, plano: $v"
+            case $v in PROBLEMA*)
+                export SNX_REVISAO=$RUN/valida-plan.txt
+                AUTO_PICK=1 etapa_plano
+                unset SNX_REVISAO
+                rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")" ;;
+            esac
+        fi
+        if [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
+            # no modo ate corrigir, um plano sem lugar e uma tentativa que falhou, nao o fim
+            if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                rel "PROXIMA: o plano com os valores nao tem lugar no codigo que o modelo recebeu. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+            fi
+            rel "PAROU: o plano com os valores nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
+        fi
+        else
+            rel "5 e 6: sem falha, sem investigacao nem medicao (o objetivo e $(cat "$RUN/objetivo.txt"))"
+        fi
+        fi   # fim das etapas 4 a 6 (sem feature)
+        fi   # fim das etapas 1 a 6 (AUTO_FROM)
+        # 7 a 9: ate 3 geradores. O teste e o jogo no iPhone julgam cada patch: uma falha igual passa para o proximo
+        local tentativa modelo resultado=""
+        local nger=3   # os geradores que faltam, para o painel
+        # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
+        # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
+        local geradores
+        geradores=$(geradores_do_nivel)
+        # AUTO_PATCH=<diff> (Fernando, 2026-10-31): a rodada usa esse diff no lugar de um gerador, e segue da etapa 8. Para
+        # o replay da rodada de 2026-10-30 23:38, que parou antes da etapa 8 com o patch certo do layout_for
+        [ -n "${AUTO_PATCH:-}" ] && geradores="11"
+        # 3 respostas de cada gerador local, em temperaturas diferentes (2026-11-03): a 1a a 0.2, e a 2a e a 3a
+        # (SNX_AMOSTRAS) so quando a de antes nao chegou ao jogo. Vai para o jogo so a 1a que aplica, compila e passa no
+        # ctest. So o Ollama recebe a temperatura: o opencode e o Claude Code dao uma resposta
+        local g lista="" temp no_jogo=""
+        for g in $geradores; do
+            lista="$lista $g"
+            if [ -z "${AUTO_PATCH:-}" ] && ! remoto "${MODELOS[$((g - 1))]}"; then
+                for temp in ${SNX_AMOSTRAS-0.5 0.8}; do lista="$lista $g@$temp"; done
+            fi
+        done
+        geradores=${lista# }
+        # a rodada de feature: a soma dos passos e o unico patch, sem a fila e sem geradores
+        [ -n "${FEAT_DIFF:-}" ] && geradores="f:$FEAT_DIFF"
+        local reais=$geradores filas cand_file="" feat_file="" feat_res=""
+        filas=$(candidatos_da_falha)
+        [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && [ -z "${FEAT_DIFF:-}" ] && geradores="$filas$geradores" &&
+            rel "7. fila: $(set -- $filas; echo $#) candidato(s) que passaram no ctest sem veredito do jogo vao antes dos geradores"
+        nger=$(set -- $geradores; echo $#)
+        for tentativa in $geradores; do
+            cand_file="" temp="" feat_file=""
+            case $tentativa in
+            c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *} ;;
+            f:*) feat_file=${tentativa#f:}; tentativa=14 ;;
+            *@*) temp=${tentativa#*@}; tentativa=${tentativa%@*}
+                 case " $no_jogo " in *" $tentativa "*) continue ;; esac ;;   # outra resposta dele ja foi ao jogo
+            esac
+            if [ -n "$temp" ]; then export SNX_TEMPERATURA=$temp; else unset SNX_TEMPERATURA; fi
+            modelo=$(printf '%s' "${MODELOS[$((tentativa - 1))]}" | sed -E 's|.*/||; s|:.*||')
+            [ -n "$temp" ] && modelo="$modelo-t$temp"
+            [ -n "$cand_file" ] && modelo="cand-$(basename "$cand_file" .diff | cut -c1-40)"
+            [ -n "$feat_file" ] && modelo="feature-$FEAT_ISSUE"
+            rm -f "$RUN/patch.diff"
+            nger=$((nger - 1))
+            painel 7 "o $modelo escreve um patch para o objetivo" "$nger"
+            if [ -n "$feat_file" ]; then
+                cp "$feat_file" "$RUN/patch.diff"; touch "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
+                rel "7. $modelo: a soma dos passos da feature #$FEAT_ISSUE, sem gerador"
+            elif [ -n "$cand_file" ]; then
+                cp "$cand_file" "$RUN/patch.diff"; touch "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
+                rel "7. $modelo: o candidato da fila, sem gerador"
+            elif [ -n "${AUTO_PATCH:-}" ]; then
+                cp "$AUTO_PATCH" "$RUN/patch.diff"; touch "$RUN/patch.diff" "$RUN/patch-reply.md"
+                rel "7. $modelo: o patch de AUTO_PATCH ($AUTO_PATCH), sem gerador"
+            else
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+            fi
+            # Fernando, 2026-10-31: 106 respostas sem diff, muitas com o mecanismo em texto. O mesmo gerador recebe a
+            # resposta dele e escreve so o diff, uma vez. O texto vai para tentativas.txt, para o gerador seguinte
+            if ! novo patch.diff && [ -s "$RUN/patch-reply.md" ] && [ "$(stat -f %m "$RUN/patch-reply.md")" -ge "$T0" ]; then
+                { printf '## %s, %s: sem diff. A analise que ele escreveu:\n' "$(date '+%H:%M')" "$modelo"
+                  grep -v '^[[:space:]]*$' "$RUN/patch-reply.md" | head -25; printf '\n'; } >> "$RUN/tentativas.txt"
+                { printf 'Your last answer had no change in the form of the rules. Here is your answer:\n\n'; head -c 6000 "$RUN/patch-reply.md"
+                  printf '\n\nWrite the change that this answer describes. Give only the change as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW), with no prose.\n'
+                } > "$RUN/sem-diff.txt"
+                export SNX_REVISAO=$RUN/sem-diff.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                novo patch.diff && rel "7d. $modelo: sem diff na 1a resposta, diff na 2a"
+            fi
+            if ! novo patch.diff; then rel "7. $modelo: sem patch (patch-reply.md)"; continue; fi
+            # um caminho que nao existe na arvore (src/nx/hle/kernel/svc_mem.c, 2 vezes): o certo vai ao mesmo gerador
+            local faltam
+            faltam=$(grep -E '^--- a/' "$RUN/patch.diff" | sed -E 's|^--- a/||; s|[[:space:]].*||' | sort -u |
+                while IFS= read -r f; do [ -e "$SRC/$f" ] || printf '%s\n' "$f"; done)
+            if [ -n "$faltam" ]; then
+                { printf 'Your diff changes files that do not exist in the tree:\n'
+                  while IFS= read -r f; do
+                      printf -- '- %s. Files with that name: %s\n' "$f" \
+                          "$(git -C "$SRC" ls-files | grep -E "(^|/)$(basename "$f")\$" | head -3 | tr '\n' ' ')"
+                  done <<< "$faltam"
+                  printf 'Write the change again with the correct paths, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/caminho.txt"
+                rel "7p. $modelo: caminho que nao existe ($(printf '%s' "$faltam" | tr '\n' ' ')): o gerador escreve de novo"
+                mv "$RUN/patch.diff" "$RUN/patch-caminho-errado-$modelo.diff"
+                export SNX_REVISAO=$RUN/caminho.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if ! novo patch.diff; then rel "7p. $modelo: sem patch com o caminho certo"; continue; fi
+            fi
+            # 7r (2026-11-02): regras.py confere no diff as hard rules do AGENTS.md (title ID, sleep, retry, SPDX, dado de
+            # jogo), sem modelo. Uma falta volta ao mesmo gerador uma vez. A etapa_teste confere de novo antes do build
+            if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+                rel "7r. $modelo: $(head -1 "$RUN/regras.txt" | cut -c1-140)"
+                { cat "$RUN/regras.txt"; printf 'Write the change again without these faults, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/regras-prompt.txt"
+                mv "$RUN/patch.diff" "$RUN/patch-regra-$modelo.diff"
+                export SNX_REVISAO=$RUN/regras-prompt.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if ! novo patch.diff || ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt"; then
+                    rel "7r. $modelo: o patch ainda quebra uma regra (regras.txt)"; continue
+                fi
+            fi
+            cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+            rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
+            # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
+            # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
+            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
+                painel 7 "o revisor (nivel $NIVEL) confere o patch do $modelo" "$nger"
+                [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
+                rel "7v. revisor nivel $NIVEL, patch do $modelo: $v"
+                # SEM PROVA (Fernando, 2026-11-01): o patch segue a dica de outro emulador, e so o jogo prova esse passo.
+                # Ele vai para o teste e para o jogo, que decidem
+                case $v in SEM\ PROVA*) rel "7w. $modelo: patch sem prova medida, da dica de outro emulador: o teste e o jogo decidem" ;; esac
+                # a candidate of the queue that the reviewer refuses leaves the queue: it has no generator to write it
+                # again. In pass 3 of 2026-11-02 the same refused candidate came back in each round
+                case $v in PROBLEMA*) if [ -n "$cand_file" ]; then
+                    rel "7c. $modelo: o revisor recusou o candidato, que sai da fila"
+                    candidato_tira "$cand_file"; continue
+                fi ;; esac
+                case $v in PROBLEMA*)
+                    export SNX_REVISAO=$RUN/valida-patch.txt
+                    mv "$RUN/patch.diff" "$RUN/patch-antes-da-revisao-$modelo.diff"   # sem diff novo, nada fica de antes
+                    AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                    unset SNX_REVISAO
+                    if ! novo patch.diff; then rel "7c. $modelo: sem patch revisto"; continue; fi
+                    cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+                    rel "7c. $modelo: patch revisto de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas" ;;
+                esac
+            fi
+            : > "$RUN/teste.txt"   # o resultado de um modelo antes nao vale para este
+            # um patch que nao aplica no codigo nao vai para o build: em 2026-10-30 o teste rodou um assim, e deu vazio
+            # Fernando, 2026-11-01: 2 de 3 patches do nivel 2 morreram aqui. O do qwen-3.8-max tinha como contexto linhas
+            # que ele queria pôr, sem o "+". O erro e as linhas de verdade voltam ao mesmo gerador, uma vez
+            # Fernando, 2026-11-01: um patch com o contexto deslocado (as linhas certas, em outro lugar) aplica com
+            # menos contexto. ajusta_contexto o reescreve com o contexto real, sem mexer na base, antes de pedir outro
+            if ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> /dev/null && ajusta_contexto "$RUN/patch.diff" "$SRC"; then
+                rel "8a. $modelo: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica"
+            fi
+            if ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                local pf pl
+                pf=$(grep -m1 -oE 'patch failed: [^:]+:[0-9]+' "$RUN/patch-check.txt" | head -1 | sed 's/patch failed: //')
+                pl=${pf##*:}; pf=${pf%:*}
+                if [ -n "$pf" ] && [ -f "$SRC/$pf" ]; then
+                    { printf 'Your diff does not apply: %s\n' "$(head -1 "$RUN/patch-check.txt")"
+                      printf 'These are the real lines of %s from %d to %d. Each line starts with its number:\n' "$pf" $((pl > 15 ? pl - 15 : 1)) $((pl + 25))
+                      awk -v a=$((pl > 15 ? pl - 15 : 1)) -v z=$((pl + 25)) 'NR>=a && NR<=z {printf "%d: %s\n", NR, $0}' "$SRC/$pf"
+                      printf 'Write the change again from these lines, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW). Copy each OLD text exactly, without the line numbers.\n'
+                    } > "$RUN/nao-aplica.txt"
+                    rel "8a. $modelo: o patch nao aplica em $pf:$pl: o gerador escreve de novo com as linhas reais"
+                    mv "$RUN/patch.diff" "$RUN/patch-nao-aplica-$modelo.diff"
+                    export SNX_REVISAO=$RUN/nao-aplica.txt
+                    AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                    unset SNX_REVISAO
+                fi
+            fi
+            if ! novo patch.diff || ! git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                [ -s "$RUN/patch.diff" ] || { rel "8a. $modelo: sem patch novo"; continue; }
+                rel "8. $modelo: teste FALHOU (o patch nao aplica: $(head -1 "$RUN/patch-check.txt" | cut -c1-80))"
+                candidato_tira "$cand_file"
+                { printf '## %s, %s: o patch nao aplica\n' "$(date '+%H:%M')" "$modelo"
+                  grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                continue
+            fi
+            painel 8 "o build e o ctest com o patch do $modelo" "$nger"
+            AUTO_REPLY=memory etapa_teste
+            rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
+            [ -s "$RUN/teste-novo.txt" ] && rel "8t. $modelo: $(head -1 "$RUN/teste-novo.txt" | cut -c1-140)"
+            # 8t (M080): o teste novo falha com o patch. O mesmo gerador recebe a saida e o teste, uma vez, e o mesmo
+            # teste roda de novo (SNX_TESTADOR_REUSA)
+            if grep -q '^FALHOU (o teste novo falha com o patch)' "$RUN/teste.txt"; then
+                mv "$RUN/patch.diff" "$RUN/patch-teste-novo-$modelo.diff"
+                export SNX_REVISAO=$RUN/teste-novo-revisao.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if novo patch.diff && git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                    cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+                    : > "$RUN/teste.txt"
+                    painel 8 "o build e o ctest com o patch do $modelo, depois do teste novo" "$nger"
+                    SNX_TESTADOR_REUSA=1 AUTO_REPLY=memory etapa_teste
+                    rel "8t. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null), $(head -1 "$RUN/teste-novo.txt" 2>/dev/null | cut -c1-100)"
+                else
+                    rel "8t. $modelo: sem patch novo que aplique"
+                    printf 'FALHOU (o teste novo falha com o patch)\n' > "$RUN/teste.txt"
+                fi
+            fi
+            # um build que falha num nome que nao existe (THREAD_MAX sem o include, g_thread_stack_mb no lugar de
+            # g_settings.thread_stack_mb, 2026-10-31): o mesmo gerador recebe o erro e os nomes da arvore, uma vez
+            if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt" && [ ! -e "$RUN/lab-build-falhou" ] &&
+                python3 -I "$HERE/build_names.py" "$RUN/build.txt" "$SRC" > "$RUN/nomes.txt" 2>> "$RUN/nomes.err"; then
+                rel "8n. $modelo: nome que nao existe ($(grep -E '^- ' "$RUN/nomes.txt" | cut -d' ' -f2 | tr '\n' ' ')): o gerador escreve de novo"
+                mv "$RUN/patch.diff" "$RUN/patch-nome-errado-$modelo.diff"
+                export SNX_REVISAO=$RUN/nomes.txt
+                AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                unset SNX_REVISAO
+                if novo patch.diff && git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
+                    cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+                    : > "$RUN/teste.txt"
+                    painel 8 "o build e o ctest com o patch do $modelo, com os nomes da arvore" "$nger"
+                    AUTO_REPLY=memory etapa_teste
+                    rel "8n. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
+                else
+                    rel "8n. $modelo: sem patch novo que aplique"
+                    printf 'FALHOU (o build falhou)\n' > "$RUN/teste.txt"
+                fi
+            fi
+            if [ -e "$RUN/lab-build-falhou" ]; then
+                rel "PAROU: o build do lab falhou numa biblioteca de fora, sem relacao com o patch ($RUN/build.txt)"; exit 1
+            fi
+            if ! grep -q '^PASSOU' "$RUN/teste.txt" 2>/dev/null; then
+                { printf '## %s, %s: o teste falhou (%s)\n' "$(date '+%H:%M')" "$modelo" "$(head -1 "$RUN/teste.txt")"
+                  grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                continue
+            fi
+            # passou no ctest: entra na fila ate o jogo dar um veredito (um candidato ja esta nela)
+            [ -z "$cand_file" ] && no_jogo="$no_jogo $tentativa"   # as outras respostas dele ficam de fora
+            [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
+            painel 9 "o jogo no $TARGET com o patch do $modelo: o objetivo mudou?" "$nger"
+            rm -f "$RUN/jogo.txt"   # o veredito de um patch de antes nao vale para este
+            AUTO_PROBES=$(lista_probes "$cat") etapa_jogo
+            resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
+            [ -n "$feat_file" ] && feat_res=$resultado
+            rel "9. $modelo: ${resultado:-sem resultado do jogo}"
+            if [ -n "$resultado" ]; then candidato_tira "$cand_file"
+            else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi
+            {   # o historico que o proximo gerador le (gen_patch.py): o que ja foi tentado e o que o jogo disse
+                printf '## %s, %s: %s\n' "$(date '+%H:%M')" "$modelo" "${resultado:-sem resultado}"
+                [ -s "$RUN/tela.txt" ] && cat "$RUN/tela.txt"   # as bibliotecas de shader, os pipelines e o brilho da tela
+                grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20
+                if [ -s "$RUN/jogo-com-patch.log" ] && grep -q 'probe:' "$RUN/jogo-com-patch.log"; then
+                    printf 'What the game saw with this patch (probe lines that changed against the run without it):\n'
+                    diff <(grep -oE 'probe: svcGetInfo.*' "$RUN/medicao.log" | sort -u) \
+                         <(grep -oE 'probe: svcGetInfo.*' "$RUN/jogo-com-patch.log" | sort -u) | grep '^>' | grep -v RandomEntropy | head -12
+                fi
+                printf '\n'
+            } >> "$RUN/tentativas.txt"
+            # a segunda opiniao, de um modelo gratis do opencode (pedido do Fernando, 2026-10-30): o juiz ve so o log.
+            # Na mesma noite, o juiz aceitou um patch do game-D que fazia um cabecalho comer a palavra seguinte
+            case $resultado in MELHOROU* | MUDOU*)
+                local revisao
+                painel 10 "3 modelos do opencode revisam o patch do $modelo, cada um sem ver os outros. Se nenhum recusar, vira commit local" "$nger"
+                revisao=$(python3 -I "$HERE/review_patch.py" "$RUN" "$SRC" 2>> "$RUN/revisao.err")
+                printf '%s\n' "$revisao" > "$RUN/revisao.txt"
+                rel "9b. revisao: $revisao"
+                case $revisao in
+                RECUSA*)
+                    { printf '## %s, %s: o revisor recusou: %s\n' "$(date '+%H:%M')" "$modelo" "${revisao#RECUSA: }"
+                      grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                    resultado=""; continue ;;
+                APROVA*) ;;
+                *) registra_patch "$modelo" "$resultado (sem revisao)"
+                   rel "PAROU: nenhum modelo do opencode revisou o patch de $modelo. Ele esta em PATCHES.md, sem revisao"; exit 1 ;;
+                esac
+                break ;;
+            esac
+            resultado=""
+        done
+        # o estado da feature: feita (MELHOROU ou MUDOU), testada (IGUAL ou PIOROU), ou mais uma vez sem veredito
+        if [ -n "${FEAT_ISSUE:-}" ]; then
+            python3 -I "$HERE/feature.py" marca "$FEAT_ISSUE" jogo "${feat_res:-sem veredito do jogo: $(tail -1 "$RUN/relatorio.md" | cut -c12-200)}" ||
+                rel "feature: o estado da #$FEAT_ISSUE nao foi gravado"
+            rel "feature #$FEAT_ISSUE: $(grep -m1 '^- estado:' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null)"
+        fi
+        if [ -z "$resultado" ]; then
+            # Fernando, 2026-10-31: um aviso passa pelos 3 niveis antes de ir para desistidos. Antes ia no nivel 1, o
+            # status 3 zerava a contagem, e o opencode e o Claude Code nunca entravam (10 rodadas no nivel 1, 2026-10-31)
+            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -lt 3 ]; then
+                rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} tirou o aviso. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+            fi
+            if [ "$obj" = aviso ] && [ -n "$idnow" ] && [ -s "$RUN/alvo.txt" ]; then
+                mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
+                rel "PROXIMA: nenhum dos 3 geradores tirou o aviso. Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
+            fi
+            if [ -n "${SNX_ATE_CORRIGIR:-}" ]; then
+                rel "PROXIMA: nenhum dos 3 geradores mudou a falha. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
+            fi
+            # a escala vale tambem fora do modo ate corrigir: os niveis 2 e 3 rodam so quando o de antes falhou
+            if [ "${NIVEL:-1}" -lt 3 ]; then
+                rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} mudou a falha. A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+            fi
+            rel "FIM: nenhum dos 3 geradores mudou a falha. A investigacao e os valores ficam para uma pessoa."; exit 1
+        fi
+        printf '%s\n' "$RUN" > "$RODADAS/.ultima-aceita"
+        registra_patch "$modelo" "$resultado"
+        # Fernando, 2026-10-30: a patch that the judge and the opencode reviewer accept becomes a commit on the local
+        # branch logcls/aceitos (~/snx-lab/wt-commits), for a PR that he opens with a person. Never a push
+        local commit
+        commit=$(python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" 2>> "$RUN/commit.err")
+        rel "10. commit: ${commit:-PENDENTE: commit_patch.py nao respondeu (commit.err)}"
+        # um commit PENDENTE (o 1Password travado, 2026-10-31): o patch vai para $PENDENTES, e as passadas seguintes o
+        # poem na base depois dos de $ACEITOS_BRANCH. commita-pendentes.sh faz os commits com o Fernando no Mac
+        case $commit in COMMIT*) ;; *)
+            mkdir -p "$PENDENTES"
+            cp "$RUN/patch.diff" "$PENDENTES/$(basename "$RUN").diff"
+            printf '%q ' env SNX_COMMIT_BRANCH="$ACEITOS_BRANCH" SNX_COMMIT_WT="$ACEITOS_WT" python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" > "$PENDENTES/$(basename "$RUN").cmd"
+            rel "10. o patch fica em $PENDENTES/$(basename "$RUN").diff: as proximas passadas partem dele" ;;
+        esac
+        printf -- '- Commit: %s\n' "${commit:-PENDENTE}" >> "$HERE/PATCHES.md"
+        case $resultado in
+        # no Mac o objetivo e o proximo da lista (falha, aviso, fps): um aviso que sumiu leva ao aviso seguinte. Em
+        # 2026-10-30 o game-M parou no FIM depois do ssl:s, e o pedido e seguir ate o jogo rodar limpo
+        MELHOROU*) if [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; then
+                rel "PROXIMA: $resultado com o patch de $modelo. A rodada seguinte parte deste patch."; exit 2
+            fi
+            rel "FIM: o jogo passou da falha com o patch de $modelo. Revise o patch antes de qualquer commit." ;;
+        MUDOU*) rel "PROXIMA: a falha mudou com o patch de $modelo. A rodada seguinte parte deste patch."; exit 2 ;;
+        esac
+    )
+    status=$?
+    # no teste exploratorio, um PAROU (a VPN, um modelo que nao respondeu, o iPhone bloqueado) tenta de novo, ate 3
+    # seguidos: a passada roda a noite inteira. A 3a parada seguida encerra, porque a causa e fixa
+    if [ -n "${SNX_EXPLORA:-}" ] && [ $status -eq 1 ]; then
+        paradas=$((${paradas:-0} + 1))
+        if [ $paradas -lt 3 ]; then
+            aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em 2 min."
+            sleep 120
+            # o app do iPhone pode ser o da etapa 9 de antes (sem o autorun, 2026-11-01 00:46): o da base vai de novo
+            if [ "$TARGET" = ios ]; then
+                instala_base_ios "$SRC" "$acum" || aviso "O app da base nao instalou de novo ($RODADAS/base-instalada.txt)."
+            fi
+            status=3
+        else
+            erro "Teste exploratorio: 3 paradas seguidas. Encerro a passada (veja o relatorio.md da ultima rodada)."
+        fi
+    else
+        paradas=0
+    fi
+    if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
+    RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
+    # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
+    # melhorias"): os geradores dos niveis 1 e 2 escrevem patches pequenos, nomes que nao existem e codigo que nao compila,
+    # e o jogo precisa de centenas de MiB a menos. Antes era so depois de uma rodada, e a pasta simbolos em RODADAS fazia
+    # este teste ler a rodada errada, e nenhuma rodada da noite de 2026-11-04 chegou ao Opus
+    if [ $status -eq 4 ] && [ -n "$RUN" ] &&
+        grep -qsE '"category": *"(GPU_OOM|KILLED_BY_SYSTEM|HOST_ABORT_OOM_OR_DRIVER)"' "$RUN/analysis.json"; then
+        falhas=2   # NIVEL=$((falhas % 3 + 1)) da 3
+        info "Morte por memoria: a rodada seguinte usa o nivel 3 (o Opus)."
+    fi
+    diario_junta   # as tentativas desta rodada entram no diario da falha
+    # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
+    # regras e por um modelo local. O aplica_melhoria.py implementa uma delas. Nunca param a rodada: um erro vira uma linha
+    if [ -n "$RUN" ] && [ -d "$RUN" ]; then
+        python3 -I "$HERE/melhorias.py" "$RUN" "$HERE/MELHORIAS.md" "$RODADAS" "${TEMPOS0:-}" > "$RUN/melhorias.txt" 2>&1 ||
+            rel "melhorias: $(grep -m1 '^melhorias: erro' "$RUN/melhorias.txt" || tail -1 "$RUN/melhorias.txt" | cut -c1-200)"
+        [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
+            rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
+        # o pipeline implementa uma entrada aberta por rodada (Fernando, 2026-11-02): o patch do modelo, a sintaxe e o
+        # testa-pipeline.sh, e o commit so quando tudo passa. SNX_APLICA_MELHORIAS=0 desliga
+        if [ "${SNX_APLICA_MELHORIAS:-1}" != 0 ]; then
+            python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" > "$RUN/aplica-melhoria.txt" 2>&1
+            rel "$(tail -1 "$RUN/aplica-melhoria.txt" | cut -c1-220)"
+        fi
+    fi
+    tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
+    if [ $status -eq 2 ]; then
+        # o patch aceito entra na base: wt-acum = main + os patches aceitos, e o proximo gerador le o codigo dela
+        cat "$RUN/patch.diff" >> "$acum"
+        local acu=$ACUM
+        [ -e "$acu/.git" ] || git -C "$src0" worktree add --detach "$acu" "$(git -C "$src0" rev-parse HEAD)" >/dev/null
+        git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
+        git -C "$acu" checkout -q -- .
+        # --recount como o testador: o hunk do ssl:s (2026-10-30) dizia 7 linhas e tinha 6
+        git -C "$acu" apply --recount "$acum" || { erro "Os patches aceitos nao aplicam juntos: parei."; break; }
+        SRC=$acu
+        prox=$RUN/jogo-com-patch.log
+        printf -- '- base da proxima rodada: %s (%s)\n' "$acum" "$acu" >> "$RUN/relatorio.md"
+    fi
+    volta=$((volta + 1))
+    unset AUTO_PATCH AUTO_FROM   # so a 1a rodada: as seguintes partem do log com o patch, com geradores
+    done
+    SRC=$src0
+    pausa
+}
+
+# arquivos sugeridos pra cada categoria (ponto de partida, voce pode trocar)
+sugestao() {
+    case $1 in
+    ADDRESS_SPACE_RESERVE_FAILED) echo "src/nx/memory/mem.c" ;;
+    GUEST_HEAP_INIT_FAILED) echo "src/nx/hle/svc/svc_mem.c src/nx/memory/mem.c" ;;
+    HOST_THREAD_LIMIT) echo "src/nx/hle/kernel/thread.c src/nx/runtime/platform/plat_posix.c" ;;
+    JIT_NOT_ENABLED) echo "src/nx/runtime/guest_jit.c" ;;
+    CODE_MISSED_BY_RECOMPILER) echo "src/common/cpu/recompiler/llvm/jit_service.c" ;;
+    GPU_OOM) echo "src/nx/gpu/vk/cmd.c src/nx/gpu/vk/device.c" ;;
+    # o footprint que o iOS conta tem a memoria do guest e a do Metal (2026-11-02)
+    KILLED_BY_SYSTEM) echo "src/nx/gpu/vk/memory.c src/nx/memory/mem.c" ;;
+    GPU_DRIVER_CRASH) echo "src/nx/gpu/vk/pipeline.c" ;;
+    HOST_ABORT_OOM_OR_DRIVER) echo "src/nx/gpu/vk/cmd.c" ;;
+    # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do game-N foi para ele
+    GUEST_CRASH) echo "" ;;
+    SERVICE_COMMAND_MISSING) echo "src/nx/hle/kernel/ipc.c" ;;
+    *) echo "" ;;
+    esac
+}
+

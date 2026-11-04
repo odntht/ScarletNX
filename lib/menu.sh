@@ -1,0 +1,218 @@
+# lib/menu.sh: the questions, the menus, the choice of the game, the exit and the round state. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# pergunta "texto" [padrao] -> REPLY
+pergunta() {
+    local def=${2:-}
+    if [ -n "$AUTO" ]; then REPLY=${AUTO_REPLY:-$def}; printf '%s: %s (auto)\n' "$1" "$REPLY"; return 0; fi
+    read -r -p "$1${def:+ ${D}[Enter = $def]${N}}: " REPLY
+    [ -z "$REPLY" ] && REPLY=$def
+    return 0
+}
+sim() {
+    if [ -n "$AUTO" ]; then
+        case $1 in Seguir*) printf '%s nao (auto)\n' "$1"; return 1 ;; esac
+        printf '%s sim (auto)\n' "$1"; return 0
+    fi
+    read -r -p "$1 ${D}[S/n]${N}: " REPLY
+    case $REPLY in [nN]*) return 1 ;; esac
+    return 0
+}
+# menu "titulo" opcao1 opcao2 ... -> ESCOLHA (numero)
+menu() {
+    local t=$1 i=1 o
+    shift
+    printf '%s\n' "$t"
+    for o in "$@"; do printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; i=$((i + 1)); done
+    if [ -n "$AUTO" ]; then ESCOLHA=${AUTO_PICK:-1}; printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0; fi
+    while true; do
+        read -r -p "Escolha (1-$#): " ESCOLHA
+        case $ESCOLHA in '' | *[!0-9]*) ;; *) [ "$ESCOLHA" -ge "${MENU_MIN:-1}" ] && [ "$ESCOLHA" -le $# ] && return 0 ;; esac
+        erro "Opcao invalida."
+    done
+}
+# caminho arrastado pro terminal vem com aspas ou barras de escape
+limpa_caminho() {
+    local p=${1//\\ / }
+    p=${p#[\"\']}; p=${p%[\"\']}; p=${p%% }
+    printf '%s' "${p/#\~/$HOME}"
+}
+pausa() { [ -n "$AUTO" ] && return 0; read -r -p "${D}Enter pra voltar ao menu${N} " _; }
+# pergunta_jogo -> JOGO, em maiusculas e conferido por game_id antes de qualquer passo longo.
+# Em 2026-10-29 um "game-A" em minusculas so falhou no play-ios.sh, depois de 15 minutos de build
+# escolhe_jogo -> JOGO (o title ID): um menu com os jogos base da pasta dos NSPs ($GAMES), pelo nome do arquivo.
+# Um update (title ID que termina em 800) nao e um jogo: ele entra junto com o base (Fernando, 2026-10-30)
+escolhe_jogo() {
+    local nomes=() ids=() f n id
+    while IFS= read -r f; do
+        id=$(basename "$f" | sed -nE 's/.*\[(01[0-9A-Fa-f]{14})\].*/\1/p' | tr a-f A-F)
+        case $id in *000) ;; *) continue ;; esac
+        case " ${ids[*]:-} " in *" $id "*) continue ;; esac
+        n=$(basename "$f" | sed -E 's/ *\[.*//')
+        nomes+=("$n"); ids+=("$id")
+    done < <(find "$GAMES" -maxdepth 1 \( -iname '*.nsp' -o -iname '*.xci' \) | sort)
+    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum NSP ou XCI em $GAMES."; return 1; }
+    menu "Qual jogo? (de $GAMES)" "${nomes[@]}" "Voltar"
+    [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
+    JOGO=${ids[$((ESCOLHA - 1))]}
+    info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
+}
+# escolhe_jogo_sw2 -> JOGO: um menu com os jogos de Switch 2 ja extraidos em $DATA/cache/work/04* (common.sh)
+escolhe_jogo_sw2() {
+    local nomes=() ids=() id
+    for id in $(sw2_ids); do nomes+=("$(sw2_nome "$id")"); ids+=("$id"); done
+    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum jogo de Switch 2 extraido em $DATA/cache/work/04*."; return 1; }
+    menu "Qual jogo de Switch 2?" "${nomes[@]}" "Voltar"
+    [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
+    JOGO=${ids[$((ESCOLHA - 1))]}
+    info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
+}
+pergunta_jogo() {
+    # sem o modo automatico, a lista da pasta dos NSPs
+    if [ -z "$AUTO" ]; then escolhe_jogo; return; fi
+    while true; do
+        pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W, game-B ou um title ID)" "${AUTO_JOGO:-game-A}"
+        JOGO=$(printf '%s' "$REPLY" | tr '[:lower:]' '[:upper:]')
+        (game_id "$JOGO" >/dev/null 2>&1) && return 0
+        erro "Jogo desconhecido: $REPLY"
+        [ -n "$AUTO" ] && return 1
+    done
+}
+
+# ---- Ollama: sobe o serve se nao estiver no ar, e derruba na saida so se foi este script que subiu
+SUBI_OLLAMA=
+ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
+# solta_modelos: os modelos do Ollama saem da memoria. antes_de_pesar O_QUE: solta os modelos, e espera ate 2 min por
+# 20% de memoria livre (memory_pressure) antes de um build, uma recompilacao ou o jogo. O Mac tem 36 GB, e um modelo
+# sozinho ocupa 23 GB: o jogo ou um build com ele na memoria podem travar o Mac (Fernando, 2026-10-30)
+solta_modelos() {
+    local mo
+    # a outra passada pode estar com um modelo no meio de uma resposta: um stop a interrompe (2026-10-30)
+    if outra_passada_ativa; then info "A outra passada esta rodando: os modelos ficam, e espero memoria livre."; return 0; fi
+    for mo in $(ollama ps 2>/dev/null | awk 'NR>1 {print $1}'); do ollama stop "$mo" >/dev/null 2>&1 || :; done
+}
+memoria_livre() { memory_pressure 2>/dev/null | awk -F': ' '/free percentage/ {gsub("%", "", $2); print $2 + 0}'; }
+antes_de_pesar() {
+    local e0
+    e0=$(date +%s)
+    # o lock de trabalho pesado, com um limite de seguranca pelo tipo do trabalho (pesado.sh)
+    case $1 in "o jogo") pesado_pega "$1 ($TARGET)" 600 ;; "a recompilacao") pesado_pega "$1 ($TARGET)" 3600 ;;
+    *) pesado_pega "$1 ($TARGET)" 1800 ;; esac
+    solta_modelos
+    local t=0 livre
+    livre=$(memoria_livre)
+    while [ "${livre:-100}" -lt 20 ] && [ $t -lt 120 ]; do
+        [ $t -eq 0 ] && info "Memoria livre em ${livre}%: espero ate 2 min antes de $1."
+        sleep 10
+        t=$((t + 10))
+        livre=$(memoria_livre)
+    done
+    [ "${livre:-100}" -lt 20 ] && aviso "Memoria livre ainda em ${livre}% depois de 2 min: sigo com $1."
+    # tempos.tsv:762: a etapa 1 levou 277 s, e a mediana das ultimas 20 e 127 s. A espera do lock e da memoria livre
+    # soma em ESPERA_PESADO (a etapa 1 do modo automatico a leva ao relatorio), e uma espera de mais de 60 s vira um aviso
+    local e=$(( $(date +%s) - e0 ))
+    ESPERA_PESADO=$(( ${ESPERA_PESADO:-0} + e ))
+    [ "$e" -gt 60 ] && aviso "Espera de $e s antes de $1 (o lock de pesado.sh ou a memoria livre)."
+    return 0
+}
+precisa_ollama() {
+    ollama_no_ar && return 0
+    info "Subindo ollama serve..."
+    OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 &
+    SUBI_OLLAMA=$!
+    for _ in $(seq 1 30); do ollama_no_ar && return 0; sleep 1; done
+    erro "O ollama serve nao subiu. Veja ~/lab-ollama/serve.log"
+    return 1
+}
+# Fernando, 2026-10-30: parar no meio de uma etapa (Ctrl+C, fechar a janela do Dock) devolve a maquina. Os processos
+# filhos param (build, jogo, modelo, opencode), os modelos saem da memoria, a wt-test volta ao limpo e o runtime do
+# jogo do Mac volta ao de antes. O codigo do jogo com o gancho da 6d volta no inicio da proxima passada (pendencias)
+mata_filhos() {
+    local f
+    for f in $(pgrep -P "$1" 2>/dev/null); do
+        mata_filhos "$f"
+        kill "$f" 2>/dev/null
+    done
+}
+sair() {
+    trap - INT TERM HUP
+    if [ -n "${PARANDO:-}" ]; then exit 130; fi
+    PARANDO=1
+    mata_filhos $$
+    pesado_solta
+    solta_modelos
+    if [ -n "$SUBI_OLLAMA" ]; then kill "$SUBI_OLLAMA" 2>/dev/null && info "ollama serve parado."; fi
+    # so quando a passada parou no meio (um sinal): a saida pelo menu deixa a wt-test como esta
+    [ "${1:-}" = sinal ] && { limpa_teste 2>/dev/null || :; }
+    local gt
+    gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
+    if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
+        cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
+    fi
+    [ -e "$RODADAS/.pcs-pendente" ] &&
+        aviso "O codigo do jogo ficou com o gancho da etapa 6d. A proxima passada recompila o jogo sem ele antes de comecar."
+    [ "${1:-}" = sinal ] || exit 0
+    info "Parado: os modelos sairam da memoria, e a wt-test esta limpa."
+    exit 130
+}
+trap 'sair sinal' INT TERM HUP
+# pendencias de uma passada que parou no meio: o runtime do jogo do Mac e o codigo do jogo com o gancho da 6d
+pendencias() {
+    local gt
+    gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
+    if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
+        cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
+    fi
+    [ -e "$RODADAS/.pcs-pendente" ] || return 0
+    local alvo gp
+    read -r alvo gp < "$RODADAS/.pcs-pendente"
+    info "A passada de antes parou com o gancho da 6d no codigo de $gp ($alvo): recompilando sem ele..."
+    antes_de_pesar "a recompilacao"
+    if [ "$alvo" = macos ]; then
+        (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gp") > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
+    else
+        { (SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gp") &&
+          { [ "$alvo" != ios ] || "$HOME/snx-lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
+    fi && rm -f "$RODADAS/.pcs-pendente" || aviso "A recompilacao sem o gancho falhou ($RODADAS/pendencia-pcs.txt)."
+}
+
+# ---- rodada atual
+RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1)
+RUN=${RUN%/}
+nova_rodada() {
+    RUN=$RODADAS/$(date +%Y-%m-%d_%H%M%S)
+    mkdir -p "$RUN"
+}
+tem() { [ -n "$RUN" ] && [ -s "$RUN/$1" ]; }
+marca() { if tem "$1"; then printf '%s[feito]%s %s' "$G" "$N" "$2"; else printf '%s[ -- ]%s %s' "$D" "$N" "$2"; fi; }
+
+estado() {
+    titulo "ScarletNX Etapas"
+    if [ -z "$RUN" ]; then info "Nenhuma rodada ainda. Comece pela etapa 1."; return; fi
+    info "Rodada: $RUN"
+    if tem jogo.log; then
+        # a idade do log: em 2026-10-29 a etapa 1 falhou (iPhone fora do alcance), o menu voltou na rodada antiga e
+        # nada mostrava que o log era de horas antes
+        local idade=$(( ($(date +%s) - $(stat -f %m "$RUN/jogo.log")) / 60 ))
+        if [ "$idade" -ge 30 ]; then
+            aviso "Log: $(cat "$RUN/fonte.txt" 2>/dev/null) (pego ha $idade min: e o de uma rodada antiga?)"
+        else
+            info "Log: $(cat "$RUN/fonte.txt" 2>/dev/null) (pego ha $idade min)"
+        fi
+    fi
+    if tem scan.json; then
+        python3 -I -c "
+import json,sys
+d=json.load(open(sys.argv[1]))
+print('Resumo:', d.get('outcome'), '|', d.get('signature') or '-', '|', (d.get('build') or '')[:50])
+" "$RUN/scan.json"
+    fi
+    if tem analysis.json; then
+        python3 -I -c "
+import json,sys
+a=json.load(open(sys.argv[1]))
+v=a.get('votes'); print('Analise:', a.get('category'), '| %s de %s modelos' % (a.get('agree','?'), a.get('answered','?')) if v else '', '|', (a.get('next_step') or '')[:90])
+" "$RUN/analysis.json"
+    fi
+    tem teste.txt && info "Teste: $(head -1 "$RUN/teste.txt")"
+}
+

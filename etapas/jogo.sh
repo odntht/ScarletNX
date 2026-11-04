@@ -1,0 +1,161 @@
+# etapas/jogo.sh: steps 9 to 11: the install, the game with the patch and the evaluation. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# ---- etapa 6: rodar o jogo no iPhone com o build do teste
+# Fernando, 2026-10-30: a etapa 9 se divide em duas. 9: instalar no iPhone o build do teste (com o patch e os
+# diagnosticos). 10: rodar o jogo, com o script ou a mao, e comparar com a rodada sem o patch. O modo automatico faz as
+# duas em seguida (etapa_jogo)
+etapa_jogo() {
+    # tempos.tsv:953: a etapa 9 levou 1017 s, e a mediana das ultimas 16 e 386 s. O tempo da instalacao (com a espera
+    # de antes_de_pesar), o do jogo e o das 2 runs a mais de um veredito de uma run so (repete_tarde) vao para
+    # tempo-jogo.txt, e uma etapa de mais de 800 s vira um aviso
+    local t9 t9i t9f
+    t9=$(date +%s)
+    ESPERA_PESADO=0 T9_REPETE=0
+    etapa_instalar_teste || return 0
+    t9i=$(date +%s)
+    etapa_jogar_teste
+    t9f=$(date +%s)
+    printf '%s s na instalacao (%s s de espera em antes_de_pesar), %s s no jogo, %s s nas runs a mais (repete_tarde)\n' \
+        $((t9i - t9)) "${ESPERA_PESADO:-0}" $((t9f - t9i - T9_REPETE)) "$T9_REPETE" > "$RUN/tempo-jogo.txt"
+    if [ $((t9f - t9)) -gt 800 ]; then
+        aviso "A etapa 9 levou $((t9f - t9)) s: $(cat "$RUN/tempo-jogo.txt")"
+        [ -n "$AUTO" ] && rel "9. etapa lenta, $((t9f - t9)) s: $(cat "$RUN/tempo-jogo.txt") (tempo-jogo.txt)"
+    fi
+    return 0
+}
+etapa_instalar_teste() {
+    titulo "Etapa 9: instalar o build do teste ($TARGET)"
+    tem teste.txt && grep -q '^PASSOU' "$RUN/teste.txt" || { aviso "Faca a etapa 8 com PASSOU antes."; pausa; return 1; }
+    if [ "$TARGET" != ios ]; then
+        info "No $TARGET nao ha o que instalar: a etapa 10 roda o build da wt-test, com o patch."
+        return 0
+    fi
+    info "Isto compila o app de $TESTE (com o patch e os diagnosticos) e o instala no iPhone. O jogo nao abre."
+    info "Precisa: iPhone desbloqueado, no Wi-Fi, sem cabo."
+    sim "Instalar agora?" || return 1
+    # os diagnosticos vao junto: o log com o patch mostra o que o jogo passou a ver (em 2026-10-29 um IGUAL nao
+    # dizia se o patch tinha chegado ao ponto certo). Eles saem da worktree depois da instalacao
+    # no modo semi-automatico, os diagnosticos da categoria tambem, como no automatico (lista_probes)
+    local d2 aplicados="" probes=${AUTO_PROBES:-}
+    if [ -z "$probes" ] && tem analysis.json; then
+        probes=$(lista_probes "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('category') or '')" "$RUN/analysis.json")")
+    fi
+    # os patches de lab (_autorun-ios, _vkcaps) tambem: sem o _autorun, o modo sem senha deixou o app no menu, e a
+    # etapa 9 e as 3 rodadas seguintes de 2026-11-01 00:46 nao tiveram log
+    local lab
+    for lab in "$HERE"/probes/_*.patch; do
+        [ -f "$lab" ] || continue
+        git -C "$TESTE" apply "$lab" 2>/dev/null && aplicados="$aplicados $(basename "$lab" .patch)"
+    done
+    for d2 in $(probes_sempre) $probes; do
+        case " $aplicados " in *" $d2 "*) continue ;; esac
+        { git -C "$TESTE" apply "$HERE/probes/$d2.patch" 2>/dev/null || git -C "$TESTE" apply -C1 "$HERE/probes/$d2.patch" 2>/dev/null; } && aplicados="$aplicados $d2"
+    done
+    [ -n "$aplicados" ] && info "Diagnosticos no build:$aplicados"
+    local ok=0
+    echo desconhecido > "$RODADAS/.app-ios"
+    { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos"
+      instala_app_ios teste; } || ok=1
+    [ $ok -eq 0 ] && echo teste > "$RODADAS/.app-ios"
+    for d2 in $aplicados; do git -C "$TESTE" apply -R "$HERE/probes/$d2.patch" 2>/dev/null || :; done
+    if [ $ok -ne 0 ]; then erro "A instalacao falhou."; pausa; return 1; fi
+    printf '%s\n' "$(date +%s)" > "$RUN/.instalado"
+    ok "O build do teste esta no iPhone. A etapa 10 roda o jogo."
+}
+etapa_jogar_teste() {
+    titulo "Etapa 10: rodar o jogo com o build do teste ($TARGET)"
+    tem teste.txt && grep -q '^PASSOU' "$RUN/teste.txt" || { aviso "Faca a etapa 8 com PASSOU antes."; pausa; return; }
+    [ "$TARGET" != ios ] || tem .instalado || { aviso "Faca a etapa 9 (instalar) antes."; pausa; return; }
+    pergunta_jogo || return
+    local g=$JOGO gid antes d obj
+    gid=$(game_id "$g")
+    obj=$(cat "$RUN/objetivo.txt" 2>/dev/null || echo falha)
+    if [ "$TARGET" != ios ]; then
+        # o runtime da wt-test (o build da etapa 8, com o patch) roda o jogo neste Mac. Fora do fps, os diagnosticos
+        # vao junto (um build a mais, de 1 a 3 minutos): em 2026-10-29 um IGUAL so se explicou pela linha de memoria
+        local d2 aplicados=""
+        if [ "$obj" != fps ]; then
+            for d2 in ${AUTO_PROBES:-}; do { git -C "$TESTE" apply "$HERE/probes/$d2.patch" 2>/dev/null || git -C "$TESTE" apply -C1 "$HERE/probes/$d2.patch" 2>/dev/null; } && aplicados="$aplicados $d2"; done
+            [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build" && (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null
+        fi
+        antes=$(date +%s)
+        if [ "$obj" = fps ]; then jogar_local "$gid" 60 "$TESTE" --fps_limit=0
+        else jogar_local "$gid" 60 "$TESTE" --fps_limit=15; fi
+        for d2 in $aplicados; do git -C "$TESTE" apply -R "$HERE/probes/$d2.patch" 2>/dev/null || :; done
+    else
+        local vazio
+        vazio=$(mktemp)
+        phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
+        rm -f "$vazio"
+        antes=$(date +%s)
+        # o jogo com o patch roda pelo menos o dobro do tempo em que a base falhou: em 2026-11-02 dois patches deram
+        # MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s. Um veredito antes da hora da falha nao prova nada
+        local secs_t
+        secs_t=$(secs_do_teste "$RUN/jogo.log")
+        [ "$secs_t" -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $(t_falha "$RUN/jogo.log") s."
+        jogar_com_toques "$gid" "$secs_t"
+    fi
+    if [ "$TARGET" = ios ]; then
+        d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+    else
+        d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+    fi
+    if [ ! -s "${d%/}/game.log" ] || [ "$(stat -f %m "${d%/}/game.log")" -lt "$antes" ]; then
+        erro "O jogo nao abriu ou o log e antigo: sem resultado."; pausa; return
+    fi
+    cp "${d%/}/game.log" "$RUN/jogo-com-patch.log"
+    "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
+    python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
+    python3 -I "$HERE/classify.py" --morte "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" "${d%/}" > /dev/null 2>&1 || :
+    # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
+    # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
+    rm -f "$RUN/tela.txt"
+    SNX_REPETE=1 HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+        "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+    # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
+    # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base
+    if uma_run < "$RUN/jogo.txt"; then
+        T9_REPETE=$(date +%s)
+        info "$(cut -d: -f1 "$RUN/jogo.txt") de uma run so: o jogo com o patch roda mais 2 vezes. 2 de 3 runs tem de concordar."
+        if [ "$TARGET" = ios ]; then
+            repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_com_toques "$gid" "$secs_t"'
+        else
+            repete_tarde 2 "$RUN/jogo-com-patch" "$gid" 'jogar_local "$gid" 60 "$TESTE" --fps_limit=15'
+        fi
+        SNX_TEMPOS_EXTRA=$REPETE_TEMPOS SNX_LOGS_EXTRA=$REPETE_LOGS HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+            "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+        T9_REPETE=$(( $(date +%s) - T9_REPETE ))
+    fi
+    [ -s "$RUN/tela.txt" ] && info "$(cat "$RUN/tela.txt")"
+    cat "$RUN/jogo.txt"
+    if [ -z "$AUTO" ] && [ -s "$RUN/jogo.txt" ]; then
+        candidato_tira "$(cat "$RUN/.candidato" 2>/dev/null)"; rm -f "$RUN/.candidato"
+        { printf '## %s, semi-automatico: %s\n' "$(date '+%H:%M')" "$(head -1 "$RUN/jogo.txt")"
+          grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+        diario_junta
+        stat -f %z "$RUN/tentativas.txt" > "$RUN/.herdado"   # a proxima junta so o que vier depois
+        info "O veredito entrou no diario da falha ($(cat "$RUN/.diario" 2>/dev/null))."
+    fi
+    pausa
+}
+
+# ---- etapa 7: comparar os modelos pequenos no conjunto rotulado
+etapa_avaliar() {
+    titulo "Etapa 10: avaliar os modelos do analista (24 logs rotulados)"
+    precisa_ollama || { pausa; return; }
+    local m
+    for m in hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b; do
+        (cd "$HERE" && python3 -I eval.py "$m")
+    done
+    pausa
+}
+
+trocar_rodada() {
+    titulo "Rodadas"
+    local lista=() d
+    while IFS= read -r d; do lista+=("$(basename "$d")"); done < <(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -8)
+    [ ${#lista[@]} -eq 0 ] && { info "Nenhuma rodada."; pausa; return; }
+    menu "Qual rodada?" "${lista[@]}" "Voltar"
+    [ "$ESCOLHA" -le ${#lista[@]} ] && RUN=$RODADAS/${lista[$((ESCOLHA - 1))]}
+}
+

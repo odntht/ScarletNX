@@ -1,0 +1,263 @@
+# etapas/patch-teste.sh: steps 7 and 8: the generator and the tester. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# ---- etapa 4: gerador de patch (modelo maior)
+etapa_patch() {
+    [ -z "$AUTO" ] && [ ! -e "$RUN/.historico" ] && { historico; diario_herda; }   # os fatos e o diario tambem no semi-automatico
+    titulo "Etapa 7: gerador de patch"
+    tem analysis.json || { aviso "Faca a etapa 3 antes."; pausa; return; }
+    # a fila de candidatos (Fernando, 2026-11-01): patches que passaram no ctest e ficaram sem veredito do jogo
+    rm -f "$RUN/.candidato"
+    if [ -z "$AUTO" ] && tem scan.json; then
+        local filas=() c
+        for c in $(candidatos_da_falha); do filas+=("${c#c:}"); done
+        if [ ${#filas[@]} -gt 0 ]; then
+            local nomes=()
+            for c in "${filas[@]}"; do nomes+=("Candidato da fila: $(basename "$c" .diff) ($(grep -c '^[-+][^-+]' "$c") linhas)"); done
+            menu "Ha ${#filas[@]} patch(es) na fila: passaram no ctest e nao tiveram veredito do jogo" "${nomes[@]}" "Nao: gerar um patch novo"
+            if [ "$ESCOLHA" -le ${#filas[@]} ]; then
+                c=${filas[$((ESCOLHA - 1))]}
+                cp "$c" "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
+                printf '%s\n' "$c" > "$RUN/.candidato"
+                if git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2>"$RUN/patch-check.txt"; then
+                    ok "O candidato aplica no $SRC."
+                    sim "Seguir pra etapa 8 (testar)?" && etapa_teste
+                else
+                    erro "O candidato nao aplica mais na base: ele sai da fila."; head -3 "$RUN/patch-check.txt"
+                    candidato_tira "$c"; pausa
+                fi
+                return
+            fi
+        fi
+    fi
+    tem plano.json || aviso "Sem plano (etapa 4). O gerador vai usar so a sugestao da categoria."
+    local cat s
+    cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['category'])" "$RUN/analysis.json")
+    s=$(sugestao "$cat")
+    if tem plano.json; then
+        s=$(python3 -I -c "
+import json,sys
+p=json.load(open(sys.argv[1]))
+print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20) for x in p.get('places', [])))
+" "$RUN/plano.json")
+        info "Trechos do plano (etapa 4), com 20 linhas a mais de cada lado."
+    fi
+    info "Categoria: $cat"
+    info "Diga os arquivos (caminho a partir de src/ do repo), separados por espaco."
+    info "Opcional: um trecho por arquivo, como src/nx/memory/mem.c:200-420. Sem trecho = as primeiras 400 linhas."
+    pergunta "Arquivos" "$s"
+    local specs=$REPLY sp
+    for sp in $specs; do
+        [ -f "$SRC/${sp%%:*}" ] || { erro "Nao existe: $SRC/${sp%%:*}"; pausa; return; }
+    done
+    escolhe_modelo "Modelo do gerador:" 5 || return
+    local m=$MODELO
+    remoto "$m" || precisa_ollama || { pausa; return; }
+    info "Gerando com $m (pode levar alguns minutos)..."
+    # shellcheck disable=SC2086
+    python3 -I -B "$HERE/gen_patch.py" "$m" "$RUN" "$SRC" $specs || { erro "O gerador falhou."; pausa; return; }
+    sed -n '1,60p' "$RUN/patch-reply.md"
+    info "(resposta inteira em $RUN/patch-reply.md)"
+    if tem patch.diff; then
+        if git -C "$SRC" apply --check --recount "$RUN/patch.diff" 2>"$RUN/patch-check.txt"; then
+            ok "O patch aplica no $SRC."
+            sim "Seguir pra etapa 8 (testar)?" && etapa_teste
+            return
+        fi
+        erro "O patch nao aplica:"; head -5 "$RUN/patch-check.txt"
+        info "Rode a etapa 4 de novo, com outro trecho ou outro modelo."
+    fi
+    pausa
+}
+
+# ---- etapa 5: testador (sem IA): aplica, compila e roda o ctest
+# M080 (2026-11-04): o testador escreve um teste novo (write_test.py) para o mecanismo do plano, e o roda sem o patch
+# (deve falhar) e com o patch (deve passar). O resultado vai para teste-novo.txt. Em 2026-10-31 um patch que so apagava
+# o aviso passou no ctest, porque o ctest so roda os testes que ja existem. Um teste que nao compila, ou que passa sem o
+# patch, so vira nota. Um teste que falha com o patch da FALHOU uma vez (o auto manda o patch de volta ao gerador com
+# SNX_TESTADOR_REUSA=1). Na segunda vez o mesmo teste so vira nota: o teste de um modelo tambem pode estar errado
+teste_novo_roda() {   # NAO_COMPILA, PASSA ou FALHA do lab_novo na $TESTE de agora
+    (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS" --target "$1") >> "$RUN/teste-novo-build.txt" 2>&1 < /dev/null || { echo NAO_COMPILA; return; }
+    if ctest --test-dir "$TESTE/build/macos" -R '^lab_novo$' --output-on-failure >> "$RUN/teste-novo-ctest.txt" 2>&1; then echo PASSA; else echo FALHA; fi
+}
+testador_novo() {
+    [ "${SNX_TESTADOR:-on}" = off ] && return 0
+    tem plano.json || return 0
+    # Opus writes the test, not the generator's local model: qwen3.6 looped before === CMAKE (Fernando, 2026-11-04)
+    local modelo=${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5} alvo sem com
+    if [ -z "${SNX_TESTADOR_REUSA:-}" ] || [ ! -s "$RUN/teste-novo.diff" ]; then
+        rm -f "$RUN/teste-novo.diff"
+        if ! python3 -I -B "$HERE/write_test.py" "$modelo" "$RUN" "$TESTE" > "$RUN/teste-novo-gera.txt" 2>&1; then
+            printf 'sem teste novo (%s)\n' "$(tail -1 "$RUN/teste-novo-gera.txt" | cut -c1-140)" > "$RUN/teste-novo.txt"; return 0
+        fi
+    fi
+    alvo=$(cat "$RUN/teste-novo-alvo.txt")
+    if ! git -C "$TESTE" apply --recount "$RUN/teste-novo.diff" 2> "$RUN/teste-novo-build.txt"; then
+        printf 'sem teste novo (o diff do teste nao aplicou)\n' > "$RUN/teste-novo.txt"; return 0
+    fi
+    : > "$RUN/teste-novo-build.txt"; : > "$RUN/teste-novo-ctest.txt"
+    # sem o patch primeiro: no fim o build fica com o patch, como a etapa 9 espera
+    git -C "$TESTE" apply -R --recount "$RUN/patch.diff"
+    sem=$(teste_novo_roda "$alvo")
+    git -C "$TESTE" apply --recount "$RUN/patch.diff"
+    com=$(teste_novo_roda "$alvo")
+    git -C "$TESTE" apply -R --recount "$RUN/teste-novo.diff"
+    case "$com/$sem" in
+        PASSA/FALHA) echo "o teste novo prova o patch (falha sem ele, passa com ele)" ;;
+        PASSA/PASSA) echo "nota: o teste novo passa tambem sem o patch, entao nao prova nada" ;;
+        PASSA/NAO_COMPILA) echo "nota: o teste novo usa um nome novo do patch e nao compila sem ele" ;;
+        NAO_COMPILA/*) echo "nota: o teste novo nao compila (teste-novo-build.txt)" ;;
+        FALHA/*) if [ -n "${SNX_TESTADOR_REUSA:-}" ]; then echo "nota: o teste novo ainda falha com o patch novo (o jogo decide)"
+                 else echo "FALHA COM O PATCH: o teste novo falha com o patch (sem o patch: $sem)"; fi ;;
+    esac > "$RUN/teste-novo.txt"
+    if grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt"; then
+        { printf 'A new test, tests/lab_novo.c, checks the mechanism of the plan. It fails with your patch. Its output:\n'
+          grep -v '^[[:space:]]*$' "$RUN/teste-novo-ctest.txt" | tail -30
+          printf '\nThe test:\n'; sed -n 's/^+//p' "$RUN/teste-novo.diff" | sed '/^++ b\//d' | head -200
+          printf '\nWrite the change again so that this test passes, as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW).\n'; } > "$RUN/teste-novo-revisao.txt"
+    fi
+    return 0
+}
+
+etapa_teste() {
+    titulo "Etapa 8: testador (compila e roda os testes)"
+    tem patch.diff || { aviso "Faca a etapa 7 antes."; pausa; return; }
+    # as hard rules do AGENTS.md antes de mexer na worktree (regras.py, 2026-11-02). O PR de uma pessoa (SNX_PR) e
+    # testado mesmo assim: regras.txt vai para o relatorio do PR
+    if ! python3 -I "$HERE/regras.py" "$RUN/patch.diff" > "$RUN/regras.txt" && [ -z "${SNX_PR:-}" ]; then
+        printf 'FALHOU (o patch quebra uma regra do AGENTS.md)\n' > "$RUN/teste.txt"; cat "$RUN/regras.txt" >> "$RUN/teste.txt"
+        erro "O patch quebra uma regra do AGENTS.md:"; head -3 "$RUN/regras.txt"; pausa; return
+    fi
+    local base
+    base=$(git -C "$SRC" rev-parse HEAD)
+    if [ ! -e "$TESTE/.git" ]; then
+        info "Criando a worktree $TESTE (uma vez so)..."
+        git -C "$SRC" worktree add --detach "$TESTE" "$base" >/dev/null || { erro "Nao criei a worktree."; pausa; return; }
+    fi
+    if [ -n "$(git -C "$TESTE" status --porcelain --untracked-files=no)" ]; then
+        aviso "A $TESTE tem um patch de antes:"; git -C "$TESTE" diff --stat | tail -3
+        sim "Desfazer esse patch e aplicar o desta rodada?" || return
+        git -C "$TESTE" diff > "$RUN/wt-test-anterior.diff"
+        limpa_teste
+    fi
+    git -C "$TESTE" checkout -q --detach "$base"
+    apply_base
+    if ! git -C "$TESTE" apply --recount "$RUN/patch.diff"; then
+        # o motivo vai para o teste.txt: sem ele, o modo automatico mostrava "teste " vazio (2026-10-30)
+        printf 'FALHOU (o patch nao aplicou)\nbase %s, patch %s\n' "$base" "$RUN/patch.diff" > "$RUN/teste.txt"
+        erro "O patch nao aplicou."; pausa; return
+    fi
+    # segundos antes do build de minutos: em 2026-10-30 um "duplicate case value" custou um build inteiro
+    if ! python3 -I "$HERE/check_compile.py" "$TESTE" > "$RUN/patch-compila.txt" 2>&1; then
+        cp "$RUN/patch-compila.txt" "$RUN/build.txt"
+        printf 'FALHOU (o build falhou)\nbase %s, patch %s: check_compile.py\n' "$base" "$RUN/patch.diff" > "$RUN/teste.txt"
+        erro "O patch nao compila:"; grep -m3 'error:' "$RUN/patch-compila.txt"; pausa; return
+    fi
+    # Fernando, 2026-10-30: a pergunta nao dizia o que escolher. Agora diz o que cada escolha roda e quanto demora
+    if [ -z "$AUTO" ]; then
+        local ntot nmem
+        ntot=$(ctest --test-dir "$TOOLS/build/macos" -N 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')
+        nmem=$(ctest --test-dir "$TOOLS/build/macos" -N -R memory 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')
+        info "Quais testes rodar depois do build:"
+        info "  Enter (vazio): todos os ${ntot:-?} testes, uns 3 min. Recomendado: pega tambem os testes de fora da area do patch."
+        info "  memory: os ${nmem:-?} testes de memoria, em segundos. E o que o modo automatico roda."
+        info "  Outro filtro: uma parte do nome do teste (ctest -R), por exemplo swipc ou svc."
+    fi
+    pergunta "Filtro do ctest (-R), vazio = todos" ""
+    local filtro=$REPLY
+    # tempos.tsv:759: a etapa 8 levou 119 s, e a mediana das ultimas 20 e 31 s. A espera antes do build (wait_machine_free,
+    # o lock e a memoria livre de antes_de_pesar) vai para espera-teste.txt, e uma espera de mais de 60 s vira um aviso
+    local espera0 espera
+    espera0=$(date +%s)
+    rm -f "$RUN/.build-inicio"
+    wait_machine_free
+    info "Compilando (a primeira vez demora mais)..."
+    local res=FALHOU motivo=
+    if ! (cd "$TESTE" && antes_de_pesar "o build" && date +%s > "$RUN/.build-inicio" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" >/dev/null &&
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build.txt" 2>&1 < /dev/null; then
+        motivo="o build falhou"
+        # um build que falha numa biblioteca de fora (FFmpeg, OpenSSL) e sem erro de compilacao nosso e do lab, nao do
+        # patch: em 2026-10-29 o Xcode trocou o SDK 27.0 pelo 27.2, e o make do FFmpeg pedia o SDKSettings.json antigo
+        if ! grep -q 'error:' "$RUN/build.txt" && grep -qE '^FAILED: .*(ffmpeg|openssl|_build-)' "$RUN/build.txt"; then
+            motivo="o build do lab falhou fora do patch"
+            : > "$RUN/lab-build-falhou"
+        fi
+    else
+        # shellcheck disable=SC2086
+        if ctest --test-dir "$TESTE/build/macos" ${filtro:+-R "$filtro"} --output-on-failure > "$RUN/ctest.txt" 2>&1; then
+            res=PASSOU
+        else
+            # cada teste que falhou roda de novo no build do main (sem patch): em 2026-10-29 o unit_cache falhava no
+            # main e barrava um patch que nao tinha relacao com ele
+            local falhos novos="" antigos="" t
+            falhos=$(sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$RUN/ctest.txt")  # o ctest poe um tab antes
+            for t in $falhos; do
+                if ctest --test-dir "$SRC/build/macos" -R "^${t}\$" > /dev/null 2>&1; then novos="$novos $t"; else antigos="$antigos $t"; fi
+            done
+            printf 'falhas novas com o patch:%s\nfalhas que ja existem no main:%s\n' "${novos:- nenhuma}" "${antigos:- nenhuma}" > "$RUN/ctest-falhas.txt"
+            # uma falha nova que so confere o valor que o patch mudou (o assert cita um nome das linhas "+" do
+            # patch) e esperada: o teste fixa o comportamento antigo. O patch segue para o jogo como experimento, e
+            # o teste fica para atualizar. Em 2026-10-29 o memory_accounting fixava o heap de 8 GiB do layout_for
+            local fixa=""
+            # num PR (SNX_PR) um teste que quebra e um achado para a pessoa, nunca um experimento
+            if [ -n "$novos" ] && [ -z "${SNX_PR:-}" ]; then
+                fixa=$(python3 -I - "$RUN/ctest.txt" "$RUN/patch.diff" $novos <<'PY'
+import re, sys
+ctest, patch, tests = open(sys.argv[1]).read(), open(sys.argv[2]).read(), sys.argv[3:]
+names = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_.]{2,}", "\n".join(l[1:] for l in patch.split("\n") if l.startswith("+") and not l.startswith("+++"))))
+names -= {"size", "GIB", "MIB", "u64", "u32", "int", "return", "static", "void", "const"}
+ok = []
+for t in tests:
+    m = re.search(r"Test +#\d+: %s\b.*?(?=\n\s*Start \d+:|\Z)" % re.escape(t), ctest, re.S)
+    asserts = [l for l in (m.group(0) if m else "").split("\n") if re.search(r"\.c:\d+: ", l)]
+    if asserts and all(any(n in a for n in names) for a in asserts):
+        ok.append(t)
+print(" ".join(ok) if len(ok) == len(tests) else "")
+PY
+)
+            fi
+            if [ -z "$novos" ] && [ -n "$antigos" ]; then
+                res=PASSOU; motivo="so falhas que ja existem no main:$antigos"
+            elif [ -n "$fixa" ]; then
+                res=PASSOU; motivo="experimento: $fixa fixa o valor que o patch muda (atualizar o teste)"
+            else
+                motivo="o patch quebrou:$novos"
+            fi
+        fi
+    fi
+    rm -f "$RUN/teste-novo.txt"
+    if [ $res = PASSOU ]; then
+        info "Testador: um teste novo para o mecanismo do plano (write_test.py)..."
+        testador_novo
+        grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt" 2>/dev/null && { res=FALHOU; motivo="o teste novo falha com o patch"; }
+    fi
+    espera=$(( $(cat "$RUN/.build-inicio" 2>/dev/null || date +%s) - espera0 ))
+    printf '%s s de espera antes do build (wait_machine_free e antes_de_pesar, as linhas dele em build.txt)\n' "$espera" > "$RUN/espera-teste.txt"
+    if [ "$espera" -gt 60 ]; then
+        aviso "A etapa 8 esperou $espera s antes do build (a outra passada, o lock ou a memoria livre: veja $RUN/build.txt)."
+        [ -n "$AUTO" ] && rel "8. espera de $espera s antes do build (espera-teste.txt, build.txt)"
+    fi
+    {
+        printf '%s %s\n' "$res" "${motivo:+($motivo)}"
+        printf 'base %s, patch %s, filtro %s\n' "${base:0:8}" "$RUN/patch.diff" "${filtro:-todos}"
+        [ -s "$RUN/teste-novo.txt" ] && head -1 "$RUN/teste-novo.txt"
+    } > "$RUN/teste.txt"
+    if [ $res = PASSOU ]; then
+        ok "PASSOU: build e ctest."
+        # no semi-automatico, o patch entra na fila ate a etapa 10 dar um veredito (o automatico faz isso no laco)
+        if [ -z "$AUTO" ] && [ ! -s "$RUN/.candidato" ] && tem scan.json; then
+            candidato_guarda "manual" > "$RUN/.candidato" && info "O patch entrou na fila de candidatos ate a etapa 10 dar um veredito."
+        fi
+        tail -3 "$RUN/ctest.txt"
+        local pulados
+        pulados=$(grep -c 'Skipped' "$RUN/ctest.txt" | tr -d ' ')
+        [ "${pulados:-0}" -gt 0 ] && aviso "$((pulados / 2)) teste(s) pulado(s) neste host (codigo 77): $(grep -E '^\s+[0-9]+ - .*Skipped' "$RUN/ctest.txt" | sed -E 's/^ *[0-9]+ - //; s/ \(Skipped\)//' | tr '\n' ' ')"
+        aviso "Isto nao prova o fix. Um build nao e um teste: rode o jogo na cena (etapa 9)."
+    else
+        erro "FALHOU: $motivo."
+        if [ "$motivo" = "o build falhou" ]; then grep -nE 'error:' "$RUN/build.txt" | head -8
+        else grep -nE 'Failed|\*\*\*' "$RUN/ctest.txt" | head -8; fi
+        info "Log completo em $RUN/build.txt e $RUN/ctest.txt"
+    fi
+    pausa
+}
+

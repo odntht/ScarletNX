@@ -1,0 +1,70 @@
+# lib/config.sh: the settings of the target, the folders and the worktrees. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# 6 jobs de build, nao 10: o build roda com os modelos locais no mesmo Mac de 36 GB (Fernando, 2026-10-30)
+JOBS=${JOBS:-6}
+. "$HOME/snx-lab/iphone/common.sh"   # SRC, LLVM_MACOS, PATH do cmake e ninja, wait_machine_free, game_id
+RODADAS=$HERE/rodadas
+TESTE=$HOME/snx-lab/wt-test          # worktree onde o testador aplica o patch e compila
+ACUM=$HOME/snx-lab/wt-acum           # main + os patches aceitos (modo automatico)
+STATUS=$HERE/testes/status.txt
+# Fernando, 2026-10-30: a passada do iPhone roda junto com a do Mac. Ela tem as pastas e as worktrees dela, e a do Mac
+# (ou a copia ~/snx-lab/logcls-cap) fica com as de sempre. O wt-gencheck e o do write_probe.py (SNX_GENCHECK)
+if [ "${TARGET:-ios}" = ios ]; then
+    RODADAS=$HERE/rodadas-ios
+    TESTE=$HOME/snx-lab/wt-test-ios
+    ACUM=$HOME/snx-lab/wt-acum-ios
+    STATUS=$HERE/testes/status-ios.txt
+    export SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-ios
+fi
+# Fernando, 2026-10-31: um jogo de Switch 2 (SNX_SW2=1, que o testar-macos.sh liga para um title ID 04...) usa sempre
+# uma branch separada, com switch2 no nome: as rodadas, as worktrees e os patches aceitos (switch2/aceitos em
+# wt-commits-switch2) nunca se misturam com os do Switch 1 (logcls/aceitos em wt-commits). O lock e o mesmo do Mac
+if [ "${SNX_SW2:-0}" = 1 ]; then
+    # a base e a branch switch2/game-B-boot (wt-switch2): a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
+    # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 30 (Fernando, 2026-11-01)
+    export SRC=$HOME/snx-lab/wt-switch2
+    # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
+    # gen_patch.py o leem (Fernando, 2026-11-01: "olhar outros projetos no github")
+    export SNX_DICAS=${SNX_DICAS:-$HERE/dicas/switch2.md}
+    SNX_FPS_ALVO=${SNX_FPS_ALVO:-30}
+    RODADAS=$HERE/rodadas-switch2
+    TESTE=$HOME/snx-lab/wt-test-switch2
+    ACUM=$HOME/snx-lab/wt-acum-switch2
+    STATUS=$HERE/testes/status-switch2.txt
+    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
+fi
+FEATWT=${TESTE/wt-test/wt-feature}   # a soma dos passos de uma feature (rodada_feature), sem build
+# a branch dos patches aceitos e a worktree dela: commit_patch.py le as mesmas variaveis
+ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-logcls/aceitos}
+ACEITOS_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits}
+# branch-alvo-<TARGET>.conf ("BRANCH WORKTREE"): a branch de um workspace do Conductor recebe os commits e e a base das
+# passadas (Fernando, 2026-10-31). commit_patch.py le o mesmo arquivo
+if [ -z "${SNX_COMMIT_BRANCH:-}" ] && [ -s "$HERE/branch-alvo-${TARGET:-ios}.conf" ]; then
+    read -r ACEITOS_BRANCH ACEITOS_WT < "$HERE/branch-alvo-${TARGET:-ios}.conf"
+fi
+# os patches aceitos com o commit PENDENTE (o 1Password travado), um par .diff e .cmd por rodada, por branch
+PENDENTES=$HERE/pendentes/${ACEITOS_BRANCH//\//_}
+# pesado.sh (worcester, 2026-10-30): um trabalho pesado por vez no Mac (build, recompilacao, jogo no Mac), para todas
+# as passadas. MEU_LOCK e o lock desta passada, para outra_passada_ativa
+MEU_LOCK=$HERE/testes/.lock
+[ "${TARGET:-ios}" = ios ] && MEU_LOCK=$HERE/testes/.lock-ios
+. "$HERE/pesado.sh"
+SCAN_BIN=$SRC/build/macos/scarletnx
+TOOLS=$SRC   # tools/disasm.py and the macOS build: always wt-main. SRC can become wt-acum (patches accepted before)
+# BASE_DIFF: the patches that an earlier automatic round accepted. They go on top of the base in wt-test, so that
+# the next round starts from the code that already passed the game
+BASE_DIFF=${BASE_DIFF:-}
+apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] && git -C "$TESTE" apply --recount "$BASE_DIFF"; return 0; }
+mkdir -p "$RODADAS"
+
+B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
+titulo() { printf '\n%s== %s ==%s\n' "$B" "$*" "$N"; }
+info() { printf '%s%s%s\n' "$D" "$*" "$N"; }
+ok() { printf '%s%s%s\n' "$G" "$*" "$N"; }
+aviso() { printf '%s%s%s\n' "$Y" "$*" "$N"; }
+erro() { printf '%s%s%s\n' "$R" "$*" "$N"; }
+
+# No modo automatico (AUTO=1, opcao 0 do menu) as perguntas se respondem sozinhas:
+#   pergunta: AUTO_REPLY se houver, senao o padrao. sim: "nao" para "Seguir pra etapa..." (o modo automatico chama
+#   a proxima etapa), "sim" para o resto. menu: AUTO_PICK (padrao 1). pausa: nao espera.
+AUTO=${AUTO:-}

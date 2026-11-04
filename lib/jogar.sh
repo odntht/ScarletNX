@@ -1,0 +1,780 @@
+# lib/jogar.sh: the game runs on the iPhone, the simulator and the Mac, with the touches. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# jogar_mac TITLE_ID SEGUNDOS RUNTIME [--k=v...]: roda o jogo neste Mac com o runtime RUNTIME (o build/macos/scarletnx
+# do main ou da wt-test) e devolve o runtime de antes no fim. Um codigo de jogo de outro SNX_ABI e recompilado antes
+# (recompile-macos.sh). O log vai para uma pasta nova de ~/snx-lab/iphone/runs/<data>-<id>-mac/game.log.
+# Sem relacao com desempenho: fps_limit=15, porque o jogo e o LLM local juntos travam o Mac (Fernando, 2026-10-30). O alvo de desempenho roda sem limite, --fps_limit=0 (Fernando, 2026-10-30).
+# jogar_local TITLE_ID SEGUNDOS RAIZ [--k=v...]: o jogo neste Mac (TARGET=macos, o runtime RAIZ/build/macos) ou no
+# simulador de iOS (TARGET=sim, o app compilado da RAIZ)
+jogar_local() {
+    local gid=$1 secs=$2 raiz=$3
+    shift 3
+    if [ "$TARGET" = sim ]; then jogar_sim "$gid" "$secs" "$raiz"
+    else jogar_mac "$gid" "$secs" "$raiz/build/macos/scarletnx" "$@"; fi
+}
+# jogar_sim TITLE_ID SEGUNDOS RAIZ: o jogo no simulador de iOS do lab (~/snx-lab/sims, um iPhone 14 Pro), com o app
+# compilado do commit da RAIZ mais o diff dela (wt-main, ou a wt-test com o patch e os diagnosticos). O app e
+# compilado em ~/snx-lab/wt-sim, com o _autorun-ios.patch: o jogo abre sozinho. O jogo vem do pack de iOS
+# (recompile-ios.sh, em ~/snx-lab/packs-ios), copiado para o app do simulador. Limites do simulador (2026-10): o Metal
+# nao desenha drawIndexed com base vertex diferente de 0 (tela preta) e os_proc_available_memory() devolve 0. O log
+# vale para falhas e avisos, nao para a imagem nem para o fps
+SIMSET=$HOME/snx-lab/sims
+SIMDEV=${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}
+SIMAPP_ID=org.scarletnx
+WTSIM=$HOME/snx-lab/wt-sim
+simlab() { xcrun simctl ${SIMSET:+--set "$SIMSET"} "$@"; }
+# o simulador dos toques (2026-11-01): o snx-iPhone14Pro do conjunto padrao do Xcode. O xcodebuild (e o XCUITest que
+# toca na tela) nao enxerga o conjunto do lab (~/snx-lab/sims)
+SIMPLAY_DEV=${SIMPLAY_DEV:-18ECF6D7-933C-4C6A-A5F6-C45FE19CC16D}
+UITEST=$HOME/snx-lab/lab/ios-ui
+jogar_sim() {
+    local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid tipo=""
+    # com roteiros/<id>.toques, um jogador toca na tela (XCUITest) no simulador do conjunto padrao, sem script= e sem a
+    # probe do nome (Fernando, 2026-11-01: "clicar na tela e fazer tudo como se tivesse jogando")
+    local toques=$HERE/roteiros/$gid.toques upid="" SIMSET=$SIMSET SIMDEV=$SIMDEV
+    [ "${SNX_JOGA:-}" = 0 ] && toques=/nenhum   # o exploratorio sem jogar sozinho: sem os toques do roteiro
+    if [ -s "$toques" ]; then
+        SIMSET=""; SIMDEV=$SIMPLAY_DEV
+        xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
+    else toques=""; fi
+    head=$(git -C "$raiz" rev-parse HEAD) || { erro "$raiz nao e um checkout."; return 1; }
+    # 1. o app: wt-sim no commit da raiz, com o diff dela e o autorun do lab
+    if [ ! -e "$WTSIM/.git" ]; then
+        git -C "$TOOLS" worktree add --detach "$WTSIM" "$head" > "$RODADAS/wt-sim.txt" 2>&1 ||
+            { erro "Nao consegui criar a $WTSIM ($RODADAS/wt-sim.txt)."; return 1; }
+    fi
+    git -C "$WTSIM" checkout -q -- . && git -C "$WTSIM" checkout -q --detach "$head" ||
+        { erro "Nao consegui por a $WTSIM no commit $head."; return 1; }
+    git -C "$raiz" diff HEAD > "$RODADAS/.sim.diff"
+    if [ -s "$RODADAS/.sim.diff" ] && ! git -C "$WTSIM" apply --recount "$RODADAS/.sim.diff"; then
+        erro "O diff de $raiz nao aplica na $WTSIM."; return 1
+    fi
+    git -C "$WTSIM" apply "$HERE/probes/_autorun-ios.patch" || { erro "O _autorun-ios.patch nao aplica na $WTSIM."; return 1; }
+    # as outras probes de lab com "_" (o _vkcaps, 2026-10-31): sem uma delas, a rodada segue
+    local pl
+    for pl in "$HERE"/probes/_*.patch; do
+        case $(basename "$pl") in _autorun-ios.patch) continue ;; esac
+        git -C "$WTSIM" apply "$pl" || aviso "$(basename "$pl") nao aplica na $WTSIM: ficou de fora"
+    done
+    # as probes sempre ligadas tambem no simulador (Fernando, 2026-11-01): o log da etapa 1 ja traz os valores. Nenhuma
+    # mensagem delas tem as palavras que o resumo conta como aviso (warning_word do logscan.c), conferido no mesmo dia
+    for pl in $(probes_sempre); do
+        git -C "$WTSIM" apply "$HERE/probes/$pl.patch" 2>/dev/null || aviso "$pl (sempre ligada) nao aplica na $WTSIM: ficou de fora"
+    done
+    info "Compilando o app do simulador (a primeira vez demora mais)..."
+    if ! (cd "$WTSIM" && antes_de_pesar "o build" && stale_sdk_fix "$WTSIM/build/ios-simulator" &&
+          cmake --preset ios-simulator -DLLVM_DIR="$L/apple-llvm/iossim/lib/cmake/llvm" >/dev/null &&
+          nice -n 10 cmake --build --preset ios-simulator --parallel "$JOBS" &&
+          rm -rf build/stage-sim && cmake --install build/ios-simulator --prefix build/stage-sim >/dev/null) \
+          > "$RODADAS/build-sim.txt" 2>&1 < /dev/null; then
+        git -C "$WTSIM" checkout -q -- .
+        erro "O build do simulador falhou ($RODADAS/build-sim.txt)."; return 1
+    fi
+    git -C "$WTSIM" checkout -q -- .
+    app=$WTSIM/build/stage-sim/scarletnx.app
+    # o MoltenVK do simulador (lab/mvk-sim-framework, do build-mvk-sim.sh): o do pacote e o do aparelho
+    mkdir -p "$app/Frameworks" && rm -rf "$app/Frameworks/MoltenVK.framework" &&
+        cp -R "$L/lab/mvk-sim-framework/MoltenVK.framework" "$app/Frameworks/" &&
+        codesign -f -s - "$app/Frameworks/MoltenVK.framework" >/dev/null 2>&1 &&
+        codesign -f -s - "$app" >/dev/null 2>&1 || { erro "Nao consegui por o MoltenVK do simulador no app."; return 1; }
+    # 2. o jogo: o pack de iOS do mesmo commit (o app recusa um pack de outra versao)
+    if [ ! -f "$PACKS/$gid/${gid}_code.snxobj" ] || [ "$(cat "$PACKS/$gid/built-from.txt" 2>/dev/null)" != "$head" ]; then
+        info "Sem o pack de iOS de $gid do commit ${head:0:8}: recompilando do NSP (de 4 a 60 minutos)..."
+        SRC=$TOOLS nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$gid" > "$RODADAS/recompile-ios-$gid.txt" 2>&1 ||
+            { erro "A recompilacao de iOS falhou ($RODADAS/recompile-ios-$gid.txt)."; return 1; }
+    fi
+    # 3. o simulador: ligado, com o app novo e o jogo
+    simlab boot "$SIMDEV" >/dev/null 2>&1 || :
+    simlab bootstatus "$SIMDEV" -b >/dev/null 2>&1 || { erro "O simulador $SIMDEV nao ligou."; return 1; }
+    simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
+    simlab install "$SIMDEV" "$app" > "$RODADAS/sim-install.txt" 2>&1 ||
+        { erro "Nao consegui instalar o app no simulador ($RODADAS/sim-install.txt)."; return 1; }
+    cont=$(simlab get_app_container "$SIMDEV" "$SIMAPP_ID" data) && [ -d "$cont" ] ||
+        { erro "O app do simulador nao tem pasta de dados."; return 1; }
+    mkdir -p "$cont/Documents/recompiled/$gid" "$cont/Library/scarletnx/state/recompiled/$gid"
+    info "Copiando o pack de $gid para o simulador ($(du -sh "$PACKS/$gid" | cut -f1))..."
+    rsync -a --delete --exclude built-from.txt "$PACKS/$gid/" "$cont/Documents/recompiled/$gid/" ||
+        { erro "Nao consegui copiar o pack para o simulador."; return 1; }
+    : > "$cont/Library/scarletnx/state/recompiled/$gid/$gid.log"
+    # 15 fps no simulador, como no iPhone e no Mac: o simulador e os modelos locais dividem o Mac (2026-10-30)
+    # os dois inis do jogo: o de Documents/recompiled/<id>/ (o do pack) e o de Library/scarletnx/config/recompiled/<id>/
+    # (SNX_USER_CONFIG de snx_game_files, o que o runtime le e reescreve 3 s depois de abrir). Em 2026-11-01 o roteiro
+    # so no de Documents nao chegou ao jogo: o game-A ficou na escolha de idioma. Depois do rsync --delete
+    local rot=$HERE/roteiros/$gid.ini sini
+    for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
+        mkdir -p "${sini%/*}"
+        if grep -q '^fps_limit=' "$sini" 2>/dev/null; then sed -i '' 's/^fps_limit=.*/fps_limit=15/' "$sini"
+        else printf '\n[Performance]\nfps_limit=15\n' >> "$sini"; fi
+        # o roteiro do jogo (roteiros/<id>.ini, Fernando 2026-11-01): script= e press_len= no topo, fora de secao, como
+        # o runtime le as chaves da execucao sem pessoa
+        if [ -s "$rot" ]; then
+            { grep -vE '^[[:space:]]*(#|$)|^tipo=' "$rot"
+              grep -vE '^(script|press_len|swkbd_text)=' "$sini"; } > "$sini.tmp" && mv "$sini.tmp" "$sini"
+        fi
+    done
+    info "Simulador: fps_limit=15 nos dois inis de $gid"
+    if [ -n "$toques" ]; then
+        # os toques no lugar do script=: os inis ficam sem ele
+        for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
+            grep -vE '^(script|press_len|swkbd_text)=' "$sini" > "$sini.tmp" && mv "$sini.tmp" "$sini"
+        done
+        [ "$secs" -lt "${SNX_SIM_TOQUES_SECS:-180}" ] && secs=${SNX_SIM_TOQUES_SECS:-180}
+        info "Simulador: os toques de $(basename "$toques") no $SIMDEV, $secs s de jogo"
+    elif [ -s "$rot" ]; then
+        # o roteiro passa dos 60 s (o game-A-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao
+        [ "$secs" -lt "${SNX_SIM_ROTEIRO_SECS:-130}" ] && secs=${SNX_SIM_ROTEIRO_SECS:-130}
+        # tipo=: o nome que a probe _lab-type digita na caixa de texto do runtime e confirma, como um jogador (2026-11-01)
+        tipo=$(sed -n 's/^tipo=//p' "$rot" | head -1)
+        info "Simulador: o roteiro $(basename "$rot") nos dois inis de $gid ($(grep -cE '^[a-z_]+=' "$rot") chaves), $secs s de jogo"
+    fi
+    for d2 in Documents Library/scarletnx Library/scarletnx/state; do printf '%s' "$gid" > "$cont/$d2/autorun.txt"; done
+    # 4. o jogo roda SEGUNDOS, com um print no fim
+    antes_de_pesar "o jogo"
+    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-sim
+    mkdir -p "$dir"
+    info "Rodando $gid no simulador por $secs s com o app de $raiz..."
+    SIMCTL_CHILD_SNX_LAB_TYPE=$tipo simlab launch --console-pty --terminate-running-process "$SIMDEV" "$SIMAPP_ID" --no-setup > "$dir/run.log" 2>&1 &
+    lpid=$!
+    if [ -n "$toques" ]; then
+        # a sessao de toques, junto com o jogo: um passo por linha do arquivo, "s" e o app
+        local steps xt
+        steps=$(grep -vE '^[[:space:]]*(#|$)' "$toques" | sed "s/|s|/|$SIMAPP_ID|/" | paste -sd ';' -)
+        xt=$(ls -t "$UITEST"/build-sim/Build/Products/*.xctestrun 2>/dev/null | head -1)
+        if [ -n "$xt" ]; then
+            (cd "$UITEST" && TEST_RUNNER_STEPS="$steps" xcodebuild test-without-building -xctestrun "$xt" \
+                -destination "platform=iOS Simulator,id=$SIMDEV" -only-testing:Driver/Driver/testSession) > "$dir/toques.log" 2>&1 &
+            upid=$!
+        else
+            aviso "Sem o executor de toques ($UITEST/build-sim): o jogo roda sem toques"
+        fi
+    fi
+    sleep "$secs"
+    simlab io "$SIMDEV" screenshot "$dir/shot.png" >/dev/null 2>&1 || :
+    simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
+    wait "$lpid" 2>/dev/null || :
+    if [ -n "$upid" ]; then
+        kill "$upid" 2>/dev/null; wait "$upid" 2>/dev/null
+        info "Simulador: $(grep -c '^SESSION' "$dir/toques.log") passos de toque feitos ($dir/toques.log)"
+    fi
+    cp "$cont/Library/scarletnx/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
+    [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
+    info "Resultado no simulador: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
+    # os marcos dos toques (roteiros/<id>.marcos, 2026-11-01): os toques sao por tempo, e um A cedo demais deixa o jogo
+    # num menu sem que a rodada saiba. A rodada diz ate qual marco o jogo chegou
+    local marcos=$HERE/roteiros/$gid.marcos mn mr ok="" falta=""
+    if [ -n "$toques" ] && [ -s "$marcos" ]; then
+        while IFS='|' read -r mn mr; do
+            case $mn in '#'* | '') continue ;; esac
+            if [ -z "$falta" ] && grep -aqE "$mr" "$dir/game.log"; then ok=$mn; else falta=${falta:-$mn}; fi
+        done < "$marcos"
+        printf 'chegou: %s\nfaltou: %s\n' "${ok:-nenhum}" "${falta:-nenhum}" > "$dir/marcos.txt"
+        if [ -n "$falta" ]; then aviso "Simulador: os toques nao chegaram em \"$falta\" (o ultimo marco: ${ok:-nenhum})"
+        else info "Simulador: os toques chegaram ao ultimo marco (\"$ok\")"; fi
+        [ -n "${RUN:-}" ] && [ -d "$RUN" ] && type rel >/dev/null 2>&1 && [ -n "$falta" ] &&
+            rel "AVISO: os toques nao chegaram em \"$falta\" ($dir/marcos.txt). O log desta execucao pode ser de um menu"
+    fi
+    return 0
+}
+jogar_mac() {
+    # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
+    # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
+    local toques="" t nome="" press=300
+    if [ "${SNX_TOQUES:-0}" = 1 ]; then
+        for ((t = 6000; t < ${2:-60} * 1000 - 3000; t += 3000)); do toques="${toques:+$toques,}$t:1"; done
+    fi
+    # SNX_JOGA=1 (o exploratorio jogando sozinho): o roteiro do jogo, os botoes e o nome, como no iPhone (2026-11-02)
+    if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$HERE/roteiros/$1.ini" ]; then
+        toques=$(grep -m1 '^script=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        nome=$(grep -m1 '^tipo=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        press=$(grep -m1 '^press=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+        press=${press:-300}
+    fi
+    local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
+    shift 3
+    # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
+    # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
+    # nao ha o que medir (Fernando, 2026-11-01)
+    if is_sw2 "$gid"; then
+        local sw2=() lim=15
+        for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
+        # shellcheck disable=SC2086
+        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim $SW2_ARGS --shot_every=15
+    fi
+    g=$DATA/recompiled/$gid
+    if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
+        info "Sem o jogo de macOS em $g: recompilando do NSP (de 4 a 60 minutos)..."
+        nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
+            { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
+    fi
+    abi_game=$(head -1 "$g/$gid.abi" 2>/dev/null)
+    abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
+    if [ "$abi_game" != "$abi_src" ]; then
+        info "O codigo do jogo e do ABI $abi_game e o runtime e do $abi_src: recompilando (pode demorar)..."
+        nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
+            { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
+    fi
+    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
+    mkdir -p "$dir"
+    # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
+    cp -p "$g/$gid" "$HOME/snx-lab/iphone/runtime-de-antes-$gid"
+    printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
+    cp "$rt" "$g/$gid"
+    : > "$DATA/state/recompiled/$gid/$gid.log" 2>/dev/null || :
+    # os modelos do Ollama saem da memoria antes do jogo: eles ocupam de 12 a 24 GB da memoria unificada, e o
+    # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
+    # LimitReached no game-A). O jogo roda com a memoria de um uso normal. O Ollama carrega de novo quando precisa
+    local mo
+    antes_de_pesar "o jogo"
+    info "Rodando $gid no Mac por $secs s com $rt..."
+    ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
+        nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
+            ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 )
+    cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid"   # o runtime de antes volta sempre
+    rm -f "$RODADAS/.runtime-trocado"
+    cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
+    [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
+    info "Resultado no Mac: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
+    return 0
+}
+# o objetivo de uma rodada no Mac, do resumo: falha (o jogo caiu), aviso (o log tem missed ou warnings) ou fps
+objetivo() {
+    local o
+    o=$(python3 -I - "$RUN/scan.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+if d.get("outcome") != "no failure logged":
+    print("falha")
+else:
+    print("aviso?")
+PY
+)
+    # the same list as alvo_aviso, with the warnings given up (desistidos/<id>-<TARGET>.txt) left out
+    if [ "$o" = "aviso?" ]; then [ -n "$(alvo_aviso "$RUN/scan.json")" ] && o=aviso || o=fps; fi
+    printf '%s\n' "$o"
+}
+# o alvo de um aviso: o primeiro "missed" ou "warning" do resumo, o texto que tem de sumir
+alvo_aviso() {
+    python3 -I - "$1" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+# an MME macro that runs in the interpreter runs correctly: the line is a hint for speed, not a defect. The local
+# models gave no native macro in 2 runs of 3 generators (2026-10-29, 2026-10-30), so it is no goal here
+def skip(x):  # the scan gives such a line as {"area": "mme", "kind": "macro", "what": <hash>}
+    return (x.get("area"), x.get("kind")) == ("mme", "macro") or "interpreted" in str(x.get("message", ""))
+# a short "what" ("0" for "gpu class 0", 2026-10-30) matches any line: the goal is then "area kind what"
+def name(x):
+    t = str(x.get("what", ""))
+    return t if len(t) >= 6 else "%s %s %s" % (x.get("area", ""), x.get("kind", ""), t)
+# a warning that 3 generators could not remove is given up (desistidos/<id>-<TARGET>.txt, written at the round's end): on
+# 2026-10-30 the Mac's game-A stopped twice at the FP64 warning, and the warnings after it got no round
+# a host pointer ("image 0x11f9ba080") changes from run to run: the goal is the text before it. On 2026-10-31 the
+# storage image warning was in desistidos 9 times, each with a new pointer, and took 8 of 10 rounds. The prefix also
+# keeps "alvo in texts" of the verdict true while the warning stays (the full text with the old pointer never matched)
+import os, re
+def cut(t):
+    t = str(t).strip()
+    h = re.search(r"\b0x[0-9a-f]{6,}\b", t)
+    return (t[:h.start()].rstrip() if h else t) or t
+_d = os.environ.get("DESISTIDOS", "")
+gone = set(cut(l) for l in open(_d)) if _d and os.path.exists(_d) else set()
+# a warning that the Vulkan device of the platform explains (probe _vkcaps in jogo.log) is no goal: no patch of the code
+# gives the device the feature. On 2026-11-01 the 3 levels spent 50 min on "subgroup ballot/shuffle unavailable", and
+# the simulator GPU had only the basic subgroup operation (ops 0x1)
+_caps = ""
+_log = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "jogo.log")
+if os.path.exists(_log):
+    _m = re.search(r"probe: vkcaps .*", open(_log, encoding="utf-8", errors="replace").read())
+    _caps = _m.group(0) if _m else ""
+def _cap(rx):
+    m = re.search(rx, _caps)
+    return int(m.group(1), 0) if m else None
+_device = []   # (part of the warning, why the device explains it)
+if _caps:
+    if _cap(r"translator subgroup stages (0x[0-9a-f]+)") == 0:
+        _device.append(("subgroup ballot/shuffle unavailable", "the device gives no subgroup stage with ballot, shuffle and arithmetic"))
+    if (_cap(r"translator subgroup stages (0x[0-9a-f]+)") or 0) & 0x10 == 0:
+        _device.append(("fragment derivative convergence unavailable", "the device gives no subgroup operations in the fragment stage"))
+    if _cap(r"infnan64 (\d)") == 0:
+        _device.append(("FP64 float controls unavailable", "the device does not preserve inf and NaN in 64-bit floats"))
+    if _cap(r"shaderFloat64 (\d)") == 0:
+        _device.append(("shaderFloat64 is unavailable", "the device has no shaderFloat64"))
+def device(t):
+    return next((w for k, w in _device if k in t), None)
+_skipped = []
+def keep(t):
+    w = device(t)
+    if w:
+        _skipped.append("%s: %s" % (cut(t), w))
+    return not w
+m = [x for x in d.get("missed") or [] if not skip(x) and cut(name(x)) not in gone and keep(name(x))]
+w = [x for x in d.get("warnings") or [] if not skip(x) and cut(x.get("message", "")) not in gone and keep(x.get("message", ""))]
+if _skipped:
+    with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "avisos-do-device.txt"), "w") as f:
+        f.write("\n".join(dict.fromkeys(_skipped)) + "\n")
+print(cut(name(m[0])) if m else (cut(w[0].get("message", "")) if w else ""))
+PY
+}
+# o fps medio do log (linhas "perf:" do --stats), ou vazio
+fps_do() { grep -aoE 'perf: [0-9.]+' "$1" 2>/dev/null | awk '{s+=$2; n++} END{if(n) printf "%.1f", s/n}'; }
+
+# jogar_com_toques TITLE_ID SEGUNDOS: abre o ScarletNX com JIT e o jogo, sem um toque da pessoa. Numa sessao de UI
+# so (o JIT so vale assim): o StikDebug liga o JIT, e o mesmo testSession toca na aba Games e no primeiro jogo da lista.
+# Em 2026-10-29 o play-ios.sh deixava o app no Menu, e o autorun nao dispara porque a lista de jogos so carrega em
+# Games. As posicoes sao normalizadas, da tela em paisagem (2556x1179), tiradas de um print do app:
+#   Games (aba)        0,1405  0,053
+#   primeiro jogo      0,25    0,196
+# Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/snx-lab/iphone/runs.
+TOQUE_GAMES="0.1405|0.053"
+TOQUE_JOGO="0.25|0.196"
+# ios_fps LIMITE TITLE_ID: o fps_limit do ini do jogo no iPhone. Teste sem relacao com desempenho = 15 (regra do
+# Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
+# ios_roteiro ID: o roteiro de roteiros/<id>.ini (script= e tipo=) nos dois inis do jogo no iPhone: script=, press_len
+# e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
+# accepted" aos 30 s), sem driver de UI e sem senha. Em 10-31 o swkbd_text estava so no ini de Documents/, e o runtime
+# le o de Library/. Sem roteiro, nada muda
+ios_roteiro() {
+    local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome press
+    [ -s "$r" ] || return 0
+    sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
+    # press= do roteiro (ms): 300, como um dedo. Com 1000, a caixa "Are you OK with this look?" do game-A ignorava o A
+    press=$(grep -m1 '^press=' "$r" | cut -d= -f2-)
+    nome=$(grep -m1 '^tipo=' "$r" | cut -d= -f2-)
+    # SNX_JOGA=0 (o exploratorio sem jogar sozinho): o roteiro sai dos inis, senao os botoes de antes continuam la
+    [ "${SNX_JOGA:-}" = 0 ] && sc="" nome=""
+    if [ -z "$sc" ]; then
+        tmp=$(mktemp -d)
+        for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+            phone_get "$remoto" "$tmp/ini" || continue
+            grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini" > "$tmp/novo"
+            cmp -s "$tmp/ini" "$tmp/novo" || phone_put "$tmp/novo" "$remoto" || :
+        done
+        rm -rf "$tmp"
+        return 0
+    fi
+    tmp=$(mktemp -d)
+    for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        { printf 'script=%s\npress_len=%s\n' "$sc" "${press:-300}"; [ -n "$nome" ] && printf 'swkbd_text=%s\n' "$nome"
+          grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini"; } > "$tmp/novo"
+        phone_put "$tmp/novo" "$remoto" || :
+    done
+    rm -rf "$tmp"
+    info "iPhone: o roteiro de $id nos inis (os botoes ate $(printf '%s' "$sc" | tr ',' '\n' | tail -1 | cut -d: -f1) ms${nome:+, o nome $nome})"
+}
+ios_fps() {
+    # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
+    # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
+    # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
+    local lim=$1 id=$2 remoto tmp ok=""
+    tmp=$(mktemp -d)
+    mkdir -p "$HOME/snx-lab/iphone/ini-backups"
+    # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
+    for remoto in "Library/scarletnx/config/settings.ini" "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${remoto%%/*}.ini"
+        if grep -q '^fps_limit=' "$tmp/ini"; then
+            sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
+        else
+            printf '\n[Performance]\nfps_limit=%s\n' "$lim" >> "$tmp/ini"
+        fi
+        phone_put "$tmp/ini" "$remoto" && ok="$ok ${remoto%%/*}"
+    done
+    [ -n "$ok" ] && info "iPhone: fps_limit=$lim no ini de $id ($ok)"
+    rm -rf "$tmp"
+}
+
+# ios_vpn: o LocalDevVPN ligado, antes do StikDebug (pedido do Fernando, 2026-10-30). Sem a VPN, o StikDebug da
+# "Connection Error ... 10.7.0.1 ... Failed to create tunnel", e a rodada nao pega log. A barra de status nao mostra a
+# VPN ao teste de UI: o app da VPN mostra "Connected to 10.7.1.1/32" e o botao "Disconnect" quando ela esta ligada.
+# Desligada, o passo toca em "Connect" (o tapif compara o rotulo inteiro, nunca toca em "Disconnect") e confere de novo.
+# 0 = ligada, 1 = desligada, 2 = o runner de UI nao instala
+LDV=com.jkcoxson.LocalDevVPN
+ios_vpn() {
+    local out t="$HOME/snx-lab/lab/ios-ui/device-test.sh" log="$HOME/snx-lab/lab/ios-ui/device/last.log"
+    out=$(UDID=$UDID "$t" "has|$LDV|Connected to|5" 2>&1)
+    if grep -qiE 'Unable to Install|profile has expired' "$log" 2>/dev/null; then
+        if grep -q 'profile has expired' "$log"; then
+            IOS_PAROU="o runner de UI nao instala no iPhone: o perfil de provisionamento expirou (assine o runner de novo)"
+        else
+            IOS_PAROU="o runner de UI nao instala no iPhone (veja $log)"
+        fi
+        return 2
+    fi
+    case $out in *"has Connected to yes"*) return 0 ;; esac
+    # o pior Connect das 5 medicoes de 2026-10-30 levou 12 s: 6 s de espera e ate 10 s de checagem
+    out=$(UDID=$UDID "$t" "tapif|$LDV|Connect|3;wait|6;has|$LDV|Connected to|10" 2>&1)
+    case $out in *"has Connected to yes"*) info "iPhone: o LocalDevVPN estava desligado, e o pipeline o ligou"; return 0 ;; esac
+    IOS_PAROU="o LocalDevVPN esta desligado no iPhone, e o toque em Connect nao o ligou. Ligue o LocalDevVPN e rode de novo"
+    return 1
+}
+
+# espera_menu DIR SEGUNDOS: uma captura da tela do iPhone por segundo (DIR/shots), ate o menu do ScarletNX aparecer.
+# O menu e bege (brilho medio acima de 150 numa reducao a 8x8), o StikDebug e preto (abaixo de 100). 0 quando apareceu
+espera_menu() {
+    local dir=$1 lim=$2 t0 n=0 f b ok_menu=0
+    t0=$(date +%s)
+    mkdir -p "$dir/shots"
+    while [ $(( $(date +%s) - t0 )) -lt "$lim" ]; do
+        n=$((n + 1))
+        f=$dir/shots/menu-$(printf %03d $n).png
+        if limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$f" >/dev/null 2>&1; then
+            b=$(sips -z 8 8 -s format bmp "$f" --out "$f.bmp" >/dev/null 2>&1 && python3 -I -c "import sys
+d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];print(sum(p)//max(1,len(p)))" "$f.bmp")
+            rm -f "$f.bmp"
+            # duas capturas seguidas: em 2026-10-30 uma captura do meio da troca de app deu 164 (o menu deu 202)
+            if [ "${b:-0}" -gt 150 ]; then
+                ok_menu=$((ok_menu + 1))
+                [ $ok_menu -ge 2 ] && { info "O menu do ScarletNX apareceu em $(( $(date +%s) - t0 )) s."; return 0; }
+                continue
+            fi
+            ok_menu=0
+        fi
+        sleep 1
+    done
+    return 1
+}
+# sistema_da_run DIR: what iOS said about the run, as a [system] block at the end of DIR/game.log (sistema_ios.py), where
+# the scan, memoria.py and the planner read it (Fernando, 2026-11-03: "atualize nosso script para pegar todos esses logs
+# e dados"). It takes the MetricKit reports that the app wrote since the run started (crashes, hangs, CPU and disk
+# exceptions with the call stack: iOS gives a crash at the next start of the app), and the app's error log. The system
+# log (syslog.txt) and the JetsamEvent reports (jetsam/) come from jogar_com_toques
+sistema_da_run() {
+    local dir=$1 f desde
+    # from 3 min before the run (.inicio comes after the launch, and the report of an earlier crash comes at the launch)
+    desde=$(date -r $(( $(stat -f %m "$dir/.inicio" 2>/dev/null || date +%s) - 180 )) +%Y-%m-%d_%H%M%S)
+    limite 60 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls Documents/logs 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
+        while read -r f; do
+            [[ "${f#metrickit-}" > "$desde" ]] || continue
+            mkdir -p "$dir/metrickit"
+            phone_get "Documents/logs/$f" "$dir/metrickit/$f" || :
+        done
+    phone_get Documents/logs/scarletnx-error.log "$dir/error.log" || :
+    SNX_SIMBOLOS=$RODADAS-simbolos python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
+    [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
+    return 0
+}
+jogar_com_toques() {
+    local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
+    local t_ini
+    t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
+    ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
+    ios_fps 10 "$gid"   # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02)
+    # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
+    if [ -z "$AUTO" ]; then
+        menu "Como abrir o jogo no iPhone?" "Sozinho, digitando a senha: o driver de UI toca no StikDebug e no jogo" \
+            "Sozinho, sem senha: o link do JIT e o autorun.txt, sem driver de UI" \
+            "Eu abro a mao (o script so espera e pega o log)"
+        [ "$ESCOLHA" = 2 ] && SNX_IOS_SEM_SENHA=1
+        [ "$ESCOLHA" = 3 ] && mao=1
+    fi
+    # SNX_IOS_SEM_SENHA=1 (Fernando, 2026-10-31): sem o driver de UI, que pede o codigo do iPhone a cada sessao (3 por
+    # execucao do jogo). O LocalDevVPN fica sem checagem: sem ele o JIT nao liga, e o log diz isso
+    local sem_senha=${SNX_IOS_SEM_SENHA:-}
+    [ -n "$mao" ] && sem_senha=""
+    if [ -z "$mao" ] && [ -z "$sem_senha" ] && ! ios_vpn; then
+        erro "$IOS_PAROU"
+        mkdir -p "$HOME/snx-lab/iphone/runs"; printf '%s\n' "$IOS_PAROU" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
+    rm -f "$HOME/snx-lab/iphone/runs/.parou"
+    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid
+    mkdir -p "$dir/shots"
+    # ta: a hora do launch do app, a base do duracao.txt. O t0 vem depois dos toques (ate 120 s do menu), e a folga da
+    # morte saia negativa: um log de 72 s numa espera de 41 s (2026-11-03)
+    local ui="" ta
+    ta=$(date +%s)
+    if [ -n "$mao" ]; then
+        info "Abra o StikDebug, ligue o JIT do ScarletNX e abra o jogo $gid no iPhone."
+        read -r -p "Aperte Enter quando o jogo comecar a abrir: " _
+        ta=$(date +%s)
+    elif [ -n "$sem_senha" ]; then
+        info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
+        local p pid
+        for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
+            pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
+            [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+        done
+        # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
+        # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
+        # started left the log of the run before as this run's (2026-11-02, a notice of the setup held the autorun)
+        printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
+        phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
+        # o build de lab abre o jogo de Documents/autorun.txt (probes/_autorun-ios.patch) e apaga o arquivo
+        printf '%s\n' "$gid" > "$dir/autorun.txt"
+        # a queda de conexao do devicectl (CoreDeviceError 7000, "The connection to the remote device was interrupted",
+        # 2026-11-04 15:07) parou a rodada na primeira falha. Agora: 30 s, o iPhone conferido (devicectl-info.txt) e mais
+        # 2 tentativas. O .parou leva a ultima linha do erro do devicectl (autorun.err)
+        local tent_a erro_a
+        for tent_a in 1 2 3; do
+            phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" && break
+            if [ "$tent_a" -eq 3 ]; then
+                erro_a=$(grep -v -E '^[[:space:]-]*$' "$dir/autorun.err" | tail -1 | sed 's/^[[:space:]]*//')
+                printf '%s\n' "o autorun.txt nao foi para o iPhone depois de 3 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$HOME/snx-lab/iphone/runs/.parou"
+                return 1
+            fi
+            aviso "O autorun.txt nao foi para o iPhone (tentativa $tent_a de 3): espero 30 s e confiro o iPhone."
+            sleep 30
+            limite 30 xcrun devicectl device info details --device "$UDID" >> "$dir/devicectl-info.txt" 2>&1 || :
+        done
+        # ta de novo: sem isso o duracao.txt conta a espera das tentativas, e a rodada parece uma morte do app
+        ta=$(date +%s)
+        if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
+            limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
+        else
+        limite 60 xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
+            > "$dir/jit.log" 2>&1 || :
+        fi
+    else
+    info "Abrindo o StikDebug, ligando o JIT e tocando em Games e no jogo (sem toque seu)..."
+    # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
+    # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
+    local p
+    for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
+        local pid
+        pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
+        [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+    done
+    # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
+    # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
+    # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
+    # levou 4 s numa vez e quase 60 s em outra, e os toques de 10 s depois cairam no StikDebug
+    UDID=$UDID "$HOME/snx-lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX" \
+        > "$dir/ui.log" 2>&1
+    # Fernando, 2026-10-30: os piores tempos das 5 medicoes como piso. O menu levou de 4 a 6 s depois do toque no JIT:
+    # o script espera 6 s antes da primeira captura, e depois o menu (2 capturas seguidas), por ate 120 s
+    sleep 6
+    if ! espera_menu "$dir" 120; then
+        erro "O menu do ScarletNX nao apareceu em 120 s depois do toque no JIT (as capturas estao em $dir/shots)."
+        printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
+    UDID=$UDID "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
+        "at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
+    fi
+    t0=$(date +%s)
+    # tempos.tsv:762: a etapa 1 levou 277 s, e a mediana das ultimas 20 e 127 s. A espera antes do jogo (os inis, a VPN,
+    # o JIT e o menu) vai para espera.txt, e uma espera de mais de 60 s vira um aviso. Sem a espera da pessoa (mao)
+    if [ -z "$mao" ]; then
+        printf '%s\n' "$((t0 - t_ini))" > "$dir/espera.txt"
+        [ $((t0 - t_ini)) -gt 60 ] && aviso "Espera de $((t0 - t_ini)) s antes do jogo no iPhone (os inis, a VPN, o JIT e o menu: $dir/espera.txt)."
+    fi
+    : > "$dir/game.log"
+    rm -f "$dir/parado.txt"; u_antes="" parado=0
+    # o log do sistema do iPhone durante a run (Fernando, 2026-11-03: "quanto mais logs ... melhor"). O iOS mata o app
+    # por memoria sem linha no log do jogo, e o kernel escreve o motivo ("memorystatus: killing ... (per-process-limit)").
+    # So as linhas do kill e da saida do app: o log todo tem uns 2000 linhas por segundo, e "runningboard" pegava o
+    # RunningBoardServices de todo processo (10000 linhas numa run de 2026-11-03, sem o kill)
+    local slog_pid=""
+    : > "$dir/.inicio"   # the JetsamEvent reports newer than this file are of this run
+    if command -v idevicesyslog >/dev/null; then
+        # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
+        # (2026-11-03, a preflight of 23 min)
+        idevicesyslog $(rede) -u "$UDID" 2>/dev/null \
+            > >(grep -a --line-buffered -i -E 'memorystatus: .*scarletnx|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|(ReportSystemMemory|ReportCrash).*scarletnx' |
+                grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
+        slog_pid=$!
+    fi
+    while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
+        sleep 10
+        n=$((n + 1))
+        limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
+            --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :
+        phone_get "$glog" "$dir/game.log" || continue
+        if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
+        # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with
+        # no FATAL, is an app that the system closed (2026-11-02: a wait of 15 s more than the run hid it). parado.txt
+        # tells classify.py --morte
+        u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
+        if [ -n "$u" ] && [ "$u" = "${u_antes:-}" ]; then parado=$((${parado:-0} + 1)); else parado=0; fi
+        u_antes=$u
+        if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
+    done
+    # a log that stops is not yet a dead app: on 2026-11-03 the log stopped at 87.8 s, and iOS killed the app 30 s later
+    # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most
+    # also a run that ends on its time with the log stopped at the last read (2026-11-03 22:54: the log stopped at 84.9 s,
+    # the time ended first, and the capture stopped before the kill)
+    local morre="" espera_fim=0
+    # each run that did not crash waits until the app is gone, 90 s at most, with the capture still on: the kill comes
+    # after the log stops, and the log can stop after the run's time (2026-11-04 03:27: the app died after the time of
+    # the run, and the capture had stopped). An app gone in the wait is an app that died
+    if [ "$fim" != crash ]; then
+        local lista vivo=""
+        while [ $espera_fim -lt 90 ]; do
+            lista=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
+            [ -n "$lista" ] || { vivo=desconhecido; break; }   # no answer: no death to say
+            printf '%s' "$lista" | grep -qi 'scarletnx.app/scarletnx' || { vivo=""; break; }
+            vivo=1; sleep 5; espera_fim=$((espera_fim + 5))
+        done
+        if [ -z "$vivo" ]; then
+            morre=1
+            printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the end of the run to the app's end
+        elif [ "$vivo" = 1 ] && [ -f "$dir/parado.txt" ]; then
+            # alive after the wait: the log paused, the app did not die (2026-11-04 11:20: the log stopped at 83 s
+            # under memory pressure, and the game ran on to 637 s at 1.5 fps). The log of now, and no death
+            phone_get "$glog" "$dir/game.log" || :
+            mv "$dir/parado.txt" "$dir/pausa.txt"
+            aviso "O log parou em $(cat "$dir/pausa.txt") s, mas o app continuou vivo depois de 90 s: pausa, nao morte (pausa.txt)."
+        fi
+    fi
+    if [ -n "$slog_pid" ]; then
+        sleep 3   # the lines of the kill come a moment after the app's end
+        kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null
+        k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+        # no kill in the live capture of an app that died: the log archive of the phone, from the start of the run
+        # (Fernando, 2026-11-03: "poe o 2"). It holds what the live relay drops, as the kill of 15:54 showed. About
+        # 35 s and 300 MB for each minute, in a folder that goes at once
+        if [ -z "$k" ] && { [ -n "$morre" ] || [ "$fim" = crash ]; }; then
+            local arq; arq=$(mktemp -d)
+            # by cable first, then by Wi-Fi: the Wi-Fi link of usbmuxd can drop while devicectl still sees the phone
+            local desde; desde=$(stat -f %m "$dir/.inicio")
+            if { limite 240 idevicesyslog -u "$UDID" archive "$arq/a.tar" --start-time "$desde" > /dev/null 2>&1 ||
+                 limite 240 idevicesyslog -n -u "$UDID" archive "$arq/a.tar" --start-time "$desde" > /dev/null 2>&1; } &&
+                mkdir -p "$arq/a.logarchive" && tar -xf "$arq/a.tar" -C "$arq/a.logarchive" 2> /dev/null; then
+                rm -f "$arq/a.tar"
+                # the end of the app only: "jetsam" alone takes the priority lists of RunningBoard, many lines each
+                /usr/bin/log show --archive "$arq/a.logarchive" --style compact --predicate 'eventMessage CONTAINS[c] "scarletnx" AND (eventMessage CONTAINS "exceeded mem limit" OR eventMessage CONTAINS "killing_specific_process" OR eventMessage CONTAINS "killed by jetsam" OR eventMessage CONTAINS "termination reported" OR eventMessage CONTAINS "Process exited")' 2> /dev/null |
+                    grep -a -E '^[0-9]{4}-' | sed 's/^/[archive] /' >> "$dir/syslog.txt"
+                k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+            fi
+            rm -rf "$arq"
+        fi
+        [ -n "$k" ] && info "O iOS fechou o app: ${k:0:220} (syslog.txt)"
+    fi
+    # o relatorio de memoria do iOS (JetsamEvent): o footprint e o limite do app na hora em que o iOS o fechou. So com
+    # Ajustes > Privacidade e Seguranca > Analise e Melhorias > Compartilhar Analise do iPhone ligado
+    if [ -n "$morre" ] && command -v idevicecrashreport >/dev/null; then
+        local jt; jt=$(mktemp -d)
+        sleep 5   # iOS writes the report some seconds after the kill
+        idevicecrashreport $(rede) -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
+        find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i 'scarletnx' {} + 2>/dev/null |
+            while read -r f; do mkdir -p "$dir/jetsam"; cp "$f" "$dir/jetsam/"; done
+        rm -rf "$jt"
+        [ -d "$dir/jetsam" ] && info "Relatorio de memoria do iOS: $dir/jetsam/" ||
+            info "Sem relatorio de memoria do iOS (JetsamEvent): veja se Compartilhar Analise do iPhone esta ligado."
+    fi
+    # o tempo desde o launch do app (ta), nao desde o fim dos toques: um log que para muito antes dele, sem FATAL, e o
+    # sistema que fechou o app (classify.py --morte)
+    printf '%s\n' "$(( $(date +%s) - ta ))" > "$dir/duracao.txt"
+    # the app gone from the phone at the end of the wait, with no FATAL: iOS closed it. The wait can end before two
+    # reads of a stopped log (2026-11-02, pass 10: 148 MiB free 1.6 s before the end, and the goal became an empty
+    # warning). An empty list of processes is a devicectl that did not answer, not a death
+    if [ ! -f "$dir/parado.txt" ] && [ -s "$dir/game.log" ] && ! grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then
+        local procs
+        procs=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
+        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -qi 'ScarletNX.app/scarletnx'; then
+            grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ' > "$dir/parado.txt"
+            aviso "O app saiu do iPhone sem FATAL no fim da espera: o sistema o fechou (parado.txt)."
+        fi
+    fi
+    # no line of the game: the game never started (the marker of the clear is all), not a result
+    # one more read before that: on 2026-11-03 the run saw only the marker, but the game ran (shots/002-46s.png, 9,9 fps)
+    # and the log on the iPhone had 31086 lines to 74,46 s. The runtime can replace the log file at the start of the run
+    # (log_open), and afcclient can then read the old file
+    grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null || phone_get "$glog" "$dir/game.log" || :
+    if ! grep -a -q '^\[ *[0-9]' "$dir/game.log" 2>/dev/null; then
+        # the game on the screen: the last two captures differ (the game draws frames) and the last is not the beige
+        # menu of the ScarletNX (brightness above 150, as in espera_menu)
+        local s1 s2 bl=""
+        s1=$(ls -1 "$dir/shots/"[0-9]*.png 2>/dev/null | tail -2 | head -1)
+        s2=$(ls -1 "$dir/shots/"[0-9]*.png 2>/dev/null | tail -1)
+        if [ -n "$s2" ]; then
+            bl=$(sips -z 8 8 -s format bmp "$s2" --out "$s2.bmp" >/dev/null 2>&1 && python3 -I -c "import sys
+d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];print(sum(p)//max(1,len(p)))" "$s2.bmp")
+            rm -f "$s2.bmp"
+        fi
+        if [ -n "$s1" ] && [ "$s1" != "$s2" ] && ! cmp -s "$s1" "$s2" && [ "${bl:-255}" -le 150 ]; then
+            aviso "O log nao veio: as capturas mostram o jogo, mas o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        else
+            aviso "O jogo nao abriu: o log do iPhone so tem a marca da limpeza (veja as capturas em $dir/shots)."
+        fi
+        : > "$dir/game.log"; rm -f "$dir/parado.txt"; fim=no-log
+    fi
+    if [ -n "$ui" ]; then
+        kill "$ui" 2>/dev/null || :
+        wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
+    fi
+    [ -s "$dir/game.log" ] || fim=no-log
+    # os erros do MoltenVK vao para o log do console do app (Documents/logs/scarletnx-console-<dia>.log), nao para o do
+    # jogo. Em 2026-11-02 o "VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory() ... 134217728 bytes" antes dos crashes do
+    # game-A so estava la, e o planejador apontou outro lugar. As linhas [mvk-*] desta execucao (depois do ultimo
+    # "ScarletNX starts") vao para o fim do game.log
+    if [ -s "$dir/game.log" ] && phone_get "Documents/logs/scarletnx-console-$(date +%Y-%m-%d).log" "$dir/console.log"; then
+        # os erros e as linhas do crash inteiros (ate 30), os avisos uma vez cada, com a contagem: 50 avisos iguais do
+        # "primitive restart" empurravam os erros para fora
+        awk '/===== ScarletNX starts/ {n = NR} {l[NR] = $0}
+             END {for (i = n; i <= NR; i++) {
+                     if ((l[i] ~ /^\[mvk-error\]/ || l[i] ~ /MoltenVK \+/) && e++ < 30) print l[i]
+                     else if (l[i] ~ /^\[mvk-warn\]/) w[l[i]]++ }
+                  for (k in w) printf "%s (%d times)\n", k, w[k] }' "$dir/console.log" > "$dir/console-mvk.txt"
+        if [ -s "$dir/console-mvk.txt" ]; then
+            { printf '[console] == the app console for this run: the MoltenVK lines (%s) ==\n' "$(wc -l < "$dir/console-mvk.txt" | tr -d ' ')"
+              sed 's/^/[console] /' "$dir/console-mvk.txt"; } >> "$dir/game.log"
+        fi
+    fi
+    [ -s "$dir/game.log" ] && sistema_da_run "$dir"
+    local falta
+    falta=$(grep -a -m1 -o 'reached code at [0-9a-f]* that the recompiler missed' "$dir/game.log" 2>/dev/null | awk '{print $4}')
+    if [ -n "${SNX_IOS_SEM_JIT:-}" ] && [ -n "$falta" ]; then
+        # sem JIT, o codigo que o AOT perdeu para o jogo: o endereco vai para os hints do pacote Mach-O, e o proximo app
+        # da base (instala_base_ios, que o exploratorio refaz numa parada) o gera (ios_sem_jit_hints.sh faz o mesmo)
+        printf '%s\n' "$falta" >> "$HOME/snx-lab/packs-ios-static/$gid/$gid.hints"
+        erro "Sem JIT: o jogo chegou ao codigo $falta, que o AOT nao gerou. Ele entrou nos hints; o proximo app da base o tem."
+        printf '%s\n' "faltou o codigo $falta no app sem JIT (agora nos hints)" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
+    if grep -a -q "only for an attached debugger" "$dir/game.log" 2>/dev/null && [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
+        erro "O JIT nao ligou: o LocalDevVPN esta ligado? (pasta $dir)"
+        printf '%s\n' "o JIT nao ligou (o LocalDevVPN esta ligado?)" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
+    info "Resultado: $fim (pasta $dir)"
+    [ "$fim" = crash ] && grep -a -m1 "FATAL\|Crash (signal" "$dir/game.log" | cut -c1-160
+    return 0
+}
+# valores_da_medicao JOGO BASE PROBES: o valores.txt a partir do $RUN/medicao.log (as linhas probe:, os fatos do caminho,
+# as regioes, as chamadas que falharam). A etapa 6 e, com as probes sempre ligadas (probes_sempre), a etapa 1 o usam
+valores_da_medicao() {
+    local g=$1 base=$2 probe=$3
+    {
+        printf '# %s, %s, build %s com o diagnostico %s\n' "$(date '+%Y-%m-%d %H:%M')" "$g" "${base:0:8}" "$probe"
+        # cada chamada que falhou (um resultado diferente de 0), mesmo antiga, e depois as ultimas 60: em
+        # 2026-10-29 o unico svcMapPhysicalMemory que falhou era o 8o de 333, e o tail -60 o cortava
+        grep -E 'probe: .*-> [0-9a-f]+' "$RUN/medicao.log" | grep -v 'probe: reg x' | grep -vE -- '-> 0( |$)' | head -40
+        python3 -I "$HERE/crash_history.py" "$RUN/medicao.log"   # a ultima mudanca do bloco do endereco do crash
+        # os bytes nos registradores do crash (regs-at-crash, 2026-10-30): todos, porque a investigacao pede campos
+        # dos argumentos ("o byte em x0+0x56"), e fora do tail -60, que eles encheriam
+        grep -E 'probe: reg x' "$RUN/medicao.log" | head -160
+        # a etapa 6d (pcs-at) como fatos: o caminho que o codigo fez e o que cada instrucao escreveu (pcs_facts.py). Em
+        # 2026-10-30 a investigacao recebeu 30 linhas de registradores crus e pediu os mesmos valores de novo
+        [ -n "${PROBE_PCS:-}" ] && python3 -I "$HERE/pcs_facts.py" "$RUN/medicao.log" "$PROBE_PCS"
+        # as regioes de memoria que o runtime informa ao jogo, com os nomes da Switchbrew (region_facts.py, 2026-10-30)
+        python3 -I "$HERE/region_facts.py" "$RUN/medicao.log"
+        grep -E 'probe:' "$RUN/medicao.log" | grep -v 'probe: reg x' | grep -v 'probe: at pc' | tail -60
+        grep -E 'FATAL|svcBreak' "$RUN/medicao.log" | head -3
+    } > "$RUN/valores.txt.novo"
+    if ! grep -q 'probe:' "$RUN/valores.txt.novo"; then
+        erro "O log nao tem nenhuma linha probe: (o jogo pode nao ter chegado ao codigo do diagnostico)."
+        mv "$RUN/valores.txt.novo" "$RUN/valores-vazio.txt"; return 1
+    fi
+    mv "$RUN/valores.txt.novo" "$RUN/valores.txt"
+    # com as linhas de frame, os registradores e os argumentos das funcoes da investigacao, lidos da pilha
+    if grep -q 'probe: frame' "$RUN/medicao.log" && tem investigacao.json; then
+        local fn id2
+        id2=$(game_id "$g")
+        python3 -I -c "import json,sys;[print(f) for f in json.load(open(sys.argv[1])).get('functions',[])[:1]]" "$RUN/investigacao.json" |
+            while IFS= read -r fn; do
+                python3 -I "$HERE/reconstruct_frames.py" "$RUN/medicao.log" "$DATA/cache/work/$id2" "$TOOLS" "$fn" >> "$RUN/valores.txt" 2>> "$RUN/reconstrucao.err" || :
+            done
+        info "Argumentos lidos da pilha: $(grep -c 'probe: entry' "$RUN/valores.txt") linhas"
+    fi
+    python3 -I "$HERE/entry_bytes.py" "$RUN/valores.txt" > /dev/null   # os bytes de cada argumento de entrada
+    python3 -I "$HERE/annotate_probe.py" "$RUN/valores.txt"   # o nome de cada InfoType e os tamanhos
+    return 0
+}
+# probes_sempre: os diagnosticos que vao em todo build de lab, e o log da etapa 1 ja traz os valores (Fernando,
+# 2026-11-01). Fora: a pcs-at (recompila o jogo com os enderecos da investigacao, etapa 6d) e as auto-* (de uma
+# investigacao antiga, disputam o crash.c com as outras)
+# limpa_teste: the test tree back to its commit, with the new files of a patch out too. checkout alone left the new
+# mip_skip.h of a feature step, and the sum of the next steps did not apply on it (2026-11-03). Only src/ and tests/:
+# out/ and the build stay
+limpa_teste() { git -C "$TESTE" checkout -q -- . && git -C "$TESTE" clean -fdq -- src tests; }

@@ -1,0 +1,452 @@
+# lib/historico.sh: the panel, the history of the failure, the diary and the base app. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# lista_probes CATEGORIA: os diagnosticos de probes/ cuja descricao cita a categoria
+lista_probes() {
+    local f out=""
+    for f in "$HERE"/probes/*.patch; do
+        case $(basename "$f") in _*) continue ;; esac
+        grep -q "$1" "${f%.patch}.txt" 2>/dev/null && out="$out $(basename "$f" .patch)"
+    done
+    printf '%s' "$out"
+}
+
+# registra_patch MODELO RESULTADO: cada patch que mudou a falha no jogo vai para $HERE/PATCHES.md (o que foi feito,
+# por que, e o que mudou) e para $HERE/aceitos/ (o diff). Nada disso entra no git: a pessoa decide o que vira commit
+registra_patch() {
+    local modelo=$1 resultado=$2 n copia f
+    # o mesmo patch de novo (uma passada nova parte do main sem ele) nao e um patch novo: em 2026-10-30 o ssl:s do
+    # game-M entrou duas vezes
+    for f in "$HERE"/aceitos/*.diff; do
+        [ -f "$f" ] || continue
+        if [ "$(grep -E '^[-+][^-+]' "$f")" = "$(grep -E '^[-+][^-+]' "$RUN/patch.diff")" ]; then
+            rel "o mesmo patch de $(basename "$f"): nao registro de novo"; return 0
+        fi
+    done
+    n=$(ls "$HERE/aceitos" 2>/dev/null | grep -c '\.diff$')
+    copia=$HERE/aceitos/$(date +%Y-%m-%d_%H%M)-$((n + 1)).diff
+    cp "$RUN/patch.diff" "$copia"
+    {
+        printf '\n## %s, patch %d (%s)\n\n' "$(date '+%Y-%m-%d %H:%M')" $((n + 1)) "$modelo"
+        printf -- '- Rodada: `%s`\n' "$RUN"
+        printf -- '- Falha antes: %s\n' "$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get('signature') or d.get('outcome'))" "$RUN/scan.json")"
+        printf -- '- Resultado no jogo com o patch: %s\n' "$resultado"
+        printf -- '- Teste: %s\n' "$(head -1 "$RUN/teste.txt")"
+        [ -s "$RUN/ctest-falhas.txt" ] && printf -- '- %s\n' "$(tr '\n' ' ' < "$RUN/ctest-falhas.txt")"
+        printf -- '- Arquivos: %s\n' "$(grep -E '^\+\+\+ b/' "$RUN/patch.diff" | sed 's|^+++ b/||' | tr '\n' ' ')"
+        printf -- '- Diff: `%s`\n\n' "$copia"
+        printf 'O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):\n\n'
+        sed -n '/^```diff/q;p' "$RUN/patch-reply.md" | head -40 | sed 's/^/> /'
+        printf '\n```diff\n'; cat "$RUN/patch.diff"; printf '```\n'
+    } >> "$HERE/PATCHES.md"
+    rel "registrado em PATCHES.md (patch $((n + 1)))"
+}
+
+# ---- etapa 0: tudo automatico. Roda 1 a 9 em sequencia, com os modelos que ganharam nos bancos de teste de
+# 2026-10-29, e para sozinho numa trava (sem diagnostico para a categoria, valores que faltam, patch que nao aplica
+# ou nao compila, teste que falha). Cada passo vai para relatorio.md da rodada.
+rel() { printf -- '- %s %s\n' "$(date +%H:%M:%S)" "$*" >> "$RUN/relatorio.md"; printf '%s== auto: %s ==%s\n' "$B" "$*" "$N"; }
+novo() { [ -s "$RUN/$1" ] && [ "$(stat -f %m "$RUN/$1")" -ge "$T0" ]; }
+# ---- o painel do modo automatico (Fernando, 2026-10-30): antes de cada etapa, a etapa, o que ela verifica, o que
+# falta e a hora prevista do fim da rodada. A previsao e a mediana das ultimas 10 vezes de cada etapa nesta plataforma
+# (tempos.tsv: plataforma, etapa, segundos), ou um padrao quando ainda nao ha medida
+PAINEL_NOMES=("" "Rodar o jogo e pegar o log" "Resumo do log" "Analista" "Planejador" "Investigador" "Medir"
+    "Gerador" "Testador" "Jogo com o patch" "Revisao e commit")
+painel_padrao() {   # segundos de uma etapa sem medida
+    case $1 in
+    1) case $TARGET in macos) echo 150 ;; *) echo 300 ;; esac ;;
+    2) echo 10 ;; 3) echo 60 ;; 4) echo 120 ;; 5) echo 180 ;; 6) echo 400 ;; 7) echo 150 ;; 8) echo 180 ;;
+    9) case $TARGET in macos) echo 90 ;; *) echo 240 ;; esac ;;
+    10) echo 60 ;;
+    esac
+}
+painel_tempo() {   # painel_tempo ETAPA: os segundos previstos
+    local t
+    t=$(awk -F'\t' -v p="$TARGET" -v e="$1" '$1 == p && $2 == e {print $3}' "$HERE/tempos.tsv" 2>/dev/null | tail -10 |
+        sort -n | awk '{v[NR] = $1} END {if (NR) print v[int((NR + 1) / 2)]}')
+    printf '%s' "${t:-$(painel_padrao "$1")}"
+}
+# painel ETAPA "o que verifica" [MODELOS_DEPOIS]: fecha o tempo da etapa anterior e mostra a nova. MODELOS_DEPOIS: os
+# geradores que ainda vem depois deste (as etapas 7 a 9 repetem para cada um)
+PAINEL_ETAPA="" PAINEL_T=""
+painel() {
+    pesado_solta   # uma etapa nova: o trabalho pesado da etapa de antes acabou (pesado.sh)
+    local e=$1 o_que=${2:-} depois=${3:-} agora fim s f falta="" n i nome
+    agora=$(date +%s)
+    if [ -n "$PAINEL_ETAPA" ] && [ -n "$PAINEL_T" ]; then
+        printf '%s\t%s\t%s\n' "$TARGET" "$PAINEL_ETAPA" $((agora - PAINEL_T)) >> "$HERE/tempos.tsv"
+    fi
+    PAINEL_ETAPA=$e PAINEL_T=$agora
+    [ "$e" = fim ] && return 0
+    # o que falta: as etapas depois desta. Com um aviso como objetivo, a 5 e a 6 nao rodam
+    s=$(painel_tempo "$e")
+    for ((i = e + 1; i <= 10; i++)); do
+        if [ "$i" -eq 5 ] || [ "$i" -eq 6 ]; then
+            local ob
+            ob=$(cat "$RUN/objetivo.txt" 2>/dev/null); [ "$TARGET" = ios ] && ob=falha
+            [ "$ob" = falha ] || continue
+        fi
+        falta="$falta, $i ${PAINEL_NOMES[$i]}"
+        s=$((s + $(painel_tempo "$i")))
+    done
+    # os geradores que ainda faltam: cada um passa pelas etapas 7, 8 e 9
+    n=${depois:-0}
+    [ "$n" -gt 0 ] && { falta="$falta (e mais $n gerador(es))"
+        s=$((s + n * ($(painel_tempo 7) + $(painel_tempo 8) + $(painel_tempo 9)))); }
+    fim=$(date -r $((agora + s)) +%H:%M)
+    nome=${PAINEL_NOMES[$e]}
+    printf '\n%s+-- %s | %s | rodada %s de %s | %s%s\n' "$B" "${AUTO_JOGO:-?}" "$TARGET" "${volta:-?}" "${maxv:-10}" "$(date +%H:%M)" "$N"
+    printf '%s|%s Etapa %s de 10: %s\n' "$B" "$N" "$e" "$nome"
+    printf '%s|%s Verificando: %s\n' "$B" "$N" "$o_que"
+    printf '%s|%s Falta: %s\n' "$B" "$N" "${falta#, }"
+    printf '%s|%s Previsto: esta etapa uns %s min. A rodada termina por volta das %s (uns %s min)\n' "$B" "$N" \
+        $(( ($(painel_tempo "$e") + 59) / 60 )) "$fim" $(( (s + 59) / 60 ))
+    printf '%s+--%s\n' "$B" "$N"
+    # a mesma informacao num arquivo, para quem olha de fora (testes/status.txt)
+    { printf '%s %s rodada %s: etapa %s (%s): %s. Fim previsto %s\n' "$(date +%H:%M)" "$TARGET" "${volta:-?}" "$e" "$nome" \
+        "$o_que" "$fim"; } > "$STATUS" 2>/dev/null || :
+}
+# historico: as tentativas de uma rodada antiga com a mesma falha, e os fatos que as medicoes de antes provaram
+# (fatos.txt). Fernando, 2026-10-30: tambem no modo semi-automatico, antes do planejador, do investigador e do
+# gerador, e so com os fatos medidos no commit desta rodada (base8). Precisa de jogo.log e scan.json na rodada
+historico() {
+    [ -s "$RUN/jogo.log" ] && [ -s "$RUN/scan.json" ] || return 0
+    local base8
+    base8=$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)
+    local assin velha
+    # sem o deslocamento: no Mac o crash do game-A muda de lugar dentro da mesma funcao (2026-10-29)
+    assin=$(python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$RUN/scan.json")
+    # e do mesmo jogo: "no failure logged" e a assinatura de todo jogo que nao falha. Em 2026-10-29 o game-E
+    # recebeu as tentativas do game-G
+    # idnow fica global: o fim da rodada o usa (desistidos/<id>)
+    idnow=$(grep -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log" | head -1)   # -o gives each match of the line: a line with the ID two times split the diary path (2026-11-03)
+    # e da mesma plataforma: em 2026-10-30 a primeira rodada do simulador recebeu as tentativas do Mac. Uma rodada
+    # antiga nao tem plataforma.txt: ela e do Mac ou do iPhone, nunca do simulador
+    printf '%s\n' "$TARGET" > "$RUN/plataforma.txt"
+    mesma_plat() { [ "$(cat "$1/plataforma.txt" 2>/dev/null)" = "$TARGET" ] || { [ ! -f "$1/plataforma.txt" ] && [ "$TARGET" != sim ]; }; }
+    export DESISTIDOS=$HERE/desistidos/$idnow-$TARGET.txt   # por plataforma: um aviso do simulador pode nao existir no Mac
+    # sem falha, a assinatura e a mesma em toda rodada: o historico vem so de uma rodada com o mesmo aviso. Em 2026-10-31
+    # o tentativas.txt do simulador levava os avisos anteriores, foi de 14 KB a 61 KB, e o gerador local levou 20 min
+    local alvo_agora=""
+    if [ "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('outcome'))" "$RUN/scan.json")" = "no failure logged" ]; then
+        alvo_agora=$(alvo_aviso "$RUN/scan.json")
+    fi
+    for velha in $(ls -1dt "$RODADAS"/*/ | sed 1d); do
+        velha=${velha%/}
+        [ -s "$velha/tentativas.txt" ] && [ -s "$velha/scan.json" ] || continue
+        [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "$velha/jogo.log" 2>/dev/null | head -1)" = "$idnow" ] && mesma_plat "$velha" || continue
+        if [ -n "$alvo_agora" ]; then
+            case $(cat "$velha/alvo.txt" 2>/dev/null) in "$alvo_agora"*) ;; *) continue ;; esac
+        fi
+        if [ "$(python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$velha/scan.json")" = "$assin" ]; then
+            cp "$velha/tentativas.txt" "$RUN/tentativas.txt"
+            # e o que as medicoes de antes provaram: em 2026-10-30 o plano do game-A apontou a memoria da GPU, que 4
+            # medicoes ja tinham descartado (0 GPU-owned range no endereco do crash)
+            local v
+            for v in $(ls -1dt "$RODADAS"/*/ | sed 1d); do
+                [ -s "${v}valores.txt" ] && [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] && mesma_plat "${v%/}" &&
+                # Fernando, 2026-10-30: so os fatos medidos no mesmo commit. O LimitReached do 112db409 sumiu no 254d4cb8
+                grep -q -m1 "^# .*, build ${base8} " "${v}valores.txt" &&
+                    { grep -hE "probe: (the crash address|page [0-9a-f]+:|svc[A-game-A-z]+ .*-> [1-9a-f])" "${v}valores.txt" \
+                        | sed -E 's/^\[[^]]*\] *//; s/[0-9a-f]{7,}/ADDR/g' | head -8
+                      # o caminho da etapa 6d fica com os enderecos: o codigo do jogo esta no mesmo lugar em cada rodada
+                      grep -hE "^- (the instruction at|these listed addresses never ran)" "${v}valores.txt" | head -6
+                      grep -hE "^- [A-game-A-z]+Region(Address|Size) = " "${v}valores.txt" | head -8; }
+            done | sort | uniq -c | sort -rn | head -30 > "$RUN/fatos.txt"   # 30: as 8 linhas de regioes, as 6 do caminho e as de probe (12 cortava a alias, 2026-10-30)
+            # os fatos que uma pessoa provou a mao (fatos/<id>.txt) vem primeiro: em 2026-10-30 o replano do game-A
+            # voltou ao LimitReached, que um teste sem a checagem do orcamento tinha descartado
+            [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
+                mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
+            [ -s "$RUN/fatos.txt" ] && rel "historico: $(wc -l < "$RUN/fatos.txt" | tr -d ' ') fatos medidos antes (fatos.txt)"
+            rel "historico: $(grep -c '^## ' "$RUN/tentativas.txt") tentativas de $(basename "$velha"), com $([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")"
+            break
+        fi
+    done
+    # os fatos de uma pessoa (fatos/<id>.txt) entram tambem sem historico: em 2026-10-30 o game-C nao tinha rodada
+    # antiga, e o fato do RED de 64 bits nao chegava ao gerador
+    if [ -s "$HERE/fatos/$idnow.txt" ] && ! grep -qF "$(head -1 "$HERE/fatos/$idnow.txt")" "$RUN/fatos.txt" 2>/dev/null; then
+        # o "|| :": sem fatos.txt o cat falha, e o grupo inteiro falhava, sem o mv (2026-10-30)
+        { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt" 2>/dev/null || :; } > "$RUN/fatos.tmp" && mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
+    fi
+    : > "$RUN/.historico"
+}
+# ajusta_contexto DIFF SRC: DIFF aplica em SRC com uma linha de contexto (git apply -C1), e nao com o contexto todo.
+# Os arquivos que ele muda vao para um repositorio temporario, o patch aplica la com -C1, e o git diff de la vira o
+# DIFF, com o contexto de verdade. SRC nao muda. 0 quando reescreveu, 1 quando nem assim aplica
+ajusta_contexto() {
+    local diff=$1 src=$2 tmp f
+    # um diff sem as linhas "diff --git" entre os arquivos: com --recount, o git conta o "--- a/<proximo arquivo>" como
+    # uma linha removida do hunk de antes (2026-11-01, o patch do qwen3.8 no am.swipc). Cada "--- a/X" seguido de
+    # "+++ b/X" ganha o seu "diff --git a/X b/X"
+    if ! grep -q '^diff --git ' "$diff"; then
+        python3 -I - "$diff" <<'PY'
+import re, sys
+p = sys.argv[1]
+lines = open(p, encoding="utf-8", errors="replace").read().split("\n")
+out = []
+for i, l in enumerate(lines):
+    m = re.match(r"--- a/(\S+)", l)
+    if m and i + 1 < len(lines) and lines[i + 1].startswith("+++ b/"):
+        out.append("diff --git a/%s b/%s" % (m.group(1), lines[i + 1][6:].split()[0]))
+    out.append(l)
+open(p + ".cabecalhos", "w").write("\n".join(out))
+PY
+        if git -C "$src" apply --check --recount "$diff.cabecalhos" 2> /dev/null; then
+            mv "$diff" "$diff.antes-do-ajuste" && mv "$diff.cabecalhos" "$diff"
+            return 0
+        fi
+        rm -f "$diff.cabecalhos"
+    fi
+    git -C "$src" apply --check --recount -C1 "$diff" 2> /dev/null || return 1
+    tmp=$(mktemp -d)
+    git -C "$tmp" init -q && git -C "$tmp" config user.email lab@localhost && git -C "$tmp" config user.name lab || { rm -rf "$tmp"; return 1; }
+    while IFS= read -r f; do
+        [ -f "$src/$f" ] || continue
+        mkdir -p "$tmp/$(dirname "$f")" && cp "$src/$f" "$tmp/$f"
+    done < <(git -C "$src" apply --numstat --recount -C1 "$diff" 2> /dev/null | cut -f3)
+    git -C "$tmp" add -A && git -C "$tmp" commit -q -m base &&
+        git -C "$tmp" apply --recount -C1 "$diff" && git -C "$tmp" diff > "$diff.ajustado" &&
+        [ -s "$diff.ajustado" ] && git -C "$src" apply --check "$diff.ajustado" 2> /dev/null &&
+        mv "$diff" "$diff.antes-do-ajuste" && mv "$diff.ajustado" "$diff"
+    local rc=$?
+    rm -rf "$tmp" "$diff.ajustado"
+    return $rc
+}
+# ---- o progresso cumulativo de uma falha (Fernando, 2026-11-01: "etapas separadas, com progresso cumulativo")
+# assin_de SCAN_JSON: a assinatura da falha sem os deslocamentos (a mesma do historico)
+assin_de() {
+    python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$1" 2>/dev/null
+}
+# o diario de uma falha: progresso/<jogo>-<plataforma>/<assinatura>.md. Cada rodada com essa falha junta nele as suas
+# tentativas (o que cada gerador tentou e o que o build, o ctest e o jogo disseram). Ele nunca e sobrescrito, nem
+# quando a main muda, e a rodada seguinte o le inteiro como o tentativas.txt (o gen_patch.py manda as ultimas 8)
+diario_de() {
+    local slug
+    slug=$(printf '%s' "$(assin_de "$RUN/scan.json")" | tr -c 'A-game-A-z0-9._-' '_' | cut -c1-80)
+    printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
+}
+diario_herda() {
+    local d
+    d=$(diario_de)
+    printf '%s\n' "$d" > "$RUN/.diario"
+    [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($(grep -c '^## ' "$d") tentativas, $(basename "$(dirname "$d")"))"
+    stat -f %z "$RUN/tentativas.txt" 2>/dev/null > "$RUN/.herdado" || echo 0 > "$RUN/.herdado"
+}
+diario_junta() {
+    local d h
+    [ -s "$RUN/.diario" ] && [ -s "$RUN/tentativas.txt" ] || return 0
+    d=$(cat "$RUN/.diario"); h=$(cat "$RUN/.herdado" 2>/dev/null || echo 0)
+    mkdir -p "$(dirname "$d")"
+    [ "$(stat -f %z "$RUN/tentativas.txt")" -gt "${h:-0}" ] || return 0
+    { printf '\n# rodada %s (%s, base %s)\n' "$(basename "$RUN")" "$TARGET" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)"
+      tail -c +$((h + 1)) "$RUN/tentativas.txt"; } >> "$d"
+}
+# a fila de candidatos: um patch que passou no ctest e ainda nao teve veredito do jogo (o pipeline parou entre a etapa
+# 8 e a 9, ou o jogo nao abriu). A rodada seguinte com a mesma falha testa a fila no jogo antes de gerar patch novo.
+# Em 2026-11-01 o patch do qwen-3.8-max das 00:44 passou no ctest e se perdeu: o app da etapa 9 nao tinha o autorun
+cand_dir() { printf '%s/candidatos/%s-%s' "$HERE" "${idnow:-jogo}" "$TARGET"; }
+candidato_guarda() {
+    local f
+    mkdir -p "$(cand_dir)"
+    f="$(cand_dir)/$(basename "$RUN")-$1.diff"
+    cp "$RUN/patch.diff" "$f" && assin_de "$RUN/scan.json" > "${f%.diff}.assin"
+    printf '%s\n' "$f"
+}
+candidato_tira() { [ -n "${1:-}" ] && rm -f "$1" "${1%.diff}.assin"; return 0; }
+candidatos_da_falha() {
+    local f a lista=""
+    a=$(assin_de "$RUN/scan.json")
+    for f in "$(cand_dir)"/*.diff; do
+        [ -f "$f" ] && [ "$(cat "${f%.diff}.assin" 2>/dev/null)" = "$a" ] && lista="${lista}c:$f "
+    done
+    # nenhum da mesma falha: os do mesmo jogo e plataforma. Em 2026-11-02 o mesmo mecanismo (o espaco de enderecos)
+    # trocou o fatal por um travamento, e a fila do HOST_ROOM, presa na assinatura do fatal, nao rodou
+    if [ -z "$lista" ]; then
+        for f in "$(cand_dir)"/*.diff; do [ -f "$f" ] && lista="${lista}c:$f "; done
+    fi
+    printf '%s' "$lista"
+}
+# aceitos_diff DIFF SRC: the patches of logcls/aceitos (wt-commits) that main does not have yet, as one diff. Each pass
+# starts from the newest main with them on top (Fernando, 2026-10-31): before, a pass started from main alone, and the
+# game-A rounds stopped again at the svcBreak that the layout_for patch of 10-30 had fixed. 0 with no patch to give
+aceitos_diff() {
+    local out=$1 src=$2 c=$ACEITOS_WT mb
+    git -C "$c" rev-parse -q --verify "$ACEITOS_BRANCH" > /dev/null 2>&1 || return 1
+    mb=$(git -C "$c" merge-base "$ACEITOS_BRANCH" "$(git -C "$src" rev-parse HEAD)" 2>/dev/null) || return 1
+    git -C "$c" diff "$mb" "$ACEITOS_BRANCH" -- src tests cmake dist CMakeLists.txt > "$out"
+    [ -s "$out" ]
+}
+# scan_da_base SRC: the log summary of the pass's base, not of main: the base can change the scanner (2026-11-01, the
+# shipped shaders that do not translate were in the workspace branch, and the wt-main scarletnx did not see them).
+# snx-logscan is 3 C files (src/common/CMakeLists.txt), so it builds in a second. SCAN_BIN becomes a wrapper that takes
+# the "--scan-log" of scarletnx. On a failure, SCAN_BIN stays the wt-main one
+scan_da_base() {
+    local src=$1 out=$RODADAS/.scan f
+    mkdir -p "$out"
+    for f in logscan_main logscan demangle; do
+        clang -std=c99 -O1 -w -I"$src/src" -c "$src/src/common/utilities/$f.c" -o "$out/$f.o" 2>> "$out/build.txt" || return 1
+    done
+    clang++ "$out"/logscan_main.o "$out"/logscan.o "$out"/demangle.o -o "$out/snx-logscan" 2>> "$out/build.txt" || return 1
+    printf '#!/bin/bash\n[ "${1:-}" = --scan-log ] && shift\nexec "%s" "$@"\n' "$out/snx-logscan" > "$out/scan.sh"
+    chmod +x "$out/scan.sh"
+    SCAN_BIN=$out/scan.sh
+}
+# pendentes_na_base ACU ACUM: the patches whose commit is PENDENTE ($PENDENTES/*.diff, by round), each one that
+# applies on ACU after the others, into ACU and ACUM. 0 when one went in
+# scan_da_base SRC: SCAN_BIN from the base of the pass. The summary ran with wt-main's scarletnx, so a fix of logscan.c in
+# the base (pendentes/ext-iphone-b7b8b459-logscan.diff, 2026-11-01) never reached it. snx-logscan is 3 files, built in
+# seconds. It takes the log with no --scan-log, so a wrapper keeps the calls of the pipeline
+scan_da_base() {
+    local src=$1 b=$HERE/bin
+    [ "$src" = "$TOOLS" ] && return 0
+    mkdir -p "$b"
+    if /usr/bin/clang -std=c99 -O2 -I"$src/src" -I"$TOOLS/build/macos/src/common/a64dec" -I"$HOME/snx-lab/cpm-cache/yyjson/4aac/src" \
+        "$src/src/common/utilities/logscan_main.c" "$src/src/common/utilities/logscan.c" "$src/src/common/utilities/demangle.c" \
+        -lc++ -o "$b/snx-logscan-base" > "$RODADAS/scan-base.txt" 2>&1; then
+        printf '#!/bin/bash\n# scarletnx --scan-log LOG [...] as snx-logscan LOG [...]: the scan of the base (scan_da_base)\n[ "$1" = --scan-log ] && shift\nexec "%s" "$@"\n' "$b/snx-logscan-base" > "$b/scan-base"
+        chmod +x "$b/scan-base"
+        SCAN_BIN=$b/scan-base
+        info "Base: o resumo do log usa o snx-logscan da base ($SCAN_BIN)."
+    else
+        aviso "O snx-logscan da base nao compilou ($RODADAS/scan-base.txt): o resumo usa o do wt-main"
+    fi
+}
+pendentes_na_base() {
+    local acu=$1 acum=$2 p n=0
+    for p in "$PENDENTES"/*.diff; do
+        [ -f "$p" ] || continue
+        if git -C "$acu" apply --recount "$p" 2>/dev/null; then
+            cat "$p" >> "$acum"; n=$((n + 1))
+        else
+            aviso "$(basename "$p") (commit pendente) nao aplica na base: ficou de fora"
+        fi
+    done
+    [ $n -gt 0 ] && info "Base: mais $n patch(es) com o commit pendente ($PENDENTES)."
+    [ $n -gt 0 ]
+}
+# instala_base_ios SRC DIFF: the app of the pass's base (main + the accepted patches + the lab's _*.patch) on the
+# iPhone, before round 1. Step 1 runs the app that is on the iPhone, which can be the build of any earlier pass
+# instala_app_ios base|teste|medida: o app da $TESTE no iPhone. SNX_IOS_SEM_JIT=1 (Fernando, 2026-11-02): o app com o
+# codigo do jogo dentro (ios_sem_jit.sh), que roda sem JIT, sem StikDebug e sem VPN. O jogo em Mach-O vem da base
+# (recompilado so na base e na medida com o gancho pcs-at, que mudam o codigo do jogo)
+instala_app_ios() {
+    if [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
+        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull
+        return
+    fi
+    local g=${AUTO_JOGO:-$(grep -a -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null)} rec=--no-recompile
+    [ -n "$g" ] || g=$(game_id "${JOGO:-game-A}")
+    { [ "$1" = base ] || { [ "$1" = medida ] && [ -n "${PROBE_PCS:-}" ]; }; } && rec=""
+    SNX_PROBE_PCS=${PROBE_PCS:-} nice -n 10 "$HERE/ios_sem_jit.sh" "$g" --tree "$TESTE" --keep $rec || return
+    guarda_simbolos "$TESTE/build/ios-static/scarletnx.app/scarletnx"
+}
+# guarda_simbolos BIN: the functions of the app that went to the iPhone, by its UUID, for sistema_ios.py: a MetricKit
+# report gives each frame as the binary's UUID and an offset in its __TEXT, and the report of a crash comes at the next
+# start, often of a later build (2026-11-03: the CPU exception's frames were of an older app). The list of symbols,
+# compressed (about 8 MB), not the binary (565 MB). The newest 20 stay. Beside RODADAS, not in it: each reader of
+# "$RODADAS"/*/ took the folder for the newest round (2026-11-04: melhorias.py wrote 7 entries on rodadas-ios/simbolos)
+guarda_simbolos() {
+    local bin=$1 dir=$RODADAS-simbolos uuid
+    [ -f "$bin" ] || return 0
+    uuid=$(dwarfdump --uuid "$bin" 2>/dev/null | awk '/arm64/ {print $2; exit}')
+    [ -n "$uuid" ] || return 0
+    mkdir -p "$dir"
+    [ -s "$dir/$uuid.txt.gz" ] && return 0
+    { otool -l "$bin" | awk '/segname __TEXT$/ {f=1} f && /vmaddr/ {print "text", $2; exit}'
+      nm -n --defined-only "$bin" | grep -E '^[0-9a-f]+ [tT] '; } | gzip -6 > "$dir/$uuid.txt.gz" || rm -f "$dir/$uuid.txt.gz"
+    ls -t "$dir"/*.txt.gz 2>/dev/null | tail -n +21 | while read -r f; do rm -f "$f"; done
+    return 0
+}
+instala_base_ios() {
+    local src=$1 diff=$2 extra rc=0 hash
+    echo desconhecido > "$RODADAS/.app-ios"   # o app do iPhone: base, teste ou desconhecido (os experimentos de ini)
+    hash=$(probes_hash)   # antes do build: uma probe que muda durante o build vale para a proxima base
+    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
+    if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { limpa_teste; return 1; }; fi
+    for extra in "$HERE"/probes/_*.patch; do
+        [ -f "$extra" ] || continue
+        case $(basename "$extra") in
+        _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; limpa_teste; return 1; } ;;
+        *) aplica_lab "$TESTE" "$extra" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
+        esac
+    done
+    for extra in $(probes_sempre); do
+        aplica_lab "$TESTE" "$HERE/probes/$extra.patch" || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
+    done
+    # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
+    # nao dizia o que a wt-test tinha na hora do build
+    { printf 'base: %s, probes %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)" "$hash"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
+    python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1 ||
+        { erro "A base nao compila ($RODADAS/base-instalada.txt)."; limpa_teste; return 1; }
+    { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
+      instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
+    limpa_teste
+    # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
+    # grep -c, nao -q: com pipefail, o -q fecha o pipe, o strings leva SIGPIPE, e um app certo dava "sem os patches"
+    local app
+    app=$(ls -1dt "$HOME"/snx-lab/ios-signed$([ -n "${SNX_IOS_SEM_JIT:-}" ] && echo -static)/*/scarletnx.app | head -1)
+    if [ $rc -eq 0 ] && [ "$(strings "$app/scarletnx" | grep -c -- '-dirty (clang')" -eq 0 ]; then
+        erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
+        rc=1
+    fi
+    [ $rc -eq 0 ] && { echo base > "$RODADAS/.app-ios"; printf '%s\n' "$hash" > "$RODADAS/.probes-base"; }
+    return $rc
+}
+# t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
+t_falha() {
+    local t s
+    t=$(grep -a -m1 -E 'FATAL|Crash \(signal|Shutdown: abort' "$1" 2>/dev/null | grep -o '^\[ *[0-9]*' | tr -d '[ ')
+    # sem linha de falha: o app morto pelo sistema (classify.py --morte) falhou na ultima linha do log, o "seconds" do
+    # resumo ao lado (jogo.log -> scan.json, X.log -> X.scan.json)
+    if [ -z "$t" ]; then
+        case $1 in */jogo.log) s=${1%/jogo.log}/scan.json ;; *.log) s=${1%.log}.scan.json ;; *) s="" ;; esac
+        [ -n "$s" ] && t=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(int(d['seconds']) if d.get('outcome')=='killed by system' else '')" "$s" 2>/dev/null)
+    fi
+    [ -n "$t" ] && printf '%s\n' "$t"
+    return 0
+}
+# secs_do_teste LOG: o tempo do jogo na etapa 10 do iPhone, pelo menos o dobro do tempo da falha de LOG (60 a 600 s). Em
+# 2026-11-02 dois patches deram MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s
+secs_do_teste() {
+    local tb s=60
+    tb=$(t_falha "$1")
+    [ -n "$tb" ] && [ $((tb * 2)) -gt $s ] && s=$((tb * 2))
+    [ $s -gt 600 ] && s=600
+    printf '%s\n' "$s"
+}
+# repete_tarde N PREFIXO TITLE_ID COMANDO (2026-11-03): um MUDOU por "a mesma falha bem mais tarde" vem de uma run so, e a
+# margem de memoria da rajada varia de run para run (o vk_descriptors viveu 141 s numa run e 78 s em outra). COMANDO (uma
+# execucao do jogo, por eval) roda N vezes mais. O log de cada uma vai para PREFIXO-<i>.log, e REPETE_TEMPOS recebe o
+# "seconds" de cada uma, separados por espaco ("?" quando o jogo nao abriu ou o log e antigo). veredito.py le esses tempos,
+# e os logs de REPETE_LOGS (SNX_LOGS_EXTRA) para o pico do footprint
+repete_tarde() {
+    local n=$1 pre=$2 gid=$3 cmd=$4 i antes dir vazio s
+    REPETE_TEMPOS="" REPETE_LOGS=""
+    for ((i = 1; i <= n; i++)); do
+        if [ "$TARGET" = ios ]; then
+            vazio=$(mktemp)
+            phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
+            rm -f "$vazio"
+        fi
+        antes=$(date +%s)
+        eval "$cmd"
+        if [ "$TARGET" = ios ]; then
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        s=""
+        if [ -n "$dir" ] && [ -s "${dir%/}/game.log" ] && [ "$(stat -f %m "${dir%/}/game.log")" -ge "$antes" ]; then
+            cp "${dir%/}/game.log" "$pre-$i.log"
+            "$SCAN_BIN" --scan-log "$pre-$i.log" > "$pre-$i.scan.json" 2>/dev/null
+            python3 -I "$HERE/travamento.py" "$pre-$i.scan.json" "$pre-$i.log" > /dev/null 2>&1 || :
+            python3 -I "$HERE/classify.py" --morte "$pre-$i.scan.json" "$pre-$i.log" "${dir%/}" > /dev/null 2>&1 || :
+            s=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('seconds') or '')" "$pre-$i.scan.json" 2>/dev/null)
+        fi
+        REPETE_TEMPOS="$REPETE_TEMPOS ${s:-?}"
+        if [ -n "$s" ]; then REPETE_LOGS="$REPETE_LOGS $pre-$i.log"; else REPETE_LOGS="$REPETE_LOGS ?"; fi
+    done
+    REPETE_TEMPOS=${REPETE_TEMPOS# } REPETE_LOGS=${REPETE_LOGS# }
+}
+# uma_run: o veredito na entrada vem de uma run so e precisa de mais 2 (M032): a mesma falha bem mais tarde, ou o pico do
+# footprint que caiu ou subiu 100 MiB (2026-11-03)
+uma_run() { grep -qE '^MUDOU: a mesma falha bem mais tarde|o pico do footprint.*numa run|^MUDOU: na cena.*numa run'; }

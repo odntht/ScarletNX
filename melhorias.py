@@ -102,15 +102,15 @@ LAB = [  # (pattern of a report line, file to change, change)
     (r"PAROU: o analista", "classify.py",
      "dar ao analista uma segunda tentativa com outro modelo leve antes de parar a rodada"),
     (r"PAROU: o planejador", "plan.py", "tentar o planejador com o modelo local seguinte antes de parar a rodada"),
-    (r"PAROU: o jogo nao rodou|PAROU: a etapa 1 nao pegou|pre-voo", "snx-etapas.sh",
+    (r"PAROU: o jogo nao rodou|PAROU: a etapa 1 nao pegou|pre-voo", "lib/jogar.sh, etapas/auto.sh",
      "conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou"),
-    (r"nao aplica", "snx-etapas.sh",
+    (r"nao aplica", "lib/historico.sh",
      "refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou"),
     (r"nao compila|build de", "check_compile.py",
      "conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio"),
-    (r"nao instalou|ficou de fora", "snx-etapas.sh",
+    (r"nao instalou|ficou de fora", "lib/historico.sh",
      "parar a rodada com o motivo quando uma probe ou o app da base fica de fora, em vez de seguir sem ela"),
-    (r"PAROU", "snx-etapas.sh", "achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso"),
+    (r"PAROU", "etapas/auto.sh", "achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso"),
 ]
 
 
@@ -229,7 +229,7 @@ def rule_slow():
         secs = int(r[2])
         if secs > 2 * usual and secs - usual >= 60:
             out.append(entry("etapa-lenta:%s:%s" % (plat, r[1]), "a etapa %s levou %d s, mais que o dobro do tempo de "
-                             "sempre (%d s, a mediana das ultimas %d)" % (r[1], secs, usual, len(before)), "snx-etapas.sh",
+                             "sempre (%d s, a mediana das ultimas %d)" % (r[1], secs, usual, len(before)), "etapas/auto.sh",
                              "tempos.tsv:%d" % (i + 1), "achar o que a etapa %s esperou nesta rodada (o relatorio e os "
                              ".err da rodada) e dar a ela um limite de tempo ou um aviso" % r[1], "regra etapa lenta"))
     return out
@@ -260,7 +260,7 @@ def rule_repeat():
             continue
         f, n = at[-1]
         out.append(entry("experimento-repetido:" + kv, "o experimento %s rodou de novo com o mesmo resultado (%s)" % (kv, v),
-                         "snx-etapas.sh", "%s:%d" % (rel(f), n),
+                         "lib/experimentos.sh", "%s:%d" % (rel(f), n),
                          "no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo "
                          "jogo e plataforma antes de rodar", "regra experimento repetido"))
     # a probe: the probe lines of this round are the same as those of the round before with the same failure
@@ -273,7 +273,7 @@ def rule_repeat():
             if sig(r) == sig(run) and os.path.exists(os.path.join(r, "valores.txt")):
                 if probe_lines(r) == mine:
                     out.append(entry("probe-repetida:" + norm(sig(run))[:60], "a medicao (as linhas probe:) deu o mesmo "
-                                     "resultado da rodada %s, com a mesma falha" % os.path.basename(r), "snx-etapas.sh",
+                                     "resultado da rodada %s, com a mesma falha" % os.path.basename(r), "etapas/medir.sh",
                                      "%s:1" % rel(os.path.join(run, "valores.txt")),
                                      "na etapa 6, usar os valores da rodada de antes quando a base e a falha sao as mesmas, "
                                      "e rodar so uma probe nova", "regra probe repetida"))

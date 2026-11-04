@@ -1,0 +1,68 @@
+# etapas/log-scan.sh: steps 1 and 2: the log of the game and its summary. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
+# (2026-11-04). It is not a program: run snx-etapas.sh.
+# ---- etapa 1: pegar o log
+etapa_log() {
+    titulo "Etapa 1: pegar o log"
+    menu "De onde vem o log?" \
+        "Do iPhone agora (logs-ios.sh: copia pro Mac e APAGA no iPhone)" \
+        "Da ultima execucao do play-ios.sh (~/snx-lab/iphone/runs)" \
+        "De um arquivo (arraste pro Terminal)" \
+        "Voltar"
+    local f=
+    case $ESCOLHA in
+    1)
+        pergunta_jogo
+        local g=$JOGO id
+        id=$(game_id "$g") || return
+        sim "O logs-ios.sh apaga os logs no iPhone depois de copiar. Continuar?" || return
+        "$HOME/snx-lab/iphone/logs-ios.sh" "$g" ||
+            { erro "logs-ios.sh falhou (veja a mensagem acima). Nenhuma rodada nova: o menu continua na anterior."; pausa; return; }
+        local d
+        d=$(ls -1dt "$HOME/snx-lab/iphone/logs"/*/ 2>/dev/null | head -1)
+        f=$(find "${d%/}" -name "$id.log" 2>/dev/null | head -1)
+        ;;
+    2)
+        local d
+        # a ultima execucao desta plataforma: runs/ e de todas as passadas. Em 2026-10-30 a passada do iPhone pegou o log
+        # de uma execucao no Mac da outra passada (-mac), e a rodada viu "sem falha"
+        if [ "$TARGET" = ios ]; then
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        f=${d%/}/game.log
+        ;;
+    3)
+        pergunta "Caminho do log"
+        f=$(limpa_caminho "$REPLY")
+        ;;
+    *) return ;;
+    esac
+    if [ -z "$f" ] || [ ! -s "$f" ]; then erro "Nao achei o log (${f:-nenhum})."; pausa; return; fi
+    nova_rodada
+    cp "$f" "$RUN/jogo.log"
+    printf '%s\n' "$f" > "$RUN/fonte.txt"
+    ok "Log copiado pra rodada: $(wc -c < "$RUN/jogo.log" | tr -d ' ') bytes."
+    sim "Seguir pra etapa 2 (resumo)?" && etapa_scan
+}
+
+# ---- etapa 2: resumo deterministico (scarletnx --scan-log)
+etapa_scan() {
+    titulo "Etapa 2: resumo do log (--scan-log)"
+    tem jogo.log || { aviso "Faca a etapa 1 antes."; pausa; return; }
+    [ -x "$SCAN_BIN" ] || { erro "Sem $SCAN_BIN. Rode ~/snx-lab/iphone/install-scarletnx.sh antes."; pausa; return; }
+    "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
+    # um travamento (sem frame ate o fim, threads esperando) e falha: o resumo so conhece crash e fatal (2026-11-02)
+    local trav
+    trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" 2>/dev/null)
+    [ -n "$trav" ] && aviso "Travamento: $trav (o scan.json o tem como a falha)"
+    # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
+    local morte
+    morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
+    [ -n "$morte" ] && aviso "Morto pelo sistema: $morte (o scan.json o tem como a falha)"
+    "$SCAN_BIN" --scan-log "$RUN/jogo.log" --format markdown > "$RUN/scan.md" 2>/dev/null
+    tem scan.json || { erro "O --scan-log nao gerou nada."; pausa; return; }
+    head -40 "$RUN/scan.md"
+    info "(resumo inteiro em $RUN/scan.md)"
+    sim "Seguir pra etapa 3 (analista)?" && etapa_analista
+}
