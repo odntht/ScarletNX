@@ -827,3 +827,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
+- **M102**, aberta: o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
+  - data: 2026-11-04
+  - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
+  - arquivo: testar-prs.sh, snx-etapas.sh (--pr), veredito.py
+  - evidencia: prs/mini/2026-11-04_145956-pr1143-title-id-A/jogo.log:499 (o main rodou uma vez e perdeu a GPU). Com os PRs, 4 de 7 execucoes ficaram limpas e 3 de 7 perderam a GPU (#1129, #1141, #1142)
+  - mudanca: rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs) e o PR 3 vezes. MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (ex.: main 2/3, PR 1/3)
+  - origem: sessao Claude Code (analise da passada de PRs)
+  - chave: sessao:prs-base-repetida
+- **M103**, aberta: um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
+  - data: 2026-11-04
+  - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
+  - arquivo: testar-prs.sh, pr_relatorio.py
+  - evidencia: prs/mini/2026-11-04_145956-pr1143-title-id-A/RELATORIO.md (o #1143 so muda .github/ e saiu "The game does better with the PR")
+  - mudanca: ler os caminhos do patch.diff. Sem arquivo de codigo, o comentario diz so o build e o ctest, e a execucao do jogo entra no relatorio como controle: uma diferenca dela contra o main mostra o ruido da passada
+  - origem: sessao Claude Code (analise da passada de PRs)
+  - chave: sessao:prs-controle-sem-codigo
+- **M104**, aberta: "o patch nao aplicou" so vira falha depois de tentar o PR na origin/main, e o comentario nao pede rebase sem isso
+  - data: 2026-11-04
+  - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
+  - arquivo: mini-pr.sh, pr_relatorio.py
+  - evidencia: prs/mini/2026-11-04_143411-pr1179-title-id-A/RELATORIO.md (falhou na wt-main 98173761, 3 commits atras. Na origin/main b0c0c54ea o git merge-tree mescla sem conflito)
+  - mudanca: quando o git apply falha na wt-main, tentar de novo sobre a origin/main. Se aplicar, dizer no relatorio que a wt-main esta atras e nao gerar o comentario. Se falhar nas duas, pedir o rebase citando a origin/main
+  - origem: sessao Claude Code (analise da passada de PRs)
+  - chave: sessao:prs-apply-origin-main
+- **M105**, aberta: o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
+  - data: 2026-11-04
+  - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
+  - arquivo: veredito.py, pr_relatorio.py
+  - evidencia: testes/2026-11-04_1434-prs-mini/passada.log (os 7 vereditos dizem "None s de jogo")
+  - mudanca: ler o tempo de jogo do scan.json de cada lado (ou do ultimo carimbo de tempo do log) e nao comparar fps quando as duas execucoes tem tempos muito diferentes
+  - origem: sessao Claude Code (analise da passada de PRs)
+  - chave: sessao:prs-tempo-de-jogo
