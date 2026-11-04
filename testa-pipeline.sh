@@ -252,6 +252,7 @@ fi
 if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/snx-lab/wt-main/tests" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/tt"; cp -R "$T/rodada-testador" "$OUT/tt"
+    mv "$OUT/tt/patch.txt" "$OUT/tt/patch.diff"   # .gitignore takes every *.diff
     {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$HOME/snx-lab/wt-main" > /dev/null 2>&1
         echo "saida: $?"
         git -C "$HOME/snx-lab/wt-main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
