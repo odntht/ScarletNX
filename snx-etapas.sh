@@ -1015,7 +1015,7 @@ sistema_da_run() {
     local dir=$1 f desde
     # from 3 min before the run (.inicio comes after the launch, and the report of an earlier crash comes at the launch)
     desde=$(date -r $(( $(stat -f %m "$dir/.inicio" 2>/dev/null || date +%s) - 180 )) +%Y-%m-%d_%H%M%S)
-    limite 60 afcclient -n -u "$UDID" --container "$BUNDLE" -- ls Documents/logs 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
+    limite 60 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls Documents/logs 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
         while read -r f; do
             [[ "${f#metrickit-}" > "$desde" ]] || continue
             mkdir -p "$dir/metrickit"
@@ -1129,7 +1129,7 @@ jogar_com_toques() {
     if command -v idevicesyslog >/dev/null; then
         # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
         # (2026-11-03, a preflight of 23 min)
-        idevicesyslog -n -u "$UDID" 2>/dev/null \
+        idevicesyslog $(rede) -u "$UDID" 2>/dev/null \
             > >(grep -a --line-buffered -i -E 'memorystatus: .*scarletnx|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|(ReportSystemMemory|ReportCrash).*scarletnx' |
                 grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
@@ -1192,7 +1192,7 @@ jogar_com_toques() {
     if [ -n "$morre" ] && command -v idevicecrashreport >/dev/null; then
         local jt; jt=$(mktemp -d)
         sleep 5   # iOS writes the report some seconds after the kill
-        idevicecrashreport -n -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
+        idevicecrashreport $(rede) -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
         find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i 'scarletnx' {} + 2>/dev/null |
             while read -r f; do mkdir -p "$dir/jetsam"; cp "$f" "$dir/jetsam/"; done
         rm -rf "$jt"
