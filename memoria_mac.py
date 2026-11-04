@@ -8,7 +8,9 @@
 # Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off, and so does
 # the file .trava-memoria-desligada beside this one.
 # The lines of each wait go to stderr and to memoria_mac.log beside this file.
-import json, os, re, subprocess, sys, time, urllib.request
+# In a terminal, the key i ends the wait at once (Fernando, 2026-11-04). He asked for Cmd+Shift+Enter, but the
+# terminal does not send Cmd to the program, so the key is i, with no Enter. With no terminal (nohup), no key.
+import json, os, re, select, subprocess, sys, termios, time, tty, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GB = 10 ** 9
@@ -65,6 +67,35 @@ def log(text):
 DESLIGA = os.path.join(HERE, ".trava-memoria-desligada")
 
 
+def tecla(segundos):
+    """Wait up to segundos for the key i on the terminal. True when it came. Other keys are dropped."""
+    try:
+        fd = os.open("/dev/tty", os.O_RDONLY | os.O_NONBLOCK)
+    except OSError:
+        time.sleep(segundos)
+        return False
+    try:
+        old = termios.tcgetattr(fd)
+    except termios.error:
+        os.close(fd)
+        time.sleep(segundos)
+        return False
+    try:
+        tty.setcbreak(fd)
+        fim = time.time() + segundos
+        while (falta := fim - time.time()) > 0:
+            if select.select([fd], [], [], falta)[0]:
+                try:
+                    if os.read(fd, 64).strip().lower().startswith(b"i"):
+                        return True
+                except BlockingIOError:
+                    pass
+        return False
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        os.close(fd)
+
+
 def desligada():
     return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA)
 
@@ -81,6 +112,8 @@ def espera(name):
     if not info or info[0] <= MAX_B:
         return
     b, size, loaded = info
+    log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera" % (
+        name, b, PISO / GB, JANELA))
     while True:
         if desligada():
             log("%s: a trava esta desligada (%s), roda" % (name, os.path.basename(DESLIGA)))
@@ -90,7 +123,9 @@ def espera(name):
             pico = max(pico, usada())
             if time.time() >= fim:
                 break
-            time.sleep(AMOSTRA)
+            if tecla(AMOSTRA):
+                log("%s: a pessoa apertou i, roda sem esperar a trava" % name)
+                return
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
         if cabe(pico, loaded):
             log("%s (%.0fB, %.1f GB%s): pico de %.1f GB em %.0f s, abaixo de %.0f GB, roda" % (
