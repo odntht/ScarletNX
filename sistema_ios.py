@@ -6,9 +6,9 @@
 #   - jetsam/*.ips: the memory report of iOS (JetsamEvent), the app's pages, limit and reason, and the largest process
 #   - metrickit/*.json: the MetricKit reports of the app (crashes, hangs, CPU and disk exceptions, with the call stack)
 #   - console.log: the launcher's lines of the last start (last start, lifecycle, state, memory, disk)
-#   - error.log: the last lines of the app's error log
+#   - error.log: the lines of the app's error log from the start of the run
 # The block never has "FATAL" or "Crash (signal": those words make a crash of the run for the scan and for the loop.
-import bisect, glob, gzip, json, os, re, sys
+import bisect, glob, gzip, json, os, re, sys, time
 
 d = sys.argv[1]
 out = []
@@ -145,9 +145,22 @@ if keep:
     for l in keep[:24]:
         say(l)
 
-err = [l for l in lines(os.path.join(d, "error.log")) if l.strip()]
+# the lines of this run only, from 3 min before it (.inicio): the old lines of the file made the analysts give
+# JIT_NOT_ENABLED to a run that ended by std::bad_alloc (2026-11-03 23:11). A line with no time stays
+def of_run(l):
+    m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", l)
+    if not m or since is None:
+        return True
+    return time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M:%S")) >= since
+
+
+try:
+    since = os.path.getmtime(os.path.join(d, ".inicio")) - 180
+except OSError:
+    since = None
+err = [l for l in lines(os.path.join(d, "error.log")) if l.strip() and of_run(l)]
 if err:
-    say("== the app's error log, the last lines (error.log) ==")
+    say("== the app's error log of this run (error.log) ==")
     for l in err[-5:]:
         say(l)
 
