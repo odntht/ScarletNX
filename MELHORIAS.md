@@ -899,7 +899,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
-- **M111**, aberta: o rebase dos commits de iphone sobre a mesma main sai de um cache, e nao roda de novo a cada passada
+- **M111**, feita (commit 493bed3, a mao, depois de 2 tentativas do pipeline): o rebase dos commits de iphone sobre a mesma main sai de um cache, e nao roda de novo a cada passada
   - data: 2026-11-04
   - rodada: as passadas testes/2026-11-04_1420-ios e testes/2026-11-04_1822-ios (ios)
   - arquivo: etapas/auto.sh, base_main.sh
@@ -907,7 +907,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: depois de um rebase_alvo que passou (etapas/auto.sh:59-64), guardar o $acum em $RODADAS/rebase-cache/<sha da main>-<sha da ponta de $ACEITOS_BRANCH>.diff. Antes do rebase, quando esse arquivo existe e aplica na $acu com git apply --check --recount, usar ele como $acum, dizer "Rebase: do cache (...)" e pular o rebase_alvo. A chave tem os dois sha, entao um commit novo na branch ou uma main nova faz o rebase de novo. Sem o arquivo, ou se ele nao aplica, o rebase roda como hoje
   - origem: sessao Claude Code (a passada de iPhone de 18:22)
   - chave: sessao:rebase-cache
-- **M112**, aberta: os criticos do plano e o revisor nivel 1 desistem da trava de memoria depois de 2 janelas, como o gerador (M108)
+- **M112**, feita (commit c6393a0, a mao, depois de 2 tentativas do pipeline): os criticos do plano e o revisor nivel 1 desistem da trava de memoria depois de 2 janelas, como o gerador (M108)
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios, a passada testes/2026-11-04_1822-ios)
   - arquivo: critic.py, validate_step.py
