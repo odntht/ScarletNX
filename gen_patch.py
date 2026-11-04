@@ -313,9 +313,10 @@ if not _diff_of(text)[0] and not BLOCK.search(text):
     if _more:
         _extra = []
         for path, first, last in _more:
-            body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+            # not "body": that is the request that _call_again sends again (2026-11-04: dict(body) of the file's lines)
+            _flines = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
             _extra.append("File %s, lines %d to %d. Each line starts with its number:\n%s" % (
-                path, first, last, "\n".join("%d: %s" % (i, body[i - 1]) for i in range(first, last + 1))))
+                path, first, last, "\n".join("%d: %s" % (i, _flines[i - 1]) for i in range(first, last + 1))))
         print("no diff, and the answer names code outside its lines: asking again with %s" %
               ", ".join("%s:%d-%d" % m for m in _more), flush=True)
         _second = _call_again("\n\nYour last answer gave no diff, because this code was not in the input. Here it "
