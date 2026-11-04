@@ -803,7 +803,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
   - origem: regra lab
   - chave: lab:parou: o jogo nao rodou no iphone: o autorun.txt nao foi para o iphone
-- **M099**, aberta: O pipeline deve interromper a rodada imediatamente se o arquivo autorun.txt não for transferido para o dispositivo, evitando a execução de etapas subsequentes com base em uma falha de infraestrutura.
+- **M099**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the autorun.txt transfer step runs inside snx-etapas.sh, not in testar-iphone.sh, and the files show neither the path of autorun.txt on the iPhone nor a command that reads a file from the device, so a): O pipeline deve interromper a rodada imediatamente se o arquivo autorun.txt não for transferido para o dispositivo, evitando a execução de etapas subsequentes com base em uma falha de infraestrutura.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
   - arquivo: testar-iphone.sh
