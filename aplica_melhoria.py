@@ -80,6 +80,29 @@ def write(lines):
     os.replace(tmp, md)
 
 
+def round_context(rodada):
+    """The last lines of relatorio.md and of each .err file of the round that rodada names ("2026-11-04_005747
+    (macos)"), from rodadas/ or rodadas-ios/. Empty when the round is not here."""
+    rid = rodada.split()[0] if rodada.split() else ""
+    if not re.match(r"^\d{4}-\d\d-\d\d_\d{6}$", rid):
+        return ""
+    for base in ("rodadas", "rodadas-ios", "rodadas-switch2"):
+        d = os.path.join(HERE, base, rid)
+        if os.path.isdir(d):
+            break
+    else:
+        return ""
+    out = "\n\nThe round of the entry, %s/%s:" % (base, rid)
+    for name in ["relatorio.md"] + sorted(f for f in os.listdir(d) if f.endswith(".err")):
+        try:
+            tail = open(os.path.join(d, name), encoding="utf-8", errors="replace").read().split("\n")[-60 if name == "relatorio.md" else -15:]
+        except OSError:
+            continue
+        if any(l.strip() for l in tail):
+            out += "\n=== %s (the last lines)\n%s" % (name, "\n".join(tail))
+    return out[:20000]
+
+
 def diff_of(e, files, erro=""):
     if os.environ.get("SNX_MELHORIA_PATCH"):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
@@ -107,6 +130,9 @@ def diff_of(e, files, erro=""):
         tags = []
     user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
         e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), ", ".join(tags) or "?", code)
+    # the round that made the entry: the end of its report and of its .err files. Without them the model gave SKIP to
+    # entries on the time of a step ("the files do not show what step 7 waited for", M084, 2026-11-04)
+    user += round_context(e.get("rodada", ""))
     if erro:  # the second try: the blocks before did not apply
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     text = oc.chat(os.environ.get("SNX_MELHORIA_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
