@@ -195,9 +195,14 @@ def design(issue, cat, run, src):
     facts = open(os.path.join(run, "fatos.txt"), encoding="utf-8", errors="replace").read().strip() \
         if os.path.exists(os.path.join(run, "fatos.txt")) else ""
     files = subprocess.run(["git", "-C", src, "ls-files", "src", "tests"], capture_output=True, text=True).stdout
-    user = ("THE FEATURE: issue #%s, %s. %s\n\nThe failure: %s. The memory before the death (from the log):\n%s\n\n"
+    if cat == "FPS":   # the goal is the frame rate, not a death (M081)
+        fps = open(os.path.join(run, "fps-antes.txt")).read().strip() if os.path.exists(os.path.join(run, "fps-antes.txt")) else "?"
+        goal = "The goal: a higher frame rate. The game runs at %s fps without the feature, with no fps limit." % fps
+    else:
+        goal = "The failure: %s. The memory before the death (from the log):\n%s" % (cat, mem or "none")
+    user = ("THE FEATURE: issue #%s, %s. %s\n\n%s\n\n"
             "Facts that earlier runs proved:\n%s\n\nThe files of the tree:\n%s"
-            % (issue, f["title"], f["desc"], cat, mem or "none", facts[-6000:] or "none", files))
+            % (issue, f["title"], f["desc"], goal, facts[-6000:] or "none", files))
     # first the files that the design must read: the model has no tool to read the tree
     if os.environ.get("SNX_FEATURE_RESPOSTA"):
         want = []

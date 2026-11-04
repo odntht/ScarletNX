@@ -2557,11 +2557,15 @@ PY
         # precisa de mais memoria livre, e um patch pequeno nao da isso. Uma feature de features/<categoria>.txt toma o
         # lugar das etapas 4 a 6 (rodada_feature). SNX_FEATURES=0 desliga. Uma feature com o estado "passos" (de uma
         # passada de antes) faz a rodada ser de feature ja, sem esperar uma rodada sem mudanca (feature_em_andamento)
+        # O objetivo fps usa features/FPS.txt (M081, 2026-11-04): uma rodada de geradores que nao subiu o fps passa para a
+        # feature seguinte da lista, como numa morte por memoria
         FEAT_DIFF="" FEAT_ISSUE=""
-        if [ "$obj" = falha ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] &&
-            { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; } && [ -s "$HERE/features/$cat.txt" ] &&
-            { [ "${falhas:-0}" -ge 1 ] || feature_em_andamento "$cat"; }; then
-            rodada_feature "$cat"
+        local fcat=""
+        if [ "$obj" = falha ] && { [ "$cat" = GPU_OOM ] || [ "$cat" = KILLED_BY_SYSTEM ]; }; then fcat=$cat
+        elif [ "$obj" = fps ]; then fcat=FPS; fi
+        if [ -n "$fcat" ] && [ "${SNX_FEATURES:-1}" != 0 ] && [ "$TARGET" != sim ] && [ -s "$HERE/features/$fcat.txt" ] &&
+            { [ "${falhas:-0}" -ge 1 ] || feature_em_andamento "$fcat"; }; then
+            rodada_feature "$fcat"
             case $? in
             0) ;;
             4) rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."; exit 4 ;;
