@@ -1172,11 +1172,15 @@ jogar_com_toques() {
         # 35 s and 300 MB for each minute, in a folder that goes at once
         if [ -z "$k" ] && { [ -n "$morre" ] || [ "$fim" = crash ]; }; then
             local arq; arq=$(mktemp -d)
-            if limite 240 idevicesyslog -n -u "$UDID" archive "$arq/a.tar" --start-time "$(stat -f %m "$dir/.inicio")" > /dev/null 2>&1 &&
+            # by cable first, then by Wi-Fi: the Wi-Fi link of usbmuxd can drop while devicectl still sees the phone
+            local desde; desde=$(stat -f %m "$dir/.inicio")
+            if { limite 240 idevicesyslog -u "$UDID" archive "$arq/a.tar" --start-time "$desde" > /dev/null 2>&1 ||
+                 limite 240 idevicesyslog -n -u "$UDID" archive "$arq/a.tar" --start-time "$desde" > /dev/null 2>&1; } &&
                 mkdir -p "$arq/a.logarchive" && tar -xf "$arq/a.tar" -C "$arq/a.logarchive" 2> /dev/null; then
                 rm -f "$arq/a.tar"
-                /usr/bin/log show --archive "$arq/a.logarchive" --style syslog --predicate 'eventMessage CONTAINS[c] "scarletnx" AND (eventMessage CONTAINS[c] "exceeded" OR eventMessage CONTAINS[c] "killing" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "termination reported" OR eventMessage CONTAINS[c] "Process exited")' 2> /dev/null |
-                    grep -a -v -E 'state update|SUPPRESSING|reaper|^Timestamp' | sed 's/^/[archive] /' >> "$dir/syslog.txt"
+                # the end of the app only: "jetsam" alone takes the priority lists of RunningBoard, many lines each
+                /usr/bin/log show --archive "$arq/a.logarchive" --style compact --predicate 'eventMessage CONTAINS[c] "scarletnx" AND (eventMessage CONTAINS "exceeded mem limit" OR eventMessage CONTAINS "killing_specific_process" OR eventMessage CONTAINS "killed by jetsam" OR eventMessage CONTAINS "termination reported" OR eventMessage CONTAINS "Process exited")' 2> /dev/null |
+                    grep -a -E '^[0-9]{4}-' | sed 's/^/[archive] /' >> "$dir/syslog.txt"
                 k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
             fi
             rm -rf "$arq"
