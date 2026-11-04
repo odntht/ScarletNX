@@ -599,7 +599,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 5 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:5
-- **M074**, aberta: O pipeline deve interromper a rodada imediatamente se a etapa de medição falhar em gravar valores, evitando a continuação do fluxo com dados de investigação incompletos.
+- **M074**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py does not read or write medicao.log and does not run a measurement step or an investigation step, and no file shows the format of the "expected values" or the form of a "critical stop"): O pipeline deve interromper a rodada imediatamente se a etapa de medição falhar em gravar valores, evitando a continuação do fluxo com dados de investigação incompletos.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: validate_step.py
