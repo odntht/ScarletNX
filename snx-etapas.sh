@@ -1066,7 +1066,7 @@ jogar_com_toques() {
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
         local p pid
         for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
-            pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" '$0 ~ p {print $1; exit}')
+            pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
             [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
         done
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
@@ -1093,7 +1093,7 @@ jogar_com_toques() {
     local p
     for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
         local pid
-        pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" '$0 ~ p {print $1; exit}')
+        pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
         [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
     done
     # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
@@ -1170,6 +1170,12 @@ jogar_com_toques() {
         if [ -z "$vivo" ]; then
             morre=1
             printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the end of the run to the app's end
+        elif [ "$vivo" = 1 ] && [ -f "$dir/parado.txt" ]; then
+            # alive after the wait: the log paused, the app did not die (2026-11-04 11:20: the log stopped at 83 s
+            # under memory pressure, and the game ran on to 637 s at 1.5 fps). The log of now, and no death
+            phone_get "$glog" "$dir/game.log" || :
+            mv "$dir/parado.txt" "$dir/pausa.txt"
+            aviso "O log parou em $(cat "$dir/pausa.txt") s, mas o app continuou vivo depois de 90 s: pausa, nao morte (pausa.txt)."
         fi
     fi
     if [ -n "$slog_pid" ]; then
@@ -1217,7 +1223,7 @@ jogar_com_toques() {
     if [ ! -f "$dir/parado.txt" ] && [ -s "$dir/game.log" ] && ! grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then
         local procs
         procs=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
-        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -q 'ScarletNX.app/scarletnx'; then
+        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -qi 'ScarletNX.app/scarletnx'; then
             grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ' > "$dir/parado.txt"
             aviso "O app saiu do iPhone sem FATAL no fim da espera: o sistema o fechou (parado.txt)."
         fi
