@@ -851,7 +851,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando o git apply falha na wt-main, o mini-pr.sh tenta de novo sobre a origin/main. Se aplicar, o relatorio diz que a wt-main esta atras e nao gera comentario. Se falhar nas duas, pede o rebase citando a origin/main. O PR que nao foi testado NAO pode gravar um teste.txt nao vazio: o testar-prs.sh:67 marcaria o PR como testado em prs/testados.tsv e ele nunca mais rodaria (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-apply-origin-main
-- **M105**, aberta: o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
+- **M105**, feita (commit 8eb86f6, pelo pipeline): o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: veredito.py, pr_relatorio.py
