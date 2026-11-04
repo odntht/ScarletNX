@@ -631,3 +631,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a saída do script para incluir uma seção dedicada de 'condições ausentes' no arquivo de relatório de investigação. Essa seção deve ser formatada para ser facilmente consumida pelo script de planejamento, permitindo que o modelo de IA receba um contexto mais rico sobre as limitações dos dados disponíveis.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de investigação deve registrar explicitamente as condições aus
+- **M078**, aberta: o plano lista os casos de borda e a assinatura de cada funcao que ele manda mudar
+  - data: 2026-11-04
+  - rodada: nenhuma (ideia de uma sessao Claude Code, pipeline planner, coder, tester e reviewer de um video)
+  - arquivo: plan.py
+  - evidencia: plan.py:335-338 (o schema tem hypothesis, evidence, places, steps, verify e missing, sem casos de borda nem assinatura)
+  - mudanca: o schema e o prompt do planejador ganham "edge_cases" (lista de textos, maxItems 5: as entradas e os estados que o patch deve tratar) e, em cada item de "places", "signature" (a assinatura da funcao naquele lugar, copiada da fonte que o modelo recebeu). Os dois sao opcionais, para que um plano antigo continue valido. O gen_patch.py ja le o plano e passa os campos novos ao gerador
+  - origem: sessao Claude Code
+  - chave: sessao:plano-casos-de-borda
+- **M079**, aberta: o conselho do review_patch.py le o plano antes de julgar o diff
+  - data: 2026-11-04
+  - rodada: nenhuma (ideia de uma sessao Claude Code)
+  - arquivo: review_patch.py
+  - evidencia: review_patch.py:23-67 (o prompt tem o objetivo, os fatos, a fonte e o diff, mas nao abre o plano.json. O validate_step.py:63 ja abre)
+  - mudanca: o review_patch.py le RUN/plano.json como o validate_step.py faz, e poe no prompt a hypothesis, os steps e os edge_cases (M078), cortados em 2000 caracteres. A pergunta do conselho passa a ser tambem "o diff faz o que o plano pede, e trata cada caso de borda". Sem plano.json, o prompt fica como hoje
+  - origem: sessao Claude Code
+  - chave: sessao:conselho-le-plano
+- **M080**, aberta: uma etapa de testador que escreve um teste novo para o mecanismo do plano, antes do ctest
+  - data: 2026-11-04
+  - rodada: 2026-10-31_100721 (o patch do qwen3.6 so apagava o aviso e passou no ctest, e so o revisor o recusou)
+  - arquivo: snx-etapas.sh, gen_patch.py
+  - evidencia: snx-etapas.sh, etapa 8 (o ctest roda so os testes que ja existem, com o filtro memory)
+  - mudanca: depois da etapa 7, um modelo do mesmo nivel (SNX_NIVEL) recebe o plano.json (hypothesis, steps, edge_cases) e o patch.diff e escreve um teste em tests/ do worktree de teste, no padrao dos testes vizinhos e registrado no tests/CMakeLists.txt. O teste vai num arquivo separado (RUN/teste-novo.diff), nunca dentro do patch.diff. A etapa 8 roda o teste novo duas vezes: sem o patch ele deve falhar, e com o patch ele deve passar. Se ele passa sem o patch, o teste nao prova nada e a rodada so anota isso no relatorio.md (nao recusa o patch). Se ele falha com o patch, o patch volta ao mesmo gerador uma vez, como numa falha do regras.py
+  - origem: sessao Claude Code
+  - chave: sessao:testador-escreve-teste
