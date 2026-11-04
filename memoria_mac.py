@@ -55,13 +55,6 @@ def cabe(pico, loaded):
 def log(text):
     line = "%s memoria_mac: %s" % (time.strftime("%H:%M:%S"), text)
     print(line, file=sys.stderr, flush=True)
-    # stderr can be a file (melhorias.py > melhorias.txt): the person at the Terminal saw no wait for 47 min (2026-11-04)
-    if not sys.stderr.isatty():
-        try:
-            with open("/dev/tty", "w") as t:
-                t.write(line + " (tecla i: roda agora)\n")
-        except OSError:
-            pass
     try:
         with open(os.path.join(HERE, "memoria_mac.log"), "a", encoding="utf-8") as f:
             f.write(line + "\n")
@@ -103,6 +96,23 @@ def tecla(segundos):
         os.close(fd)
 
 
+def destaque(name, desde, pico=None):
+    """A box on the Terminal for each wait. Its stderr can be a file (melhorias.py > melhorias.txt): on 2026-11-04 a
+    round waited 47 min with no line on the screen. Fernando asked for the wait and the i key in a box"""
+    agora = "" if pico is None else ", o pico dos ultimos %.0f s foi %.1f GB" % (JANELA, pico / GB)
+    linhas = ["AGUARDANDO A MEMORIA DO MAC LIBERAR (ha %d min)" % ((time.time() - desde) // 60),
+              "%s precisa do Mac abaixo de %.0f GB%s" % (name, PISO / GB, agora),
+              "Aperte i neste Terminal para ignorar a trava e rodar agora"]
+    w = max(len(l) for l in linhas) + 2
+    box = ["\033[1;30;43m" + " " * (w + 2) + "\033[0m"] + \
+          ["\033[1;30;43m  " + l.ljust(w) + "\033[0m" for l in linhas] + ["\033[1;30;43m" + " " * (w + 2) + "\033[0m"]
+    try:
+        with open("/dev/tty", "w") as t:
+            t.write("\n" + "\n".join(box) + "\n\n")
+    except OSError:
+        pass
+
+
 def desligada():
     return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA)
 
@@ -119,6 +129,8 @@ def espera(name):
     if not info or info[0] <= MAX_B:
         return
     b, size, loaded = info
+    desde = time.time()
+    destaque(name, desde)
     log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera" % (
         name, b, PISO / GB, JANELA))
     while True:
@@ -140,6 +152,7 @@ def espera(name):
             return
         log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, de %.0f GB ou mais, espera mais %.0f s" % (
             name, b, size / GB, pico / GB, JANELA, PISO / GB, JANELA))
+        destaque(name, desde, pico)
 
 
 if __name__ == "__main__":
