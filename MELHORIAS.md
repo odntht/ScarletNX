@@ -877,7 +877,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:probes-refazer-base
   - tentativas: 2 (para uma sessao do Claude Code: refazer o patch precisa do codigo da base, que o aplicador nao ve)
-- **M108**, aberta: a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
+- **M108**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias.py não chama espera() direto. O modelo local dele passa por classify.ask, e classify.py não está nos arquivos, então não dá pra ver onde a espera acontece lá nem se classify.ask aceita claud): a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: memoria_mac.py, gen_patch.py, melhorias.py
