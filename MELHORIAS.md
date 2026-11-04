@@ -675,7 +675,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:
-- **M083**, aberta: a etapa 1 levou 150 s, mais que o dobro do tempo de sempre (7 s, a mediana das ultimas 15)
+- **M083**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks me to find what step 1 waited on, but the files do not include the round's relatorio.md, the .err files or the tempos.tsv lines. Step 1 already reports two waits: espera.txt over 60 s a): a etapa 1 levou 150 s, mais que o dobro do tempo de sempre (7 s, a mediana das ultimas 15)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: snx-etapas.sh
@@ -731,3 +731,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar a lógica de ingestão de dados em `aplica_melhoria.py` para incluir os arquivos de saída da etapa 5, especificamente os logs de `write_probe.py` e `etapa_medir`. Essa alteração permitirá que o modelo correlacione o tempo de execução de 938s com eventos específicos registrados nesses arquivos, evitando conclusões baseadas em suposições.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve integrar os arquivos de diagnóstico da etapa N na entr
+- **M090**, aberta: O pipeline deve evitar a rejeição de melhorias que já foram implementadas no planejador, verificando o histórico de mudanças no arquivo plano.json antes de submeter ao modelo.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:5
+  - mudanca: Implementar uma etapa de pré-validação em `aplica_melhoria.py` que compara a descrição da melhoria proposta com as alterações recentes registradas no `plano.json` e no histórico de execuções anteriores. Se a melhoria já estiver presente na lógica do planejador, o sistema deve pular a submissão ao modelo e registrar a melhoria como 'já implementada'.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve evitar a rejeição de melhorias que já foram implementa
