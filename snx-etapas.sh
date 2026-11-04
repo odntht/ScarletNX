@@ -362,7 +362,9 @@ etapa_scan() {
 
 # ---- etapa 3: analista (todos os modelos leves classificam, e o script compara)
 # Pra adicionar um modelo: ponha o nome do Ollama nesta lista, do mais confiavel pro menos (o empate vai pro primeiro).
-ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b huihui_ai/qwen3.5-abliterated:4B)
+# granite4:1b in place of qwen3.5-abliterated:4B (2026-11-03, eval.py on the 24 labeled logs): 22/24 in 1.1 s against
+# 20/24 in 4.4 s. Its two errors gave GUEST_CRASH for GPU_DRIVER_CRASH
+ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b)
 # Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode (os gratis dele e
 # os gratis do OpenRouter) e o Claude Code Opus 5.5. O opencode recebe o prompt sem linhas do log e sem disassembly
 # (oc.sem_jogo). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
@@ -3409,7 +3411,7 @@ etapa_avaliar() {
     titulo "Etapa 10: avaliar os modelos do analista (24 logs rotulados)"
     precisa_ollama || { pausa; return; }
     local m
-    for m in hermes3:8b huihui_ai/qwen3.5-abliterated:9b huihui_ai/qwen3.5-abliterated:4B; do
+    for m in hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b; do
         (cd "$HERE" && python3 -I eval.py "$m")
     done
     pausa
