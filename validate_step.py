@@ -72,14 +72,16 @@ if dicas:
     UNPROVEN = ("\n\nPRIOR ART from other emulators (hints, not facts):\n%s\n\nIf the only problem is that no measure "
                 "of this run proves a step, and the step follows the prior art above, answer UNPROVEN: and one sentence "
                 "that names the step. The game test decides such a step. Use PROBLEM: for any other fault." % dicas)
+if step not in ("plan", "patch"):
+    sys.exit("validate_step.py: plan or patch")
+diff = read(os.path.join(run, "patch.diff"), 6000) if step == "patch" else ""
 if step == "plan":
     question = ("Another model wrote this plan to fix a failure in ScarletNX, a C99 runtime for Switch games.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe runtime code at the places of the "
                 "plan:\n%s\n\nCheck the plan against the code and the facts. Does the hypothesis agree with the facts? "
                 "Do the places hold the code that makes the failure? Answer OK, or PROBLEM: and one to three sentences "
                 "that say what is wrong and where to look.%s" % (goal, facts or "none", plan_text, code or "none", UNPROVEN))
-elif step == "patch":
-    diff = read(os.path.join(run, "patch.diff"), 6000)
+else:
     # a plan with only measures (plan.py sets so_medicoes): the reviewer does not ask the generator to follow it. On
     # 2026-11-03 a PROBLEM "the plan has only measures" replaced a 5-line fix with a 77-line patch of logs
     follow = ("The plan has only measures: do not ask the patch to follow it, and do not ask for logs or measures. "
@@ -91,9 +93,6 @@ elif step == "patch":
                 "hardware would also make? Does it break other callers? Answer OK, or PROBLEM: and one to three sentences "
                 "that say what is wrong and what the patch must do instead.%s" % (goal, facts or "none", plan_text, diff,
                                                                                   code or "none", follow, UNPROVEN))
-else:
-    sys.exit("validate_step.py: plan or patch")
-
 
 
 def ask_local(prompt, model, timeout=900):
@@ -112,11 +111,11 @@ def ask_local(prompt, model, timeout=900):
     return (text, model) if text else (None, None)
 
 
-# The "causa" lens (from the zoom-out reviewer of Google's elephant-goldfish-model, 2026-11-02): a second, fresh question
-# that only asks if the change hits the cause. On 2026-10-30 the judge and the reviewer passed a game-D patch that made
+# The lenses (from the goldfish reviewers of Google's elephant-goldfish-model, 2026-11-02 and 2026-11-04): each lens is a
+# fresh question with only one angle. "causa" asks if the change hits the cause. On 2026-10-30 the judge and the reviewer passed a game-D patch that made
 # a pushbuffer header eat a method word: the warning went, and the command stream broke. A person caught it.
 # Levels 2 and 3 only (SNX_LENTES sets it). It runs only when the first question finds no problem, so it costs one more call
-CAUSA = {
+LENS = {"causa": {
     "plan": "Does the hypothesis explain WHY the failure happens (the state or value that is wrong, and where it comes "
             "from), or only WHERE it shows? A plan that skips a check, a warning or an error path, or that returns "
             "success without the work, hides the cause.",
@@ -125,20 +124,46 @@ CAUSA = {
              "Answer PROBLEM only when you can quote a line of the patch that makes the runtime consume, skip or drop "
              "data (words, bytes, commands, arguments) that the code shown does not justify, or that answers success "
              "without doing the work, so that the message goes away while the state stays wrong.",
-}[step]
+},
+    # "simples" (the zoom-out reviewer, 2026-11-04): a change that the runtime already has, or more code than the goal needs
+    "simples": {
+        "plan": "Is there a simpler change? Does the runtime code shown already have a helper, a path or a service "
+                "command that does what a step asks? Answer PROBLEM only when you can name that code or the step that "
+                "the goal does not need.",
+        "patch": "Does the patch add code that the runtime code shown already has, or lines that the goal does not "
+                 "need? Answer PROBLEM only when you can name the existing code or quote the lines to remove.",
+    },
+    # "claro" (the comprehension and readiness reviewers, 2026-11-04): a plan that the generator must guess at gives a
+    # patch that guesses. Plan only: the patch is the code itself
+    "claro": {
+        "plan": "Read the plan as a model that never saw this project and must write the patch from it alone. Does each "
+                "step name the file, the function and the value or the condition to change? Answer PROBLEM only when "
+                "you can name a step that makes the writer guess, and say what the step must name.",
+    },
+}
+QUESTIONS = {
+    "causa": "Answer OK, or PROBLEM: and one to three sentences that name the symptom it hides and the cause to fix instead.",
+}
 # The test of 2026-11-02 (the game-D patch of aceitos/rejeitados and the 2 patches of aceitos/, which the game proved):
 # devstral-small-2:24b (level 1) refused all 3 with a first, looser wording, and passed all 3 with this one, so level 1
 # has no lens. glm-5.3-flash-free (level 2) refused the game-D patch with the right mechanism ("case 0: makes pb_decode
 # treat a mode-0 word as a method-call header"), passed one good patch, and refused the other because no measured fact
 # showed the removed budget check was wrong
-causa_q = ("You check one %s for ScarletNX, a C99 runtime for Switch games. You do not check style or the details. "
-           "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s\n\nThe %s:\n%s\n\nThe runtime code "
-           "around the places:\n%s\n\n%s\nAnswer OK, or PROBLEM: and one to three sentences that name the symptom it "
-           "hides and the cause to fix instead." % (step, goal, facts or "none", step,
-                                                   diff if step == "patch" else plan_text, code or "none", CAUSA))
+
+
+def lens_q(lens):
+    return ("You check one %s for ScarletNX, a C99 runtime for Switch games. You do not check style or the details. "
+            "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s\n\nThe %s:\n%s\n\nThe runtime code "
+            "around the places:\n%s\n\n%s\n%s" % (step, goal, facts or "none", step,
+                                                diff if step == "patch" else plan_text, code or "none", LENS[lens][step],
+                                                QUESTIONS.get(lens, "Answer OK, or PROBLEM: and one to three sentences "
+                                                                    "that say what is wrong and what to do instead.")))
+
+
 level = os.environ.get("SNX_NIVEL", "1")
-lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "1" else "geral,causa").split(",")
-          if l in ("geral", "causa")] or ["geral"]
+# level 1 is a local model, so only the general question (a lens costs one more Ollama run of minutes)
+lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "1" else "geral,causa,simples,claro").split(",")
+          if l == "geral" or (l in LENS and step in LENS[l])] or ["geral"]
 
 # Fernando, 2026-11-03: on 2026-11-02 devstral-small-2:24b refused all 3 patches of a round. Each patch that a level 1
 # reviewer refuses goes to RECUSAS (model and sha1 of the diff). A level 1 reviewer that refused a patch that the game
@@ -215,29 +240,31 @@ def finish(verdict, code):
     sys.exit(code)
 
 
-verdict, code = None, 0
-if "geral" in lenses:
-    text, model = ask_level(question)
+# All the lenses run at the same time, and none sees the others. The problems of all the lenses go into one verdict
+# (the consolidator of elephant-goldfish-model, 2026-11-04): before, the first problem stopped the review, so the step
+# ran again, fixed one fault and met the next lens on the next round
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+
+with ThreadPoolExecutor(max_workers=len(lenses)) as pool:
+    answers = dict(zip(lenses, pool.map(lambda l: ask_level(question if l == "geral" else lens_q(l)), lenses)))
+verdict, code, problems, refused = None, 0, [], None
+for lens in lenses:
+    text, model = answers[lens]
     if not text:
-        finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
-    name = model.split("/")[-1]
-    u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S)
+        continue
+    name = model.split("/")[-1] + ("" if lens == "geral" else ", " + lens)
     p = problem(text)
+    u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S) if lens == "geral" else None
     if dicas and u and not re.search(r"PROBLEM:", text):
         verdict, code = "SEM PROVA (%s): %s" % (name, " ".join(u.group(1).split())[:600]), 3
     elif p:
-        record_refusal(model)
-        finish("PROBLEMA (%s): %s" % (name, p), 1)
+        problems.append("(%s): %s" % (name, p[:400]))
+        refused = refused or model
     else:
-        verdict = "OK (%s)" % name
-if "causa" in lenses:
-    text, model = ask_level(causa_q)
-    if text:
-        p = problem(text)
-        if p:
-            record_refusal(model)
-            finish("PROBLEMA (%s, causa): %s" % (model.split("/")[-1], p), 1)
-        verdict = verdict or "OK (%s, causa)" % model.split("/")[-1]
-    elif not verdict:
-        finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
+        verdict = verdict or "OK (%s)" % name
+if problems:
+    record_refusal(refused)
+    finish("PROBLEMA " + " | ".join(problems)[:1500], 1)
+if not verdict:
+    finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
 finish(verdict, code)

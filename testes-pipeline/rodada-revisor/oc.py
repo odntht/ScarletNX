@@ -1,0 +1,13 @@
+# a fake oc for testa-pipeline.sh: the "simples" and "claro" lenses find a problem, the others say OK (MOCK_GERAL)
+import os
+
+
+def ask(q, *a):
+    if "only one thing" in q and "simpler change" in q:
+        return "PROBLEM: step 2 repeats align_up of bits.h", "x/fake"
+    if "only one thing" in q and "never saw this project" in q:
+        return "PROBLEM: step 1 names no value", "x/fake"
+    return (os.environ.get("MOCK_GERAL", "OK") if "only one thing" not in q else "OK"), "x/fake"
+
+
+ask_claude = ask

@@ -274,6 +274,21 @@ if [ -f "$T/rodada-memoria-rings/esperado.txt" ]; then
     python3 -I "$HERE/memoria.py" "$OUT/rings.log" > "$OUT/rings.txt" 2>&1
     compara memoria-rings "$OUT/rings.txt" "$T/rodada-memoria-rings/esperado.txt" || falhas=$((falhas + 1))
 fi
+# o revisor (validate_step.py): as lentes rodam juntas, e os problemas de todas entram num veredito so. Um oc falso
+# responde no lugar dos modelos, e o nivel 1 usa so a pergunta geral (SNX_LENTES=geral, sem Ollama)
+if [ -f "$T/rodada-revisor/esperado.txt" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/rv"; cp -R "$T/rodada-revisor" "$OUT/rv"
+    cp "$HERE/validate_step.py" "$HERE/memoria_mac.py" "$OUT/rv/"
+    mv "$OUT/rv/run/patch.txt" "$OUT/rv/run/patch.diff"   # .gitignore takes every *.diff
+    rv() { SNX_FILA=$OUT/rv/fila SNX_RECUSAS=$OUT/rv/recusas.txt python3 -I "$OUT/rv/validate_step.py" "$1" "$OUT/rv/run" "$OUT/rv/src" 2> /dev/null; echo "saida: $?"; }
+    {   printf 'plan nivel 2: '; SNX_NIVEL=2 rv plan
+        printf 'patch nivel 2: '; SNX_NIVEL=2 rv patch
+        printf 'patch geral com problema: '; MOCK_GERAL="PROBLEM: wrong place" SNX_NIVEL=2 rv patch
+        printf 'plan nivel 1: '; SNX_NIVEL=2 SNX_LENTES=geral rv plan
+    } > "$OUT/revisor.txt" 2>&1
+    compara revisor "$OUT/revisor.txt" "$T/rodada-revisor/esperado.txt" || falhas=$((falhas + 1))
+fi
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
