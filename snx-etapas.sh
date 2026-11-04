@@ -992,7 +992,7 @@ espera_menu() {
     while [ $(( $(date +%s) - t0 )) -lt "$lim" ]; do
         n=$((n + 1))
         f=$dir/shots/menu-$(printf %03d $n).png
-        if xcrun devicectl device capture screenshot --device "$UDID" --destination "$f" >/dev/null 2>&1; then
+        if limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$f" >/dev/null 2>&1; then
             b=$(sips -z 8 8 -s format bmp "$f" --out "$f.bmp" >/dev/null 2>&1 && python3 -I -c "import sys
 d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];print(sum(p)//max(1,len(p)))" "$f.bmp")
             rm -f "$f.bmp"
@@ -1066,8 +1066,8 @@ jogar_com_toques() {
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
         local p pid
         for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
-            pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
-            [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+            pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
+            [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
         done
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
         # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
@@ -1083,7 +1083,7 @@ jogar_com_toques() {
         if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
             limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
         else
-        xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
+        limite 60 xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
             > "$dir/jit.log" 2>&1 || :
         fi
     else
@@ -1093,8 +1093,8 @@ jogar_com_toques() {
     local p
     for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
         local pid
-        pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
-        [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+        pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
+        [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
     done
     # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
@@ -1139,7 +1139,7 @@ jogar_com_toques() {
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
         sleep 10
         n=$((n + 1))
-        xcrun devicectl device capture screenshot --device "$UDID" \
+        limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
             --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi

@@ -48,7 +48,7 @@ atualiza_main "$passada/passada.log"
 "$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
 # status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa
-apps=$(xcrun devicectl device info apps --device "$UDID" 2>&1)
+apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
 if printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
     echo "== $(date +%H:%M) PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi). Desbloqueie e deixe o Bloqueio Automatico em Nunca" | tee -a "$passada/passada.log"
     exit 1
