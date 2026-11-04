@@ -811,7 +811,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação de existência e conteúdo do arquivo autorun.txt no dispositivo após a etapa de transferência. Se o arquivo estiver ausente ou vazio, o script deve encerrar a execução com um código de erro específico e uma mensagem de parada antecipada, em vez de prosseguir para a execução do jogo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se o arquivo autoru
-- **M100**, aberta: O pipeline deve consolidar o histórico de 62 tentativas com a mesma falha antes de iniciar a etapa de experimentos para evitar a repetição de diagnósticos já exaustivamente testados.
+- **M100**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py across models and does not read the attempt history; the history file and format (the "62 tentativas" data), the root-cause analysis step and the stop behavior ar): O pipeline deve consolidar o histórico de 62 tentativas com a mesma falha antes de iniciar a etapa de experimentos para evitar a repetição de diagnósticos já exaustivamente testados.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
   - arquivo: bench_plan.py
