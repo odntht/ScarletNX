@@ -843,7 +843,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o patch.diff fica na pasta do PR (prs/<TARGET>/<data>-pr<N>-<jogo>/patch.diff, a saida de gh pr diff, unified diff com linhas +++ b/<caminho>). Sem caminho em src/, cmake/ ou CMakeLists.txt, o mini-pr.sh nao roda o jogo com o patch e grava pulado.txt com "o PR nao muda codigo", e o pr_relatorio.py ja trata pulado.txt. O comentario diz so o build e o ctest
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-controle-sem-codigo
-- **M104**, aberta: "o patch nao aplicou" so vira falha depois de tentar o PR na origin/main, e o comentario nao pede rebase sem isso
+- **M104**, feita (commit 0b5c4c5, pelo pipeline): "o patch nao aplicou" so vira falha depois de tentar o PR na origin/main, e o comentario nao pede rebase sem isso
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: mini-pr.sh, pr_relatorio.py
