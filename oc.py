@@ -7,7 +7,7 @@
 # - "@name" in a prompt makes opencode look for a file of that name. On 2026-10-30 "@stub" of a .swipc file made it
 #   search the disk, and the run hung. The full-width sign reads the same to the model.
 # What a caller sends leaves the machine. Never put a game log, a game file or the game's disassembly in a prompt.
-import os, re, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # the free models of OpenRouter (an account of Fernando, 2026-10-30): when the opencode free limit is reached
@@ -85,6 +85,25 @@ def sem_jogo(text):
             continue
         out.append(re.sub(r"\[\s*\d+\.\d+\][^\"\n]*", "[log line removed]", line))
     return "\n".join(out)
+
+
+OPUS = "claude-opus-5-5"
+
+
+def ask_fora(prompt, budget=600, per=180):
+    """The answer in place of a local model that had no memory for 2 windows (Fernando, 2026-11-04): first the free
+    online models of opencode, one at a time, for at most budget seconds in all, then Opus. The opencode models get the
+    text of sem_jogo() (the rule at the top), and Opus gets the whole text. -> (text, "provider/model") or (None, None)"""
+    t0, safe = time.time(), sem_jogo(prompt)
+    for m in FREE:
+        left = budget - (time.time() - t0)
+        if left < 30:
+            break
+        text, _ = ask(safe, [m], timeout=int(min(per, left)))
+        if text:
+            return text, m
+    text, _ = ask_claude(prompt, [OPUS], timeout=1800)
+    return (text, "claude/" + OPUS) if text else (None, None)
 
 
 def chat(model, system, user, timeout=900):

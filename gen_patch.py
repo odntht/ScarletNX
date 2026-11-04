@@ -236,16 +236,17 @@ else:
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
     _mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
     if not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
-        # M108: no room for the local model in MAX_JANELAS windows: Opus writes the patch, and _call_again asks it too
+        # M108: no room for the local model in MAX_JANELAS windows: the free opencode models, then Opus (oc.ask_fora).
+        # _call_again then asks the same model
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
-        model = "claude/claude-opus-5-5"
-        text, _ = oc.ask_claude(SYSTEM + "\n\n" + user, ["claude-opus-5-5"], timeout=1800)
+        text, model = oc.ask_fora(SYSTEM + "\n\n" + user)
         if not text:
-            open(os.path.join(run, "patch-reply.md"), "w").write("no answer from %s\n" % model)
-            sys.exit("gen_patch.py: no answer from %s" % model)
-        _c = "claude-opus-5-5"
-        oc_user = user
+            open(os.path.join(run, "patch-reply.md"), "w").write("no answer from opencode or Opus\n")
+            sys.exit("gen_patch.py: no answer from opencode or Opus")
+        print("gen_patch: sem memoria para o modelo local, respondeu %s" % model, flush=True)
+        _c = model[len("claude/"):] if model.startswith("claude/") else ""
+        oc_user = user if model.startswith("claude/") else oc.sem_jogo(user)
     else:
         req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})

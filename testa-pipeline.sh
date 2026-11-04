@@ -257,12 +257,13 @@ fi
 # programa do critic.py (que testa o modelo que ele nomeia) espera sem limite e nunca troca o modelo
 if [ -f "$HERE/critic.py" ]; then
     casos=$((casos + 1))
-    python3 -I - "$HERE" > "$OUT/criticos.txt" 2>&1 <<'PY'
+    python3 -I - "$HERE" 2>/dev/null > "$OUT/criticos.txt" <<'PY'
 import sys; sys.path.insert(0, sys.argv[1])
 import memoria_mac as mm, oc
 calls = []
 mm.log = lambda *a: None; mm.na_tela = lambda *a: None
 oc.ask_claude = lambda p, models, **k: (calls.append(models[0]) or '{"contradictions": [{"item": "step 1", "line": "L1", "why": "x"}], "values_agree_with_log": true, "values_reason": "r", "changed_code_runs": true, "runs_reason": "r"}', models[0])
+oc.ask = lambda p, models, **k: (None, None)   # no opencode model answers: Opus reads
 import critic
 mm.espera = lambda name, max_janelas=None: False if max_janelas else True
 plan = {"hypothesis": "h", "steps": ["s"], "verify": "v"}
@@ -275,9 +276,15 @@ mm.espera = lambda name, max_janelas=None: seen.append(max_janelas) or True
 critic.ask = lambda *a: {"contradictions": []}
 critic.critique_all(["big:35b"], plan, {"L1": "a"}, fallback=False)
 print("modo programa: limite", seen)
+# oc.ask_fora: the opencode models first, with no log line in the text, and Opus only when none answers
+sent, claude = [], []
+oc.ask = lambda p, models, **k: (sent.append((models[0], p)) or ("ok" if models[0] == oc.FREE[1] else None), None)
+oc.ask_claude = lambda p, models, **k: (claude.append(1) or "opus", models[0])
+t, who = oc.ask_fora("question\n[  64.80] memory: a log line\nend")
+print("fora: respondeu", who == oc.FREE[1], "tentou", len(sent), "opus", len(claude), "log fora", all("64.80" not in p for _, p in sent))
 PY
     printf '%s\n' "plano: leram ['big:35b'] opus ['claude-opus-5-5'] contradicoes 1" "patch: votaram ['big:35b'] opus 2" \
-        "modo programa: limite [None]" > "$OUT/criticos.esperado"
+        "modo programa: limite [None]" "fora: respondeu True tentou 2 opus 0 log fora True" > "$OUT/criticos.esperado"
     compara criticos "$OUT/criticos.txt" "$OUT/criticos.esperado" || falhas=$((falhas + 1))
 fi
 # o que o iOS disse da run (sistema_ios.py): o kill do log do sistema uma vez, o JetsamEvent, o MetricKit, o console

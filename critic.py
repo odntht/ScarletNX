@@ -48,28 +48,30 @@ def choose(model, box):
         return model
     if mm.espera(model, mm.MAX_JANELAS):
         return model
-    if box.get("opus"):
-        mm.log("critico: sem memoria para %s, e o Opus ja leu: este critico fica de fora" % model)
+    if box.get("fora"):
+        mm.log("critico: sem memoria para %s, e um modelo de fora ja leu: este critico fica de fora" % model)
         raise Skip(model)
-    box["opus"] = True
-    mm.log("critico: sem memoria para %s, o Opus le" % model)
-    mm.na_tela("Critico: sem memoria para %s, o Opus le no lugar dele" % model)
-    return "claude/" + OPUS
+    box["fora"] = True
+    mm.log("critico: sem memoria para %s, le um modelo online do opencode, ou o Opus" % model)
+    mm.na_tela("Critico: sem memoria para %s, le um modelo online do opencode, ou o Opus" % model)
+    return "fora"
 
 
 def ask_opus(system, user, example):
+    """The critic in place of the local model: the free opencode models, then Opus (oc.ask_fora)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import oc
     from jsonfix import loads
-    text, _ = oc.ask_claude(system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example +
-                            "\n\n" + user, [OPUS], timeout=1200)
+    text, who = oc.ask_fora(system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example +
+                            "\n\n" + user)
     if not text:
-        raise RuntimeError("no answer from %s" % OPUS)
+        raise RuntimeError("no answer from opencode or Opus")
+    print("# critico: respondeu %s" % who, file=sys.stderr)
     return loads(text)
 
 
 def ask(model, user, schema):
-    if model.startswith("claude/"):
+    if model == "fora":
         return ask_opus(SYSTEM, user, EXAMPLE)
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 2048},
@@ -175,7 +177,7 @@ PATCH_EXAMPLE = ('{"values_agree_with_log": true, "values_reason": "text", "chan
 
 
 def ask_patch(model, user, schema):
-    if model.startswith("claude/"):
+    if model == "fora":
         return ask_opus(PATCH_SYSTEM, user, PATCH_EXAMPLE)
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},

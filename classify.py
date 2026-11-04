@@ -236,7 +236,15 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
         return (m.group(0) if m else text), time.time() - t
     mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
     if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
-        return ask("claude/claude-opus-5-5", scan, temperature, system, schema, user, num_predict, max(timeout, 1800))   # M108
+        # M108: no room in 2 windows: the free opencode models, then Opus (oc.ask_fora)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import oc
+        text, _ = oc.ask_fora(system + "\nAnswer with one JSON object and nothing else, with these keys: " +
+                              ", ".join(schema.get("properties", {})) + "\n\n" + user)
+        if not text:
+            raise RuntimeError("no answer from opencode or Opus in place of %s" % model)
+        m = re.search(r"\{.*\}", text, re.S)
+        return (m.group(0) if m else text), time.time() - t
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
