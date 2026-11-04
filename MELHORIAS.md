@@ -707,7 +707,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar no `write_test.py` uma validação que verifica a presença de `add_executable` e `add_test` no arquivo CMake gerado. Se ausentes, o script deve gerar automaticamente um esqueleto de teste ou sinalizar a necessidade de intervenção antes de prosseguir para a execução do teste.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
-- **M087**, aberta: A etapa de planejamento deve considerar o tempo excessivo de execução como um indicador de complexidade, ajustando o escopo do plano para incluir etapas de diagnóstico adicionais antes da geração de patches.
+- **M087**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry gives the threshold only as an example ("ex: 1800s") and the files do not show what a "diagnostic step focused on resource analysis" contains or how the next stages (etapa 6 or the generator): A etapa de planejamento deve considerar o tempo excessivo de execução como um indicador de complexidade, ajustando o escopo do plano para incluir etapas de diagnóstico adicionais antes da geração de patches.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
   - arquivo: plan.py
