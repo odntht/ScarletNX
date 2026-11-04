@@ -1151,10 +1151,14 @@ jogar_com_toques() {
     done
     # a log that stops is not yet a dead app: on 2026-11-03 the log stopped at 87.8 s, and iOS killed the app 30 s later
     # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most
-    if [ "$fim" = parado ]; then
+    # also a run that ends on its time with the log stopped at the last read (2026-11-03 22:54: the log stopped at 84.9 s,
+    # the time ended first, and the capture stopped before the kill)
+    local morre=""
+    if [ "$fim" = parado ] || { [ "$fim" = ran ] && [ "${parado:-0}" -ge 1 ]; }; then
+        morre=1
         local espera_fim=0
         while [ $espera_fim -lt 90 ] &&
-            limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | grep -q 'ScarletNX.app/scarletnx'; do
+            limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | grep -qi 'scarletnx.app/scarletnx'; do
             sleep 5; espera_fim=$((espera_fim + 5))
         done
         printf '%s\n' "$espera_fim" > "$dir/morte-depois.txt"   # seconds from the stopped log to the app's end
@@ -1167,7 +1171,7 @@ jogar_com_toques() {
     fi
     # o relatorio de memoria do iOS (JetsamEvent): o footprint e o limite do app na hora em que o iOS o fechou. So com
     # Ajustes > Privacidade e Seguranca > Analise e Melhorias > Compartilhar Analise do iPhone ligado
-    if [ "$fim" = parado ] && command -v idevicecrashreport >/dev/null; then
+    if [ -n "$morre" ] && command -v idevicecrashreport >/dev/null; then
         local jt; jt=$(mktemp -d)
         sleep 5   # iOS writes the report some seconds after the kill
         idevicecrashreport -n -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
