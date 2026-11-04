@@ -607,7 +607,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação de integridade no arquivo de saída da medição (medicao.log) antes de prosseguir para a etapa de investigação. Se o arquivo estiver vazio ou não contiver os valores esperados, o script deve lançar uma exceção de parada crítica com um relatório detalhado.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se a etapa de mediç
-- **M075**, aberta: O pipeline deve consolidar o histórico de tentativas anteriores do mesmo dia antes da etapa de planejamento para evitar a geração de planos redundantes quando a falha já foi investigada múltiplas vezes sem sucesso.
+- **M075**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py on one run, and the files do not show the format of earlier runs, the failure classification, or how plan.py can receive a signal to change its approach or stop.): O pipeline deve consolidar o histórico de tentativas anteriores do mesmo dia antes da etapa de planejamento para evitar a geração de planos redundantes quando a falha já foi investigada múltiplas vezes sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
   - arquivo: bench_plan.py
@@ -763,3 +763,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Reestruturar o módulo de preparação de entrada em aplica_melhoria.py para garantir que, além dos arquivos padrão, os arquivos relatorio.md, .err e a seção relevante de tempos.tsv sejam sempre anexados ao contexto do prompt. Isso resolverá a lacuna de informações que impede o diagnóstico preciso das esperas na etapa 1.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a entrada da etapa de aplicação de melhorias deve ser expandida para i
+- **M094**, aberta: O pipeline deve garantir que os arquivos de diagnóstico da etapa 7 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera entre os painéis.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:9
+  - mudanca: Adicionar lógica específica para a etapa 7 que identifique e anexe os arquivos `relatorio.md` e `.err` correspondentes, além de extrair o intervalo de tempo entre o painel 7 e 8 do arquivo de tempos, enriquecendo o prompt com esses dados faltantes.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve garantir que os arquivos de diagnóstico da etapa N sej
