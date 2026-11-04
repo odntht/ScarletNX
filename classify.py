@@ -234,7 +234,9 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
                        ", ".join(schema.get("properties", {})), user, timeout=timeout)
         m = re.search(r"\{.*\}", text, re.S)
         return (m.group(0) if m else text), time.time() - t
-    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
+    mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
+    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
+        return ask("claude/claude-opus-5-5", scan, temperature, system, schema, user, num_predict, max(timeout, 1800))   # M108
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:

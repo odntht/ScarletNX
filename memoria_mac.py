@@ -5,7 +5,7 @@
 # Fernando, 2026-11-03: the Mac uses 16.5 GB with only the Conductor open, so below 19 GB nothing else of his is open
 # (the first rule, peak plus the model at 30 GB at most, let no critic run). A model that Ollama has loaded already
 # runs at once: its memory is in the peak. A model of 9B or less runs at once.
-# Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off, and so does
+# Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_MAX_JANELAS (2, only for a caller with a fallback), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off, and so does
 # the file .trava-memoria-desligada beside this one.
 # The lines of each wait go to stderr and to memoria_mac.log beside this file.
 # In a terminal, the key i ends the wait at once (Fernando, 2026-11-04). He asked for Cmd+Shift+Enter, but the
@@ -16,6 +16,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GB = 10 ** 9
 PISO = float(os.environ.get("SNX_MEM_PISO_GB", "19")) * GB
 JANELA = float(os.environ.get("SNX_MEM_JANELA_S", "300"))
+# the windows that a caller with a fallback waits before it gives up (2026-11-04, M108: 10 windows of 300 s, 49 min,
+# for the ideas of a 27B model, and the generator waited two times more)
+MAX_JANELAS = int(os.environ.get("SNX_MEM_MAX_JANELAS", "2"))
 AMOSTRA = float(os.environ.get("SNX_MEM_AMOSTRA_S", "15"))
 MAX_B = 9.0   # billions of parameters: a model above this waits for memory
 
@@ -117,26 +120,29 @@ def desligada():
     return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA)
 
 
-def espera(name):
-    """Return when the model fits. Never raises: a fault of this check must not stop a round."""
+def espera(name, max_janelas=None):
+    """Return True when the model fits. Never raises: a fault of this check must not stop a round. With max_janelas,
+    return False after that many windows with no room: the caller then uses another model. With no max_janelas (the
+    callers with no other model), it waits as long as it must."""
     if desligada():
-        return
+        return True
     try:
         info = modelo(name)
     except Exception as ex:
         log("%s: sem resposta do Ollama (%s), roda sem a trava" % (name, str(ex)[:80]))
-        return
+        return True
     if not info or info[0] <= MAX_B:
-        return
+        return True
     b, size, loaded = info
     desde = time.time()
     destaque(name, desde)
     log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera" % (
         name, b, PISO / GB, JANELA))
+    janelas = 0
     while True:
         if desligada():
             log("%s: a trava esta desligada (%s), roda" % (name, os.path.basename(DESLIGA)))
-            return
+            return True
         pico, fim = 0, time.time() + JANELA
         while True:
             pico = max(pico, usada())
@@ -144,12 +150,17 @@ def espera(name):
                 break
             if tecla(AMOSTRA):
                 log("%s: a pessoa apertou i, roda sem esperar a trava" % name)
-                return
+                return True
         _, _, loaded = modelo(name) or info   # loaded in the window by another call
         if cabe(pico, loaded):
             log("%s (%.0fB, %.1f GB%s): pico de %.1f GB em %.0f s, abaixo de %.0f GB, roda" % (
                 name, b, size / GB, ", ja carregado" if loaded else "", pico / GB, JANELA, PISO / GB))
-            return
+            return True
+        janelas += 1
+        if max_janelas is not None and janelas >= max_janelas:
+            log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, e ja foram %d janelas: desiste, o chamador usa outro modelo" % (
+                name, b, size / GB, pico / GB, JANELA, janelas))
+            return False
         log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, de %.0f GB ou mais, espera mais %.0f s" % (
             name, b, size / GB, pico / GB, JANELA, PISO / GB, JANELA))
         destaque(name, desde, pico)

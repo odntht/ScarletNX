@@ -237,13 +237,20 @@ fi
 if [ -f "$HERE/memoria_mac.py" ]; then
     casos=$((casos + 1))
     {   t0=$(date +%s)
-        SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" hermes3:8b 2>&1
-        SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" nao-existe:70b 2>&1
+        # sem o Ollama (um Mac que acabou de ligar) a trava tambem nao espera, e diz isso numa linha a mais: o caso nao
+        # pode depender do Ollama (2026-11-04: a M110 perdeu as 2 tentativas so por isso)
+        { SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" hermes3:8b 2>&1
+          SNX_MEM_JANELA_S=60 python3 -I "$HERE/memoria_mac.py" nao-existe:70b 2>&1; } | grep -v 'sem resposta do Ollama'
         echo "esperou: $([ $(( $(date +%s) - t0 )) -lt 10 ] && echo nao || echo sim)"
         python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import memoria_mac as m; print("usada > 1 GB:", m.usada() > 1e9); G = 1e9
 print("cabe:", m.cabe(18 * G, False), m.cabe(19 * G, False), m.cabe(25 * G, True))' "$HERE"
+        # M108: com um limite de janelas a trava desiste (False), e sem limite ela espera ate caber (True)
+        SNX_MEM_JANELA_S=0.1 SNX_MEM_AMOSTRA_S=0.02 python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import memoria_mac as m
+m.modelo = lambda n: (27, 17e9, False); m.tecla = lambda s: False; m.destaque = lambda *a: None; m.desligada = lambda: False
+m.log = lambda *a: None; m.usada = lambda: 30e9; a = m.espera("x:27b", 2); m.usada = lambda: 1e9
+print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     } > "$OUT/memoria-mac.txt" 2>&1
-    printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" > "$OUT/memoria-mac.esperado"
+    printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
 # o que o iOS disse da run (sistema_ios.py): o kill do log do sistema uma vez, o JetsamEvent, o MetricKit, o console
