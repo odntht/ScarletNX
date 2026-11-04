@@ -779,7 +779,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar funcionalidade em `validate_step.py` para ler o arquivo `medicao.log` e escrever os resultados da validação nele. Incluir uma etapa de medição que capture os valores esperados e defina um formato padrão para esses dados, permitindo que etapas subsequentes de investigação acessem essas informações.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de validação deve integrar a leitura e gravação do arquivo med
-- **M096**, aberta: O pipeline deve consolidar os resultados de benchmark do planejador em múltiplas execuções, incluindo a classificação de falhas e sinais de mudança, para evitar análises baseadas em uma única execução.
+- **M096**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry is vague and needs things the files do not show: the plan.py interface for "signals", the failure classes, the format of earlier runs, and the evidence file rodadas-ios/simbolos/relatorio.md): O pipeline deve consolidar os resultados de benchmark do planejador em múltiplas execuções, incluindo a classificação de falhas e sinais de mudança, para evitar análises baseadas em uma única execução.
   - data: 2026-11-04
   - rodada: simbolos (?)
   - arquivo: bench_plan.py
