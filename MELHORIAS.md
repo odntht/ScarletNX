@@ -891,7 +891,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com xcrun devicectl device info details --device $UDID (com limite 30) e tentar ate mais 2 vezes. So depois gravar o .parou com o erro do devicectl. Depois da ultima tentativa, gravar ta=$(date +%s) de novo: sem isso o duracao.txt conta a espera das tentativas e a rodada parece uma morte do app (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:autorun-repete
-- **M110**, aberta: o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
+- **M110**, descartada (a ideia estava errada: a etapa 6 sempre grava um valores.txt novo, com as probes sempre ligadas, e o 4b e o unico plano que o le. O revisor achou isso nas 2 tentativas): o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: snx-etapas.sh
