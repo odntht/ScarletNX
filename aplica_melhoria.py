@@ -121,8 +121,10 @@ def diff_of(e, files, erro=""):
     system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
               "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer only "
               "with blocks in this form, one for each change:\nFILE: path\n<<<<<<< OLD\n(lines copied exactly from the "
-              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nIf the entry is vague, or the "
-              "change needs a file, a format or a behavior that the files do not show, do not guess. Then answer only "
+              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nYou can read and search the "
+              "other files of this folder with your tools: read the callers, the helpers and the files that the scripts "
+              "write before you answer. Change only the files below. If the entry is vague, or the change needs a "
+              "format or a behavior that no file of the folder shows, do not guess. Then answer only "
               "with one line: SKIP: the reason")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
@@ -137,7 +139,11 @@ def diff_of(e, files, erro=""):
     user += round_context(e.get("rodada", ""))
     if erro:  # the second try: the blocks before did not apply
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
-    text = oc.chat("claude/" + OPUS, system, user, timeout=1800)
+    # with tools (2026-11-04): with only the text of the named files, Opus gave SKIP to 8 of 10 entries for a
+    # helper or a caller that it could not see (M106: oc.py and jsonfix.py)
+    text, _ = oc.ask_claude(system + "\n\n" + user, [OPUS], timeout=1800, tools="Read,Grep,Glob", cwd=HERE)
+    if not text:
+        raise RuntimeError("no answer from %s" % OPUS)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):
         raise Skip(" ".join(text.strip()[5:].split())[:200])

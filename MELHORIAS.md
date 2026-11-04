@@ -827,20 +827,20 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
-- **M102**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a evidencia e do TARGET mini, onde a base e o PR rodam no mini-pr.sh (nao mostrado), e o pr_relatorio.py (nao mostrado) le o veredito sem conhecer INCERTO nem a contagem de 3 runs): o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
+- **M102**, aberta: o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
-  - arquivo: testar-prs.sh, snx-etapas.sh (--pr), veredito.py
+  - arquivo: mini-pr.sh, veredito.py, pr_relatorio.py
   - evidencia: prs/mini/2026-11-04_145956-pr1143-title-id-A/jogo.log:499 (o main rodou uma vez e perdeu a GPU). Com os PRs, 4 de 7 execucoes ficaram limpas e 3 de 7 perderam a GPU (#1129, #1141, #1142)
-  - mudanca: rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs) e o PR 3 vezes. MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (ex.: main 2/3, PR 1/3)
+  - mudanca: so no TARGET mini, onde o mini-pr.sh roda a base e o PR no mini-server. Rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs, guardar os 3 scan.json numa pasta da passada) e o PR 3 vezes. O veredito.py da MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (main 2/3, PR 1/3). O pr_relatorio.py traduz INCERTO para "Result: not clear, the failure is intermittent on this machine (main N/3, PR M/3)."
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-base-repetida
-- **M103**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: nenhum dos dois arquivos lê ou cita o patch.diff, então o caminho dele na pasta do PR e o formato dele não aparecem aqui. Faltam o arquivo e o formato para separar os PRs sem mudança em src/ e cmake/.): um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
+- **M103**, aberta: um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
-  - arquivo: testar-prs.sh, pr_relatorio.py
+  - arquivo: testar-prs.sh, mini-pr.sh, pr_relatorio.py
   - evidencia: prs/mini/2026-11-04_145956-pr1143-title-id-A/RELATORIO.md (o #1143 so muda .github/ e saiu "The game does better with the PR")
-  - mudanca: ler os caminhos do patch.diff. Sem arquivo de codigo, o comentario diz so o build e o ctest, e a execucao do jogo entra no relatorio como controle: uma diferenca dela contra o main mostra o ruido da passada
+  - mudanca: o patch.diff fica na pasta do PR (prs/<TARGET>/<data>-pr<N>-<jogo>/patch.diff, a saida de gh pr diff, unified diff com linhas +++ b/<caminho>). Sem caminho em src/, cmake/ ou CMakeLists.txt, o mini-pr.sh nao roda o jogo com o patch e grava pulado.txt com "o PR nao muda codigo", e o pr_relatorio.py ja trata pulado.txt. O comentario diz so o build e o ctest
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-controle-sem-codigo
 - **M104**, aberta: "o patch nao aplicou" so vira falha depois de tentar o PR na origin/main, e o comentario nao pede rebase sem isso
@@ -848,19 +848,18 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: mini-pr.sh, pr_relatorio.py
   - evidencia: prs/mini/2026-11-04_143411-pr1179-title-id-A/RELATORIO.md (falhou na wt-main 98173761, 3 commits atras. Na origin/main b0c0c54ea o git merge-tree mescla sem conflito)
-  - mudanca: quando o git apply falha na wt-main, tentar de novo sobre a origin/main. Se aplicar, dizer no relatorio que a wt-main esta atras e nao gerar o comentario. Se falhar nas duas, pedir o rebase citando a origin/main
+  - mudanca: quando o git apply falha na wt-main, o mini-pr.sh tenta de novo sobre a origin/main. Se aplicar, o relatorio diz que a wt-main esta atras e nao gera comentario. Se falhar nas duas, pede o rebase citando a origin/main. O PR que nao foi testado NAO pode gravar um teste.txt nao vazio: o testar-prs.sh:67 marcaria o PR como testado em prs/testados.tsv e ele nunca mais rodaria (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-apply-origin-main
-  - tentativas: 2 (a ultima: revisao: PROBLEM: in the "wt-main is behind" case, `mini-pr.sh:56` still writes a non-empty `teste.txt`, so `testar-prs.sh:67` marks the PR as tested in `prs/testados.tsv`. The PR is then never tested again. This is the same defect the previous review found (MELHORIAS.md:854). The new diff does not fix it. 1)
-- **M105**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: scan.json gives "seconds" as None, and the files do not show which scan.json field or which log timestamp format holds the real game time, and the entry gives no threshold for "muito diferentes".): o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
+- **M105**, aberta: o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: veredito.py, pr_relatorio.py
   - evidencia: testes/2026-11-04_1434-prs-mini/passada.log (os 7 vereditos dizem "None s de jogo")
-  - mudanca: ler o tempo de jogo do scan.json de cada lado (ou do ultimo carimbo de tempo do log) e nao comparar fps quando as duas execucoes tem tempos muito diferentes
+  - mudanca: o scan.json do mini da "seconds": null. Quando seconds e null, o veredito.py soma os "over 5.0 s" das linhas "perf: N frames a second over 5.0 s" do log do jogo (jogo.log e jogo-com-patch.log) e usa essa soma como segundos de jogo. Nao comparar fps quando um lado tem menos da metade dos segundos do outro, e dizer isso no veredito
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-tempo-de-jogo
-- **M106**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs the call form of oc.chat (as aplica_melhoria.py uses it) and the function of jsonfix.py, and the files do not show aplica_melhoria.py, oc.py or jsonfix.py.): as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
+- **M106**, aberta: as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: melhorias.py
@@ -877,12 +876,12 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:probes-refazer-base
   - tentativas: 2 (para uma sessao do Claude Code: refazer o patch precisa do codigo da base, que o aplicador nao ve)
-- **M108**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias.py não chama espera() direto. O modelo local dele passa por classify.ask, e classify.py não está nos arquivos, então não dá pra ver onde a espera acontece lá nem se classify.ask aceita claud): a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
+- **M108**, aberta: a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
-  - arquivo: memoria_mac.py, gen_patch.py, melhorias.py
+  - arquivo: memoria_mac.py, gen_patch.py, classify.py
   - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:62-66 (10 janelas de 300 s seguidas, pico de 19,7 a 25,4 GB) e :393-394 e :417-418 (o qwen3.8:27b do gerador esperou de novo, duas vezes)
-  - mudanca: espera() ganha um limite de janelas (SNX_MEM_MAX_JANELAS, default 2) e devolve False quando ele acaba. Nos chamadores, False troca o modelo local por claude/claude-opus-5-5 e diz isso no log. A tecla i e SNX_MEM_GATE=0 continuam iguais
+  - mudanca: espera() ganha um limite de janelas (SNX_MEM_MAX_JANELAS, default 2) e devolve False quando ele acaba (True quando o modelo cabe, ou a tecla i, ou a trava desligada). Os chamadores sao gen_patch.py (o caminho principal e _call_again) e classify.ask, que o melhorias.py usa. Em False, trocar o modelo local por claude/claude-opus-5-5 com oc.ask_claude e dizer isso no log
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:memoria-desiste
 - **M109**, aberta: o autorun.txt vai de novo para o iPhone depois de uma queda de conexao do devicectl, antes de parar a rodada
@@ -890,15 +889,14 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: snx-etapas.sh
   - evidencia: testes/2026-11-04_1420-ios/title-id-A.txt:36-59 (7 vezes CoreDeviceError 7000, "The connection to the remote device was interrupted"), snx-etapas.sh:1078-1081
-  - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com `xcrun devicectl device info details --device $UDID` (com limite 30) e tentar ate mais 2 vezes. So depois disso gravar o .parou com o erro do devicectl
+  - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com xcrun devicectl device info details --device $UDID (com limite 30) e tentar ate mais 2 vezes. So depois gravar o .parou com o erro do devicectl. Depois da ultima tentativa, gravar ta=$(date +%s) de novo: sem isso o duracao.txt conta a espera das tentativas e a rodada parece uma morte do app (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:autorun-repete
-  - tentativas: 2 (a ultima: revisao: PROBLEM: `snx-etapas.sh:1083-1098`. As novas tentativas rodam depois de `ta=$(date +%s)` (`snx-etapas.sh:1060`) e antes do launch do app. Com isso, o `duracao.txt` (`snx-etapas.sh:1235`) passa a contar a espera das tentativas, e o `classify.py` pode dar uma morte falsa. **O que quebra:** 1. O coment)
-- **M110**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: at stage 4 the round has no valores.txt (stage 6 writes it) and no investigacao.json (stage 5 writes it), so "the files of stage 4" do not exist, and plan.py is not shown, so the files do not show whi): o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
+- **M110**, aberta: o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: snx-etapas.sh
   - evidencia: rodadas-ios/2026-11-04_161010/relatorio.md (o plano levou 601 s, a 5b disse "faltam: nada", e o 4b levou mais 414 s), snx-etapas.sh:2714-2717
-  - mudanca: antes do 4b, comparar o valores.txt e o investigacao.json com os da etapa 4. Sem valor novo e sem condicao nova, pular o 4b, manter o plano.json e escrever no relatorio "4b. pulado: a medicao nao trouxe nada novo"
+  - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
