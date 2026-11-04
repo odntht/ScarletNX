@@ -71,7 +71,10 @@ def same_idea(a, b):
     if not wa or not wb:
         return False
     j = len(wa & wb) / len(wa | wb)
-    return j >= 0.7 or (a.get("arquivo") == b.get("arquivo") and j >= 0.4)
+    # the idea alone too: a long change diluted the words, and the idea of M086 came again as M097 (2026-11-04)
+    ia, ib = words(a["ideia"]), words(b["ideia"])
+    ji = len(ia & ib) / len(ia | ib) if ia and ib else 0
+    return j >= 0.7 or ji >= 0.6 or (a.get("arquivo") == b.get("arquivo") and j >= 0.4)
 
 
 def platform_of(r):
