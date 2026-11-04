@@ -1,5 +1,6 @@
 #!/bin/bash
-# testar-prs.sh TARGET JOGO [PR...]: uma passada de pull requests (Fernando, 2026-11-04). TARGET e ios, sim ou macos.
+# testar-prs.sh TARGET JOGO [PR...]: uma passada de pull requests (Fernando, 2026-11-04). TARGET e ios, sim, macos ou
+# mini (o mini-server, so o game-A: mini-pr.sh roda la).
 # Sem PR, os PRs abertos de scarletnx/ScarletNX que nao sao rascunho e que ainda nao foram testados neste commit, nesta
 # plataforma e neste jogo (prs/testados.tsv). Cada PR roda snx-etapas.sh --pr: o build e todos os testes com o PR, e o
 # jogo com o PR contra a main. Cada PR fica em prs/<TARGET>/<data>-pr<N>-<jogo>/ (RELATORIO.md e comentario.md, o
@@ -10,12 +11,16 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2
 shift 2
-case $TARGET in ios | sim | macos) ;; *) echo "TARGET e ios, sim ou macos, nao $TARGET"; exit 2 ;; esac
+case $TARGET in ios | sim | macos | mini) ;; *) echo "TARGET e ios, sim, macos ou mini, nao $TARGET"; exit 2 ;; esac
+# o mini-server so tem o game-A (extraido em data/.cache/scarletnx/work/Game)
+[ "$TARGET" = mini ] && JOGO=title-id-A
 export TARGET
 caffeinate -dimsu -w $$ &
-# o mesmo lock das passadas da plataforma (testar-iphone.sh usa .lock-ios, o Mac e o simulador usam .lock)
+# o mesmo lock das passadas da plataforma (testar-iphone.sh usa .lock-ios, o Mac e o simulador usam .lock). O mini-server
+# tem o dele: um teste por vez la, e o Mac fica livre
 LOCK=$HERE/testes/.lock
 [ "$TARGET" = ios ] && LOCK=$HERE/testes/.lock-ios
+[ "$TARGET" = mini ] && LOCK=$HERE/testes/.lock-mini
 mkdir -p "$HERE/testes"
 n=0
 while ! mkdir "$LOCK" 2>/dev/null; do
@@ -48,7 +53,7 @@ fi
 echo "passada de PRs: $TARGET, $id, main $main, ${#prs[@]} PR(s): ${prs[*]:-nenhum}" | tee "$passada/passada.log"
 mkdir -p "$HERE/prs"
 for pr in ${prs[@]+"${prs[@]}"}; do
-    wait_machine_free
+    [ "$TARGET" = mini ] || wait_machine_free
     echo "== $(date +%H:%M) PR #$pr" | tee -a "$passada/passada.log"
     touch "$passada/.inicio-$pr"
     "$HERE/snx-etapas.sh" --pr "$pr" "$id" 2>&1 | tee "$passada/pr$pr.txt"

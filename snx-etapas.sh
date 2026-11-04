@@ -3538,6 +3538,40 @@ trocar_rodada() {
 # do mesmo jogo e da mesma plataforma (prs/<TARGET>/base-<main>-<jogo>). O relatorio e o rascunho do comentario em
 # ingles ficam em prs/<TARGET>/<data>-pr<N>-<jogo>/ (pr_relatorio.py). Nada vai ao GitHub: o Fernando le e posta
 ghx() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
+# pr_mini PR MAIN: o mesmo teste no mini-server (Debian, HD 520), so com o game-A, o unico jogo de la. mini-pr.sh faz o
+# build, o ctest e o jogo la (nohup, com DONE no fim), e o veredito e o relatorio saem aqui, dos logs que voltam
+pr_mini() {
+    local pr=$1 main=$2 rr=lab/scarletnx/results/prs o n=0
+    o=$rr/pr$pr-$main
+    ssh -o BatchMode=yes mini-server "mkdir -p $rr/inbox" && scp -q "$HERE/mini-pr.sh" mini-server:$rr/mini-pr.sh &&
+        scp -q "$RUN/patch.diff" "mini-server:$rr/inbox/pr$pr.diff" &&
+        ssh -o BatchMode=yes mini-server "nohup bash $rr/mini-pr.sh $pr $main > $rr/pr$pr.out 2>&1 < /dev/null &" ||
+        { echo "o mini-server nao respondeu ao ssh" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return; }
+    info "PR #$pr no mini-server: o build, o ctest e o jogo (de 20 a 40 min, mais 40 min se o jogo tiver de ser recompilado)..."
+    # um teto de 4 h: uma recompilacao, dois builds e duas execucoes cabem com folga
+    until ssh -o BatchMode=yes mini-server "test -e $o/DONE" 2>/dev/null; do
+        n=$((n + 1)); [ $n -gt 480 ] && { echo "o mini-server nao terminou em 4 h ($o)" > "$RUN/pulado.txt"; break; }
+        sleep 30
+    done
+    local f
+    # um arquivo por vez: o scp de agora usa o SFTP, que nao expande {a,b}
+    for f in teste.txt build.txt ctest.txt run.log pulado.txt; do scp -q "mini-server:$o/$f" "$RUN/" 2>/dev/null; done
+    scp -q "mini-server:$rr/base-$main/run.log" "$RUN/jogo.log" 2>/dev/null
+    [ -s "$RUN/teste.txt" ] && head -1 "$RUN/teste.txt"
+    if [ -s "$RUN/jogo.log" ] && [ -s "$RUN/run.log" ]; then
+        mv "$RUN/run.log" "$RUN/jogo-com-patch.log"
+        "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
+        "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
+        python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" > /dev/null 2>&1 || :
+        python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
+        fps_do "$RUN/jogo.log" > "$RUN/fps-antes.txt"; fps_do "$RUN/jogo-com-patch.log" > "$RUN/fps-depois.txt"
+        HERE="$HERE" TARGET=mini python3 -I "$HERE/veredito.py" "$RUN" falha "" "$(cat "$RUN/fps-antes.txt")" "$(cat "$RUN/fps-depois.txt")" > "$RUN/jogo.txt"
+        cat "$RUN/jogo.txt"
+    elif [ -s "$RUN/jogo.log" ]; then
+        "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
+    fi
+    python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"
+}
 etapa_pr() {
     local pr=$1 gid sha base d
     gid=$(game_id "$AUTO_JOGO") || { erro "Jogo desconhecido: $AUTO_JOGO"; return 1; }
@@ -3550,6 +3584,7 @@ etapa_pr() {
         ghx pr diff "$pr" -R scarletnx/ScarletNX > "$RUN/patch.diff" && [ -s "$RUN/patch.diff" ] ||
         { echo "o gh nao deu o PR ou o diff dele" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
     titulo "PR #$pr: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUN/pr.json")"
+    if [ "$TARGET" = mini ]; then pr_mini "$pr" "$(git -C "$SRC" rev-parse HEAD)"; return 0; fi
     # a base: o jogo sem o PR, uma vez por main
     base=$HERE/prs/$TARGET/base-$sha-$gid
     if [ ! -s "$base/scan.json" ]; then
@@ -3647,10 +3682,19 @@ plataforma() {
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 6 ]; then
-            menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "Voltar"
+            menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "mini-server (Debian, HD 520, so o game-A)" "Voltar"
             local alvo
-            case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; *) continue ;; esac
-            escolhe_jogo || continue
+            case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; 4) alvo=mini ;; *) continue ;; esac
+            if [ "$alvo" = mini ]; then
+                # o OK do mini-server na hora, com o que roda, o tempo e o peso (a regra das maquinas remotas)
+                info "No mini-server, para cada PR: o build e o ctest no Docker snx-play (4 nucleos), e o game-A 2 min headless."
+                info "De 20 a 40 min por PR. Com uma main nova: mais o build da main, e 40 min de recompilacao se o ABI mudou (pede 10 GB livres)."
+                info "Usa a arvore src/pr816 e volta ela ao commit de antes. O save do game-A volta ao backup no fim."
+                sim "Rodar no mini-server?" || continue
+                JOGO=title-id-A
+            else
+                escolhe_jogo || continue
+            fi
             menu "Quais PRs?" "Todos os abertos (sem rascunho) que ainda nao testei neste commit" "Um ou mais PRs (digito os numeros)" "Voltar"
             local lista=""
             case $ESCOLHA in 1) ;; 2) pergunta "Numeros dos PRs, separados por espaco"; lista=$REPLY ;; *) continue ;; esac

@@ -27,7 +27,7 @@ fa, fb = txt("fps-antes.txt"), txt("fps-depois.txt")
 base = re.search(r"base ([0-9a-f]{8})", teste)
 base = base.group(1) if base else txt("base-sha.txt")
 head = (pr.get("headRefOid") or "")[:8]
-plat = {"ios": "an iPhone", "sim": "the iOS simulator", "macos": "macOS"}.get(target, target)
+plat = {"ios": "an iPhone", "sim": "the iOS simulator", "macos": "macOS", "mini": "Linux"}.get(target, target)
 hw = ", ".join(x for x in (a.get("system"), a.get("gpu")) if x)
 title = a.get("title") or "the game"
 
@@ -46,13 +46,13 @@ elif first.startswith("PASSOU"):
         build_en += " Some tests fail, but they also fail on main."
 elif "nao aplicou" in first:
     build_en = "The PR does not apply on main %s. It needs a rebase." % base
-elif "build falhou" in first:
+elif "build falhou" in first or "build da main falhou" in first:
     err = re.search(r"^.*error:.*$", txt("build.txt"), re.M)
-    build_en = "The macOS build fails%s" % (": `%s`" % err.group(0).strip()[:200] if err else ".")
+    build_en = "The %s build fails%s" % ({"mini": "Linux"}.get(target, "macOS"), ": `%s`" % err.group(0).strip()[:200] if err else ".")
 elif "quebrou" in first:
     build_en = "These tests fail with the PR and pass on main:%s" % first.split("quebrou:", 1)[1].rstrip(")")
 else:
-    build_en = "Step 8 did not finish (%s)." % first[:120]
+    build_en = "The test did not finish on this machine. Do not post this comment: see RELATORIO.md."
 
 verdict = jogo.split("\n")[0] if jogo else ""
 word = verdict.split(":")[0]

@@ -1,0 +1,60 @@
+#!/bin/bash
+# mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). snx-etapas.sh --pr copies
+# it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
+# snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
+#   1. the base, one time for each MAIN: the build, ctest, the recompile of game-A when its .abi is older than SNX_ABI,
+#      and one game run (results/prs/base-<MAIN>/)
+#   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run
+# The game runs headless for 120 s with a new save, with the menu script that reaches the first cutscene. The save
+# goes back at the end, and the tree goes back to its commit. Out: results/prs/pr<PR>-<MAIN>/ with teste.txt (the first
+# line is PASSOU or FALHOU, as snx-etapas.sh writes it), build.txt, ctest.txt, run.log, and DONE at the end.
+set -uo pipefail
+N=$1 MAIN=$2
+R=/home/odntht/lab/scarletnx T=$R/src/pr816 P=$R/results/prs ID=title-id-A
+G=$R/data/.local/share/scarletnx/recompiled/$ID SV=$R/data/.local/share/scarletnx/recompiled/$ID/${ID}_data/save
+B=$P/base-$MAIN O=$P/pr$N-$MAIN D=$P/inbox/pr$N.diff
+ARGS="--seconds=120 --press_len=300 --script=15000:1,20000:8000,25000:1,30000:8000,35000:8000,40000:1"
+rm -rf "$O"; mkdir -p "$O" "$B"
+fim() { printf '%s\n' "$*" >> "$O/teste.txt"; echo DONE > "$O/DONE"; exit 0; }
+livre() { df -BG --output=avail "$R" | tail -1 | tr -dc 0-9; }
+box() { docker run --rm --name "snx-prs-$N" --device /dev/dri -e HOME=$R/data -e SDL_AUDIO_DRIVER=dummy \
+    -e CPM_SOURCE_CACHE=$R/src/main/.cache/cpm -v $R:$R -w "$1" snx-play bash -c "git config --global --add safe.directory '*'; $2; r=\$?; chown -R 1000:1000 $R/src/pr816 $R/data $P; exit \$r"; }
+build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/scarletnx/recompiled && cmake --build build -j4" > "$1" 2>&1; }
+tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
+    sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
+game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo exit \$? >> $1"; }
+[ -z "$(git -C "$T" status --porcelain --untracked-files=no)" ] || fim "FALHOU (a arvore $T tem mudancas: o teste nao mexe nela)"
+prev=$(git -C "$T" rev-parse HEAD)
+[ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
+volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; cp -a "$P/save-backup" "$SV"; }; }
+trap volta EXIT
+git -C "$T" fetch -q origin main && git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
+[ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
+if [ ! -s "$B/run.log" ]; then
+    build "$B/build.txt" || fim "FALHOU (o build da main falhou no mini-server)"
+    tests "$B/ctest.txt"
+    abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$T/src/common/cpu/aarch64/cpu.h")
+    if [ "$(head -1 "$G/$ID.abi" 2>/dev/null)" != "$abi" ]; then
+        # the recompile writes about 6 GB next to the old code (2026-10-26: 6.3 GB for the game folder)
+        [ "$(livre)" -ge 10 ] || fim "FALHOU (o codigo do jogo e do ABI $(head -1 "$G/$ID.abi"), a main e do $abi, e a recompilacao pede 10 GB livres: ha $(livre) GB)"
+        box "$T" "./build/scarletnx -r $R/data/.cache/scarletnx/work/Game" > "$B/recompile.txt" 2>&1 ||
+            fim "FALHOU (a recompilacao do jogo falhou no mini-server)"
+    fi
+    game "$B/run.log"
+fi
+git -C "$T" apply --index "$D" || fim "FALHOU (o patch nao aplicou)
+base ${MAIN:0:8}, patch $D"
+build "$O/build.txt" || fim "FALHOU (o build falhou)
+base ${MAIN:0:8}, patch $D"
+tests "$O/ctest.txt"
+novos=$(comm -23 "$O/ctest.txt.falhas" "$B/ctest.txt.falhas" | tr '\n' ' ')
+if [ -n "$novos" ]; then fim "FALHOU (o patch quebrou: $novos)
+base ${MAIN:0:8}, patch $D, filtro todos"; fi
+antigos=$(tr '\n' ' ' < "$O/ctest.txt.falhas")
+printf 'PASSOU %s\nbase %s, patch %s, filtro todos\n' "${antigos:+(so falhas que ja existem no main: $antigos)}" "${MAIN:0:8}" "$D" > "$O/teste.txt"
+if grep -qE '^[-+].*#define SNX_ABI\b' "$D"; then
+    echo "o PR muda o SNX_ABI, e o jogo precisa ser recompilado com ele (o jogo com o PR ficou de fora)" > "$O/pulado.txt"
+else
+    game "$O/run.log"
+fi
+echo DONE > "$O/DONE"
