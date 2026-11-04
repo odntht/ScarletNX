@@ -893,7 +893,8 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com `xcrun devicectl device info details --device $UDID` (com limite 30) e tentar ate mais 2 vezes. So depois disso gravar o .parou com o erro do devicectl
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:autorun-repete
-- **M110**, aberta: o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `snx-etapas.sh:1083-1098`. As novas tentativas rodam depois de `ta=$(date +%s)` (`snx-etapas.sh:1060`) e antes do launch do app. Com isso, o `duracao.txt` (`snx-etapas.sh:1235`) passa a contar a espera das tentativas, e o `classify.py` pode dar uma morte falsa. **O que quebra:** 1. O coment)
+- **M110**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: at stage 4 the round has no valores.txt (stage 6 writes it) and no investigacao.json (stage 5 writes it), so "the files of stage 4" do not exist, and plan.py is not shown, so the files do not show whi): o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
   - arquivo: snx-etapas.sh
