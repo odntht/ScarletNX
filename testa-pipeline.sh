@@ -253,6 +253,33 @@ print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
+# M112: um critico sem memoria para o modelo local vai para o Opus, o segundo critico sem memoria fica de fora, e o modo
+# programa do critic.py (que testa o modelo que ele nomeia) espera sem limite e nunca troca o modelo
+if [ -f "$HERE/critic.py" ]; then
+    casos=$((casos + 1))
+    python3 -I - "$HERE" > "$OUT/criticos.txt" 2>&1 <<'PY'
+import sys; sys.path.insert(0, sys.argv[1])
+import memoria_mac as mm, oc
+calls = []
+mm.log = lambda *a: None; mm.na_tela = lambda *a: None
+oc.ask_claude = lambda p, models, **k: (calls.append(models[0]) or '{"contradictions": [{"item": "step 1", "line": "L1", "why": "x"}], "values_agree_with_log": true, "values_reason": "r", "changed_code_runs": true, "runs_reason": "r"}', models[0])
+import critic
+mm.espera = lambda name, max_janelas=None: False if max_janelas else True
+plan = {"hypothesis": "h", "steps": ["s"], "verify": "v"}
+kept, each = critic.critique_all(["big:35b", "other:26b"], plan, {"L1": "a line"})
+print("plano: leram", list(each), "opus", calls, "contradicoes", len(kept))
+votes = critic.critique_patch(["big:35b", "other:26b"], "v", "diff", "code", {"L1": "x"})
+print("patch: votaram", list(votes), "opus", len(calls))
+seen = []
+mm.espera = lambda name, max_janelas=None: seen.append(max_janelas) or True
+critic.ask = lambda *a: {"contradictions": []}
+critic.critique_all(["big:35b"], plan, {"L1": "a"}, fallback=False)
+print("modo programa: limite", seen)
+PY
+    printf '%s\n' "plano: leram ['big:35b'] opus ['claude-opus-5-5'] contradicoes 1" "patch: votaram ['big:35b'] opus 2" \
+        "modo programa: limite [None]" > "$OUT/criticos.esperado"
+    compara criticos "$OUT/criticos.txt" "$OUT/criticos.esperado" || falhas=$((falhas + 1))
+fi
 # o que o iOS disse da run (sistema_ios.py): o kill do log do sistema uma vez, o JetsamEvent, o MetricKit, o console
 if [ -f "$T/rodada-sistema/esperado.txt" ]; then
     casos=$((casos + 1))

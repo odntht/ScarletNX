@@ -30,7 +30,47 @@ SCHEMA = {"type": "object", "properties": {"contradictions": {"type": "array", "
 EXAMPLE = '{"contradictions": [{"item": "step 2", "line": "L3", "why": "text"}]}'
 
 
+OPUS = "claude-opus-5-5"
+
+
+class Skip(Exception):
+    """A critic with no room for its model, after another critic of the same plan already went to Opus."""
+
+
+def choose(model, box):
+    """The model that reads: the local one when it fits, else Opus (M108 and M112, 2026-11-04: the critics waited 25 min
+    for the memory of a 35B model). box is None in the program mode (it tests the model that it names, so it waits as
+    before), else a dict of one plan or one patch: the second critic with no room is skipped, because two Opus answers
+    to the same question add nothing. The local model is checked here, one time, and not again in a retry."""
+    mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
+    if box is None:
+        mm.espera(model)
+        return model
+    if mm.espera(model, mm.MAX_JANELAS):
+        return model
+    if box.get("opus"):
+        mm.log("critico: sem memoria para %s, e o Opus ja leu: este critico fica de fora" % model)
+        raise Skip(model)
+    box["opus"] = True
+    mm.log("critico: sem memoria para %s, o Opus le" % model)
+    mm.na_tela("Critico: sem memoria para %s, o Opus le no lugar dele" % model)
+    return "claude/" + OPUS
+
+
+def ask_opus(system, user, example):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+    from jsonfix import loads
+    text, _ = oc.ask_claude(system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example +
+                            "\n\n" + user, [OPUS], timeout=1200)
+    if not text:
+        raise RuntimeError("no answer from %s" % OPUS)
+    return loads(text)
+
+
 def ask(model, user, schema):
+    if model.startswith("claude/"):
+        return ask_opus(SYSTEM, user, EXAMPLE)
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 2048},
             # unload at once: the next critic is a large model too, and the two of them (24 + 18 GB) do not fit together
@@ -41,7 +81,6 @@ def ask(model, user, schema):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
-    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -52,11 +91,12 @@ def ask(model, user, schema):
     return loads(text)
 
 
-def critique(model, plan, lines):
+def critique(model, plan, lines, box=None):
     items = ["hypothesis: " + plan.get("hypothesis", "")]
     items += ["step %d: %s" % (k + 1, s) for k, s in enumerate(plan.get("steps", []))]
     items.append("verify: " + plan.get("verify", ""))
     user = "Log lines:\n%s\n\nThe plan:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), "\n".join(items))
+    model = choose(model, box)
     try:
         try:
             out = ask(model, user, True)
@@ -79,13 +119,19 @@ def item_key(item):
     return re.sub(r"\s+", " ", m.group(1).lower()) if m else item.strip().lower()
 
 
-def critique_all(models, plan, lines):
+def critique_all(models, plan, lines, fallback=True):
     """Each model criticizes the plan. The plan is flagged only if every model finds a contradiction, and then the
     contradictions of all of them are kept, each with the models that named its item.
     Why: on 2026-10-29 one critic read a thread wait ("waiting on am:gpu error") as a GPU error and made up a
     contradiction. A rule that kept only the items that both critics named lost 2 true contradictions of 6, because
     the critics often name different steps of the same wrong plan. Returns (kept, every model's own list)."""
-    each = {m: critique(m, plan, lines) for m in models}
+    box = {} if fallback else None
+    each = {}
+    for m in models:
+        try:
+            each[m] = critique(m, plan, lines, box)
+        except Skip:   # no vote: the plan is judged by the critics that read it
+            pass
     if not each or not all(each.values()):
         return [], each
     kept, seen = [], {}
@@ -106,7 +152,7 @@ if __name__ == "__main__":
         plan = json.load(open(path))
         t = time.time()
         try:
-            found = critique_all(models, plan, plan["lines"])[0]
+            found = critique_all(models, plan, plan["lines"], fallback=False)[0]
             print(json.dumps({"plan": path.rsplit("/", 1)[-1], "s": round(time.time() - t), "found": found},
                              ensure_ascii=False), flush=True)
         except Exception as e:
@@ -129,6 +175,8 @@ PATCH_EXAMPLE = ('{"values_agree_with_log": true, "values_reason": "text", "chan
 
 
 def ask_patch(model, user, schema):
+    if model.startswith("claude/"):
+        return ask_opus(PATCH_SYSTEM, user, PATCH_EXAMPLE)
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
             # unload at once: the next critic is a large model too, and the two of them (24 + 18 GB) do not fit together
@@ -139,7 +187,6 @@ def ask_patch(model, user, schema):
         body["format"] = PATCH_SCHEMA
     else:
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
-    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -155,15 +202,19 @@ def critique_patch(models, values, diff, code, lines):
     that answered says no."""
     user = ("Log lines:\n%s\n\nValues in this run (by the patch's author):\n%s\n\nThe code before the patch:\n%s\n\n"
             "The patch:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), values or "(none given)", code, diff))
-    out = {}
+    out, box = {}, {}
     for m in models:
         try:
+            mc = choose(m, box)
+        except Skip:
+            continue
+        try:
             try:
-                out[m] = ask_patch(m, user, True)
+                out[m] = ask_patch(mc, user, True)
             except urllib.error.HTTPError as e:
                 if e.code != 501:
                     raise
-                out[m] = ask_patch(m, user, False)
+                out[m] = ask_patch(mc, user, False)
         except Exception as e:  # a broken JSON or a failed request: this critic does not vote
             out[m] = {"error": str(e)[:120]}
     return out

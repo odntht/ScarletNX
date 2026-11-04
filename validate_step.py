@@ -99,7 +99,13 @@ def ask_local(prompt, model, timeout=900):
     body = {"model": model, "stream": False, "think": False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
             "messages": [{"role": "user", "content": prompt}]}
-    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
+    mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
+    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
+        # M112: no room for the local reviewer in MAX_JANELAS windows: Opus reviews, and the caller sees its name
+        mm.log("revisor: sem memoria para %s, o Opus revisa" % model)
+        mm.na_tela("Revisor: sem memoria para %s, o Opus revisa no lugar dele" % model)
+        text, _ = oc.ask_claude(prompt, ["claude-opus-5-5"], timeout=1200)
+        return (text.strip(), "claude/claude-opus-5-5") if text else (None, None)
     req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:
