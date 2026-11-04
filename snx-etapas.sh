@@ -2384,6 +2384,14 @@ etapa_auto() {
         local pv
         AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
         pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
+        # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
+        # over Wi-Fi. The read 8 min later got the log
+        local k
+        for k in 1 2 3; do
+            [ -s "${pv}game.log" ] && break
+            sleep 10
+            phone_get "Library/scarletnx/state/recompiled/$gid/$gid.log" "${pv}game.log" || :
+        done
         if [ ! -s "${pv}game.log" ]; then
             erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
             info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
