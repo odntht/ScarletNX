@@ -5,7 +5,8 @@
 # Fernando, 2026-11-03: the Mac uses 16.5 GB with only the Conductor open, so below 19 GB nothing else of his is open
 # (the first rule, peak plus the model at 30 GB at most, let no critic run). A model that Ollama has loaded already
 # runs at once: its memory is in the peak. A model of 9B or less runs at once.
-# Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off.
+# Env: SNX_MEM_PISO_GB (19), SNX_MEM_JANELA_S (300), SNX_MEM_AMOSTRA_S (15), SNX_MEM_GATE=0 turns it off, and so does
+# the file .trava-memoria-desligada beside this one.
 # The lines of each wait go to stderr and to memoria_mac.log beside this file.
 import json, os, re, subprocess, sys, time, urllib.request
 
@@ -59,9 +60,18 @@ def log(text):
         pass
 
 
+# the gate off while this file exists (Fernando, 2026-11-04: "pode ignorar a trava de memoria"): a pass that runs
+# already keeps its environment, so SNX_MEM_GATE=0 cannot reach it. The wait checks it again at each window
+DESLIGA = os.path.join(HERE, ".trava-memoria-desligada")
+
+
+def desligada():
+    return os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA)
+
+
 def espera(name):
     """Return when the model fits. Never raises: a fault of this check must not stop a round."""
-    if os.environ.get("SNX_MEM_GATE") == "0":
+    if desligada():
         return
     try:
         info = modelo(name)
@@ -72,6 +82,9 @@ def espera(name):
         return
     b, size, loaded = info
     while True:
+        if desligada():
+            log("%s: a trava esta desligada (%s), roda" % (name, os.path.basename(DESLIGA)))
+            return
         pico, fim = 0, time.time() + JANELA
         while True:
             pico = max(pico, usada())
