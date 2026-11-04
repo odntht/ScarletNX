@@ -835,7 +835,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs) e o PR 3 vezes. MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (ex.: main 2/3, PR 1/3)
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-base-repetida
-- **M103**, aberta: um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
+- **M103**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: nenhum dos dois arquivos lê ou cita o patch.diff, então o caminho dele na pasta do PR e o formato dele não aparecem aqui. Faltam o arquivo e o formato para separar os PRs sem mudança em src/ e cmake/.): um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
   - arquivo: testar-prs.sh, pr_relatorio.py
