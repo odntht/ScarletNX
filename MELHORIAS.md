@@ -1012,7 +1012,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a resposta do modelo cita outro arquivo do pipeline como lugar do conserto, ler esse arquivo e pedir o patch de novo com ele no contexto. Aceitar como alvo também os arquivos de etapas/, e não só os da lista fixa. Só descartar quando o modelo disser que a melhoria não vale.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o aplica_melhoria.py deve levar a melhoria para o arquivo certo quando
-- **M125**, aberta: O teste novo deve compilar com os mesmos include dirs do alvo do runtime, porque o build do teste não acha o volk.h.
+- **M125**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the target that contains src/nx/gpu/vk, which is `snx_vk`. `snx_vk` is an OBJECT library (`snx_component` in src/nx/CMakeLists.txt:31-34), so if a test links it, the test gets all the ): O teste novo deve compilar com os mesmos include dirs do alvo do runtime, porque o build do teste não acha o volk.h.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: write_test.py
@@ -1484,3 +1484,75 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler os commits dos passos feitos no estado da feature e comparar com o commit do app da run da etapa 1. Escrever na linha 4f os passos que o app contém e os que faltam no app.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatório quais passos da feature estão no app que rodou na 
+- **M184**, aberta: Checar no começo da rodada se o workspace está na branch iphone, em vez de descobrir isso só na etapa 10, depois de 53 min de trabalho.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:33
+  - mudanca: Expor uma função que confere a branch do workspace e chamar essa função no início da rodada pelo snx-etapas.sh. Se a branch não for iphone, parar com PAROU e a causa, ou criar uma worktree na branch iphone para o commit.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar no começo da rodada se o workspace está na branch iphone, em ve
+- **M185**, aberta: Quando a resposta do testador não tem as duas seções, pedir de novo ao mesmo modelo uma vez com o erro de formato, em vez de seguir sem teste novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:28
+  - mudanca: No ponto que detecta a falta das duas seções, montar uma segunda chamada com a resposta anterior e a regra do formato. Gravar a resposta bruta das duas chamadas num arquivo e citar o arquivo na linha do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a resposta do testador não tem as duas seções, pedir de novo ao
+- **M186**, aberta: Mandar ao revisor do patch (7v) a objeção do revisor do plano (4v), para ele não aprovar um patch que trata só a parte da memória que o 4v disse que não explica o jetsam.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:26
+  - mudanca: Ler o texto do PROBLEMA do 4v da rodada e pôr esse texto no prompt do 7v e do 9b. Pedir ao revisor que diga se o diff responde a cada objeção ou se a objeção continua aberta.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao revisor do patch (Nv) a objeção do revisor do plano (Nv), pa
+- **M187**, aberta: O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com o crescimento da memória antes da morte, para um plano que explica 190 de 1390 MiB não passar na checagem.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:16
+  - mudanca: Pedir no prompt do plan.py um campo de economia estimada em MiB por passo, com base em memoria.txt. Na checagem, marcar problema quando a soma é menor que metade do crescimento da memória medido antes da falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o planejador deve dizer quantos mib cada passo do plano economiza e co
+- **M188**, aberta: A checagem do plano deve achar um passo que pede um código que já existe na linha citada, como o passo 4 que o 4v achou em cmd.c:430.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:21
+  - mudanca: Para cada passo com trecho novo, ler as linhas citadas do arquivo e comparar com o trecho que o passo pede. Se o trecho já está no código, marcar o passo como problema na checagem e mandar ao planejador antes do 4v.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve achar um passo que pede um código que já exis
+- **M189**, aberta: O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:30
+  - mudanca: Usar os picos das runs da base que o histórico já tem com o mesmo app, ou rodar a base mais vezes, e comparar com a mediana. Gravar na linha o número de runs de cada lado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito deve comparar o pico do footprint com mais de uma run sem o
+- **M190**, aberta: O veredito deve comparar o tempo até a morte com e sem o patch, porque 119 s contra 52 s é um sinal que a linha mostra só como motivo para não comparar o fps.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:30
+  - mudanca: Para KILLED_BY_SYSTEM, calcular o tempo de jogo até a morte em cada run e gravar a mediana dos dois lados na linha do veredito. Usar esse tempo como segundo critério de MELHOROU, junto do pico do footprint.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito deve comparar o tempo até a morte com e sem o patch, porque
+- **M191**, aberta: Gravar no diário da falha a objeção do 4v que o patch não resolveu, para a rodada seguinte, que parte do patch, procurar os outros ~1200 MiB e não voltar ao ring.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: memoria.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:35
+  - mudanca: No fim da rodada, adicionar ao diário uma entrada com o lugar do patch aplicado e o texto da objeção do 4v. Pôr essa entrada nos fatos do planejador da rodada seguinte como hipótese aberta.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no diário da falha a objeção do Nv que o patch não resolveu, pa
+- **M192**, aberta: Ligar a issue #832 dos descriptor pools ao plano quando a memória que falta explicar é parecida com a da issue, porque a dica não entrou nos lugares do plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:10
+  - mudanca: Devolver com cada issue o arquivo e a função que ela cita. O plan.py deve pedir ao planejador que diga, para a issue de nota mais alta, por que o plano usa ou não usa esse lugar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
