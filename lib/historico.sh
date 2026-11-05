@@ -106,6 +106,8 @@ painel() {
         s=$((s + n * ($(painel_tempo 7) + $(painel_tempo 8) + $(painel_tempo 9)))); }
     fim=$(date -r $((agora + s)) +%H:%M)
     nome=${PAINEL_NOMES[$e]}
+    TITULO_RODADA="R${volta:-?}"
+    titulo_janela "$e/10 $nome"
     printf '\n%s+-- %s | %s | rodada %s de %s | %s%s\n' "$B" "${AUTO_JOGO:-?}" "$TARGET" "${volta:-?}" "${maxv:-10}" "$(date +%H:%M)" "$N"
     printf '%s|%s Etapa %s de 10: %s\n' "$B" "$N" "$e" "$nome"
     printf '%s|%s Verificando: %s\n' "$B" "$N" "$o_que"

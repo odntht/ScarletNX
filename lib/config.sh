@@ -90,7 +90,34 @@ mkdir -p "$RODADAS"
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
 # alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
 alvo_nome() { case ${TARGET:-ios} in ios) echo iPhone ;; sim) echo 'simulador de iOS' ;; *) [ "${SNX_SW2:-0}" = 1 ] && echo 'Mac (Switch 2)' || echo Mac ;; esac; }
-titulo() { printf '\n%s== %s ==%s\n' "$B" "$*" "$N"; }
+# o titulo da janela do Terminal (Fernando, 2026-11-05): o caminho dos menus (SNX_TITULO, que os scripts de dentro
+# herdam), a rodada e a etapa. Vai direto ao tty, porque a saida passa pelo lib/hora.pl
+TITULO_JANELA=${SNX_TITULO:-} TITULO_RODADA=""
+titulo_janela() {
+    local t=${TITULO_JANELA:-ScarletNX Etapas}
+    [ -n "$TITULO_RODADA" ] && t="$t · $TITULO_RODADA"
+    [ -n "${1:-}" ] && t="$t · $1"
+    { printf '\033]0;%s\007' "$t" > /dev/tty; } 2>/dev/null || :
+}
+titulo_mais() {
+    # o semi-automatico pergunta o jogo em mais de uma etapa: uma parte que ja esta no titulo nao entra de novo
+    case " · $TITULO_JANELA · " in *" · $1 · "*) titulo_janela; return 0 ;; esac
+    TITULO_JANELA="${TITULO_JANELA:+$TITULO_JANELA · }$1"; export SNX_TITULO=$TITULO_JANELA; titulo_janela
+}
+titulo_zera() { TITULO_JANELA="" TITULO_RODADA=""; export SNX_TITULO=""; titulo_janela; }
+# jogo_curto ID [NOME]: o apelido do jogo (game-A, game-J) quando game_id tem um, senao o nome, com no maximo 24 letras
+jogo_curto() {
+    local a
+    for a in game-I game-A game-F game-H game-M game-J game-E game-W game-B; do
+        [ "$(game_id "$a" 2>/dev/null)" = "$1" ] && { echo "$a"; return; }
+    done
+    printf '%s\n' "$(printf '%s' "${2:-$1}" | cut -c1-24)"
+}
+# titulo: o cabecalho de uma etapa na tela. "Etapa 8: testador (...)" tambem vai ao titulo da janela, sem o parenteses
+titulo() {
+    printf '\n%s== %s ==%s\n' "$B" "$*" "$N"
+    case $* in Etapa*) titulo_janela "${*%% (*}" ;; esac
+}
 info() { printf '%s%s%s\n' "$D" "$*" "$N"; }
 ok() { printf '%s%s%s\n' "$G" "$*" "$N"; }
 aviso() { printf '%s%s%s\n' "$Y" "$*" "$N"; }

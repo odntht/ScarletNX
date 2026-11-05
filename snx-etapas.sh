@@ -19,6 +19,14 @@ caffeinate -dimsu -w $$ &
 export SNX_SINK_PID=${SNX_SINK_PID:-$$}
 if [ -z "${SNX_HORA:-}" ]; then
     export SNX_HORA=1
+    # o titulo da janela sem o tamanho e sem o caminho do shell (Fernando, 2026-11-05): so a aba deste tty. O nome do
+    # processo e a pasta so saem no perfil do Terminal (Ajustes > Perfis > Janela > Titulo)
+    T_TTY=$(tty 2>/dev/null)
+    case $T_TTY in /dev/*) osascript -e 'on run a' -e 'tell application "Terminal"' -e 'repeat with w in windows' \
+        -e 'repeat with t in tabs of w' -e 'if tty of t is item 1 of a then' -e 'set title displays window size of t to false' \
+        -e 'set title displays shell path of t to false' -e 'set title displays device name of t to false' \
+        -e 'set title displays custom title of t to true' -e 'end if' -e 'end repeat' -e 'end repeat' -e 'end tell' -e 'end run' \
+        "$T_TTY" > /dev/null 2>&1 & ;; esac
     # uma linha sem fim (uma pergunta) e meio segundo sem texto: a pessoa respondeu, e o Enter dela foi direto para o
     # Terminal. O texto seguinte comeca uma linha nova. A hora vai so na primeira linha de um bloco (um menu, um painel):
     # as linhas que chegam no mesmo segundo levam espacos no lugar dela (Fernando, 2026-11-04)
@@ -57,6 +65,7 @@ escolhe_loop() {
     LOOP="" EXPLORA=""
     [ "$ESCOLHA" = 2 ] && LOOP=1
     [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
+    case $ESCOLHA in 2) titulo_mais "Fix Round" ;; 3) titulo_mais "Explore Round" ;; *) titulo_mais "Normal Round" ;; esac
     # Fernando, 2026-11-02: no exploratorio, o jogo pode jogar sozinho com o roteiro (roteiros/<id>.ini: os botoes e o
     # nome), em todas as plataformas -> JOGA. Sem a pergunta (os outros modos), cada plataforma faz o de sempre
     JOGA=""
@@ -66,6 +75,7 @@ escolhe_loop() {
             "Nao: sem entrada, o jogo fica na tela em que abre"
         JOGA=0
         [ "$ESCOLHA" = 1 ] && JOGA=1
+        if [ "$JOGA" = 1 ]; then titulo_mais AutoPlay; else titulo_mais "Manual Play"; fi
     fi
     return 0
 }
@@ -79,12 +89,14 @@ escolhe_senha() {
     SEM_SENHA="" SEM_JIT=""
     [ "$ESCOLHA" = 2 ] && SEM_SENHA=1
     [ "$ESCOLHA" = 3 ] && SEM_SENHA=1 SEM_JIT=1
+    case $ESCOLHA in 2) titulo_mais "No Passcode" ;; 3) titulo_mais "No JIT" ;; *) titulo_mais Passcode ;; esac
     return 0
 }
 # o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o game-A, depois o script dessa plataforma (Fernando,
 # 2026-10-30). Os scripts usam a escala de modelos (locais, online gratis, Claude Code), e cada alvo espera o lock dele
 plataforma() {
     while true; do
+        titulo_zera
         titulo "ScarletNX Etapas"
         # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
@@ -93,12 +105,15 @@ plataforma() {
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
             "Teorias  -  comparar as variantes de uma ideia (testar-teorias.sh, so o relatorio)" "Sair"
         local onde=$ESCOLHA script
+        case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
+        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Teorias ;; esac
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 6 ]; then
             menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "mini-server (Debian, HD 520, so o game-A)" "Voltar"
             local alvo
             case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; 4) alvo=mini ;; *) continue ;; esac
+            case $alvo in ios) titulo_mais iOS ;; sim) titulo_mais Simulador ;; macos) titulo_mais MacOS ;; mini) titulo_mais "mini-server · game-A" ;; esac
             if [ "$alvo" = mini ]; then
                 # sem pedir OK (Fernando, 2026-11-04: "deixe ele rodar de forma automatizada")
                 info "No mini-server: de 20 a 40 min por PR, e mais 40 min de recompilacao do game-A quando a main muda o ABI."
@@ -123,8 +138,10 @@ plataforma() {
             menu "Qual teoria?" "${titulos[@]}" "Voltar"
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#nomes[@]} ] || continue
             teo=${nomes[$((ESCOLHA - 1))]}
+            titulo_mais "$teo"
             menu "Onde testar a teoria?" "iPhone" "macOS" "Voltar"
             case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) continue ;; esac
+            if [ "$alvo" = ios ]; then titulo_mais iOS; else titulo_mais MacOS; fi
             escolhe_jogo || continue
             eval "$(python3 -I "$HERE/teorias.py" le "$teo")"
             local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90

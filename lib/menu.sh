@@ -55,6 +55,7 @@ escolhe_jogo() {
     [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
     JOGO=${ids[$((ESCOLHA - 1))]}
     info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
+    titulo_mais "$(jogo_curto "$JOGO" "${nomes[$((ESCOLHA - 1))]}")"
 }
 # escolhe_jogo_sw2 -> JOGO: um menu com os jogos de Switch 2 ja extraidos em $SW2_DATA/cache/work/04* (common.sh)
 escolhe_jogo_sw2() {
@@ -65,6 +66,7 @@ escolhe_jogo_sw2() {
     [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
     JOGO=${ids[$((ESCOLHA - 1))]}
     info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
+    titulo_mais "$(jogo_curto "$JOGO" "${nomes[$((ESCOLHA - 1))]}")"
 }
 pergunta_jogo() {
     # sem o modo automatico, a lista da pasta dos NSPs
