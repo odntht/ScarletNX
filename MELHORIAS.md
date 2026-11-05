@@ -979,7 +979,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o jogo roda até o limite de tempo e o log não tem a falha de antes, emitir um veredito próprio (por exemplo SOBREVIVEU) com o tempo de jogo. Se a causa da falta de resultado é outra, escrever essa causa na linha do relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:classificar como resultado uma run que chega ao fim do tempo sem a fal
-- **M121**, aberta: Fazer a linha PROXIMA contar o MUDOU recusado no 9b à parte e rodar primeiro os patches da fila de candidatos, em vez de dizer que nenhum gerador mudou a falha e gerar tudo de novo.
+- **M121**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The PROXIMA line comes from `etapas/auto.sh:763`, not from `snx-etapas.sh`, which only greps it at line 130. The candidate queue also runs in `etapas/auto.sh:507-509`, after stages 4 to 6, so running ): Fazer a linha PROXIMA contar o MUDOU recusado no 9b à parte e rodar primeiro os patches da fila de candidatos, em vez de dizer que nenhum gerador mudou a falha e gerar tudo de novo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: snx-etapas.sh
@@ -1412,3 +1412,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Medir o tempo do build e do ctest de cada passo e contar os arquivos que o build compilou. Escrever os dois tempos e a contagem na linha do relatório, para mostrar quando um passo força um build completo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de cada passo da feature deve gravar o tempo do build e se o b
+- **M175**, aberta: Numa rodada de feature em que nenhum passo novo passou desde a rodada anterior, pular o jogo da etapa 1, porque o app é o mesmo e o log não traz dado novo para o passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:3
+  - mudanca: Antes da etapa 1, ler features/estado/<n>.md e comparar o número de passos feitos com o da rodada anterior. Se o número não mudou, reusar o game.log da rodada anterior e não rodar o jogo no iPhone.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:numa rodada de feature em que nenhum passo novo passou desde a rodada 
+- **M176**, aberta: Quando o build do passo da feature falha com um modelo, tentar o mesmo passo com um segundo modelo na mesma rodada, em vez de terminar a rodada com um único modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
+  - mudanca: Ter uma lista de modelos para o passo da feature. Se o build falha com o primeiro modelo, chamar o modelo seguinte da lista com o mesmo passo e o erro do compilador, até um limite de 2 modelos por rodada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o build do passo da feature falha com um modelo, tentar o mesmo
+- **M177**, aberta: A linha do passo da feature deve citar o título do passo e os arquivos que ele muda, porque a linha diz só o número do passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
+  - mudanca: Ler o título e os arquivos do passo em features/estado/<n>.md. Escrever os dois na linha do relatório, depois do número do passo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do passo da feature deve citar o título do passo e os arquivos
+- **M178**, aberta: Tirar o prefixo repetido do título da feature na linha do relatório.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:12
+  - mudanca: Antes de escrever a linha, remover do título da issue o prefixo 'Feature #<n>:' quando ele existe, porque a linha já escreve 'feature #<n>:'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar o prefixo repetido do título da feature na linha do relatório.
+- **M179**, aberta: Juntar numa linha só as duas linhas do histórico que dão o mesmo número de tentativas.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:7
+  - mudanca: Escrever uma linha só com o número de tentativas, a data da primeira tentativa e o nome do diário da falha, em vez de uma linha para as tentativas e outra para o diário.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:juntar numa linha só as duas linhas do histórico que dão o mesmo númer
