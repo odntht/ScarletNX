@@ -1092,3 +1092,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Junto do voto da maioria, escrever o nome do modelo que discordou e a classe dele na linha do analista e num campo 'classe_minoria' do scan.json. O plan.py pode ler esse campo e citar a outra hipotese no plano.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio e no scan a classe do modelo que discordou, para q
+- **M135**, feita (commit c7456f4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:12
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
+- **M136**, aberta: A investigação deve escrever cada valor que falta como módulo+offset, no mesmo formato do resumo (sdk+9c998), porque a medição recebe endereços absolutos e um nome de função que ela pode não achar no processo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:11
+  - mudanca: No prompt e na validação da saída da investigação, exigir para cada condição um campo pc no formato <módulo>+<offset hex> e um campo do que ler (registrador, retorno ou memória). Recusar a condição que só tem nome de símbolo ou endereço sem módulo, e pedir de novo ao modelo antes de passar para a medição.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação deve escrever cada valor que falta como módulo+offset, 
+- **M137**, aberta: Na parada da medição, copiar para o relatório as últimas linhas do medicao.log e o motivo, em vez de só mandar ler o arquivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:12
+  - mudanca: Antes de gravar a linha PAROU, ler as últimas 15 linhas do medicao.log e a última linha de print. Gravar essas linhas no relatorio.md dentro de um bloco de código, junto da condição que não teve valor.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:na parada da medição, copiar para o relatório as últimas linhas do med
+- **M138**, aberta: Quando a medição não grava valores, seguir para os geradores com o plano da etapa 4, que já passou na checagem, em vez de jogar fora 2237 s de plano e investigação.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:10
+  - mudanca: Se a medição falhar e o plano.json da etapa 4 tiver lugares e 0 problemas, gravar um aviso no relatório e chamar a etapa dos geradores com esse plano. Parar a rodada só se o plano não tiver lugar válido.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a medição não grava valores, seguir para os geradores com o pla
+- **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:6
+  - mudanca: Quando a medição falha, gravar no diário da falha a lista de condições pedidas e o motivo da falha. Passar essa lista para o investigate.py, com a instrução de trocar cada condição já falhada por outra no mesmo lugar ou de marcar como não mensurável.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
+- **M140**, aberta: A busca de issues parecidas deve usar a classe do analista e o offset no módulo, e não só a palavra svcBreak, porque as dicas vieram de jogos e falhas diferentes.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:8
+  - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
