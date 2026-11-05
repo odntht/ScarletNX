@@ -212,6 +212,13 @@ etapa_auto() {
             local primeiro
             primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
+            local segundo
+            segundo=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
+            if [ "$segundo" != "$primeiro" ] && [ ! -s "${segundo}game.log" ] && [ -s "${primeiro}game.log" ]; then
+                aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
+                rm -rf "$segundo"
+            fi
             AUTO_PICK=2 etapa_log
             local s1 s2
             s1=$("$SCAN_BIN" --scan-log "${primeiro}game.log" 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin).get('signature') or '')")

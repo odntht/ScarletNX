@@ -218,7 +218,9 @@ jogar_mac() {
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
     cp -p "$g/$gid" "$HOME/snx-lab/iphone/runtime-de-antes-$gid"
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
-    cp "$rt" "$g/$gid"
+    # um arquivo novo e um mv, nunca um cp por cima: o macOS guarda a assinatura do executavel pelo vnode, e um cp no
+    # mesmo inode logo depois de outro deu "Killed: 9" na 2a execucao da etapa 1 (2026-11-04 23:19, 2026-11-05 08:05)
+    cp "$rt" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"
     : > "$DATA/state/recompiled/$gid/$gid.log" 2>/dev/null || :
     # os modelos do Ollama saem da memoria antes do jogo: eles ocupam de 12 a 24 GB da memoria unificada, e o
     # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
@@ -229,7 +231,7 @@ jogar_mac() {
     ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
         nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
             ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 )
-    cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid"   # o runtime de antes volta sempre
+    cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
     [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
