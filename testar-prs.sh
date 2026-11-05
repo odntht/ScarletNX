@@ -50,8 +50,9 @@ for pr in ${prs[@]+"${prs[@]}"}; do
     fi
     { printf '\n'; cat "${run}RELATORIO.md"; printf '\nPasta: %s\n' "$run"; } >> "$passada/RELATORIO.md"
     echo "== $(date +%H:%M) PR #$pr: $(sed -n 's/^- veredito: //p; s/^- etapa 8 (build e ctest): //p' "${run}RELATORIO.md" | tail -1)" | tee -a "$passada/passada.log"
-    # so um PR que chegou ao fim da etapa 8 conta como testado: um gh sem rede tenta de novo na proxima passada
-    [ -s "${run}teste.txt" ] && printf '%s\t%s\t%s\t%s\n' "$pr" "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['headRefOid'][:8])" "${run}pr.json")" \
+    # so um PR que chegou ao fim da etapa 8 conta como testado: um gh sem rede tenta de novo na proxima passada.
+    # Uma falha da maquina (arvore suja, main, disco, build da main, recompilacao) tambem tenta de novo.
+    [ -s "${run}teste.txt" ] && ! grep -qE 'tem mudancas|nao chegou ao mini-server|GB livres|build da main falhou|recompilacao' "${run}teste.txt" && printf '%s\t%s\t%s\t%s\n' "$pr" "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['headRefOid'][:8])" "${run}pr.json")" \
         "$TARGET" "$id" >> "$HERE/prs/testados.tsv"
 done
 echo "== $(date +%H:%M) fim da passada: $passada/RELATORIO.md" | tee -a "$passada/passada.log"
