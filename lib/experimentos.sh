@@ -240,14 +240,27 @@ rodada_feature() {
         case $check in ctest\ *) filtro=${check#ctest }; filtro=${filtro%% *} ;; esac
         ok_passo=""
         rm -f "$RUN/feature-erro.txt"
+        # o erro da ultima tentativa deste passo, de uma rodada de antes: sem ele, o Opus deu 3 rodadas seguidas a mesma
+        # resposta sem o #include <errno.h> (#836, passo 4, 2026-11-05). So vale para o mesmo passo
+        [ -s "$est-erro-$n.txt" ] && cp "$est-erro-$n.txt" "$RUN/feature-erro.txt"
         for g in $(geradores_do_nivel); do
             m=$(printf '%s' "${MODELOS[$((g - 1))]}" | sed -E 's|.*/||; s|:.*||')
             painel 7 "o $m escreve o passo $n da feature #$issue ($file)"
-            python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" > "$RUN/feature-passo.txt"
-            rm -f "$RUN/patch.diff"
-            # shellcheck disable=SC2086
-            SNX_PASSO=$RUN/feature-passo.txt python3 -I -B "$HERE/gen_patch.py" "${MODELOS[$((g - 1))]}" "$RUN" "$FEATWT" $spec \
-                > "$RUN/feature-gen-$n-$m.txt" 2>&1
+            local volta pend
+            for volta in 1 2; do
+                python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" > "$RUN/feature-passo.txt"
+                rm -f "$RUN/patch.diff"
+                # shellcheck disable=SC2086
+                SNX_PASSO=$RUN/feature-passo.txt python3 -I -B "$HERE/gen_patch.py" "${MODELOS[$((g - 1))]}" "$RUN" "$FEATWT" $spec \
+                    > "$RUN/feature-gen-$n-$m.txt" 2>&1
+                # uma resposta que deixa blocos para depois ("Ainda pendente neste passo (2 blocos)", 2026-11-05): o mesmo
+                # modelo escreve o passo inteiro de novo, uma vez, com o que ele mesmo disse que faltou
+                pend=$(python3 -I "$HERE/feature.py" pendente "$RUN/patch-reply.md" 2>/dev/null)
+                [ -n "$pend" ] && [ "$volta" = 1 ] || break
+                { printf 'Your last answer wrote only a part of this step. It said that these parts were still to do:\n%s\n' "$pend"
+                  printf 'Write the whole step now, with a block for each change. Leave nothing for later.\n'; } > "$RUN/feature-erro.txt"
+                rel "4f. passo $n, $m: a resposta deixou blocos para depois, o modelo escreve o passo de novo"
+            done
             if [ ! -s "$RUN/patch.diff" ] || ! git -C "$FEATWT" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
                 { printf 'The model gave no change that applies. %s\n' "$(tail -1 "$RUN/feature-gen-$n-$m.txt")"
                   cat "$RUN/patch-check.txt" 2>/dev/null; } | head -8 > "$RUN/feature-erro.txt"
@@ -265,6 +278,7 @@ rodada_feature() {
             fi
             if grep -q '^PASSOU' "$RUN/teste.txt"; then
                 cp "$RUN/patch.diff" "$est.diff"
+                rm -f "$est-erro-$n.txt"
                 python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $(head -1 "$RUN/teste.txt")"
                 rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $(head -1 "$RUN/teste.txt")"
                 ok_passo=1; break
@@ -274,6 +288,7 @@ rodada_feature() {
             feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao voltou aos passos feitos"; return 1; }
         done
         if [ -z "$ok_passo" ]; then
+            cp "$RUN/feature-erro.txt" "$est-erro-$n.txt" 2>/dev/null || :   # a proxima rodada le o erro deste passo
             python3 -I "$HERE/feature.py" marca "$issue" falhou "$n" "$(head -1 "$RUN/feature-erro.txt" 2>/dev/null)"
             { printf '## %s, feature #%s: o passo %s falhou em todos os geradores do nivel %s\n' "$(date '+%H:%M')" "$issue" "$n" "${NIVEL:-1}"
               head -4 "$RUN/feature-erro.txt" 2>/dev/null; printf '\n'; } >> "$RUN/tentativas.txt"

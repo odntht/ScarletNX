@@ -331,6 +331,18 @@ def mark(issue, what, args):
         sys.exit("feature.py: marca ok, falhou or jogo, not %s" % what)
 
 
+def pendente(reply):
+    """The lines after the last block of an answer that say that a part of the step is still to do, or nothing. On
+    2026-11-05 Opus ended with "Ainda pendente neste passo (2 blocos): 1. #include <errno.h> ...", and the build
+    failed on that include 3 rounds in a row."""
+    text = open(reply, encoding="utf-8", errors="replace").read()
+    tail = text.rsplit(">>>>>>> NEW", 1)[-1] if ">>>>>>> NEW" in text else ""
+    m = re.search(r"(?im)^.*\b(pendente|pendentes|faltam|falta fazer|pending|still to do|not done|remaining|left for later|todo)\b.*$", tail)
+    if not m:
+        return ""
+    return "\n".join(l for l in tail[m.start():].strip().split("\n")[:12] if l.strip())
+
+
 def main(a):
     cmd = a[0] if a else ""
     if cmd == "proxima":
@@ -346,6 +358,8 @@ def main(a):
     elif cmd == "prompt":
         prompt(a[1], int(a[2]), open(a[3], encoding="utf-8", errors="replace").read().strip()
                if len(a) > 3 and os.path.exists(a[3]) else "")
+    elif cmd == "pendente":
+        print(pendente(a[1]))
     elif cmd == "marca":
         mark(a[1], a[2], a[3:])
     else:

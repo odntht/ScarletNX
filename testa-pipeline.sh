@@ -268,6 +268,19 @@ print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
+# feature.py pendente: uma resposta que deixa blocos para depois volta para o modelo (2026-11-05, #836 passo 4)
+if [ -f "$HERE/feature.py" ]; then
+    casos=$((casos + 1))
+    fp=$OUT/pendente; mkdir -p "$fp"
+    printf 'FILE: a.c\n<<<<<<< OLD\nx\n=======\ny\n>>>>>>> NEW\n\nThe change keeps the old behavior.\n' > "$fp/ok.md"
+    printf 'FILE: a.c\n<<<<<<< OLD\nx\n=======\ny\n>>>>>>> NEW\n\nAinda pendente neste passo (1 bloco):\n1. o include\n' > "$fp/pt.md"
+    printf 'FILE: a.c\n<<<<<<< OLD\nx\n=======\ny\n>>>>>>> NEW\n\nStill to do: the include of errno.h.\n' > "$fp/en.md"
+    { echo "ok: [$(python3 -I "$HERE/feature.py" pendente "$fp/ok.md")]"
+      echo "pt: [$(python3 -I "$HERE/feature.py" pendente "$fp/pt.md" | head -1)]"
+      echo "en: [$(python3 -I "$HERE/feature.py" pendente "$fp/en.md")]"; } > "$OUT/pendente.txt" 2>&1
+    printf '%s\n' "ok: []" "pt: [Ainda pendente neste passo (1 bloco):]" "en: [Still to do: the include of errno.h.]" > "$OUT/pendente.esperado"
+    compara pendente "$OUT/pendente.txt" "$OUT/pendente.esperado" || falhas=$((falhas + 1))
+fi
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
 if [ -f "$HERE/gen_patch.py" ]; then
