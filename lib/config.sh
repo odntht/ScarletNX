@@ -71,7 +71,7 @@ fi
 if [ "${SNX_SW2:-0}" = 1 ]; then
     MEU_LOCK=$HERE/testes/.lock-sw2
     export LAB_HOME=$L/home-sw2 SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-switch2
-    DATA="$LAB_HOME/Library/Application Support/scarletnx"
+    DATA=$SW2_DATA   # common.sh
 fi
 # a worktree do write_probe.py nasce aqui na primeira passada de um alvo novo
 if [ -n "${SNX_GENCHECK:-}" ] && [ ! -e "$SNX_GENCHECK/.git" ]; then
