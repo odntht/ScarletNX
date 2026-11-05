@@ -403,8 +403,14 @@ PY
         fi
         painel 6 "os valores que faltam, com os diagnosticos de probes/ no jogo"
         AUTO_PICK=$pick AUTO_PROBES=$probes etapa_medir
-        novo valores.txt || { rel "PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)"; exit 1; }
-        rel "6. medicao com$probes: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe, $(grep -c 'probe: entry' "$RUN/valores.txt") argumentos lidos da pilha"
+        # uma medicao sem valores e uma falha do lab, nao do jogo: em 2026-11-03 17:40 e 2026-11-04 23:23 (macos) o
+        # _probe-ns.patch nao aplicou na base, as probes que usam o probe_ns() nao compilaram (check_compile.py), e a rodada
+        # parou depois de 2237 s de plano e investigacao. A rodada segue sem os valores, como na 6c e na 6d
+        if novo valores.txt; then
+            rel "6. medicao com$probes: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe, $(grep -c 'probe: entry' "$RUN/valores.txt") argumentos lidos da pilha"
+        else
+            rel "6. a medicao nao gravou valores (um diagnostico que nao aplica ou nao compila na base, ou o jogo que nao abriu: veja a saida da etapa 6). A rodada segue sem eles"
+        fi
         fi
         # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
