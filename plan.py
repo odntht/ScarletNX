@@ -28,7 +28,42 @@ def hang_places(scan, src):
             for name, path, at in handlers(src, list(why))]
 
 
+def refuted_lines(tried):
+    """The lines that a patch with the verdict IGUAL removed (tentativas.txt), without spaces. A line of 5 characters
+    or less ("}", "break;") or a comment is in too many places to rule one out."""
+    out = set()
+    for block in re.split(r"(?m)^(?=## )", tried or ""):
+        if not re.match(r"## [^\n]*: IGUAL", block):
+            continue
+        for l in block.split("\n")[1:]:
+            k = re.sub(r"\s+", "", l[1:]) if l.startswith("-") and not l.startswith("---") else ""
+            if len(k) > 5 and not k.startswith(("/*", "*", "//")):
+                out.add(k)
+    return out
+
+
+def holds_refuted(x, src, refuted):
+    """The first line of place x (file, first, last) that an IGUAL patch removed, or None."""
+    try:
+        lines = open(os.path.join(src, x["file"]), encoding="utf-8", errors="replace").read().split("\n")
+        a, b = int(x["first"]), int(x["last"])
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+    return next((l.strip() for l in lines[max(0, a - 1):b] if re.sub(r"\s+", "", l) in refuted), None)
+
+
 if sys.argv[1:] == ["--self-test"]:
+    _t = ("## 10:01, qwen3.8: IGUAL: a mesma falha\nwhere: src/a.c:3, in f()\n-    if (count > 0) list_del(w);\n-}\n"
+          "+    x = 1;\n\n## 10:02, gpt-oss: MUDOU: outra falha\n-    keep_this_line();\n")
+    _r = refuted_lines(_t)
+    assert _r == {"if(count>0)list_del(w);"}, _r
+    import tempfile
+    with tempfile.TemporaryDirectory() as _d:
+        os.makedirs(os.path.join(_d, "src"))
+        open(os.path.join(_d, "src/a.c"), "w").write("int f(void) {\n    int x;\n    if (count > 0)  list_del(w);\n}\n")
+        assert holds_refuted({"file": "src/a.c", "first": 1, "last": 4}, _d, _r) == "if (count > 0)  list_del(w);"
+        assert holds_refuted({"file": "src/a.c", "first": 1, "last": 2}, _d, _r) is None
+        assert holds_refuted({"file": "src/none.c", "first": 1, "last": 2}, _d, _r) is None
     _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/snx-lab/wt-main"))
     _hp = hang_places({"hang": {"waits": [
         {"kind": "condition variable", "count": 32, "svc": "svcWaitProcessWideKeyAtomic", "wakes": "svcSignalProcessWideKey"},
@@ -595,6 +630,13 @@ for x in plan.get("places", []):
 # had removed from the places. The model took the lines from the history of attempts
 plan["fora"] = [x for x in plan.get("places", []) if x.get("outside")]
 plan["places"] = [x for x in plan.get("places", []) if not x.get("outside")]
+# a place that holds a line that a refuted patch (IGUAL) removed leaves the plan: on 2026-10-30 the plan went back to
+# sync.c:265, the line that the refuted qwen3.8 patch had removed, and the prompt had said not to plan it again
+REFUTED = refuted_lines(tried)
+for x in [x for x in plan["places"] if holds_refuted(x, src, REFUTED)]:
+    problems.append("%s:%d-%d holds a line that a refuted patch (IGUAL) removed: %s" % (
+        x["file"], x["first"], x["last"], holds_refuted(x, src, REFUTED)[:100]))
+    plan["places"].remove(x)
 # no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
 # Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
 # title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
