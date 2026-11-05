@@ -434,8 +434,16 @@ PY
             printf '%s\n' "$nova" > "$RUN/probe-auto.txt"
             if [ $rc -eq 0 ]; then
                 rel "6b. probe nova: $nova ($(head -1 "$HERE/probes/$nova.txt" | cut -c1-120))"
+                local t6b
+                t6b=$(date +%s)
                 AUTO_PICK=$(idx_probe "$nova") AUTO_PROBES="$probes $nova" etapa_medir
                 novo valores.txt && rel "6c. medicao com$probes $nova: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
+                # uma probe da 6b que nao registra nada na run dela sai da categoria: na rodada seguinte a etapa 6 a
+                # pegava de novo, e ela de novo nao registrava nada (2026-10-30, uma probe de crash.c para um travamento)
+                if [ -s "$RUN/medicao.log" ] && [ "$(stat -f %m "$RUN/medicao.log")" -ge "$t6b" ] &&
+                    ! python3 -I "$HERE/write_probe.py" --logou "$HERE/probes/$nova" "$RUN/medicao.log" "$cat" "$(basename "$RUN")"; then
+                    rel "6c. a probe $nova nao registrou nada na primeira run: ela sai da categoria $cat (probes/$nova.txt)"
+                fi
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
                 rel "5c. investigacao com os valores novos: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"

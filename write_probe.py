@@ -37,7 +37,37 @@ def thread_report(text):
     return text[a:e + 2] if 0 <= a < b and e > 0 else text[:9000]
 
 
+def logged(patch, log):
+    """The log has a line of the probe: the fixed text of one of its LOG("probe: ...") calls. A probe whose text is
+    all values ("probe: %s") counts as logged: nothing tells."""
+    fixed = [m.strip() for m in re.findall(r'LOG\w*\s*\(\s*"(probe:[^"%\\]*)', patch) if len(m.strip()) >= 8]
+    return not fixed or any(f in log for f in fixed)
+
+
+def leave_category(txt, category, round_name):
+    """The .txt of a probe that logged nothing in its first run, without the name of the category: step 6 picks a
+    probe by that name (2026-10-30: a crash.c probe for a hang came back in the next round, and logged nothing again)."""
+    keep = [l for l in txt.split("\n") if l.strip() and category not in l]
+    return "\n".join(keep + ["Logged nothing in its first run, for %s in round %s." % (category.lower(), round_name)]) + "\n"
+
+
+# write_probe.py --logou PROBE LOG CATEGORY ROUND (step 6c): exit 0 when LOG has a line of probes/PROBE.patch. Else its
+# .txt leaves CATEGORY, and exit 1
+if sys.argv[1:2] == ["--logou"]:
+    _p, _log, _cat, _round = sys.argv[2:6]
+    if logged(open(_p + ".patch", encoding="utf-8", errors="replace").read(),
+              open(_log, encoding="utf-8", errors="replace").read()):
+        sys.exit(0)
+    open(_p + ".txt", "w").write(leave_category(open(_p + ".txt", encoding="utf-8", errors="replace").read(), _cat, _round))
+    sys.exit(1)
+
 if sys.argv[1:] == ["--self-test"]:
+    pt = '+    /* LAB PROBE */\n+    LOG("probe: hang key %llx value %d\\n", k, v);\n'
+    assert logged(pt, "[ 1.0] probe: hang key 1 value 2") and not logged(pt, "[ 1.0] probe: other")
+    assert logged('+ LOG("probe: %s\\n", s);\n', "nothing")
+    tx = "Written by m on d (write_probe.py, step 6b). Logs: x.\nUse it for (GUEST_HANG).\n"
+    out = leave_category(tx, "GUEST_HANG", "2026-10-30_1200")
+    assert "GUEST_HANG" not in out and out.endswith("for guest_hang in round 2026-10-30_1200.\n") and "Written by" in out, out
     d = "--- a/src/nx/runtime/crash.c\n+++ b/src/nx/runtime/crash.c\n@@ -1 +1,2 @@\n x\n+y\n"
     assert files_of(d) == ["src/nx/runtime/crash.c"], files_of(d)
     t = "a\nstatic const char* thread_state(KThread* t) {\n}\nvoid kernel_dump_threads(void) {\n  x;\n}\nvoid z(void) {\n}\n"
