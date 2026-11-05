@@ -294,8 +294,9 @@ def _call_again(extra):
             return t
     except (OSError, ValueError, KeyError) as e:
         print("gen_patch: o modelo local falhou de novo (%s)" % str(e)[:100], flush=True)
-    import oc   # the local model failed: opencode, then Opus
-    t, _ = oc.ask_fora(SYSTEM + "\n\n" + user + extra)
+    # the local model failed: opencode, then Opus. Not "import oc" here: a local name oc made each oc. above in this
+    # function an UnboundLocalError (2026-11-05, 6 feature steps of a night)
+    t, _ = __import__("oc").ask_fora(SYSTEM + "\n\n" + user + extra)
     return t or ""
 
 
