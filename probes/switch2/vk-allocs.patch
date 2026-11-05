@@ -1,0 +1,286 @@
+diff --git a/src/nx/gpu/vk/buffer.c b/src/nx/gpu/vk/buffer.c
+index 526b4c5d7..573c9f5e0 100644
+--- a/src/nx/gpu/vk/buffer.c
++++ b/src/nx/gpu/vk/buffer.c
+@@ -1936,6 +1936,7 @@ static int make_own(u32 i, VkBuffer sb, u64 so) {
+     SNX_ZONE_END(z);
+     return r;
+ }
++void probe_vk_alloc(int use, u64 size, const char* what); /* LAB PROBE (not a fix, never commit): vk-allocs, memory.c */
+ static int make_own_(u32 i, VkBuffer sb, u64 so) {
+     Vb* e = &g_vb[i];
+     u64 len = e->len;
+@@ -1951,6 +1952,7 @@ static int make_own_(u32 i, VkBuffer sb, u64 so) {
+     VmaAllocation m;
+     if (vmaCreateBuffer(g_vk.vma, &bci, &aci, &b, &m, NULL) != VK_SUCCESS) return 0;
+     vk_mem_track(m);
++    probe_vk_alloc(1 /* PROBE_VK_BUFFER */, bci.size, "an owned buffer"); /* LAB PROBE (not a fix, never commit): vk-allocs */
+     if (copy_stats_on()) g_copy_owned += len;
+     vk_render_end(); /* copies happen outside rendering passes */
+     VkBufferCopy r = {so, 0, len};
+diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
+index b8c56014c..764dc1d2e 100644
+--- a/src/nx/gpu/vk/cmd.c
++++ b/src/nx/gpu/vk/cmd.c
+@@ -239,6 +239,9 @@ static int ring_misplaced(const Ring* r, const VmaBudget* b) {
+ static void ring_reset(Ring* r, const VmaBudget* budget) {
+     r->small = r->cap > STAGE_MIN && r->used <= r->cap / 4 ? r->small + 1 : 0;
+     if (r->small >= 300 || (budget && r->buf && ring_misplaced(r, budget))) {
++        if (r->buf) /* LAB PROBE (not a fix, never commit): vk-allocs, each ring that goes */
++            LOG_LIMIT(300, "probe: vk ring of %llu MiB freed at %llu ms (%s)\n", (unsigned long long)(r->cap >> 20),
++                      (unsigned long long)(probe_ns() / 1000000), r->small >= 300 ? "idle" : "misplaced");
+         vk_mem_untrack(r->mem);
+         vmaDestroyBuffer(g_vk.vma, r->buf, r->mem);
+         *r = (Ring){0};
+@@ -350,6 +353,36 @@ static int stage_rotate(Frame* f)
+ 	return 1;
+ }
+ 
++/* LAB PROBE (not a fix, never commit): vk-allocs. Each ring made (a growth, or a ring made again after it went), with
++   the bytes that the frame slot keeps until its work is done (the old rings among them), and the rings of all slots */
++enum { PROBE_VK_IMAGE, PROBE_VK_BUFFER, PROBE_VK_RING, PROBE_VK_READBACK, PROBE_VK_BLOCK };
++void probe_vk_alloc(int use, u64 size, const char* what); /* memory.c */
++static u64 g_rb_cap; /* the readback ring's size, defined below */
++static void probe_vk_ring(Frame* f, const Ring* r, u64 old, u64 size) {
++    static u32 said;
++    if (__atomic_add_fetch(&said, 1, __ATOMIC_RELAXED) > 900) return;
++    u64 dead = 0, rings = 0;
++    u32 spares = 0;
++    for (int i = 0; i < f->ndead; i++)
++        if (f->dead[i].mem) {
++            VmaAllocationInfo ai;
++            vmaGetAllocationInfo(g_vk.vma, f->dead[i].mem, &ai);
++            dead += ai.size;
++        }
++    for (int k = 0; k < VK_FRAMES; k++) {
++        rings += g_fr[k].stage.cap + g_fr[k].output.cap + g_fr[k].back.cap;
++        for (u32 i = 0; i < g_fr[k].nstage; i++) rings += g_fr[k].stage_spare[i].cap;
++        spares += g_fr[k].nstage;
++    }
++    LOG("probe: vk ring %s of slot %u from %llu to %llu MiB for %llu KiB at %llu ms (frame %llu); the slot keeps %d dead "
++        "objects, %llu MiB of memory, and %llu MiB of evicted cache entries; rings of all slots %llu MiB, %u full-size "
++        "spares; readback %llu MiB\n",
++        r == &f->stage ? "stage" : r == &f->output ? "output" : r == &f->back ? "back" : "?",
++        (unsigned)(f - g_fr), (unsigned long long)(old >> 20), (unsigned long long)(r->cap >> 20),
++        (unsigned long long)(size >> 10), (unsigned long long)(probe_ns() / 1000000), (unsigned long long)g_frame_id,
++        f->ndead, (unsigned long long)(dead >> 20), (unsigned long long)(f->dead_bytes >> 20),
++        (unsigned long long)(rings >> 20), spares, (unsigned long long)(g_rb_cap >> 20));
++}
+ /* bar: the ring may go in device-local memory the CPU maps, when that has room (bar_room), else it is host memory */
+ static u8* ring_alloc(Frame* f, Ring* r, u64 size, u64 align, VkBufferUsageFlags usage, VmaAllocationCreateFlags flags,
+                       int bar, VkBuffer* buf, u64* off, VmaAllocation* mem) {
+@@ -362,6 +395,7 @@ static u8* ring_alloc(Frame* f, Ring* r, u64 size, u64 align, VkBufferUsageFlags
+     }
+     if (!r->buf || at + size > r->cap) {
+         /* a bigger buffer; the old one stays alive until this frame's work is done */
++        u64 probe_old = r->buf ? r->cap : 0; /* LAB PROBE (not a fix, never commit): vk-allocs */
+         if (r->buf) {
+             /* The submit only flushes the current staging ring. Flush a retired one too: earlier copies and ASTC
+                dispatches still read its host writes (the readback ring has none) */
+@@ -394,6 +428,8 @@ static u8* ring_alloc(Frame* f, Ring* r, u64 size, u64 align, VkBufferUsageFlags
+         r->ptr = info.pMappedData;
+         r->cap = cap;
+         at = 0;
++        probe_vk_alloc(PROBE_VK_RING, cap, ""); /* LAB PROBE (not a fix, never commit): vk-allocs */
++        probe_vk_ring(f, r, probe_old, size);
+     }
+     r->used = at + size;
+     *buf = r->buf;
+@@ -681,6 +717,7 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
+     g_rb_small = g_rb_cap > STAGE_MIN && size <= g_rb_cap / 8 ? g_rb_small + 1 : 0;
+     if (size > g_rb_cap || g_rb_small >= 64) {
+         if (g_rb) vk_defer_buffer(g_rb, g_rb_mem);
++        u64 probe_old = g_rb ? g_rb_cap : 0; /* LAB PROBE (not a fix, never commit): vk-allocs */
+         u64 cap = size > g_rb_cap ? (g_rb_cap ? g_rb_cap : STAGE_MIN) : STAGE_MIN;
+         g_rb_small = 0;
+         while (cap < size) cap *= 2;
+@@ -702,6 +739,10 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
+         vk_mem_track(g_rb_mem);
+         g_rb_ptr = info.pMappedData;
+         g_rb_cap = cap;
++        probe_vk_alloc(PROBE_VK_READBACK, cap, ""); /* LAB PROBE (not a fix, never commit): vk-allocs */
++        LOG_LIMIT(300, "probe: vk readback ring from %llu to %llu MiB for %llu KiB at %llu ms\n", /* LAB PROBE */
++                  (unsigned long long)(probe_old >> 20), (unsigned long long)(cap >> 20),
++                  (unsigned long long)(size >> 10), (unsigned long long)(probe_ns() / 1000000));
+     }
+     *buf = g_rb;
+     return g_rb_ptr;
+diff --git a/src/nx/gpu/vk/device.c b/src/nx/gpu/vk/device.c
+index e7aaf4fb2..e360f4305 100644
+--- a/src/nx/gpu/vk/device.c
++++ b/src/nx/gpu/vk/device.c
+@@ -184,6 +184,40 @@ static void start_failure_devices(void) {
+                  n ? ", and " : "No Vulkan device: ", g_opt_headless ? "graphics" : "graphics and presentation", hint);
+ }
+ 
++/* LAB PROBE (not a fix, never commit): vk-allocs. VMA calls these after each vkAllocateMemory and before each
++   vkFreeMemory: a new block, or memory of its own for one allocation. The counts are in memory.c */
++enum { PROBE_VK_IMAGE, PROBE_VK_BUFFER, PROBE_VK_RING, PROBE_VK_READBACK, PROBE_VK_BLOCK };
++void probe_vk_alloc(int use, u64 size, const char* what);
++extern u64 g_probe_vk_device;
++static void VKAPI_PTR probe_vk_block_alloc(VmaAllocator a, uint32_t type, VkDeviceMemory m, VkDeviceSize size,
++                                           void* user) {
++    (void)m;
++    (void)user;
++    const VkPhysicalDeviceMemoryProperties* mp;
++    char what[96];
++    u64 now = __atomic_add_fetch(&g_probe_vk_device, size, __ATOMIC_RELAXED);
++    what[0] = 0;
++    if (size >= (16ull << 20)) {
++        vmaGetMemoryProperties(a, &mp);
++        snprintf(what, sizeof what, "memory type %u, heap %u, flags %#x, VMA now %llu MiB", type,
++                 type < mp->memoryTypeCount ? mp->memoryTypes[type].heapIndex : 0u,
++                 type < mp->memoryTypeCount ? (unsigned)mp->memoryTypes[type].propertyFlags : 0u,
++                 (unsigned long long)(now >> 20));
++    }
++    probe_vk_alloc(PROBE_VK_BLOCK, size, what);
++}
++static void VKAPI_PTR probe_vk_block_free(VmaAllocator a, uint32_t type, VkDeviceMemory m, VkDeviceSize size,
++                                          void* user) {
++    (void)a;
++    (void)type;
++    (void)m;
++    (void)user;
++    u64 now = __atomic_sub_fetch(&g_probe_vk_device, size, __ATOMIC_RELAXED);
++    if (size >= (16ull << 20))
++        LOG_LIMIT(600, "probe: vk free %llu MiB of VMA memory at %llu ms, VMA now %llu MiB\n",
++                  (unsigned long long)(size >> 20), (unsigned long long)(probe_ns() / 1000000),
++                  (unsigned long long)(now >> 20));
++}
+ static int create_device(void) {
+     g_vk.phys = snx_vk_best_device(g_vk.instance, VK_API_VERSION_1_3, device_rating, NULL);
+     if (!g_vk.phys) {
+@@ -599,6 +633,10 @@ static int create_device(void) {
+                                   .vulkanApiVersion = VK_API_VERSION_1_3,
+                                   .pVulkanFunctions = &vf,
+                                   .flags = has_budget ? VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT : 0};
++    /* LAB PROBE (not a fix, never commit): vk-allocs, each vkAllocateMemory and vkFreeMemory of VMA */
++    static const VmaDeviceMemoryCallbacks probe_vk_memory = {.pfnAllocate = probe_vk_block_alloc,
++                                                             .pfnFree = probe_vk_block_free};
++    vai.pDeviceMemoryCallbacks = &probe_vk_memory;
+     if (!VK_OK(vmaCreateAllocator(&vai, &g_vk.vma))) return 0;
+     {
+         /* which driver runs, by its own name: the system's, or a package's (gpu_driver) */
+diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
+index f32802b13..395112bbf 100644
+--- a/src/nx/gpu/vk/memory.c
++++ b/src/nx/gpu/vk/memory.c
+@@ -139,6 +139,80 @@ static int image_in_pieces(const VkImageCreateInfo* ii, VkImage* img, VkResult*
+     return 1;
+ }
+ 
++/* LAB PROBE (not a fix, never commit): vk-allocs. The counts of what asks for GPU memory, by use, and the callers of
++   each allocation of 16 MiB or more (backtrace and dladdr, VMA's own frames left out). The image offset after each
++   name is for atos, where dladdr gives the nearest exported name. cmd.c, buffer.c and device.c call these */
++#if defined(__APPLE__)
++#include <dlfcn.h>
++#include <execinfo.h>
++#endif
++#include <string.h>
++enum { PROBE_VK_IMAGE, PROBE_VK_BUFFER, PROBE_VK_RING, PROBE_VK_READBACK, PROBE_VK_BLOCK, PROBE_VK_N };
++extern u64 g_probe_vk_count[PROBE_VK_N], g_probe_vk_bytes[PROBE_VK_N], g_probe_vk_image_live, g_probe_vk_device;
++u64 g_probe_vk_count[PROBE_VK_N], g_probe_vk_bytes[PROBE_VK_N]; /* since the start, all sizes */
++u64 g_probe_vk_image_live; /* the bytes of the images that vk_image_create_r made in one allocation, not destroyed */
++u64 g_probe_vk_device;     /* the device memory that VMA holds (its vkAllocateMemory less its vkFreeMemory) */
++static void probe_vk_where(char* out, size_t n) {
++    out[0] = 0;
++#if defined(__APPLE__)
++    void* bt[32];
++    int got = backtrace(bt, 32), shown = 0;
++    size_t at = 0;
++    for (int i = 1; i < got && shown < 5 && at + 1 < n; i++) {
++        Dl_info di;
++        int r;
++        if (!dladdr(bt[i], &di)) continue;
++        const char* s = di.dli_sname;
++        if (s && (!strncmp(s, "probe_", 6) || !strncmp(s, "vma", 3) || strstr(s, "Vma") ||
++                  !strncmp(s, "vk_image_create", 15)))
++            continue;
++        unsigned long long img = (unsigned long long)((uintptr_t)bt[i] - (uintptr_t)di.dli_fbase);
++        if (s)
++            r = snprintf(out + at, n - at, "%s%s+%#llx @%#llx", shown ? " < " : "", s,
++                         (unsigned long long)((uintptr_t)bt[i] - (uintptr_t)di.dli_saddr), img);
++        else
++            r = snprintf(out + at, n - at, "%s%s @%#llx", shown ? " < " : "",
++                         di.dli_fname && strrchr(di.dli_fname, '/') ? strrchr(di.dli_fname, '/') + 1 : "?", img);
++        if (r < 0) break;
++        at += (size_t)r;
++        shown++;
++    }
++#endif
++}
++/* what: a description, which only allocations of 16 MiB or more need */
++void probe_vk_alloc(int use, u64 size, const char* what);
++void probe_vk_alloc(int use, u64 size, const char* what) {
++    static const char* const name[PROBE_VK_N] = {"image", "buffer", "ring", "readback", "block"};
++    static u32 said;
++    if (use < 0 || use >= PROBE_VK_N) return;
++    __atomic_add_fetch(&g_probe_vk_count[use], 1, __ATOMIC_RELAXED);
++    __atomic_add_fetch(&g_probe_vk_bytes[use], size, __ATOMIC_RELAXED);
++    if (size < (16ull << 20) || __atomic_add_fetch(&said, 1, __ATOMIC_RELAXED) > 900) return;
++    char where[640];
++    probe_vk_where(where, sizeof where);
++    LOG("probe: vk alloc %llu MiB %s (%s) at %llu ms; device memory of VMA %llu MiB, images alive %llu MiB; made "
++        "since the start: images %llu (%llu MiB), buffers %llu (%llu MiB), rings %llu (%llu MiB), readback %llu "
++        "(%llu MiB), VMA memory %llu (%llu MiB); from %s\n",
++        (unsigned long long)(size >> 20), name[use], what ? what : "", (unsigned long long)(probe_ns() / 1000000),
++        (unsigned long long)(__atomic_load_n(&g_probe_vk_device, __ATOMIC_RELAXED) >> 20),
++        (unsigned long long)(__atomic_load_n(&g_probe_vk_image_live, __ATOMIC_RELAXED) >> 20),
++        (unsigned long long)g_probe_vk_count[0], (unsigned long long)(g_probe_vk_bytes[0] >> 20),
++        (unsigned long long)g_probe_vk_count[1], (unsigned long long)(g_probe_vk_bytes[1] >> 20),
++        (unsigned long long)g_probe_vk_count[2], (unsigned long long)(g_probe_vk_bytes[2] >> 20),
++        (unsigned long long)g_probe_vk_count[3], (unsigned long long)(g_probe_vk_bytes[3] >> 20),
++        (unsigned long long)g_probe_vk_count[4], (unsigned long long)(g_probe_vk_bytes[4] >> 20),
++        where[0] ? where : "(no backtrace)");
++}
++static void probe_vk_image(const VkImageCreateInfo* ii, u64 size, const char* how, VkResult res) {
++    char what[192];
++    what[0] = 0;
++    if (size >= (16ull << 20))
++        snprintf(what, sizeof what, "%ux%ux%u, %u layers, %u levels, format %d, usage %#x, samples %u, %s, result %d",
++                 ii->extent.width, ii->extent.height, ii->extent.depth, ii->arrayLayers, ii->mipLevels,
++                 (int)ii->format, (unsigned)ii->usage, (unsigned)ii->samples, how, (int)res);
++    probe_vk_alloc(PROBE_VK_IMAGE, size, what);
++}
++
+ int vk_image_create(const VkImageCreateInfo* ii, VkImage* img, VmaAllocation* mem) {
+     VkResult res;
+     return vk_image_create_r(ii, img, mem, &res);
+@@ -152,7 +226,11 @@ int vk_image_create_r(const VkImageCreateInfo* ii, VkImage* img, VmaAllocation*
+     VkMemoryRequirements2 req = {.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2};
+     vkGetDeviceImageMemoryRequirements(g_vk.dev, &q, &req);
+     if (req.memoryRequirements.size > g_vk.alloc_cap) {
+-        if (g_vk.sparse) return image_in_pieces(ii, img, res);
++        if (g_vk.sparse) { /* LAB PROBE (not a fix, never commit): vk-allocs, the images in pieces too */
++            int probe_ok = image_in_pieces(ii, img, res);
++            probe_vk_image(ii, req.memoryRequirements.size, probe_ok ? "made in pieces" : "failed in pieces", *res);
++            return probe_ok;
++        }
+         /* without sparse binding the one allocation is the only way: the driver may still take it */
+         LOG_LIMIT(4, "vulkan: a %llu MiB image in one allocation, past the %llu MiB cap\n",
+                   (unsigned long long)(req.memoryRequirements.size >> 20), (unsigned long long)(g_vk.alloc_cap >> 20));
+@@ -160,10 +238,24 @@ int vk_image_create_r(const VkImageCreateInfo* ii, VkImage* img, VmaAllocation*
+     VmaAllocationCreateInfo aci = {.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE};
+     *res = vmaCreateImage(g_vk.vma, ii, &aci, img, mem, NULL);
+     if (VK_OK(*res)) vk_mem_track(*mem);
++    { /* LAB PROBE (not a fix, never commit): vk-allocs */
++        VmaAllocationInfo probe_info = {0};
++        if (*res == VK_SUCCESS) {
++            vmaGetAllocationInfo(g_vk.vma, *mem, &probe_info);
++            __atomic_add_fetch(&g_probe_vk_image_live, probe_info.size, __ATOMIC_RELAXED);
++        }
++        probe_vk_image(ii, *res == VK_SUCCESS ? probe_info.size : req.memoryRequirements.size,
++                       *res == VK_SUCCESS ? "made" : "failed", *res);
++    }
+     return VK_OK(*res);
+ }
+ 
+ void vk_image_destroy(VkImage img, VmaAllocation mem) {
++    if (mem) { /* LAB PROBE (not a fix, never commit): vk-allocs, the images alive */
++        VmaAllocationInfo probe_info;
++        vmaGetAllocationInfo(g_vk.vma, mem, &probe_info);
++        __atomic_sub_fetch(&g_probe_vk_image_live, probe_info.size, __ATOMIC_RELAXED);
++    }
+     if (mem || !img) {
+         vk_mem_untrack(mem);
+         vmaDestroyImage(g_vk.vma, img, mem);

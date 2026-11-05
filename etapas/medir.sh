@@ -93,13 +93,13 @@ etapa_medir() {
     apply_base
     # um diagnostico escrito sobre outra base (a branch do Switch 2 mudou o svcGetInfo, 2026-11-01) aplica com uma
     # linha de contexto, onde as linhas vizinhas mudaram: -C1 antes de desistir
-    git -C "$TESTE" apply "$HERE/probes/$probe.patch" 2> /dev/null || git -C "$TESTE" apply -C1 "$HERE/probes/$probe.patch" ||
+    git -C "$TESTE" apply "$(probe_patch "$probe")" 2> /dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$probe")" ||
         { erro "O diagnostico nao aplica em ${base:0:8}."; pausa; return; }
     # no modo automatico, os outros diagnosticos da categoria tambem (AUTO_PROBES): juntos mostram mais
     local outro
     for outro in ${AUTO_PROBES:-} $(probes_sempre); do
         case "+$probe+" in *"+$outro+"*) continue ;; esac
-        { git -C "$TESTE" apply "$HERE/probes/$outro.patch" 2> /dev/null || git -C "$TESTE" apply -C1 "$HERE/probes/$outro.patch"; } &&
+        { git -C "$TESTE" apply "$(probe_patch "$outro")" 2> /dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$outro")"; } &&
             probe="$probe+$outro" || aviso "$outro nao aplica junto: ficou de fora"
     done
     # o build de lab abre sozinho o jogo do Documents/autorun.txt (o play-ios.sh o envia). Sem isso o main espera um
@@ -109,14 +109,34 @@ etapa_medir() {
         [ -f "$extra" ] || continue
         # so o _autorun e obrigatorio: sem o _vkcaps (2026-10-31), o build segue
         case $(basename "$extra") in
-        _autorun*) git -C "$TESTE" apply "$extra" || { limpa_teste; erro "$(basename "$extra") nao aplica em ${base:0:8}."; pausa; return; } ;;
-        *) git -C "$TESTE" apply "$extra" || aviso "$(basename "$extra") nao aplica em ${base:0:8}: ficou de fora" ;;
+        _autorun*) git -C "$TESTE" apply "$(probe_patch "$extra")" || { limpa_teste; erro "$(basename "$extra") nao aplica em ${base:0:8}."; pausa; return; } ;;
+        *) aplica_lab "$TESTE" "$(probe_patch "$extra")" || aviso "$(basename "$extra") nao aplica em ${base:0:8}: ficou de fora" ;;
         esac
     done
     # alguns segundos de compilacao antes de 15 minutos de build (check_compile.py)
-    if ! python3 -I "$HERE/check_compile.py" "$TESTE"; then
-        limpa_teste
-        erro "Os patches nao compilam: nada foi instalado."; pausa; return
+    # uma probe que nao compila nesta base sai sozinha, e as outras medem (2026-11-05: um probe_ns sem declaracao
+    # derrubou a medicao inteira de duas rodadas). So para quando nada sobra ou o erro nao e de uma probe
+    local cc ruins="" p f fora
+    cc=$(python3 -I "$HERE/check_compile.py" "$TESTE" 2>&1)
+    if [ $? -ne 0 ]; then
+        printf '%s\n' "$cc" | grep -v ' compiles (' > "$RUN/medir-compila.txt"
+        for f in $(printf '%s\n' "$cc" | sed -n 's/^\(src\/[^ ]*\) .*does not compile.*/\1/p' | sort -u); do
+            for p in $(printf '%s' "$probe" | tr '+' ' '); do
+                grep -q "^+++ b/$f\$" "$(probe_patch "$p")" 2>/dev/null && case " $ruins " in *" $p "*) ;; *) ruins="$ruins $p" ;; esac
+            done
+        done
+        for p in $ruins; do
+            git -C "$TESTE" apply -R "$(probe_patch "$p")" 2>/dev/null || git -C "$TESTE" apply -R -C1 "$(probe_patch "$p")" 2>/dev/null
+        done
+        fora=$(printf '%s' "$probe" | tr '+' '\n' | grep -vxF -f <(printf '%s\n' $ruins) | paste -sd+ -)
+        if [ -n "$ruins" ] && [ -n "$fora" ] && python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RUN/medir-compila.txt" 2>&1; then
+            aviso "Nao compilam nesta base, ficaram de fora:$ruins ($RUN/medir-compila.txt)"
+            probe=$fora
+        else
+            limpa_teste
+            erro "Os patches nao compilam: nada foi instalado. Primeiro erro: $(grep -m1 'error:' "$RUN/medir-compila.txt" | sed "s|$TESTE/||" | cut -c1-200)"
+            pausa; return
+        fi
     fi
     local antes inicio
     antes=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | head -1)

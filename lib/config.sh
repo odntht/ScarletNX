@@ -32,7 +32,17 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     ACUM=$HOME/snx-lab/wt-acum-switch2
     STATUS=$HERE/testes/status-switch2.txt
     export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
+    # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
+    # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
+    PROBES_BASE=$HERE/probes/switch2
 fi
+# probe_patch NOME|CAMINHO: o patch da probe para a base desta rodada, o de $PROBES_BASE quando ha um, senao o de probes/
+probe_patch() {
+    local n
+    n=$(basename "$1" .patch)
+    if [ -n "${PROBES_BASE:-}" ] && [ -f "$PROBES_BASE/$n.patch" ]; then printf '%s\n' "$PROBES_BASE/$n.patch"
+    else printf '%s\n' "$HERE/probes/$n.patch"; fi
+}
 FEATWT=${TESTE/wt-test/wt-feature}   # a soma dos passos de uma feature (rodada_feature), sem build
 # a branch dos patches aceitos e a worktree dela: commit_patch.py le as mesmas variaveis
 ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-logcls/aceitos}

@@ -1,0 +1,61 @@
+diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
+index d776d7a5f..62d9b7d04 100644
+--- a/src/nx/gpu/vk/compute.c
++++ b/src/nx/gpu/vk/compute.c
+@@ -664,6 +664,8 @@ static CsPipe* cs_pipe(const u8* code, u32 lx, u32 ly, u32 lz, u32 shm, CsKey k)
+     u32* spv = vk_translate_spirv(code, 0x10000 + 80, ST_CS, &p->si, &nw, cs_cb_read, &p->cbr);
+     if (!spv || p->si.unsupported) {
+         p->failed = 1;
++        LOG_LIMIT(300, "probe: shader reject: compute hash %016llx: %s\n", (unsigned long long)key, /* LAB PROBE */
++                  p->si.first_unsupported[0] ? p->si.first_unsupported : "no reason given");
+         LOG("vulkan: compute %016llx not translated: %s\n", (unsigned long long)key,
+             p->si.first_unsupported[0] ? p->si.first_unsupported : "unsupported feature or shader");
+         return p;
+@@ -693,7 +695,14 @@ static CsPipe* cs_pipe(const u8* code, u32 lx, u32 ly, u32 lz, u32 shm, CsKey k)
+                                                 .module = m,
+                                                 .pName = "main"},
+                                       .layout = g_vk_playout};
++    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
+     if (!VK_OK(vkCreateComputePipelines(g_vk.dev, vk_pipeline_cache(), 1, &ci, NULL, &p->p))) p->failed = 1;
++    { /* LAB PROBE: a compute pipeline that took more than 50 ms to make */
++        u64 took = probe_ns() - probe_t0;
++        if (took > 50000000ull)
++            LOG_LIMIT(300, "probe: shader compute pipeline %016llx took %llu ms%s\n", (unsigned long long)key,
++                      (unsigned long long)(took / 1000000), p->failed ? ", failed" : "");
++    }
+     vkDestroyShaderModule(g_vk.dev, m, NULL);
+     if (!p->failed)
+         LOG_LIMIT(12, "vulkan: compute %016llx ready: block %ux%ux%u, %d global buffers, %d textures, %d images\n",
+diff --git a/src/nx/gpu/vk/pipeline.c b/src/nx/gpu/vk/pipeline.c
+index bf0c10a55..64554fa63 100644
+--- a/src/nx/gpu/vk/pipeline.c
++++ b/src/nx/gpu/vk/pipeline.c
+@@ -464,6 +464,14 @@ static u32* sh_spirv(VkSh* s, const u8* code, u64 h, int stage, const u32 mask[2
+                      "storage image stage, feature or descriptor limit");
+         }
+     }
++    if (!spv) { /* LAB PROBE (not a fix, never commit): each shader that the translator rejects, the first 300 */
++        static u32 probe_rejects;
++        u32 n = __atomic_add_fetch(&probe_rejects, 1, __ATOMIC_RELAXED);
++        if (n <= 300)
++            LOG("probe: shader reject %u: %s stage %d hash %016llx, code %u bytes (VertexA %u): %s\n", n,
++                shipped ? "shipped" : "draw", stage, (unsigned long long)h, len, len_a,
++                s->si.first_unsupported[0] ? s->si.first_unsupported : "no reason given");
++    }
+     return spv;
+ }
+ /* A draw's shader (sh_spirv's arguments, and mlen, the bytes of code the translation reads): translated, its module
+@@ -926,6 +934,13 @@ static VkPipeline pipe_make(const Pipe* e, int record) {
+     SNX_ZONE(z, "pipeline make");
+     VkPipeline p = pipe_create(e);
+     SNX_ZONE_END(z);
++    { /* LAB PROBE (not a fix, never commit): a graphics pipeline that took more than 50 ms to make */
++        u64 took = probe_ns() - t0;
++        if (took > 50000000ull)
++            LOG_LIMIT(300, "probe: shader pipeline %016llx took %llu ms (%s, record %d)%s\n", (unsigned long long)e->h,
++                      (unsigned long long)(took / 1000000), e->prewarm ? "from the file" : "for a draw", record,
++                      p ? "" : ", failed");
++    }
+     pcache_note();
+     if (e->prewarm)
+         __atomic_add_fetch(&g_pf.made, 1, __ATOMIC_RELAXED);

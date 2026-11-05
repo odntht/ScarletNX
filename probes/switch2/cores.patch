@@ -1,0 +1,39 @@
+diff --git a/src/nx/hle/kernel/thread.c b/src/nx/hle/kernel/thread.c
+index 4205d24e8..22609b761 100644
+--- a/src/nx/hle/kernel/thread.c
++++ b/src/nx/hle/kernel/thread.c
+@@ -65,8 +65,34 @@ static void core_unlink_nl(int k, KThread* t) {
+ static int core_before(const KThread* a, const KThread* b) {
+     return a->prio < b->prio || (a->prio == b->prio && a->core_ticket < b->core_ticket);
+ }
++/* LAB PROBE (not a fix, never commit): each second, for each core, the threads in its line now, with the handoffs.
++   Under core_lk, at the next handoff. This base keeps no wait or held time for a core, so those two are not logged */
++static void probe_cores_line(void) {
++    static u64 next;
++    static u32 lines, gives, was_gives;
++    u64 t = probe_ns();
++    char text[512];
++    int at = 0;
++    gives++;
++    if (t < next || lines >= 900) return;
++    if (!next) {
++        next = t + 1000000000ull;
++        return;
++    }
++    next = t + 1000000000ull;
++    lines++;
++    for (int k = 0; k < NCORES && at < (int)sizeof text - 96; k++) {
++        u32 queued = 0;
++        for (KThread* w = kt_at(g_hle.thread.core_wait[k]); w && queued < 1000; w = kt_at(w->core_next)) queued++;
++        at += snprintf(text + at, sizeof text - (size_t)at, " core %d queue %u%s,", k, queued,
++                       g_hle.thread.core_owner[k] ? "" : " (free)");
++    }
++    LOG("probe: cores in 1 s, %u handoffs:%s\n", gives - was_gives, text);
++    was_gives = gives;
++}
+ /* t holds core k from now on, and the host thread waiting for it (if any) goes on */
+ static void core_give_nl(int k, KThread* t) {
++    probe_cores_line(); /* LAB PROBE (not a fix, never commit) */
+     g_hle.thread.core_owner[k] = kt_ix(t);
+     t->core = k;
+     t->on_core = k;

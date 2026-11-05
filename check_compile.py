@@ -6,7 +6,11 @@
 import json, os, shlex, subprocess, sys
 
 wt = os.path.abspath(sys.argv[1])
+# the base of the run (SRC of lib/config.sh, wt-switch2 for Switch 2), so its headers and flags: with the flags of
+# wt-main, a probe for the Switch 2 base compiled against headers 657 commits newer (2026-11-05)
 src = os.path.expanduser("~/snx-lab/wt-main")
+if os.environ.get("SRC") and os.path.exists(os.path.join(os.environ["SRC"], "build/macos/compile_commands.json")):
+    src = os.path.abspath(os.environ["SRC"])
 commands = {e["file"]: e for e in json.load(open(os.path.join(src, "build/macos/compile_commands.json")))}
 changed = subprocess.run(["git", "-C", wt, "diff", "--name-only"], capture_output=True, text=True).stdout.split()
 # the generated snx_settings.h is the one of wt-main: a settings.txt with new settings has members that header lacks.

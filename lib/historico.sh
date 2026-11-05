@@ -365,12 +365,12 @@ instala_base_ios() {
     for extra in "$HERE"/probes/_*.patch; do
         [ -f "$extra" ] || continue
         case $(basename "$extra") in
-        _autorun*) git -C "$TESTE" apply "$extra" || { erro "$(basename "$extra") nao aplica na base."; limpa_teste; return 1; } ;;
-        *) aplica_lab "$TESTE" "$extra" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
+        _autorun*) git -C "$TESTE" apply "$(probe_patch "$extra")" || { erro "$(basename "$extra") nao aplica na base."; limpa_teste; return 1; } ;;
+        *) aplica_lab "$TESTE" "$(probe_patch "$extra")" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
         esac
     done
     for extra in $(probes_sempre); do
-        aplica_lab "$TESTE" "$HERE/probes/$extra.patch" || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
+        aplica_lab "$TESTE" "$(probe_patch "$extra")" || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
     done
     # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
     # nao dizia o que a wt-test tinha na hora do build
