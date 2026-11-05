@@ -56,6 +56,10 @@ etapa_scan() {
     local trav
     trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento: $trav (o scan.json o tem como a falha)"
+    # o relatorio das threads do guest ("No new frame for 15 seconds", 2026-10-30): o travamento com as esperas, a
+    # assinatura estavel, os frames de uma thread que espera e os fatos (hang_scan.py)
+    trav=$(python3 -I "$HERE/hang_scan.py" "$RUN/scan.json" "$RUN/jogo.log" "$RUN/fatos.txt" 2>/dev/null)
+    [ -n "$trav" ] && aviso "Travamento do guest: $trav (o scan.json o tem como a falha, e os fatos em fatos.txt)"
     # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
     local morte
     morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)

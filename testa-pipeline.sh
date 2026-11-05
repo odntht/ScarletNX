@@ -57,6 +57,7 @@ prepara() {   # prepara CASO PASTA: o log do caso, o resumo e a morte, como a et
     [ -f "$c/duracao.txt" ] && cp "$c/duracao.txt" "$r/duracao.txt"
     "$SCAN_BIN" --scan-log "$r/jogo.log" > "$r/scan.json" 2> /dev/null
     python3 -I "$HERE/travamento.py" "$r/scan.json" "$r/jogo.log" > /dev/null 2>&1 || :
+    python3 -I "$HERE/hang_scan.py" "$r/scan.json" "$r/jogo.log" "$r/fatos.txt" > /dev/null 2>&1 || :
     python3 -I "$HERE/classify.py" --morte "$r/scan.json" "$r/jogo.log" > /dev/null 2>&1 || :
 }
 veredito() {   # veredito SEM COM: o log de SEM como o sem patch, o de COM como o com patch
