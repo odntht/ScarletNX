@@ -71,7 +71,7 @@ rebase_alvo() {
                 printf '\nThe file %s with the conflict markers ("<<<<<<< ours" is the main, ">>>>>>> theirs" is the commit):\n' "$f"
                 cat "$w/$f"; } > "$pr"
             echo "== rebase: $nome, conflito em $f: o Opus resolve" >> "$log"
-            if ! limite 900 claude -p --model claude-opus-5-5 < "$pr" > "$res" 2>> "$log" || [ ! -s "$res" ]; then
+            if ! limite 900 claude -p --model claude-opus-5-5 --setting-sources project < "$pr" > "$res" 2>> "$log" || [ ! -s "$res" ]; then
                 REBASE_PAROU="$nome ($f: o Opus nao respondeu)"; break 2
             fi
             if grep -qx 'NAO RESOLVE' "$res"; then REBASE_PAROU="$nome ($f: o Opus nao resolve o conflito)"; break 2; fi

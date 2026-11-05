@@ -60,7 +60,12 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
     feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03)."""
     prompt = prompt.replace("@", "\uff20")   # no file mention
     work = cwd or tempfile.mkdtemp(prefix="snx-claude-")
-    flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
+    # --setting-sources project: no user settings, so no ~/.claude/CLAUDE.md and no user plugins or hooks. With them, the
+    # model of the pipeline got the rules of Fernando's own sessions (Portuguese, the ADHD rules, Ponytail: "end your
+    # reply with what you skipped"), and on 2026-11-05 Opus ended a feature step with "Ainda pendente neste passo (2
+    # blocos)" in place of the blocks, 3 rounds in a row. The login and the read tools still work
+    flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
+             "--setting-sources", "project"]
     for model in models or CLAUDE:
         try:
             r = subprocess.run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, capture_output=True,
