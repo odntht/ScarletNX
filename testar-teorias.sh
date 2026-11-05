@@ -18,6 +18,11 @@ caffeinate -dimsu -w $$ &
 . "$HERE/lib/trava.sh"
 toma_trava "$TARGET" "$(basename "$0") $TARGET $id $TEORIA"
 trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
+# o Switch 2 roda no mesmo Mac com outra trava (.lock-sw2): uma teoria do Mac espera ele terminar
+while [ "$TARGET" = macos ] && [ -d "$HERE/testes/.lock-sw2" ] &&
+    kill -0 "$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock-sw2/dono" 2>/dev/null | cut -d' ' -f2)" 2>/dev/null; do
+    echo "$(date +%H:%M) esperando a passada do Switch 2 no Mac: $(cat "$HERE/testes/.lock-sw2/dono" 2>/dev/null)"; sleep 300
+done
 res=$HERE/teorias/resultados/$TEORIA/$(date +%Y-%m-%d_%H%M)-$TARGET-$id
 mkdir -p "$res"
 echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"

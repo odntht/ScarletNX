@@ -90,7 +90,8 @@ plataforma() {
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
             "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
-            "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" "Sair"
+            "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
+            "Teorias  -  comparar as variantes de uma ideia (testar-teorias.sh, so o relatorio)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
@@ -112,6 +113,25 @@ plataforma() {
             [ "$alvo" = ios ] && escolhe_senha
             # shellcheck disable=SC2086
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-prs.sh" "$alvo" "$JOGO" $lista
+            pausa; continue
+        fi
+        # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
+        if [ "$onde" = 7 ]; then
+            local nomes=() titulos=() n t teo alvo
+            while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
+            if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma teoria valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
+            menu "Qual teoria?" "${titulos[@]}" "Voltar"
+            [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#nomes[@]} ] || continue
+            teo=${nomes[$((ESCOLHA - 1))]}
+            menu "Onde testar a teoria?" "iPhone" "macOS" "Voltar"
+            case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) continue ;; esac
+            escolhe_jogo || continue
+            eval "$(python3 -I "$HERE/teorias.py" le "$teo")"
+            local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90
+            info "Estimativa: ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $s s = $(( ${#TEO_VARIANTES[@]} * TEO_CORRIDAS * (s + 60) / 60 )) min com a espera de cada corrida$([ "$TEO_TIPO" = recompile ] && printf ', mais de 4 a 60 min por recompile (o tempo depende do tamanho do jogo)')$([ "$alvo" = ios ] && [ "$TEO_TIPO" = recompile ] && printf ', mais uns 2 min para por o codigo de cada corrida no iPhone')."
+            SEM_SENHA="" SEM_JIT=""
+            [ "$alvo" = ios ] && escolhe_senha
+            SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-teorias.sh" "$alvo" "$JOGO" "$teo"
             pausa; continue
         fi
         case $onde in
