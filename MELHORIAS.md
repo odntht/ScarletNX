@@ -939,7 +939,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
-- **M116**, aberta: Dar ao gerador a lista dos nomes que existem na API de memória livre do lugar do plano (svc_mem.c), para que ele não invente uma função e perca 30 min no ciclo de build e reescrita.
+- **M116**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The list must reach the prompt of gen_patch.py before the first answer, but gen_patch.py does not call build_names.py. build_names.py runs only after a failed build (etapas/auto.sh:671). A change to b): Dar ao gerador a lista dos nomes que existem na API de memória livre do lugar do plano (svc_mem.c), para que ele não invente uma função e perca 30 min no ciclo de build e reescrita.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: build_names.py
@@ -1236,3 +1236,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt do 9b, separar os fatos dos experimentos sem patch do resultado da run com o patch, e dizer que os experimentos sem patch não são prova contra o patch. Pedir que cada recusa cite uma linha do diff ou do log da run com o patch.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a revisão Nb deve julgar o diff e o resultado do jogo com o patch, e n
+- **M153**, aberta: Corrigir o erro de Python no passo da feature, em que a variavel oc fica sem valor quando o modelo nao devolve mudanca que aplica.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:18
+  - mudanca: Dar um valor inicial a oc antes do ramo que trata a resposta do modelo, ou sair do passo antes de usar oc quando nao ha mudanca. Adicionar um caso no testa-pipeline.sh com uma resposta do modelo sem diff, para pegar esse erro sem iPhone.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:corrigir o erro de python no passo da feature, em que a variavel oc fi
+- **M154**, aberta: Separar uma excecao do proprio pipeline de uma resposta ruim do modelo no passo da feature, porque a linha culpa o modelo por um erro do codigo do lab.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:18
+  - mudanca: Envolver a etapa do passo num try que pegue excecoes do Python a parte e grave 'falha do lab' com o traceback no relatorio. So escrever 'The model gave no change that applies' quando a resposta do modelo de fato nao tem diff que aplica.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:separar uma excecao do proprio pipeline de uma resposta ruim do modelo
+- **M155**, aberta: Parar a feature com PAROU quando o passo falha por um erro do lab, em vez de mandar a rodada seguinte continuar o mesmo passo com o mesmo erro.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:19
+  - mudanca: Quando o passo termina com excecao do pipeline, gravar no features/estado/9001.md o passo como bloqueado pelo lab e escrever PAROU com a excecao. A rodada seguinte so retoma o passo depois que o estado deixa de estar bloqueado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:parar a feature com parou quando o passo falha por um erro do lab, em 
+- **M156**, aberta: Gravar no relatorio o que cada passo da feature checou para dar PASSOU, porque a linha nao diz se o passo compilou, passou no ctest ou so aplicou.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:14
+  - mudanca: Depois de PASSOU, adicionar as checagens feitas (aplica, compila, ctest) e o numero de linhas do diff. Usar o mesmo formato em todos os passos.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatorio o que cada passo da feature checou para dar passou
+- **M157**, aberta: Rodar o jogo de novo depois de refazer o app da base, porque o log da etapa 1 pode ser de uma run com o app do teste.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:4
+  - mudanca: Quando o app da base e refeito, marcar o log anterior como invalido e pedir uma run nova antes da etapa 1. Se a run ja foi feita com o app novo, gravar no relatorio o id das probes da run, para mostrar que o log e da base.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:rodar o jogo de novo depois de refazer o app da base, porque o log da 
+- **M158**, aberta: Gravar no relatorio a hora de inicio do desenho da feature e o modelo que desenhou, porque passam 18 min entre os experimentos e a primeira linha da feature sem nada no relatorio.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:13
+  - mudanca: Escrever uma linha 4f no relatorio quando o desenho da feature comeca, com o modelo chamado. No fim, escrever o tempo que o desenho levou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
