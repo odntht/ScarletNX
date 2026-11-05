@@ -947,7 +947,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Extrair as funções e símbolos declarados nos arquivos dos lugares do plano e nos headers que eles incluem. Pôr essa lista no prompt do gen_patch.py antes da primeira resposta, não só depois da falha de build.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:dar ao gerador a lista dos nomes que existem na api de memória livre d
-- **M117**, aberta: Fazer o revisor nível 1 checar os nomes do diff contra os símbolos da base antes do OK, porque ele aprovou um patch que não compilava.
+- **M117**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The named file is wrong, and the check the entry asks for does not exist. The level 1 reviewer is `validate_step.py patch` (`etapas/auto.sh:591`), not `review_patch.py`, which is the opencode council ): Fazer o revisor nível 1 checar os nomes do diff contra os símbolos da base antes do OK, porque ele aprovou um patch que não compilava.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: review_patch.py
@@ -1284,3 +1284,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever uma linha 4f no relatorio quando o desenho da feature comeca, com o modelo chamado. No fim, escrever o tempo que o desenho levou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
+- **M159**, aberta: Numa rodada de feature em andamento, pular o analista, a busca de issues e os experimentos, porque o passo da feature não usa esses resultados.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054003 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_054003/relatorio.md:11
+  - mudanca: Antes da etapa 3, ler features/estado/<id>.md. Se existe uma feature com passos que faltam, ir direto para a etapa 4f e não rodar as etapas 3, 3i e 3e. Gravar no relatório uma linha que diz que essas etapas ficaram de fora por causa da feature.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:numa rodada de feature em andamento, pular o analista, a busca de issu
+- **M160**, aberta: Incluir no teste do próprio pipeline um caso do passo da feature em que o modelo devolve uma mudança que não aplica, para pegar o erro de Python antes da rodada noturna.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054003 (ios)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas-ios/2026-11-05_054003/relatorio.md:13
+  - mudanca: Adicionar um caso que chama o feature.py com uma resposta falsa do modelo, com um diff que não aplica na base. O caso falha se a saída tem um Traceback ou um UnboundLocalError, e passa se a linha diz só que a mudança não aplica.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:incluir no teste do próprio pipeline um caso do passo da feature em qu
+- **M161**, aberta: Ligar a feature à issue parecida que a etapa 3i acha, para o modelo do passo receber o contexto da issue sobre a memória dos descriptor pools.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054003 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054003/relatorio.md:12
+  - mudanca: Quando a feature não tem issue, ler a lista de issues da etapa 3i e pôr no prompt do passo o título e o corpo da primeira issue com a mesma classe de falha. Gravar o número da issue no features/estado/<id>.md e no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:ligar a feature à issue parecida que a etapa Ni acha, para o modelo do
