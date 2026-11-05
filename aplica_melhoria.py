@@ -84,7 +84,7 @@ def write(lines):
 
 def round_context(rodada):
     """The last lines of relatorio.md and of each .err file of the round that rodada names ("2026-11-04_005747
-    (macos)"), from rodadas/ or rodadas-ios/. Empty when the round is not here."""
+    (macos)"), from rodadas/, rodadas-ios/, rodadas-sim/ or rodadas-switch2/. Empty when the round is not here."""
     rid = rodada.split()[0] if rodada.split() else ""
     if not re.match(r"^\d{4}-\d\d-\d\d_\d{6}$", rid):
         return ""

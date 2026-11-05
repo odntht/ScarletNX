@@ -125,8 +125,11 @@ plataforma() {
         [ "$script" = testar-iphone.sh ] && escolhe_senha
         SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
-        local ultima
-        ultima=$(ls -1td "$HERE"/testes/20*/ 2>/dev/null | head -1)
+        # a pasta mais nova desta plataforma: as passadas rodam juntas desde 2026-11-05, e a mais nova de todas pode
+        # ser a de outra (os nomes: <data>-ios, <data>-sim, <data>-sw2, e <data> do macOS)
+        local ultima suf=""
+        case $onde in 2) suf=-ios ;; 3) suf=-sim ;; 5) suf=-sw2 ;; esac
+        ultima=$(ls -1td "$HERE"/testes/20*_[0-9][0-9][0-9][0-9]$suf/ 2>/dev/null | head -1)
         if [ -z "$LOOP" ] && grep -q 'nenhum dos 3 geradores mudou a falha' "${ultima}passada.log" 2>/dev/null &&
             sim "Nenhum gerador corrigiu a falha. Rodar em loop ate corrigir (no maximo ${SNX_MAX_RODADAS:-50} rodadas)?"; then
             SNX_ATE_CORRIGIR=1 bash "$HERE/$script" "$JOGO"

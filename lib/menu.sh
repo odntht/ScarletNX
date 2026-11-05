@@ -150,7 +150,7 @@ sair() {
     [ -e "$RODADAS/.pcs-pendente" ] &&
         aviso "O codigo do jogo ficou com o gancho da etapa 6d. A proxima passada recompila o jogo sem ele antes de comecar."
     [ "${1:-}" = sinal ] || exit 0
-    info "Parado: os modelos sairam da memoria, e a wt-test esta limpa."
+    info "Parado: os modelos sairam da memoria, e a $(basename "$TESTE") esta limpa."
     exit 130
 }
 trap 'sair sinal' INT TERM HUP

@@ -6,6 +6,7 @@ set -euo pipefail
 . "$HOME/snx-lab/iphone/common.sh"
 [ $# -ge 1 ] || die "usage: recompila-mac.sh GAME [--KEY=VALUE ...]"
 id=$(game_id "$1")
+usa_home_do_jogo "$id"
 is_sw2 "$id" || exec "$HOME/snx-lab/iphone/recompile-macos.sh" "$@"
 shift
 extra=()
