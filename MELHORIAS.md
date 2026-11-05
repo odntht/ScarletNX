@@ -1116,7 +1116,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de gravar a linha PAROU, ler as últimas 15 linhas do medicao.log e a última linha de print. Gravar essas linhas no relatorio.md dentro de um bloco de código, junto da condição que não teve valor.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:na parada da medição, copiar para o relatório as últimas linhas do med
-- **M138**, aberta: Quando a medição não grava valores, seguir para os geradores com o plano da etapa 4, que já passou na checagem, em vez de jogar fora 2237 s de plano e investigação.
+- **M138**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change is already in place, and it belongs in etapas/auto.sh, not in snx-etapas.sh. M135 (commit c7456f4) changed `etapas/auto.sh:418-422`. A measurement that records no values now writes a line i): Quando a medição não grava valores, seguir para os geradores com o plano da etapa 4, que já passou na checagem, em vez de jogar fora 2237 s de plano e investigação.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
   - arquivo: snx-etapas.sh
@@ -2060,3 +2060,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na linha '4. plano' do relatório, acrescentar as primeiras 200 letras do campo de hipótese do plano.json quando a lista de lugares está vazia. Se o campo de hipótese também estiver vazio, escrever 'sem hipotese'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano volta com N lugares, gravar no relatório a hipótese e o
+- **M256**, aberta: Quando o objetivo é fps, as etapas 5 e 6 devem fazer um perfil do tempo de cada quadro (CPU do guest, tradução de shader, submit do Vulkan, espera da GPU) em vez de serem puladas, para o planejador e os geradores saberem onde o tempo é gasto.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:12
+  - mudanca: No ramo do objetivo fps, em vez de pular 5 e 6, chamar uma medição de perfil (amostras de pc por módulo e tempo por fase do quadro) durante uma run de 60 s. Gravar o resultado em perfil.json e passá-lo ao plan.py como fato obrigatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é fps, as etapas N e N devem fazer um perfil do temp
+- **M257**, aberta: O valor de fps da base deve vir da média de mais de uma run, com o desvio entre as runs, para a rodada saber que ganho de fps é sinal e que ganho é ruído.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: eval.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:7
+  - mudanca: Rodar o app da base pelo menos 3 vezes quando o objetivo é fps e gravar a média e o desvio padrão. A linha do objetivo deve mostrar os dois valores, e o veredito só aceita um ganho de fps maior que duas vezes o desvio.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o valor de fps da base deve vir da média de mais de uma run, com o des
+- **M258**, aberta: O objetivo fps deve ter uma meta numérica e uma regra de parada, porque o modo até corrigir não tem fim quando não existe falha para corrigir.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: noite.sh
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
+  - mudanca: Ler uma meta de fps por jogo e plataforma (por exemplo 30 ou 60) e encerrar o objetivo quando a média da base passar da meta. Depois de N rodadas de fps seguidas sem patch aceito, passar ao próximo jogo em vez de começar outra rodada igual.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o objetivo fps deve ter uma meta numérica e uma regra de parada, porqu
+- **M259**, aberta: A linha PROXIMA de uma rodada de fps deve falar do fps, e não de 'mudar a falha', e dizer quantos patches foram de fato testados no jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
+  - mudanca: Quando o objetivo é fps, montar a linha PROXIMA com o fps da base, o melhor fps de um patch e o número de patches testados. Se nenhum patch foi testado, escrever 'nenhum patch para testar' em vez de 'não mudou a falha'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima de uma rodada de fps deve falar do fps, e não de 'muda
+- **M260**, aberta: O prompt dos geradores para o objetivo fps deve dizer que não há falha, qual é o fps de agora e qual métrica aceita o patch, em vez de usar o texto de uma correção de falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:13
+  - mudanca: Ter um modelo de prompt próprio para o objetivo fps com o fps da base, o perfil do quadro e o lugar do plano, pedindo uma mudança de desempenho que não altera o comportamento. Não mandar o resumo 'no failure logged' como se fosse a falha a corrigir.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt dos geradores para o objetivo fps deve dizer que não há falha
+- **M261**, aberta: Quando o objetivo é fps, a busca de issues deve procurar por desempenho do jogo e da plataforma, e não pelo resumo da falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:9
+  - mudanca: No objetivo fps, montar a consulta com o id do jogo, a plataforma e termos como fps, lento, stutter, performance. Pular a busca por falha parecida, que com 'no failure logged' não acha nada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é fps, a busca de issues deve procurar por desempenh
