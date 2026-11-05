@@ -27,7 +27,28 @@ def cut_with_no_diff(done_reason, has_diff):
     return done_reason == "length" and not has_diff
 
 
+def outside_hunks(diff, places, slack=10):
+    """(file, line, distance) of each hunk whose first changed line is more than slack lines from each place of the
+    plan in its file (2026-10-30: two patches changed sync.c:232 and 262, outside the places 283-343 and 360-420, and
+    each one cost a build, a ctest and a game run). A file with no place of the plan, or a plan with no place: no check."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from onde_patch import hunks
+    out = []
+    for path, _, line in hunks(diff):
+        mine = [(int(x["first"]), int(x["last"])) for x in places if isinstance(x, dict) and x.get("file") == path
+                and isinstance(x.get("first"), int) and isinstance(x.get("last"), int)]
+        dist = min((max(a - line, line - b, 0) for a, b in mine), default=None)
+        if dist is not None and dist > slack:
+            out.append((path, line, dist))
+    return out
+
+
 if sys.argv[1:] == ["--self-test"]:
+    _d = "--- a/k.c\n+++ b/k.c\n@@ -230,3 +230,3 @@\n a\n-b\n+c\n@@ -290,2 +290,2 @@\n-d\n+e\n--- a/h.h\n+++ b/h.h\n@@ -5 +5,2 @@\n x\n+y\n"
+    _pl = [{"file": "k.c", "first": 283, "last": 343}, {"file": "k.c", "first": 360, "last": 420}]
+    assert outside_hunks(_d, _pl) == [("k.c", 231, 52)], outside_hunks(_d, _pl)
+    assert outside_hunks(_d, [{"file": "k.c", "first": 241, "last": 300}]) == []   # 231 is 10 lines from 241
+    assert outside_hunks(_d, []) == []
     _m = length_messages("S", "U", "the first answer")
     assert [x["role"] for x in _m] == ["system", "user", "assistant", "user"] and _m[2]["content"] == "the first answer"
     assert cut_with_no_diff("length", False) and not cut_with_no_diff("length", True) and not cut_with_no_diff("stop", False)
@@ -490,6 +511,12 @@ elif raw:
         os.rename(path, os.path.join(run, "patch.diff.empty"))
         print("EMPTY: the diff changes no line, even after the repair (patch.diff.empty)")
     print("patch.diff written" if os.path.exists(path) else "no patch.diff")
+    # a hunk far from each place of the plan, in a file of the plan: no patch (patch.diff.outside)
+    _far = outside_hunks(open(path).read(), plan.get("places") or []) if os.path.exists(path) and plan else []
+    if _far:
+        os.rename(path, os.path.join(run, "patch.diff.outside"))
+        print("OUTSIDE: a hunk is more than 10 lines from each place of the plan in its file: %s (patch.diff.outside)"
+              % ", ".join("%s:%d, %d lines away" % x for x in _far))
     # the same change as an attempt of tentativas.txt is no new attempt: on 2026-10-29 a model sent back the diff that
     # had just given the same failure in the game, with the history in its prompt
     def changes(t):
