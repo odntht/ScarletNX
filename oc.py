@@ -20,6 +20,8 @@ OPENROUTER = ["openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/t
 # apinex and moonmath-zro answered. anyrouter, nvidia-build, tokenharbor, beatapi and the DeepSeek key gave no answer
 APINEX = ["apinex/free/kimi-k3", "apinex/free/qwen-3.8-max", "apinex/free/gpt-6-luna", "apinex/free/glm-5.3",
           "apinex/free/deepseek-v4.1-flash", "apinex/free/minimax-m3.1-flash", "apinex/free/glm-5.3-flash",
+          # 2026-11-05: 4 more free models of apinex, which answered after the daily check-in
+          "apinex/free/gemini-3.8-flash", "apinex/free/hy4", "apinex/free/muse-spark-1.3", "apinex/free/mimo-v2.6-flash",
           "moonmath-zro/deepseek-v4.1-flash"]
 # 2026-10-31: the ones of the next providers that answered (kilo-free, ovh-free, google). The others lacked a key or a
 # free quota
