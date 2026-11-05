@@ -1036,7 +1036,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar as runs 'sem resultado do jogo' da rodada. Na segunda seguida, copiar o game.log do aparelho de novo e conferir se ele tem linhas além da marca da limpeza. Se não tiver, parar com 'PAROU: o log do iPhone não chega', porque a rodada seguinte também parou na etapa 1 sem log novo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de duas runs seguidas sem resultado do jogo, checar o canal do 
-- **M128**, aberta: O melhorias.py deve comparar cada ideia nova com as de MELHORIAS.md e não gravar as repetidas.
+- **M128**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias.py already skips repeats by key, and same_idea() already catches model ideas in other words. The entries the change cites as repeats are not the same idea: each "tres rodadas seguidas" entry): O melhorias.py deve comparar cada ideia nova com as de MELHORIAS.md e não gravar as repetidas.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: melhorias.py
@@ -1644,3 +1644,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar quantos geradores devolveram patch antes de escrever PROXIMA. Se nenhum devolveu, escrever que nenhum patch foi testado. Se além disso o aviso do objetivo é vazio, não subir de nível e escrever que a rodada não tem o que corrigir.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve separar 'nenhum gerador devolveu patch' de 'o pat
+- **M204**, aberta: A etapa 1 deve rodar o jogo com o app da base, e não reaproveitar o jogo-com-patch.log de outra rodada, porque o log desta rodada veio de 2026-11-05_070708 e a etapa 1 terminou no mesmo segundo em que a rodada começou.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:3
+  - mudanca: Na etapa 1, recusar um caminho de log que esteja fora do diretório da rodada atual ou que tenha o nome jogo-com-patch.log. Nesse caso, rodar o jogo com o app da base e gravar o log novo no diretório da rodada. Gravar no relatório o tempo de duração da run, para mostrar que o jogo rodou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a etapa N deve rodar o jogo com o app da base, e não reaproveitar o jo
+- **M205**, aberta: O histórico não deve juntar como tentativas da mesma falha as runs que têm só o aviso vazio, porque 15 tentativas com o aviso "" não são a mesma falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:6
+  - mudanca: Na chave que agrupa as tentativas, ignorar os avisos com texto vazio ou só com espaços. Quando a chave fica sem falha e sem aviso com texto, não contar a run como tentativa nem gravar a entrada no diário da falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico não deve juntar como tentativas da mesma falha as runs que
+- **M206**, aberta: Não pôr nos fatos a memória antes da falha nem as linhas do iOS quando o analista dá NO_FAILURE, porque esses dados descrevem uma morte que não aconteceu e levam o plano a mexer na memória.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: memoria.py
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:14
+  - mudanca: Receber a classe do analista e, quando ela for NO_FAILURE, não escrever memoria.txt nem as linhas [system] em fatos.txt. Gravar no relatório uma linha que diz que esses fatos ficaram de fora porque a run não teve falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:não pôr nos fatos a memória antes da falha nem as linhas do ios quando
+- **M207**, aberta: A linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia, resposta sem diff, recusa do modelo ou erro da chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:19
+  - mudanca: Depois de cada chamada, classificar a resposta em vazia, sem bloco diff, recusa (o texto diz que não há o que mudar) ou erro/timeout da API. Gravar essa causa e o tempo da chamada na linha do relatório, junto com 'sem patch'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia
+- **M208**, aberta: A rodada noturna deve parar de rodar um jogo depois de 3 rodadas seguidas em que o analista dá NO_FAILURE, em vez de subir de nível e chamar mais geradores para o mesmo jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:11
+  - mudanca: Contar no estado da noite as rodadas seguidas do mesmo jogo com NO_FAILURE unânime. Na terceira, marcar o jogo como sem falha no relatório e passar para o jogo seguinte da fila, sem rodar a etapa de nível 3.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve parar de rodar um jogo depois de N rodadas segui
