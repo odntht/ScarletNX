@@ -1084,7 +1084,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler a classe das tentativas anteriores em crash_history.py. Se o resumo (svcBreak no mesmo offset sdk+9c998) e igual e a classe foi a mesma em pelo menos 3 tentativas, usar essa classe e escrever 'do historico' no relatorio no lugar da chamada aos modelos.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o historico tem varias tentativas com a mesma falha e a mesma c
-- **M134**, aberta: Gravar no relatorio e no scan a classe do modelo que discordou, para que o planejador saiba que a classificacao nao foi unanime.
+- **M134**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The vote isn't in classify.py, so the change can't be made in the only file I'm allowed to edit. classify.py classifies with one model per call and never sees the other votes. The majority vote is com): Gravar no relatorio e no scan a classe do modelo que discordou, para que o planejador saiba que a classificacao nao foi unanime.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
   - arquivo: classify.py
@@ -1956,3 +1956,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, calcular a chave do cache do plano com o hash do texto do aviso e da base. Se já existir um plano com essa chave, usá-lo e pular a chamada ao modelo. Se não existir, gravar o plano novo com essa chave.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
+- **M243**, aberta: Antes do planejador, procurar no código do runtime o texto do aviso e mandar ao plan.py o arquivo, a função e a linha que emitem o aviso, para o plano ter pelo menos um lugar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, fazer um grep da parte fixa do texto do aviso (sem os números) em src/ e pôr no prompt do planejador cada ocorrência com o arquivo, a linha e a função. Pôr também o trecho de código em volta, para o plano citar esses lugares.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:antes do planejador, procurar no código do runtime o texto do aviso e 
+- **M244**, aberta: A checagem do plano deve contar um plano com 0 lugares como problema, em vez de dizer que o plano tem 0 problemas.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:10
+  - mudanca: Na checagem do plano.json, acrescentar um problema 'plano sem lugares' quando a lista de lugares está vazia. Gravar esse problema na linha do relatório, para que a contagem de problemas não fique 0.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve contar um plano com N lugares como problema, 
+- **M245**, aberta: Quando o plano volta sem lugares, pedir de novo ao mesmo planejador uma vez na mesma rodada, com o erro e os lugares do grep do aviso, em vez de terminar a rodada depois de 180 s de plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:11
+  - mudanca: Depois da checagem, se o plano tem 0 lugares, chamar o plan.py de novo uma única vez. O prompt deve dizer que o plano anterior não tinha lugar e trazer a lista de arquivos candidatos. Só depois dessa segunda tentativa gravar o PROXIMA de parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano volta sem lugares, pedir de novo ao mesmo planejador um
+- **M246**, aberta: A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:11
+  - mudanca: Ao montar o motivo da parada, ver se a lista de lugares está vazia. Se estiver, escrever 'o plano voltou sem lugares'. Se não estiver, escrever 'o plano tem N lugares fora do código enviado' e listar esses lugares.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
+- **M247**, aberta: Mandar ao planejador as linhas do log com o aviso: quantas vezes ele aparece, o tempo da primeira vez e as linhas logo antes dele, para o modelo saber de onde vem o formato 0.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, ler o game.log da etapa 1 e contar as ocorrências do aviso. Pôr nos fatos do planejador a primeira ocorrência, com as 10 linhas anteriores, e o número total de ocorrências.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
