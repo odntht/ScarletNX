@@ -1052,7 +1052,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: etapa_jogo grava $RUN/jogo-sem-log quando o log nao vem, e etapa_auto termina a rodada com PAROU. O teste exploratorio para na 3a parada seguida
   - origem: sessao Claude Code (a passada de 18:22)
   - chave: sessao:etapa9-sem-log
-- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
+- **M130**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatório. A chamada de cada etapa e todos os `rel "PAROU: ..."` ficam em etapas/auto.sh (`etapas/auto.sh:23): Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
   - arquivo: snx-etapas.sh
@@ -1684,3 +1684,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar no estado da noite as rodadas seguidas do mesmo jogo com NO_FAILURE unânime. Na terceira, marcar o jogo como sem falha no relatório e passar para o jogo seguinte da fila, sem rodar a etapa de nível 3.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve parar de rodar um jogo depois de N rodadas segui
+- **M209**, aberta: A linha PROXIMA deve contar os geradores que de fato rodaram na rodada, e não os geradores do nível configurado, porque a rodada chamou só o claude-opus-5-5 e a linha diz que nenhum dos 3 geradores tirou o aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_083819 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:18
+  - mudanca: Contar as linhas da etapa 7 gravadas nesta rodada (uma por gerador chamado) e usar esse número na mensagem da PROXIMA. Quando o número for menor que o do nível, a linha deve dizer quais geradores não rodaram e por quê.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve contar os geradores que de fato rodaram na rodada
+- **M210**, aberta: Não gravar em desistidos um aviso com texto vazio, porque uma linha vazia no arquivo de desistidos pode casar com qualquer aviso e tirar do objetivo todos os avisos das rodadas seguintes deste jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_083819 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:10
+  - mudanca: Antes de escrever em desistidos/<jogo>.txt, checar se o texto do aviso, sem os espaços, está vazio. Nesse caso não escrever a linha e gravar no relatório que o aviso vazio foi ignorado. Ao ler o arquivo de desistidos, ignorar as linhas vazias.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:não gravar em desistidos um aviso com texto vazio, porque uma linha va
+- **M211**, aberta: Quando o motivo do resumo da falha não existe, o resumo deve omitir o campo ou escrever 'sem motivo', em vez de mostrar o texto 'None' do Python.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_083819 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:4
+  - mudanca: Na montagem da linha do resumo, trocar o valor None do segundo campo por uma string vazia e não escrever o separador ' | '. A mesma regra vale para a chave do histórico e do diário que usa esse resumo, para que 'None' não vire parte da chave da falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o motivo do resumo da falha não existe, o resumo deve omitir o 
