@@ -287,7 +287,8 @@ def _call_again(extra):
     if model.startswith("claude/"):
         t, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user + extra, [_c] + [m for m in oc.CLAUDE if m != _c])
         return t or ""
-    if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    # model in oc.FREE: an online model that answered first (groq/, tokenharbor/...) asks again online, not the local one
+    if model in oc.FREE or model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=900)
         return t or ""
     b = dict(body)
