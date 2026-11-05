@@ -774,7 +774,9 @@ valores_da_medicao() {
         grep -E 'probe:' "$RUN/medicao.log" | grep -v 'probe: reg x' | grep -v 'probe: at pc' | tail -60
         grep -E 'FATAL|svcBreak' "$RUN/medicao.log" | head -3
     } > "$RUN/valores.txt.novo"
-    if ! grep -q 'probe:' "$RUN/valores.txt.novo"; then
+    # os fatos da 6d (pcs_facts.py) nao tem "probe:": em 2026-10-30 5470 linhas "probe: at pc" deram so o caminho, e a
+    # etapa disse que nao gravou valores
+    if ! grep -qE 'probe:|^measured path' "$RUN/valores.txt.novo"; then
         erro "O log nao tem nenhuma linha probe: (o jogo pode nao ter chegado ao codigo do diagnostico)."
         mv "$RUN/valores.txt.novo" "$RUN/valores-vazio.txt"; return 1
     fi
