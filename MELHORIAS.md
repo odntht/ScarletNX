@@ -2124,7 +2124,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer contra a wt-switch2 (feat/ounce, 448 commits atras da main) as probes que o Switch 2 usa, como a M107 fez para a main, e atualizar o esperado do teste
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-feat-ounce
-- **M264**, aberta: o write_test.py deve ter um limite de tempo, porque passou 15 min sem saida e o teste novo nao compilou
+- **M264**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already has gen_patch's time limits. The Opus path (`oc.ask_claude`) uses the same default of 900 s for each model as gen_patch. The free path uses `timeout=900`, and `testador_novo` alr): o write_test.py deve ter um limite de tempo, porque passou 15 min sem saida e o teste novo nao compilou
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
   - arquivo: etapas/patch-teste.sh, write_test.py
@@ -2132,3 +2132,67 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao write_test.py o limite de tempo dos outros modelos (o de gen_patch), e seguir sem teste novo quando ele passa
   - origem: sessao Claude Code
   - chave: sessao:write-test-limite-de-tempo
+- **M265**, aberta: Quando o 6b responde NONE porque o relatório do crash só vê os registradores no lugar do crash, a rodada deve pôr uma probe na entrada da função pedida (9076070) em vez de seguir sem o valor.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:13
+  - mudanca: Quando a condição de 'faltam' tem a forma 'registrador at function <endereço> entry', gerar uma probe de entrada nesse endereço que grava x0..x7 e o lr. Usar essa probe no lugar do 6b, que só lê o estado no crash.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o Nb responde none porque o relatório do crash só vê os registr
+- **M266**, aberta: O analista deve separar uma chamada para o endereço 0 (ponteiro de função nulo) de um código que o recompilador não pegou.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:7
+  - mudanca: Antes de chamar os modelos, ler o endereço do fatal. Se o endereço do guest for 0 ou estiver abaixo de uma página, classificar como NULL_CALLBACK_CALL e gravar o lr, em vez de CODE_MISSED_BY_RECOMPILER. Assim o planejador não procura código que falta no pacote AOT.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o analista deve separar uma chamada para o endereço N (ponteiro de fun
+- **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:23
+  - mudanca: Guardar o endereço e o lr do fatal antes de trocar os números por N. Dar MUDOU quando o endereço ou o lr mudam entre a base e o patch. Quando a morte vem antes de 2 s, não usar a regra de 1,5 vezes o tempo, porque diferenças de décimos de segundo são ruído.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito de um fatal de código não pego deve comparar o endereço e o
+- **M268**, aberta: O plano revisto 4c deve passar de novo pela checagem e pelo revisor 4v antes dos geradores, porque ele troca todos os lugares do 4b.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: critic.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:17
+  - mudanca: Depois do 4c, rodar a checagem do plano e o 4v sobre o plano novo e gravar no relatório uma linha 4v2 com o resultado. Se o 4v2 der PROBLEMA, parar o plano em vez de mandar aos geradores um plano que ninguém revisou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o plano revisto Nc deve passar de novo pela checagem e pelo revisor Nv
+- **M269**, aberta: O patch revisto pelo 7c deve voltar ao revisor 7v antes do teste da etapa 8, que leva 16 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:20
+  - mudanca: Depois do 7c, chamar o 7v de novo com o patch revisto e com a objeção anterior, e perguntar se a objeção foi atendida: as três funções e os tamanhos medidos. Só seguir para a etapa 8 se o 7v responder OK.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o patch revisto pelo Nc deve voltar ao revisor Nv antes do teste da et
+- **M270**, aberta: Os geradores seguintes da rodada devem receber a objeção do 7v e o IGUAL do patch do qwen3.8, para não escrever o mesmo patch parcial nem desistir sem patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:19
+  - mudanca: Acrescentar ao prompt de cada gerador uma seção 'tentativas desta rodada' com o diff de cada gerador anterior, a objeção do 7v e o veredito da etapa 9. Pedir que o patch novo trate o que a objeção diz que faltou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:os geradores seguintes da rodada devem receber a objeção do Nv e o igu
+- **M271**, aberta: Mandar ao planejador e ao revisor 4v a desmontagem da função do jogo em volta do lr do fatal, porque o 4v pede essa desmontagem e nenhuma etapa a fornece.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: pcs_facts.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:15
+  - mudanca: Para o lr do fatal e para a entrada da função que o contém (aqui 9076070 e 90760ac), gravar nos fatos a desmontagem de cerca de 40 instruções do binário do jogo. Incluir os loads que leem os campos +0xe8 e +0xf0, e mandar esses fatos ao plan.py e ao critic.py.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao planejador e ao revisor Nv a desmontagem da função do jogo e
+- **M272**, aberta: A linha de etapa lenta deve dizer qual chamada do planejador foi lenta (4, 4b ou 4c), porque ela sai junto com o 4c e fala da etapa 4.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:16
+  - mudanca: Gravar o tempo de cada chamada do plan.py com o rótulo da subetapa (4, 4b, 4c) em tempo-plano.txt. Fazer a linha de etapa lenta citar o rótulo, por exemplo '4c. etapa lenta, 152 s', e usar a mediana da mesma subetapa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
