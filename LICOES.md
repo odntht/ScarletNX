@@ -506,3 +506,4 @@ Antes de mudar uma etapa, leia esta lista.
 - 2026-11-05: um fatal sem backtrace (codigo que o recompilador nao pegou) deixava a etapa 5 sem nada para ler, e o plano chutou. O lr do texto do fatal agora e um frame (M262).
 - 2026-11-05: um arquivo de etapas/ que roda o seu modo (--auto, --pr, --teoria) quando e lido deixa sem as funcoes dos arquivos lidos depois dele. teoria.sh vinha depois de pr.sh, e o --auto nao tinha teo_restaura. Um arquivo novo com funcoes entra antes dos que despacham.
 - 2026-11-05: uma falha da maquina no mini-server (arvore src/pr816 suja) marcou o PR #1229 como testado, e a passada seguinte rodou 0 PRs. Agora testar-prs.sh so marca como testado o PR que falhou por causa dele.
+- 2026-11-05: a box docker snx-prs-1229 de um teste que perdeu o ssh continuou viva. Ela sujou a src/pr816, e o teste seguinte falhou no nome do container. Agora mini-pr.sh para antes se ha um container snx-prs-* no mini-server.

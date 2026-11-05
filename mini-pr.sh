@@ -27,6 +27,9 @@ build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/sca
 tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
     sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
 game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo exit \$? >> $1"; }
+# a box of an earlier test that lost its ssh keeps the tree and the name: never start a second one beside it
+c=$(docker ps -a --filter name=^snx-prs- --format '{{.Names}} {{.Status}}' | tr '\n' ' ')
+[ -z "$c" ] || fim "FALHOU (um teste anterior ainda roda no mini-server: $c)"
 [ -z "$(git -C "$T" status --porcelain --untracked-files=no)" ] || fim "FALHOU (a arvore $T tem mudancas: o teste nao mexe nela)"
 prev=$(git -C "$T" rev-parse HEAD)
 [ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
