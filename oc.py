@@ -63,9 +63,7 @@ def _esgota(model, err):
         f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), prov))
 
 
-def ask(prompt, models=None, timeout=300, marca=True):
-    """marca=False: a refusal for the quota does not mark the provider (a paid model, such as APINEX_OPUS: no balance
-    there must not stop the free models of the same provider)."""
+def ask(prompt, models=None, timeout=300):
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else FREE)
     prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
     work = tempfile.mkdtemp(prefix="snx-oc-")
@@ -82,7 +80,7 @@ def ask(prompt, models=None, timeout=300, marca=True):
         if r.returncode or not text:
             err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr).strip()
             print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
-            if marca and COTA.search(err) and not LONGO.search(err):
+            if COTA.search(err) and not LONGO.search(err):
                 _esgota(model, err.replace("\n", " "))
             continue
         return text.replace("＠", "@"), model
@@ -137,9 +135,6 @@ def sem_jogo(text):
 
 
 OPUS = "claude-opus-5-5"
-# Opus through apinex, before Claude Code (Fernando, 2026-11-05: about 1/10 of the official price). It needs a balance
-# top-up on apinex. Until then it refuses at once, and Claude Code answers
-APINEX_OPUS = "apinex/claude-opus-5.5"
 
 
 def ask_fora(prompt, budget=600, per=180):
@@ -159,9 +154,6 @@ def ask_fora(prompt, budget=600, per=180):
         text, _ = ask(safe, [m], timeout=int(min(per, left)))
         if text:
             return text, m
-    text, _ = ask(safe, [APINEX_OPUS], timeout=1800, marca=False)
-    if text:
-        return text, APINEX_OPUS
     text, _ = ask_claude(prompt, [OPUS], timeout=1800)
     return (text, "claude/" + OPUS) if text else (None, None)
 
