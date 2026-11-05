@@ -52,6 +52,11 @@ def holds_refuted(x, src, refuted):
     return next((l.strip() for l in lines[max(0, a - 1):b] if re.sub(r"\s+", "", l) in refuted), None)
 
 
+def fact_places(places, src, refuted, n=2):
+    """The first n places of proven facts (keep), in their order, that the model received and that hold no refuted line."""
+    return [p for p in places if p.get("keep") and "first" in p and not holds_refuted(p, src, refuted)][:n]
+
+
 if sys.argv[1:] == ["--self-test"]:
     _t = ("## 10:01, qwen3.8: IGUAL: a mesma falha\nwhere: src/a.c:3, in f()\n-    if (count > 0) list_del(w);\n-}\n"
           "+    x = 1;\n\n## 10:02, gpt-oss: MUDOU: outra falha\n-    keep_this_line();\n")
@@ -64,6 +69,10 @@ if sys.argv[1:] == ["--self-test"]:
         assert holds_refuted({"file": "src/a.c", "first": 1, "last": 4}, _d, _r) == "if (count > 0)  list_del(w);"
         assert holds_refuted({"file": "src/a.c", "first": 1, "last": 2}, _d, _r) is None
         assert holds_refuted({"file": "src/none.c", "first": 1, "last": 2}, _d, _r) is None
+        _pl = [{"file": "src/a.c", "first": 1, "last": 4, "keep": True}, {"file": "src/a.c", "first": 1, "last": 2},
+               {"file": "src/a.c", "first": 2, "last": 2, "keep": True}, {"file": "src/b.c", "line": 0, "keep": True},
+               {"file": "src/a.c", "first": 1, "last": 1, "keep": True}, {"file": "src/a.c", "first": 2, "last": 3, "keep": True}]
+        assert fact_places(_pl, _d, _r) == [_pl[2], _pl[4]], fact_places(_pl, _d, _r)
     _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/snx-lab/wt-main"))
     _hp = hang_places({"hang": {"waits": [
         {"kind": "condition variable", "count": 32, "svc": "svcWaitProcessWideKeyAtomic", "wakes": "svcSignalProcessWideKey"},
@@ -637,6 +646,14 @@ for x in [x for x in plan["places"] if holds_refuted(x, src, REFUTED)]:
     problems.append("%s:%d-%d holds a line that a refuted patch (IGUAL) removed: %s" % (
         x["file"], x["first"], x["last"], holds_refuted(x, src, REFUTED)[:100]))
     plan["places"].remove(x)
+# no place from the model: the first 2 places of proven facts (2026-10-30, loop mode: a plan with a hypothesis and no
+# place, and the round counted as a failed attempt)
+FALLBACK = [] if plan["places"] else fact_places(places, src, REFUTED)
+if FALLBACK:
+    plan["places"] = [{"place": p["place"], "file": p["file"], "first": p["first"], "last": p["last"], "why": p["why"]}
+                      for p in FALLBACK]
+    problems.append("the model gave no place: the plan takes the first %d place(s) of proven facts: %s" % (
+        len(FALLBACK), ", ".join("%s:%d-%d" % (p["file"], p["first"], p["last"]) for p in FALLBACK)))
 # no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
 # Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
 # title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
@@ -686,8 +703,9 @@ if critic != "off":
 plan["check"] = problems
 # a place that a search without a model found for the goal stays in the plan: on 2026-10-29 Gemma4 got ssl.swipc and
 # planned only sm.c
-for p in places:
-    if p.get("keep") and not any(q.get("file") == p["file"] for q in plan.get("places", [])):
+for p in [] if FALLBACK else places:   # after a fallback, the plan is the fact places alone
+    if p.get("keep") and not holds_refuted(p, src, REFUTED) and \
+            not any(q.get("file") == p["file"] for q in plan.get("places", [])):
         plan.setdefault("places", []).append({"place": "interface", "file": p["file"], "first": p["line"],
                                               "last": p["line"] + 10, "why": p["why"]})
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
