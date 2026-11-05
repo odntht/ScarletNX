@@ -995,7 +995,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pôr no fim do prompt um exemplo curto de bloco diff --git e a regra de responder com esse bloco. Registrar por modelo quantas vezes a 1a resposta vem sem diff, para trocar o prompt desse modelo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pedir no prompt do gerador a resposta só com o diff no formato unifica
-- **M123**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo. 
+- **M123**, feita (commit eb4aae4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo. 
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: lib/jogar.sh, etapas/auto.sh
@@ -1052,3 +1052,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: etapa_jogo grava $RUN/jogo-sem-log quando o log nao vem, e etapa_auto termina a rodada com PAROU. O teste exploratorio para na 3a parada seguida
   - origem: sessao Claude Code (a passada de 18:22)
   - chave: sessao:etapa9-sem-log
+- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
+- **M131**, aberta: A mensagem de parada deve dizer qual etapa e qual run nao pegou o log, porque a etapa 1 desta rodada pegou o log as 18:36:41 e a parada culpa a etapa 1.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:3
+  - mudanca: Trocar o texto fixo 'a etapa 1 nao pegou um log novo' por um texto que leva o numero da etapa que chamou a run e o caminho do diretorio da run. Se a run e da etapa 9 ou de uma rodada nova, dizer isso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a mensagem de parada deve dizer qual etapa e qual run nao pegou o log,
+- **M132**, aberta: A espera pelo log novo do jogo no Mac deve ter um limite de tempo, para a rodada nao ficar quase 5 horas parada antes do PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: testar-macos.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Colocar um limite de 20 min na espera pelo game.log novo, contado a partir do inicio do jogo. Ao passar o limite, matar o processo do jogo, gravar o motivo e o tempo de espera no relatorio e sair com o codigo de parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a espera pelo log novo do jogo no mac deve ter um limite de tempo, par
+- **M133**, aberta: Quando o historico tem varias tentativas com a mesma falha e a mesma classe, reaproveitar a classe sem chamar os 3 modelos do analista.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:6
+  - mudanca: Ler a classe das tentativas anteriores em crash_history.py. Se o resumo (svcBreak no mesmo offset sdk+9c998) e igual e a classe foi a mesma em pelo menos 3 tentativas, usar essa classe e escrever 'do historico' no relatorio no lugar da chamada aos modelos.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o historico tem varias tentativas com a mesma falha e a mesma c
+- **M134**, aberta: Gravar no relatorio e no scan a classe do modelo que discordou, para que o planejador saiba que a classificacao nao foi unanime.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:7
+  - mudanca: Junto do voto da maioria, escrever o nome do modelo que discordou e a classe dele na linha do analista e num campo 'classe_minoria' do scan.json. O plan.py pode ler esse campo e citar a outra hipotese no plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatorio e no scan a classe do modelo que discordou, para q
