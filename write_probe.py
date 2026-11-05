@@ -21,7 +21,36 @@ sys.path.insert(0, here)
 from oc import ask, FREE, linhas_do_log, sem_jogo  # noqa: E402
 from repair_diff import repair  # noqa: E402
 
+
+
+def files_of(diff):
+    """The paths that a diff changes (its +++ b/ lines)."""
+    return [re.sub(r"^\+\+\+ (b/)?", "", l).split("\t")[0].strip() for l in diff.split("\n") if l.startswith("+++ ")]
+
+
+def thread_report(text):
+    """The thread report of debug.c: from thread_state() to the end of kernel_dump_threads(), or the first 9000
+    characters of the file."""
+    a = text.find("static const char* thread_state(")
+    b = text.find("void kernel_dump_threads(void)")
+    e = text.find("\n}", b) if b >= 0 else -1
+    return text[a:e + 2] if 0 <= a < b and e > 0 else text[:9000]
+
+
+if sys.argv[1:] == ["--self-test"]:
+    d = "--- a/src/nx/runtime/crash.c\n+++ b/src/nx/runtime/crash.c\n@@ -1 +1,2 @@\n x\n+y\n"
+    assert files_of(d) == ["src/nx/runtime/crash.c"], files_of(d)
+    t = "a\nstatic const char* thread_state(KThread* t) {\n}\nvoid kernel_dump_threads(void) {\n  x;\n}\nvoid z(void) {\n}\n"
+    assert thread_report(t) == t[2:t.index("void z")].rstrip("\n"), repr(thread_report(t))
+    assert thread_report("no report") == "no report"
+    print("self-test OK")
+    sys.exit(0)
+
 run, src, category = sys.argv[1:4]
+# a hang never runs crash_report (2026-10-30: a probe of step 6b in crash.c logged nothing): its probes go to the
+# thread report (kernel_dump_threads in debug.c) and to the handlers of the SVCs that the hang facts name
+_scan = json.load(open(os.path.join(run, "scan.json"))) if os.path.exists(os.path.join(run, "scan.json")) else {}
+HANG = _scan.get("outcome") == "hang" and bool(_scan.get("hang"))
 # SNX_GENCHECK: the iPhone pass has its own, because it runs beside the Mac pass (2026-10-30)
 CHECK = os.path.expanduser(os.environ.get("SNX_GENCHECK") or "~/snx-lab/wt-gencheck")
 inv = json.load(open(os.path.join(run, "investigacao.json")))
@@ -45,6 +74,16 @@ listing = "\n".join("- %s: %s" % (os.path.basename(p)[:-6], " ".join(read(p[:-6]
 example = read(os.path.join(here, "probes", "regs-at-crash.patch"), 4000)
 source = "\n\n".join("%s:\n%s" % (f, read(os.path.join(src, f), limit))
                      for f, limit in (("src/nx/runtime/crash.c", 9000), ("src/nx/memory/mem.h", 5000)))
+if HANG:
+    from hang_scan import handlers  # noqa: E402
+    _w = _scan["hang"].get("waits", [])
+    _parts = ["src/nx/hle/kernel/debug.c (the thread report):\n" +
+              thread_report(read(os.path.join(src, "src/nx/hle/kernel/debug.c")))[:9000]]
+    for _name, _path, _at in handlers(src, [x for w in _w for x in (w.get("wakes"), w.get("svc"))])[:4]:
+        _lines = read(os.path.join(src, _path)).split("\n")
+        _parts.append("%s, lines %d to %d (the handler of %s):\n%s" % (
+            _path, max(1, _at - 5), min(len(_lines), _at + 60), _name, "\n".join(_lines[max(0, _at - 6):_at + 60])))
+    source = "\n\n".join(_parts + ["src/nx/memory/mem.h:\n" + read(os.path.join(src, "src/nx/memory/mem.h"), 5000)])
 
 # the log lines near the crash (Fernando, 2026-11-05): the crash report and the probes that ran tell the model what is
 # logged already and where the game stopped
@@ -56,13 +95,10 @@ prompt = """You write one lab probe for ScarletNX, a static recompiler and runti
 A lab probe is a patch of the runtime that only logs values for a person who looks for the cause of a game crash.
 It changes no behavior and is never committed.
 
-The investigation of the crash still needs these values:
+The investigation of the %s still needs these values:
 %s
 
-The crash report (crash_report in crash.c) runs on the crashing game thread. It has the thread t, and t->cpu.x[0..30]
-holds the game's registers at the crash. GP(addr) gives the host pointer of a game address, and mem_query(addr, &block)
-tells if that memory is mapped and readable. The recompiled game code calls no runtime function at the entry of a game
-function, so a probe cannot read an argument at a function's entry. Say so for such a value.
+%s
 
 Rules:
 - Only add lines. Do not change or remove a line.
@@ -84,8 +120,18 @@ The game log near the crash (error, crash and probe lines, then the end of the l
 %s
 
 Give one unified diff in a ```diff block, with paths a/<file> and b/<file>. If no value can be read in the runtime,
-answer only the word NONE and one sentence why.""" % ("\n".join("- " + str(v) for v in needed), listing or "none",
-                                                       example, source, log_text or "none")
+answer only the word NONE and one sentence why.""" % (
+    "hang" if HANG else "crash", "\n".join("- " + str(v) for v in needed),
+    """The game hangs: it shows no new frame, and its guest threads wait. No crash report runs, so a probe in crash.c
+logs nothing. Each 15 s with no new frame, the thread report (kernel_dump_threads in debug.c) logs the state of each
+guest thread. The SVC handlers below run on the guest thread that calls the SVC, with its KThread t. Put the probe in
+the thread report or in these handlers. GP(addr) gives the host pointer of a game address, and mem_query(addr, &block)
+tells if that memory is mapped and readable.""" if HANG else
+    """The crash report (crash_report in crash.c) runs on the crashing game thread. It has the thread t, and t->cpu.x[0..30]
+holds the game's registers at the crash. GP(addr) gives the host pointer of a game address, and mem_query(addr, &block)
+tells if that memory is mapped and readable. The recompiled game code calls no runtime function at the entry of a game
+function, so a probe cannot read an argument at a function's entry. Say so for such a value.""",
+    listing or "none", example, source, log_text or "none")
 
 
 def checks(diff):
@@ -98,6 +144,8 @@ def checks(diff):
         return 'no LOG("probe: ...") line'
     if not any("LAB PROBE" in l for l in plus):
         return "no LAB PROBE comment"
+    if HANG and "src/nx/runtime/crash.c" in files_of(diff):
+        return "it changes crash.c, and a hang never runs crash_report: put it in the thread report or the SVC handlers"
     base = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     open(os.path.join(run, "probe-auto.diff"), "w").write(diff)
     for order in ("after", "before"):
