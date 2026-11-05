@@ -174,6 +174,36 @@ if [ -d "$T/rodada-feature" ]; then
     } > "$OUT/feature.txt" 2>&1
     compara feature "$OUT/feature.txt" "$T/feature.esperado.txt" || falhas=$((falhas + 1))
 fi
+# as teorias da opcao 7 (teorias.py, 2026-11-05), sem jogo: a lista, os campos, as medidas de um log e o relatorio
+if [ -d "$T/rodada-teorias" ]; then
+    casos=$((casos + 1))
+    R=$T/rodada-teorias TD=$OUT/teo; rm -rf "$TD"; mkdir -p "$TD/run" "$TD/res"
+    {   tp() { SNX_TEORIAS=$R/teorias SNX_SETTINGS=$R/settings.txt python3 -I -B "$HERE/teorias.py" "$@"; echo "saida: $?"; }
+        echo "== lista"; tp lista 2>&1 | sed "s|$R/||"
+        echo "== le boa"; tp le boa
+        echo "== le chave-ruim"; tp le chave-ruim 2>&1
+        echo "== medidas, desempenho 1 (sem os 30 s do comeco)"
+        cp "$R/run-sintetico.txt" "$TD/run/game.log"; cp "$R/run-sintetico.scan.json" "$TD/run/game.scan.json"
+        tp medidas "$TD/run" 1; cat "$TD/run/medidas.json"; echo
+        echo "== medidas, desempenho 0"; tp medidas "$TD/run" 0; python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["fps"])' "$TD/run/medidas.json"
+        echo "== relatorio"
+        cp "$R/teorias/boa.txt" "$TD/res/teoria.txt"
+        mk() { mkdir -p "$TD/res/$1/$2"; printf '%s\n' "$3" > "$TD/res/$1/$2/medidas.json"; }
+        mk v0-opt_2 r1 '{"fps": 40.0, "footprint_pico_mib": 2000, "falha": null}'
+        mk v0-opt_2 r2 '{"fps": 41.0, "footprint_pico_mib": 2010, "falha": null}'
+        mk v0-opt_2 r3 '{"fps": 42.0, "footprint_pico_mib": 2020, "falha": null}'
+        mk v1-opt_s_resolution_0.5 r1 '{"fps": 50.0, "footprint_pico_mib": 2015, "falha": null}'
+        mk v1-opt_s_resolution_0.5 r2 '{"fps": 51.0, "footprint_pico_mib": null, "falha": null}'
+        mk v1-opt_s_resolution_0.5 r3 '{"fps": 52.0, "footprint_pico_mib": 2025, "falha": {"outcome": "fatal", "signature": "x", "t": 41}}'
+        mk v1-opt_s_resolution_0.5 r4 '{"fps": null, "footprint_pico_mib": 2030, "falha": null}'
+        mk v2-opt_z r1 '{"fps": 60.0, "footprint_pico_mib": 2500, "falha": null}'
+        mk v2-opt_z r2 '{}'
+        mk v2-opt_z r3 '{"fps": 61.0, "footprint_pico_mib": 2510, "falha": null}'
+        echo '{"recompile_s": 600, "tamanho_mib": 210.5}' > "$TD/res/v1-opt_s_resolution_0.5/variante.json"
+        tp relatorio "$TD/res" | sed "s|$TD/||"; cat "$TD/res/RELATORIO.md"
+    } > "$OUT/teorias.txt" 2>&1
+    compara teorias "$OUT/teorias.txt" "$T/teorias.esperado.txt" || falhas=$((falhas + 1))
+fi
 # o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
 # outro com uma probe da base mudada ou nova
 (   mkdir -p "$OUT/ph"; cp -R "$HERE/probes" "$OUT/ph/probes"; HERE=$OUT/ph
