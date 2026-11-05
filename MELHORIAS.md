@@ -1020,7 +1020,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gerar o alvo do teste novo com target_link_libraries para o mesmo alvo do runtime que contém src/nx/gpu/vk, para herdar os include dirs do volk. Se o teste não usa Vulkan, não incluir vk.h no esqueleto do teste.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o teste novo deve compilar com os mesmos include dirs do alvo do runti
-- **M126**, aberta: Quando um gerador volta sem patch, fazer a segunda chamada que o qwen3.8 já recebeu, em vez de passar para o gerador seguinte.
+- **M126**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The second call already runs for every generator, and it lives in etapas/auto.sh:541-550, not in gen_patch.py. For gpt-oss it ran at 20:40, as the "## 20:40, gpt-oss: sem diff" header at rodadas-ios/2): Quando um gerador volta sem patch, fazer a segunda chamada que o qwen3.8 já recebeu, em vez de passar para o gerador seguinte.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: gen_patch.py
@@ -1556,3 +1556,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Devolver com cada issue o arquivo e a função que ela cita. O plan.py deve pedir ao planejador que diga, para a issue de nota mais alta, por que o plano usa ou não usa esse lugar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
+- **M193**, aberta: Incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda ao modelo, porque a melhoria M114 foi descartada: o lugar certo da mudança fica nesse arquivo e não no plan.py.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: melhorias.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
+  - mudanca: Gerar a lista de arquivos do prompt a partir dos arquivos reais do pipeline, com os scripts de etapas/*.sh. Assim o modelo das melhorias pode apontar o arquivo que faz a chamada do 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda a
+- **M194**, aberta: Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
+  - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
+- **M195**, aberta: Gravar uma linha no relatório para cada entrada nova de MELHORIAS.md, porque o melhorias.py gravou 5 entradas e o relatório mostra o resultado de uma só.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:13
+  - mudanca: Para cada entrada nova, escrever uma linha com o id e o resultado: aplicada, descartada ou não tentada. Se o script trata só uma entrada por rodada, dizer isso na linha e dar o número de entradas que ficam na fila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar uma linha no relatório para cada entrada nova de melhorias.md, 
+- **M196**, aberta: Depois de um PAROU, a rodada seguinte deve abrir um relatório novo com cabeçalho próprio, porque um segundo PAROU apareceu no mesmo relatório 7 h 26 min depois do primeiro.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: noite.sh
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:15
+  - mudanca: Quando uma etapa escreve PAROU, fechar o relatório da rodada e não escrever mais nele. A próxima tentativa da etapa 1 deve criar um relatório novo com a hora de início e o jogo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de um parou, a rodada seguinte deve abrir um relatório novo com
+- **M197**, aberta: Checar no começo da rodada se a medição funciona na plataforma da run, antes do planejador de 984 s, porque a run é do Mac e a medição parou 7 s depois de começar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:12
+  - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
