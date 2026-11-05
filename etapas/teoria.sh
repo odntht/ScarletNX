@@ -77,13 +77,16 @@ etapa_teoria() {
     trap 'teo_restaura; exit 130' INT TERM HUP
     trap 'teo_restaura' EXIT
     secs=60 lim=15
-    [ "$TEO_DESEMPENHO" = 1 ] && secs=90 lim=0
+    # SNX_TEO_FPS: the limit of a speed theory, 0 (none) by default. The roteiro counts frames, so with no limit the
+    # loading screens pass more frames than at 10 to 30 fps, and its presses land early: on 2026-11-05 the game-A
+    # stayed in the hair menu. 30 is the iOS goal, and the roteiro holds at 10, 15 and 30
+    [ "$TEO_DESEMPENHO" = 1 ] && secs=90 lim=${SNX_TEO_FPS:-0}
     export SNX_JOGA=1
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
     info "Teoria $nome ($TEO_TITULO): $TARGET, $gid, ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $secs s"
     if [ "$TARGET" = ios ]; then
         export SNX_IOS_FPS=10
-        [ "$TEO_DESEMPENHO" = 1 ] && SNX_IOS_FPS=0
+        [ "$TEO_DESEMPENHO" = 1 ] && SNX_IOS_FPS=$lim
         if [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
             erro "Teoria: o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca')). Rode uma passada do iPhone antes."
             return 1
