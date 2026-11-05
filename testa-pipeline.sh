@@ -19,8 +19,8 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
-eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
-for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash uma_run; do
+eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|probe_patch|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
+for f in t_falha secs_do_teste memoria_nos_fatos probes_sempre probes_hash probe_patch uma_run; do
     declare -F "$f" > /dev/null || { echo "testa-pipeline: a funcao $f nao esta no snx-etapas.sh, em lib/ nem em etapas/"; exit 2; }
 done
 rel() { :; }
@@ -188,6 +188,21 @@ fi
 ) > "$OUT/probes-hash.txt" 2>&1
 casos=$((casos + 1))
 compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falhas=$((falhas + 1))
+# as probes portadas para a base do Switch 2 (probes/switch2, 2026-11-05): probe_patch escolhe a portada quando ha uma,
+# e cada portada aplica na wt-switch2 de agora. Uma branch do Switch 2 que andou faz este caso falhar antes da rodada
+(   PROBES_BASE=$HERE/probes/switch2
+    echo "textures: $(basename "$(dirname "$(probe_patch textures)")")"
+    echo "_probe-ns pelo caminho: $(basename "$(dirname "$(probe_patch "$HERE/probes/_probe-ns.patch")")")"
+    echo "nvn, sem porte: $(basename "$(dirname "$(probe_patch nvn)")")"
+    PROBES_BASE=; echo "textures fora do Switch 2: $(basename "$(dirname "$(probe_patch textures)")")"
+    w=$HOME/snx-lab/wt-switch2 ruins=""
+    if [ -d "$w" ]; then
+        for p in "$HERE"/probes/switch2/*.patch; do git -C "$w" apply --check --recount "$p" 2>/dev/null || ruins="$ruins $(basename "$p")"; done
+        echo "as portadas aplicam na wt-switch2: ${ruins:-todas}"
+    else echo "as portadas aplicam na wt-switch2: todas"; fi
+) > "$OUT/probes-switch2.txt" 2>&1
+casos=$((casos + 1))
+compara probes-switch2 "$OUT/probes-switch2.txt" "$T/probes-switch2.esperado.txt" || falhas=$((falhas + 1))
 # a etapa das melhorias (melhorias.py), sem modelo, numa rodada sintetica: as regras, e a segunda vez nao repete nada
 if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     casos=$((casos + 1))
@@ -252,6 +267,25 @@ print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     } > "$OUT/memoria-mac.txt" 2>&1
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
+fi
+# gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
+# (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
+if [ -f "$HERE/gen_patch.py" ]; then
+    casos=$((casos + 1))
+    python3 -I - "$HERE/gen_patch.py" > "$OUT/best-hit.txt" 2>&1 <<'PY'
+import os, sys
+src = open(sys.argv[1]).read()
+g = {"os": os, "given": [("src/nx/gpu/vk/cmd.c", 265, 316)]}
+exec(src[src.index("def _best_hit"):src.index("def _code_it_asks_for")], g)
+h = ["src/gui/main.c:3048:static int bar_room(const App* app) {", "src/nx/gpu/vk/cmd.c:225:static int bar_room(void) {"]
+print("arquivo recebido:", g["_best_hit"](h).split(":")[0])
+g["given"][:] = [("src/nx/gpu/vk/memory.c", 1, 9)]
+print("mesma pasta:", g["_best_hit"](h).split(":")[0])
+g["given"][:] = [("src/nx/hle/svc/svc_mem.c", 1, 9)]
+print("nenhum:", g["_best_hit"](h).split(":")[0], g["_best_hit"]([]))
+PY
+    printf '%s\n' "arquivo recebido: src/nx/gpu/vk/cmd.c" "mesma pasta: src/nx/gpu/vk/cmd.c" "nenhum: src/gui/main.c None" > "$OUT/best-hit.esperado"
+    compara best-hit "$OUT/best-hit.txt" "$OUT/best-hit.esperado" || falhas=$((falhas + 1))
 fi
 # o receptor do log por HTTP (logsink.py): token, nomes, offsets, 409 com X-Size, corpo curto, e a saida sem o pid
 if [ -f "$HOME/snx-lab/iphone/logsink_test.py" ]; then

@@ -300,6 +300,19 @@ def _call_again(extra):
     return t or ""
 
 
+def _best_hit(hits):
+    """Of the definitions of one name ("path:line:text"), the one in a file that the model got, else in the folder
+    of such a file, else the first. git grep lists src/gui before src/nx: on 2026-11-05 the model asked for the
+    bar_room of src/nx/gpu/vk/cmd.c and got the bar_room of the menu in src/gui/main.c, 3 times."""
+    files = {g[0] for g in given}
+    dirs = {os.path.dirname(f) for f in files}
+    for want in (lambda p: p in files, lambda p: os.path.dirname(p) in dirs):
+        for h in hits:
+            if want(h.split(":", 1)[0]):
+                return h
+    return hits[0] if hits else None
+
+
 def _code_it_asks_for(answer):
     """(path, first, last) for each function or macro that the answer names in backticks or as name(), whose
     definition is in src/ and outside the lines already given. At most 4, each at most 160 lines."""
@@ -311,7 +324,8 @@ def _code_it_asks_for(answer):
         else:
             pat = r"^(static |inline )*[A-game-A-z_][A-game-A-z0-9_ *]*[ *]%s\(" % n
         r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", pat, "--", "src/"], capture_output=True, text=True)
-        hit = next((l for l in r.stdout.splitlines() if not l.rstrip().endswith(";")), None)
+        hits = [l for l in r.stdout.splitlines() if not l.rstrip().endswith(";")]
+        hit = _best_hit(hits)
         if not hit:
             continue
         path, num, _ = hit.split(":", 2)
