@@ -674,13 +674,20 @@ PY
             [ -z "$cand_file" ] && no_jogo="$no_jogo $tentativa"   # as outras respostas dele ficam de fora
             [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
             painel 9 "o jogo no $TARGET com o patch do $modelo: o objetivo mudou?" "$nger"
-            rm -f "$RUN/jogo.txt"   # o veredito de um patch de antes nao vale para este
+            rm -f "$RUN/jogo.txt" "$RUN/jogo-sem-log"   # o veredito de um patch de antes nao vale para este
             AUTO_PROBES=$(lista_probes "$cat") etapa_jogo
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
             [ -n "$feat_file" ] && feat_res=$resultado
             rel "9. $modelo: ${resultado:-sem resultado do jogo}"
             if [ -n "$resultado" ]; then candidato_tira "$cand_file"
             else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi
+            # M113: o jogo com o patch sem log e a mesma causa da etapa 1 sem log (a conexao com o iPhone, ou o log do
+            # app), e nao um veredito do patch. Conta como parada: em 2026-11-04, de 20:32 a 21:21, dois patches ficaram
+            # sem log, a rodada seguiu, e o teste exploratorio so parou na 3a parada seguida, as 22:15
+            if [ -e "$RUN/jogo-sem-log" ]; then
+                rel "PAROU: a etapa 9 nao pegou o log do jogo com o patch de $modelo (a conexao com o iPhone, ou o log do app)"
+                exit 1
+            fi
             {   # o historico que o proximo gerador le (gen_patch.py): o que ja foi tentado e o que o jogo disse
                 printf '## %s, %s: %s\n' "$(date '+%H:%M')" "$modelo" "${resultado:-sem resultado}"
                 [ -s "$RUN/tela.txt" ] && cat "$RUN/tela.txt"   # as bibliotecas de shader, os pipelines e o brilho da tela

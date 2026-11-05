@@ -101,7 +101,9 @@ etapa_jogar_teste() {
         d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
     fi
     if [ ! -s "${d%/}/game.log" ] || [ "$(stat -f %m "${d%/}/game.log")" -lt "$antes" ]; then
-        erro "O jogo nao abriu ou o log e antigo: sem resultado."; pausa; return
+        erro "O jogo nao abriu ou o log e antigo: sem resultado."
+        : > "$RUN/jogo-sem-log"   # etapa_auto conta isto como uma parada (M113)
+        pausa; return
     fi
     cp "${d%/}/game.log" "$RUN/jogo-com-patch.log"
     "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
