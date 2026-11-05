@@ -157,6 +157,8 @@ trap 'sair sinal' INT TERM HUP
 # pendencias de uma passada que parou no meio: o runtime do jogo do Mac e o codigo do jogo com o gancho da 6d
 pendencias() {
     local gt
+    # o codigo e o ini da base, depois de uma teoria parada com kill -9 (etapas/teoria.sh)
+    teo_restaura
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
     if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
         cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"

@@ -135,6 +135,8 @@ def faixa(vals):
 def marca(base, var, limiar_pct=None, limiar_abs=None):
     """The cell of a variant against the base: a mark only with 3 good runs on each side, ranges that do not overlap,
     and a difference past the limit of the measure."""
+    if not base and not var:
+        return "-"
     if len(base) < MIN_BOAS or len(var) < MIN_BOAS:
         return "poucas corridas"
     mb, mv = sum(base) / len(base), sum(var) / len(var)

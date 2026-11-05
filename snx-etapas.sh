@@ -47,6 +47,7 @@ fi
 . "$HERE/etapas/patch-teste.sh"
 . "$HERE/etapas/jogo.sh"
 . "$HERE/etapas/pr.sh"
+. "$HERE/etapas/teoria.sh"
 # Fernando, 2026-10-31: toda opcao automatica pergunta antes se roda no modo normal ou em loop ate corrigir -> LOOP
 # ("1" ou vazio). O loop antes so aparecia no fim, e so quando a frase dos 3 geradores saia (o simulador nunca a deu)
 escolhe_loop() {

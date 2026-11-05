@@ -1,0 +1,33 @@
+#!/bin/bash
+# testar-teorias.sh TARGET JOGO TEORIA: a passada de uma teoria, a opcao 7 do menu (Fernando, 2026-11-05). TARGET e ios
+# ou macos. TEORIA e o nome de teorias/<nome>.txt (teorias.py lista). Cada variante roda no TARGET, com as corridas
+# alternadas, e o relatorio fica em teorias/resultados/<nome>/<data>-<TARGET>-<title ID>/RELATORIO.md. So relatorio:
+# nada vai ao MELHORIAS.md, ao PATCHES.md nem a uma branch. A trava e a da plataforma (lib/trava.sh), a mesma das
+# passadas do iPhone e do Mac, entao uma teoria espera a passada que ja roda.
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HOME/snx-lab/iphone/common.sh"
+[ $# -eq 3 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+TARGET=$1 JOGO=$2 TEORIA=$3
+case $TARGET in ios | macos) ;; *) echo "TARGET e ios ou macos, nao $TARGET"; exit 2 ;; esac
+[ -f "$HERE/teorias/$TEORIA.txt" ] || { echo "Sem a teoria $HERE/teorias/$TEORIA.txt"; exit 2; }
+python3 -I "$HERE/teorias.py" le "$TEORIA" > /dev/null || exit 2
+id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO"; exit 2; }
+export TARGET
+caffeinate -dimsu -w $$ &
+. "$HERE/lib/trava.sh"
+toma_trava "$TARGET" "$(basename "$0") $TARGET $id $TEORIA"
+trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
+res=$HERE/teorias/resultados/$TEORIA/$(date +%Y-%m-%d_%H%M)-$TARGET-$id
+mkdir -p "$res"
+echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"
+. "$HERE/base_main.sh"
+atualiza_main "$res/passada.log" || exit 1
+AUTO=1 "$HERE/snx-etapas.sh" --teoria "$TEORIA" "$id" "$res" 2>&1 | tee >(perl "$HERE/lib/hora.pl" >> "$res/passada.log")
+rc=${PIPESTATUS[0]}
+if [ -s "$res/RELATORIO.md" ]; then
+    echo "== $(date +%H:%M) fim da teoria: $res/RELATORIO.md" | tee -a "$res/passada.log"
+else
+    echo "== $(date +%H:%M) a teoria parou sem relatorio (saida $rc): veja $res/passada.log" | tee -a "$res/passada.log"
+fi
+exit "$rc"
