@@ -189,7 +189,10 @@ etapa_auto() {
         ESPERA_PESADO=0   # a espera de antes_de_pesar na etapa 1
         painel 1 "o jogo roda no $TARGET sem patch, e o log dessa execucao vira a entrada da rodada"
         # 1. reproduz a falha com o app que esta no iPhone e pega o log dessa execucao
+        # a conferencia do iPhone antes da rodada (confere_iphone): sem log na etapa 1, o PAROU diz qual falhou
+        local conf=""
         if [ "$TARGET" = ios ]; then
+            conf=$(confere_iphone)
             local vazio
             vazio=$(mktemp)
             phone_put "$vazio" "Library/scarletnx/state/recompiled/$gid/$gid.log" || :
@@ -220,10 +223,10 @@ etapa_auto() {
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             jogar_com_toques "$gid" 60 ||
-                { rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
+                { rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             AUTO_PICK=2 etapa_log
         fi
-        novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"; exit 1; }
+        novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
         # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre

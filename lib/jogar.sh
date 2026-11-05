@@ -408,6 +408,23 @@ ios_vpn() {
     return 1
 }
 
+# confere_iphone: a conferencia do iPhone que falhou antes da rodada, ou nada. Como o testar-iphone.sh (2026-10-30): o
+# erro 4016 do CoreDevice e um iPhone bloqueado, com a tela apagada ou fora do Wi-Fi, e a lista de apps sem o ScarletNX
+# e um iPhone sem o app. O .app-ios diz se o app e o da base. Nunca para a rodada: o relatorio diz a conferencia
+confere_iphone() {
+    local apps
+    apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
+    if [ -z "$apps" ]; then
+        echo "o iPhone nao respondeu ao devicectl em 30 s"
+    elif printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
+        echo "o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi)"
+    elif ! printf '%s' "$apps" | grep -q "$BUNDLE"; then
+        echo "o ScarletNX nao esta no iPhone"
+    elif [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
+        echo "o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca'))"
+    fi
+    return 0
+}
 # espera_menu DIR SEGUNDOS: uma captura da tela do iPhone por segundo (DIR/shots), ate o menu do ScarletNX aparecer.
 # O menu e bege (brilho medio acima de 150 numa reducao a 8x8), o StikDebug e preto (abaixo de 100). 0 quando apareceu
 espera_menu() {
