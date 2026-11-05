@@ -57,7 +57,21 @@ def fact_places(places, src, refuted, n=2):
     return [p for p in places if p.get("keep") and "first" in p and not holds_refuted(p, src, refuted)][:n]
 
 
+def inside_any(x, places):
+    """x (a place of a plan) is inside one of places, in the same file ("mem.c" for "src/nx/memory/mem.c" counts)."""
+    try:
+        f, a, b = str(x["file"]).lstrip("/"), int(x["first"]), int(x["last"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return next((p for p in places if (p["file"] == f or p["file"].endswith("/" + f)) and p["first"] <= a <= b <= p["last"]), None)
+
+
 if sys.argv[1:] == ["--self-test"]:
+    _fb = [{"file": "src/nx/hle/kernel/sync.c", "first": 283, "last": 343}]
+    assert inside_any({"file": "sync.c", "first": 300, "last": 320}, _fb) is _fb[0]
+    assert inside_any({"file": "sync.c", "first": 260, "last": 290}, _fb) is None
+    assert inside_any({"file": "svc.c", "first": 300, "last": 310}, _fb) is None
+    assert inside_any({"file": "sync.c", "first": "x", "last": 3}, _fb) is None
     _t = ("## 10:01, qwen3.8: IGUAL: a mesma falha\nwhere: src/a.c:3, in f()\n-    if (count > 0) list_del(w);\n-}\n"
           "+    x = 1;\n\n## 10:02, gpt-oss: MUDOU: outra falha\n-    keep_this_line();\n")
     _r = refuted_lines(_t)
@@ -654,6 +668,31 @@ if FALLBACK:
                       for p in FALLBACK]
     problems.append("the model gave no place: the plan takes the first %d place(s) of proven facts: %s" % (
         len(FALLBACK), ", ".join("%s:%d-%d" % (p["file"], p["first"], p["last"]) for p in FALLBACK)))
+    # the hypothesis is still about other code (2026-10-30: the fact place was svc_signal_addr, and gpt-oss put the
+    # condition variable idea into it). One more question, inside the fact places only
+    print("no place from the model: asking one more time, inside the fact places only", flush=True)
+    user += ("\n\nYour last answer gave no place inside the code that you received. Plan again, inside these places "
+             "only: %s. Each place of your answer must be inside one of them, and the hypothesis must be about their "
+             "code." % ", ".join("%s (%s, lines %d to %d)" % (p["place"], p["file"], p["first"], p["last"]) for p in FALLBACK))
+    try:
+        _again = ask(0)
+    except Exception as e:  # no answer: the fact places stay, with the first hypothesis
+        print("no answer inside the fact places (%s)" % str(e)[:80], flush=True)
+        _again = {}
+    _in = [x for x in (_again.get("places") if isinstance(_again, dict) and isinstance(_again.get("places"), list) else [])
+           if isinstance(x, dict) and inside_any(x, FALLBACK)]
+    if _in:
+        for x in _in:
+            x["file"] = inside_any(x, FALLBACK)["file"]
+            x.setdefault("place", ""), x.setdefault("why", "")
+        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing") if k in _again})
+        plan["places"] = _in
+        _ev = [str(e).strip() for e in _again.get("evidence") or []]
+        plan["evidence_ids"], plan["evidence"] = _ev, [ids[e] for e in _ev if e in ids]
+        problems.append("the second plan, inside the fact places, gave %d place(s)" % len(_in))
+    else:
+        plan["hypothesis"] = "(A hypothesis about other code than the places of this plan.) " + str(plan.get("hypothesis", ""))
+        problems.append("the second plan gave no place inside the fact places: the hypothesis is about other code")
 # no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
 # Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
 # title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
