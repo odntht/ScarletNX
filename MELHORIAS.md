@@ -1076,7 +1076,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Colocar um limite de 20 min na espera pelo game.log novo, contado a partir do inicio do jogo. Ao passar o limite, matar o processo do jogo, gravar o motivo e o tempo de espera no relatorio e sair com o codigo de parada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a espera pelo log novo do jogo no mac deve ter um limite de tempo, par
-- **M133**, aberta: Quando o historico tem varias tentativas com a mesma falha e a mesma classe, reaproveitar a classe sem chamar os 3 modelos do analista.
+- **M133**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py has no attempt history or class, because it reads one crash log for one probe line. The class of each attempt is not in tentativas.txt. classify.py runs one model for each call, and e): Quando o historico tem varias tentativas com a mesma falha e a mesma classe, reaproveitar a classe sem chamar os 3 modelos do analista.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
   - arquivo: classify.py
@@ -1924,3 +1924,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Medir o tempo de cada chamada ao gerador e acrescentar à linha do relatório o número de segundos e o tamanho da resposta em bytes, por exemplo 'sem patch, 435 s, 0 bytes'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de cada gerador deve mostrar quanto tempo a chamada levou, par
+- **M239**, aberta: Só gravar o aviso em desistidos depois que todos os geradores do nível rodaram, porque nesta rodada só o claude-opus-5-5 foi chamado e o aviso já saiu do objetivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
+  - mudanca: Antes de escrever a linha em desistidos, contar os geradores do nível que de fato devolveram resultado. Se faltar algum, chamar os que faltam na mesma rodada. Só depois disso gravar o aviso em desistidos.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:só gravar o aviso em desistidos depois que todos os geradores do nível
+- **M240**, aberta: Gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos geradores rodaram, para quem lê decidir se apaga a linha e tenta de novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
+  - mudanca: Escrever em desistidos um comentário junto da linha do aviso, por exemplo '# 2026-11-05 13:40, sem patch, 1 de 3 geradores', ou gravar esses dados num arquivo ao lado. A leitura de desistidos deve ignorar as linhas de comentário.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos g
+- **M241**, aberta: A linha do plano deve citar o arquivo e a linha de cada lugar, para saber onde o plano manda mexer quando o gerador volta sem patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:11
+  - mudanca: Na linha do relatório da etapa 4, listar depois do número os lugares do plano.json no formato arquivo:linha (por exemplo src/nx/gpu/shader/spirv_translate.c:NNN), com no máximo 3 lugares.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano deve citar o arquivo e a linha de cada lugar, para sa
+- **M242**, aberta: Guardar o plano de um aviso com a chave do texto do aviso e reusá-lo na rodada seguinte com o mesmo aviso, porque o resumo 'no failure logged' é o mesmo em todas as rodadas de aviso e não serve de chave.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:10
+  - mudanca: Quando o objetivo é um aviso, calcular a chave do cache do plano com o hash do texto do aviso e da base. Se já existir um plano com essa chave, usá-lo e pular a chamada ao modelo. Se não existir, gravar o plano novo com essa chave.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
