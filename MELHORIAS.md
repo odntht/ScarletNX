@@ -987,7 +987,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar a linha PROXIMA, separar os casos MUDOU com RECUSA, sem veredito e IGUAL. Se a pasta de candidatos tem patches sem veredito, a rodada seguinte roda esses patches no jogo antes das etapas 4 a 8.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer a linha proxima contar o mudou recusado no Nb à parte e rodar pr
-- **M122**, aberta: Pedir no prompt do gerador a resposta só com o diff no formato unificado, porque o qwen3.8 precisou de uma segunda chamada para mandar o diff.
+- **M122**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks the generator to answer only with a unified diff, but gen_patch.py moved to OLD/NEW blocks on 2026-11-03 because about half of the diffs did not apply (the `FORMAT` text and the header ): Pedir no prompt do gerador a resposta só com o diff no formato unificado, porque o qwen3.8 precisou de uma segunda chamada para mandar o diff.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: gen_patch.py
@@ -1452,3 +1452,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever uma linha só com o número de tentativas, a data da primeira tentativa e o nome do diário da falha, em vez de uma linha para as tentativas e outra para o diário.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:juntar numa linha só as duas linhas do histórico que dão o mesmo númer
+- **M180**, aberta: Separar no passo da feature uma falha de build no código que o passo muda de uma falha de build em outro arquivo, porque a segunda é da base e não do modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:13
+  - mudanca: Ler o primeiro erro do log do build e comparar o caminho do arquivo com a lista de arquivos do diff do passo. Se o arquivo não está no diff, gravar PAROU com a causa 'a base com os passos feitos não compila' e não contar a falha contra o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:separar no passo da feature uma falha de build no código que o passo m
+- **M181**, aberta: A linha PROXIMA deve dizer que o passo 4 falhou e que a rodada seguinte tenta o mesmo passo de novo, porque a linha agora diz só que a feature não tem todos os passos.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:14
+  - mudanca: Quando o último passo da rodada tem FALHOU, escrever na linha PROXIMA o número do passo, a causa curta e quantas vezes esse passo já falhou. Usar o texto atual só quando o passo da rodada passou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve dizer que o passo N falhou e que a rodada seguint
+- **M182**, aberta: O histórico não deve contar uma rodada de feature como mais uma tentativa da mesma falha, porque o passo da feature não tenta corrigir a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:6
+  - mudanca: Marcar no diário as runs que vêm de uma rodada de feature e tirar essas runs da contagem de tentativas. Mostrar as runs de feature numa contagem à parte na mesma linha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico não deve contar uma rodada de feature como mais uma tentat
+- **M183**, aberta: Gravar no relatório quais passos da feature estão no app que rodou na etapa 1, para saber se o log da run já tem os passos 1 a 3.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:12
+  - mudanca: Ler os commits dos passos feitos no estado da feature e comparar com o commit do app da run da etapa 1. Escrever na linha 4f os passos que o app contém e os que faltam no app.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatório quais passos da feature estão no app que rodou na 
