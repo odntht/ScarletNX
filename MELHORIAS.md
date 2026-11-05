@@ -1100,7 +1100,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
-- **M136**, aberta: A investigação deve escrever cada valor que falta como módulo+offset, no mesmo formato do resumo (sdk+9c998), porque a medição recebe endereços absolutos e um nome de função que ela pode não achar no processo.
+- **M136**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Nothing in this folder turns an absolute address into module+offset or back. The disassembly the model reads has only absolute addresses, and no file gives the module bases. The measure also takes abs): A investigação deve escrever cada valor que falta como módulo+offset, no mesmo formato do resumo (sdk+9c998), porque a medição recebe endereços absolutos e um nome de função que ela pode não achar no processo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
   - arquivo: investigate.py
@@ -1996,3 +1996,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, ler o game.log da etapa 1 e contar as ocorrências do aviso. Pôr nos fatos do planejador a primeira ocorrência, com as 10 linhas anteriores, e o número total de ocorrências.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
+- **M248**, aberta: Quando a rodada para no plano, a rodada seguinte deve trocar o modelo do planejador, e não subir o nível dos geradores, porque nenhum gerador rodou e subir para o nível 3 não muda o plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:11
+  - mudanca: Na decisão da linha PROXIMA, quando a parada vem da etapa 4, guardar no estado do jogo um contador próprio de planos falhos e usá-lo para escolher o próximo modelo do planejador. O nível dos geradores fica como está. A linha deve dizer que o planejador é que muda.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a rodada para no plano, a rodada seguinte deve trocar o modelo 
+- **M249**, aberta: A linha do plano deve dizer qual modelo planejou e quanto tempo levou, para saber qual planejador volta com 0 lugares para este aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:10
+  - mudanca: Ao gravar a linha '4. plano' no relatório, incluir o nome do modelo usado e a duração da chamada em segundos, por exemplo '4. plano (modelo X, 95 s): 0 lugares, ...'. Gravar os mesmos dois campos no plano.json.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano deve dizer qual modelo planejou e quanto tempo levou,
+- **M250**, aberta: A busca de issues parecidas deve filtrar pela plataforma da run e pelo jogo, porque numa run do Mac vieram uma issue do RADV e uma issue [game] de outro jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
+  - mudanca: Antes de ordenar, descartar as issues com etiqueta de outra plataforma (como RADV, Windows ou android quando a run é macos) e as issues [game] cujo título ou corpo não citam o título ou o id do jogo da rodada. Manter as issues [vk] e [gpu] genéricas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues parecidas deve filtrar pela plataforma da run e pelo
+- **M251**, aberta: A busca de issues deve ter uma nota mínima e não mandar como dica as issues de nota baixa, porque as três dicas têm notas de 10 a 13 e não falam do formato de textura.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
+  - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
