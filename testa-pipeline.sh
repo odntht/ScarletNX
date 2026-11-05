@@ -268,6 +268,16 @@ print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
+# lib/hora.pl: a hora na primeira linha do bloco e em cada secao (== e +--), nada na linha vazia, e "ainda rodando"
+# depois de um tempo sem texto, mas nunca numa pergunta sem fim de linha
+if [ -f "$HERE/lib/hora.pl" ]; then
+    casos=$((casos + 1))
+    { ( printf 'a\nb\n  == secao\n\n'; sleep 3; printf 'pergunta: '; sleep 3; printf 'x\n' ) | SNX_HORA_QUIETO=2 perl "$HERE/lib/hora.pl" |
+        sed -E 's/^[0-9]{2}:[0-9]{2} /HH:MM /; s/ha [0-9]+ min/ha N min/'; } > "$OUT/hora.txt" 2>&1
+    printf '%s\n' "HH:MM a" "      b" "HH:MM   == secao" "" "HH:MM ainda rodando, sem saida ha N min" "HH:MM pergunta: HH:MM x" > "$OUT/hora.esperado"
+    sed -i '' -E 's/pergunta: [0-9]{2}:[0-9]{2} x/pergunta: HH:MM x/' "$OUT/hora.txt"
+    compara hora "$OUT/hora.txt" "$OUT/hora.esperado" || falhas=$((falhas + 1))
+fi
 # feature.py pendente: uma resposta que deixa blocos para depois volta para o modelo (2026-11-05, #836 passo 4)
 if [ -f "$HERE/feature.py" ]; then
     casos=$((casos + 1))
