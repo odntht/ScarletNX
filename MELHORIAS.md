@@ -923,7 +923,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo nao compila (teste-novo-build.txt)
-- **M114**, aberta: Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
+- **M114**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan.py cannot stop that call. Also, the probe facts that plan.py reads come from `valores.txt`, which `): Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: plan.py
@@ -1140,3 +1140,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
+- **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:5
+  - mudanca: Antes de gravar o campo faltam, ler fatos.txt e comparar cada condição pelo endereço ou pelo nome da função. Remover as condições que já têm valor e gravar no relatório quantas foram removidas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
+- **M142**, aberta: Checar antes da medição se cada condição de faltam é de um tipo que a medição sabe ler, como registrador num pc ou retorno de função com endereço conhecido, e parar ou pedir outra condição antes de gastar a etapa 6.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: pcs_needed.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:11
+  - mudanca: Para cada condição, resolver um pc no processo e um registrador ou um endereço de memória a ler. Marcar como não medível a condição sem pc resolvido ou com leitura relativa à pilha, e devolver essa lista à investigação para ela trocar a condição antes da etapa 6.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar antes da medição se cada condição de faltam é de um tipo que a 
+- **M143**, aberta: Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:9
+  - mudanca: Gravar plano.json e o resultado da etapa 5 com a chave do resumo (svcBreak sdk+9c998) e o hash dos fatos. Na rodada seguinte, se a chave e o hash são iguais, carregar os dois arquivos e pular as etapas 4 e 5.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o plano e a investigação da rodada por resumo da falha, e reus
+- **M144**, aberta: A rodada noturna deve trocar de jogo ou parar depois de 3 rodadas seguidas que param pela mesma causa do lab, em vez de rodar a sétima tentativa igual.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: noite.sh
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:6
+  - mudanca: Antes de começar a rodada, ler as últimas linhas PAROU do histórico do mesmo jogo. Se as 3 últimas têm o mesmo texto de PAROU, gravar um aviso no relatório e ir para o próximo jogo da fila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve trocar de jogo ou parar depois de N rodadas segu
+- **M145**, aberta: A medição deve dizer no PAROU se ela roda na plataforma da run, porque a run é do Mac e a medição parou em 7 s sem valor nenhum.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:3
+  - mudanca: Antes da etapa 6, checar se a ferramenta de medição tem suporte para a plataforma da run (sufixo -mac ou iPhone). Se não tem, gravar esse motivo no relatório e não começar a medição.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição deve dizer no parou se ela roda na plataforma da run, porque
