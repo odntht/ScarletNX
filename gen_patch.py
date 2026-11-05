@@ -195,6 +195,13 @@ if os.environ.get("SNX_PASSO"):
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
              open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
+# the refusal of the last 9b of this round (revisao.txt, auto.sh): the generators after it got the same plan. On
+# 2026-11-04 the council refused a patch of 4+ 2- lines that did only step 1 of 4, and the next two wrote 11 and 7 lines
+_recusa = _read("revisao.txt")
+_recusa = ("\n\nThe reviewers refused the last patch of this round, which had the same plan. The reason names the steps "
+           "of the plan that the patch did not do. Your patch must do them:\n" + _recusa[len("RECUSA:"):].strip()
+           ) if _recusa.startswith("RECUSA") else ""
+user += _recusa
 
 if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
     text = open(os.environ["SNX_GEN_RESPOSTA"], encoding="utf-8").read()
@@ -218,6 +225,7 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
                   _no_log(measured) or "none", "\n\n".join(parts)))
     if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
         oc_user += "\n\nA reviewer found this problem in the last answer. Fix it:\n" + open(os.environ["SNX_REVISAO"]).read()
+    oc_user += _recusa
     # the named model first, then the other free models: a free limit must not end the attempt
     if os.environ.get("SNX_FILTRA_JOGO") != "1" or os.environ.get("SNX_PASSO"):
         oc_user = user
