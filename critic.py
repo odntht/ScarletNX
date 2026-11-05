@@ -98,8 +98,6 @@ def ask(model, user, schema):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
-    if (r := online(model, SYSTEM, user, EXAMPLE)) is not None:
-        return r
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:
@@ -124,16 +122,19 @@ def critique(model, plan, lines, box=None):
     items += ["step %d: %s" % (k + 1, s) for k, s in enumerate(plan.get("steps", []))]
     items.append("verify: " + plan.get("verify", ""))
     user = "Log lines:\n%s\n\nThe plan:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), "\n".join(items))
-    model = choose(model, box)
-    try:
+    # the online models before the memory gate of choose(), not after it (Fernando, 2026-11-05)
+    out = online(model, SYSTEM, user, EXAMPLE)
+    if out is None:
+        model = choose(model, box)
         try:
-            out = ask(model, user, True)
-        except urllib.error.HTTPError as e:
-            if e.code != 501:
-                raise
+            try:
+                out = ask(model, user, True)
+            except urllib.error.HTTPError as e:
+                if e.code != 501:
+                    raise
+                out = ask(model, user, False)
+        except Exception:  # a broken JSON: one more time
             out = ask(model, user, False)
-    except Exception:  # a broken JSON: one more time
-        out = ask(model, user, False)
     found = []
     for c in out.get("contradictions", []):
         if isinstance(c, dict) and str(c.get("line", "")).strip() in lines:  # a line id that exists, or nothing
@@ -215,8 +216,6 @@ def ask_patch(model, user, schema):
         body["format"] = PATCH_SCHEMA
     else:
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
-    if (r := online(model, PATCH_SYSTEM, user, PATCH_EXAMPLE)) is not None:
-        return r
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:
@@ -243,6 +242,10 @@ def critique_patch(models, values, diff, code, lines):
             "The patch:\n%s" % ("\n".join("%s: %s" % kv for kv in lines.items()), values or "(none given)", code, diff))
     out, box = {}, {}
     for m in models:
+        # the online models before the memory gate of choose(), not after it (Fernando, 2026-11-05)
+        if (r := online(m, PATCH_SYSTEM, user, PATCH_EXAMPLE)) is not None:
+            out[m] = r
+            continue
         try:
             mc = choose(m, box)
         except Skip:
