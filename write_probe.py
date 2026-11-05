@@ -4,8 +4,8 @@
 # 2026-10-30: the pipeline writes its own probes, and Claude does not.
 #
 # What leaves the machine: the values that the investigation asks for (registers, game addresses), the runtime source
-# (a public repository) and the existing probes. No game file. This step sends no game log yet, by its design of
-# 2026-10-30. Since 2026-11-05 log lines and disassembly can go to a model (Fernando).
+# (a public repository) and the existing probes. No game file. Since 2026-11-05 also the log lines near the crash
+# (oc.linhas_do_log, Fernando).
 #
 # Checks with no model, each one or no probe:
 #   1. the diff only adds lines (a probe logs and changes nothing),
@@ -18,7 +18,7 @@ import datetime, glob, json, os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
-from oc import ask, FREE  # noqa: E402
+from oc import ask, FREE, linhas_do_log, sem_jogo  # noqa: E402
 from repair_diff import repair  # noqa: E402
 
 run, src, category = sys.argv[1:4]
@@ -45,6 +45,12 @@ listing = "\n".join("- %s: %s" % (os.path.basename(p)[:-6], " ".join(read(p[:-6]
 example = read(os.path.join(here, "probes", "regs-at-crash.patch"), 4000)
 source = "\n\n".join("%s:\n%s" % (f, read(os.path.join(src, f), limit))
                      for f, limit in (("src/nx/runtime/crash.c", 9000), ("src/nx/memory/mem.h", 5000)))
+
+# the log lines near the crash (Fernando, 2026-11-05): the crash report and the probes that ran tell the model what is
+# logged already and where the game stopped
+log_text = "\n".join(linhas_do_log(os.path.join(run, "jogo.log"), 40, 30))[:6000]
+if os.environ.get("SNX_FILTRA_JOGO") == "1":
+    log_text = sem_jogo(log_text)
 
 prompt = """You write one lab probe for ScarletNX, a static recompiler and runtime for Switch games, in C99.
 A lab probe is a patch of the runtime that only logs values for a person who looks for the cause of a game crash.
@@ -74,9 +80,12 @@ An example probe (regs-at-crash.patch):
 The runtime source:
 %s
 
+The game log near the crash (error, crash and probe lines, then the end of the log):
+%s
+
 Give one unified diff in a ```diff block, with paths a/<file> and b/<file>. If no value can be read in the runtime,
 answer only the word NONE and one sentence why.""" % ("\n".join("- " + str(v) for v in needed), listing or "none",
-                                                       example, source)
+                                                       example, source, log_text or "none")
 
 
 def checks(diff):

@@ -5,8 +5,8 @@
 # this review.
 #
 # What leaves the machine: the goal line, the diff, the runtime source around each hunk (a public repository) and
-# the facts of fatos.txt (measured values and addresses). No file of the game. This step sends no game log yet, by
-# its design of 2026-10-30. Since 2026-11-05 log lines and disassembly can go to a model (Fernando).
+# the facts of fatos.txt (measured values and addresses). No file of the game. Since 2026-11-05 also the log lines before
+# and with the patch (oc.linhas_do_log, Fernando).
 # Prints "APROVA: why" or "RECUSA: why". Exit 0 for APROVA, 1 for RECUSA, 2 when no model answered.
 import json, os, re, subprocess, sys, tempfile
 
@@ -46,6 +46,39 @@ for m in re.finditer(r"^\+\+\+ b/(\S+)\n(.*?)(?=^\+\+\+ b/|\Z)", diff, re.M | re
                                                                       enumerate(lines[a - 1:b]))))
 context = "\n\n".join(context)[:14000]
 
+# the log of the run before the patch (jogo.log) and of the run with it (jogo-com-patch.log), Fernando 2026-11-05: the
+# council saw no log, and on 2026-10-30 a person found in the log that the game-D patch broke the command stream.
+# The lines compare with each number as N, and only the error and warning lines: the probes of each second
+# (frame-time, nvn calls) change their text, and with them each line was new and hid the errors (2026-11-05). The
+# probes show in the end of the log. A line shows once for each shape
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from oc import linhas_do_log, sem_jogo  # noqa: E402
+_sem_tempo = lambda l: re.sub(r"\d+(\.\d+)?", "N", re.sub(r"^\s*\[\s*\d+\.\d+\]\s*", "", l))  # noqa: E731
+
+
+def _uma_vez(lines, other):
+    seen, out = set(other), []
+    for l in lines:
+        if "probe:" not in l and _sem_tempo(l) not in seen:
+            seen.add(_sem_tempo(l))
+            out.append(l)
+    return out[-40:]
+
+
+_antes = linhas_do_log(os.path.join(run, "jogo.log"), 300, 0)
+_depois = linhas_do_log(os.path.join(run, "jogo-com-patch.log"), 300, 0)
+_a, _d = {_sem_tempo(l) for l in _antes}, {_sem_tempo(l) for l in _depois}
+log_text = ""
+if _depois:
+    log_text = ("Error and warning lines that are new with the patch:\n%s\n\n"
+                "Error and warning lines that went away with the patch:\n%s\n\n"
+                "The end of the log with the patch:\n%s" % (
+                    "\n".join(_uma_vez(_depois, _a)) or "none",
+                    "\n".join(_uma_vez(_antes, _d)) or "none",
+                    "\n".join(linhas_do_log(os.path.join(run, "jogo-com-patch.log"), 0, 20)) or "none"))[:8000]
+    if os.environ.get("SNX_FILTRA_JOGO") == "1":
+        log_text = sem_jogo(log_text)
+
 prompt = """You review one patch for ScarletNX, a static recompiler and runtime for Switch games, in C99.
 Another program made the patch to remove a warning or a failure. A test build passed, and the game ran 60 seconds
 with no failure, and the goal line went away. That does not prove the patch is correct.
@@ -59,6 +92,7 @@ Check:
    the comments in the source: they often tell why the code is as it is.
 3. Does it contradict a measured fact?
 4. When a plan is given: does the patch do what the plan asks, and does it handle each edge case of the plan?
+5. When the log is given: does a new line with the patch show a new error, a skipped draw or a broken stream?
 Answer with one line that starts with APROVA or RECUSA, then one to three sentences why. Nothing else.
 
 Goal: %s
@@ -74,9 +108,11 @@ The source before the patch:
 
 The patch:
 %s
-""" % (goal_line, facts or "none", plan_text or "none", context or "none", diff[:8000])
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+The game log (the run before the patch, and the run of 60 seconds with it):
+%s
+""" % (goal_line, facts or "none", plan_text or "none", context or "none", diff[:8000], log_text or "none")
+
 from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 from oc import ask, FREE  # noqa: E402
 

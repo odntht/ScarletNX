@@ -122,6 +122,22 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
 
 
 
+# the lines of a game log that tell a model what went wrong: the words of plan.py's "wanted" lines, the crash and probes
+SINAL = re.compile(r"memory:|error|fail|warn|cannot|could not|refused|FATAL|unsupported|crash|probe:", re.I)
+
+
+def linhas_do_log(path, n=40, fim=20):
+    """The last n lines of a game log with an error sign (SINAL), then its last fim lines, each once and cut at 300
+    characters. [] when the log is not there. For review_patch.py and write_probe.py (Fernando, 2026-11-05: the
+    models get the log lines)."""
+    try:
+        lines = open(path, encoding="utf-8", errors="replace").read().rstrip("\n").split("\n")
+    except OSError:
+        return []
+    out = ([l for l in lines if SINAL.search(l)][-n:] if n else []) + (lines[-fim:] if fim else [])   # [-0:] is all
+    return [l[:300] for l in dict.fromkeys(out) if l.strip()]
+
+
 def sem_jogo(text):
     """The text with no game log line and no disassembly line, for an opencode model (the rule at the top): lines
     that start with a log time ("[   4.42] ..."), lines of disassembly ("  e2b6164:  ldrb w9, [x0]"), and the log
