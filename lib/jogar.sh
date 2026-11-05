@@ -477,7 +477,9 @@ jogar_com_toques() {
     local t_ini
     t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
     ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
-    ios_fps 10 "$gid"   # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02)
+    # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
+    # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
+    ios_fps "${SNX_IOS_FPS:-10}" "$gid"
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
     if [ -z "$AUTO" ]; then
         menu "Como abrir o jogo no iPhone?" "Sozinho, digitando a senha: o driver de UI toca no StikDebug e no jogo" \

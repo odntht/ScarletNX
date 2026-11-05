@@ -18,22 +18,8 @@ export TARGET
 caffeinate -dimsu -w $$ &
 # o mesmo lock das passadas da plataforma (.lock-ios do iPhone, .lock-sim do simulador, .lock do macOS). O mini-server
 # tem o dele: um teste por vez la, e o Mac fica livre
-LOCK=$HERE/testes/.lock
-[ "$TARGET" = ios ] && LOCK=$HERE/testes/.lock-ios
-[ "$TARGET" = sim ] && LOCK=$HERE/testes/.lock-sim
-[ "$TARGET" = mini ] && LOCK=$HERE/testes/.lock-mini
-mkdir -p "$HERE/testes"
-n=0
-while ! mkdir "$LOCK" 2>/dev/null; do
-    pid=$(grep -oE 'PID [0-9]+' "$LOCK/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
-    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-        echo "$(date +%H:%M) a trava $(basename "$LOCK") era de uma passada que morreu (PID $pid): tirei"
-        rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null; continue
-    fi
-    [ $((n % 10)) -eq 0 ] && echo "$(date +%H:%M) esperando: $(cat "$LOCK/dono" 2>/dev/null || echo "outra passada") esta rodando. Comeco quando ela terminar."
-    n=$((n + 1)); sleep 30
-done
-printf '%s, PID %s, desde %s\n' "$(basename "$0") $TARGET $JOGO" "$$" "$(date +%H:%M)" > "$LOCK/dono"
+. "$HERE/lib/trava.sh"
+toma_trava "$TARGET" "$(basename "$0") $TARGET $JOGO"
 trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-prs-$TARGET
 mkdir -p "$passada"
