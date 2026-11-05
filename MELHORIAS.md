@@ -963,7 +963,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
-- **M119**, aberta: Passar o motivo da recusa 9b de um gerador aos geradores seguintes da mesma rodada, que receberam o mesmo plano e também escreveram patches de poucas linhas.
+- **M119**, feita (commit d5369b8, pelo pipeline): Passar o motivo da recusa 9b de um gerador aos geradores seguintes da mesma rodada, que receberam o mesmo plano e também escreveram patches de poucas linhas.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: gen_patch.py
@@ -1340,3 +1340,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar em features/estado/<id>.md o tempo de jogo e o footprint da morte da run de antes do passo 1. Em cada rodada, escrever na linha 4f esses dois valores ao lado dos valores da run da etapa 1 desta rodada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
+- **M166**, aberta: Quando o build do passo da feature falha, mandar o erro do compilador ao mesmo modelo e tentar o passo de novo uma vez na mesma rodada, em vez de terminar a rodada e esperar a seguinte.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:13
+  - mudanca: No ramo em que o build do passo falha, ler as primeiras linhas de erro do log do build. Chamar o modelo de novo com o diff anterior e esses erros, e só gravar FALHOU se a segunda tentativa também não compila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o build do passo da feature falha, mandar o erro do compilador 
+- **M167**, aberta: Gravar o erro do build no arquivo de estado da feature, para o modelo da rodada seguinte receber a causa da falha do mesmo passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:14
+  - mudanca: Depois de um FALHOU por build, escrever em features/estado/<id>.md uma seção com o passo, o modelo, o arquivo e as linhas de erro do compilador. Incluir essa seção no prompt do passo na rodada seguinte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar o erro do build no arquivo de estado da feature, para o modelo 
+- **M168**, aberta: A linha do relatório de um passo que falha no build deve citar o primeiro erro do compilador e o caminho do log do build.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:13
+  - mudanca: Trocar o texto fixo 'o build falhou' pela primeira linha 'error:' do log do build, com arquivo e linha. Acrescentar o caminho do arquivo de log do build no fim da linha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do relatório de um passo que falha no build deve citar o prime
+- **M169**, aberta: Compilar só os arquivos que o passo muda antes do build completo, para um erro de compilação aparecer em segundos e não depois de 15 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:12
+  - mudanca: Dar ao check_compile.py um modo que recebe a lista de arquivos do diff e compila cada um com as flags do alvo do runtime. O feature.py chama esse modo antes do build completo e passa o erro ao modelo se ele falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
