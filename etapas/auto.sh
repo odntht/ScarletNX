@@ -112,7 +112,15 @@ etapa_auto() {
             # start, so the marker of the clear can go. On 2026-11-04 13:23 the game stayed on the menu, and the log
             # of 12:05 passed as this run's
             m=$(phone_mtime "$pvlog")
-            if [ -s "${pv}game.log" ] && [ "${m:-0}" -ge "$(stat -f %m "${pv}.inicio" 2>/dev/null || echo 0)" ]; then break; fi
+            # a hora que nao veio (o Wi-Fi caiu na leitura) nao e uma hora antiga: em 2026-11-04 22:23 o log desta run
+            # (ate 29,96 s, o parado.txt) foi tratado como de antes, porque m vazio virava 0. Mais 2 leituras, e um log
+            # sem hora fica, com um aviso. So uma hora que veio e e anterior ao inicio tira o log
+            for k in 1 2; do [ -n "$m" ] && break; sleep 10; m=$(phone_mtime "$pvlog"); done
+            if [ -s "${pv}game.log" ] && [ -z "$m" ]; then
+                aviso "Pre-voo: nao deu para ler a hora do log no iPhone (o Wi-Fi?). O log fica como desta run."
+                break
+            fi
+            if [ -s "${pv}game.log" ] && [ "$m" -ge "$(stat -f %m "${pv}.inicio" 2>/dev/null || echo 0)" ]; then break; fi
             [ -s "${pv}game.log" ] && mv "${pv}game.log" "${pv}game.log.de-antes"
             aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
         done
