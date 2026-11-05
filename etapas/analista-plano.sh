@@ -7,8 +7,8 @@
 # 20/24 in 4.4 s. Its two errors gave GUEST_CRASH for GPU_DRIVER_CRASH
 ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b)
 # Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode (os gratis dele e
-# os gratis do OpenRouter) e o Claude Code Opus 5.5. O opencode recebe o prompt sem linhas do log e sem disassembly
-# (oc.sem_jogo). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
+# os gratis do OpenRouter) e o Claude Code Opus 5.5. Os modelos online recebem o texto inteiro, com o log e o
+# disassembly (SNX_FILTRA_JOGO=1 filtra). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
 MODELOS=(hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M huihui_ai/qwen3.5-abliterated:27b
     devstral-small-2:24b qwen3.6:35b-a3b-coding qwen3.8:27b gpt-oss:20b qwen3-coder:30b
     opencode/glm-5.3-flash-free opencode/deepseek-v4.1-flash-free opencode/nemotron-3.5-lightning-free
@@ -31,7 +31,7 @@ MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (
     "kilo auto, o roteador escolhe (gratis, fora da maquina)" "OVH Qwen3.5-397B (gratis, fora da maquina)"
     "OVH gpt-oss-120b (gratis, fora da maquina)" "Google gemini-3.5-flash (gratis, fora da maquina)"
     "kilo nemotron-3-ultra-550b (gratis, fora da maquina)")
-# escolhe_modelo TITULO PADRAO [PRIMEIRA]: MODELO recebe o modelo escolhido. PADRAO e o numero na lista (1 a 14).
+# escolhe_modelo TITULO PADRAO [PRIMEIRA]: MODELO recebe o modelo escolhido. PADRAO e o numero na lista MODELOS.
 # PRIMEIRA e uma opcao a mais no topo (o analista: os 3 leves). Com ela escolhida, MODELO fica vazio
 escolhe_modelo() {
     local titulo=$1 padrao=$2 primeira=${3:-} i itens=() base=0

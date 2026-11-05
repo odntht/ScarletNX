@@ -82,7 +82,7 @@ escolhe_senha() {
     return 0
 }
 # o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o game-A, depois o script dessa plataforma (Fernando,
-# 2026-10-30). Os scripts so usam modelos locais e do opencode, e esperam o testes/.lock de uma passada que ja roda
+# 2026-10-30). Os scripts usam a escala de modelos (locais, online gratis, Claude Code), e cada alvo espera o lock dele
 plataforma() {
     while true; do
         titulo "ScarletNX Etapas"
@@ -167,10 +167,10 @@ while true; do
         "$(marca analysis.json 'Analista: os modelos leves classificam o erro')" \
         "$(marca plano.json 'Planejador: onde mexer no codigo e o plano')" \
         "$(marca investigacao.json 'Investigador: o que o codigo do jogo confere')" \
-        "$(marca valores.txt 'Medir: os valores que faltam, no iPhone')" \
+        "$(marca valores.txt "Medir: os valores que faltam, no $(alvo_nome)")" \
         "$(marca patch.diff 'Gerador: propor um patch')" \
         "$(marca teste.txt 'Testador: compilar e rodar o ctest')" \
-        "$(marca .instalado 'Instalar no iPhone o build do teste (o jogo nao abre)')" \
+        "$(marca .instalado "$([ "$TARGET" = ios ] && echo 'Instalar no iPhone o build do teste (o jogo nao abre)' || echo "Instalar: nada a fazer no $(alvo_nome)")")" \
         "$(marca jogo.txt 'Rodar o jogo com o build do teste (o script ou voce)')" \
         "Avaliar os modelos do analista" \
         "Trocar de rodada" \

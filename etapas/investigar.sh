@@ -27,9 +27,9 @@ print(B + "Como obter:" + N, d.get("how_to_get_them", ""))
 print((Y + "Checagem: " + "; ".join(d["check"]) + N) if d.get("check") else (G + "Checagem: os enderecos conferem com o disassembly." + N))
 PY
     info "(disassembly em $RUN/disasm.txt)"
-    info "A etapa 6 (medir) pega esses valores no iPhone e grava $RUN/valores.txt, que o gerador le."
+    info "A etapa 6 (medir) pega esses valores no $(alvo_nome) e grava $RUN/valores.txt, que o gerador le."
     info "Sem os valores, o gerador nao grava patch (trava)."
-    sim "Seguir pra etapa 6 (medir os valores no iPhone)?" && etapa_medir
+    sim "Seguir pra etapa 6 (medir os valores no $(alvo_nome))?" && etapa_medir
 }
 
 # ---- o alvo: TARGET=ios (o padrao, o iPhone), TARGET=macos (este Mac) ou TARGET=sim (o simulador de iOS deste Mac)

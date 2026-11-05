@@ -1,6 +1,6 @@
 # etapas/jogo.sh: steps 9 to 11: the install, the game with the patch and the evaluation. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
 # (2026-11-04). It is not a program: run snx-etapas.sh.
-# ---- etapa 6: rodar o jogo no iPhone com o build do teste
+# ---- etapas 9 e 10: instalar o build do teste (so no iPhone) e rodar o jogo com ele
 # Fernando, 2026-10-30: a etapa 9 se divide em duas. 9: instalar no iPhone o build do teste (com o patch e os
 # diagnosticos). 10: rodar o jogo, com o script ou a mao, e comparar com a rodada sem o patch. O modo automatico faz as
 # duas em seguida (etapa_jogo)
@@ -24,10 +24,10 @@ etapa_jogo() {
     return 0
 }
 etapa_instalar_teste() {
-    titulo "Etapa 9: instalar o build do teste ($TARGET)"
+    titulo "Etapa 9: instalar o build do teste ($(alvo_nome))"
     tem teste.txt && grep -q '^PASSOU' "$RUN/teste.txt" || { aviso "Faca a etapa 8 com PASSOU antes."; pausa; return 1; }
     if [ "$TARGET" != ios ]; then
-        info "No $TARGET nao ha o que instalar: a etapa 10 roda o build da wt-test, com o patch."
+        info "No $(alvo_nome) nao ha o que instalar: a etapa 10 roda o build da wt-test, com o patch."
         return 0
     fi
     info "Isto compila o app de $TESTE (com o patch e os diagnosticos) e o instala no iPhone. O jogo nao abre."
@@ -63,7 +63,7 @@ etapa_instalar_teste() {
     ok "O build do teste esta no iPhone. A etapa 10 roda o jogo."
 }
 etapa_jogar_teste() {
-    titulo "Etapa 10: rodar o jogo com o build do teste ($TARGET)"
+    titulo "Etapa 10: rodar o jogo com o build do teste ($(alvo_nome))"
     tem teste.txt && grep -q '^PASSOU' "$RUN/teste.txt" || { aviso "Faca a etapa 8 com PASSOU antes."; pausa; return; }
     [ "$TARGET" != ios ] || tem .instalado || { aviso "Faca a etapa 9 (instalar) antes."; pausa; return; }
     pergunta_jogo || return
@@ -143,9 +143,9 @@ etapa_jogar_teste() {
     pausa
 }
 
-# ---- etapa 7: comparar os modelos pequenos no conjunto rotulado
+# ---- etapa 11: comparar os modelos pequenos no conjunto rotulado
 etapa_avaliar() {
-    titulo "Etapa 10: avaliar os modelos do analista (24 logs rotulados)"
+    titulo "Etapa 11: avaliar os modelos do analista (24 logs rotulados)"
     precisa_ollama || { pausa; return; }
     local m
     for m in hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b; do

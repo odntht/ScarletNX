@@ -31,7 +31,7 @@ probes_hash() {
 # Os patches de diagnostico ficam em $HERE/probes/<nome>.patch, cada um com <nome>.txt dizendo o que registra.
 # Um patch de diagnostico so registra valores no log. Nunca e um fix, e nunca entra num commit.
 etapa_medir() {
-    titulo "Etapa 6: medir os valores que faltam (no iPhone)"
+    titulo "Etapa 6: medir os valores que faltam (no $(alvo_nome))"
     tem investigacao.json || aviso "Sem investigacao (etapa 5): nao se sabe o que medir."
     local lista=() d
     # os patches com "_" na frente nao sao diagnosticos: vao junto com qualquer um (o _autorun-ios abre o jogo sozinho)
@@ -77,8 +77,12 @@ etapa_medir() {
     g=$JOGO
     pergunta "Segundos de jogo" 60
     local secs=$REPLY
-    info "Isto aplica $probe na $TESTE, instala no iPhone (cerca de 15 minutos) e roda o jogo por $secs s."
-    info "Precisa: iPhone desbloqueado, no Wi-Fi, sem cabo, LocalDevVPN ligado."
+    case $TARGET in
+    ios) info "Isto aplica $probe na $TESTE, instala no iPhone (cerca de 15 minutos) e roda o jogo por $secs s."
+         info "Precisa: iPhone desbloqueado, no Wi-Fi, sem cabo, LocalDevVPN ligado." ;;
+    sim) info "Isto aplica $probe na $TESTE, compila o app do simulador e roda o jogo por $secs s no simulador." ;;
+    *) info "Isto aplica $probe na $TESTE, compila o runtime de macOS e roda o jogo por $secs s no $(alvo_nome)." ;;
+    esac
     sim "Comecar?" || return
     local base
     base=$(git -C "$SRC" rev-parse HEAD)

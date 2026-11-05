@@ -1,11 +1,15 @@
 # etapas/auto.sh: step 0: the automatic round. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 etapa_auto() {
-    titulo "Tudo automatico (etapas 1 a 9)"
+    titulo "Tudo automatico (etapas 1 a 10, no $(alvo_nome))"
     pergunta_jogo || return
     local g=$JOGO gid
     gid=$(game_id "$g")
-    info "Precisa: iPhone desbloqueado, no Wi-Fi, LocalDevVPN ligado, e nenhum aviso do iOS na tela."
+    case $TARGET in
+    ios) info "Precisa: iPhone desbloqueado, no Wi-Fi, LocalDevVPN ligado, e nenhum aviso do iOS na tela." ;;
+    sim) info "Precisa: o simulador do lab (~/snx-lab/sims). Nenhum aparelho." ;;
+    *) info "O jogo roda neste Mac$([ "${SNX_SW2:-0}" = 1 ] && printf ', a %s fps e na qualidade minima' 15)." ;;
+    esac
     sim "Comecar?" || return
     pendencias
     precisa_ollama || { pausa; return; }
@@ -179,15 +183,19 @@ etapa_auto() {
     # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
     VALIDA_OC=1
     NIVEL=$((falhas % 3 + 1))
+    # o nome de cada gerador vem da lista MODELOS_NOME, para a mensagem seguir geradores_do_nivel
+    local gnomes="" gn
+    for gn in $(geradores_do_nivel); do gnomes="${gnomes:+$gnomes, }${MODELOS_NOME[$((gn - 1))]}"; done
     case $NIVEL in
-    2) info "== a rodada de antes nao mudou a falha: nesta, os geradores sao os modelos do opencode ==" ;;
-    3) info "== duas rodadas sem mudanca: nesta, os geradores sao os do Claude Code ==" ;;
+    1) info "== nivel 1: $gnomes. Para um modelo acima de 9B, os modelos online gratis respondem antes, e o local so roda se nenhum responder ==" ;;
+    2) info "== nivel 2, a rodada de antes nao mudou a falha: $gnomes ==" ;;
+    3) info "== nivel 3, duas rodadas sem mudanca: $gnomes ==" ;;
     esac
     (
         AUTO=1; T0=$(date +%s); AUTO_JOGO=$gid; PROX_LOG=$prox; BASE_DIFF=$acum
         trap 'painel fim' EXIT   # o tempo da ultima etapa da rodada
         ESPERA_PESADO=0   # a espera de antes_de_pesar na etapa 1
-        painel 1 "o jogo roda no $TARGET sem patch, e o log dessa execucao vira a entrada da rodada"
+        painel 1 "o jogo roda no $(alvo_nome) sem patch, e o log dessa execucao vira a entrada da rodada"
         # 1. reproduz a falha com o app que esta no iPhone e pega o log dessa execucao
         # a conferencia do iPhone antes da rodada (confere_iphone): sem log na etapa 1, o PAROU diz qual falhou
         local conf=""
@@ -714,7 +722,7 @@ PY
             # passou no ctest: entra na fila ate o jogo dar um veredito (um candidato ja esta nela)
             [ -z "$cand_file" ] && no_jogo="$no_jogo $tentativa"   # as outras respostas dele ficam de fora
             [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
-            painel 9 "o jogo no $TARGET com o patch do $modelo: o objetivo mudou?" "$nger"
+            painel 9 "o jogo no $(alvo_nome) com o patch do $modelo: o objetivo mudou?" "$nger"
             rm -f "$RUN/jogo.txt" "$RUN/jogo-sem-log"   # o veredito de um patch de antes nao vale para este
             AUTO_PROBES=$(lista_probes "$cat") etapa_jogo
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
@@ -746,7 +754,7 @@ PY
             # Na mesma noite, o juiz aceitou um patch do game-D que fazia um cabecalho comer a palavra seguinte
             case $resultado in MELHOROU* | MUDOU*)
                 local revisao
-                painel 10 "3 modelos do opencode revisam o patch do $modelo, cada um sem ver os outros. Se nenhum recusar, vira commit local" "$nger"
+                painel 10 "3 modelos online gratis revisam o patch do $modelo, cada um sem ver os outros. Se nenhum recusar, vira commit local" "$nger"
                 revisao=$(python3 -I "$HERE/review_patch.py" "$RUN" "$SRC" 2>> "$RUN/revisao.err")
                 printf '%s\n' "$revisao" > "$RUN/revisao.txt"
                 rel "9b. revisao: $revisao"

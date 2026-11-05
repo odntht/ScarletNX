@@ -5,7 +5,7 @@ etapa_log() {
     titulo "Etapa 1: pegar o log"
     menu "De onde vem o log?" \
         "Do iPhone agora (logs-ios.sh: copia pro Mac e APAGA no iPhone)" \
-        "Da ultima execucao do play-ios.sh (~/snx-lab/iphone/runs)" \
+        "Da ultima execucao no $(alvo_nome) (~/snx-lab/iphone/runs)" \
         "De um arquivo (arraste pro Terminal)" \
         "Voltar"
     local f=

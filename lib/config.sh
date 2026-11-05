@@ -88,6 +88,8 @@ apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] && git -C "$TESTE" app
 mkdir -p "$RODADAS"
 
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
+# alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
+alvo_nome() { case ${TARGET:-ios} in ios) echo iPhone ;; sim) echo 'simulador de iOS' ;; *) [ "${SNX_SW2:-0}" = 1 ] && echo 'Mac (Switch 2)' || echo Mac ;; esac; }
 titulo() { printf '\n%s== %s ==%s\n' "$B" "$*" "$N"; }
 info() { printf '%s%s%s\n' "$D" "$*" "$N"; }
 ok() { printf '%s%s%s\n' "$G" "$*" "$N"; }

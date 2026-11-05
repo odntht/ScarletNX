@@ -1,7 +1,7 @@
 #!/bin/bash
 # testar-simulador.sh JOGO...: o modo automatico do snx-etapas.sh com TARGET=sim, jogo por jogo, no simulador de iOS
 # deste Mac (o iPhone 14 Pro do lab, em ~/snx-lab/sims). Sem aparelho, sem StikDebug e sem toques: o app do lab abre
-# o jogo do autorun.txt. So modelos locais (Ollama) e do opencode, como os outros dois scripts.
+# o jogo do autorun.txt. A mesma escala de modelos dos outros scripts (locais, online gratis, Claude Code).
 # O simulador mostra falhas e avisos do log. A imagem pode ficar preta (o Metal do simulador nao desenha drawIndexed
 # com base vertex diferente de 0), e o fps e a memoria nao sao os de um aparelho.
 # O caffeinate deixa o Mac acordado. Cada passada fica em testes/<data>-sim/. Nada entra no git, fora o commit local
