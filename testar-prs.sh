@@ -56,7 +56,7 @@ for pr in ${prs[@]+"${prs[@]}"}; do
     [ "$TARGET" = mini ] || wait_machine_free
     echo "== $(date +%H:%M) PR #$pr" | tee -a "$passada/passada.log"
     touch "$passada/.inicio-$pr"
-    "$HERE/snx-etapas.sh" --pr "$pr" "$id" 2>&1 | tee "$passada/pr$pr.txt"
+    "$HERE/snx-etapas.sh" --pr "$pr" "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/pr$pr.txt")
     run=$(ls -1dt "$HERE/prs/$TARGET"/*-pr"$pr"-"$id"/ 2>/dev/null | head -1)
     if [ -z "$run" ] || [ ! "${run%/}" -nt "$passada/.inicio-$pr" ]; then
         echo "== $(date +%H:%M) PR #$pr: nenhum relatorio novo (veja $passada/pr$pr.txt)" | tee -a "$passada/passada.log"; continue

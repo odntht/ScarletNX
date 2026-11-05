@@ -64,7 +64,7 @@ for g in "$@"; do
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
     # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
     touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
-    TARGET=sim "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
+    TARGET=sim "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
     rc=${PIPESTATUS[0]}
     # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
     run=$(ls -1dt "$HERE"/rodadas/*/ | head -1)

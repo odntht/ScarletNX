@@ -69,7 +69,7 @@ for id in "${jogos[@]}"; do
     sw2=0 rod=rodadas
     is_sw2 "$id" && sw2=1 rod=rodadas-switch2
     touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
-    SNX_SW2=$sw2 TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee "$passada/$id.txt"
+    SNX_SW2=$sw2 TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
     rc=${PIPESTATUS[0]}
     # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
     run=$(ls -1dt "$HERE/$rod"/*/ | head -1)
