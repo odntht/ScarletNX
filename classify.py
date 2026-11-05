@@ -6,7 +6,7 @@ import json, os, re, sys, time, urllib.request
 
 CATS = ["ADDRESS_SPACE_RESERVE_FAILED", "GUEST_HEAP_INIT_FAILED", "HOST_THREAD_LIMIT", "JIT_NOT_ENABLED",
         "CODE_MISSED_BY_RECOMPILER", "KILLED_BY_SYSTEM", "GPU_OOM", "GPU_DRIVER_CRASH", "HOST_ABORT_OOM_OR_DRIVER", "GUEST_CRASH",
-        "SERVICE_COMMAND_MISSING", "NO_FAILURE"]
+        "GUEST_HANG", "SERVICE_COMMAND_MISSING", "NO_FAILURE"]
 SYSTEM = """You classify one ScarletNX run summary. ScarletNX runs recompiled Switch games.
 The input is the JSON output of `scarletnx --scan-log`.
 Pick one category from the list. Use only the facts in the input.
@@ -21,6 +21,7 @@ Categories:
 - GPU_DRIVER_CRASH: a crash inside the GPU driver or MoltenVK (AGX, MVK names), or the GPU device was lost.
 - HOST_ABORT_OOM_OR_DRIVER: "host abort" with no driver frame: the OS killed the app, often for memory.
 - GUEST_CRASH: a crash (signal or invalid access) in the game's code or the SDK.
+- GUEST_HANG: the outcome is "hang": the game shows no new frame, and its guest threads wait (the "hang" facts).
 - SERVICE_COMMAND_MISSING: the failure follows an IPC command that the runtime does not know.
 - NO_FAILURE: the outcome says no failure.
 IPC lines with "not served" are normal. They alone are not a failure.
@@ -216,6 +217,18 @@ def rule_killed(scan, scan_path):
             "killed": k}
 
 
+# GUEST_HANG with no model (2026-10-30): hang_scan.py found the thread report of a game with no frame. The scan has the
+# waits of the guest threads ("hang"), and the analysts had no category for a hang
+def rule_hang(scan, scan_path):
+    if scan.get("outcome") != "hang" or not scan.get("hang"):
+        return None
+    h = scan["hang"]
+    return {"category": "GUEST_HANG", "evidence": [(scan.get("failure") or {}).get("fatal") or "", scan.get("signature") or ""],
+            "next_step": "Read the handlers of the SVCs that the waiting threads use, and the SVC that must end the "
+                         "wait of thread %s." % h.get("thread"),
+            "rule": "the thread report of a game with no frame (hang_scan.py), with no model"}
+
+
 def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num_predict=1024, timeout=600):
     """The answer of a model (Ollama, or a prefix of oc.chat) and its seconds. The analyst sends a summary. Another step
     (melhorias.py) gives its own system, schema and user text."""
@@ -268,6 +281,13 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
 
 
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        h = {"outcome": "hang", "signature": "hang: x", "failure": {"fatal": "hang: no new frame"}, "hang": {"thread": "80 'M'"}}
+        assert rule_hang(h, "")["category"] == "GUEST_HANG" and "GUEST_HANG" in CATS
+        assert rule_hang(dict(h, hang=None), "") is None   # travamento.py alone: the models decide
+        assert rule_hang(dict(h, outcome="no failure logged"), "") is None
+        print("self-test OK")
+        return
     if sys.argv[1] == "--morte":
         mark_killed(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] else None)
         return
@@ -275,7 +295,7 @@ def main():
     for path in sys.argv[2:]:
         try:
             scan = json.load(open(path))
-            if (answer := rule_killed(scan, path) or rule_gpu_oom(scan, path)):
+            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_gpu_oom(scan, path)):
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue
