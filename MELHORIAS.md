@@ -971,7 +971,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de cada 9b com RECUSA, gravar o texto da recusa num arquivo da rodada. O gen_patch.py lê esse arquivo e adiciona ao prompt dos geradores seguintes uma seção com os passos que o patch anterior não fez.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:passar o motivo da recusa Nb de um gerador aos geradores seguintes da 
-- **M120**, aberta: Classificar como resultado uma run que chega ao fim do tempo sem a falha, em vez de 'sem resultado do jogo' depois de 15 min de jogo.
+- **M120**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the two runs had no game log, so `veredito.py` never ran. The M113 comment at `etapas/auto.sh:707-709` names these same two patches ("de 20:32 a 21:21, dois patches ficaram sem log"), and `etapas/jogo): Classificar como resultado uma run que chega ao fim do tempo sem a falha, em vez de 'sem resultado do jogo' depois de 15 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: veredito.py
@@ -1372,3 +1372,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Dar ao check_compile.py um modo que recebe a lista de arquivos do diff e compila cada um com as flags do alvo do runtime. O feature.py chama esse modo antes do build completo e passa o erro ao modelo se ele falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
+- **M170**, aberta: O passo da feature deve comparar a mensagem da falha do teste com a falha do main, e não só o nome do teste, antes de dizer que a falha já existe no main.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:13
+  - mudanca: Guardar a saída do ctest do main para cada teste que falha. No passo da feature, comparar a linha da asserção que falha com a do main e só aceitar a falha se as duas forem iguais. Se forem diferentes, marcar o passo como FALHOU com as duas linhas no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o passo da feature deve comparar a mensagem da falha do teste com a fa
+- **M171**, aberta: Um teste que passou depois de um passo da feature e volta a falhar no passo seguinte deve contar como regressão desse passo, e não como falha que já existe no main.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
+  - mudanca: Gravar em features/estado/<n>.md a lista de testes que passam depois de cada passo. Antes de aplicar a regra das falhas do main, checar se o teste passou no passo anterior. Se passou, marcar o passo atual como FALHOU (regressão).
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um teste que passou depois de um passo da feature e volta a falhar no 
+- **M172**, aberta: Quando o teste que já falha no main é da mesma área da feature, a linha do passo deve dizer que o passo não tem verificação por esse teste.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:12
+  - mudanca: Comparar o nome dos testes que falham no main com os arquivos e as palavras do desenho da feature (por exemplo pipeline e cache). Se um deles bate, escrever na linha do passo 'PASSOU sem verificação: pipeline_file já falha no main' e pôr esse teste no estado da feature.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o teste que já falha no main é da mesma área da feature, a linh
+- **M173**, aberta: A linha de um passo que falha deve ter o mesmo formato das linhas dos passos que passam, com o número total de passos e o número da feature.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:16
+  - mudanca: Usar uma só função para escrever a linha do passo nos dois casos, PASSOU e FALHOU. A linha deve sempre ter 'passo N de M da feature #X'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de um passo que falha deve ter o mesmo formato das linhas dos 
+- **M174**, aberta: A linha de cada passo da feature deve gravar o tempo do build e se o build foi completo ou incremental, porque o passo 4 levou 14 min e os passos 1 a 3 levaram menos de 1 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
+  - mudanca: Medir o tempo do build e do ctest de cada passo e contar os arquivos que o build compilou. Escrever os dois tempos e a contagem na linha do relatório, para mostrar quando um passo força um build completo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de cada passo da feature deve gravar o tempo do build e se o b
