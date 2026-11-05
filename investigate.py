@@ -195,11 +195,8 @@ def ask(schema, temperature=0):
         from jsonfix import loads as _loads
         text, _ = __import__("oc").online_primeiro(model, SYSTEM + "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE, user, check=_loads)
     if not text:
-        (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
-        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=900) as r:
-            text = json.load(r)["message"]["content"]
+        # the large local model (it waits for memory), then Claude Code (Fernando, 2026-11-05)
+        text = __import__("oc").local_ou_claude(body)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads
     return loads(text)

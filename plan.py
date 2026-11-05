@@ -466,11 +466,8 @@ def ask_once(temperature, schema):
         from jsonfix import loads as _loads
         text, _ = __import__("oc").online_primeiro(model, SYSTEM + shape, user, check=_loads)
     if not text:
-        (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
-        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=900) as r:
-            text = json.load(r)["message"]["content"]
+        # the large local model (it waits for memory), then Claude Code (Fernando, 2026-11-05)
+        text = __import__("oc").local_ou_claude(body)
     m = re.search(r"\{.*\}", text, re.S)  # without the schema, the object can come inside a ```json block
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads

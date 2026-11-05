@@ -25,7 +25,15 @@ APINEX = ["apinex/free/kimi-k3", "apinex/free/qwen-3.8-max", "apinex/free/gpt-6-
 # free quota
 MAIS = ["kilo-free/kilo-auto/free", "ovh-free/Qwen3.5-397B-A17B", "ovh-free/gpt-oss-120b", "google/gemini-3.5-flash",
         "kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free"]
-FREE = FREE + APINEX + MAIS + OPENROUTER
+# 2026-11-05: the ones that answered a short probe that day (testar-provedores-opencode.py). The others had no key
+# file, no free plan, no balance, or the model was gone
+MAIS2 = ["groq/openai/gpt-oss-120b", "groq/qwen/qwen3.8-27b", "tokenharbor/deepseek-v4.1-flash:free",
+         "tokenharbor/mimo-v2.6-flash:free", "beatapi/deepseek-v4.1-flash-free",
+         "anyrouter/nvidia/nemotron-3-ultra-550b-a55b", "anyrouter/minimax/minimax-m3.1-flash",
+         "requesty-free/nvidia/nemotron-3-ultra-550b-a55b", "requesty-free/google/gemma-4-31b-it",
+         "routeway/minimax-m3.1-flash:free", "inception/mercury-3", "ovh-free/Qwen3.8-27B",
+         "kilo-free/nvidia/nemotron-3.5-super-vl:free", "moonmath-zro/glm-5.3-flash"]
+FREE = FREE + APINEX + MAIS + MAIS2 + OPENROUTER
 
 
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
@@ -134,7 +142,9 @@ def ask_fora(prompt, budget=600, per=180):
     -> (text, "provider/model") or (None, None)"""
     t0 = time.time()
     safe = sem_jogo(prompt) if os.environ.get("SNX_FILTRA_JOGO") == "1" else prompt
-    for m in FREE:
+    # online_primeiro() already asked them all in this step (Fernando, 2026-11-05: online, then the large local
+    # model, then Claude Code). Do not ask them again
+    for m in ([] if _ONLINE_FALHOU else FREE):
         left = budget - (time.time() - t0)
         if left < 30:
             break
@@ -145,11 +155,17 @@ def ask_fora(prompt, budget=600, per=180):
     return (text, "claude/" + OPUS) if text else (None, None)
 
 
-def online_primeiro(model, system, user, check=None, budget=300, per=120):
+# True after online_primeiro() asked every free online model and none answered: the step goes to the large local
+# model, and if that fails, ask_fora() goes straight to Claude Code
+_ONLINE_FALHOU = False
+
+
+def online_primeiro(model, system, user, check=None, budget=600, per=120):
     """The free online models of opencode before a large local model (Fernando, 2026-11-05: online first, the local
     model last). A model of 9B or less stays local: it is fast and the memory gate does not stop it. check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
     -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
+    global _ONLINE_FALHOU
     if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
         return None, None
     import memoria_mac
@@ -158,6 +174,8 @@ def online_primeiro(model, system, user, check=None, budget=300, per=120):
     except OSError:
         info = None   # Ollama does not answer: online is the only way
     if info and info[0] <= memoria_mac.MAX_B:
+        return None, None
+    if _ONLINE_FALHOU:   # this step asked them all already (a retry without the schema, or with randomness)
         return None, None
     prompt = (system + "\n\n" + user) if system else user
     if os.environ.get("SNX_FILTRA_JOGO") == "1":
@@ -177,9 +195,41 @@ def online_primeiro(model, system, user, check=None, budget=300, per=120):
             print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
             continue
         print("# %s: respondeu %s antes do modelo local" % (model, m), file=sys.stderr)
+        _ONLINE_FALHOU = False
         return text, m
     print("# %s: nenhum modelo online respondeu, roda o local" % model, file=sys.stderr)
+    _ONLINE_FALHOU = True
     return None, None
+
+
+def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
+    """The large local model after online_primeiro() (it waits for memory), and Claude Code when the local model fails
+    or gives an empty answer (Fernando, 2026-11-05). -> the text. Raises when Claude Code does not answer either."""
+    import json, urllib.request, memoria_mac
+    if not memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS):
+        print("# %s: sem memoria em %d janelas, pergunta o Claude Code" % (body.get("model"), memoria_mac.MAX_JANELAS),
+              file=sys.stderr)
+        text, _ = ask_fora("\n\n".join(m["content"] for m in body["messages"]))
+        if not text:
+            raise RuntimeError("no answer from Claude Code")
+        return text
+    try:
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            text = json.load(r)["message"]["content"]
+        if str(text).strip():
+            return text
+        err = "resposta vazia"
+    except (OSError, ValueError, KeyError) as e:
+        if getattr(e, "code", None) == 501:   # no schema on this runner: the caller asks again without it
+            raise
+        err = str(e)[:100]
+    print("# %s: o modelo local falhou (%s), pergunta o Claude Code" % (body.get("model"), err), file=sys.stderr)
+    prompt = "\n\n".join(m["content"] for m in body["messages"])
+    text, _ = ask_fora(prompt)   # straight to Claude Code when online_primeiro() already asked the online models
+    if not text:
+        raise RuntimeError("no answer from the local model or Claude Code")
+    return text
 
 
 def chat(model, system, user, timeout=900):
