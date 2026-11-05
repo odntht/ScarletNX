@@ -112,7 +112,10 @@ clang -arch arm64 -isysroot "$sdk" -D_FORTIFY_SOURCE=0 -O2 -fvisibility=hidden -
 printf '%s\n' '/* LAB (ios_sem_jit.sh): the game linked into the app, for main.c weak snx_module_static */' \
     'struct SnxModule;' 'const struct SnxModule* snx_module(void);' \
     'const struct SnxModule* snx_module_static(void);' \
-    'const struct SnxModule* snx_module_static(void) { return snx_module(); }' > "$st/entrada.c"
+    'const struct SnxModule* snx_module_static(void) { return snx_module(); }' \
+    '/* the route list of the pack (2026-11-05): main.c with static-routes.patch reads it, as load_pack does */' \
+    'struct SnxRoutes;' 'const struct SnxRoutes* snx_routes(void);' 'const struct SnxRoutes* snx_routes_static(void);' \
+    'const struct SnxRoutes* snx_routes_static(void) { return snx_routes(); }' > "$st/entrada.c"
 clang -arch arm64 -isysroot "$sdk" --target=arm64-apple-ios16.0 -O2 -c "$st/entrada.c" -o "$st/entrada.o" || die "entrada.c"
 
 say "4. o app de iOS com o jogo ligado (build/ios-static)"

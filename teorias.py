@@ -137,8 +137,10 @@ def medidas(rundir, desemp):
     if morte:
         out = "killed by iOS for memory"
         scan["signature"] = morte[:160]
+    elif os.path.exists(con) and out == "killed by system":
+        out = None   # the iPhone: the lab ends each run, and the scan of the cut log takes that for a kill
     # as t_falha of lib/historico.sh: an app that the system killed failed at the end of its log
-    if t_fail is None and out == "killed by system" and scan.get("seconds") is not None:
+    if t_fail is None and out == "killed by system" and scan.get("seconds") is not None and not os.path.exists(con):
         t_fail = int(scan["seconds"])
     falha = None
     if out and out != "no failure logged":
