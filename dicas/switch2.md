@@ -12,6 +12,13 @@ State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ou
 give (the nvnLoadCProcs table). tools/nvn_missing.py of the branch lists the NVN functions that the game resolves and
 that the HLE lacks. Look at the caller at 0x90760a8 first.
 
+Measured on 2026-11-05 17:10 (disassembly): the null call is NOT an NVN proc. The function at 0x9076070 (main) takes
+w1 and x3, and calls the callback at [x3+0xe8] (w1 0) or [x3+0xf0] (w1 1), with x0 = x3 and x1 = sp+8. x3 is
+0x121cdb43c0, 0x150 bytes before the NVN queue 0x121cdb4510, so it is a game object that holds the queue. Its callback
+at +0xe8 or +0xf0 is 0. No direct bl reaches 0x9076070: it is called through a pointer. Find the code that writes
++0xe8 and +0xf0 of that object (the constructor of the object that holds the NVN queue), and the NVN call or reply
+whose result it stores there. A patch to nvn_loader.c take() did not change the failure (3 runs).
+
 # Prior art for Switch 2 games (hints, not facts)
 
 Two forks of Eden run Switch 2 games: Eglantine (github.com/Djihads80/Eglantine, `NX2_NOTES.md` and
