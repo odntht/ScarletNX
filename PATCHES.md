@@ -145,3 +145,68 @@ diff --git a/src/nx/memory/mem.c b/src/nx/memory/mem.c
          g_layout.alias_size = alias;
 ```
 - Commit: COMMIT 03a60ecc [memory] Fix svcBreak
+
+## 2026-11-05 07:59, patch 3 (claude-opus-5-5)
+
+- Rodada: `~/snx-lab/logcls/rodadas-ios/2026-11-05_070708`
+- Falha antes: killed by system: the log stops with no failure line
+- Resultado no jogo com o patch: MELHOROU: o pico do footprint caiu 100 MiB ou mais em 2 de 3 runs (2454 MiB, 2599 MiB, 2355 MiB, contra 2574 MiB): killed by system: the log stops with no failure line (o fps nao compara: 51.75 s de jogo sem o patch e 119.25 s com ele, um lado tem menos da metade do outro)
+- Teste: PASSOU 
+- Arquivos: src/nx/gpu/vk/cmd.c 
+- Diff: `~/snx-lab/logcls/aceitos/2026-11-05_0759-3.diff`
+
+O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
+
+> Values in this run:
+> 
+> 1. `[  51.04] probe: vk ring stage of slot 1 from 64 to 128 MiB for 2 KiB at 31862047 ms (frame 577); the slot keeps 4 dead objects, 80 MiB of memory`
+>    - `r->buf` is set and `at + size > r->cap`, so the branch at `cmd.c:423` runs.
+>    - `r->cap` is 64 MiB, so line 432 sets `cap = 128 MiB`.
+>    - Line 433 does not apply. If `f->istage` were set, `cap` would be `g_vk.alloc_cap`, and the next line shows that the cap is at least 256 MiB.
+>    - The loop at line 434 does nothing because 128 MiB is more than 2 KiB.
+>    - Now the branch gives a 128 MiB ring for a 2 KiB request, and the old 64 MiB ring stays alive.
+> 2. `[  51.31] probe: vk ring output of slot 1 from 128 to 256 MiB for 64 KiB ... the slot keeps 11 dead objects, 208 MiB of memory; rings of all slots 496 MiB`
+>    - The same branch runs. Line 432 gives 256 MiB for a 64 KiB request.
+>    - Line 436 keeps it, so `g_vk.alloc_cap` is at least 256 MiB.
+> 3. `[  51.04] probe: vk alloc 256 MiB block (memory type 1, heap 0, flags 0xf, VMA now 1267 MiB) ... from ring_take+0x36c`
+>    - The doubled rings do not fit in the VMA blocks that exist, so each one also makes a new 256 MiB VMA block.
+> 
+> Assumptions: none. The investigation lists no values_needed.
+> 
+> Mechanism:
+> 1. The game uploads data in many small requests per frame and expects the staging memory to grow only as much as the frame uses.
+> 2. When a ring overflows, `ring_take` doubles the old capacity for any request, even 2 KiB.
+> 3. The old ring stays alive until the frame completes, so one frame holds the old ring and a new ring that is twice as large.
+> 4. In frame 577 this grows the rings of all slots from 304 to 496 MiB and adds new 256 MiB VMA blocks.
+> 5. With the change, a new ring has the old capacity, and line 434 still doubles it only when the request alone does not fit.
+> 
+> FILE: src/nx/gpu/vk/cmd.c
+> <<<<<<< OLD
+>         u64 cap = r->cap ? r->cap * 2 : STAGE_MIN;
+>         if (r == &f->stage && f->istage) cap = g_vk.alloc_cap;
+> =======
+>         u64 cap = r->cap ? r->cap : STAGE_MIN;
+>         if (r == &f->stage && f->istage) cap = g_vk.alloc_cap;
+> >>>>>>> NEW
+> 
+> Limits of this patch:
+> - The change removes at most about 192 MiB of ring growth. In the same 1.6 s, Metal memory grows by 1393 MiB. This patch alone may not stop the jetsam kill.
+> - The largest owner is in files that the input does not give. Images alive grow from 92 to 632 MiB between 51.04 and 51.31 s. The stack is `vk_cache_image_create < tex_create < tex_from_tic`. The VMA "rest" holds 935 MiB, from `make_own < buf_get`.
+> - A frame that needs more than the ring capacity now makes a new ring of the same size in each frame. This is the same behavior that line 435 already gives at the cap.
+> 
+> Next: run the first cutscene on the iPhone with the same ini. Then compare the `vk ring ... from X to Y MiB` lines and `rings of all slots` with 496 MiB.
+```diff
+diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
+--- a/src/nx/gpu/vk/cmd.c
++++ b/src/nx/gpu/vk/cmd.c
+@@ -429,7 +429,7 @@
+             dead_push(f, (Dead){.buf = r->buf, .mem = r->mem});
+             f->outgrown += r->cap;
+         }
+-        u64 cap = r->cap ? r->cap * 2 : STAGE_MIN;
++        u64 cap = r->cap ? r->cap : STAGE_MIN;
+         if (r == &f->stage && f->istage) cap = g_vk.alloc_cap;
+         while (cap < size) cap *= 2;
+         /* at the cap a full ring is followed by another of the same size: a frame's big uploads take several */
+```
+- Commit: PENDENTE: <workspace> is not on the branch iphone
