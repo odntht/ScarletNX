@@ -2196,3 +2196,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar o tempo de cada chamada do plan.py com o rótulo da subetapa (4, 4b, 4c) em tempo-plano.txt. Fazer a linha de etapa lenta citar o rótulo, por exemplo '4c. etapa lenta, 152 s', e usar a mediana da mesma subetapa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
+- **M265**, aberta: um patch de gerador ficou na wt-switch2 (a base da passada), e nao so na wt-test-switch2
+  - data: 2026-11-05
+  - rodada: 2026-11-05_162942 (macos, Switch 2), parada com Ctrl+C perto das 17:15
+  - arquivo: gen_patch.py, etapas/patch-teste.sh (a checagem "O patch aplica no $SRC")
+  - evidencia: rodadas-switch2/base-suja-2026-11-05_1718.diff (o patch de take() em nvn_loader.c, que deu IGUAL, com mtime 17:18 na wt-switch2). A sessao Claude Code tirou o patch as 19:02
+  - mudanca: achar o passo que escreve na base (um git apply sem --check, ou um apply que o Ctrl+C cortou) e fazer ele escrever so na wt-test, ou desfazer no trap de saida. No inicio da passada, avisar quando a base tem mudancas que nao sao commits
+  - origem: sessao Claude Code
+  - chave: sessao:patch-na-base
