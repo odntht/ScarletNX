@@ -445,21 +445,27 @@ def ask_once(temperature, schema):
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": temperature, "num_ctx": 32768, "num_predict": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
-    if schema:
-        body["format"] = SCHEMA
-    else:
-        # an example with values, not the schema: a model given the schema copied its "type" keys (2026-10-29)
-        body["messages"][0]["content"] += (
+    # an example with values, not the schema: a model given the schema copied its "type" keys (2026-10-29)
+    shape = (
             "\nAnswer with one JSON object and nothing else, in this shape:\n"
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
             '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
             '"missing": "text"}')
+    if schema:
+        body["format"] = SCHEMA
+    else:
+        body["messages"][0]["content"] += shape
     if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
         text = oc.chat(model, body["messages"][0]["content"], user)
     else:
+        # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from jsonfix import loads as _loads
+        text, _ = __import__("oc").online_primeiro(model, SYSTEM + shape, user, check=_loads)
+    if not text:
         (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(body.get("model", ""))   # a large local model waits for memory
         req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                      {"Content-Type": "application/json"})

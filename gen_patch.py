@@ -244,7 +244,15 @@ else:
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
     _mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
     _motivo = None
-    if not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
+    import oc
+    # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05). _call_again then
+    # asks the model that answered
+    text, _who = oc.online_primeiro(model, SYSTEM, user)
+    if text:
+        print("gen_patch: respondeu %s antes do modelo local" % _who, flush=True)
+        model, _c = _who, ""
+        oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else user
+    elif not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
         _motivo = "sem memoria para o modelo local em 2 janelas"
     else:
         req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),

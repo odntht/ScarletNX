@@ -247,6 +247,12 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
             raise RuntimeError("no answer from opencode or Opus in place of %s" % model)
         m = re.search(r"\{.*\}", text, re.S)
         return (m.group(0) if m else text), time.time() - t
+    # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
+    online, _ = __import__("oc").online_primeiro(
+        model, system + "\nAnswer with one JSON object and nothing else, with these keys: " +
+        ", ".join(schema.get("properties", {})), user, check=lambda s: json.loads(re.search(r"\{.*\}", s, re.S).group(0)))
+    if online:
+        return re.search(r"\{.*\}", online, re.S).group(0), time.time() - t
     if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
         return fora("sem memoria em 2 janelas")
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),

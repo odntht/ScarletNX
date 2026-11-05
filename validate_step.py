@@ -96,6 +96,10 @@ else:
 
 
 def ask_local(prompt, model, timeout=900):
+    # the free online models before a large local reviewer (oc.online_primeiro, Fernando 2026-11-05)
+    text, who = oc.online_primeiro(model, "", prompt)
+    if text:
+        return text.strip(), who
     body = {"model": model, "stream": False, "think": False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
             "messages": [{"role": "user", "content": prompt}]}

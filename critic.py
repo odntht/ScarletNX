@@ -75,6 +75,16 @@ def local_falhou(model, e, system, user, example):
     return ask_opus(system, user, example)
 
 
+def online(model, system, user, example):
+    """The free online models before a large local critic (oc.online_primeiro, Fernando 2026-11-05). None: the local
+    critic answers."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+    from jsonfix import loads
+    text, _ = oc.online_primeiro(model, system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example, user, check=loads)
+    return loads(text) if text else None
+
+
 def ask(model, user, schema):
     if model == "fora":
         return ask_opus(SYSTEM, user, EXAMPLE)
@@ -88,6 +98,8 @@ def ask(model, user, schema):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
+    if (r := online(model, SYSTEM, user, EXAMPLE)) is not None:
+        return r
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:
@@ -203,6 +215,8 @@ def ask_patch(model, user, schema):
         body["format"] = PATCH_SCHEMA
     else:
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
+    if (r := online(model, PATCH_SYSTEM, user, PATCH_EXAMPLE)) is not None:
+        return r
     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:

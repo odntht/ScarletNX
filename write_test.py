@@ -90,14 +90,19 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
     import oc
     text, _ = oc.ask(SYSTEM + "\n\n" + user, [model] + [m for m in oc.FREE if m != model], timeout=900)
 else:
-    __import__("memoria_mac").espera(model)   # a large local model waits for memory
-    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
-            "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 6144},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=900) as r:
-        text = json.load(r)["message"]["content"]
+    # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
+    import oc
+    _sections = r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH)
+    text, _ = oc.online_primeiro(model, SYSTEM, user, check=lambda s: re.search(_sections, s, re.M | re.S).group(0))
+    if not text:
+        __import__("memoria_mac").espera(model)   # a large local model waits for memory
+        body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
+                "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 6144},
+                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=900) as r:
+            text = json.load(r)["message"]["content"]
 open(os.path.join(run, "teste-novo-reply.md"), "w", encoding="utf-8").write(text or "")
 # each reply kept too: a later call wrote over the replies that the checks refused (2026-11-04, M080)
 _n = 1

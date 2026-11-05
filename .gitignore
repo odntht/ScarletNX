@@ -35,3 +35,5 @@ rodadas-*-simbolos/
 issues/
 prs/
 rebase-cache/
+# the providers with no quota today (oc.py), state of the day
+cota-esgotada.tsv

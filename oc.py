@@ -28,11 +28,38 @@ MAIS = ["kilo-free/kilo-auto/free", "ovh-free/Qwen3.5-397B-A17B", "ovh-free/gpt-
 FREE = FREE + APINEX + MAIS + OPENROUTER
 
 
+# A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
+# no credits. ask() skips it until the next day, so that the next provider answers at once. The file has one line for
+# each provider: the date and the provider. Delete the file to try them all again.
+ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgotada.tsv")
+COTA = re.compile(r"limit|quota|429|rate.?limit|too many requests|credit|balance|insufficient|check.?in|sign.?in|"
+                  r"exceeded|payment|billing", re.I)
+# a prompt too long for one model is not the quota of its provider: the next model of the same provider can take it
+LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
+
+
+def _esgotados():
+    hoje = time.strftime("%Y-%m-%d")
+    try:
+        return {p for d, p in (line.rstrip("\n").split("\t", 1) for line in open(ESGOTADOS) if "\t" in line) if d == hoje}
+    except OSError:
+        return set()
+
+
+def _esgota(model, err):
+    prov = model.split("/", 1)[0]
+    print("# %s: sem cota hoje, pulado ate amanha (%s)" % (prov, err[-120:]), file=sys.stderr)
+    with open(ESGOTADOS, "a", encoding="utf-8") as f:
+        f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), prov))
+
+
 def ask(prompt, models=None, timeout=300):
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else FREE)
     prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
     work = tempfile.mkdtemp(prefix="snx-oc-")
     for model in models:
+        if model.split("/", 1)[0] in _esgotados():
+            continue
         try:
             r = subprocess.run(["opencode", "run"] + (["--agent", os.environ["SNX_OC_AGENT"]] if os.environ.get("SNX_OC_AGENT") else []) + ["-m", model, prompt], cwd=work,
                                capture_output=True, text=True, timeout=timeout)
@@ -43,6 +70,8 @@ def ask(prompt, models=None, timeout=300):
         if r.returncode or not text:
             err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr).strip()
             print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
+            if COTA.search(err) and not LONGO.search(err):
+                _esgota(model, err.replace("\n", " "))
             continue
         return text.replace("＠", "@"), model
     return None, None
@@ -114,6 +143,43 @@ def ask_fora(prompt, budget=600, per=180):
             return text, m
     text, _ = ask_claude(prompt, [OPUS], timeout=1800)
     return (text, "claude/" + OPUS) if text else (None, None)
+
+
+def online_primeiro(model, system, user, check=None, budget=300, per=120):
+    """The free online models of opencode before a large local model (Fernando, 2026-11-05: online first, the local
+    model last). A model of 9B or less stays local: it is fast and the memory gate does not stop it. check(text) raises
+    on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
+    -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
+    if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
+        return None, None
+    import memoria_mac
+    try:
+        info = memoria_mac.modelo(model)
+    except OSError:
+        info = None   # Ollama does not answer: online is the only way
+    if info and info[0] <= memoria_mac.MAX_B:
+        return None, None
+    prompt = (system + "\n\n" + user) if system else user
+    if os.environ.get("SNX_FILTRA_JOGO") == "1":
+        prompt = sem_jogo(prompt)
+    t0 = time.time()
+    for m in FREE:
+        left = budget - (time.time() - t0)
+        if left < 30:
+            break
+        text, _ = ask(prompt, [m], timeout=int(min(per, left)))
+        if not text:
+            continue
+        try:
+            if check:
+                check(text)
+        except Exception as e:
+            print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
+            continue
+        print("# %s: respondeu %s antes do modelo local" % (model, m), file=sys.stderr)
+        return text, m
+    print("# %s: nenhum modelo online respondeu, roda o local" % model, file=sys.stderr)
+    return None, None
 
 
 def chat(model, system, user, timeout=900):
