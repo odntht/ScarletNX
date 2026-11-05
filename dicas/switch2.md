@@ -5,6 +5,13 @@ through an HLE of the NVN loader, with an SM86 shader frontend. Read docs/OUNCE.
 below come from the older branch switch2/game-B-boot, which served the gsv protocol by hand. Its facts about the
 SDK stay true, but its file and function names may not exist in feat/ounce.
 
+State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
+0x18-byte 204 request): the game passes its graphics boot, gets a 10160 MB heap, reads its RomFS, and its NVN makes the
+1920x1080 window with 3 textures, the queue and the texture and sampler pools. Then it calls a null function pointer:
+"missed code at 0", lr 0x90760ac (in main), x8 0. The likely cause is an NVN proc that the HLE of feat/ounce does not
+give (the nvnLoadCProcs table). tools/nvn_missing.py of the branch lists the NVN functions that the game resolves and
+that the HLE lacks. Look at the caller at 0x90760a8 first.
+
 # Prior art for Switch 2 games (hints, not facts)
 
 Two forks of Eden run Switch 2 games: Eglantine (github.com/Djihads80/Eglantine, `NX2_NOTES.md` and
