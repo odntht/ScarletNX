@@ -995,3 +995,60 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pôr no fim do prompt um exemplo curto de bloco diff --git e a regra de responder com esse bloco. Registrar por modelo quantas vezes a 1a resposta vem sem diff, para trocar o prompt desse modelo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pedir no prompt do gerador a resposta só com o diff no formato unifica
+- **M123**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo. 
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:49
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: a etapa N nao pegou um log novo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:400` (called from `etapas/auto.sh:208`) stops a round that ran before this change. The round now ends with `exit 1` when `$RODADAS/.app-ios` does not say `base`. **Cause:** 1. From round 2 on, `etapas/auto.sh:143-153` installs the base again when the iPhone has the app of a te)
+- **M124**, aberta: O aplica_melhoria.py deve levar a melhoria para o arquivo certo quando o modelo aponta outro arquivo, em vez de descartar a melhoria.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:48
+  - mudanca: Quando a resposta do modelo cita outro arquivo do pipeline como lugar do conserto, ler esse arquivo e pedir o patch de novo com ele no contexto. Aceitar como alvo também os arquivos de etapas/, e não só os da lista fixa. Só descartar quando o modelo disser que a melhoria não vale.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o aplica_melhoria.py deve levar a melhoria para o arquivo certo quando
+- **M125**, aberta: O teste novo deve compilar com os mesmos include dirs do alvo do runtime, porque o build do teste não acha o volk.h.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:42
+  - mudanca: Gerar o alvo do teste novo com target_link_libraries para o mesmo alvo do runtime que contém src/nx/gpu/vk, para herdar os include dirs do volk. Se o teste não usa Vulkan, não incluir vk.h no esqueleto do teste.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o teste novo deve compilar com os mesmos include dirs do alvo do runti
+- **M126**, aberta: Quando um gerador volta sem patch, fazer a segunda chamada que o qwen3.8 já recebeu, em vez de passar para o gerador seguinte.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:31
+  - mudanca: Aplicar ao caso 'sem patch' a mesma segunda chamada da etapa 7d, com a resposta anterior e o pedido de só o diff. Registrar no relatório '7d. <modelo>: sem diff na 1a resposta' também nesse caso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando um gerador volta sem patch, fazer a segunda chamada que o qwenN
+- **M127**, aberta: Depois de duas runs seguidas sem resultado do jogo, checar o canal do log do iPhone e parar a rodada antes do próximo gerador.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:37
+  - mudanca: Contar as runs 'sem resultado do jogo' da rodada. Na segunda seguida, copiar o game.log do aparelho de novo e conferir se ele tem linhas além da marca da limpeza. Se não tiver, parar com 'PAROU: o log do iPhone não chega', porque a rodada seguinte também parou na etapa 1 sem log novo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de duas runs seguidas sem resultado do jogo, checar o canal do 
+- **M128**, aberta: O melhorias.py deve comparar cada ideia nova com as de MELHORIAS.md e não gravar as repetidas.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: melhorias.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:47
+  - mudanca: Antes de gravar, normalizar o texto (minúsculas, sem números de tempo) e comparar com as entradas existentes por título e por arquivo mais evidência. Pular a entrada quando já existe uma igual, porque a lista atual já tem a mesma ideia de 'tres rodadas seguidas com o mesmo lugar' e dos experimentos repetidos duas vezes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o melhorias.py deve comparar cada ideia nova com as de melhorias.md e 
+- **M129**, feita (commit dc45718, a mao): o jogo com o patch sem log na etapa 9 conta como parada, como na etapa 1
+  - data: 2026-11-04
+  - rodada: testes/2026-11-04_1822-ios (ios)
+  - arquivo: etapas/auto.sh, etapas/jogo.sh
+  - evidencia: testes/2026-11-04_1822-ios/title-id-A.txt:589, :765 e :880 ("O log nao veio" para os patches do gpt-oss e do qwen3.6, a rodada seguiu com "sem veredito"), e :972 e :1057 (as paradas 1 e 2 da etapa 1)
+  - mudanca: etapa_jogo grava $RUN/jogo-sem-log quando o log nao vem, e etapa_auto termina a rodada com PAROU. O teste exploratorio para na 3a parada seguida
+  - origem: sessao Claude Code (a passada de 18:22)
+  - chave: sessao:etapa9-sem-log
