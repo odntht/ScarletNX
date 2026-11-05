@@ -955,7 +955,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar o modelo revisor, rodar a checagem de nomes do build_names.py no diff. Se um nome não existe, recusar sem chamar o modelo e devolver o nome ao gerador.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer o revisor nível N checar os nomes do diff contra os símbolos da 
-- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+- **M118**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, which `etapas/auto.sh:591` calls with devstral-small-2 on local Ollama. It does not come from `revie): Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: review_patch.py
@@ -1308,3 +1308,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a feature não tem issue, ler a lista de issues da etapa 3i e pôr no prompt do passo o título e o corpo da primeira issue com a mesma classe de falha. Gravar o número da issue no features/estado/<id>.md e no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:ligar a feature à issue parecida que a etapa Ni acha, para o modelo do
+- **M162**, aberta: A rodada noturna deve contar quantas vezes seguidas o mesmo passo da feature volta sem mudança e parar a feature depois de 3 vezes, qualquer que seja a causa.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:14
+  - mudanca: Gravar em features/estado/<id>.md um contador de falhas por passo e zerar o contador quando o passo dá PASSOU. No noite.sh, ler esse contador antes de chamar a rodada seguinte e parar com PAROU quando o mesmo passo falhou 3 vezes seguidas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve contar quantas vezes seguidas o mesmo passo da f
+- **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:6
+  - mudanca: Contar as tentativas por diretório de run único, sem somar linhas repetidas do diário. Escrever na linha do relatório a data da tentativa mais antiga e da mais nova, em vez de só o id da sessão.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve contar só as runs distintas e mostrar a primeira e a 
+- **M164**, aberta: O passo da feature deve gravar a resposta bruta do modelo num arquivo e citar esse arquivo na linha do relatório, para separar uma resposta vazia de um erro do código.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:13
+  - mudanca: Antes de tentar aplicar a mudança, escrever o texto completo da resposta do modelo em features/estado/<id>-passo<N>-resposta.txt. Pôr o caminho desse arquivo e o número de linhas de diff que ele contém na linha 4f do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o passo da feature deve gravar a resposta bruta do modelo num arquivo 
+- **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:12
+  - mudanca: Guardar em features/estado/<id>.md o tempo de jogo e o footprint da morte da run de antes do passo 1. Em cada rodada, escrever na linha 4f esses dois valores ao lado dos valores da run da etapa 1 desta rodada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
