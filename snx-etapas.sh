@@ -12,6 +12,15 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # o Mac acordado enquanto o script roda, tambem no menu e nas etapas uma por uma (Fernando, 2026-11-04). -w: o
 # caffeinate sai junto com o script. Os testar-*.sh ja tem o deles, e dois juntos nao fazem mal
 caffeinate -dimsu -w $$ &
+# HH:MM no comeco de cada linha da tela e dos logs dos testar-*.sh (Fernando, 2026-11-04: saber se roda ou se travou).
+# So o primeiro snx-etapas.sh liga o filtro, e os de dentro herdam SNX_HORA. O filtro passa na hora um texto sem fim de
+# linha (as perguntas dos menus), e a hora entra quando a linha seguinte comeca
+if [ -z "${SNX_HORA:-}" ]; then
+    export SNX_HORA=1
+    exec > >(perl -e '$| = 1; my $bol = 1; while (sysread(STDIN, my $b, 4096)) { my $o = "";
+        for my $c (split //, $b) { if ($bol) { my @t = localtime; $o .= sprintf("%02d:%02d ", $t[2], $t[1]); $bol = 0 }
+            $o .= $c; $bol = 1 if $c eq "\n" } print $o }') 2>&1
+fi
 # a tecla j na espera da trava de memoria (memoria_mac.py): este arquivo desliga a trava ate este script sair. So o
 # primeiro snx-etapas.sh cria o nome, e os de dentro (--auto, os testar-*.sh) herdam. Os de um script que ja saiu vao
 if [ -z "${SNX_MEM_PULA:-}" ]; then

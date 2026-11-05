@@ -124,7 +124,7 @@ def na_tela(texto):
     (2026-11-04)."""
     try:
         with open("/dev/tty", "w") as t:
-            t.write("\033[1;32m%s\033[0m\n" % texto)
+            t.write("%s \033[1;32m%s\033[0m\n" % (time.strftime("%H:%M"), texto))
     except OSError:
         pass
 
@@ -133,7 +133,7 @@ def destaque(name, desde, pico=None):
     """A box on the Terminal for each wait. Its stderr can be a file (melhorias.py > melhorias.txt): on 2026-11-04 a
     round waited 47 min with no line on the screen. Fernando asked for the wait and the i key in a box"""
     agora = "" if pico is None else ", o pico dos ultimos %.0f s foi %.1f GB" % (JANELA, pico / GB)
-    linhas = ["AGUARDANDO A MEMORIA DO MAC LIBERAR (ha %d min)" % ((time.time() - desde) // 60),
+    linhas = ["%s AGUARDANDO A MEMORIA DO MAC LIBERAR (ha %d min)" % (time.strftime("%H:%M"), (time.time() - desde) // 60),
               "%s precisa do Mac abaixo de %.0f GB%s" % (name, PISO / GB, agora),
               "Aperte i neste Terminal para ignorar a trava so nesta espera",
               "Aperte j para ignorar todas as travas de memoria ate o script terminar"]
