@@ -8,9 +8,40 @@
 # The model may cite only the places that it received.
 import json, os, re, subprocess, sys, urllib.error, urllib.request
 
-model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import compact  # noqa: E402
+from hang_scan import handlers  # noqa: E402
+
+
+def hang_places(scan, src):
+    """The places of a hang (hang_scan.py): the handlers of the SVCs that its waits name, the rarest wait that another
+    SVC must end first, and for each wait the SVC that ends it before the SVC that waits. On 2026-10-30 the plan of a
+    hang had 17 places from the JIT lines of the exit and the startup lines, and none in sync.c"""
+    waits = sorted((w for w in (scan.get("hang") or {}).get("waits", []) if w.get("wakes")), key=lambda w: w["count"])
+    why = {}
+    for w in waits:
+        why.setdefault(w["wakes"], "a hang fact: %d thread(s) wait on the %s (%s), and %s ends that wait. This is the "
+                       "handler of %s" % (w["count"], w["kind"], w["svc"], w["wakes"], w["wakes"]))
+        why.setdefault(w["svc"], "a hang fact: %d thread(s) wait on the %s here. This is the handler of %s" % (
+            w["count"], w["kind"], w["svc"]))
+    return [{"file": path, "line": at, "keep": True, "why": why[name]}
+            for name, path, at in handlers(src, list(why))]
+
+
+if sys.argv[1:] == ["--self-test"]:
+    _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/snx-lab/wt-main"))
+    _hp = hang_places({"hang": {"waits": [
+        {"kind": "condition variable", "count": 32, "svc": "svcWaitProcessWideKeyAtomic", "wakes": "svcSignalProcessWideKey"},
+        {"kind": "address", "count": 7, "svc": "svcWaitForAddress", "wakes": "svcSignalToAddress"},
+        {"kind": "objects", "count": 2, "svc": "svcWaitSynchronization", "wakes": None}]}}, _src)
+    assert [p["file"] for p in _hp] == ["src/nx/hle/kernel/sync.c"] * 4, _hp
+    assert "svcSignalToAddress" in _hp[0]["why"] and "svcWaitForAddress" in _hp[1]["why"], _hp
+    assert all(open(os.path.join(_src, p["file"])).read().split("\n")[p["line"] - 1].startswith("u32 svc_") for p in _hp)
+    assert hang_places({}, _src) == []
+    print("self-test OK")
+    sys.exit(0)
+
+model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 
 # the critics (SNX_CRITIC=off turns them off, SNX_CRITIC=a,b sets them), chosen by their test on 10 plans: each one
 # had 7 of 9 right and no missed contradiction. The plan is flagged only if both find a contradiction
@@ -87,6 +118,11 @@ STARTUP = re.compile(r"memory: the task's address space|memory: \d+ KiB host pag
                      r"descriptor set \(.*\) is past this GPU's per-stage limits")
 if goal != "aviso":
     wanted = [l for l in wanted if not STARTUP.search(l)]
+# a hang locates no log line (2026-10-30: 17 places from the JIT lines of the exit and the startup lines): its places
+# are the SVC handlers that the hang facts name, below
+HANG = scan.get("outcome") == "hang" and bool(scan.get("hang"))
+if HANG:
+    failed, wanted = [], []
 places, seen = [], set()
 for l in failed[:6]:
     m = re.search(r"probe: svc([A-game-A-z]+)", l)
@@ -226,7 +262,9 @@ for _n, _fns, _why in [x for x in _count if x[0]][:3]:
             places.insert(_put, {"file": _path, "line": int(_num), "keep": True,
                                  "why": "alvos.txt: %s(): %s (%d probe lines in the last 3 s of the log)" % (_fn, _why, _n)})
             _put += 1
-hints = sys.argv[4:]  # the category's suggested files, from the shell script
+hints = [] if HANG else sys.argv[4:]  # the category's suggested files, from the shell script
+if HANG:   # only the SVC handlers, and the places that the last plan asked for (SNX_PLAN_EXTRA)
+    places[:] = [p for p in places if p.get("asked")] + hang_places(scan, src)
 for h in hints:
     if len(places) < MAX_PLACES + len(hints) and not any(p["file"] == h for p in places):
         places.append({"file": h, "line": 0, "why": "file that the category suggests"})
