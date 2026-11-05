@@ -2108,3 +2108,27 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No objetivo fps, montar a consulta com o id do jogo, a plataforma e termos como fps, lento, stutter, performance. Pular a busca por falha parecida, que com 'no failure logged' não acha nada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o objetivo é fps, a busca de issues deve procurar por desempenh
+- **M262**, feita (commit 95a737a, sessao Claude Code): a investigacao le o lr do fatal de codigo que o recompilador nao pegou
+  - data: 2026-11-05
+  - rodada: 2026-11-05_162942 (macos, Switch 2)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-05_162942/scan.json (failure.frames vazio, fatal "reached code at 0 (lr 90760ac)"), e a etapa 5 deu "0 condicoes"
+  - mudanca: sem frames, o "(lr X)" do texto do fatal vira um frame de retorno, e a funcao em volta dele sai no disasm.txt com a chamada marcada
+  - origem: sessao Claude Code
+  - chave: sessao:investigacao-le-o-lr
+- **M263**, aberta: portar as probes do Switch 2 para a base feat/ounce, porque nenhuma aplica na wt-switch2 desde a troca da base
+  - data: 2026-11-05
+  - rodada: 2026-11-05_162942 (macos, Switch 2)
+  - arquivo: probes/, testes-pipeline/probes-switch2.esperado.txt
+  - evidencia: testa-pipeline.sh, caso probes-switch2 ("as portadas aplicam na wt-switch2" lista 11 probes que nao aplicam), e a etapa 6 da rodada com cerca de 20 "patch does not apply" e so a jit-arena aplicada
+  - mudanca: refazer contra a wt-switch2 (feat/ounce, 448 commits atras da main) as probes que o Switch 2 usa, como a M107 fez para a main, e atualizar o esperado do teste
+  - origem: sessao Claude Code
+  - chave: sessao:probes-switch2-feat-ounce
+- **M264**, aberta: o write_test.py deve ter um limite de tempo, porque passou 15 min sem saida e o teste novo nao compilou
+  - data: 2026-11-05
+  - rodada: 2026-11-05_162942 (macos, Switch 2)
+  - arquivo: etapas/patch-teste.sh, write_test.py
+  - evidencia: testes/2026-11-05_1625-sw2/title-id-C.txt, das 16:52 as 17:07 ("ainda rodando, sem saida ha 15 min"), e depois "o teste novo nao compila (teste-novo-build.txt)"
+  - mudanca: dar ao write_test.py o limite de tempo dos outros modelos (o de gen_patch), e seguir sem teste novo quando ele passa
+  - origem: sessao Claude Code
+  - chave: sessao:write-test-limite-de-tempo
