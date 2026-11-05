@@ -108,6 +108,8 @@ etapa_jogar_teste() {
     cp "${d%/}/game.log" "$RUN/jogo-com-patch.log"
     "$SCAN_BIN" --scan-log "$RUN/jogo-com-patch.log" > "$RUN/jogo-com-patch.scan.json" 2>/dev/null
     python3 -I "$HERE/travamento.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
+    # um patch que ainda trava nao e "no failure logged": sem isto, o juiz dizia MELHOROU (2026-10-30)
+    python3 -I "$HERE/hang_scan.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
     python3 -I "$HERE/classify.py" --morte "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" "${d%/}" > /dev/null 2>&1 || :
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
