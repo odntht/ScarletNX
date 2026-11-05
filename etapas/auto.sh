@@ -405,9 +405,11 @@ PY
             probes=" $(probes_sempre | tr '\n' ' ')"
             [ $pick -eq 0 ] && pick=1
         else
+        # uma categoria nova nao tem probe ainda (GUEST_HANG, 2026-10-30): a etapa 6 fica de fora, e a 6b (que escreve
+        # uma probe) e a 6d medem
         if [ $pick -eq 0 ]; then
-            rel "PAROU: nenhum diagnostico em probes/ cita $cat. Escreva um (probes/<nome>.patch e .txt)."; exit 1
-        fi
+            rel "6. nenhum diagnostico em probes/ cita $cat: a etapa 6 fica de fora, e a 6b e a 6d medem"
+        else
         painel 6 "os valores que faltam, com os diagnosticos de probes/ no jogo"
         AUTO_PICK=$pick AUTO_PROBES=$probes etapa_medir
         # uma medicao sem valores e uma falha do lab, nao do jogo: em 2026-11-03 17:40 e 2026-11-04 23:23 (macos) o
@@ -417,6 +419,7 @@ PY
             rel "6. medicao com$probes: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe, $(grep -c 'probe: entry' "$RUN/valores.txt") argumentos lidos da pilha"
         else
             rel "6. a medicao nao gravou valores (um diagnostico que nao aplica ou nao compila na base, ou o jogo que nao abriu: veja a saida da etapa 6). A rodada segue sem eles"
+        fi
         fi
         fi
         # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
@@ -431,7 +434,7 @@ PY
             printf '%s\n' "$nova" > "$RUN/probe-auto.txt"
             if [ $rc -eq 0 ]; then
                 rel "6b. probe nova: $nova ($(head -1 "$HERE/probes/$nova.txt" | cut -c1-120))"
-                AUTO_PICK=$pick AUTO_PROBES="$probes $nova" etapa_medir
+                AUTO_PICK=$(idx_probe "$nova") AUTO_PROBES="$probes $nova" etapa_medir
                 novo valores.txt && rel "6c. medicao com$probes $nova: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
@@ -447,7 +450,7 @@ PY
         if [ -n "$pcs" ] && [ ! -e "$RUN/pcs-at.txt" ]; then
             printf '%s\n' "$pcs" > "$RUN/pcs-at.txt"
             painel 6 "os registradores do jogo antes de $(printf '%s' "$pcs" | tr ',' '\n' | wc -l | tr -d ' ') enderecos (o jogo recompilado com o gancho)"
-            AUTO_PICK=$pick AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
+            AUTO_PICK=$(idx_probe pcs-at) AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
             if novo valores.txt; then
                 rel "6d. registradores em enderecos ($pcs): $(grep -c -E '^- (these listed addresses|the instruction at|registers before)' "$RUN/valores.txt") fatos do caminho"
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"

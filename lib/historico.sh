@@ -10,6 +10,18 @@ lista_probes() {
     printf '%s' "$out"
 }
 
+# idx_probe NOME: o numero de NOME no menu da etapa 6 (os probes/*.patch sem "_" na frente, na ordem do nome). A 6b
+# e a 6d escolhem a sua probe com ele: uma categoria sem probe nao tem o numero de uma probe dela (2026-10-30)
+idx_probe() {
+    local f i=0
+    for f in "$HERE"/probes/*.patch; do
+        case $(basename "$f") in _*) continue ;; esac
+        i=$((i + 1))
+        [ "$(basename "$f" .patch)" = "$1" ] && { printf '%s\n' "$i"; return 0; }
+    done
+    return 1
+}
+
 # registra_patch MODELO RESULTADO: cada patch que mudou a falha no jogo vai para $HERE/PATCHES.md (o que foi feito,
 # por que, e o que mudou) e para $HERE/aceitos/ (o diff). Nada disso entra no git: a pessoa decide o que vira commit
 registra_patch() {
