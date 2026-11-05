@@ -48,6 +48,12 @@ A reply that gives a session puts the handle at message word 3 and the result at
 The game-B run sent 4, 11, 101, 1501, 1502 and 1402 and then aborted in BootGraphicsSystem. Eglantine has no 11,
 1501 or 1502 on this session.
 
+State on 2026-11-05 (wt-switch2, not committed yet): 1402 is declared in `am.swipc` as `OpenNvsrvSession`. Its handler
+in `am.c` calls `nvdrv_service_new()`, which `nvdrv.h` declares (it was the static `new_nvdrv` in `nvdrv.c`). No
+function named `nn_nvdrv_detail_INvDrvServices_new` or `nns_nvdrv_INvDrvServices_new` can be called from `am.c`. The
+game now sends nvdrv command 13 on that session, then gsv 201, 202 and 204, and then aborts in BootGraphicsSystem+0x88
+(the call after BootWithRemoteMemory). The next work is 202 (a syncpt session) and 204 (the syncpt memory).
+
 ## Sub-sessions, from Eglantine
 
 - syncpt: 0 Handshake, 1 GetCount (a u32 < 0x400), 22 GetSlotEvent (an event), 103 QueryCounter, 201 and 202 request and cancel a slot signal.
