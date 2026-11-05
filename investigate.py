@@ -16,6 +16,13 @@ MAX_LINES = 260  # disassembly lines per function
 scan = json.load(open(os.path.join(run, "scan.json")))
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 frames = ((scan.get("failure") or {}).get("frames") or [])
+# the runtime's fatal for code that the recompiler missed (rtapi.c) has no backtrace, only "(lr X)" in its text. On
+# 2026-11-05 the plan then guessed an NVN proc for a call through a game object's callback: the call before lr is the
+# one that jumped. Frame 0 (the jump target, often 0) has no function, so only lr is read, as a return address
+if not frames:
+    _lr = re.search(r"\(lr ([0-9a-f]+)\)", (scan.get("failure") or {}).get("fatal") or "")
+    if _lr:
+        frames = [{"address": "0"}, {"address": _lr.group(1), "symbol": {"name": "lr", "offset": "0"}}]
 SKIP = re.compile(r"^(sdk|rtld|main)$|nn::diag::|Abort", re.I)
 
 env = dict(os.environ, SNX_SCARLETNX=os.path.join(src, "build/macos/scarletnx"))
