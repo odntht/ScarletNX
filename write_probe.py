@@ -4,7 +4,8 @@
 # 2026-10-30: the pipeline writes its own probes, and Claude does not.
 #
 # What leaves the machine: the values that the investigation asks for (registers, game addresses), the runtime source
-# (a public repository) and the existing probes. No game log, no game file, no disassembly of the game.
+# (a public repository) and the existing probes. No game file. This step sends no game log yet, by its design of
+# 2026-10-30. Since 2026-11-05 log lines and disassembly can go to a model (Fernando).
 #
 # Checks with no model, each one or no probe:
 #   1. the diff only adds lines (a probe logs and changes nothing),

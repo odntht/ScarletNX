@@ -5,7 +5,8 @@
 # this review.
 #
 # What leaves the machine: the goal line, the diff, the runtime source around each hunk (a public repository) and
-# the facts of fatos.txt (measured values and addresses). No game log, no file of the game.
+# the facts of fatos.txt (measured values and addresses). No file of the game. This step sends no game log yet, by
+# its design of 2026-10-30. Since 2026-11-05 log lines and disassembly can go to a model (Fernando).
 # Prints "APROVA: why" or "RECUSA: why". Exit 0 for APROVA, 1 for RECUSA, 2 when no model answered.
 import json, os, re, subprocess, sys, tempfile
 

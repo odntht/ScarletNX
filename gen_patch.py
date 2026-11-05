@@ -208,8 +208,8 @@ if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file,
 elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
     # Fernando, 2026-10-30: the round after a failed round of the local models asks a free opencode model for the
     # patch. What leaves the machine, as in review_patch.py: the goal, the facts, the plan, the patches tried, the
-    # measured values that are not game log lines, and the runtime source (a public repository). No game log line,
-    # no game file, no disassembly (the investigation and the run summary stay here)
+    # measured values and the runtime source (a public repository). Only SNX_FILTRA_JOGO=1 removes the game log lines
+    # and the disassembly (oc_user below). A game file never goes (Fernando, 2026-11-05)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import oc
 

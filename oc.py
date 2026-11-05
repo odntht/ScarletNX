@@ -6,7 +6,7 @@
 # - An empty folder is the working folder: the agent must not read the repository or the lab.
 # - "@name" in a prompt makes opencode look for a file of that name. On 2026-10-30 "@stub" of a .swipc file made it
 #   search the disk, and the run hung. The full-width sign reads the same to the model.
-# What a caller sends leaves the machine. Never put a game file in a prompt. Game log lines and disassembly go to the
+# What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
 import os, re, subprocess, sys, tempfile, time
@@ -87,7 +87,8 @@ def ask(prompt, models=None, timeout=300):
 
 # Level 3 of the generator ladder (Fernando, 2026-10-30): Claude Code itself, in print mode, after Wally had too many
 # locks (the LiteLLM key in 1Password). It runs with no tools, no MCP and no slash commands, in an empty folder, and
-# the prompt goes through stdin. The same prompt rules apply as for opencode: no game log, no game file, no disassembly.
+# the prompt goes through stdin. The same prompt rules apply as for opencode: game log lines and disassembly can go,
+# a game file never (Fernando, 2026-11-05).
 # --bare is not usable: it skips the OAuth login ("Not logged in").
 CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
 
