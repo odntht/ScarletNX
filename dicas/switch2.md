@@ -18,6 +18,10 @@ w1 and x3, and calls the callback at [x3+0xe8] (w1 0) or [x3+0xf0] (w1 1), with 
 at +0xe8 or +0xf0 is 0. No direct bl reaches 0x9076070: it is called through a pointer. Find the code that writes
 +0xe8 and +0xf0 of that object (the constructor of the object that holds the NVN queue), and the NVN call or reply
 whose result it stores there. A patch to nvn_loader.c take() did not change the failure (3 runs).
+Not the cause either (checked 2026-11-05 17:58): an NVN object write that passes its end. The runtime's NvnQueue is
+32 bytes (nvn_obj.h), written at the queue address (nvn_queue.c:184), and the callbacks are 0x68 bytes BEFORE the
+queue (x3+0xe8, the queue at x3+0x150). Look for the game code that stores to +0xe8 and +0xf0 of the object, and
+for the condition that skipped that store.
 
 # Prior art for Switch 2 games (hints, not facts)
 
