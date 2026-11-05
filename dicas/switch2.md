@@ -70,3 +70,11 @@ game now sends nvdrv command 13 on that session, then gsv 201, 202 and 204, and 
 - aud:u is the Switch 2 audio entry: 1 gives an IAudioOutManager, 2 an IAudioRendererManager. The renderer's update magic is "REv?" where the init uses "REV?": compare the revision numbers, not the magics.
 - stpl:u 0 gives a user service whose command 300 returns an event.
 - Shaders are SM86 (Ampere). Both forks lower them to the Maxwell ISA before their Maxwell translator.
+
+
+## State on 2026-11-05, 16:40
+
+The game makes its window and stops in a loop of the vi2 display setup. gsv 1510 (CalculateRequirements) must give
+the size and the alignment of a block-linear image (a size of 0 makes the window init fail). Then the native images
+(gsv 111, 112, 114, 423, 429, 430, 435) and the vi2 229 present follow. Lichii's NX2_NOTES.md (rows 33, 47, 48) has
+them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
