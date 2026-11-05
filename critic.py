@@ -75,13 +75,21 @@ def local_falhou(model, e, system, user, example):
     return ask_opus(system, user, example)
 
 
+# the online models that answered for a critic in this process. The next critic skips them, so that two critics are two
+# models (Fernando, 2026-11-05: qwen3.6 and Gemma4 both got the answer of OVH Qwen3.5-397B)
+_USADOS = set()
+
+
 def online(model, system, user, example):
     """The free online models before a large local critic (oc.online_primeiro, Fernando 2026-11-05). None: the local
     critic answers."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import oc
     from jsonfix import loads
-    text, _ = oc.online_primeiro(model, system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example, user, check=loads)
+    text, who = oc.online_primeiro(model, system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example, user,
+                                   check=loads, skip=_USADOS)
+    if text:
+        _USADOS.add(who)
     return loads(text) if text else None
 
 
