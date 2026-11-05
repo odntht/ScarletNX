@@ -11,6 +11,10 @@ ghx() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
 pr_mini() {
     local pr=$1 main=$2 rr=lab/scarletnx/results/prs o n=0
     o=$rr/pr$pr-$main
+    # o lado do Mac de um teste pode parar (janela fechada), e o nohup de la segue: nao comecar outro por cima
+    if ssh -o BatchMode=yes mini-server "test -e lab/scarletnx/mini-pr.lock && ! flock -n lab/scarletnx/mini-pr.lock true"; then
+        echo "um teste anterior ainda roda no mini-server (mini-pr.sh)" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return
+    fi
     ssh -o BatchMode=yes mini-server "mkdir -p $rr/inbox" && scp -q "$HERE/mini-pr.sh" mini-server:$rr/mini-pr.sh &&
         scp -q "$RUN/patch.diff" "mini-server:$rr/inbox/pr$pr.diff" &&
         ssh -o BatchMode=yes mini-server "nohup bash $rr/mini-pr.sh $pr $main > $rr/pr$pr.out 2>&1 < /dev/null &" ||

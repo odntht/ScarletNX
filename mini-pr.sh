@@ -16,6 +16,10 @@ R=/home/odntht/lab/scarletnx T=$R/src/pr816 P=$R/results/prs ID=title-id-A
 G=$R/data/.local/share/scarletnx/recompiled/$ID SV=$R/data/.local/share/scarletnx/recompiled/$ID/${ID}_data/save
 B=$P/base-$MAIN O=$P/pr$N-$MAIN D=$P/inbox/pr$N.diff
 ARGS="--seconds=120 --press_len=300 --script=15000:1,20000:8000,25000:1,30000:8000,35000:8000,40000:1"
+# one test at a time: a test whose Mac side stopped keeps its nohup run here, with the tree, the box and $O.
+# pr_mini checks the lock before it starts us. This exit, before rm, keeps the first test intact in a race
+exec 9> "$R/mini-pr.lock"
+flock -n 9 || { echo "a test already runs"; exit 1; }
 rm -rf "$O"; mkdir -p "$O" "$B"
 fim() { printf '%s\n' "$*" >> "$O/teste.txt"; echo DONE > "$O/DONE"; exit 0; }
 livre() { df -BG --output=avail "$R" | tail -1 | tr -dc 0-9; }
@@ -27,9 +31,6 @@ build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/sca
 tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
     sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
 game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo exit \$? >> $1"; }
-# one test at a time: a test whose Mac side stopped keeps its nohup run here, with the tree and the box
-exec 9> "$R/mini-pr.lock"
-flock -n 9 || fim "FALHOU (um teste anterior ainda roda no mini-server: mini-pr.sh)"
 # a box of an earlier test that lost its ssh keeps the tree and the name: never start a second one beside it
 c=$(docker ps -a --filter name=^snx-prs- --format '{{.Names}} {{.Status}}' | tr '\n' ' ')
 [ -z "$c" ] || fim "FALHOU (um teste anterior ainda roda no mini-server: $c)"
