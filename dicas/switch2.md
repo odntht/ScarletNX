@@ -23,6 +23,18 @@ Not the cause either (checked 2026-11-05 17:58): an NVN object write that passes
 queue (x3+0xe8, the queue at x3+0x150). Look for the game code that stores to +0xe8 and +0xf0 of the object, and
 for the condition that skipped that store.
 
+THE MECHANISM (found 2026-11-05 19:05, disassembly of main, high confidence): 0x9076070 is the game's NVN command buffer
+MEMORY CALLBACK (cmdbuf, event, size, userdata): event 0 = out of command memory goes to [userdata+0xe8], event 1 = out
+of control memory goes to [userdata+0xf0]. The object is the game's nn::gfx command buffer wrapper (0x160 bytes,
+alloc 0x96dc994, init 0x96dca74), and userdata is wrapper+0x10. The "queue at +0x150" is only the next heap chunk.
+The init 0x96dca74 does, in order: register the callback (0x9075f90, +0xe8 and +0xf0 zeroed), add the command memory
+(0x96dcba8), add the control memory (0x907615c at 0x96dcb5c), and ONLY THEN store the two handlers (0x96dcb70,
+0x96dcb80). No branch of the game skips the stores.
+So the runtime calls the callback too early. In feat/ounce, src/nx/gpu/nvn/nvn_cmd.c calls it whenever the room is
+short: ctl_count (line 431, event 1) and count (line 684, event 0), with no check of o->recording (NvnCmdBuf has the
+field, nvn_obj.h). A real driver calls the memory callback only while a recording is open. The fix to try: call the
+callback in ctl_count and count only when CB(cb)->recording is set. Check it with a LOG of the caller of guest_call.
+
 # Prior art for Switch 2 games (hints, not facts)
 
 Two forks of Eden run Switch 2 games: Eglantine (github.com/Djihads80/Eglantine, `NX2_NOTES.md` and
