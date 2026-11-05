@@ -10,8 +10,33 @@
 # the model, for testa-pipeline.sh).
 import json, os, re, subprocess, sys, urllib.request
 
+
+
+def length_messages(system, user, first):
+    """The messages of the call after an answer that the token limit cut with no diff: the first answer as the model's
+    turn, then a request for the assumptions and the diff only (2026-10-30: qwen3.8 reasoned until num_predict ran out,
+    in the middle of a sentence, two rounds in a row)."""
+    return [{"role": "system", "content": system}, {"role": "user", "content": user},
+            {"role": "assistant", "content": first},
+            {"role": "user", "content": "Your answer stopped at the token limit, before the change. Do not reason again. "
+                                        "Give only \"Assumptions:\" (one line for each value that you assume) and "
+                                        "then the change as blocks of old and new text."}]
+
+
+def cut_with_no_diff(done_reason, has_diff):
+    return done_reason == "length" and not has_diff
+
+
+if sys.argv[1:] == ["--self-test"]:
+    _m = length_messages("S", "U", "the first answer")
+    assert [x["role"] for x in _m] == ["system", "user", "assistant", "user"] and _m[2]["content"] == "the first answer"
+    assert cut_with_no_diff("length", False) and not cut_with_no_diff("length", True) and not cut_with_no_diff("stop", False)
+    print("self-test OK")
+    sys.exit(0)
+
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 specs = sys.argv[4:]
+_done = None   # the done_reason of the local model (Ollama): "length" when num_predict cut the answer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import compact  # noqa: E402
 
@@ -259,7 +284,8 @@ else:
                                      {"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=1800) as r:
-                text = json.load(r)["message"]["content"]
+                _out = json.load(r)
+            text, _done = _out["message"]["content"], _out.get("done_reason")
             if not text.strip():
                 _motivo = "o modelo local deu uma resposta vazia"
         except (OSError, ValueError, KeyError) as e:
@@ -281,7 +307,8 @@ else:
 # Fernando, 2026-10-30: an answer with no diff that names a function or a macro outside the lines it got ("layout_for is
 # outside lines 632 to 704") gets that code, and the same model answers one more time. On 2026-10-30 Opus found the
 # mechanism of the game-A failure on the iPhone, and gave no diff only because layout_for was not in its input
-def _call_again(extra):
+def _call_again(extra, messages=None):
+    """messages: the whole conversation for the local model, in place of the user text with extra."""
     if os.environ.get("SNX_GEN_RESPOSTA"):
         return ""
     if model.startswith("claude/"):
@@ -292,7 +319,7 @@ def _call_again(extra):
         t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=900)
         return t or ""
     b = dict(body)
-    b["messages"] = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
+    b["messages"] = messages or [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
     (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
     rq = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(b).encode(),
                                 {"Content-Type": "application/json"})
@@ -369,6 +396,13 @@ def _diff_of(t):
     return (m.group(1) if m and "@@" in m.group(1) else ""), err
 
 
+# the token limit cut the answer of the local model, with no diff: one more call, for the assumptions and the diff only
+if cut_with_no_diff(_done, bool(_diff_of(text)[0] or BLOCK.search(text))):
+    print("the token limit cut the answer, with no diff: asking for the assumptions and the diff only", flush=True)
+    _second = _call_again("", length_messages(SYSTEM, user, text))
+    if _second:
+        open(os.path.join(run, "patch-reply-1.md"), "w").write(text)   # the first answer, cut
+        text = _second
 if not _diff_of(text)[0] and not BLOCK.search(text):
     _more = _code_it_asks_for(text)
     if _more:
