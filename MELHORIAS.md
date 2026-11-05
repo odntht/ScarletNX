@@ -1108,7 +1108,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt e na validação da saída da investigação, exigir para cada condição um campo pc no formato <módulo>+<offset hex> e um campo do que ler (registrador, retorno ou memória). Recusar a condição que só tem nome de símbolo ou endereço sem módulo, e pedir de novo ao modelo antes de passar para a medição.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação deve escrever cada valor que falta como módulo+offset, 
-- **M137**, aberta: Na parada da medição, copiar para o relatório as últimas linhas do medicao.log e o motivo, em vez de só mandar ler o arquivo.
+- **M137**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: snx-etapas.sh does not write the PAROU line. The line was in etapas/auto.sh, and M135 (commit c7456f4) already replaced it: the round now continues without the values (etapas/auto.sh:421), so no PAROU): Na parada da medição, copiar para o relatório as últimas linhas do medicao.log e o motivo, em vez de só mandar ler o arquivo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
   - arquivo: snx-etapas.sh
@@ -2028,3 +2028,35 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
+- **M252**, aberta: A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:12
+  - mudanca: Antes de escrever a linha PROXIMA, contar no histórico quantas rodadas deste aviso pararam no plano e com quais modelos. Escrever esse número na linha no lugar do texto fixo 'nos 3 niveis'. Só gravar em desistidos quando cada nível teve a sua tentativa de plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima só deve dizer que o plano falhou 'nos N niveis' e mand
+- **M253**, aberta: O diário da falha deve ter como chave o objetivo da rodada (o texto do aviso), e não só o jogo e a plataforma, para as tentativas de outros avisos do mesmo jogo não entrarem na conta deste aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: crash_history.py
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, montar a chave do diário com o jogo, a plataforma e um hash do texto do aviso. Na leitura, filtrar as tentativas por essa chave. Manter a chave atual só para as falhas com crash.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o diário da falha deve ter como chave o objetivo da rodada (o texto do
+- **M254**, aberta: O prompt do planejador deve aceitar uma resposta explícita de 'aviso esperado ou vindo do dado do jogo', separada de um plano sem lugares, porque um 'format 0' pode ser uma textura nula do jogo e não um erro do runtime.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:11
+  - mudanca: Pôr no esquema do plano.json um campo opcional 'veredito_aviso' com os valores 'runtime', 'dado_do_jogo' ou 'limite_da_plataforma', e um campo com o motivo. Quando o modelo dá 'dado_do_jogo' ou 'limite_da_plataforma', a rodada grava o aviso como esperado, com esse motivo, em vez de tratar os 0 lugares como falha do plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt do planejador deve aceitar uma resposta explícita de 'aviso e
+- **M255**, aberta: Quando o plano volta com 0 lugares, gravar no relatório a hipótese e o resumo que o modelo escreveu, para saber se o planejador não achou o código ou se achou que não há nada a mudar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:11
+  - mudanca: Na linha '4. plano' do relatório, acrescentar as primeiras 200 letras do campo de hipótese do plano.json quando a lista de lugares está vazia. Se o campo de hipótese também estiver vazio, escrever 'sem hipotese'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano volta com N lugares, gravar no relatório a hipótese e o
