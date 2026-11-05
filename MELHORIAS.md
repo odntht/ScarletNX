@@ -931,7 +931,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
-- **M115**, aberta: Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
+- **M115**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.py`. A signal from `investigate.py` alone does not skip a step. The caller must read the signal, and ): Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: investigate.py
@@ -1180,3 +1180,59 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 6, checar se a ferramenta de medição tem suporte para a plataforma da run (sufixo -mac ou iPhone). Se não tem, gravar esse motivo no relatório e não começar a medição.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a medição deve dizer no parou se ela roda na plataforma da run, porque
+- **M146**, aberta: O plano revisto 4c deve responder de forma explícita à objeção do revisor 4v, e a rodada deve parar o plano se o 4c volta com os mesmos lugares e a mesma hipótese.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:23
+  - mudanca: Na chamada 4c, colocar no prompt o texto da objeção do 4v e o plano anterior, e pedir um campo 'resposta_objecao' que cite as linhas do código mostradas pelo revisor. Se os lugares e a hipótese do 4c são iguais aos do 4b e o campo não refuta a objeção, marcar o plano como recusado em vez de seguir para os geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o plano revisto Nc deve responder de forma explícita à objeção do revi
+- **M147**, aberta: O candidato da fila deve ser julgado pelo plano da rodada que o gerou, e não pelo plano novo, porque ele já passou no ctest e só falta o veredito do jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:28
+  - mudanca: Quando o patch vem da fila (prefixo cand-), carregar o plano.json da rodada de origem do candidato e passar esse plano ao revisor nível 1. Se o plano de origem não existe mais, pular o revisor nível 1 e mandar o candidato direto para a etapa 9.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o candidato da fila deve ser julgado pelo plano da rodada que o gerou,
+- **M148**, aberta: Depois que uma variante de temperatura de um modelo volta sem patch, pular as outras variantes do mesmo modelo na rodada.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:34
+  - mudanca: Guardar o nome base do modelo (antes do sufixo -t0.5 ou -t0.8) que voltou sem patch. Antes de chamar a próxima variante, checar essa lista e pular a variante com uma linha no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois que uma variante de temperatura de um modelo volta sem patch, p
+- **M149**, aberta: Cada gerador deve ter um limite de tempo, porque cada chamada do qwen3.8 levou mais de 1 hora e as três juntas gastaram mais de 3 horas sem patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:33
+  - mudanca: Adicionar um timeout por chamada de gerador, com valor padrão de 15 minutos e configurável. No timeout, gravar 'sem patch (tempo esgotado)' no relatório e passar para o gerador seguinte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada gerador deve ter um limite de tempo, porque cada chamada do qwenN
+- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+- **M151**, aberta: O gerador seguinte deve receber o crash novo que o patch do gerador anterior causou, para não escrever o mesmo erro.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:46
+  - mudanca: Depois de cada etapa 9, anexar ao contexto dos geradores seguintes da mesma rodada o diff testado e a linha do crash novo. No prompt, pedir que o gerador explique por que o patch dele não causa o mesmo crash.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o gerador seguinte deve receber o crash novo que o patch do gerador an
+- **M152**, aberta: A revisão 9b deve julgar o diff e o resultado do jogo com o patch, e não recusar pelos experimentos antigos que não usaram o patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:47
+  - mudanca: No prompt do 9b, separar os fatos dos experimentos sem patch do resultado da run com o patch, e dizer que os experimentos sem patch não são prova contra o patch. Pedir que cada recusa cite uma linha do diff ou do log da run com o patch.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a revisão Nb deve julgar o diff e o resultado do jogo com o patch, e n
