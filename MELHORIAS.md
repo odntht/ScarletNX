@@ -1788,3 +1788,139 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o texto do aviso casa com 'shader <hash> ... not translated', procurar no log ou no cache de shaders o dump desse hash. Anexar aos fatos do plano a lista de instruções/opcodes FP64 e a capacidade de float controls que o dispositivo informa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:para um aviso de shader não traduzido, mandar ao planejador e aos gera
+- **M222**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py already does this at lines 231-247 (uncommitted). ask_level() now applies the STRICT question at every level, so it also covers the online reviewer (ovh-free/Qwen3.5-397B-A17B) when i): o revisor recusou todos os 7 patches da rodada (Qwen3.5-397B-A17B, free)
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:20
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
+- **M223**, aberta: O planejador deve separar os passos de documentação, como o crédito em docs/CREDITS.md, dos passos de código que vão aos geradores, para o revisor não recusar todos os patches por um passo que nenhum gerador faz.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:38
+  - mudanca: No plano.json, marcar os passos que só tocam docs/ ou créditos com um campo como "lab": true e não incluí-los no prompt do gerador. O próprio pipeline acrescenta a entrada de crédito ao patch aceito a partir desse passo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o planejador deve separar os passos de documentação, como o crédito em
+- **M224**, aberta: O revisor do patch deve saber que a saída gerada do swipc sai do build, para não exigir no diff o dispatcher regenerado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:26
+  - mudanca: Acrescentar ao prompt do revisor 7v a lista dos arquivos gerados no build (saída de *.swipc) com a regra de que não entram no diff. Tirar do plano mandado ao revisor os passos de regenerar saída gerada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor do patch deve saber que a saída gerada do swipc sai do build
+- **M225**, aberta: O planejador deve receber a lista dos construtores e nomes que existem no runtime para o serviço citado, para o plano dizer o nome real em vez de 'o objeto que já existe'.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:23
+  - mudanca: Antes de chamar o modelo, usar build_names.py para buscar os símbolos com o prefixo do serviço do plano (por exemplo nn_nvdrv_*) e as macros de resultado (R_*). Pôr a lista no prompt e pedir que cada passo cite só nomes da lista.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o planejador deve receber a lista dos construtores e nomes que existem
+- **M226**, aberta: Os nomes que não existem, achados no 8n de um gerador, devem ir no prompt dos geradores seguintes da mesma rodada, porque os 6 patches usaram o mesmo construtor inventado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:35
+  - mudanca: Guardar num arquivo da rodada os nomes do 8n. Acrescentar ao prompt de cada gerador seguinte a linha 'estes nomes não existem no runtime: ...', junto com os nomes parecidos que existem.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:os nomes que não existem, achados no Nn de um gerador, devem ir no pro
+- **M227**, aberta: Um SEM PROVA do revisor do plano sobre a existência de um objeto do runtime deve levar a uma busca no código e a uma revisão do plano antes dos geradores.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: critic.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:18
+  - mudanca: Quando o veredito é SEM PROVA e a objeção cita um objeto ou serviço do runtime, extrair o nome, fazer grep em src/ e devolver o resultado para uma revisão 4c. Se não existe nada, parar o plano em vez de mandar aos geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um sem prova do revisor do plano sobre a existência de um objeto do ru
+- **M228**, aberta: Checar os nomes do patch (8n) logo depois do 7, antes do revisor 7v e do 7c, para não gastar revisão e reescrita num patch que não compila.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:29
+  - mudanca: Mover a chamada da checagem de nomes para antes do 7v. Se ela acha nomes que não existem, mandar ao gerador a reescrita direto e só chamar o 7v com o patch que passa na checagem.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar os nomes do patch (Nn) logo depois do N, antes do revisor Nv e 
+- **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
+  - mudanca: Expor uma função que aplica o patch numa cópia e compila só os .c tocados com os flags do compile_commands.json. Chamar essa função antes do 7v e mandar o primeiro erro do compilador ao gerador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
+- **M230**, aberta: Quando o 7c volta sem patch revisto, testar o patch original, porque a única objeção era o crédito e o patch do gpt-oss saiu da rodada sem build nem jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:39
+  - mudanca: Se a revisão 7c não devolve diff, seguir para a etapa 8 com o patch do 7. Gravar na linha que o patch vai sem a correção pedida pelo revisor.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o Nc volta sem patch revisto, testar o patch original, porque a
+- **M231**, aberta: A linha PROXIMA deve ver que nenhum patch compilou pela mesma causa do plano e pedir um plano novo, em vez de subir de nível como se os patches tivessem rodado no jogo sem mudar a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:52
+  - mudanca: Contar quantos patches chegaram ao jogo. Se foram zero e os 8n repetem o mesmo nome, escrever PROXIMA: plano novo, com os nomes inexistentes no diário da falha, sem trocar o nível dos geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve ver que nenhum patch compilou pela mesma causa do
+- **M232**, aberta: Quando o que falta é o retorno de uma chamada passada, pular o 6b, que só lê a memória no crash, e ir direto aos registradores em endereços (6d).
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:14
+  - mudanca: Antes de chamar o modelo, olhar a lista faltam. Se todas as condições são 'return value' ou 'at entry' com endereço, devolver NONE sem modelo e marcar a lista para o 6d.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o que falta é o retorno de uma chamada passada, pular o Nb, que
+- **M233**, aberta: A investigação 5d deve receber cada valor do 6d ligado à condição que ele responde, porque o 6d mediu c277e74, logo depois da chamada em c277e70, e o 5d ainda pede o w0 dessa chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:15
+  - mudanca: Ao montar o prompt do 5d, para cada endereço medido que segue um bl, escrever o fato como 'retorno da chamada em <bl>: w0/x0 = ...'. Tirar de faltam as condições assim respondidas antes de chamar o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação Nd deve receber cada valor do Nd ligado à condição que 
+- **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: pcs_facts.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
+  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+- **M235**, aberta: O analista deve receber os quadros da pilha no break, para não dar GUEST_HEAP_INIT_FAILED por unanimidade quando a investigação e o plano tratam do nvsrv e do comando 1402 do IUserSession.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:7
+  - mudanca: Pôr no prompt do analista as linhas da probe frames-at-break com os nomes das funções (por exemplo nn::nvsrv::BootWithRemoteMemory). Pedir que a classe cite a função da pilha que a justifica.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o analista deve receber os quadros da pilha no break, para não dar gue
+- **M236**, aberta: Antes de pôr um aviso de shader como objetivo, checar nas capacidades Vulkan da plataforma se o recurso pedido existe (shaderFloat64 e VK_KHR_shader_float_controls no Mac); se não existir, marcar o aviso como limite da plataforma e não como falha do runtime.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: silences.py
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:7
+  - mudanca: Na escolha do aviso objetivo, procurar nos fatos de capacidades Vulkan da run a feature citada no texto do aviso (FP64, float controls). Se a capacidade não existe no dispositivo, gravar o aviso com a marca 'limite da plataforma' e passar ao aviso seguinte. Gravar uma linha no relatório com o motivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:antes de pôr um aviso de shader como objetivo, checar nas capacidades 
+- **M237**, aberta: Desistir de um aviso e gravá-lo em desistidos depois de N rodadas seguidas em que nenhum gerador devolveu patch, em vez de subir de nível sem fim.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:5
+  - mudanca: Na decisão da linha PROXIMA, contar no diário da falha as rodadas do mesmo aviso que terminaram com zero patches testados. Se forem 3 ou mais e o nível já for o último, gravar o aviso em desistidos e escrever FIM para esse aviso, em vez de pedir o nível seguinte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:desistir de um aviso e gravá-lo em desistidos depois de n rodadas segu
+- **M238**, aberta: A linha de cada gerador deve mostrar quanto tempo a chamada levou, para separar uma recusa rápida de uma chamada longa que não terminou com diff.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:15
+  - mudanca: Medir o tempo de cada chamada ao gerador e acrescentar à linha do relatório o número de segundos e o tamanho da resposta em bytes, por exemplo 'sem patch, 435 s, 0 bytes'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de cada gerador deve mostrar quanto tempo a chamada levou, par
