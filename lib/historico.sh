@@ -151,7 +151,8 @@ historico() {
                       # o caminho da etapa 6d fica com os enderecos: o codigo do jogo esta no mesmo lugar em cada rodada
                       grep -hE "^- (the instruction at|these listed addresses never ran)" "${v}valores.txt" | head -6
                       grep -hE "^- [A-game-A-z]+Region(Address|Size) = " "${v}valores.txt" | head -8; }
-            done | sort | uniq -c | sort -rn | head -30 > "$RUN/fatos.txt"   # 30: as 8 linhas de regioes, as 6 do caminho e as de probe (12 cortava a alias, 2026-10-30)
+            # ">>": depois dos fatos desta rodada (os "hang:" da etapa 2). O ">" os apagava (2026-10-30)
+            done | sort | uniq -c | sort -rn | head -30 >> "$RUN/fatos.txt"   # 30: as 8 linhas de regioes, as 6 do caminho e as de probe (12 cortava a alias, 2026-10-30)
             # os fatos que uma pessoa provou a mao (fatos/<id>.txt) vem primeiro: em 2026-10-30 o replano do game-A
             # voltou ao LimitReached, que um teste sem a checagem do orcamento tinha descartado
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
