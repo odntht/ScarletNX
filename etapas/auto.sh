@@ -662,7 +662,7 @@ PY
                 continue
             fi
             painel 8 "o build e o ctest com o patch do $modelo" "$nger"
-            AUTO_REPLY=memory etapa_teste
+            AUTO_REPLY=$(filtro_do_patch "$RUN/patch.diff") etapa_teste
             rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
             [ -s "$RUN/teste-novo.txt" ] && rel "8t. $modelo: $(head -1 "$RUN/teste-novo.txt" | cut -c1-140)"
             # 8t (M080): o teste novo falha com o patch. O mesmo gerador recebe a saida e o teste, uma vez, e o mesmo
@@ -676,7 +676,7 @@ PY
                     cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                     : > "$RUN/teste.txt"
                     painel 8 "o build e o ctest com o patch do $modelo, depois do teste novo" "$nger"
-                    SNX_TESTADOR_REUSA=1 AUTO_REPLY=memory etapa_teste
+                    SNX_TESTADOR_REUSA=1 AUTO_REPLY=$(filtro_do_patch "$RUN/patch.diff") etapa_teste
                     rel "8t. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null), $(head -1 "$RUN/teste-novo.txt" 2>/dev/null | cut -c1-100)"
                 else
                     rel "8t. $modelo: sem patch novo que aplique"
@@ -696,7 +696,7 @@ PY
                     cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                     : > "$RUN/teste.txt"
                     painel 8 "o build e o ctest com o patch do $modelo, com os nomes da arvore" "$nger"
-                    AUTO_REPLY=memory etapa_teste
+                    AUTO_REPLY=$(filtro_do_patch "$RUN/patch.diff") etapa_teste
                     rel "8n. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
                 else
                     rel "8n. $modelo: sem patch novo que aplique"

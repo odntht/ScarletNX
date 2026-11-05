@@ -69,6 +69,15 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
     pausa
 }
 
+# filtro_do_patch DIFF: o filtro do ctest (-R) do modo automatico, dos arquivos do patch: o nome de cada arquivo e o da
+# pasta dele (src/nx/hle/kernel/sync.c da "sync|kernel"). Antes era um "memory" fixo, da morte por memoria do game-A no
+# Mac: em 2026-10-30 um patch no sync.c passou com os 10 testes de memoria, e nenhum roda o kernel_mutex
+filtro_do_patch() {
+    sed -nE 's|^\+\+\+ b/||p' "$1" | while IFS= read -r f; do
+        n=${f##*/}; printf '%s\n' "${n%.*}"
+        case $f in */*) n=${f%/*}; printf '%s\n' "${n##*/}" ;; esac
+    done | awk 'NF && !s[$0]++' | paste -sd'|' -
+}
 # ---- etapa 5: testador (sem IA): aplica, compila e roda o ctest
 # M080 (2026-11-04): o testador escreve um teste novo (write_test.py) para o mecanismo do plano, e o roda sem o patch
 # (deve falhar) e com o patch (deve passar). O resultado vai para teste-novo.txt. Em 2026-10-31 um patch que so apagava
@@ -159,11 +168,17 @@ etapa_teste() {
         nmem=$(ctest --test-dir "$TOOLS/build/macos" -N -R memory 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')
         info "Quais testes rodar depois do build:"
         info "  Enter (vazio): todos os ${ntot:-?} testes, uns 3 min. Recomendado: pega tambem os testes de fora da area do patch."
-        info "  memory: os ${nmem:-?} testes de memoria, em segundos. E o que o modo automatico roda."
+        info "  memory: os ${nmem:-?} testes de memoria, em segundos."
+        info "  O modo automatico roda os testes com o nome de um arquivo do patch ou da pasta dele ($(filtro_do_patch "$RUN/patch.diff"))."
         info "  Outro filtro: uma parte do nome do teste (ctest -R), por exemplo swipc ou svc."
     fi
     pergunta "Filtro do ctest (-R), vazio = todos" ""
     local filtro=$REPLY
+    # um filtro que nao pega nenhum teste roda todos: um ctest sem teste passa
+    if [ -n "$filtro" ] && [ "$(ctest --test-dir "$TOOLS/build/macos" -N -R "$filtro" 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')" = 0 ]; then
+        info "O filtro $filtro nao pega nenhum teste: rodam todos."
+        filtro=""
+    fi
     # tempos.tsv:759: a etapa 8 levou 119 s, e a mediana das ultimas 20 e 31 s. A espera antes do build (wait_machine_free,
     # o lock e a memoria livre de antes_de_pesar) vai para espera-teste.txt, e uma espera de mais de 60 s vira um aviso
     local espera0 espera
