@@ -135,7 +135,7 @@ etapa_jogar_teste() {
     if [ -z "$AUTO" ] && [ -s "$RUN/jogo.txt" ]; then
         candidato_tira "$(cat "$RUN/.candidato" 2>/dev/null)"; rm -f "$RUN/.candidato"
         { printf '## %s, semi-automatico: %s\n' "$(date '+%H:%M')" "$(head -1 "$RUN/jogo.txt")"
-          grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+          python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
         diario_junta
         stat -f %z "$RUN/tentativas.txt" > "$RUN/.herdado"   # a proxima junta so o que vier depois
         info "O veredito entrou no diario da falha ($(cat "$RUN/.diario" 2>/dev/null))."

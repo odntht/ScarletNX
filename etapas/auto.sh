@@ -658,7 +658,7 @@ PY
                 rel "8. $modelo: teste FALHOU (o patch nao aplica: $(head -1 "$RUN/patch-check.txt" | cut -c1-80))"
                 candidato_tira "$cand_file"
                 { printf '## %s, %s: o patch nao aplica\n' "$(date '+%H:%M')" "$modelo"
-                  grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                  python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
                 continue
             fi
             painel 8 "o build e o ctest com o patch do $modelo" "$nger"
@@ -708,7 +708,7 @@ PY
             fi
             if ! grep -q '^PASSOU' "$RUN/teste.txt" 2>/dev/null; then
                 { printf '## %s, %s: o teste falhou (%s)\n' "$(date '+%H:%M')" "$modelo" "$(head -1 "$RUN/teste.txt")"
-                  grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                  python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
                 continue
             fi
             # passou no ctest: entra na fila ate o jogo dar um veredito (um candidato ja esta nela)
@@ -729,10 +729,12 @@ PY
                 rel "PAROU: a etapa 9 nao pegou o log do jogo com o patch de $modelo (a conexao com o iPhone, ou o log do app)"
                 exit 1
             fi
-            {   # o historico que o proximo gerador le (gen_patch.py): o que ja foi tentado e o que o jogo disse
+            {   # o historico que o proximo gerador le (gen_patch.py): o que ja foi tentado e o que o jogo disse. O
+                # "where: arquivo:linha, in funcao()" de cada hunk (onde_patch.py): em 2026-10-30 o qwen3.8 achou que
+                # os patches refutados eram no svc_signal_addr, e eram no codigo da variavel de condicao
                 printf '## %s, %s: %s\n' "$(date '+%H:%M')" "$modelo" "${resultado:-sem resultado}"
                 [ -s "$RUN/tela.txt" ] && cat "$RUN/tela.txt"   # as bibliotecas de shader, os pipelines e o brilho da tela
-                grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20
+                python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20
                 if [ -s "$RUN/jogo-com-patch.log" ] && grep -q 'probe:' "$RUN/jogo-com-patch.log"; then
                     printf 'What the game saw with this patch (probe lines that changed against the run without it):\n'
                     diff <(grep -oE 'probe: svcGetInfo.*' "$RUN/medicao.log" | sort -u) \
@@ -751,7 +753,7 @@ PY
                 case $revisao in
                 RECUSA*)
                     { printf '## %s, %s: o revisor recusou: %s\n' "$(date '+%H:%M')" "$modelo" "${revisao#RECUSA: }"
-                      grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                      python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
                     resultado=""; continue ;;
                 APROVA*) ;;
                 *) registra_patch "$modelo" "$resultado (sem revisao)"
