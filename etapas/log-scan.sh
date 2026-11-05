@@ -60,6 +60,16 @@ etapa_scan() {
     local morte
     morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
     [ -n "$morte" ] && aviso "Morto pelo sistema: $morte (o scan.json o tem como a falha)"
+    # o log do jogo com o patch da rodada de antes (PROX_LOG): a morte silenciosa vem da duracao da run no iPhone, e a
+    # pasta de fonte.txt e a da rodada, sem o duracao.txt. O scan dessa run ja tem a marca (etapas/jogo.sh): sem ele, a
+    # rodada 10 de 2026-11-05 viu "no failure logged" num jogo morto aos 119 s, e a passada acabou num aviso vazio
+    local fonte; fonte=$(cat "$RUN/fonte.txt" 2>/dev/null)
+    if [ -z "$morte" ] && [ "${fonte##*/}" = jogo-com-patch.log ] && [ -s "${fonte%/*}/jogo-com-patch.scan.json" ] &&
+        python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("outcome") == "killed by system" else 1)' \
+            "${fonte%/*}/jogo-com-patch.scan.json" 2>/dev/null; then
+        cp "${fonte%/*}/jogo-com-patch.scan.json" "$RUN/scan.json"
+        aviso "Morto pelo sistema: o scan da run com o patch da rodada de antes ($(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["signature"])' "$RUN/scan.json"))"
+    fi
     "$SCAN_BIN" --scan-log "$RUN/jogo.log" --format markdown > "$RUN/scan.md" 2>/dev/null
     tem scan.json || { erro "O --scan-log nao gerou nada."; pausa; return; }
     head -40 "$RUN/scan.md"

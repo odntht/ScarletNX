@@ -301,7 +301,7 @@ PY
                 rel "PAROU: o objetivo e um aviso vazio (alvo.txt): a etapa 2 nao achou falha nem aviso"
                 exit 1
             fi
-            rel "objetivo ($TARGET): o aviso \"$(cat "$RUN/alvo-linha.txt" 2>/dev/null || cat "$RUN/alvo.txt")\" tem de sumir"
+            rel "objetivo ($TARGET): o aviso \"$( { [ -s "$RUN/alvo-linha.txt" ] && cat "$RUN/alvo-linha.txt"; } || cat "$RUN/alvo.txt")\" tem de sumir"
         elif [ "$obj" = fps ]; then
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
             fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log" > "$RUN/fps-antes.txt"
