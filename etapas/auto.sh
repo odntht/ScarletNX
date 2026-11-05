@@ -187,7 +187,7 @@ etapa_auto() {
     local gnomes="" gn
     for gn in $(geradores_do_nivel); do gnomes="${gnomes:+$gnomes, }${MODELOS_NOME[$((gn - 1))]}"; done
     case $NIVEL in
-    1) info "== nivel 1: $gnomes. Para um modelo acima de 9B, os modelos online gratis respondem antes, e o local so roda se nenhum responder ==" ;;
+    1) info "== nivel 1: $gnomes. Para um modelo acima de 9B, um modelo online gratis responde antes, um diferente para cada tentativa (online-usados.txt). O local so roda se nenhum responder ==" ;;
     2) info "== nivel 2, a rodada de antes nao mudou a falha: $gnomes ==" ;;
     3) info "== nivel 3, duas rodadas sem mudanca: $gnomes ==" ;;
     esac

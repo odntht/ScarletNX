@@ -293,8 +293,20 @@ else:
     import oc
     # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05). _call_again then
     # asks the model that answered
-    text, _who = oc.online_primeiro(model, SYSTEM, user)
+    # online-usados.txt: the online models that answered in this round, one for each line. A new generator skips them,
+    # and a reviewer's retry (SNX_REVISAO) goes back to the last one (oc.online_primeiro, skip and primeiro)
+    _usados_f = os.path.join(run, "online-usados.txt")
+    try:
+        _usados = open(_usados_f).read().split()
+    except OSError:
+        _usados = []
+    if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
+        text, _who = oc.online_primeiro(model, SYSTEM, user, primeiro=_usados[-1] if _usados else None)
+    else:
+        text, _who = oc.online_primeiro(model, SYSTEM, user, skip=set(_usados))
     if text:
+        with open(_usados_f, "a", encoding="utf-8") as _f:
+            _f.write(_who + "\n")
         print("gen_patch: respondeu %s antes do modelo local" % _who, flush=True)
         model, _c = _who, ""
         oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else user

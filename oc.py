@@ -179,10 +179,13 @@ def ask_fora(prompt, budget=600, per=180):
 _ONLINE_FALHOU = False
 
 
-def online_primeiro(model, system, user, check=None, budget=600, per=120):
+def online_primeiro(model, system, user, check=None, budget=600, per=120, skip=(), primeiro=None):
     """The free online models of opencode before a large local model (Fernando, 2026-11-05: online first, the local
     model last). A model of 9B or less stays local: it is fast and the memory gate does not stop it. check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
+    skip: the online models that already answered in this round. They wait, so that each generator of level 1 gets
+    another model (Fernando, 2026-11-05: 3 patches of one OVH model are no 3 attempts). primeiro: the model that wrote
+    the last answer. It goes first when a reviewer sends that answer back (SNX_REVISAO).
     -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
     global _ONLINE_FALHOU
     if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
@@ -200,7 +203,8 @@ def online_primeiro(model, system, user, check=None, budget=600, per=120):
     if os.environ.get("SNX_FILTRA_JOGO") == "1":
         prompt = sem_jogo(prompt)
     t0 = time.time()
-    for m in FREE:
+    ordem = ([primeiro] if primeiro in FREE else []) + [m for m in FREE if m != primeiro and m not in skip]
+    for m in ordem:
         left = budget - (time.time() - t0)
         if left < 30:
             break
@@ -265,3 +269,16 @@ def chat(model, system, user, timeout=900):
     if not text:
         raise RuntimeError("no answer from %s" % model)
     return text
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
+    # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
+    import types
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
+    asked = []
+    ask = lambda prompt, models, timeout=300: (asked.append(models[0]) or "ok", models[0])
+    assert online_primeiro("big", "", "u") == ("ok", FREE[0])
+    assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
+    assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
+    assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
+    print("self-test OK")
