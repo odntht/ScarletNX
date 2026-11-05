@@ -161,6 +161,12 @@ etapa_teoria() {
             if [ -n "$dir" ] && [ -s "$dir/game.log" ] && [ "$(stat -f %m "$dir/game.log")" -ge "$t_ini" ]; then
                 cp "$dir/game.log" "$rd/game.log"
                 printf '%s\n' "$dir" > "$rd/pasta-da-run.txt"   # as capturas ficam la
+                # o log inteiro do iPhone: o trecho desta corrida no log de console do dia (teorias.py medidas)
+                if [ -s "$dir/console.log" ]; then
+                    n=$(grep -n '^===== ScarletNX starts' "$dir/console.log" | tail -1 | cut -d: -f1)
+                    tail -n +"${n:-1}" "$dir/console.log" > "$rd/console-run.log"
+                fi
+                grep -m1 'memorystatus: kill' "$dir/syslog.txt" 2>/dev/null > "$rd/morte.txt"
                 "$SCAN_BIN" --scan-log "$rd/game.log" > "$rd/game.scan.json" 2>/dev/null
                 python3 -I "$HERE/travamento.py" "$rd/game.scan.json" "$rd/game.log" > /dev/null 2>&1 || :
                 python3 -I "$HERE/classify.py" --morte "$rd/game.scan.json" "$rd/game.log" "$dir" > /dev/null 2>&1 || :

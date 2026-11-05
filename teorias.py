@@ -109,12 +109,34 @@ def medidas(rundir, desemp):
             fp.append(int(f.group(1)))
         if t_fail is None and FAIL.search(text):
             t_fail = int(t)
+    # the iPhone: the game.log read from the container stops after about 50 s, and the whole run is in the day's
+    # console log (2026-11-05). console-run.log is its part from the last "ScarletNX starts". Its lines have no time,
+    # so a speed theory skips the perf: lines of the loading screens by their frame count (1 shown or fewer)
+    con = os.path.join(rundir, "console-run.log")
+    if os.path.exists(con):
+        cfps, cfp = [], []
+        for text in open(con, encoding="utf-8", errors="replace"):
+            if (p := PERF.search(text)) and ((s := re.search(r"\((\d+) shown in all\)", text)) is None or desemp != "1" or int(s.group(1)) > 1):
+                cfps.append(float(p.group(1)))
+            if (f := FP.search(text)):
+                cfp.append(int(f.group(1)))
+        if len(cfps) >= len(fps):
+            fps = cfps
+        fp += cfp
     scan = {}
     try:
         scan = json.load(open(os.path.join(rundir, "game.scan.json")))
     except (OSError, ValueError):
         pass
     out = scan.get("outcome")
+    # the iPhone: a kill by iOS for memory is in the syslog of the run (morte.txt), and the scan of a cut log says hang
+    try:
+        morte = open(os.path.join(rundir, "morte.txt"), encoding="utf-8", errors="replace").read().strip()
+    except OSError:
+        morte = ""
+    if morte:
+        out = "killed by iOS for memory"
+        scan["signature"] = morte[:160]
     # as t_falha of lib/historico.sh: an app that the system killed failed at the end of its log
     if t_fail is None and out == "killed by system" and scan.get("seconds") is not None:
         t_fail = int(scan["seconds"])
