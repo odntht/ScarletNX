@@ -1068,7 +1068,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Trocar o texto fixo 'a etapa 1 nao pegou um log novo' por um texto que leva o numero da etapa que chamou a run e o caminho do diretorio da run. Se a run e da etapa 9 ou de uma rodada nova, dizer isso.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a mensagem de parada deve dizer qual etapa e qual run nao pegou o log,
-- **M132**, aberta: A espera pelo log novo do jogo no Mac deve ter um limite de tempo, para a rodada nao ficar quase 5 horas parada antes do PAROU.
+- **M132**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: testar-macos.sh never waits for a game.log, so this change cannot go in that file. The Mac game runs in `jogar_mac` at lib/jogar.sh:231-233, and that call has no time limit. The PAROU comes from etapa): A espera pelo log novo do jogo no Mac deve ter um limite de tempo, para a rodada nao ficar quase 5 horas parada antes do PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
   - arquivo: testar-macos.sh
@@ -1748,3 +1748,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
+- **M217**, aberta: Os 9 geradores terminam sem patch quase exatamente 120 s depois do anterior, o que parece um limite de tempo que corta a resposta; a linha deve dizer quando a chamada estourou o limite, e o limite dos modelos locais deve ser maior.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:13
+  - mudanca: Medir a duração de cada chamada ao gerador e, quando ela chega ao timeout configurado, gravar 'sem patch (timeout de N s)' em vez de 'sem patch'. Subir o timeout dos modelos locais, ou torná-lo configurável por modelo, para que a resposta não seja cortada antes do diff.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:os N geradores terminam sem patch quase exatamente N s depois do anter
+- **M218**, aberta: Quando o objetivo é um aviso, a busca de issues parecidas deve usar o texto do aviso (FP64 float controls, shader not translated), e não o resumo 'no failure logged'.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:9
+  - mudanca: Se a rodada tem um objetivo de aviso, montar a consulta das issues com as palavras do texto do aviso (sem o hash do shader) em vez do resumo da falha. Descartar as dicas que não têm nenhuma palavra em comum com o aviso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é um aviso, a busca de issues parecidas deve usar o 
+- **M219**, aberta: O nível dos geradores deve sair do número de tentativas do mesmo aviso no histórico, para um aviso com 16 tentativas não gastar mais uma rodada inteira no nível 1.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:5
+  - mudanca: Antes da etapa 7, ler o número de tentativas do histórico para o aviso e escolher o nível inicial a partir dele (por exemplo, nível 2 a partir de 3 tentativas sem sucesso no nível 1). Gravar no relatório o nível escolhido e o motivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o nível dos geradores deve sair do número de tentativas do mesmo aviso
+- **M220**, aberta: Pular o analista de 3 modelos quando o objetivo da rodada é um aviso, porque as etapas 5 e 6 já ignoram a classe e o NO_FAILURE não muda nada no resto da rodada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:8
+  - mudanca: Quando o resumo é 'no failure logged' e já existe um objetivo de aviso, devolver NO_FAILURE sem chamar os modelos e gravar no relatório 'analista pulado (objetivo é aviso)'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pular o analista de N modelos quando o objetivo da rodada é um aviso, 
+- **M221**, aberta: Para um aviso de shader não traduzido, mandar ao planejador e aos geradores o hash, o estágio e as instruções do shader que pedem FP64, para os modelos saberem que caminho do tradutor devem mudar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:7
+  - mudanca: Quando o texto do aviso casa com 'shader <hash> ... not translated', procurar no log ou no cache de shaders o dump desse hash. Anexar aos fatos do plano a lista de instruções/opcodes FP64 e a capacidade de float controls que o dispositivo informa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:para um aviso de shader não traduzido, mandar ao planejador e aos gera
