@@ -20,7 +20,8 @@ fi
 # uma branch separada, com switch2 no nome: as rodadas, as worktrees e os patches aceitos (switch2/aceitos em
 # wt-commits-switch2) nunca se misturam com os do Switch 1 (logcls/aceitos em wt-commits). O lock e o mesmo do Mac
 if [ "${SNX_SW2:-0}" = 1 ]; then
-    # a base e a branch switch2/game-B-boot (wt-switch2): a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
+    # desde 2026-11-05 a base e a branch feat/ounce do fuddlesworth (origin, em wt-switch2), mais avancada que a
+    # nossa switch2/game-B-boot, que fica guardada. Antes: a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
     # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 30 (Fernando, 2026-11-01)
     export SRC=$HOME/snx-lab/wt-switch2
     # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e

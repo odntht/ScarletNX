@@ -1,3 +1,10 @@
+# Switch 2 (Ounce) hints
+
+Since 2026-11-05 the base is fuddlesworth's branch feat/ounce (origin). It draws the title screen of a Switch 2 game
+through an HLE of the NVN loader, with an SM86 shader frontend. Read docs/OUNCE.md of that branch first. The notes
+below come from the older branch switch2/game-B-boot, which served the gsv protocol by hand. Its facts about the
+SDK stay true, but its file and function names may not exist in feat/ounce.
+
 # Prior art for Switch 2 games (hints, not facts)
 
 Two forks of Eden run Switch 2 games: Eglantine (github.com/Djihads80/Eglantine, `NX2_NOTES.md` and
