@@ -1060,7 +1060,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
-- **M131**, aberta: A mensagem de parada deve dizer qual etapa e qual run nao pegou o log, porque a etapa 1 desta rodada pegou o log as 18:36:41 e a parada culpa a etapa 1.
+- **M131**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: o texto 'a etapa 1 nao pegou um log novo' não está em snx-etapas.sh. Ele está em etapas/auto.sh:236, e esse arquivo não está na lista dos arquivos que posso mudar.): A mensagem de parada deve dizer qual etapa e qual run nao pegou o log, porque a etapa 1 desta rodada pegou o log as 18:36:41 e a parada culpa a etapa 1.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
   - arquivo: snx-etapas.sh
@@ -1708,3 +1708,43 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na montagem da linha do resumo, trocar o valor None do segundo campo por uma string vazia e não escrever o separador ' | '. A mesma regra vale para a chave do histórico e do diário que usa esse resumo, para que 'None' não vire parte da chave da falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o motivo do resumo da falha não existe, o resumo deve omitir o 
+- **M212**, aberta: Antes de declarar FIM por falta de aviso, rodar o jogo com o app da base que tem os 27 patches aceitos, porque a decisão saiu de um log de outra rodada (070708) e não de uma run desta base.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: No ramo que escreve 'FIM: nenhum aviso para tentar', checar se o log da etapa 1 é de uma run do app da base atual; se não for, rodar o jogo com a base e refazer o resumo antes de gravar o FIM. Gravar na linha FIM o caminho e a data do log em que a decisão se baseou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:antes de declarar fim por falta de aviso, rodar o jogo com o app da ba
+- **M213**, aberta: Depois de um FIM sem aviso para tentar, a rodada noturna deve marcar o jogo como concluído na plataforma e passar ao próximo jogo, em vez de começar outra rodada igual no mesmo jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: Ler a linha FIM do relatório da rodada; se ela diz 'nenhum aviso para tentar' e o fps da plataforma não é objetivo, gravar o jogo numa lista de concluídos da passada e pular esse jogo nas rodadas seguintes da noite.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de um fim sem aviso para tentar, a rodada noturna deve marcar o
+- **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: regras.py
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: Na regra que decide se o fps da plataforma é objetivo, tratar como objetivo o fps de ios quando a lista de avisos do jogo está vazia e a base tem patches aceitos, e devolver isso ao snx-etapas.sh antes do FIM.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
+- **M215**, aberta: A linha FIM deve mostrar o texto de cada aviso em desistidos, para quem lê saber se o jogo acabou de verdade ou se o único desistido é o aviso vazio.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: Ao montar a linha FIM, ler desistidos/<jogo>-<plataforma>.txt e acrescentar entre aspas o texto de cada aviso, escrevendo '(aviso vazio)' quando a linha estiver em branco.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha fim deve mostrar o texto de cada aviso em desistidos, para que
+- **M216**, aberta: Checar se sobra aviso para tentar logo depois do resumo, antes de ler o histórico e o diário da falha, porque a rodada carrega fatos e tentativas que não usa quando termina em FIM.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:5
+  - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
