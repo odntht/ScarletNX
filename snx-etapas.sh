@@ -18,10 +18,13 @@ caffeinate -dimsu -w $$ &
 if [ -z "${SNX_HORA:-}" ]; then
     export SNX_HORA=1
     # uma linha sem fim (uma pergunta) e meio segundo sem texto: a pessoa respondeu, e o Enter dela foi direto para o
-    # Terminal. O texto seguinte comeca uma linha nova, com a hora
+    # Terminal. O texto seguinte comeca uma linha nova. A hora vai so na primeira linha de um bloco (um menu, um painel):
+    # as linhas que chegam no mesmo segundo levam espacos no lugar dela (Fernando, 2026-11-04)
     exec > >(perl -MTime::HiRes=time -e '$| = 1; my ($bol, $ult) = (1, 0); while (sysread(STDIN, my $b, 4096)) {
-        my $o = ""; $bol = 1 if !$bol && time - $ult > 0.5;
-        for my $c (split //, $b) { if ($bol) { my @t = localtime; $o .= sprintf("%02d:%02d ", $t[2], $t[1]); $bol = 0 }
+        my $o = ""; my $novo = time - $ult > 1; $bol = 1 if !$bol && time - $ult > 0.5;
+        for my $c (split //, $b) { if ($bol && $c eq "\n") { $o .= $c; next }   # a linha vazia fica sem hora
+            if ($bol) { my @t = localtime;
+                $o .= $novo ? sprintf("%02d:%02d ", $t[2], $t[1]) : "      "; $bol = 0; $novo = 0 }
             $o .= $c; $bol = 1 if $c eq "\n" } print $o; $ult = time }') 2>&1
 fi
 # a tecla j na espera da trava de memoria (memoria_mac.py): este arquivo desliga a trava ate este script sair. So o
