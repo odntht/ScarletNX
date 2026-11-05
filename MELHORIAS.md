@@ -915,3 +915,83 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: nas 3 chamadas, passar mm.MAX_JANELAS para espera(), como o classify.ask faz (classify.py, depois da M108). Quando espera() devolve False, o critico pergunta ao claude/claude-opus-5-5 com oc.ask_claude (o mesmo SYSTEM e o mesmo user, e o JSON pedido no texto, sem schema) e diz no log "critico: sem memoria para MODELO, o Opus le". Se o primeiro critico ja caiu no Opus, o segundo que tambem desiste e pulado, com uma linha no log: dois Opus iguais nao acrescentam nada. espera() devolve True no i e no j, entao as teclas continuam iguais
   - origem: sessao Claude Code (o tempo do planejador na passada de 18:22)
   - chave: sessao:criticos-desistem
+- **M113**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The fix belongs in `etapas/patch-teste.sh`, not in `check_compile.py`. - **Cause:** `teste-novo-build.txt:205` shows `vk.h:40:10: fatal error: 'volk.h' file not found`. The new test `tests/lab_novo.c`): uma etapa falhou por causa do lab, nao do jogo: 8t. gpt-oss-t0.5: nota: o teste novo nao compila (teste-novo-build.txt)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:35
+  - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
+  - origem: regra lab
+  - chave: lab:nota: o teste novo nao compila (teste-novo-build.txt)
+- **M114**, aberta: Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:17
+  - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
+- **M115**, aberta: Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:16
+  - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
+- **M116**, aberta: Dar ao gerador a lista dos nomes que existem na API de memória livre do lugar do plano (svc_mem.c), para que ele não invente uma função e perca 30 min no ciclo de build e reescrita.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: build_names.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:26
+  - mudanca: Extrair as funções e símbolos declarados nos arquivos dos lugares do plano e nos headers que eles incluem. Pôr essa lista no prompt do gen_patch.py antes da primeira resposta, não só depois da falha de build.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:dar ao gerador a lista dos nomes que existem na api de memória livre d
+- **M117**, aberta: Fazer o revisor nível 1 checar os nomes do diff contra os símbolos da base antes do OK, porque ele aprovou um patch que não compilava.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:24
+  - mudanca: Antes de chamar o modelo revisor, rodar a checagem de nomes do build_names.py no diff. Se um nome não existe, recusar sem chamar o modelo e devolver o nome ao gerador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N checar os nomes do diff contra os símbolos da 
+- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
+  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
+- **M119**, aberta: Passar o motivo da recusa 9b de um gerador aos geradores seguintes da mesma rodada, que receberam o mesmo plano e também escreveram patches de poucas linhas.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:32
+  - mudanca: Depois de cada 9b com RECUSA, gravar o texto da recusa num arquivo da rodada. O gen_patch.py lê esse arquivo e adiciona ao prompt dos geradores seguintes uma seção com os passos que o patch anterior não fez.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:passar o motivo da recusa Nb de um gerador aos geradores seguintes da 
+- **M120**, aberta: Classificar como resultado uma run que chega ao fim do tempo sem a falha, em vez de 'sem resultado do jogo' depois de 15 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:37
+  - mudanca: Quando o jogo roda até o limite de tempo e o log não tem a falha de antes, emitir um veredito próprio (por exemplo SOBREVIVEU) com o tempo de jogo. Se a causa da falta de resultado é outra, escrever essa causa na linha do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:classificar como resultado uma run que chega ao fim do tempo sem a fal
+- **M121**, aberta: Fazer a linha PROXIMA contar o MUDOU recusado no 9b à parte e rodar primeiro os patches da fila de candidatos, em vez de dizer que nenhum gerador mudou a falha e gerar tudo de novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:46
+  - mudanca: Ao montar a linha PROXIMA, separar os casos MUDOU com RECUSA, sem veredito e IGUAL. Se a pasta de candidatos tem patches sem veredito, a rodada seguinte roda esses patches no jogo antes das etapas 4 a 8.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer a linha proxima contar o mudou recusado no Nb à parte e rodar pr
+- **M122**, aberta: Pedir no prompt do gerador a resposta só com o diff no formato unificado, porque o qwen3.8 precisou de uma segunda chamada para mandar o diff.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:22
+  - mudanca: Pôr no fim do prompt um exemplo curto de bloco diff --git e a regra de responder com esse bloco. Registrar por modelo quantas vezes a 1a resposta vem sem diff, para trocar o prompt desse modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pedir no prompt do gerador a resposta só com o diff no formato unifica
