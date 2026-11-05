@@ -1028,7 +1028,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Aplicar ao caso 'sem patch' a mesma segunda chamada da etapa 7d, com a resposta anterior e o pedido de só o diff. Registrar no relatório '7d. <modelo>: sem diff na 1a resposta' também nesse caso.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando um gerador volta sem patch, fazer a segunda chamada que o qwenN
-- **M127**, aberta: Depois de duas runs seguidas sem resultado do jogo, checar o canal do log do iPhone e parar a rodada antes do próximo gerador.
+- **M127**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the generator loop that writes "9. $modelo: sem resultado do jogo" is in etapas/auto.sh:711, inside snx-etapas.sh. testar-iphone.sh only reads relatorio.md after snx-etapas.sh exits, so it cannot coun): Depois de duas runs seguidas sem resultado do jogo, checar o canal do log do iPhone e parar a rodada antes do próximo gerador.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: testar-iphone.sh
@@ -1596,3 +1596,51 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
+- **M198**, aberta: Tirar da lista do objetivo os avisos com texto vazio, para a rodada não ter como meta fazer sumir o aviso "".
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: silences.py
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:11
+  - mudanca: Ao montar a lista de avisos que sobram depois de tirar os que o device explica (avisos-do-device.txt), descartar as entradas vazias ou só com espaços. Se não sobrar nenhum aviso, devolver uma lista vazia e não um aviso "".
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar da lista do objetivo os avisos com texto vazio, para a rodada nã
+- **M199**, aberta: Terminar a rodada como sem falha quando o analista dá NO_FAILURE por unanimidade e não sobra aviso com texto, em vez de chamar o planejador e 9 geradores.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:12
+  - mudanca: Depois da etapa 3, se a classe é NO_FAILURE com 3 de 3 modelos e a lista de avisos do objetivo está vazia ou só tem texto vazio, gravar no relatório uma linha de rodada sem falha e sair sem rodar as etapas 4 a 9 e sem gravar PROXIMA de subida de nível.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:terminar a rodada como sem falha quando o analista dá no_failure por u
+- **M200**, aberta: Não buscar issues parecidas quando o resumo é 'no failure logged', porque as dicas de descriptor pools e do renderer Metal não têm ligação com uma run sem falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:13
+  - mudanca: Se o resumo da falha é 'no failure logged' ou a classe do analista é NO_FAILURE, não fazer a busca e gravar no relatório que a busca foi pulada por falta de falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:não buscar issues parecidas quando o resumo é 'no failure logged', por
+- **M201**, aberta: Mostrar no relatório qual foi o problema da checagem do plano e não mandar aos geradores um plano com problema sem tentar rever.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:17
+  - mudanca: Escrever na linha do relatório o texto de cada problema da checagem. Quando há problema, pedir uma revisão ao planejador com o problema, ou marcar o plano como fraco para que a rodada não gaste os geradores nele.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mostrar no relatório qual foi o problema da checagem do plano e não ma
+- **M202**, aberta: Gravar a resposta de cada gerador num arquivo próprio, porque as 9 linhas citam o mesmo patch-reply.md e cada resposta apaga a anterior.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:27
+  - mudanca: Usar no nome do arquivo da resposta o nome do modelo e a temperatura (por exemplo patch-reply-qwen3.6-t0.8.md) e citar esse nome na linha do relatório, para ver depois por que cada gerador voltou sem patch.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar a resposta de cada gerador num arquivo próprio, porque as N lin
+- **M203**, aberta: A linha PROXIMA deve separar 'nenhum gerador devolveu patch' de 'o patch não tirou o aviso', e não subir para o nível 2 quando o aviso é vazio ou nenhum patch foi testado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:28
+  - mudanca: Contar quantos geradores devolveram patch antes de escrever PROXIMA. Se nenhum devolveu, escrever que nenhum patch foi testado. Se além disso o aviso do objetivo é vazio, não subir de nível e escrever que a rodada não tem o que corrigir.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve separar 'nenhum gerador devolveu patch' de 'o pat
