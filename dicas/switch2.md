@@ -52,7 +52,7 @@ State on 2026-11-05 (wt-switch2, not committed yet): 1402 is declared in `am.swi
 in `am.c` calls `nvdrv_service_new()`, which `nvdrv.h` declares (it was the static `new_nvdrv` in `nvdrv.c`). No
 function named `nn_nvdrv_detail_INvDrvServices_new` or `nns_nvdrv_INvDrvServices_new` can be called from `am.c`. The
 game now sends nvdrv command 13 on that session, then gsv 201, 202 and 204, and then aborts in BootGraphicsSystem+0x88
-(the call after BootWithRemoteMemory). Later on 2026-11-05: 202, 204, 497, 305 and IApplicationProxy 40 and 60 are served, and the pool is 9809 MiB. The game stops in NvRmGpuDeviceOpen: the GPU characteristics are GM20B (0xA0 bytes), and the SDK asks for 0xd0 bytes of an Ampere chip (0x17e).
+(the call after BootWithRemoteMemory). Later on 2026-11-05: 202, 204, 497, 305 and IApplicationProxy 40 and 60 are served, and the pool is 9809 MiB. The game stops in NvRmGpuDeviceOpen: the GPU characteristics are GM20B (0xA0 bytes), and the SDK asks for 0xd0 bytes of an Ampere chip (0x17e). Then (commit 5cb42036) the T239 block and ioctl 0x13 are served, the device opens, and the game stops after IGpuSession 41, 33, 202, 203 and gsv 434.
 
 ## Sub-sessions, from Eglantine
 
