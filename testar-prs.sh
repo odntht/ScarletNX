@@ -16,10 +16,11 @@ case $TARGET in ios | sim | macos | mini) ;; *) echo "TARGET e ios, sim, macos o
 [ "$TARGET" = mini ] && JOGO=title-id-A
 export TARGET
 caffeinate -dimsu -w $$ &
-# o mesmo lock das passadas da plataforma (testar-iphone.sh usa .lock-ios, o Mac e o simulador usam .lock). O mini-server
+# o mesmo lock das passadas da plataforma (.lock-ios do iPhone, .lock-sim do simulador, .lock do macOS). O mini-server
 # tem o dele: um teste por vez la, e o Mac fica livre
 LOCK=$HERE/testes/.lock
 [ "$TARGET" = ios ] && LOCK=$HERE/testes/.lock-ios
+[ "$TARGET" = sim ] && LOCK=$HERE/testes/.lock-sim
 [ "$TARGET" = mini ] && LOCK=$HERE/testes/.lock-mini
 mkdir -p "$HERE/testes"
 n=0

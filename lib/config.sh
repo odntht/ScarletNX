@@ -58,6 +58,25 @@ PENDENTES=$HERE/pendentes/${ACEITOS_BRANCH//\//_}
 # as passadas. MEU_LOCK e o lock desta passada, para outra_passada_ativa
 MEU_LOCK=$HERE/testes/.lock
 [ "${TARGET:-ios}" = ios ] && MEU_LOCK=$HERE/testes/.lock-ios
+# Fernando, 2026-11-05: cada alvo com as pastas e o lock dele, para o iOS, o simulador, o macOS e o Switch 2 rodarem
+# juntos. O simulador tinha as pastas do macOS e o packs-ios do iPhone. O Switch 2 tinha o lock e o home do macOS
+if [ "${TARGET:-ios}" = sim ]; then
+    RODADAS=$HERE/rodadas-sim
+    TESTE=$HOME/snx-lab/wt-test-sim
+    ACUM=$HOME/snx-lab/wt-acum-sim
+    STATUS=$HERE/testes/status-sim.txt
+    MEU_LOCK=$HERE/testes/.lock-sim
+    export PACKS=$L/packs-sim SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-sim
+fi
+if [ "${SNX_SW2:-0}" = 1 ]; then
+    MEU_LOCK=$HERE/testes/.lock-sw2
+    export LAB_HOME=$L/home-sw2 SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-switch2
+    DATA="$LAB_HOME/Library/Application Support/scarletnx"
+fi
+# a worktree do write_probe.py nasce aqui na primeira passada de um alvo novo
+if [ -n "${SNX_GENCHECK:-}" ] && [ ! -e "$SNX_GENCHECK/.git" ]; then
+    git -C "$SRC" worktree add --detach "$SNX_GENCHECK" HEAD >/dev/null 2>&1 || :
+fi
 . "$HERE/pesado.sh"
 SCAN_BIN=$SRC/build/macos/scarletnx
 TOOLS=$SRC   # tools/disasm.py and the macOS build: always wt-main. SRC can become wt-acum (patches accepted before)

@@ -94,9 +94,8 @@ memoria_livre() { memory_pressure 2>/dev/null | awk -F': ' '/free percentage/ {g
 antes_de_pesar() {
     local e0
     e0=$(date +%s)
-    # o lock de trabalho pesado, com um limite de seguranca pelo tipo do trabalho (pesado.sh)
-    case $1 in "o jogo") pesado_pega "$1 ($TARGET)" 600 ;; "a recompilacao") pesado_pega "$1 ($TARGET)" 3600 ;;
-    *) pesado_pega "$1 ($TARGET)" 1800 ;; esac
+    # sem o lock de pesado.sh desde 2026-11-05 (Fernando): cada alvo tem as pastas dele, e so um modelo local grande
+    # espera, na trava de memoria (memoria_mac.py). Um build pode rodar durante o jogo de outra passada
     solta_modelos
     local t=0 livre
     livre=$(memoria_livre)
@@ -111,7 +110,7 @@ antes_de_pesar() {
     # soma em ESPERA_PESADO (a etapa 1 do modo automatico a leva ao relatorio), e uma espera de mais de 60 s vira um aviso
     local e=$(( $(date +%s) - e0 ))
     ESPERA_PESADO=$(( ${ESPERA_PESADO:-0} + e ))
-    [ "$e" -gt 60 ] && aviso "Espera de $e s antes de $1 (o lock de pesado.sh ou a memoria livre)."
+    [ "$e" -gt 60 ] && aviso "Espera de $e s antes de $1 (a memoria livre)."
     return 0
 }
 precisa_ollama() {

@@ -9,6 +9,7 @@
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
+PACKS=$L/packs-sim   # o mesmo de lib/config.sh, para a conta de disco
 caffeinate -dimsu -w $$ &
 [ $# -gt 0 ] || { echo "testar-simulador.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 # o que o simulador precisa e o lab ja tem: sem uma dessas partes, a passada para antes de qualquer build
@@ -18,32 +19,33 @@ xcrun simctl --set "$HOME/snx-lab/sims" list devices 2>/dev/null | grep -q "${SI
 [ -d "$L/lab/mvk-sim-framework/MoltenVK.framework" ] || falta="$falta o MoltenVK do simulador (~/snx-lab/build-mvk-sim.sh);"
 [ -d "$L/apple-llvm/iossim/lib/cmake/llvm" ] || falta="$falta o LLVM do simulador (scripts/apple-llvm.sh iossim);"
 if [ -n "$falta" ]; then echo "PAROU: falta$falta"; exit 1; fi
-# so uma passada por vez (os outros dois scripts usam o mesmo lock): todas usam rodadas/ e a pasta mais nova
+# so uma passada do simulador por vez: ela acha a rodada pela pasta mais nova de rodadas-sim/. O lock, as rodadas, as
+# worktrees e o packs-sim sao so dele, e ele roda junto com o iPhone, o macOS e o Switch 2 (Fernando, 2026-11-05)
 mkdir -p "$HERE/testes"
 espera_lock() {
     # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
     local n=0 dono
-    while ! mkdir "$HERE/testes/.lock" 2>/dev/null; do
+    while ! mkdir "$HERE/testes/.lock-sim" 2>/dev/null; do
         # uma trava cujo dono morreu (kill -9, travamento: o trap EXIT nao roda) fica para sempre. A pasta sem o PID vivo,
         # ou sem dono por mais de 2 min, e velha: sai, e a passada a pega (Fernando, 2026-11-02)
         local pid
-        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
+        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock-sim/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
         if { [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; } ||
-            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
-            echo "$(date +%H:%M) a trava testes/.lock era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
-            rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null
+            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock-sim" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
+            echo "$(date +%H:%M) a trava testes/.lock-sim era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
+            rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null
             continue
         fi
         if [ $((n % 10)) -eq 0 ]; then
-            dono=$(cat "$HERE/testes/.lock/dono" 2>/dev/null || echo "outra passada")
-            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock). Comeco quando ela terminar."
+            dono=$(cat "$HERE/testes/.lock-sim/dono" 2>/dev/null || echo "outra passada")
+            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock-sim). Comeco quando ela terminar."
         fi
         n=$((n + 1)); sleep 30
     done
-    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock/dono"
+    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock-sim/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null; xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1' EXIT
+trap 'rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null; xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-sim
 mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
@@ -67,7 +69,7 @@ for g in "$@"; do
     TARGET=sim "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
     rc=${PIPESTATUS[0]}
     # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
-    run=$(ls -1dt "$HERE"/rodadas/*/ | head -1)
+    run=$(ls -1dt "$HERE"/rodadas-sim/*/ | head -1)
     # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
     # o PAROU das 22:09 numa passada das 22:26
     [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }

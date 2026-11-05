@@ -240,7 +240,7 @@ etapa_auto() {
         local esp1
         esp1=$(cat "$(dirname "$(cat "$RUN/fonte.txt")")/espera.txt" 2>/dev/null)
         [ "${esp1:-0}" -gt 60 ] && rel "1. espera de $esp1 s antes do jogo no iPhone (os inis, a VPN, o JIT e o menu: espera.txt da execucao)"
-        [ "${ESPERA_PESADO:-0}" -gt 60 ] && rel "1. espera de $ESPERA_PESADO s pelo lock de pesado.sh e pela memoria livre (antes_de_pesar)"
+        [ "${ESPERA_PESADO:-0}" -gt 60 ] && rel "1. espera de $ESPERA_PESADO s pela memoria livre (antes_de_pesar)"
         [ -n "${BASE_NOVA:-}" ] && rel "base: $BASE_NOVA"
         painel 2 "o resumo do log (--scan-log): se o jogo falhou, os avisos e o fps"
         etapa_scan

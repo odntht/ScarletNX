@@ -7,33 +7,40 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
-# so uma passada por vez (testar-iphone.sh usa o mesmo lock): as duas usam rodadas/ e acham a rodada pela pasta mais nova
+# so uma passada por vez de cada alvo: ela acha a rodada pela pasta mais nova das rodadas dela. Uma passada so de jogos de
+# Switch 2 (a opcao 5 do menu) tem o lock, o home-sw2 e as rodadas dela, e roda junto com a do macOS (Fernando, 2026-11-05)
+LK=lock suf=""
+if [ $# -gt 0 ]; then
+    LK=lock-sw2 suf=-sw2
+    for g in "$@"; do is_sw2 "$(game_id "$g")" || { LK=lock suf=""; break; }; done
+fi
+[ "$LK" = lock-sw2 ] && LAB_HOME=$L/home-sw2 DATA="$L/home-sw2/Library/Application Support/scarletnx"   # como lib/config.sh
 mkdir -p "$HERE/testes"
 espera_lock() {
     # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
     local n=0 dono
-    while ! mkdir "$HERE/testes/.lock" 2>/dev/null; do
+    while ! mkdir "$HERE/testes/.$LK" 2>/dev/null; do
         # uma trava cujo dono morreu (kill -9, travamento: o trap EXIT nao roda) fica para sempre. A pasta sem o PID vivo,
         # ou sem dono por mais de 2 min, e velha: sai, e a passada a pega (Fernando, 2026-11-02)
         local pid
-        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
+        pid=$(grep -oE 'PID [0-9]+' "$HERE/testes/.$LK/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
         if { [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; } ||
-            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
-            echo "$(date +%H:%M) a trava testes/.lock era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
-            rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null
+            { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.$LK" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
+            echo "$(date +%H:%M) a trava testes/.$LK era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
+            rm -f "$HERE/testes/.$LK/dono"; rmdir "$HERE/testes/.$LK" 2>/dev/null
             continue
         fi
         if [ $((n % 10)) -eq 0 ]; then
-            dono=$(cat "$HERE/testes/.lock/dono" 2>/dev/null || echo "outra passada")
-            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.lock). Comeco quando ela terminar."
+            dono=$(cat "$HERE/testes/.$LK/dono" 2>/dev/null || echo "outra passada")
+            echo "$(date +%H:%M) esperando: $dono esta rodando (testes/.$LK). Comeco quando ela terminar."
         fi
         n=$((n + 1)); sleep 30
     done
-    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock/dono"
+    printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.$LK/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.lock/dono"; rmdir "$HERE/testes/.lock" 2>/dev/null' EXIT
-passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)
+trap 'rm -f "$HERE/testes/.$LK/dono"; rmdir "$HERE/testes/.$LK" 2>/dev/null' EXIT
+passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)$suf
 mkdir -p "$passada"
 jogos=("$@")
 if [ ${#jogos[@]} -eq 0 ]; then

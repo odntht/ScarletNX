@@ -38,11 +38,11 @@ pesado_solta() {
     return 0
 }
 # a model stop aborts a request of another pass: stop the models only when no other pass holds its pass lock.
-# The lock folders: testes/.lock (Mac pass or capability test), testes/.lock-ios (iPhone pass). MEU_LOCK names the
-# lock of this pass
+# The lock folders: testes/.lock (macOS pass or capability test), .lock-ios (iPhone), .lock-sim (simulator),
+# .lock-sw2 (Switch 2 on the Mac). MEU_LOCK names the lock of this pass
 outra_passada_ativa() {
     local l
-    for l in "$HOME/snx-lab/logcls/testes/.lock" "$HOME/snx-lab/logcls/testes/.lock-ios"; do
+    for l in "$HOME/snx-lab/logcls/testes/".lock{,-ios,-sim,-sw2}; do
         [ "$l" = "${MEU_LOCK:-}" ] && continue
         [ -d "$l" ] && return 0
     done

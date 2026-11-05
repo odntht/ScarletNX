@@ -88,7 +88,7 @@ def round_context(rodada):
     rid = rodada.split()[0] if rodada.split() else ""
     if not re.match(r"^\d{4}-\d\d-\d\d_\d{6}$", rid):
         return ""
-    for base in ("rodadas", "rodadas-ios", "rodadas-switch2"):
+    for base in ("rodadas", "rodadas-ios", "rodadas-sim", "rodadas-switch2"):
         d = os.path.join(HERE, base, rid)
         if os.path.isdir(d):
             break
