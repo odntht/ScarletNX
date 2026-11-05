@@ -15,6 +15,8 @@ caffeinate -dimsu -w $$ &
 # HH:MM no comeco de cada linha da tela e dos logs dos testar-*.sh (Fernando, 2026-11-04: saber se roda ou se travou).
 # So o primeiro snx-etapas.sh liga o filtro, e os de dentro herdam SNX_HORA. O filtro passa na hora um texto sem fim de
 # linha (as perguntas dos menus), e a hora entra quando a linha seguinte comeca
+# o receptor do log por HTTP (logsink.py) sai junto com o primeiro snx-etapas.sh
+export SNX_SINK_PID=${SNX_SINK_PID:-$$}
 if [ -z "${SNX_HORA:-}" ]; then
     export SNX_HORA=1
     # uma linha sem fim (uma pergunta) e meio segundo sem texto: a pessoa respondeu, e o Enter dela foi direto para o

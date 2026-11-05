@@ -253,6 +253,36 @@ print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
     printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
+# o receptor do log por HTTP (logsink.py): token, nomes, offsets, 409 com X-Size, corpo curto, e a saida sem o pid
+if [ -f "$HOME/snx-lab/iphone/logsink_test.py" ]; then
+    casos=$((casos + 1))
+    /usr/bin/python3 -I "$HOME/snx-lab/iphone/logsink_test.py" > "$OUT/logsink.txt" 2>&1
+    printf '%s\n' "logsink_test: OK" > "$OUT/logsink.esperado"
+    compara logsink "$OUT/logsink.txt" "$OUT/logsink.esperado" || falhas=$((falhas + 1))
+fi
+# o terceiro canal do log (probes/_logsink-ios.patch): com o afcclient e o devicectl falhando, o phone_get usa a copia
+# HTTP desta run e escreve canal.txt, e recusa uma copia mais velha que o .inicio da run
+if [ -f "$HOME/snx-lab/iphone/common.sh" ] && [ -f "$HOME/snx-lab/iphone/logsink.py" ]; then
+    casos=$((casos + 1))
+    sk=$OUT/sink; mkdir -p "$sk/bin" "$sk/run" "$sk/copias"
+    for b in afcclient xcrun idevice_id; do printf '#!/bin/sh\nexit 1\n' > "$sk/bin/$b"; chmod +x "$sk/bin/$b"; done
+    {   PATH="$sk/bin:$PATH" bash -c '
+            . "$HOME/snx-lab/iphone/common.sh" >/dev/null 2>&1
+            SINK=$1/copias; r=Library/scarletnx/state/recompiled/title-id-A/title-id-A.log
+            sleep() { :; }
+            limite() { return 1; }; env() { return 1; }; afcclient() { return 1; }; xcrun() { return 1; }
+            : > "$1/run/.inicio"; touch -t 202601010000 "$1/run/.inicio"
+            printf "[   1.00] this run\n" > "$SINK/title-id-A.log"
+            phone_get "$r" "$1/run/game.log" && echo "nova: $(cat "$1/run/game.log")"; cat "$1/run/canal.txt" | cut -c10-
+            echo "hora: $([ "$(phone_mtime "$r")" = "$(stat -f %m "$SINK/title-id-A.log")" ] && echo da copia)"
+            touch -t 202501010000 "$SINK/title-id-A.log"; rm -f "$1/run/game.log"
+            phone_get "$r" "$1/run/game.log" || echo "velha: recusada"
+            phone_get Library/outro.txt "$1/run/x.txt" || echo "outro arquivo: sem copia"' _ "$sk"
+    } > "$OUT/sink.txt" 2>/dev/null
+    printf '%s\n' "nova: [   1.00] this run" "log: from the HTTP copy (title-id-A.log)" "hora: da copia" \
+        "velha: recusada" "outro arquivo: sem copia" > "$OUT/sink.esperado"
+    compara sink "$OUT/sink.txt" "$OUT/sink.esperado" || falhas=$((falhas + 1))
+fi
 # M112: um critico sem memoria para o modelo local vai para o Opus, o segundo critico sem memoria fica de fora, e o modo
 # programa do critic.py (que testa o modelo que ele nomeia) espera sem limite e nunca troca o modelo
 if [ -f "$HERE/critic.py" ]; then

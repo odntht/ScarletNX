@@ -479,6 +479,9 @@ jogar_com_toques() {
     rm -f "$HOME/snx-lab/iphone/runs/.parou"
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid
     mkdir -p "$dir/shots"
+    # o terceiro canal do log (probes/_logsink-ios.patch): o receptor no Mac e o logsink.txt no iPhone, em todos os
+    # modos de abrir o jogo. Uma falha aqui nunca para a run
+    logsink_put
     # ta: a hora do launch do app, a base do duracao.txt. O t0 vem depois dos toques (ate 120 s do menu), e a folga da
     # morte saia negativa: um log de 72 s numa espera de 41 s (2026-11-03)
     local ui="" ta

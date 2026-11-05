@@ -125,6 +125,9 @@ etapa_auto() {
             fi
             if [ -s "${pv}game.log" ] && [ "$m" -ge "$(stat -f %m "${pv}.inicio" 2>/dev/null || echo 0)" ]; then break; fi
             [ -s "${pv}game.log" ] && mv "${pv}game.log" "${pv}game.log.de-antes"
+            # a copia por HTTP desta run (probes/_logsink-ios.patch), quando os canais de antes deram um log antigo
+            # ou nenhum: sink_copy so aceita uma copia que mudou depois do .inicio
+            if sink_copy "$pvlog" "${pv}game.log"; then ok "Pre-voo: o log veio pela copia HTTP."; break; fi
             aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
         done
         if [ ! -s "${pv}game.log" ]; then
