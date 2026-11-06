@@ -1596,7 +1596,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
-- **M198**, aberta: Tirar da lista do objetivo os avisos com texto vazio, para a rodada não ter como meta fazer sumir o aviso "".
+- **M198**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): Tirar da lista do objetivo os avisos com texto vazio, para a rodada não ter como meta fazer sumir o aviso "".
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
   - arquivo: silences.py
@@ -1652,7 +1652,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na etapa 1, recusar um caminho de log que esteja fora do diretório da rodada atual ou que tenha o nome jogo-com-patch.log. Nesse caso, rodar o jogo com o app da base e gravar o log novo no diretório da rodada. Gravar no relatório o tempo de duração da run, para mostrar que o jogo rodou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a etapa N deve rodar o jogo com o app da base, e não reaproveitar o jo
-- **M205**, aberta: O histórico não deve juntar como tentativas da mesma falha as runs que têm só o aviso vazio, porque 15 tentativas com o aviso "" não são a mesma falha.
+- **M205**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): O histórico não deve juntar como tentativas da mesma falha as runs que têm só o aviso vazio, porque 15 tentativas com o aviso "" não são a mesma falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
   - arquivo: crash_history.py
@@ -1692,7 +1692,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar as linhas da etapa 7 gravadas nesta rodada (uma por gerador chamado) e usar esse número na mensagem da PROXIMA. Quando o número for menor que o do nível, a linha deve dizer quais geradores não rodaram e por quê.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve contar os geradores que de fato rodaram na rodada
-- **M210**, aberta: Não gravar em desistidos um aviso com texto vazio, porque uma linha vazia no arquivo de desistidos pode casar com qualquer aviso e tirar do objetivo todos os avisos das rodadas seguintes deste jogo.
+- **M210**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): Não gravar em desistidos um aviso com texto vazio, porque uma linha vazia no arquivo de desistidos pode casar com qualquer aviso e tirar do objetivo todos os avisos das rodadas seguintes deste jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
   - arquivo: snx-etapas.sh

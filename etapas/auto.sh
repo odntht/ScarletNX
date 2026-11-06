@@ -380,7 +380,7 @@ PY
             [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # 2026-11-03: um plano sem lugar e uma resposta ruim do planejador, nao uma falha do lab. A rodada seguinte
             # sobe de nivel, como num aviso que os geradores nao tiram. No nivel 3, o aviso vai para desistidos
-            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -ge 3 ] && [ -n "$idnow" ] && [ -s "$RUN/alvo.txt" ]; then
+            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -ge 3 ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
                 mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
                 rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora) nos 3 niveis. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
@@ -784,7 +784,7 @@ PY
             if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -lt 3 ]; then
                 rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} tirou o aviso. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
-            if [ "$obj" = aviso ] && [ -n "$idnow" ] && [ -s "$RUN/alvo.txt" ]; then
+            if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
                 mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
                 rel "PROXIMA: nenhum dos 3 geradores tirou o aviso. Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
             fi

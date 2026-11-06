@@ -281,7 +281,8 @@ def cut(t):
     h = re.search(r"\b0x[0-9a-f]{6,}\b", t)
     return (t[:h.start()].rstrip() if h else t) or t
 _d = os.environ.get("DESISTIDOS", "")
-gone = set(cut(l) for l in open(_d)) if _d and os.path.exists(_d) else set()
+# M210: a blank line of desistidos is no warning (a "" there came from a round whose goal was the empty warning)
+gone = set(cut(l) for l in open(_d) if l.strip()) if _d and os.path.exists(_d) else set()
 # a warning that the Vulkan device of the platform explains (probe _vkcaps in jogo.log) is no goal: no patch of the code
 # gives the device the feature. On 2026-11-01 the 3 levels spent 50 min on "subgroup ballot/shuffle unavailable", and
 # the simulator GPU had only the basic subgroup operation (ops 0x1)
@@ -311,8 +312,11 @@ def keep(t):
     if w:
         _skipped.append("%s: %s" % (cut(t), w))
     return not w
-m = [x for x in d.get("missed") or [] if not skip(x) and cut(name(x)) not in gone and keep(name(x))]
-w = [x for x in d.get("warnings") or [] if not skip(x) and cut(x.get("message", "")) not in gone and keep(x.get("message", ""))]
+# M198: a warning with no text is no goal. On 2026-11-05 the warning "" was the goal of 15 rounds, and no patch can
+# remove a text that is not there
+m = [x for x in d.get("missed") or [] if not skip(x) and cut(name(x)).strip() and cut(name(x)) not in gone and keep(name(x))]
+w = [x for x in d.get("warnings") or [] if not skip(x) and cut(x.get("message", "")).strip() and
+     cut(x.get("message", "")) not in gone and keep(x.get("message", ""))]
 if _skipped:
     with open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "avisos-do-device.txt"), "w") as f:
         f.write("\n".join(dict.fromkeys(_skipped)) + "\n")
