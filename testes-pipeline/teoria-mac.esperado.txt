@@ -7,8 +7,8 @@ corrida 5: codigo [variante --opt=2] args [--fps_limit=15]
 corrida 6: codigo [variante --opt=s] args [--fps_limit=15]
 res-rec/RELATORIO.md
 o codigo da base no fim: base, marca: nao
-| `opt=2` | 3 (fps em 3) | 40.0 (40.0-40.0) | base | sem valor | base | 0/3 | 1 | 0.0 | - |
-| `opt=s` | 3 (fps em 3) | 60.0 (60.0-60.0) | **MAIS ALTO +20.0** | sem valor | - | 0/3 | 0 | 0.0 | - |
+| `opt=2` | 3 (fps em 3) | 40.0 (40.0-40.0) | base | sem valor | base | 0/3 | N | 0.0 | - |
+| `opt=s` | 3 (fps em 3) | 60.0 (60.0-60.0) | **MAIS ALTO +20.0** | sem valor | - | 0/3 | N | 0.0 | - |
 == ini, desempenho 1
 corrida 1: codigo [base] args [--fps_limit=0 --resolution=1]
 corrida 2: codigo [base] args [--fps_limit=0 --resolution=0.5]

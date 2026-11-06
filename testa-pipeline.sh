@@ -244,6 +244,8 @@ if [ -d "$T/rodada-teoria-mac" ]; then
         teo_restaura
         echo "depois de teo_restaura (pendencias): codigo [$(cat "$DATA/recompiled/G/G_code.so")], marca: $([ -e "$TEO_MAC_MARCA" ] && echo sim || echo nao), restos: $(ls "$DATA/recompiled" | tr '\n' ' ')"
     ) > "$OUT/teoria-mac.txt" 2>&1
+    # the recompile seconds of a table row (column 8) depend on the clock: N in place of the number
+    awk -F' [|] ' 'BEGIN{OFS=" | "} /^[|] `/ && NF >= 10 && $8 ~ /^[0-9]+$/ {$8="N"} {print}' "$OUT/teoria-mac.txt" > "$OUT/teoria-mac.n" && mv "$OUT/teoria-mac.n" "$OUT/teoria-mac.txt"
     compara teoria-mac "$OUT/teoria-mac.txt" "$T/teoria-mac.esperado.txt" || falhas=$((falhas + 1))
 fi
 # a passada de uma teoria tipo app no iPhone (etapas/teoria.sh, 2026-11-06), sem iPhone: o xcrun, o afcclient, o
@@ -444,6 +446,16 @@ printf '%s\n' "limpa: [] x=a diff=1" "suja: [ M src/x.c] x=d" \
     "- AVISO: o gerador g1 mudou arquivos na base (BASE). O diff esta em base-mudou.diff, e a base voltou ao commit." \
     "- AVISO: o gerador g2 mudou arquivos na base (BASE), que ja estava suja. O diff esta em base-mudou.diff. Limpe a base a mao." > "$OUT/base-confere.esperado"
 compara base-confere "$OUT/base-confere.txt" "$OUT/base-confere.esperado" || falhas=$((falhas + 1))
+# M198, M210: alvo_aviso pula um aviso sem texto, e uma linha vazia em desistidos nao tira aviso nenhum
+casos=$((casos + 1))
+av=$OUT/alvo-vazio; rm -rf "$av"; mkdir -p "$av"
+printf '{"warnings": [{"message": ""}, {"message": "  "}, {"message": "texture format 0 at image 0x11f9ba080"}]}' > "$av/scan.json"
+printf '\n\n' > "$av/desistidos.txt"
+{   bash -c '. "$1/lib/jogar.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av"
+    printf 'texture format 0 at image\n' >> "$av/desistidos.txt"
+    echo "[$(bash -c '. "$1/lib/jogar.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av")]"; } > "$OUT/alvo-vazio.txt" 2>&1
+printf '%s\n' "texture format 0 at image" "[]" > "$OUT/alvo-vazio.esperado"
+compara alvo-vazio "$OUT/alvo-vazio.txt" "$OUT/alvo-vazio.esperado" || falhas=$((falhas + 1))
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
 if [ -f "$HERE/gen_patch.py" ]; then
