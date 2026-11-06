@@ -146,7 +146,8 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   GetGuestHidSharedMemory: u64 size 0x9b000, u64 offset 0, and a COPY handle to a shared memory of 0x9b000 bytes (RW for
   the service, R for the game), made one time and given again. Its docs/STARFOX_COMMUNITY_CRASHES.md read the SDK: the
   command-300 wrapper reads the two u64 and the handle, and nn::streamplay::detail::HidApplicationResourceHolder maps it
-  with nn::os::MapSharedMemory. The runtime answers zeros with no handle: the best candidate for the stuck load.
+  with nn::os::MapSharedMemory. Done in ounce/game-B 25c7c8db (2026-11-06): served as Lichii does. It did NOT end the stuck load (the same file
+  reads, the same Ditto at 120 s).
   Eglantine (older) gave an event, which Lichii replaced.
 - ssl:s 5 is SetInterfaceVersion (no output) and hid 3136 to 3139 are StubReplyZeroed in all three: zeros are right.
 - The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache).
