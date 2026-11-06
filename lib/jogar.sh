@@ -49,17 +49,18 @@ jogar_sim() {
     if [ -s "$RODADAS/.sim.diff" ] && ! git -C "$WTSIM" apply --recount "$RODADAS/.sim.diff"; then
         erro "O diff de $raiz nao aplica na $WTSIM."; return 1
     fi
-    git -C "$WTSIM" apply "$HERE/probes/_autorun-ios.patch" || { erro "O _autorun-ios.patch nao aplica na $WTSIM."; return 1; }
+    # aplica_lab (etapas/medir.sh) tenta de novo com -C1: numa base nova, 8 probes so aplicam assim (singapore, 2026-11-06)
+    aplica_lab "$WTSIM" "$HERE/probes/_autorun-ios.patch" || { erro "O _autorun-ios.patch nao aplica na $WTSIM."; return 1; }
     # as outras probes de lab com "_" (o _vkcaps, 2026-10-31): sem uma delas, a rodada segue
     local pl
     for pl in "$HERE"/probes/_*.patch; do
         case $(basename "$pl") in _autorun-ios.patch) continue ;; esac
-        git -C "$WTSIM" apply "$pl" || aviso "$(basename "$pl") nao aplica na $WTSIM: ficou de fora"
+        aplica_lab "$WTSIM" "$pl" || aviso "$(basename "$pl") nao aplica na $WTSIM: ficou de fora"
     done
     # as probes sempre ligadas tambem no simulador (Fernando, 2026-11-01): o log da etapa 1 ja traz os valores. Nenhuma
     # mensagem delas tem as palavras que o resumo conta como aviso (warning_word do logscan.c), conferido no mesmo dia
     for pl in $(probes_sempre); do
-        git -C "$WTSIM" apply "$HERE/probes/$pl.patch" 2>/dev/null || aviso "$pl (sempre ligada) nao aplica na $WTSIM: ficou de fora"
+        aplica_lab "$WTSIM" "$(probe_patch "$pl")" || aviso "$pl (sempre ligada) nao aplica na $WTSIM: ficou de fora"
     done
     info "Compilando o app do simulador (a primeira vez demora mais)..."
     if ! (cd "$WTSIM" && antes_de_pesar "o build" && stale_sdk_fix "$WTSIM/build/ios-simulator" &&
