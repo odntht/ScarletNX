@@ -11,7 +11,7 @@
 #                                Opus writes it again once (review)
 #   passo ISSUE SRC              the next step, "N|FILE|SPEC|CHECK" (SPEC for gen_patch.py), nothing at the end
 #   prompt ISSUE N [ERRO]        the text of step N for gen_patch.py (SNX_PASSO), with the error of the last try
-#   marca ISSUE ok N MODEL | falhou N TEXT | jogo VERDICT    one line in the history, and the state
+#   marca ISSUE ok N MODEL | falhou N TEXT | lab N EXCEPTION | jogo VERDICT    one line in the history, and the state
 # Env: SNX_FEATURE_MODELO (claude/claude-opus-5-5), SNX_FEATURE_RESPOSTA (a file with a design, in place of the model).
 import datetime, os, re, subprocess, sys
 
@@ -316,6 +316,12 @@ def mark(issue, what, args):
             f["estado"] = "parada"
         save(issue, st, "passo %s falhou em todos os geradores da rodada%s: %s" % (
             args[0], ", a feature para (%d rodadas)" % MAX_FALHAS if f["estado"] == "parada" else "", " ".join(args[1:])))
+    elif what == "lab":
+        # an exception of the pipeline, not a bad answer of the model: no count of failures, and the feature waits for a
+        # person to fix the lab and set the state to "passos" again (rodadas-ios/2026-11-05_050021/relatorio.md:19)
+        f["estado"] = "bloqueada"
+        save(issue, st, "passo %s bloqueado pelo lab (uma excecao do pipeline), a feature espera o conserto: %s" % (
+            args[0], " ".join(args[1:])))
     elif what == "jogo":
         v = " ".join(args)
         if v.startswith(("MELHOROU", "MUDOU")):
@@ -328,7 +334,7 @@ def mark(issue, what, args):
                 f["estado"] = "parada"
         save(issue, st, "jogo: %s (estado %s)" % (v, f["estado"]))
     else:
-        sys.exit("feature.py: marca ok, falhou or jogo, not %s" % what)
+        sys.exit("feature.py: marca ok, falhou, lab or jogo, not %s" % what)
 
 
 def pendente(reply):

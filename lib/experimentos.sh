@@ -227,6 +227,12 @@ rodada_feature() {
     if [ -z "$issue" ]; then rel "4f. feature: nenhuma feature aberta em features/$cat.txt"; return 1; fi
     FEAT_ISSUE=$issue
     est=$HERE/features/estado/$issue
+    # um passo bloqueado pelo lab (uma excecao do pipeline, feature.py marca lab): a feature espera o conserto, e a
+    # rodada segue sem ela ate o estado voltar a "passos" (rodadas-ios/2026-11-05_050021/relatorio.md:19)
+    if grep -qE '^- estado: *bloqueada' "$est.md" 2>/dev/null; then
+        rel "4f. feature #$issue: bloqueada por uma falha do lab ($(grep 'bloqueado pelo lab' "$est.md" | tail -1 | cut -c1-200)). Depois do conserto, mude o estado para passos em features/estado/$issue.md"
+        return 1
+    fi
     feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao ficou pronta ($FEATWT)"; return 1; }
     # um desenho novo: 3 revisores do EGM (o Opus, sem a conversa) o leem, e o Opus o escreve de novo uma vez (2026-11-03)
     painel 4 "o Opus escreve o desenho da feature #$issue, em passos pequenos (num desenho novo, 3 revisores o leem e ele o escreve de novo)"
@@ -297,6 +303,13 @@ rodada_feature() {
             feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao voltou aos passos feitos"; return 1; }
         done
         if [ -z "$ok_passo" ]; then
+            # o passo terminou numa excecao do pipeline, nao numa resposta ruim: a rodada seguinte continuava o mesmo passo
+            # com o mesmo erro (rodadas-ios/2026-11-05_050021/relatorio.md:19). O estado fica bloqueado pelo lab, e a rodada para
+            if grep -q '^Lab failure:' "$RUN/feature-erro.txt" 2>/dev/null; then
+                python3 -I "$HERE/feature.py" marca "$issue" lab "$n" "$(tail -1 "$RUN/feature-erro.txt")"
+                rel "PAROU: o passo $n da feature #$issue parou numa falha do lab ($(tail -1 "$RUN/feature-erro.txt" | cut -c1-200)). A feature fica bloqueada em features/estado/$issue.md ate o conserto"
+                exit 1
+            fi
             cp "$RUN/feature-erro.txt" "$est-erro-$n.txt" 2>/dev/null || :   # a proxima rodada le o erro deste passo
             python3 -I "$HERE/feature.py" marca "$issue" falhou "$n" "$(head -1 "$RUN/feature-erro.txt" 2>/dev/null)"
             { printf '## %s, feature #%s: o passo %s falhou em todos os geradores do nivel %s\n' "$(date '+%H:%M')" "$issue" "$n" "${NIVEL:-1}"
