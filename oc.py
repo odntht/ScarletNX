@@ -51,8 +51,17 @@ FREE = FREE + APINEX + MAIS + MAIS2 + OPENROUTER
 # no credits. ask() skips it until the next day, so that the next provider answers at once. The file has one line for
 # each provider: the date and the provider. Delete the file to try them all again.
 ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgotada.tsv")
-COTA = re.compile(r"limit|quota|429|rate.?limit|too many requests|credit|balance|insufficient|check.?in|sign.?in|"
-                  r"exceeded|payment|billing", re.I)
+# Only a limit of the day marks the provider. On 2026-11-05 and 11-06 the old pattern ("limit", "429") marked groq for
+# a 413 of its tokens per minute, kilo-free for one 429 in 116 calls, and requesty-free for a 429 of one upstream model
+COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
+                  r"sign.?in|payment|billing", re.I)
+# a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
+PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
+                        r"not available on the .*plan", re.I)
+
+
+def cota_do_dia(err):
+    return bool(COTA.search(err)) and not PASSAGEIRO.search(err) and not LONGO.search(err)
 # a prompt too long for one model is not the quota of its provider: the next model of the same provider can take it
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 
@@ -108,7 +117,7 @@ def ask(prompt, models=None, timeout=300):
         if r.returncode or not text:
             err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr).strip()
             print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
-            if COTA.search(err) and not LONGO.search(err):
+            if cota_do_dia(err):
                 _esgota(model, err.replace("\n", " "))
             continue
         return text.replace("＠", "@"), model
@@ -308,4 +317,19 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
+    # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
+    for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
+                "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
+                "Daily check-in required to use free models. Please visit https://apinex.bond/overview to check in.",
+                "You've used today's Free usage. It resets in 46m.",
+                "Insufficient credits. Your balance is $0.00.",
+                "Insufficient balance or no resource package. Please recharge."]:
+        assert cota_do_dia(err), err
+    for err in ["Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested "
+                "10794. Need more tokens? Upgrade at https://console.groq.com/settings/billing",
+                "Provider returned error", "google/gemma-4-31b-it:free is temporarily rate-limited upstream",
+                "Rate limit exceeded", "429 Too Many Requests",
+                "Model @cf/zai-org/glm-5.3 is not available on the Workers Free plan. Upgrade",
+                "maximum context length is 65536 tokens, the request has 90000 tokens (quota)"]:
+        assert not cota_do_dia(err), err
     print("self-test OK")
