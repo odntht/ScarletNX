@@ -6,7 +6,11 @@
 #   MNNN...       these entries, in this order (aplica_melhoria.py --id), also after 2 tries
 #   --categoria X only the entries of category X (iOS, MacOS, SW2, Simulador, Mini, Script; categoria.py)
 # Each run commits one entry or counts one try, so the loop ends. It stops:
-#   - after 2 runs in a row with no commit (the model or the self-test fails on each entry: a person must look)
+#   - after 10 different entries in a row fail in a way that can come from the system and not from the entry: the
+#     self-test, an error of the model call (timeout, quota, network) or a failed commit (tipo_falha). A person must look.
+#     A failure of the entry itself does not count: a PROBLEM of the reviewer, a patch out of the entry or that does
+#     not apply, another place, a discard. That entry keeps its count of tries, and after 2 tries the pipeline leaves
+#     it for a person (Fernando, 2026-11-06: before, 2 tries of one bad entry stopped the whole loop)
 #   - on a run that changes nothing (an entry with changes that are not in a commit, or another application runs)
 #   - when the disk has less than 2 GiB free (testa-pipeline.sh and the model's tools write files)
 # Before each run it waits, for at most 30 min, while another session has changes in a tracked file of logcls. The
@@ -26,6 +30,15 @@ for a in "$@"; do
     *) max=$a ;;
     esac
 done
+tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or sistema (it can be the same for each entry)
+    case $1 in
+    *" feita pelo pipeline"*) echo ok ;;
+    *testa-pipeline* | *"o commit falhou"*) echo sistema ;;
+    *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"*) echo entrada ;;
+    *"sem patch, "*) echo sistema ;;
+    *) echo entrada ;;
+    esac
+}
 outros() { git -C "$HERE" status --porcelain --untracked-files=no | grep -v ' MELHORIAS.md$'; }
 espera_outros() {
     local t=0
@@ -35,7 +48,7 @@ espera_outros() {
         sleep 60; t=$((t + 60))
     done
 }
-n=0 seguidas=0 k=0
+n=0 k=0 falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
 while :; do
     [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }
     if [ ${#ids[@]} -gt 0 ]; then
@@ -58,8 +71,10 @@ while :; do
     diga "$n $pega: $linha"
     case $linha in
     *"fica para depois"*) diga "parou: sem progresso"; break ;;
-    *" feita pelo pipeline"*) seguidas=0 ;;
-    *) seguidas=$((seguidas + 1)) ;;
     esac
-    [ "$seguidas" -ge 2 ] && { diga "parou: 2 entradas seguidas sem commit (a ultima: $linha)"; break; }
+    case $(tipo_falha "$linha") in
+    ok) falhas=" " ;;
+    sistema) case $falhas in *" ${pega%% *} "*) ;; *) falhas="$falhas${pega%% *} " ;; esac ;;
+    esac
+    [ $(echo $falhas | wc -w) -ge 10 ] && { diga "parou: 10 entradas seguidas com falha que pode ser do sistema ($falhas), a ultima: $linha"; break; }
 done

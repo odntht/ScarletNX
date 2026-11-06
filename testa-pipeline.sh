@@ -647,6 +647,23 @@ if [ -f "$T/rodada-revisor/esperado.txt" ]; then
     } > "$OUT/revisor.txt" 2>&1
     compara revisor "$OUT/revisor.txt" "$T/rodada-revisor/esperado.txt" || falhas=$((falhas + 1))
 fi
+# melhorias-trava: o tipo de cada falha de aplica_melhoria.py, que decide quando o melhorias-todas.sh para (linhas reais)
+casos=$((casos + 1))
+(   eval "$(awk '/^tipo_falha\(\) *\{/,/^}/' "$HERE/melhorias-todas.sh")"
+    while IFS= read -r l; do echo "$(tipo_falha "$l") | $l"; done << 'LINHAS'
+aplica_melhoria: M280 feita pelo pipeline, commit 07c7334 (oc.py)
+aplica_melhoria: M140: desfeito, testa-pipeline: testa-pipeline: 2 de 32 caso(s) com diferenca
+aplica_melhoria: M275: desfeito, testa-pipeline: mudou o esperado de casos fora de esperados: x.esperado.txt
+aplica_melhoria: M277: desfeito, revisao: PROBLEM: check_compile.py:13 reads SNX_SRC
+aplica_melhoria: M279: descartada pelo modelo, Tirar a contagem quebra o memoria.py
+aplica_melhoria: M281: sem patch, o modelo apontou outro lugar que nao existe aqui: MELHORIAS.md
+aplica_melhoria: M275: sem patch, o lugar certo (base_main.sh) tem mudancas sem commit
+aplica_melhoria: M200: sem patch, Command '['claude', '-p']' timed out after 600 seconds
+aplica_melhoria: M201: desfeito, o patch muda arquivos fora da entrada (a.sh)
+aplica_melhoria: M202: o commit falhou (1Password locked), desfeito
+LINHAS
+) > "$OUT/melhorias-trava.txt" 2>&1
+compara melhorias-trava "$OUT/melhorias-trava.txt" "$T/melhorias-trava.esperado.txt" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
