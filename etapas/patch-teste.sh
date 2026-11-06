@@ -53,8 +53,13 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
     local m=$MODELO
     remoto "$m" || precisa_ollama || { pausa; return; }
     info "Gerando com $m (pode levar alguns minutos)..."
+    # M274: o gerador nunca pode escrever na base. Em 2026-11-05 um patch de gerador ficou na wt-switch2, e a causa nao
+    # apareceu nos logs. O estado da base antes e depois de cada gerador aponta o culpado na proxima vez
+    local base0
+    base0=$(base_estado "$SRC")
     # shellcheck disable=SC2086
-    python3 -I -B "$HERE/gen_patch.py" "$m" "$RUN" "$SRC" $specs || { erro "O gerador falhou."; pausa; return; }
+    python3 -I -B "$HERE/gen_patch.py" "$m" "$RUN" "$SRC" $specs || { base_confere "$SRC" "$base0" "o gerador $m"; erro "O gerador falhou."; pausa; return; }
+    base_confere "$SRC" "$base0" "o gerador $m"
     sed -n '1,60p' "$RUN/patch-reply.md"
     info "(resposta inteira em $RUN/patch-reply.md)"
     if tem patch.diff; then

@@ -427,6 +427,23 @@ if [ -f "$HERE/feature.py" ]; then
     printf '%s\n' "ok: []" "pt: [Ainda pendente neste passo (1 bloco):]" "en: [Still to do: the include of errno.h.]" > "$OUT/pendente.esperado"
     compara pendente "$OUT/pendente.txt" "$OUT/pendente.esperado" || falhas=$((falhas + 1))
 fi
+# M274: base_confere desfaz o que um gerador escreveu numa base limpa, e so avisa numa base que ja estava suja
+casos=$((casos + 1))
+bc=$OUT/base-confere; rm -rf "$bc"; mkdir -p "$bc/src" "$bc/run"
+{   git -C "$bc" init -q && git -C "$bc" config user.email lab@localhost && git -C "$bc" config user.name lab
+    echo a > "$bc/src/x.c"; git -C "$bc" add -A && git -C "$bc" commit -qm base
+    bash -c '. "$1/lib/historico.sh" 2>/dev/null; B= N= RUN=$2/run
+        e0=$(base_estado "$2"); echo b > "$2/src/x.c"; echo novo > "$2/src/y.c"
+        base_confere "$2" "$e0" "o gerador g1" > /dev/null
+        echo "limpa: [$(base_estado "$2")] x=$(cat "$2/src/x.c") diff=$(grep -c "^+b" "$2/run/base-mudou.diff")"
+        echo c > "$2/src/x.c"; e1=$(base_estado "$2"); echo d > "$2/src/x.c"
+        base_confere "$2" "$e1" "o gerador g2" > /dev/null
+        echo "suja: [$(git -C "$2" status --porcelain -- src)] x=$(cat "$2/src/x.c")"
+        sed -E "s/^- [0-9:]+ /- /; s|$2|BASE|" "$2/run/relatorio.md"' _ "$HERE" "$bc"; } > "$OUT/base-confere.txt" 2>&1
+printf '%s\n' "limpa: [] x=a diff=1" "suja: [ M src/x.c] x=d" \
+    "- AVISO: o gerador g1 mudou arquivos na base (BASE). O diff esta em base-mudou.diff, e a base voltou ao commit." \
+    "- AVISO: o gerador g2 mudou arquivos na base (BASE), que ja estava suja. O diff esta em base-mudou.diff. Limpe a base a mao." > "$OUT/base-confere.esperado"
+compara base-confere "$OUT/base-confere.txt" "$OUT/base-confere.esperado" || falhas=$((falhas + 1))
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
 if [ -f "$HERE/gen_patch.py" ]; then

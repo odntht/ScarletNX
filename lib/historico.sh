@@ -325,6 +325,40 @@ scan_da_base() {
         aviso "O snx-logscan da base nao compilou ($RODADAS/scan-base.txt): o resumo usa o do wt-main"
     fi
 }
+# base_estado SRC: o estado dos arquivos do codigo da base (src/, tests/), vazio quando a base esta limpa (M274)
+# The hash of the diff too: a file that was already dirty and changes again keeps the same status line
+base_estado() {
+    local st
+    st=$(git -C "$1" status --porcelain -- src tests 2>/dev/null)
+    [ -n "$st" ] && printf '%s\n%s\n' "$st" "$(git -C "$1" diff HEAD -- src tests 2>/dev/null | shasum | cut -c1-12)"
+    return 0
+}
+# base_confere SRC ESTADO_ANTES QUEM: QUEM mudou a base? Grava o diff em RUN/base-mudou.diff e avisa. Uma base que
+# estava limpa volta a ficar limpa (o codigo da base e so commits). Uma base que ja estava suja fica como esta
+base_confere() {
+    local src=$1 antes=$2 quem=$3 agora
+    agora=$(base_estado "$src")
+    [ "$agora" = "$antes" ] && return 0
+    git -C "$src" diff -- src tests > "$RUN/base-mudou.diff" 2>/dev/null
+    if [ -z "$antes" ]; then
+        # file by file: a missing tests/ folder makes "checkout -- src tests" fail and restore nothing
+        git -C "$src" diff --name-only -z HEAD -- src tests | xargs -0 git -C "$src" checkout -q HEAD -- 2>/dev/null
+        git -C "$src" clean -fdq -- src tests
+        rel "AVISO: $quem mudou arquivos na base ($src). O diff esta em base-mudou.diff, e a base voltou ao commit."
+    else
+        rel "AVISO: $quem mudou arquivos na base ($src), que ja estava suja. O diff esta em base-mudou.diff. Limpe a base a mao."
+    fi
+}
+# base_suja_no_inicio SRC: no inicio da passada, a base com mudancas que nao sao commits (M274). Guarda o diff e avisa:
+# as medidas da passada sairiam de um codigo que nenhum commit tem
+base_suja_no_inicio() {
+    local src=$1 f
+    [ -n "$(base_estado "$src")" ] || return 0
+    f=$RODADAS/base-suja-$(date +%Y-%m-%d_%H%M).diff
+    git -C "$src" diff -- src tests > "$f" 2>/dev/null
+    aviso "A base $src tem mudancas que nao sao commits ($(base_estado "$src" | wc -l | tr -d ' ') arquivos, diff em $f)."
+    aviso "As medidas desta passada saem desse codigo. Limpe a base (git -C $src checkout -- src tests) se elas nao sao suas."
+}
 pendentes_na_base() {
     local acu=$1 acum=$2 p n=0
     for p in "$PENDENTES"/*.diff; do

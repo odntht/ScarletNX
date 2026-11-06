@@ -12,6 +12,7 @@ etapa_auto() {
     esac
     sim "Comecar?" || return
     pendencias
+    base_suja_no_inicio "$SRC"
     precisa_ollama || { pausa; return; }
     # SNX_ATE_CORRIGIR=1 (Fernando, 2026-10-30): quando os 3 geradores nao mudam a falha, a rodada seguinte tenta de
     # novo com o historico das tentativas (status 4), ate o jogo passar da falha. Teto: SNX_MAX_RODADAS, 50 nesse modo
