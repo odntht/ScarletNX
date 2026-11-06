@@ -1342,24 +1342,27 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o plano revisto Nc deve responder de forma explícita à objeção do revi
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 34 caso(s) com diferenca)
 - **M147**, aberta: O candidato da fila deve ser julgado pelo plano da rodada que o gerou, e não pelo plano novo, porque ele já passou no ctest e só falta o veredito do jogo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
-  - arquivo: review_patch.py
+  - arquivo: etapas/auto.sh, validate_step.py, lib/historico.sh (antes: review_patch.py)
   - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:28
   - mudanca: Quando o patch vem da fila (prefixo cand-), carregar o plano.json da rodada de origem do candidato e passar esse plano ao revisor nível 1. Se o plano de origem não existe mais, pular o revisor nível 1 e mandar o candidato direto para a etapa 9.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o candidato da fila deve ser julgado pelo plano da rodada que o gerou,
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
 - **M148**, aberta: Depois que uma variante de temperatura de um modelo volta sem patch, pular as outras variantes do mesmo modelo na rodada.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
-  - arquivo: gen_patch.py
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
   - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:34
   - mudanca: Guardar o nome base do modelo (antes do sufixo -t0.5 ou -t0.8) que voltou sem patch. Antes de chamar a próxima variante, checar essa lista e pular a variante com uma linha no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois que uma variante de temperatura de um modelo volta sem patch, p
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
 - **M149**, feita (sessao Claude Code, 2026-11-06: SNX_GERADOR_LIMITE, 900 s para o gerador inteiro): Cada gerador deve ter um limite de tempo, porque cada chamada do qwen3.8 levou mais de 1 hora e as três juntas gastaram mais de 3 horas sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1369,7 +1372,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada gerador deve ter um limite de tempo, porque cada chamada do qwenN
   - categoria: Script
-- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+- **M150**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `review_patch.py` read only MELHOROU, MUDOU, PIOROU and IGUAL. Also, `veredito.py` does not receive th): Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
   - arquivo: veredito.py
