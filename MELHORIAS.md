@@ -1127,11 +1127,12 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
 - **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh, etapas/auto.sh, investigate.py (antes: crash_history.py)
   - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:6
   - mudanca: Quando a medição falha, gravar no diário da falha a lista de condições pedidas e o motivo da falha. Passar essa lista para o investigate.py, com a instrução de trocar cada condição já falhada por outra no mesmo lugar ou de marcar como não mensurável.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 32 caso(s) com diferenca)
 - **M140**, aberta: A busca de issues parecidas deve usar a classe do analista e o offset no módulo, e não só a palavra svcBreak, porque as dicas vieram de jogos e falhas diferentes.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1140,6 +1141,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 32 caso(s) com diferenca)
 - **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -2212,3 +2214,76 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: portar cada probe para a wt-switch2 de agora (git apply --check --recount nela) e rodar o testa-pipeline.sh ate o caso probes-switch2 dar "todas". O pcs-at.patch ja foi portado (1fc843e)
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-rebase
+- **M275**, aberta: apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
+  - data: 2026-11-06
+  - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
+  - arquivo: snx-etapas.sh, lib/jogar.sh
+  - evidencia: iphone/runs tem 2,8 GB em 117 corridas e shots tem 5,8 GB em 154 corridas, todas dos ultimos 2 dias. Nada apaga as corridas velhas, e o disco estava em 91%
+  - mudanca: no inicio de cada passada, apagar com rm cada pasta de iphone/runs e de shots com mtime de mais de 7 dias. Manter a pasta que uma entrada aberta do MELHORIAS.md cita na evidencia, e a pasta que um arquivo de aceitos/ cita. Antes de cada rm -rf, checar que o caminho nao esta vazio e que fica dentro de iphone/runs ou shots. Escrever no relatorio da passada quantas pastas e quantos GB sairam. Um caso novo no testa-pipeline.sh: uma pasta velha sai, uma pasta nova fica, e uma pasta velha citada fica
+  - origem: sessao Claude Code
+  - chave: sessao:rotacao-corridas-7-dias
+- **M276**, aberta: o ios_fps do lib/jogar.sh grava o ini do jogo de novo depois de uma leitura que falhou, e isso apagou o ini do jogo uma vez
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: lib/jogar.sh
+  - evidencia: teste de memoria do game-A no iPhone da singapore (2026-11-06, pelo Wi-Fi). Muitas leituras de ini falharam pelo Wi-Fi nesse dia
+  - mudanca: quando o phone_get do ini falha, nao gravar o ini: parar a run com um PAROU que diz que o ini nao foi lido. So gravar quando a leitura deu um arquivo
+  - origem: sessao Claude Code
+  - chave: sessao:ios-fps-ini-apagado
+- **M277**, aberta: o check_compile.py le os headers gerados da wt-main, e nao os da base da rodada, e recusa um patch certo
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: check_compile.py
+  - evidencia: singapore 2026-11-06: os headers gerados da wt-main (98173761) nao tem O_JMX, e um patch no emit_flow.c falhou a checagem sem ter erro
+  - mudanca: usar o compile_commands.json e o build/ da base da rodada (SRC, ou SNX_SRC) quando eles existem, e so cair na wt-main quando a base nao tem build. Dizer na saida qual build deu os headers
+  - origem: sessao Claude Code
+  - chave: sessao:check-compile-headers-da-base
+- **M278**, aberta: as probes audio-session, page-at-crash e vm-faults nao aplicam na main nova
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
+  - evidencia: singapore 2026-11-06: as tres falham no git apply --check da wt-main de agora
+  - mudanca: refazer cada uma na wt-main de agora (git apply --3way, e o conflito resolvido a mao com o codigo da base e o da probe), checar com check_compile.py e rodar o testa-pipeline.sh
+  - origem: sessao Claude Code
+  - chave: sessao:probes-main-nova
+- **M279**, aberta: a probe vma-heaps da main chama vk_desc_pools(), que nao existe em nenhuma base, e nao compila
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: probes/vma-heaps.patch
+  - evidencia: 2026-11-06: check_compile.py na wt-switch2 deu 'use of undeclared identifier vk_desc_pools'. A funcao nao esta na wt-main nem na wt-switch2. O porte do Switch 2 (30e88fc) saiu sem a contagem de pools
+  - mudanca: tirar a contagem de pools da probe, como o porte do Switch 2, ou contar os pools no proprio patch da probe (um contador em cmd.c, onde vk_desc_pool_new cria cada pool)
+  - origem: sessao Claude Code
+  - chave: sessao:vma-heaps-desc-pools
+- **M280**, aberta: o timeout de uma chamada de modelo e o limite do gerador matam so o processo filho, e os netos do opencode ficam vivos
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: oc.py
+  - evidencia: 2026-11-06, o caso limite-gerador: um opencode falso que roda sh e sleep deixou o sleep vivo depois do limite de gen_patch.py. O comentario shortcut de gen_patch.py cita isso
+  - mudanca: rodar opencode e claude com start_new_session=True e, no timeout ou na excecao do limite, mandar SIGTERM ao grupo do processo (os.killpg) antes de seguir
+  - origem: sessao Claude Code
+  - chave: sessao:oc-grupo-de-processos
+- **M281**, aberta: o melhorias.py e uma sessao podem dar o mesmo numero a duas entradas, e o MELHORIAS.md teve dois M265
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: melhorias.py
+  - evidencia: 2026-11-06: duas entradas M265 com textos diferentes (uma do modelo, uma da sessao). A sessao renumerou a segunda para M274 (a5307c0)
+  - mudanca: ler o maior numero e escrever as entradas novas com o arquivo travado (o mesmo MELHORIAS.md.lock do aplica_melhoria.py), e dizer no topo do MELHORIAS.md que uma sessao usa a mesma trava ou o proximo numero depois de ler o arquivo
+  - origem: sessao Claude Code
+  - chave: sessao:numero-duplicado
+- **M282**, aberta: o caso probes-switch2 so confere as probes portadas, e nao as probes da main que o Switch 2 usa pelo probe_patch
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: testa-pipeline.sh
+  - evidencia: 2026-11-06: 10 portes sairam de probes/switch2/ porque a versao da main aplica na wt-switch2. Se a main mudar uma delas, o caso nao ve que ela parou de aplicar no Switch 2
+  - mudanca: no caso probes-switch2, conferir tambem cada probe de probes/ que uma rodada do Switch 2 aplica (as do plano e as de lab) sem porte em probes/switch2/, com git apply --check na wt-switch2
+  - origem: sessao Claude Code
+  - chave: sessao:probes-switch2-da-main
+  - esperados: probes-switch2
+- **M283**, aberta: decidir: renovar o perfil de assinatura do runner de UI (XCUITest) do iPhone, que expirou
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: lib/jogar.sh
+  - evidencia: singapore 2026-11-06: o perfil do runner do teste de UI expirou. Sem ele, os toques do jogo no iPhone nao rodam
+  - mudanca: uma pessoa renova o perfil no Xcode. Depois disso, uma linha no inicio da passada do iPhone pode avisar quantos dias faltam para o perfil expirar
+  - origem: sessao Claude Code
+  - chave: sessao:perfil-ui-runner
