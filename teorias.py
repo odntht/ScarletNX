@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 # teorias.py: the theories of option 7 of the Etapas menu (Fernando, 2026-11-05). A theory is teorias/<name>.txt:
-#   titulo: the menu line            tipo: ini | recompile | app
+#   titulo: the menu line            tipo: ini | recompile | app | runtime
 #   variantes: k=v [k=v] | k=v ...   desempenho: 0 | 1 (default 0)     corridas: N (default 5, at least 3)
 # The first variant is the base. A variant of tipo app is one modo=jit|estatico|livecontainer (2026-11-06), and its
-# corridas must be even (the serpentine order of etapas/teoria.sh is balanced only then). Commands:
+# corridas must be even (the serpentine order of etapas/teoria.sh is balanced only then). An item of a variant of tipo
+# runtime (2026-11-06) is base, a setting k=v, env:NAME=VALUE (the environment of the run) or patch:NAME
+# (teorias/patches/NAME.patch, on the runtime source, a build for each variant) or pcs:ADDR[,ADDR] (the hook of
+# step 6d: a build with pcs-at.patch and a recompile with SNX_PROBE_PCS, the registers logged before each address).
+# Optional fields:
+#   segundos: N (the length of a run, 60 or 90 by default)   sinal: REGEX (the lines of game.log that match, for each
+#   run: a progress count, such as the new textures of a scene after a loading screen). Commands:
 #   teorias.py lista                    name<TAB>titulo of each valid theory, an error on stderr for each bad one
 #   teorias.py le NAME                  the fields as shell assignments (TEO_*), for eval
-#   teorias.py medidas RUNDIR DESEMP    RUNDIR/medidas.json from RUNDIR/game.log and RUNDIR/game.scan.json
+#   teorias.py medidas RUNDIR DESEMP [SINAL]  RUNDIR/medidas.json from RUNDIR/game.log and RUNDIR/game.scan.json
 #   teorias.py relatorio DIR            DIR/RELATORIO.md from DIR/teoria.txt, DIR/<variant>/variante.json, r*/medidas.json
 #   teorias.py teste                    the self-test (asserts), silent when it passes
 # SNX_TEORIAS is the folder of the theories (teorias/ beside this file). SNX_SETTINGS is the settings.txt whose keys a
-# variant may use (the one of ~/snx-lab/wt-main).
+# variant may use (those of ~/snx-lab/wt-main and wt-switch2, separated by ':').
 import hashlib
 import json
 import os
@@ -20,8 +26,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
-SETTINGS = os.environ.get("SNX_SETTINGS") or os.path.expanduser("~/snx-lab/wt-main/src/nx/runtime/settings.txt")
-CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas"}
+# the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
+SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
+    os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2"))
+CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal"}
+PATCHES = os.path.join(DIR, "patches")
+ENV = re.compile(r"[A-Z_][A-Z0-9_]*=\S+")
 WARMUP_S = 30          # a speed theory skips the perf: lines of the loading screens
 FPS_PCT = 5.0          # the noise rule: the smallest difference that the report marks
 FP_MIB = 100
@@ -35,10 +45,13 @@ MODOS = ("jit", "estatico", "livecontainer")
 
 
 def chaves_validas():
-    try:
-        return {m.group(1) for m in re.finditer(r"^\s*key\s+(\S+)", open(SETTINGS, encoding="utf-8").read(), re.M)}
-    except OSError:
-        return None    # no settings.txt: no check of the keys
+    ks = None
+    for f in SETTINGS.split(os.pathsep):
+        try:
+            ks = (ks or set()) | {m.group(1) for m in re.finditer(r"^\s*key\s+(\S+)", open(f, encoding="utf-8").read(), re.M)}
+        except OSError:
+            pass
+    return ks    # None with no settings.txt: no check of the keys
 
 
 def pasta(i, variante):
@@ -59,8 +72,16 @@ def le(path):
     for k in ("titulo", "tipo", "variantes"):
         if not t.get(k):
             raise ValueError("falta o campo %s" % k)
-    if t["tipo"] not in ("ini", "recompile", "app"):
-        raise ValueError("tipo %r: so ini, recompile ou app" % t["tipo"])
+    if t["tipo"] not in ("ini", "recompile", "app", "runtime"):
+        raise ValueError("tipo %r: so ini, recompile, app ou runtime" % t["tipo"])
+    s = t.get("segundos", "")
+    if s and (not s.isdigit() or not 20 <= int(s) <= 1800):
+        raise ValueError("segundos %r: de 20 a 1800" % s)
+    if t.get("sinal"):
+        try:
+            re.compile(t["sinal"])
+        except re.error as e:
+            raise ValueError("sinal %r: %s" % (t["sinal"], e))
     t["desempenho"] = t.get("desempenho", "0")
     if t["desempenho"] not in ("0", "1"):
         raise ValueError("desempenho %r: so 0 ou 1" % t["desempenho"])
@@ -82,6 +103,21 @@ def le(path):
         return t
     for v in vs:
         for kv in v.split():
+            if t["tipo"] == "runtime":
+                if kv == "base":
+                    continue
+                if kv.startswith("env:"):
+                    if not ENV.fullmatch(kv[4:]):
+                        raise ValueError("variante %r: %s nao e env:NOME=VALOR" % (v, kv))
+                    continue
+                if kv.startswith("pcs:"):
+                    if not re.fullmatch(r"[0-9a-f]+(,[0-9a-f]+)*", kv[4:]):
+                        raise ValueError("variante %r: %s nao e pcs:ENDERECO[,ENDERECO] em hex" % (v, kv))
+                    continue
+                if kv.startswith("patch:"):
+                    if not os.path.isfile(os.path.join(PATCHES, kv[6:] + ".patch")):
+                        raise ValueError("variante %r: sem o arquivo patches/%s.patch" % (v, kv[6:]))
+                    continue
             k, sep, val = kv.partition("=")
             if not sep or not k or not val:
                 raise ValueError("variante %r: cada item e chave=valor" % v)
@@ -104,16 +140,17 @@ def lista():
 def le_cmd(nome):
     t = le(os.path.join(DIR, nome + ".txt"))
     q = shlex.quote
-    print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d" % (
-        q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"]))
+    print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d TEO_SEGUNDOS=%s TEO_SINAL=%s" % (
+        q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"], t.get("segundos", ""), q(t.get("sinal", ""))))
     print("TEO_VARIANTES=(%s)" % " ".join(q(v) for v in t["variantes"]))
     print("TEO_PASTAS=(%s)" % " ".join(q(pasta(i, v)) for i, v in enumerate(t["variantes"])))
     if t["tipo"] == "app":
         print("TEO_MODOS=(%s)" % " ".join(v.partition("=")[2] for v in t["variantes"]))
 
 
-def medidas(rundir, desemp):
-    fps, fp, t_fail, mem0 = [], [], None, None
+def medidas(rundir, desemp, sinal=""):
+    fps, fp, t_fail, mem0, nsinal = [], [], None, None, 0
+    rs = re.compile(sinal) if sinal else None
     log = os.path.join(rundir, "game.log")
     for m in map(TS.match, open(log, encoding="utf-8", errors="replace")) if os.path.exists(log) else []:
         if not m:
@@ -127,6 +164,8 @@ def medidas(rundir, desemp):
             t_fail = int(t)
         if mem0 is None and (m0 := MEM0.search(text)):
             mem0 = int(m0.group(1))
+        if rs and rs.search(text):
+            nsinal += 1
     # the iPhone: the game.log read from the container stops after about 50 s, and the whole run is in the day's
     # console log (2026-11-05). console-run.log is its part from the last "ScarletNX starts". Its lines have no time,
     # so a speed theory skips the perf: lines of the loading screens by their frame count (1 shown or fewer)
@@ -168,6 +207,8 @@ def medidas(rundir, desemp):
     d = {"fps": round(sum(fps) / len(fps), 1) if fps else None,
          "footprint_pico_mib": max(fp) if fp else None,
          "falha": falha, "sem_log": not os.path.exists(log)}
+    if rs:
+        d["sinal"] = nsinal
     # tipo app (2026-11-06): the build and the inis of the run, so that the report can warn about two builds or two inis
     inis = [os.path.join(rundir, n) for n in ("game.ini", "settings.ini") if os.path.exists(os.path.join(rundir, n))]
     if mem0 is not None or scan.get("build") or inis:
@@ -221,7 +262,7 @@ def relatorio(d):
         fal = [m["falha"] for m in ms if m.get("falha")]
         linhas.append((v, len(ms), fps, fp, fal, meta, ms))
         if base is None:
-            base = (fps, fp)
+            base = (fps, fp, [m["sinal"] for m in ms if m.get("sinal") is not None])
     out = ["# Teoria: %s" % t["titulo"], "",
            "- tipo: %s, desempenho: %s, corridas por variante: %d" % (t["tipo"], t["desempenho"], t["corridas"]),
            "- a base e a primeira variante. Uma celula so ganha marca com %d corridas boas nos dois lados, faixas que "
@@ -231,6 +272,13 @@ def relatorio(d):
     app = t["tipo"] == "app"
     if app:
         out[-2] += " build | memoria no inicio (MiB) |"
+        out[-1] += "---|---|"
+    sinal = bool(t.get("sinal"))
+    if sinal:
+        out.insert(-2, "- sinal: as linhas do game.log que casam com `%s`, por corrida (a marca pede uma diferenca de 1 "
+                       "linha ou mais)" % t["sinal"])
+        out.insert(-2, "")
+        out[-2] += " sinal | vs base |"
         out[-1] += "---|---|"
     for i, (v, n, fps, fp, fal, meta, ms) in enumerate(linhas):
         vf = "base" if i == 0 else marca(base[0], fps, limiar_pct=FPS_PCT)
@@ -245,7 +293,9 @@ def relatorio(d):
             meta.get("recompile_s", "-"), meta.get("tamanho_mib", "-")) + (
             " %s | %s |" % (", ".join(sorted({m["build"] for m in ms if m.get("build")})) or "-",
                             faixa([m["memoria_inicio_mib"] for m in ms if m.get("memoria_inicio_mib") is not None]))
-            if app else ""))
+            if app else "") + (
+            " %s | %s |" % (faixa(sv), "base" if i == 0 else marca(base[2], sv, limiar_abs=1))
+            if sinal and (sv := [m["sinal"] for m in ms if m.get("sinal") is not None]) is not None else ""))
     if app:
         for campo, texto in (("build", "builds diferentes: a diferenca pode ser do build, nao do modo"),
                              ("ini_sha", "inis diferentes (o ini do jogo ou o settings.ini): a diferenca pode ser do ini, nao do modo")):
@@ -296,6 +346,39 @@ def teste():
         assert "| `modo=jit` | 1 (fps em 1) | 30.0 (30.0-30.0) | base |" in r and "| A | 4088.0 (4088.0-4088.0) |" in r, r
         tab = [l for l in r.splitlines() if l.startswith("|")]
         assert len({l.count("|") for l in tab}) == 1, tab   # the header, the line under it and the rows: one width
+        # tipo runtime (2026-11-06): base, env:, patch: and settings in one variant, segundos and sinal
+        global PATCHES
+        PATCHES = os.path.join(d, "patches")
+        os.makedirs(PATCHES)
+        open(os.path.join(PATCHES, "p1.patch"), "w").write("")
+        def teo_rt(texto):
+            p = os.path.join(d, "t.txt")
+            open(p, "w").write("titulo: t\ntipo: runtime\n" + texto)
+            return le(p)
+        t = teo_rt("variantes: base | patch:p1 env:SDL_AUDIO_DRIVER=dummy\nsegundos: 180\nsinal: texture of format\n")
+        assert t["variantes"] == ["base", "patch:p1 env:SDL_AUDIO_DRIVER=dummy"] and t["segundos"] == "180", t
+        assert teo_rt("variantes: base | pcs:9f0e2a4,87f97f0\n")["variantes"][1] == "pcs:9f0e2a4,87f97f0"
+        for ruim in ("variantes: base | patch:nada\n", "variantes: base | pcs:0x9f0e2a4\n", "variantes: base | env:x\n", "variantes: base | env:A=1\nsegundos: 5\n",
+                     "variantes: base | env:A=1\nsinal: (\n"):
+            try:
+                teo_rt(ruim)
+            except ValueError:
+                continue
+            raise AssertionError("aceitou: %r" % ruim)
+        open(os.path.join(d, "r", "game.log"), "a").write("[  50.00] nvn: the first texture of format 3\n[  51.00] nvn: the first texture of format 9\n")
+        assert medidas(os.path.join(d, "r"), "0", "texture of format")["sinal"] == 2
+        assert "sinal" not in medidas(os.path.join(d, "r"), "0")
+        res2 = os.path.join(d, "res2")
+        os.makedirs(res2)
+        open(os.path.join(res2, "teoria.txt"), "w").write("titulo: t\ntipo: runtime\nvariantes: base | env:A=1\nsinal: x\n")
+        for i, v, ns in ((0, "base", (3, 3, 4)), (1, "env:A=1", (9, 10, 9))):
+            for k, n in enumerate(ns):
+                os.makedirs(os.path.join(res2, pasta(i, v), "r%d" % k))
+                json.dump({"sinal": n}, open(os.path.join(res2, pasta(i, v), "r%d" % k, "medidas.json"), "w"))
+        with contextlib.redirect_stdout(io.StringIO()):
+            relatorio(res2)
+        r = open(os.path.join(res2, "RELATORIO.md")).read()
+        assert "| codigo (MiB) | sinal | vs base |" in r and "**MAIS ALTO +6.0** |" in r, r
 
 
 def main(a):
@@ -304,8 +387,8 @@ def main(a):
             lista()
         elif a[:1] == ["le"] and len(a) == 2:
             le_cmd(a[1])
-        elif a[:1] == ["medidas"] and len(a) == 3:
-            medidas(a[1], a[2])
+        elif a[:1] == ["medidas"] and len(a) in (3, 4):
+            medidas(*a[1:])
         elif a[:1] == ["relatorio"] and len(a) == 2:
             relatorio(a[1])
         elif a == ["teste"]:

@@ -109,7 +109,6 @@ teo_app_poe() {
     teo_marca_app "$(sed -n 1p "$TEO_APP_MARCA")" "$app"
 }
 
-
 # teo_restaura: the base state back, from the markers. The Mac marker on any target (it is local), the iPhone marker
 # only on an iPhone pass (it needs the phone)
 teo_restaura() {
@@ -150,7 +149,37 @@ teo_restaura() {
         fi
     fi
     [ "$TARGET" = ios ] && exp_restaura
+    # tipo runtime: a wt-test volta limpa, na base (a proxima passada faz o checkout dela)
+    [ -n "${TEO_TESTE_SUJO:-}" ] && limpa_teste && TEO_TESTE_SUJO=""
     return 0
+}
+
+# teo_build_runtime PASTA ITENS...: tipo runtime, o runtime de macOS da base (SRC) mais os patch:NOME dos ITENS, na
+# wt-test desta plataforma (a trava da teoria e a das passadas, entao nenhuma passada usa a wt-test agora). O binario fica
+# em PASTA/scarletnx. O ABI do patch tem de ser o do jogo. So um pcs:ENDERECOS recompila o jogo (teo_recompila_pcs)
+teo_build_runtime() {
+    local pasta=$1 kv abi
+    shift
+    TEO_TESTE_SUJO=1
+    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" ||
+        { erro "Teoria: nao pus a wt-test ($TESTE) na base."; return 1; }
+    for kv in "$@"; do
+        case $kv in
+        patch:*)
+            git -C "$TESTE" apply --recount "$HERE/teorias/patches/${kv#patch:}.patch" 2>> "$pasta/patch.txt" ||
+                { erro "Teoria: o ${kv#patch:}.patch nao aplica na base ($pasta/patch.txt)."; return 1; } ;;
+        pcs:*)   # o gancho da etapa 6d: o runtime loga os registradores antes de cada endereco (o recompile vem depois)
+            git -C "$TESTE" apply --recount "$(probe_patch pcs-at)" 2>> "$pasta/patch.txt" ||
+                { erro "Teoria: o pcs-at.patch nao aplica na base ($pasta/patch.txt)."; return 1; } ;;
+        esac
+    done
+    abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    [ "$abi" = "$abi_src" ] || { erro "Teoria: o patch muda o SNX_ABI ($abi_src para $abi). Isso pede o tipo recompile."; return 1; }
+    wait_machine_free
+    (cd "$TESTE" && antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$pasta/build.txt" 2>&1 < /dev/null ||
+        { erro "Teoria: o build de $* falhou ($pasta/build.txt)."; return 1; }
+    cp -c "$TESTE/build/macos/scarletnx" "$pasta/scarletnx" || { erro "Teoria: nao guardei o runtime de $*."; return 1; }
 }
 
 # teo_ini_ios GID SEGUNDOS KV...: one iPhone run with the keys in the game ini, and the ini of before after it
@@ -177,14 +206,36 @@ teo_ini_ios() {
     rm -rf "$tmp"
 }
 
+# teo_recompila_pcs PASTA GID ENDERECOS: tipo runtime com pcs: (2026-11-06), o jogo recompilado com o gancho da etapa
+# 6d (SNX_PROBE_PCS) a partir da wt-test, que ja tem o pcs-at.patch. O codigo fica em PASTA/code. A base do Mac fica
+# antes em $g.teoria-base, com a marca TEO_MAC_MARCA: teo_restaura devolve o codigo sem o gancho no fim
+teo_recompila_pcs() {
+    local pasta=$1 gid=$2 pcs=$3
+    if [ ! -s "$TEO_MAC_MARCA" ]; then
+        [ -f "$g/${gid}_code.so" ] || { erro "Teoria: sem o jogo de macOS em $g. Rode o jogo uma vez no Mac antes."; return 1; }
+        rm -rf "$g.teoria-base"
+        cp -cR "$g" "$g.teoria-base" || { erro "Teoria: nao copiei a base de $g."; return 1; }
+        printf '%s %s\n' "$gid" "$g.teoria-base" > "$TEO_MAC_MARCA"
+    fi
+    wait_machine_free; antes_de_pesar "a recompilacao"
+    info "Teoria: recompilando $gid com o gancho em $pcs (de 4 a 60 minutos)..."
+    (SRC=$TESTE SNX_PROBE_PCS=$pcs nice -n 10 "$HERE/recompila-mac.sh" "$gid") > "$pasta/recompile.txt" 2>&1 < /dev/null ||
+        { erro "Teoria: o recompile com o gancho falhou ($pasta/recompile.txt)."; return 1; }
+    grep -q 'SNX_PROBE_PCS has' "$pasta/recompile.txt" || { erro "Teoria: o recompilador nao leu o SNX_PROBE_PCS ($pasta/recompile.txt)."; return 1; }
+    rm -rf "$pasta/code"; cp -cR "$g" "$pasta/code" || { erro "Teoria: nao guardei o codigo com o gancho."; return 1; }
+}
+
 # etapa_teoria NOME JOGO RES
 etapa_teoria() {
     local nome=$1 gid res=$3 i r kv pasta rd dir t0 t_ini tam abi_src abi g="" packs secs lim
     local args=() extra=()
     gid=$(game_id "$2") || { erro "Jogo desconhecido: $2"; return 1; }
     eval "$(python3 -I "$HERE/teorias.py" le "$nome")" || return 1
-    case $TARGET in ios | macos) ;; *) erro "Teoria: so iPhone ou macOS na versao 1, nao $TARGET."; return 1 ;; esac
-    is_sw2 "$gid" && { erro "Teoria: o Switch 2 fica fora da versao 1."; return 1; }
+    case $TARGET in ios | macos) ;; *) erro "Teoria: so iPhone ou macOS, nao $TARGET."; return 1 ;; esac
+    # o Switch 2 (2026-11-06): so no Mac, com a base, o home e a trava dele (SNX_SW2=1 do testar-teorias.sh, lib/config.sh)
+    is_sw2 "$gid" && [ "$TARGET" != macos ] && { erro "Teoria: o Switch 2 roda so no Mac."; return 1; }
+    is_sw2 "$gid" && [ "${SNX_SW2:-0}" != 1 ] && { erro "Teoria: um jogo de Switch 2 pede SNX_SW2=1 (rode pelo testar-teorias.sh)."; return 1; }
+    [ "$TEO_TIPO" = runtime ] && [ "$TARGET" != macos ] && { erro "Teoria: o tipo runtime roda so no Mac por enquanto."; return 1; }
     [ "$TEO_TIPO" = app ] && [ "$TARGET" != ios ] && { erro "Teoria: o tipo app roda so no iPhone, nao em $TARGET."; return 1; }
     TEO_RES=$res
     mkdir -p "$res"
@@ -197,6 +248,7 @@ etapa_teoria() {
     # loading screens pass more frames than at 10 to 30 fps, and its presses land early: on 2026-11-05 the game-A
     # stayed in the hair menu. 30 is the iOS goal, and the roteiro holds at 10, 15 and 30
     [ "$TEO_DESEMPENHO" = 1 ] && secs=90 lim=${SNX_TEO_FPS:-0}
+    [ -n "${TEO_SEGUNDOS:-}" ] && secs=$TEO_SEGUNDOS
     export SNX_JOGA=1
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
     info "Teoria $nome ($TEO_TITULO): $TARGET, $gid, ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $secs s"
@@ -247,6 +299,29 @@ etapa_teoria() {
             printf '{"recompile_s": %d, "tamanho_mib": %s}\n' $(( $(date +%s) - t0 )) "$(awk -v k="$tam" 'BEGIN{printf "%.1f", k/1024}')" > "$pasta/variante.json"
         done
     fi
+    # 1b. tipo runtime: um build de cada variante, a base tambem, quando uma variante tem um patch: ou um pcs:. Um pcs:
+    # tambem recompila o jogo com o gancho, e as outras variantes rodam com o codigo da base
+    local rt_patch="" rt_pcs="" rt pcs
+    if [ "$TEO_TIPO" = runtime ]; then
+        for i in "${!TEO_VARIANTES[@]}"; do
+            case " ${TEO_VARIANTES[$i]} " in *" patch:"* | *" pcs:"*) rt_patch=1 ;; esac
+            case " ${TEO_VARIANTES[$i]} " in *" pcs:"*) rt_pcs=1 ;; esac
+        done
+        [ -n "$rt_pcs" ] && g=$DATA/recompiled/$gid
+        if [ -n "$rt_patch" ]; then
+            for i in "${!TEO_VARIANTES[@]}"; do
+                pasta=$res/${TEO_PASTAS[$i]}; mkdir -p "$pasta"
+                info "Teoria: o runtime da variante ${TEO_VARIANTES[$i]} (de 2 a 20 minutos)..."
+                t0=$(date +%s)
+                # shellcheck disable=SC2086
+                teo_build_runtime "$pasta" ${TEO_VARIANTES[$i]} || return 1
+                pcs=""; for kv in ${TEO_VARIANTES[$i]}; do case $kv in pcs:*) pcs=${pcs:+$pcs,}${kv#pcs:} ;; esac; done
+                [ -z "$pcs" ] || teo_recompila_pcs "$pasta" "$gid" "$pcs" || return 1
+                printf '{"recompile_s": "build %d"}\n' $(( $(date +%s) - t0 )) > "$pasta/variante.json"
+            done
+            [ -n "${TEO_TESTE_SUJO:-}" ] && limpa_teste && TEO_TESTE_SUJO=""
+        fi
+    fi
     # 2. as corridas, alternadas entre as variantes. O tipo app vai e volta (v0 v1 v2, v2 v1 v0): na virada o mesmo
     # modo roda duas vezes, e o app nao muda. Com corridas par (teorias.py), a posicao media de cada variante e a mesma
     local ordem
@@ -267,10 +342,25 @@ etapa_teoria() {
                     # jogar_mac recompila a base por cima de um codigo de outro ABI: a variante nunca roda assim
                     abi=$(head -1 "$g/$gid.abi" 2>/dev/null)
                     [ "$abi" = "$abi_src" ] || { erro "Teoria: o codigo de ${TEO_VARIANTES[$i]} e do ABI ${abi:-?}, o runtime do $abi_src."; return 1; }
+                    jogar_local "$gid" "$secs" "$TOOLS" "${extra[@]}"
+                elif [ "$TEO_TIPO" = runtime ]; then
+                    # base nada, env:K=V no ambiente desta corrida so (o subshell), patch: no runtime do build 1b
+                    local envs=()
+                    for kv in ${TEO_VARIANTES[$i]}; do
+                        case $kv in base | patch:* | pcs:*) ;; env:*) envs+=("${kv#env:}") ;; *) extra+=("--$kv") ;; esac
+                    done
+                    if [ -n "$rt_pcs" ]; then   # o codigo com o gancho, ou o da base
+                        rm -rf "$g"
+                        if [ -d "$pasta/code" ]; then cp -cR "$pasta/code" "$g"; else cp -cR "$g.teoria-base" "$g"; fi ||
+                            { erro "Teoria: nao pus o codigo de ${TEO_VARIANTES[$i]} no lugar."; return 1; }
+                    fi
+                    rt=$TOOLS/build/macos/scarletnx
+                    [ -n "$rt_patch" ] && rt=$pasta/scarletnx
+                    ( [ ${#envs[@]} -gt 0 ] && export "${envs[@]}"; jogar_mac "$gid" "$secs" "$rt" "${extra[@]}" )
                 else
                     for kv in ${TEO_VARIANTES[$i]}; do extra+=("--$kv"); done
+                    jogar_local "$gid" "$secs" "$TOOLS" "${extra[@]}"
                 fi
-                jogar_local "$gid" "$secs" "$TOOLS" "${extra[@]}"
                 dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-mac/ 2>/dev/null | head -1)
             else
                 if [ "$TEO_TIPO" = recompile ]; then
@@ -307,7 +397,7 @@ etapa_teoria() {
             else
                 aviso "Teoria: a corrida $r de ${TEO_VARIANTES[$i]} nao deu log novo. Ela conta como sem valor."
             fi
-            python3 -I "$HERE/teorias.py" medidas "$rd" "$TEO_DESEMPENHO" > /dev/null
+            python3 -I "$HERE/teorias.py" medidas "$rd" "$TEO_DESEMPENHO" "${TEO_SINAL:-}" > /dev/null
         done
     done
     teo_restaura

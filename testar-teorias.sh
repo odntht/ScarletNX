@@ -14,12 +14,18 @@ case $TARGET in ios | macos) ;; *) echo "TARGET e ios ou macos, nao $TARGET"; ex
 python3 -I "$HERE/teorias.py" le "$TEORIA" > /dev/null || exit 2
 id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO"; exit 2; }
 export TARGET
+# um jogo de Switch 2 (2026-11-06): a base wt-switch2, o home-sw2 e a trava .lock-sw2, como a opcao 5 (lib/config.sh)
+trava=$TARGET
+if is_sw2 "$id"; then
+    [ "$TARGET" = macos ] || { echo "O Switch 2 roda so no Mac"; exit 2; }
+    export SNX_SW2=1; trava=sw2
+fi
 caffeinate -dimsu -w $$ &
 . "$HERE/lib/trava.sh"
-toma_trava "$TARGET" "$(basename "$0") $TARGET $id $TEORIA"
+toma_trava "$trava" "$(basename "$0") $TARGET $id $TEORIA"
 trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
 # o Switch 2 roda no mesmo Mac com outra trava (.lock-sw2): uma teoria do Mac espera ele terminar
-while [ "$TARGET" = macos ] && [ -d "$HERE/testes/.lock-sw2" ] &&
+while [ "$trava" = macos ] && [ -d "$HERE/testes/.lock-sw2" ] &&
     kill -0 "$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock-sw2/dono" 2>/dev/null | cut -d' ' -f2)" 2>/dev/null; do
     echo "$(date +%H:%M) esperando a passada do Switch 2 no Mac: $(cat "$HERE/testes/.lock-sw2/dono" 2>/dev/null)"; sleep 300
 done
@@ -27,7 +33,7 @@ res=$HERE/teorias/resultados/$TEORIA/$(date +%Y-%m-%d_%H%M)-$TARGET-$id
 mkdir -p "$res"
 echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"
 . "$HERE/base_main.sh"
-atualiza_main "$res/passada.log" || exit 1
+[ "${SNX_SW2:-0}" = 1 ] || atualiza_main "$res/passada.log" || exit 1
 AUTO=1 "$HERE/snx-etapas.sh" --teoria "$TEORIA" "$id" "$res" 2>&1 | tee >(perl "$HERE/lib/hora.pl" >> "$res/passada.log")
 rc=${PIPESTATUS[0]}
 if [ -s "$res/RELATORIO.md" ]; then

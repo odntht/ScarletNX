@@ -145,13 +145,18 @@ plataforma() {
             if [ "$TEO_TIPO" = app ]; then
                 alvo=ios
             else
-                menu "Onde testar a teoria?" "iPhone" "macOS" "Voltar"
-                case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) continue ;; esac
+                # o Switch 2 no Mac (2026-11-06): a base wt-switch2 e o home-sw2, como a opcao 5
+                menu "Onde testar a teoria?" "iPhone" "macOS" "Switch 2 (no Mac)" "Voltar"
+                case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; 3) alvo=sw2 ;; *) continue ;; esac
             fi
-            if [ "$alvo" = ios ]; then titulo_mais iOS; else titulo_mais MacOS; fi
-            escolhe_jogo || continue
-            local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90
-            info "Estimativa: ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $s s = $(( ${#TEO_VARIANTES[@]} * TEO_CORRIDAS * (s + 60) / 60 )) min com a espera de cada corrida$([ "$TEO_TIPO" = recompile ] && printf ', mais de 4 a 60 min por recompile (o tempo depende do tamanho do jogo)')$([ "$alvo" = ios ] && [ "$TEO_TIPO" = recompile ] && printf ', mais uns 2 min para por o codigo de cada corrida no iPhone')."
+            if [ "$alvo" = sw2 ]; then
+                titulo_mais "Switch 2"; escolhe_jogo_sw2 || continue; alvo=macos
+            else
+                if [ "$alvo" = ios ]; then titulo_mais iOS; else titulo_mais MacOS; fi
+                escolhe_jogo || continue
+            fi
+            local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90; [ -n "${TEO_SEGUNDOS:-}" ] && s=$TEO_SEGUNDOS
+            info "Estimativa: ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $s s = $(( ${#TEO_VARIANTES[@]} * TEO_CORRIDAS * (s + 60) / 60 )) min com a espera de cada corrida$([ "$TEO_TIPO" = recompile ] && printf ', mais de 4 a 60 min por recompile (o tempo depende do tamanho do jogo)')$([ "$TEO_TIPO" = runtime ] && printf ', mais de 2 a 20 min por build quando uma variante tem patch:')$([ "$alvo" = ios ] && [ "$TEO_TIPO" = recompile ] && printf ', mais uns 2 min para por o codigo de cada corrida no iPhone')."
             SEM_SENHA="" SEM_JIT=""
             [ "$alvo" = ios ] && [ "$TEO_TIPO" != app ] && escolhe_senha
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-teorias.sh" "$alvo" "$JOGO" "$teo"

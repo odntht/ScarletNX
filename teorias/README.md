@@ -16,12 +16,16 @@ corridas: 5
 ```
 
 - `titulo`: a linha do menu.
-- `tipo`: `ini` (settings do runtime) ou `recompile` (settings do recompile, cada variante recompila o jogo uma vez).
+- `tipo`: `ini` (settings do runtime), `recompile` (settings do recompile, cada variante recompila o jogo uma vez),
+  `app` (os jeitos de rodar no iPhone, abaixo) ou `runtime` (patch, ambiente e gancho, abaixo).
 - `variantes`: separadas por ` | `. Uma variante pode ter mais de um `chave=valor`, separados por espaco. A primeira e a
-  base. Cada chave tem de estar no `settings.txt` da wt-main.
+  base. Cada chave tem de estar no `settings.txt` da wt-main ou da wt-switch2.
 - `desempenho`: 1 = teste de velocidade (sem limite de fps, 90 s, o fps sem os primeiros 30 s). 0 (padrao) = os limites
   de sempre (15 no Mac, 10 no iPhone) e 60 s.
 - `corridas`: corridas por variante, 5 por padrao, no minimo 3.
+- `segundos` (opcional): a duracao de cada corrida, de 20 a 1800. Sem ele, 60 ou 90 s.
+- `sinal` (opcional): uma regex. Cada corrida conta as linhas do game.log que casam, e o relatorio compara a conta com
+  a da base. Serve para medir progresso, como as texturas e os shaders novos de uma cena depois do loading.
 
 `python3 teorias.py lista` mostra as teorias validas e o erro de cada uma que nao e.
 
@@ -67,6 +71,36 @@ Antes da passada, uma vez:
 A passada confere tudo isso antes da primeira corrida, e tambem a validade da assinatura de cada app. A assinatura do
 LiveContainer nao entra na conferencia: com ela vencida, as corridas dele saem "sem log".
 
+## O tipo runtime: patch, ambiente e gancho (2026-11-06)
+
+So no Mac (macOS e Switch 2). Cada item de uma variante e um destes:
+
+- `base`: nada.
+- `chave=valor`: um setting do runtime, como no tipo `ini`.
+- `env:NOME=VALOR`: uma variavel de ambiente so daquela corrida (`env:SDL_AUDIO_DRIVER=dummy`).
+- `patch:NOME`: o `teorias/patches/NOME.patch` (um `git diff` do codigo do ScarletNX) na base. Com um `patch:` ou um
+  `pcs:` na teoria, cada variante ganha um build do runtime na wt-test da plataforma, a base tambem. Um patch que muda o
+  `SNX_ABI` e recusado: isso e o tipo `recompile`.
+- `pcs:ENDERECO[,ENDERECO]`: o gancho da etapa 6d. O build leva o `pcs-at.patch` (`probes/switch2/` no Switch 2), e o
+  jogo e recompilado com `SNX_PROBE_PCS` (uns 4 min no game-B). O runtime loga os registradores antes de cada endereco
+  (`probe: at pc ...`). As outras variantes rodam com o codigo da base, e o codigo sem o gancho volta no fim.
+
+```
+titulo: Switch 2: AudioOut comeca no primeiro append (sem Start)
+tipo: runtime
+variantes: base | patch:sw2-audout-start-no-append
+segundos: 120
+corridas: 3
+sinal: nvn: the first texture of format|shaders found|\[undeclared\]
+```
+
+## O Switch 2
+
+No menu, "Onde testar a teoria?" tem "Switch 2 (no Mac)". A teoria usa a base wt-switch2, o home-sw2 e a trava
+`.lock-sw2`, como a opcao 5, e nao atualiza a wt-main. Os `--docked=0` e similares fixos do lab (`SW2_ARGS`) cedem ao
+setting da variante. As teorias `sw2-*.txt` sao os leads do loading de um jogo de Switch 2.
+
 ## Fora da versao 1
 
-Os tipos `patch` e `branch`, o simulador, o mini-server, o Switch 2 e a memoria no Mac (o log do Mac nao tem footprint).
+O tipo `branch`, o simulador, o mini-server, o tipo `runtime` no iPhone e a memoria no Mac (o log do Mac nao tem
+footprint).

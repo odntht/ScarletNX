@@ -1,11 +1,11 @@
 == lista
 teorias: chave-ruim.txt: variante 'nada=1': a chave nada nao esta no settings.txt
-teorias: tipo-ruim.txt: tipo 'x': so ini, recompile ou app
+teorias: tipo-ruim.txt: tipo 'x': so ini, recompile, app ou runtime
 teorias: uma-corrida.txt: corridas '1': pelo menos 3
 boa	Nivel de otimizacao
 saida: 0
 == le boa
-TEO_TITULO='Nivel de otimizacao' TEO_TIPO=recompile TEO_DESEMPENHO=1 TEO_CORRIDAS=3
+TEO_TITULO='Nivel de otimizacao' TEO_TIPO=recompile TEO_DESEMPENHO=1 TEO_CORRIDAS=3 TEO_SEGUNDOS= TEO_SINAL=''
 TEO_VARIANTES=(opt=2 'opt=s resolution=0.5' opt=z)
 TEO_PASTAS=(v0-opt_2 v1-opt_s_resolution_0.5 v2-opt_z)
 saida: 0

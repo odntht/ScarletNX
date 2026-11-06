@@ -195,10 +195,11 @@ jogar_mac() {
     # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
     # nao ha o que medir (Fernando, 2026-11-01)
     if is_sw2 "$gid"; then
-        local sw2=() lim=15
+        local sw2=() lim=15 fixos=()
         for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
-        # shellcheck disable=SC2086
-        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim $SW2_ARGS --shot_every=15
+        # a key that the caller gives (a theory variant, docked=1) wins over the same key of SW2_ARGS (2026-11-06)
+        for a in $SW2_ARGS; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
+        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"} --shot_every=15
     fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then

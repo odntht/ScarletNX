@@ -1,5 +1,5 @@
 # lib/trava.sh: the pass lock of a platform, shared by testar-prs.sh and testar-teorias.sh (2026-11-05). Source it.
-# toma_trava TARGET DONO: waits for testes/.lock (macos), .lock-ios, .lock-sim or .lock-mini, takes it and writes DONO
+# toma_trava TARGET DONO: waits for testes/.lock (macos), .lock-ios, .lock-sim, .lock-mini or .lock-sw2 (sw2), takes it and writes DONO
 # with the PID into its file dono. A lock whose PID is gone is stale, and it goes. Sets LOCK. The caller frees it in its
 # EXIT trap: rm -f "$LOCK/dono"; rmdir "$LOCK"
 toma_trava() {
@@ -8,6 +8,7 @@ toma_trava() {
     [ "$1" = ios ] && LOCK=$HERE/testes/.lock-ios
     [ "$1" = sim ] && LOCK=$HERE/testes/.lock-sim
     [ "$1" = mini ] && LOCK=$HERE/testes/.lock-mini
+    [ "$1" = sw2 ] && LOCK=$HERE/testes/.lock-sw2
     mkdir -p "$HERE/testes"
     while ! mkdir "$LOCK" 2>/dev/null; do
         pid=$(grep -oE 'PID [0-9]+' "$LOCK/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
