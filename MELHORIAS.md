@@ -2556,6 +2556,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:numero-duplicado
   - categoria: Script
+  - tentativas: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: MELHORIAS.md)
 - **M282**, aberta: o caso probes-switch2 so confere as probes portadas, e nao as probes da main que o Switch 2 usa pelo probe_patch
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2566,6 +2567,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: sessao:probes-switch2-da-main
   - esperados: probes-switch2
   - categoria: SW2
+  - tentativas: 2 (a ultima: revisao: PROBLEM: testa-pipeline.sh:342 confere cada probe de probes/ só com `git apply --check --recount`. A rodada do Switch 2 aplica essas probes com fallback `-C1` (etapas/medir.sh:100, 106, 117 e `aplica_lab` em etapas/medir.sh:5-9). Com isso o caso mede outra coisa que a rodada, e testes-pipeline/probe)
 - **M283**, aberta: decidir: renovar o perfil de assinatura do runner de UI (XCUITest) do iPhone, que expirou
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2575,7 +2577,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:perfil-ui-runner
   - categoria: iOS
-- **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+- **M284**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do git diff exato do main.c e do src/nx/CMakeLists.txt de lá, com as linhas de contexto, e não dá pra mon): o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, raleigh)
   - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
