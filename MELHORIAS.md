@@ -1426,15 +1426,16 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:parar a feature com parou quando o passo falha por um erro do lab, em 
   - categoria: Script
-- **M156**, aberta: Gravar no relatorio o que cada passo da feature checou para dar PASSOU, porque a linha nao diz se o passo compilou, passou no ctest ou so aplicou.
+- **M156**, feita (commit 40c4f7d, pelo pipeline): Gravar no relatorio o que cada passo da feature checou para dar PASSOU, porque a linha nao diz se o passo compilou, passou no ctest ou so aplicou.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh, etapas/patch-teste.sh (antes: feature.py)
   - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:14
   - mudanca: Depois de PASSOU, adicionar as checagens feitas (aplica, compila, ctest) e o numero de linhas do diff. Usar o mesmo formato em todos os passos.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio o que cada passo da feature checou para dar passou
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  lib/experimentos.sh)
 - **M157**, aberta: Rodar o jogo de novo depois de refazer o app da base, porque o log da etapa 1 pode ser de uma run com o app do teste.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -2735,4 +2736,31 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - mudanca: No loop noturno, ler do diário da falha quantas rodadas do mesmo aviso terminaram sem nenhum patch testado. Se esse número passar de um limite, por exemplo 5, passar ao próximo jogo e gravar no relatório o motivo, em vez de começar outra rodada igual.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativa
+  - categoria: Script
+- **M300**, aberta: Para um aviso de formato de textura, mandar ao planejador o nome do formato 0 na tabela de formatos do runtime e os dados da textura da primeira vez que o aviso sai (endereço, largura, altura, quem pediu), para o plano saber se o formato vem de uma textura nula do jogo ou de uma tradução que falta.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:7
+  - mudanca: Quando o objetivo é um aviso que casa com 'texture format N', procurar no código do runtime a tabela ou o enum de formatos e pôr no prompt o nome da entrada N. Pôr também as linhas do game.log em volta da primeira ocorrência do aviso, com os campos do descritor da textura, numa seção 'fatos do aviso'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:para um aviso de formato de textura, mandar ao planejador o nome do fo
+  - categoria: Script
+- **M301**, aberta: Deixar o gerador responder de forma explícita que o aviso não tem correção no runtime, com o motivo, e gravar essa resposta no diário do aviso, para não contar a volta sem patch do modelo mais forte como uma tentativa que falhou por falta de força.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:12
+  - mudanca: Acrescentar ao prompt do gerador uma resposta válida 'SEM_CORRECAO: <motivo>' para o caso em que o aviso é esperado ou vem do dado do jogo. Quando a resposta começa com esse marcador, gravar o motivo na linha do relatório e no diário da falha com o tipo 'sem correcao', separado de 'sem patch'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:deixar o gerador responder de forma explícita que o aviso não tem corr
+  - categoria: Script
+- **M302**, aberta: Achar no histórico o primeiro commit da base em que o aviso aparece no log, e mandar ao planejador o intervalo de commits entre a última base sem o aviso e a primeira base com ele, para o plano partir de uma regressão conhecida.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:5
+  - mudanca: Para um objetivo de aviso, percorrer as runs antigas da mesma plataforma e do mesmo jogo, e registrar o commit da base de cada run e se o texto do aviso está no game.log. Gravar no scan a última base sem o aviso e a primeira base com ele, com o git log curto entre as duas, para o plan.py pôr isso no prompt.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:achar no histórico o primeiro commit da base em que o aviso aparece no
   - categoria: Script
