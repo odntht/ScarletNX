@@ -163,7 +163,24 @@ plataforma() {
             local nomes=() titulos=() n t teo alvo
             while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
             if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
-            menu "Qual ideia ou teste?" "${titulos[@]}" "Voltar"
+            # Fernando, 2026-11-06: as ideias do Switch 2 (teorias/sw2-*.txt) em fila, para deixar rodando sozinho
+            local sw2s=() k
+            for k in "${nomes[@]}"; do case $k in sw2-*) sw2s+=("$k") ;; esac; done
+            menu "Qual ideia ou teste?" "Todas as do Switch 2 em fila (${#sw2s[@]} ideias sw2-*, uma depois da outra)" \
+                "${titulos[@]}" "Voltar"
+            if [ "$ESCOLHA" = 1 ]; then
+                [ ${#sw2s[@]} -gt 0 ] || { aviso "Nenhuma ideia sw2-* valida."; pausa; continue; }
+                titulo_mais "Switch 2"; escolhe_jogo_sw2 || continue
+                info "Fila: ${sw2s[*]}. Cada uma leva de 15 a 60 min (as com patch: compilam um runtime por variante)."
+                local feitas=0 falhas=0
+                for k in "${sw2s[@]}"; do
+                    info "== ideia $((feitas + falhas + 1)) de ${#sw2s[@]}: $k"
+                    if bash "$HERE/testar-teorias.sh" macos "$JOGO" "$k"; then feitas=$((feitas + 1)); else falhas=$((falhas + 1)); fi
+                done
+                info "Fila do Switch 2: $feitas com relatorio, $falhas sem relatorio. Os relatorios: $HERE/teorias/resultados/<ideia>/"
+                pausa; continue
+            fi
+            ESCOLHA=$((ESCOLHA - 1))
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#nomes[@]} ] || continue
             teo=${nomes[$((ESCOLHA - 1))]}
             titulo_mais "$teo"

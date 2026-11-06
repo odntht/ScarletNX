@@ -367,6 +367,9 @@ etapa_teoria() {
             case " ${TEO_VARIANTES[$i]} " in *" patch:"* | *" pcs:"*) rt_patch=1 ;; esac
             case " ${TEO_VARIANTES[$i]} " in *" pcs:"*) rt_pcs=1 ;; esac
         done
+        # base: (2026-11-06): each variant builds on that commit, also a variant with no patch. Without this, a theory of
+        # settings or env: only ran the runtime of SRC, and the base: field changed nothing
+        [ -n "${TEO_BASE:-}" ] && rt_patch=1
         [ -n "$rt_pcs" ] && g=$DATA/recompiled/$gid
         if [ "$TARGET" = ios ]; then
             # one diff for each variant, the base too. The apps come in the runs, one install when the variant changes

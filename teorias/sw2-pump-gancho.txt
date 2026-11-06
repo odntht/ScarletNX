@@ -7,3 +7,4 @@ variantes: base | pcs:9f0e2a4
 segundos: 60
 corridas: 3
 sinal: probe: at pc 9f0e2a4 thread
+base: sw2

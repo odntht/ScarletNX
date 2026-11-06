@@ -6,3 +6,4 @@ variantes: base | patch:sw2-sem-stpl300 | patch:sw2-sem-sync-ack
 segundos: 120
 corridas: 3
 sinal: nvn: the first texture of format|shaders found|\[undeclared\]
+base: sw2

@@ -128,7 +128,9 @@ sinal: nvn: the first texture of format|shaders found|\[undeclared\]
 
 No menu, "Onde testar a teoria?" tem "Switch 2 (no Mac)". A teoria usa a base wt-switch2, o home-sw2 e a trava
 `.lock-sw2`, como a opcao 5, e nao atualiza a wt-main. Os `--docked=0` e similares fixos do lab (`SW2_ARGS`) cedem ao
-setting da variante. As teorias `sw2-*.txt` sao os leads do loading de um jogo de Switch 2.
+setting da variante. As teorias `sw2-*.txt` sao os leads do loading de um jogo de Switch 2. Elas tem
+`base: sw2`, a branch mais nova do Switch 2 (o workspace nukualofa), e o item "Todas as do Switch 2 em fila" roda
+todas, uma depois da outra.
 
 ## Fora da versao 1
 

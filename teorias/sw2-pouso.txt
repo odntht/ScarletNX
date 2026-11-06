@@ -6,3 +6,4 @@ variantes: base | patch:sw2-pouso-no-present
 segundos: 120
 corridas: 3
 sinal: nvn: the first texture of format|shaders found|\[undeclared\]
+base: sw2
