@@ -1417,10 +1417,10 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:separar uma excecao do proprio pipeline de uma resposta ruim do modelo
   - categoria: Script
-- **M155**, aberta: Parar a feature com PAROU quando o passo falha por um erro do lab, em vez de mandar a rodada seguinte continuar o mesmo passo com o mesmo erro.
+- **M155**, feita (commit 9618ece, pelo pipeline): Parar a feature com PAROU quando o passo falha por um erro do lab, em vez de mandar a rodada seguinte continuar o mesmo passo com o mesmo erro.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh, feature.py (antes: feature.py)
   - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:19
   - mudanca: Quando o passo termina com excecao do pipeline, gravar no features/estado/9001.md o passo como bloqueado pelo lab e escrever PAROU com a excecao. A rodada seguinte so retoma o passo depois que o estado deixa de estar bloqueado.
   - origem: modelo claude/claude-opus-5-5
@@ -2699,4 +2699,40 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - mudanca: Antes de decidir subir de nível, checar se a checagem do plano da rodada teve problemas maiores que zero e se nenhum patch chegou ao teste. Nesse caso, gravar em PROXIMA 'refazer o plano no mesmo nível', com o número de problemas da checagem, e não incrementar o nível.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano tem problemas na checagem e nenhum gerador devolve patc
+  - categoria: Script
+- **M296**, aberta: Pular o jogo da etapa 1 numa rodada de aviso quando o commit da base e o app são os mesmos da rodada anterior e nenhum patch foi aceito, e reusar o log da base dessa rodada.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:3
+  - mudanca: Antes da etapa 1, comparar o commit da base e o hash do app com os da última rodada do mesmo jogo e plataforma. Se forem iguais e a rodada anterior não aceitou patch, reusar o game.log da base dessa rodada. Gravar no relatório que o log foi reusado e de qual run ele veio.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pular o jogo da etapa N numa rodada de aviso quando o commit da base e
+  - categoria: Script
+- **M297**, aberta: Mandar aos geradores do nível novo o que os geradores do nível anterior responderam para o mesmo aviso, para o nível 2 não repetir o mesmo caminho sem patch.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:6
+  - mudanca: No diário da falha, guardar por aviso um resumo curto da resposta de cada gerador sem patch: o motivo e o lugar do plano em que ele parou. Na rodada seguinte, o gen_patch.py deve incluir esse resumo no prompt, com a instrução de não voltar sem patch pelo mesmo motivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar aos geradores do nível novo o que os geradores do nível anterio
+  - categoria: Script
+- **M298**, aberta: Gravar na linha de cada gerador o tamanho do prompt e os arquivos de código que ele recebeu, porque três modelos grandes voltaram sem patch em 13 a 37 s e talvez não tenham recebido o código dos 2 lugares do plano.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:12
+  - mudanca: Ao montar o prompt, contar os tokens e listar os arquivos e intervalos de linhas enviados. Escrever isso na linha do relatório de cada gerador. Se um lugar do plano não estiver no prompt, avisar na linha antes de chamar o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar na linha de cada gerador o tamanho do prompt e os arquivos de c
+  - categoria: Script
+- **M299**, aberta: Parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativas aconteceram em poucos minutos sem nenhum patch testado, porque o loop noturno gastou 15 tentativas em cerca de 19 min.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: noite.sh
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:5
+  - mudanca: No loop noturno, ler do diário da falha quantas rodadas do mesmo aviso terminaram sem nenhum patch testado. Se esse número passar de um limite, por exemplo 5, passar ao próximo jogo e gravar no relatório o motivo, em vez de começar outra rodada igual.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativa
   - categoria: Script
