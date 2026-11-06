@@ -1283,7 +1283,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
-  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 32 caso(s) com diferenca)
+  - tentativas: 3 (a ultima: revisao: PROBLEM: `issues.py:103` reads `scan.json` → `failure.function`, and no script writes that field. So the module+offset term (`sdk+9c998`) never goes into the query. 1. **What the scanner writes.** The failure has the shape `{"kind", "fatal", "frames": [{"address", "symbol": {"name", "offset", "deman)
   - categoria: Script
 - **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
   - data: 2026-11-05
@@ -2529,7 +2529,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:probes-main-nova
   - categoria: Script
-- **M279**, aberta: a probe vma-heaps da main chama vk_desc_pools(), que nao existe em nenhuma base, e nao compila
+- **M279**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Tirar a contagem quebra o memoria.py, porque a regex HEAP (memoria.py:24) e o burst_peak exigem "descriptor pools N". O contador em cmd.c precisa do código em volta de vk_desc_pool_new, e nenhum arqui): a probe vma-heaps da main chama vk_desc_pools(), que nao existe em nenhuma base, e nao compila
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
   - arquivo: probes/vma-heaps.patch
