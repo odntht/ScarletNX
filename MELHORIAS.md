@@ -4,6 +4,9 @@ No fim de cada rodada automatica, o melhorias.py escreve entradas novas, e o apl
 aberta mais antiga: um patch do modelo, a sintaxe e o testa-pipeline.sh, e o commit so quando tudo passa. Uma entrada
 que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pode implementar uma entrada. Para agir numa entrada: leia a evidencia, mude o arquivo que ela da, rode
 ./testa-pipeline.sh, faca o commit e mude o estado para feita (com o hash) ou descartada (com o motivo).
+Cada entrada tem uma categoria (campo "categoria:", desde 2026-11-06): iOS, MacOS, SW2, Simulador ou Mini quando a
+mudanca e so de uma plataforma, e Script quando e do script em si. O categoria.py da a categoria pelas palavras da
+ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do menu filtra por ela.
 
 - **M001**, feita: classificar sem modelo a morte silenciosa (KILLED_BY_SYSTEM)
   - data: 2026-11-02
@@ -13,6 +16,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: classify.py --morte escreve a morte no scan.json (outcome "killed by system"), a etapa 2, a 10 e os experimentos a usam, e o analista da KILLED_BY_SYSTEM sem modelo
   - origem: sessao Claude Code (commit 6d0251d)
   - chave: sessao:killed-by-system
+  - categoria: iOS
 - **M002**, feita: o footprint e a memoria livre do processo na linha de cada segundo da probe vma-heaps
   - data: 2026-11-02
   - rodada: 2026-11-02_175813-title-id-A-semjit (ios)
@@ -21,6 +25,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no iOS a linha ganha ", footprint F MiB, free M MiB" (snx_footprint, snx_memory_available), e o memoria.py le os dois valores
   - origem: sessao Claude Code (commit 1df50c6)
   - chave: sessao:vma-heaps-footprint
+  - categoria: iOS
 - **M003**, feita: refazer o app da base quando as probes mudam
   - data: 2026-11-02
   - rodada: a rodada 3 da passada de 2026-11-02 (ios)
@@ -29,6 +34,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: probes_hash grava o hash dos patches da base em $RODADAS/.probes-base, e cada rodada depois da 1a refaz e instala a base quando o hash muda
   - origem: sessao Claude Code (commit d50e27b)
   - chave: sessao:probes-hash-base
+  - categoria: Script
 - **M004**, feita: o teste do proprio pipeline, sem iPhone, sem jogo e sem modelo (testa-pipeline.sh)
   - data: 2026-11-02
   - rodada: 2026-11-02_171247 e 2026-11-02_175813 (ios, os logs de exemplo)
@@ -37,6 +43,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o resumo, a classificacao por regra, o memoria.py, os fatos do planejador e o veredito.py rodam em cada caso e sao comparados com o esperado, e uma diferenca da saida 1
   - origem: sessao Claude Code (commit eb8a359)
   - chave: sessao:testa-pipeline
+  - categoria: iOS
 - **M005**, feita: os dois experimentos de hoje no diario da falha, para a passada nao rodar de novo
   - data: 2026-11-02
   - rodada: 2026-11-02_172627 e 2026-11-02_173208 (ios, a mao)
@@ -45,6 +52,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: as entradas "experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0: MUDOU" e "experimento vk_descriptors=1: IGUAL", com as linhas fact:
   - origem: sessao Claude Code (commit f331a0f)
   - chave: sessao:experimentos-no-diario
+  - categoria: Script
 - **M006**, feita: a etapa das melhorias no fim de cada rodada (melhorias.py e este arquivo)
   - data: 2026-11-02
   - rodada: todas as rodadas automaticas
@@ -53,6 +61,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: regras sem modelo e um modelo local, sem limite de ideias, escrevem entradas novas aqui. So o Claude Code as implementa
   - origem: sessao Claude Code (o commit desta entrada)
   - chave: sessao:etapa-melhorias
+  - categoria: Script
 - **M007**, descartada (o Fernando decidiu em 2026-11-03: uma mudanca de comportamento e um progresso, e o MUDOU com a tela preta continua podendo virar a base): decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
   - data: 2026-11-02
   - rodada: 2026-11-02_172627-title-id-A-semjit (ios, o experimento dos argument buffers)
@@ -61,6 +70,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o Fernando ainda nao decidiu. Uma opcao: um MUDOU que vem da tela preta nao entra na base (status 4, nao 2). Nao mudar antes da decisao dele
   - origem: sessao Claude Code (decisao do Fernando pendente)
   - chave: sessao:mudou-tela-preta-base
+  - categoria: Script
 - **M008**, feita (commit 525197d, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o analista nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_110244 (ios)
@@ -69,6 +79,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao analista uma segunda tentativa com outro modelo leve antes de parar a rodada
   - origem: regra lab
   - chave: lab:parou: o analista nao respondeu
+  - categoria: Script
 - **M009**, feita (commit 158e116, pelo pipeline): o revisor recusou todos os 3 patches da rodada (devstral-small-2:24b)
   - data: 2026-11-02
   - rodada: 2026-11-02_154903 (ios)
@@ -77,6 +88,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:devstral-small-2:24b
+  - categoria: Script
 - **M010**, feita (commit b9e67c6, pelo pipeline): o revisor recusou todos os 4 patches da rodada (glm-5.3-flash-free)
   - data: 2026-11-02
   - rodada: 2026-11-02_160756 (ios)
@@ -85,6 +97,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:glm-5.3-flash-free
+  - categoria: Script
 - **M011**, feita (commit eb6b040, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/surface.c)
   - data: 2026-11-02
   - rodada: 2026-11-02_164512 (ios)
@@ -93,6 +106,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:crash (invalid memory access) in moltenvk _znNmvkdescriptorp
+  - categoria: Script
 - **M012**, feita (parte: o git apply -C1 quando a main muda as linhas em volta; um conflito de verdade ainda fica de fora): uma probe que deixa de aplicar na base sai da build sem conserto (sdl-events)
   - data: 2026-11-02
   - rodada: a passada 7 de 2026-11-02 (ios)
@@ -101,6 +115,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando uma probe nao aplica, tentar git apply --3way e, sem conflito, gravar o patch novo em probes/. Com conflito, escrever uma entrada aqui com o nome da probe e o arquivo, para o Claude Code refazer a probe. O Fernando quer o maximo de probes e logs no iOS
   - origem: sessao Claude Code (a sdl-events foi refeita a mao no commit 9cdd402)
   - chave: sessao:probe-nao-aplica
+  - categoria: iOS
 - **M013**, feita (commit a8e7eb4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)
   - data: 2026-11-02
   - rodada: 2026-11-02_200946 (ios)
@@ -109,6 +124,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: o plano nao tem lugar no codigo que o modelo recebeu (plano.jso
+  - categoria: Script
 - **M066**, feita (commit 4804fa7, pelo pipeline; numero novo, era um segundo M013): o tempo da run do iPhone comeca depois do jogo, e a folga da morte sai negativa
   - data: 2026-11-02
   - rodada: a passada 8 de 2026-11-02 (ios)
@@ -117,6 +133,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: gravar em duracao.txt o tempo desde o launch do app, nao desde o fim dos toques, ou usar o tempo do log no inicio da espera como base. O classify.py --morte ja nao depende disso quando ha parado.txt, mas o texto engana o plano
   - origem: sessao Claude Code
   - chave: sessao:duracao-negativa
+  - categoria: iOS
 - **M014**, feita (commit fff2f41, pelo pipeline): o autoteste nao roda o plan.py, e um scan.json com failure em texto parou o planejador
   - data: 2026-11-02
   - rodada: a passada 9 de 2026-11-02 (ios)
@@ -127,6 +144,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - chave: sessao:autoteste-plan
   - esperados: gpu-oom morte-silenciosa probe-memoria
   - tentativas: 1 (2026-11-03, sessao Claude Code: as 2 tentativas falharam so porque a secao nova do autoteste muda o esperado dos 3 casos, e a entrada nao tinha esperados:. A diferenca e so a secao nova, conferida a mao)
+  - categoria: Script
 - **M015**, feita (commit 7585b55, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -135,6 +153,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: tentar o planejador com o modelo local seguinte antes de parar a rodada
   - origem: regra lab
   - chave: lab:parou: o planejador nao respondeu
+  - categoria: Script
 - **M016**, feita (commit 2dc84b4, pelo pipeline): a etapa 3 levou 324 s, mais que o dobro do tempo de sempre (16 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -143,6 +162,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 3 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:3
+  - categoria: Script
 - **M017**, feita (commit 9025c56, pelo pipeline): o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -151,6 +171,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_budget_mb=1024
+  - categoria: Script
 - **M018**, feita (commit b4e94af, pelo pipeline): o experimento resolution=0.5 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -159,6 +180,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:resolution=0.5
+  - categoria: Script
 - **M019**, descartada (2026-11-03, sessao Claude Code: o commit 683a410 lia um experimentos.json que nenhuma rodada escreve, revertido em ff2fe69): O pipeline deve interromper a rodada imediatamente se os experimentos de diagnóstico retornarem o mesmo resultado da falha original, evitando a geração de planos inúteis.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -167,6 +189,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função de planejamento que lê os resultados dos experimentos recentes. Se todos os experimentos retornarem o status 'IGUAL' com a mesma descrição de falha, o script deve encerrar a rodada com um código de saída específico indicando 'diagnóstico inconclusivo', impedindo a chamada ao planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se os experimentos 
+  - categoria: Script
 - **M020**, descartada (2026-11-03, sessao Claude Code: o commit d33ff4c punha 120 s no planejador todo, menos que o Opus e a trava de memoria, e cortava a troca de modelo da M015. Revertido em 95b6fb8. A M015 ja avisa quando o planejador nao responde): Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -175,6 +198,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir um wrapper de execução com limite de tempo (por exemplo, 120 segundos) ao redor da chamada principal do planejador. Caso o tempo limite seja excedido, o script deve registrar um erro de 'TIMEOUT_PLANNER' no log e encerrar o processo, em vez de aguardar indefinidamente até a falha do sistema.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:implementar um mecanismo de timeout com alerta explícito para a etapa 
+  - categoria: Script
 - **M021**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py reads one crash log and has no attempt history, and the files do not show the history format, the "already investigated" marker, or how bench_gen.py would read it.): O histórico de tentativas deve ser consolidado antes da análise para evitar a repetição de experimentos já executados em rodadas anteriores do mesmo dia.
   - data: 2026-11-02
   - rodada: 2026-11-02_202808 (ios)
@@ -183,6 +207,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de leitura do histórico para identificar e agrupar tentativas com a mesma falha e data, marcando-as como 'já investigadas'. Isso permitirá que a etapa de experimentos (bench_gen.py) pule a execução de testes redundantes para falhas que já foram submetidas a variação de parâmetros nas tentativas anteriores.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o histórico de tentativas deve ser consolidado antes da análise para e
+  - categoria: Script
 - **M022**, feita (commit da26913, sessao Claude Code): a etapa 7 levou 237 s, mais que o dobro do tempo de sempre (109 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_204311 (ios)
@@ -191,6 +216,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:7
+  - categoria: Script
 - **M023**, feita (commit ab60148, sessao Claude Code, o modo feature troca os patches por uma feature depois de um nivel de geradores): O pipeline deve interromper a geração de patches se o histórico indicar que a falha atual já foi investigada em múltiplas tentativas anteriores do mesmo dia sem sucesso.
   - data: 2026-11-02
   - rodada: 2026-11-02_204311 (ios)
@@ -199,6 +225,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início do script que consulta o histórico de tentativas do dia atual. Se o número de tentativas com a mesma falha exceder um limite (ex: 3), o script deve retornar um status de 'SKIP' em vez de solicitar novos patches aos modelos, evitando trabalho redundante.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se o histórico indica
+  - categoria: Script
 - **M024**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a new category 'Aviso de Dispositivo' that is not in CATS, and the files do not show how plan.py, investigate.py or experimentos/ handle it. Also, rule_gpu_oom already returns None ): A etapa de classificação deve considerar o contexto de avisos vazios para evitar a classificação de falhas genéricas quando o log indica ausência de erros explícitos.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
@@ -207,6 +234,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar a lógica de classificação para detectar o padrão 'no failure logged' e, em vez de classificar como falha de GPU genérica, marcar o caso como 'Aviso de Dispositivo' para direcionar a investigação para logs específicos do dispositivo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de classificação deve considerar o contexto de avisos vazios p
+  - categoria: Script
 - **M025**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: region_facts.py only prints svcGetInfo memory facts and has no Vulkan capability data, no plan step and no memory or GPU error check, so the filter needs a file and a format that the files do not show): O pipeline deve garantir que os fatos de capacidades Vulkan sejam integrados ao plano de ação apenas quando houver evidência de falha relacionada a recursos gráficos.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
@@ -215,6 +243,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma condição de filtro que verifica a presença de erros de memória ou GPU antes de incluir os dados de capacidades Vulkan no conjunto de fatos, evitando ruído em casos onde o problema é de outra natureza.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os fatos de capacidades vulkan sejam inte
+  - categoria: Script
 - **M026**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py only reviews a patch that already exists, and it has no "nível 1"/"nível 2" model tiers, no record of rejected patches across a round, and no file or format that sets up the models or ): A etapa de revisão de patches deve incluir um mecanismo de fallback automático quando todos os modelos de nível 1 falham em gerar uma solução.
   - data: 2026-11-02
   - rodada: 2026-11-02_211248 (ios)
@@ -223,6 +252,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au
+  - categoria: Script
 - **M027**, feita (commit 95b2bee, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-02
   - rodada: 2026-11-02_213153 (ios)
@@ -231,6 +261,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:killed by system: the log stops with no failure line
+  - categoria: Script
 - **M028**, feita (commit f8351fa, pelo pipeline): a etapa 8 levou 119 s, mais que o dobro do tempo de sempre (31 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_213153 (ios)
@@ -239,6 +270,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:8
+  - categoria: Script
 - **M029**, feita (commit 0d1e577, pelo pipeline): a etapa 1 levou 277 s, mais que o dobro do tempo de sempre (127 s, a mediana das ultimas 20)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
@@ -247,6 +279,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:1
+  - categoria: Script
 - **M030**, feita (commit 1528c46, pelo pipeline): o experimento async_pipelines=1 rodou de novo com o mesmo resultado (IGUAL)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
@@ -255,6 +288,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:async_pipelines=1
+  - categoria: Script
 - **M031**, feita (commit 6400a34, pelo pipeline): o experimento vk_max_allocation_mb=64 rodou de novo com o mesmo resultado (MUDOU)
   - data: 2026-11-02
   - rodada: 2026-11-02_220758 (ios)
@@ -263,6 +297,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_max_allocation_mb=64
+  - categoria: Script
 - **M032**, feita (commit e82249d, pelo pipeline): um MUDOU por tempo vem de uma run so, e a margem de memoria da rajada varia de run para run
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-02_235042 (ios)
@@ -272,6 +307,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-repetir
   - prioridade: alta
+  - categoria: Script
 - **M033**, descartada (repete a M019): O pipeline deve interromper a geração de patches se múltiplos experimentos de diagnóstico indicarem que a falha persiste com o mesmo tempo de ocorrência, evitando a criação de soluções para um problema de estabilidade de tempo.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
@@ -280,6 +316,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da etapa de planejamento que analisa os resultados dos experimentos anteriores. Se a maioria dos experimentos retornar 'IGUAL' com tempos de falha dentro de uma margem de 5% do tempo original, o planejador deve gerar um plano de diagnóstico adicional em vez de um plano de correção de código.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se múltiplos experime
+  - categoria: Script
 - **M034**, descartada (repete a M021, e as M030, M031 e M038 das regras): O pipeline deve consolidar os resultados de experimentos com o mesmo parâmetro de configuração antes de iniciar a etapa de planejamento para evitar a repetição de análises de variáveis já testadas.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
@@ -288,6 +325,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de agregação que agrupa experimentos com o mesmo nome de configuração (ex: vk_budget_mb) e calcula uma estatística média de tempo de falha antes de escrever os fatos para o planejador. Isso garantirá que o plano seja baseado em uma visão consolidada dos dados de diagnóstico em vez de entradas individuais.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de experimentos com o mesmo p
+  - categoria: Script
 - **M035**, descartada (repete a M037, e a etapa 8a ja confere o git apply antes do build): A etapa de geração de patches deve verificar a aplicabilidade do patch no arquivo alvo antes de iniciar o processo de compilação e teste, evitando ciclos de reescrita desnecessários.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
@@ -296,6 +334,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma etapa de pré-validação que aplica o patch gerado em um ambiente de teste local para verificar conflitos de linha ou contexto antes de enviar para a etapa de compilação. Se a aplicação falhar, o gerador deve ser acionado imediatamente para reescrever o patch com as linhas reais do arquivo alvo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de geração de patches deve verificar a aplicabilidade do patch
+  - categoria: Script
 - **M036**, descartada (repete a M023): O pipeline deve implementar um mecanismo de decisão de parada antecipada quando todos os geradores de patches falharem em alterar o comportamento da falha, evitando rodadas subsequentes redundantes.
   - data: 2026-11-03
   - rodada: 2026-11-02_235042 (ios)
@@ -304,6 +343,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
+  - categoria: Script
 - **M037**, feita (commit ddde827, sessao Claude Code, os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8. qwen3.8: teste FALHOU (o patch nao aplica: error: patch failed: src/nx/gpu/vk/cmd.c:358)
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -312,6 +352,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
   - chave: lab:teste falhou (o patch nao aplica: error: patch failed: src/nx/gpu/vk/c
+  - categoria: Script
 - **M038**, feita (commit 886cf9f, pelo pipeline): o experimento moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0 rodou de novo com o mesmo resultado (MUDOU)
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -320,6 +361,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:moltenvk_config=MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
+  - categoria: MacOS
 - **M039**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py does not read the plan or know its critical steps, and it does not control step 7c or the choice of patch generator. The new "Estruturalmente Inviável" status needs a new output line o): O pipeline deve interromper a geração de patches se o revisor identificar que o patch não implementa os passos críticos definidos no plano, evitando ciclos de revisão para correções estruturais.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -328,6 +370,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no `review_patch.py` que, ao detectar a palavra-chave 'does not implement' ou 'missing' na justificativa do revisor referente a passos do plano, marque o patch como 'Estruturalmente Inviável'. Isso deve impedir a geração de um patch revisado (etapa 7c) e forçar a seleção de um novo gerador de patches ou a reavaliação do plano.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se o revisor identifi
+  - categoria: Script
 - **M040**, descartada (repete a M021): O pipeline deve consolidar o histórico de tentativas do mesmo dia antes da etapa de investigação para evitar a repetição de análises quando a falha já foi classificada como 'KILLED_BY_SYSTEM' em tentativas anteriores.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -336,6 +379,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o `investigate.py` para ler o arquivo de histórico e verificar se a classificação atual ('KILLED_BY_SYSTEM') já ocorreu em tentativas do mesmo dia. Se confirmado, a etapa deve pular a geração de novas condições de investigação e passar diretamente para a consolidação de fatos, evitando a repetição de diagnósticos idênticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas do mesmo dia ante
+  - categoria: Script
 - **M041**, descartada (repete a M037): O pipeline deve implementar um mecanismo de fallback automático para a etapa de geração de patches quando o primeiro gerador falha na aplicação do patch devido a erros de linha, evitando a reescrita manual do mesmo arquivo.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -344,6 +388,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o `gen_patch.py` para capturar erros de aplicação de patch (como 'patch failed') e, em vez de apenas solicitar uma reescrita do mesmo modelo, acionar imediatamente um modelo alternativo ou ajustar o contexto de entrada com as linhas reais do arquivo alvo antes de tentar a próxima geração.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de fallback automático para a
+  - categoria: Script
 - **M042**, descartada (repete a M036 e a M023): O pipeline deve parar a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
   - data: 2026-11-03
   - rodada: 2026-11-03_011918 (ios)
@@ -352,6 +397,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma lógica de decisão no `plan.py` que, ao final da etapa de geração de patches, verifique se houve mudança na falha. Se nenhum dos geradores tiver sucesso, o script deve sinalizar uma parada da rodada atual e sugerir uma revisão do plano de ação, em vez de iniciar automaticamente uma nova rodada com o mesmo estado.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve parar a rodada imediatamente se todos os geradores de 
+  - categoria: Script
 - **M043**, feita (commit 9026c4f, pelo pipeline): a etapa 4 levou 201 s, mais que o dobro do tempo de sempre (58 s, a mediana das ultimas 20)
   - data: 2026-11-03
   - rodada: 2026-11-03_015123 (ios)
@@ -360,6 +406,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:4
+  - categoria: Script
 - **M044**, feita (commit ddde827, sessao Claude Code, os geradores dao blocos de texto velho e novo, e o diff sai deles): uma etapa falhou por causa do lab, nao do jogo: 8a. claude-opus-5-5: o patch nao aplicava (sem as linhas diff --git, ou com o contexto deslocado): ajustado, agora aplica
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
@@ -368,6 +415,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
   - chave: lab:o patch nao aplicava (sem as linhas diff --git, ou com o contexto desl
+  - categoria: Script
 - **M045**, feita (commit 95c4ee8, pelo pipeline): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c)
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
@@ -376,6 +424,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:host abort() (signal n), probably the video driver or out of
+  - categoria: Script
 - **M046**, descartada (repete a M021, e a etapa 3e ja roda antes do plano): O pipeline deve consolidar os resultados de todos os experimentos de diagnóstico antes de iniciar a etapa de planejamento para evitar a geração de planos baseados em dados parciais.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
@@ -384,6 +433,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o script para aguardar a conclusão de todos os experimentos listados na etapa 3e antes de invocar a função de geração do plano. Isso garante que o arquivo de fatos (facts) contenha todas as métricas de tempo e memória dos experimentos antes da análise do planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de todos os experimentos de d
+  - categoria: Script
 - **M047**, descartada (repete a M037 e a M041): O pipeline deve implementar um loop de correção automática para patches que falham na aplicação devido a erros de contexto ou formato, evitando a necessidade de intervenção manual ou reescrita completa.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
@@ -392,6 +442,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma lógica de retry no script que captura erros de aplicação de patch, analisa a mensagem de erro para identificar problemas de contexto e reenvia o patch para o modelo com instruções específicas de correção de formato antes de tentar aplicar novamente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um loop de correção automática para patche
+  - categoria: Script
 - **M048**, descartada (repete a M036 e a M042): O pipeline deve interromper a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
   - data: 2026-11-03
   - rodada: 2026-11-03_024113 (ios)
@@ -400,6 +451,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir uma condição de parada no script principal que verifica o status de todos os geradores de patches; se todos retornarem 'sem mudança' ou 'recusado', o script deve encerrar a rodada atual e gerar um relatório de estagnação em vez de iniciar imediatamente uma nova rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se todos os gerador
+  - categoria: Script
 - **M049**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py does not read any memory or Vulkan capability file (it reads only scan.json, plano.json and valores.txt), so the names and format of those files are unknown. Also, the planner runs befo): A etapa de investigação deve ser executada apenas se houver dados de memória ou capacidades Vulkan disponíveis, evitando a geração de planos vazios quando os dados de entrada estão ausentes.
   - data: 2026-11-03
   - rodada: 2026-11-03_034640 (ios)
@@ -408,6 +460,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma validação de entrada que verifica a existência e o conteúdo dos arquivos de memória e capacidades Vulkan antes de iniciar a lógica de investigação. Se os dados estiverem ausentes ou vazios, o script deve registrar um aviso e pular a etapa de geração de condições, passando diretamente para a etapa de planejamento com os dados existentes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de investigação deve ser executada apenas se houver dados de m
+  - categoria: Script
 - **M050**, feita (commit 1ac97d6, pelo pipeline): um plano so de medicoes fez o revisor jogar fora o patch que mudava o codigo
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-03_024113 (ios)
@@ -417,6 +470,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:plano-so-medicao
   - prioridade: alta
+  - categoria: Script
 - **M051**, feita (a M032 cobre isto, commit e82249d): um patch so de logs viveu ate 171 s, entao um MUDOU por tempo de uma run e acaso
   - data: 2026-11-03
   - rodada: rodadas-ios/2026-11-03_024113 (ios)
@@ -426,6 +480,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:mudou-tempo-acaso
   - prioridade: alta
+  - categoria: Script
 - **M052**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not read any investigation output or count of conditions, and it does not show how a stop reason is recorded, so the file name, the format and the stop mechanism would be guesses.): O pipeline deve interromper a geração de patches se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
   - data: 2026-11-03
   - rodada: 2026-11-03_041405 (ios)
@@ -434,6 +489,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da etapa de planejamento que lê o resultado da investigação. Se o número de condições for zero, o script deve abortar a geração de patches e registrar um motivo de parada específico para 'investigação vazia', evitando o desperdício de recursos em modelos que não têm contexto suficiente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches se a etapa de investi
+  - categoria: Script
 - **M053**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs a history file across the runs of one day, and no file here shows one (tentativas.txt is per run), nor its format, how to match "the same failure", or a "histórico exausto" status that): O pipeline deve consolidar o histórico de tentativas antes da etapa de geração de patches para evitar a criação de soluções quando múltiplos geradores já falharam em rodadas anteriores do mesmo dia.
   - data: 2026-11-03
   - rodada: 2026-11-03_041405 (ios)
@@ -442,6 +498,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma leitura do arquivo de histórico no início do script para contar o número de tentativas anteriores com a mesma falha no dia atual. Se o contador exceder um limite pré-definido (ex: 30 tentativas), o script deve retornar um status de 'histórico exausto' e pular a geração de novos patches, sugerindo uma mudança de estratégia de diagnóstico.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas antes da etapa de
+  - categoria: Script
 - **M054**, feita (commit 25e5cb7, pelo pipeline): a run leu so a marca da limpeza do log, mas o jogo rodou e escreveu o log inteiro no iPhone
   - data: 2026-11-03
   - rodada: a rodada 2 da passada 4 da noite (ios)
@@ -450,6 +507,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no fim da espera, antes de dar "o jogo nao abriu", ler o log do iPhone mais uma vez (phone_get), e se as capturas mostram o jogo, dizer "o log nao veio" e nao "o jogo nao abriu". Talvez o runtime troque o arquivo do log no comeco da run e o afcclient leia o antigo: conferir a ordem no log_open do runtime
   - origem: sessao Claude Code
   - chave: sessao:log-so-marca
+  - categoria: iOS
 - **M055**, feita (sessao Claude Code, com o esperado do caso cruzado): o host abort() e a morte silenciosa sao a mesma morte por memoria, e o veredito as chama de falhas diferentes
   - data: 2026-11-03
   - rodada: a rodada 2 da passada 4 da noite (ios)
@@ -459,6 +517,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:familia-memoria
   - prioridade: alta
+  - categoria: Script
 - **M056**, feita (commit ceb862e, pelo pipeline): o revisor recusou todos os 2 patches da rodada (claude-opus-5-5)
   - data: 2026-11-03
   - rodada: 2026-11-03_054121 (ios)
@@ -467,6 +526,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:claude-opus-5-5
+  - categoria: Script
 - **M057**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry needs a specific exit code, but no file shows which code the pipeline reads to stop the patch generator, and the script has no main function. The planner also runs before this step, not afte): O pipeline deve interromper a geração de patches imediatamente se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
   - data: 2026-11-03
   - rodada: 2026-11-03_060629 (ios)
@@ -475,6 +535,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função principal que verifica se o número de condições geradas é zero. Se for zero, o script deve retornar um código de saída específico e uma mensagem de erro que sinaliza a falta de dados, impedindo a chamada subsequente do planejador.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se a et
+  - categoria: Script
 - **M058**, feita (commit 4453ca6, pelo pipeline): a main andou 123 commits, 7 dos 9 commits da branch iphone nao aplicaram, e a base nao compilou
   - data: 2026-11-03
   - rodada: a passada 5 da noite (ios)
@@ -484,6 +545,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:rebase-branch
   - prioridade: alta
+  - categoria: iOS
 - **M059**, feita (commit b2ea746, pelo pipeline): a etapa 9 levou 1017 s, mais que o dobro do tempo de sempre (386 s, a mediana das ultimas 16)
   - data: 2026-11-03
   - rodada: 2026-11-03_070359 (ios)
@@ -492,6 +554,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 9 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:ios:9
+  - categoria: Script
 - **M060**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not show the format of a history file with dates or a failure classification per attempt (tentativas.txt has no visible date or class fields), and it does not show the early-stop status t): O pipeline deve interromper a geração de patches imediatamente se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_081812 (ios)
@@ -500,6 +563,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da função de planejamento que conta o número de tentativas no arquivo de histórico para o dia atual. Se o contador exceder 50 e a classificação da falha for idêntica à atual, o script deve retornar um status de parada antecipada antes de gerar novos planos ou patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se o hi
+  - categoria: Script
 - **M061**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only runs plan.py per model and writes a summary. It does not read experiment results, and it does not call a patch stage. The files do not show where the 12 results come from, their for): O pipeline deve consolidar os resultados de experimentos de diagnóstico antes de iniciar a etapa de geração de patches para evitar a criação de soluções baseadas em dados parciais.
   - data: 2026-11-03
   - rodada: 2026-11-03_081812 (ios)
@@ -508,6 +572,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o fluxo de entrada do planejador para aguardar a conclusão e consolidação de todos os 12 resultados de experimentos antes de passar os dados para a etapa de geração de patches. Isso garante que o plano seja construído com a visão completa dos dados de diagnóstico disponíveis.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de experimentos de diagnóstic
+  - categoria: Script
 - **M062**, feita (commit 78dacc7, pelo pipeline): uma passada nova comeca com uma rodada normal, mesmo com uma feature em andamento
   - data: 2026-11-03
   - rodada: a passada das 08:53 (ios)
@@ -517,6 +582,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:feature-continua
   - prioridade: alta
+  - categoria: Script
 - **M063**, descartada (2026-11-04, o Fernando decidiu: o arquivo esta errado, a logica fica no feature.py e no snx-etapas.sh, e a M064 quase igual ja mostrou que o feature.py para a feature depois de 3 falhas): A etapa de execução de features deve verificar o estado de compilação do passo anterior antes de iniciar o próximo passo, garantindo que falhas de build não sejam ignoradas e causem a continuação da rodada.
   - data: 2026-11-03
   - rodada: 2026-11-03_093820 (ios)
@@ -525,6 +591,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de transição entre passos para que, ao detectar uma falha de build no passo atual, o script interrompa a sequência de passos da feature e sinalize a necessidade de uma nova rodada focada na correção do build, em vez de apenas registrar a falha e continuar.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de features deve verificar o estado de compilação 
+  - categoria: Script
 - **M064**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The loop that tries each generator is in snx-etapas.sh (rodada_feature), which is not shown. feature.py gets only one "marca falhou" per round, after all generators fail, and it already stops the feat): O pipeline deve interromper a execução de uma feature em andamento se todos os modelos de geração de patches falharem em produzir uma mudança aplicável no mesmo passo.
   - data: 2026-11-03
   - rodada: 2026-11-03_095912 (ios)
@@ -533,6 +600,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no loop de execução da feature que conta o número de tentativas consecutivas sem sucesso (sem diff aplicável) no passo atual. Se esse contador atingir o número total de modelos disponíveis (3 no caso), o script deve marcar a feature como 'bloqueada' e sugerir a pausa da rodada em vez de prosseguir para a próxima rodada automaticamente.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a execução de uma feature em andamento se 
+  - categoria: Script
 - **M065**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: gen_patch.py runs one model per call (MODEL is argv[1]), so it cannot see whether every model failed the same step. The loop over the models and the step order live in the caller (feature.py or the ro): A etapa de geração de patches deve incluir um mecanismo de fallback automático quando todos os modelos falharem em gerar um diff aplicável, evitando a continuação da rodada com um passo vazio.
   - data: 2026-11-03
   - rodada: 2026-11-03_095912 (ios)
@@ -541,6 +609,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de controle de fluxo que capture o status de 'sem mudanca que aplique' de todos os modelos chamados em sequência. Ao detectar que todos os modelos falharam no mesmo passo, o script deve acionar um sinal de parada ou solicitar uma reavaliação do prompt de entrada antes de prosseguir para o próximo passo da feature.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de geração de patches deve incluir um mecanismo de fallback au
+  - categoria: Script
 - **M067**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The history logs one line per round, not per try, and has no ID for "the same failure", so a count of more than 50 tries a day cannot come from it. MAX_FALHAS = 3 already stops a feature at 3 failed r): O pipeline deve interromper a execução da feature atual se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_101216 (ios)
@@ -549,6 +618,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação no início da execução da feature que consulta o arquivo de histórico para contar o número de tentativas da falha atual no dia corrente. Se o contador exceder 50, o script deve marcar a feature como 'estagnada' e interromper a geração de novos passos, sugerindo uma revisão manual ou mudança de estratégia.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a execução da feature atual se o histórico
+  - categoria: Script
 - **M068**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: feature.py does not run the build or read its result (the compile and the check run in snx-etapas.sh, which is not given), and the entry names an error report for the step whose file and format the fi): A etapa de execução de passos de feature deve verificar o estado de compilação antes de registrar o passo como concluído, garantindo que falhas de build não sejam ignoradas.
   - data: 2026-11-03
   - rodada: 2026-11-03_101216 (ios)
@@ -557,6 +627,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a lógica de atualização de estado do passo para incluir uma validação explícita do retorno da compilação. Se o build falhar, o passo não deve ser marcado como 'feito' e o pipeline deve gerar um relatório de erro específico para o passo atual antes de decidir a continuação da rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de execução de passos de feature deve verificar o estado de co
+  - categoria: Script
 - **M069**, feita (commit 84b4a3e, pelo pipeline): uma revisao sem contexto (o peixinho dourado do EGM) do desenho de uma feature, antes dos geradores
   - data: 2026-11-03
   - rodada: a feature #731 (ios)
@@ -567,6 +638,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - chave: sessao:feature-revisao-egm
   - prioridade: alta
   - comparacao: em 2026-11-03 o Fernando mandou medir antes. No desenho de 11 passos da #731, os 3 revisores Opus (5 a 6 min cada) acharam os mesmos defeitos graves sozinhos (os shaders veem o tamanho errado, o blit do DRAW_TEXTURE fora da imagem, o teste tex_upload_rows quebrado, uma abordagem 6 passos menor) e nenhum alarme falso. Um revisor local (qwen3.6, 91 s) nao achou defeito real e deu 2 alarmes falsos
+  - categoria: Script
 - **M070**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for the cause of the stop, but the files do not show relatorio.md, medicao.log or the last screenshot. In snx-etapas.sh, the message "PAROU: a medicao nao gravou valores" comes from `no): uma etapa falhou por causa do lab, nao do jogo: PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -575,6 +647,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
+  - categoria: Script
 - **M071**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change (the `earlier` plans with the IGUAL verdict, the SYSTEM rule that asks for a new fact, and the re-ask in `_refuted`), and the files do not show why it did not act in r): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -583,6 +656,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:svcbreak in N sdk
+  - categoria: Script
 - **M072**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks to find what step 4 waited for in the round's relatorio.md and .err files, and those files are not shown. Step 4 already writes its time split to tempo-plano.txt and warns above 120 s, ): a etapa 4 levou 1584 s, mais que o dobro do tempo de sempre (59 s, a mediana das ultimas 20)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -591,6 +665,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:4
+  - categoria: Script
 - **M073**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the round's relatorio.md and .err files are not in the input, so the cause of the 938 s wait in step 5 is unknown (one candidate: in step 6b, write_probe.py and etapa_medir run under the "painel 5" ti): a etapa 5 levou 938 s, mais que o dobro do tempo de sempre (44 s, a mediana das ultimas 20)
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -599,6 +674,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 5 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:5
+  - categoria: Script
 - **M074**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py does not read or write medicao.log and does not run a measurement step or an investigation step, and no file shows the format of the "expected values" or the form of a "critical stop"): O pipeline deve interromper a rodada imediatamente se a etapa de medição falhar em gravar valores, evitando a continuação do fluxo com dados de investigação incompletos.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -607,6 +683,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação de integridade no arquivo de saída da medição (medicao.log) antes de prosseguir para a etapa de investigação. Se o arquivo estiver vazio ou não contiver os valores esperados, o script deve lançar uma exceção de parada crítica com um relatório detalhado.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se a etapa de mediç
+  - categoria: Script
 - **M075**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py on one run, and the files do not show the format of earlier runs, the failure classification, or how plan.py can receive a signal to change its approach or stop.): O pipeline deve consolidar o histórico de tentativas anteriores do mesmo dia antes da etapa de planejamento para evitar a geração de planos redundantes quando a falha já foi investigada múltiplas vezes sem sucesso.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -615,6 +692,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica de pré-processamento que agrupa e analisa as tentativas do mesmo dia antes de chamar o modelo de planejamento. Se o histórico indicar múltiplas tentativas com a mesma classificação de falha, o script deve sinalizar para o planejador priorizar novas abordagens ou interromper a rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de tentativas anteriores do mes
+  - categoria: Script
 - **M076**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already sets a 900 s timeout on the Ollama call and prints a message before it asks the next local model. The entry gives 1200 s only as an example and does not name the alert format or its fi): O pipeline deve implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente na geração do plano.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -623,6 +701,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Inserir um monitor de tempo de execução dentro do script que interrompa o processo se o tempo exceder um limite pré-definido (ex: 1200s) e gerar um log de alerta específico. Isso permitirá que o pipeline decida se deve tentar um modelo alternativo ou encerrar a rodada com um diagnóstico de timeout.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve implementar um mecanismo de timeout com alerta explíci
+  - categoria: Script
 - **M077**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py writes only disasm.txt and investigacao.json, not a report file, and the files do not show the planner's input format or what a "missing condition" is beyond the existing values_needed ): A etapa de investigação deve registrar explicitamente as condições ausentes identificadas no log para que o planejador possa ajustar o escopo do plano de ação com base nessas lacunas de dados.
   - data: 2026-11-03
   - rodada: 2026-11-03_174042 (macos)
@@ -631,6 +710,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a saída do script para incluir uma seção dedicada de 'condições ausentes' no arquivo de relatório de investigação. Essa seção deve ser formatada para ser facilmente consumida pelo script de planejamento, permitindo que o modelo de IA receba um contexto mais rico sobre as limitações dos dados disponíveis.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de investigação deve registrar explicitamente as condições aus
+  - categoria: Script
 - **M078**, feita: o plano lista os casos de borda e a assinatura de cada funcao que ele manda mudar
   - data: 2026-11-04
   - rodada: nenhuma (ideia de uma sessao Claude Code, pipeline planner, coder, tester e reviewer de um video)
@@ -640,6 +720,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - feita: sessao Claude Code, commit 43e564d
   - chave: sessao:plano-casos-de-borda
+  - categoria: Script
 - **M079**, feita: o conselho do review_patch.py le o plano antes de julgar o diff
   - data: 2026-11-04
   - rodada: nenhuma (ideia de uma sessao Claude Code)
@@ -649,6 +730,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - feita: sessao Claude Code, commit 43e564d
   - chave: sessao:conselho-le-plano
+  - categoria: Script
 - **M080**, feita: uma etapa de testador que escreve um teste novo para o mecanismo do plano, antes do ctest
   - data: 2026-11-04
   - rodada: 2026-10-31_100721 (o patch do qwen3.6 so apagava o aviso e passou no ctest, e so o revisor o recusou)
@@ -658,6 +740,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - feita: sessao Claude Code, commits 43e564d e 5a8f690
   - chave: sessao:testador-escreve-teste
+  - categoria: Script
 - **M081**, feita: rodadas de feature tambem para o objetivo fps, com features/FPS.txt
   - data: 2026-11-04
   - rodada: nenhuma (vem das issues criadas a partir do LASRecomp)
@@ -667,6 +750,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code (singapore)
   - feita: sessao Claude Code, commit b7667ee (o Fernando pediu em 2026-11-04)
   - chave: sessao:feature-fps
+  - categoria: Script
 - **M082**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change: `earlier` reads the plano.json of earlier runs with the same scan signature, the prompt gives each plan with the verdict IGUAL, and `_refuted()` asks again for a new ): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/shader/spirv_translate.c)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -675,6 +759,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:
+  - categoria: Script
 - **M083**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks me to find what step 1 waited on, but the files do not include the round's relatorio.md, the .err files or the tempos.tsv lines. Step 1 already reports two waits: espera.txt over 60 s a): a etapa 1 levou 150 s, mais que o dobro do tempo de sempre (7 s, a mediana das ultimas 15)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -683,6 +768,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:1
+  - categoria: Script
 - **M084**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs the round's relatorio.md and .err files to find what step 7 waited for, and only snx-etapas.sh is shown. In auto mode the step 7 time (painel 7 to painel 8) covers several calls: etapa): a etapa 7 levou 1033 s, mais que o dobro do tempo de sempre (139 s, a mediana das ultimas 20)
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -691,6 +777,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:7
+  - categoria: Script
 - **M085**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py already exits 1 on RECUSA, and blocking etapa 8 and forcing a new patch iteration is pipeline orchestration that lives in a file not shown here. Consolidating the results of all patch ): O pipeline deve consolidar os resultados de todos os geradores de patches antes de iniciar a etapa de teste, garantindo que apenas patches que atendam aos critérios de implementação do plano sejam submetidos à compilação.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -699,6 +786,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o `review_patch.py` para bloquear a passagem para a etapa de teste (etapa 8) se o patch for rejeitado por falta de implementação de lógica crítica, forçando uma nova iteração de geração de patch antes de qualquer compilação.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de todos os geradores de patc
+  - categoria: Script
 - **M086**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already does this check: it exits 1 when the CMake lines have no add_executable of lab_novo.c or no add_test NAME lab_novo, and a generated skeleton needs a format that the files do not ): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -707,6 +795,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar no `write_test.py` uma validação que verifica a presença de `add_executable` e `add_test` no arquivo CMake gerado. Se ausentes, o script deve gerar automaticamente um esqueleto de teste ou sinalizar a necessidade de intervenção antes de prosseguir para a execução do teste.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+  - categoria: Script
 - **M087**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry gives the threshold only as an example ("ex: 1800s") and the files do not show what a "diagnostic step focused on resource analysis" contains or how the next stages (etapa 6 or the generator): A etapa de planejamento deve considerar o tempo excessivo de execução como um indicador de complexidade, ajustando o escopo do plano para incluir etapas de diagnóstico adicionais antes da geração de patches.
   - data: 2026-11-04
   - rodada: 2026-11-04_005747 (macos)
@@ -715,6 +804,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o `plan.py` para monitorar o tempo de execução da etapa de planejamento. Se o tempo exceder um limiar definido (ex: 1800s), o script deve expandir o plano para incluir uma etapa de diagnóstico adicional focada na análise de recursos antes de prosseguir para a geração de patches.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve considerar o tempo excessivo de execução 
+  - categoria: Script
 - **M088**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve garantir que os arquivos de relatório e erro da etapa 4 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -723,6 +813,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a função de construção do prompt em `aplica_melhoria.py` para incluir a leitura e o anexo do conteúdo dos arquivos `relatorio.md` e `.err` gerados pela etapa 4 antes de enviar a solicitação ao modelo. Isso garante que o modelo tenha acesso aos dados de diagnóstico necessários para identificar a causa da espera, em vez de depender apenas de metadados.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de relatório e erro da etapa 
+  - categoria: Script
 - **M089**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada, e o relatorio tem a linha de etapa lenta com os tempos): O pipeline deve integrar os arquivos de diagnóstico da etapa 5 na entrada do modelo para elucidar as causas de atrasos significativos nessa fase.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -731,6 +822,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar a lógica de ingestão de dados em `aplica_melhoria.py` para incluir os arquivos de saída da etapa 5, especificamente os logs de `write_probe.py` e `etapa_medir`. Essa alteração permitirá que o modelo correlacione o tempo de execução de 938s com eventos específicos registrados nesses arquivos, evitando conclusões baseadas em suposições.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve integrar os arquivos de diagnóstico da etapa N na entr
+  - categoria: Script
 - **M090**, descartada (2026-11-04, sessao Claude Code: o SKIP do aplica_melhoria ja descarta uma entrada que o codigo ja faz, com o motivo): O pipeline deve evitar a rejeição de melhorias que já foram implementadas no planejador, verificando o histórico de mudanças no arquivo plano.json antes de submeter ao modelo.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -739,6 +831,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma etapa de pré-validação em `aplica_melhoria.py` que compara a descrição da melhoria proposta com as alterações recentes registradas no `plano.json` e no histórico de execuções anteriores. Se a melhoria já estiver presente na lógica do planejador, o sistema deve pular a submissão ao modelo e registrar a melhoria como 'já implementada'.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve evitar a rejeição de melhorias que já foram implementa
+  - categoria: Script
 - **M091**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve incluir explicitamente os arquivos relatorio.md e .err da rodada atual na entrada da etapa de aplicação de melhorias para permitir a análise precisa das causas de espera.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -747,6 +840,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar a função de carregamento de contexto em aplica_melhoria.py para ler e anexar o conteúdo dos arquivos relatorio.md e .err da rodada corrente antes de enviar o prompt ao modelo. Isso garantirá que o modelo tenha acesso aos logs detalhados necessários para diagnosticar as causas de espera nas etapas específicas.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve incluir explicitamente os arquivos relatorio.md e .err
+  - categoria: Script
 - **M092**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada, e o relatorio tem a linha de etapa lenta com os tempos): A etapa de aplicação de melhorias deve integrar os dados de tempos da etapa 5 (tempos.tsv) na entrada do modelo para investigar causas de atrasos prolongados.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -755,6 +849,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Atualizar o script para incluir a leitura e o processamento do arquivo tempos.tsv, especificamente filtrando as linhas correspondentes à etapa 5, e injetar essas métricas no prompt de entrada. Isso permitirá ao modelo correlacionar o tempo de execução com os eventos registrados nos logs para identificar gargalos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de aplicação de melhorias deve integrar os dados de tempos da 
+  - categoria: Script
 - **M093**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): A entrada da etapa de aplicação de melhorias deve ser expandida para incluir os arquivos de relatório e erro da rodada, bem como as linhas de tempos.tsv, para permitir a análise completa das causas de espera na etapa 1.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -763,6 +858,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Reestruturar o módulo de preparação de entrada em aplica_melhoria.py para garantir que, além dos arquivos padrão, os arquivos relatorio.md, .err e a seção relevante de tempos.tsv sejam sempre anexados ao contexto do prompt. Isso resolverá a lacuna de informações que impede o diagnóstico preciso das esperas na etapa 1.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a entrada da etapa de aplicação de melhorias deve ser expandida para i
+  - categoria: Script
 - **M094**, feita (commit a528039, sessao Claude Code: round_context da ao modelo o fim do relatorio e dos .err da rodada): O pipeline deve garantir que os arquivos de diagnóstico da etapa 7 sejam explicitamente anexados ao contexto da solicitação do modelo para evitar a perda de informações críticas sobre o tempo de espera entre os painéis.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -771,6 +867,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar lógica específica para a etapa 7 que identifique e anexe os arquivos `relatorio.md` e `.err` correspondentes, além de extrair o intervalo de tempo entre o painel 7 e 8 do arquivo de tempos, enriquecendo o prompt com esses dados faltantes.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve garantir que os arquivos de diagnóstico da etapa N sej
+  - categoria: Script
 - **M095**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not show medicao.log, its format, or the step that reads it, and the entry asks me to invent a "standard format", so the change needs a file and a format that I cannot see.): A etapa de validação deve integrar a leitura e gravação do arquivo medicao.log para garantir que as medições de valores esperados sejam registradas e disponíveis para análise.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -779,6 +876,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar funcionalidade em `validate_step.py` para ler o arquivo `medicao.log` e escrever os resultados da validação nele. Incluir uma etapa de medição que capture os valores esperados e defina um formato padrão para esses dados, permitindo que etapas subsequentes de investigação acessem essas informações.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de validação deve integrar a leitura e gravação do arquivo med
+  - categoria: Script
 - **M096**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry is vague and needs things the files do not show: the plan.py interface for "signals", the failure classes, the format of earlier runs, and the evidence file rodadas-ios/simbolos/relatorio.md): O pipeline deve consolidar os resultados de benchmark do planejador em múltiplas execuções, incluindo a classificação de falhas e sinais de mudança, para evitar análises baseadas em uma única execução.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -787,6 +885,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Expandir `bench_plan.py` para executar o `plan.py` em múltiplas rodadas e consolidar os resultados em um único relatório. O script deve incluir a formatação de execuções anteriores, a classificação de falhas e a definição de sinais que o planejador pode receber para ajustar seu comportamento.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar os resultados de benchmark do planejador em
+  - categoria: iOS
 - **M097**, descartada (2026-11-04, sessao Claude Code: a mesma ideia da M086, que write_test.py ja faz): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
   - data: 2026-11-04
   - rodada: simbolos (?)
@@ -795,6 +894,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Refinar a lógica de verificação em `write_test.py` para garantir que a presença de testes unitários específicos seja um critério obrigatório para a conclusão da etapa. Adicionar validação explícita das linhas do CMake para assegurar a cobertura de teste adequada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+  - categoria: Script
 - **M098**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files show no way to check if the iPhone is unlocked or on Wi-Fi (no lock-state or network query in snx-etapas.sh or the shown helpers), so the pre-round checks need commands the files do not show): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o autorun.txt nao foi para o iPhone (o iPhone responde?)
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
@@ -803,6 +903,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
   - origem: regra lab
   - chave: lab:parou: o jogo nao rodou no iphone: o autorun.txt nao foi para o iphone
+  - categoria: iOS
 - **M099**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the autorun.txt transfer step runs inside snx-etapas.sh, not in testar-iphone.sh, and the files show neither the path of autorun.txt on the iPhone nor a command that reads a file from the device, so a): O pipeline deve interromper a rodada imediatamente se o arquivo autorun.txt não for transferido para o dispositivo, evitando a execução de etapas subsequentes com base em uma falha de infraestrutura.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
@@ -811,6 +912,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar uma verificação de existência e conteúdo do arquivo autorun.txt no dispositivo após a etapa de transferência. Se o arquivo estiver ausente ou vazio, o script deve encerrar a execução com um código de erro específico e uma mensagem de parada antecipada, em vez de prosseguir para a execução do jogo.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve interromper a rodada imediatamente se o arquivo autoru
+  - categoria: iOS
 - **M100**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py across models and does not read the attempt history; the history file and format (the "62 tentativas" data), the root-cause analysis step and the stop behavior ar): O pipeline deve consolidar o histórico de 62 tentativas com a mesma falha antes de iniciar a etapa de experimentos para evitar a repetição de diagnósticos já exaustivamente testados.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
@@ -819,6 +921,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Implementar uma lógica no início do planejador que leia o histórico de tentativas do dia atual e, ao detectar um número elevado de repetições da mesma falha (ex: >50), pule a geração de novos experimentos e direcione o fluxo para uma análise de causa raiz ou parada da rodada.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:o pipeline deve consolidar o histórico de N tentativas com a mesma fal
+  - categoria: Script
 - **M101**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already reads fatos.txt and puts it in the prompt as "Facts measured before", and relatorio.md:7 says that the Vulkan capabilities and memoria.txt already go into those facts. The files do not): A etapa de planejamento deve integrar explicitamente os dados de capacidades Vulkan e memória pré-falha como pré-requisitos obrigatórios para a geração do plano de ação.
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 (ios)
@@ -827,6 +930,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
   - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
+  - categoria: Script
 - **M102**, feita (commit 77bf2c9, a mao: o aplicador muda no maximo 3 arquivos): o main roda 3 vezes como base da passada de PRs, e o veredito de jogo so sai quando a falha some ou aparece em todas
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
@@ -835,6 +939,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: so no TARGET mini, onde o mini-pr.sh roda a base e o PR no mini-server. Rodar a base 3 vezes uma vez por passada (o mesmo main serve para todos os PRs, guardar os 3 scan.json numa pasta da passada) e o PR 3 vezes. O veredito.py da MELHOROU so com 0 de 3 falhas no PR e 3 de 3 no main, PIOROU no inverso, e INCERTO no resto, com a contagem (main 2/3, PR 1/3). O pr_relatorio.py traduz INCERTO para "Result: not clear, the failure is intermittent on this machine (main N/3, PR M/3)."
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-base-repetida
+  - categoria: Mini
 - **M103**, feita (commit 47ef562, pelo pipeline): um PR sem mudanca em src/ nem em cmake/ nao ganha veredito de jogo e serve de controle do ruido
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
@@ -843,6 +948,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o patch.diff fica na pasta do PR (prs/<TARGET>/<data>-pr<N>-<jogo>/patch.diff, a saida de gh pr diff, unified diff com linhas +++ b/<caminho>). Sem caminho em src/, cmake/ ou CMakeLists.txt, o mini-pr.sh nao roda o jogo com o patch e grava pulado.txt com "o PR nao muda codigo", e o pr_relatorio.py ja trata pulado.txt. O comentario diz so o build e o ctest
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-controle-sem-codigo
+  - categoria: Mini
 - **M104**, feita (commit 0b5c4c5, pelo pipeline): "o patch nao aplicou" so vira falha depois de tentar o PR na origin/main, e o comentario nao pede rebase sem isso
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
@@ -851,6 +957,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando o git apply falha na wt-main, o mini-pr.sh tenta de novo sobre a origin/main. Se aplicar, o relatorio diz que a wt-main esta atras e nao gera comentario. Se falhar nas duas, pede o rebase citando a origin/main. O PR que nao foi testado NAO pode gravar um teste.txt nao vazio: o testar-prs.sh:67 marcaria o PR como testado em prs/testados.tsv e ele nunca mais rodaria (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-apply-origin-main
+  - categoria: Mini
 - **M105**, feita (commit 8eb86f6, pelo pipeline): o veredito de jogo mostra o tempo de jogo de verdade, e nao "None s"
   - data: 2026-11-04
   - rodada: 2026-11-04_1434-prs-mini (mini, testar-prs.sh, 8 PRs)
@@ -859,6 +966,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o scan.json do mini da "seconds": null. Quando seconds e null, o veredito.py soma os "over 5.0 s" das linhas "perf: N frames a second over 5.0 s" do log do jogo (jogo.log e jogo-com-patch.log) e usa essa soma como segundos de jogo. Nao comparar fps quando um lado tem menos da metade dos segundos do outro, e dizer isso no veredito
   - origem: sessao Claude Code (analise da passada de PRs)
   - chave: sessao:prs-tempo-de-jogo
+  - categoria: Script
 - **M106**, feita (commit 1d07e5d, pelo pipeline): as ideias de melhoria do fim da rodada vem do Opus, e nao do modelo local de 27B
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -867,6 +975,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: o default de SNX_MELHORIAS_MODELO (melhorias.py:8 e :300) passa a ser claude/claude-opus-5-5, chamado com oc.chat como o aplica_melhoria.py faz. O Opus nao aceita o JSON schema do Ollama: pedir o mesmo JSON no texto e ler com jsonfix.py. "nenhum" continua desligando as ideias
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:melhorias-ideias-opus
+  - categoria: Script
 - **M107**, feita (commit 09a2841): refazer a probe vma-heaps contra a base, e as 5 probes que so aplicam com -C1
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -875,6 +984,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: aplicar cada patch na base de iphone (wt-main com os commits de iphone), resolver os conflitos, gerar o patch de novo com contexto inteiro e conferir que todos aplicam sem -C1. A regra: uma probe que sai do build e um defeito, e se refaz logo
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:probes-refazer-base
+  - categoria: iOS
 - **M108**, feita (commit 1ff2b8d, a mao, depois de 2 tentativas do pipeline): a trava de memoria desiste depois de 2 janelas de 5 min, e o chamador usa o Opus no lugar do modelo local
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -883,6 +993,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: espera() ganha um limite de janelas (SNX_MEM_MAX_JANELAS, default 2) e devolve False quando ele acaba (True quando o modelo cabe, ou a tecla i, ou a trava desligada). Os chamadores sao gen_patch.py (o caminho principal e _call_again) e classify.ask, que o melhorias.py usa. Em False, trocar o modelo local por claude/claude-opus-5-5 com oc.ask_claude e dizer isso no log
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:memoria-desiste
+  - categoria: Script
 - **M109**, feita (commit d747f93, pelo pipeline): o autorun.txt vai de novo para o iPhone depois de uma queda de conexao do devicectl, antes de parar a rodada
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -891,6 +1002,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando phone_put do autorun.txt falha, esperar 30 s, conferir o iPhone com xcrun devicectl device info details --device $UDID (com limite 30) e tentar ate mais 2 vezes. So depois gravar o .parou com o erro do devicectl. Depois da ultima tentativa, gravar ta=$(date +%s) de novo: sem isso o duracao.txt conta a espera das tentativas e a rodada parece uma morte do app (o defeito que o revisor achou nas 2 tentativas)
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:autorun-repete
+  - categoria: iOS
 - **M110**, descartada (a ideia estava errada: a etapa 6 sempre grava um valores.txt novo, com as probes sempre ligadas, e o 4b e o unico plano que o le. O revisor achou isso nas 2 tentativas): o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
   - data: 2026-11-04
   - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
@@ -899,6 +1011,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
   - origem: sessao Claude Code (analise da passada de iPhone parada)
   - chave: sessao:plano-4b-so-com-novo
+  - categoria: Script
 - **M111**, feita (commit 493bed3, a mao, depois de 2 tentativas do pipeline): o rebase dos commits de iphone sobre a mesma main sai de um cache, e nao roda de novo a cada passada
   - data: 2026-11-04
   - rodada: as passadas testes/2026-11-04_1420-ios e testes/2026-11-04_1822-ios (ios)
@@ -907,6 +1020,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: depois de um rebase_alvo que passou (etapas/auto.sh:59-64), guardar o $acum em $RODADAS/rebase-cache/<sha da main>-<sha da ponta de $ACEITOS_BRANCH>.diff. Antes do rebase, quando esse arquivo existe e aplica na $acu com git apply --check --recount, usar ele como $acum, dizer "Rebase: do cache (...)" e pular o rebase_alvo. A chave tem os dois sha, entao um commit novo na branch ou uma main nova faz o rebase de novo. Sem o arquivo, ou se ele nao aplica, o rebase roda como hoje
   - origem: sessao Claude Code (a passada de iPhone de 18:22)
   - chave: sessao:rebase-cache
+  - categoria: iOS
 - **M112**, feita (commit c6393a0, a mao, depois de 2 tentativas do pipeline): os criticos do plano e o revisor nivel 1 desistem da trava de memoria depois de 2 janelas, como o gerador (M108)
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios, a passada testes/2026-11-04_1822-ios)
@@ -915,6 +1029,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: nas 3 chamadas, passar mm.MAX_JANELAS para espera(), como o classify.ask faz (classify.py, depois da M108). Quando espera() devolve False, o critico pergunta ao claude/claude-opus-5-5 com oc.ask_claude (o mesmo SYSTEM e o mesmo user, e o JSON pedido no texto, sem schema) e diz no log "critico: sem memoria para MODELO, o Opus le". Se o primeiro critico ja caiu no Opus, o segundo que tambem desiste e pulado, com uma linha no log: dois Opus iguais nao acrescentam nada. espera() devolve True no i e no j, entao as teclas continuam iguais
   - origem: sessao Claude Code (o tempo do planejador na passada de 18:22)
   - chave: sessao:criticos-desistem
+  - categoria: Script
 - **M113**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The fix belongs in `etapas/patch-teste.sh`, not in `check_compile.py`. - **Cause:** `teste-novo-build.txt:205` shows `vk.h:40:10: fatal error: 'volk.h' file not found`. The new test `tests/lab_novo.c`): uma etapa falhou por causa do lab, nao do jogo: 8t. gpt-oss-t0.5: nota: o teste novo nao compila (teste-novo-build.txt)
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -923,6 +1038,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo nao compila (teste-novo-build.txt)
+  - categoria: Script
 - **M114**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan.py cannot stop that call. Also, the probe facts that plan.py reads come from `valores.txt`, which `): Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -931,6 +1047,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
+  - categoria: Script
 - **M115**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.py`. A signal from `investigate.py` alone does not skip a step. The caller must read the signal, and ): Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -939,6 +1056,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
+  - categoria: Script
 - **M116**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The list must reach the prompt of gen_patch.py before the first answer, but gen_patch.py does not call build_names.py. build_names.py runs only after a failed build (etapas/auto.sh:671). A change to b): Dar ao gerador a lista dos nomes que existem na API de memória livre do lugar do plano (svc_mem.c), para que ele não invente uma função e perca 30 min no ciclo de build e reescrita.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -947,6 +1065,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Extrair as funções e símbolos declarados nos arquivos dos lugares do plano e nos headers que eles incluem. Pôr essa lista no prompt do gen_patch.py antes da primeira resposta, não só depois da falha de build.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:dar ao gerador a lista dos nomes que existem na api de memória livre d
+  - categoria: Script
 - **M117**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The named file is wrong, and the check the entry asks for does not exist. The level 1 reviewer is `validate_step.py patch` (`etapas/auto.sh:591`), not `review_patch.py`, which is the opencode council ): Fazer o revisor nível 1 checar os nomes do diff contra os símbolos da base antes do OK, porque ele aprovou um patch que não compilava.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -955,6 +1074,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar o modelo revisor, rodar a checagem de nomes do build_names.py no diff. Se um nome não existe, recusar sem chamar o modelo e devolver o nome ao gerador.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer o revisor nível N checar os nomes do diff contra os símbolos da 
+  - categoria: Script
 - **M118**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, which `etapas/auto.sh:591` calls with devstral-small-2 on local Ollama. It does not come from `revie): Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -963,6 +1083,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
+  - categoria: Script
 - **M119**, feita (commit d5369b8, pelo pipeline): Passar o motivo da recusa 9b de um gerador aos geradores seguintes da mesma rodada, que receberam o mesmo plano e também escreveram patches de poucas linhas.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -971,6 +1092,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de cada 9b com RECUSA, gravar o texto da recusa num arquivo da rodada. O gen_patch.py lê esse arquivo e adiciona ao prompt dos geradores seguintes uma seção com os passos que o patch anterior não fez.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:passar o motivo da recusa Nb de um gerador aos geradores seguintes da 
+  - categoria: Script
 - **M120**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the two runs had no game log, so `veredito.py` never ran. The M113 comment at `etapas/auto.sh:707-709` names these same two patches ("de 20:32 a 21:21, dois patches ficaram sem log"), and `etapas/jogo): Classificar como resultado uma run que chega ao fim do tempo sem a falha, em vez de 'sem resultado do jogo' depois de 15 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -979,6 +1101,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o jogo roda até o limite de tempo e o log não tem a falha de antes, emitir um veredito próprio (por exemplo SOBREVIVEU) com o tempo de jogo. Se a causa da falta de resultado é outra, escrever essa causa na linha do relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:classificar como resultado uma run que chega ao fim do tempo sem a fal
+  - categoria: Script
 - **M121**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The PROXIMA line comes from `etapas/auto.sh:763`, not from `snx-etapas.sh`, which only greps it at line 130. The candidate queue also runs in `etapas/auto.sh:507-509`, after stages 4 to 6, so running ): Fazer a linha PROXIMA contar o MUDOU recusado no 9b à parte e rodar primeiro os patches da fila de candidatos, em vez de dizer que nenhum gerador mudou a falha e gerar tudo de novo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -987,6 +1110,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar a linha PROXIMA, separar os casos MUDOU com RECUSA, sem veredito e IGUAL. Se a pasta de candidatos tem patches sem veredito, a rodada seguinte roda esses patches no jogo antes das etapas 4 a 8.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer a linha proxima contar o mudou recusado no Nb à parte e rodar pr
+  - categoria: Script
 - **M122**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks the generator to answer only with a unified diff, but gen_patch.py moved to OLD/NEW blocks on 2026-11-03 because about half of the diffs did not apply (the `FORMAT` text and the header ): Pedir no prompt do gerador a resposta só com o diff no formato unificado, porque o qwen3.8 precisou de uma segunda chamada para mandar o diff.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -995,6 +1119,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pôr no fim do prompt um exemplo curto de bloco diff --git e a regra de responder com esse bloco. Registrar por modelo quantas vezes a 1a resposta vem sem diff, para trocar o prompt desse modelo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pedir no prompt do gerador a resposta só com o diff no formato unifica
+  - categoria: Script
 - **M123**, feita (commit eb4aae4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo. 
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1004,6 +1129,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: regra lab
   - chave: lab:parou: a etapa N nao pegou um log novo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:400` (called from `etapas/auto.sh:208`) stops a round that ran before this change. The round now ends with `exit 1` when `$RODADAS/.app-ios` does not say `base`. **Cause:** 1. From round 2 on, `etapas/auto.sh:143-153` installs the base again when the iPhone has the app of a te)
+  - categoria: iOS
 - **M124**, feita (sessao Claude Code, 2026-11-06: a resposta MOVE troca os arquivos da entrada e pergunta de novo): O aplica_melhoria.py deve levar a melhoria para o arquivo certo quando o modelo aponta outro arquivo, em vez de descartar a melhoria.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1012,6 +1138,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a resposta do modelo cita outro arquivo do pipeline como lugar do conserto, ler esse arquivo e pedir o patch de novo com ele no contexto. Aceitar como alvo também os arquivos de etapas/, e não só os da lista fixa. Só descartar quando o modelo disser que a melhoria não vale.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o aplica_melhoria.py deve levar a melhoria para o arquivo certo quando
+  - categoria: Script
 - **M125**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the target that contains src/nx/gpu/vk, which is `snx_vk`. `snx_vk` is an OBJECT library (`snx_component` in src/nx/CMakeLists.txt:31-34), so if a test links it, the test gets all the ): O teste novo deve compilar com os mesmos include dirs do alvo do runtime, porque o build do teste não acha o volk.h.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1020,6 +1147,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gerar o alvo do teste novo com target_link_libraries para o mesmo alvo do runtime que contém src/nx/gpu/vk, para herdar os include dirs do volk. Se o teste não usa Vulkan, não incluir vk.h no esqueleto do teste.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o teste novo deve compilar com os mesmos include dirs do alvo do runti
+  - categoria: Script
 - **M126**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The second call already runs for every generator, and it lives in etapas/auto.sh:541-550, not in gen_patch.py. For gpt-oss it ran at 20:40, as the "## 20:40, gpt-oss: sem diff" header at rodadas-ios/2): Quando um gerador volta sem patch, fazer a segunda chamada que o qwen3.8 já recebeu, em vez de passar para o gerador seguinte.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1028,6 +1156,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Aplicar ao caso 'sem patch' a mesma segunda chamada da etapa 7d, com a resposta anterior e o pedido de só o diff. Registrar no relatório '7d. <modelo>: sem diff na 1a resposta' também nesse caso.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando um gerador volta sem patch, fazer a segunda chamada que o qwenN
+  - categoria: iOS
 - **M127**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the generator loop that writes "9. $modelo: sem resultado do jogo" is in etapas/auto.sh:711, inside snx-etapas.sh. testar-iphone.sh only reads relatorio.md after snx-etapas.sh exits, so it cannot coun): Depois de duas runs seguidas sem resultado do jogo, checar o canal do log do iPhone e parar a rodada antes do próximo gerador.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1036,6 +1165,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar as runs 'sem resultado do jogo' da rodada. Na segunda seguida, copiar o game.log do aparelho de novo e conferir se ele tem linhas além da marca da limpeza. Se não tiver, parar com 'PAROU: o log do iPhone não chega', porque a rodada seguinte também parou na etapa 1 sem log novo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de duas runs seguidas sem resultado do jogo, checar o canal do 
+  - categoria: iOS
 - **M128**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias.py already skips repeats by key, and same_idea() already catches model ideas in other words. The entries the change cites as repeats are not the same idea: each "tres rodadas seguidas" entry): O melhorias.py deve comparar cada ideia nova com as de MELHORIAS.md e não gravar as repetidas.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -1044,6 +1174,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de gravar, normalizar o texto (minúsculas, sem números de tempo) e comparar com as entradas existentes por título e por arquivo mais evidência. Pular a entrada quando já existe uma igual, porque a lista atual já tem a mesma ideia de 'tres rodadas seguidas com o mesmo lugar' e dos experimentos repetidos duas vezes.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o melhorias.py deve comparar cada ideia nova com as de melhorias.md e 
+  - categoria: Script
 - **M129**, feita (commit dc45718, a mao): o jogo com o patch sem log na etapa 9 conta como parada, como na etapa 1
   - data: 2026-11-04
   - rodada: testes/2026-11-04_1822-ios (ios)
@@ -1052,6 +1183,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: etapa_jogo grava $RUN/jogo-sem-log quando o log nao vem, e etapa_auto termina a rodada com PAROU. O teste exploratorio para na 3a parada seguida
   - origem: sessao Claude Code (a passada de 18:22)
   - chave: sessao:etapa9-sem-log
+  - categoria: Script
 - **M130**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatório. A chamada de cada etapa e todos os `rel "PAROU: ..."` ficam em etapas/auto.sh (`etapas/auto.sh:23): Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -1060,6 +1192,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
+  - categoria: Script
 - **M131**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: o texto 'a etapa 1 nao pegou um log novo' não está em snx-etapas.sh. Ele está em etapas/auto.sh:236, e esse arquivo não está na lista dos arquivos que posso mudar.): A mensagem de parada deve dizer qual etapa e qual run nao pegou o log, porque a etapa 1 desta rodada pegou o log as 18:36:41 e a parada culpa a etapa 1.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -1068,6 +1201,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Trocar o texto fixo 'a etapa 1 nao pegou um log novo' por um texto que leva o numero da etapa que chamou a run e o caminho do diretorio da run. Se a run e da etapa 9 ou de uma rodada nova, dizer isso.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a mensagem de parada deve dizer qual etapa e qual run nao pegou o log,
+  - categoria: Script
 - **M132**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: testar-macos.sh never waits for a game.log, so this change cannot go in that file. The Mac game runs in `jogar_mac` at lib/jogar.sh:231-233, and that call has no time limit. The PAROU comes from etapa): A espera pelo log novo do jogo no Mac deve ter um limite de tempo, para a rodada nao ficar quase 5 horas parada antes do PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -1076,6 +1210,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Colocar um limite de 20 min na espera pelo game.log novo, contado a partir do inicio do jogo. Ao passar o limite, matar o processo do jogo, gravar o motivo e o tempo de espera no relatorio e sair com o codigo de parada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a espera pelo log novo do jogo no mac deve ter um limite de tempo, par
+  - categoria: MacOS
 - **M133**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py has no attempt history or class, because it reads one crash log for one probe line. The class of each attempt is not in tentativas.txt. classify.py runs one model for each call, and e): Quando o historico tem varias tentativas com a mesma falha e a mesma classe, reaproveitar a classe sem chamar os 3 modelos do analista.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -1084,6 +1219,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler a classe das tentativas anteriores em crash_history.py. Se o resumo (svcBreak no mesmo offset sdk+9c998) e igual e a classe foi a mesma em pelo menos 3 tentativas, usar essa classe e escrever 'do historico' no relatorio no lugar da chamada aos modelos.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o historico tem varias tentativas com a mesma falha e a mesma c
+  - categoria: Script
 - **M134**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The vote isn't in classify.py, so the change can't be made in the only file I'm allowed to edit. classify.py classifies with one model per call and never sees the other votes. The majority vote is com): Gravar no relatorio e no scan a classe do modelo que discordou, para que o planejador saiba que a classificacao nao foi unanime.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -1092,6 +1228,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Junto do voto da maioria, escrever o nome do modelo que discordou e a classe dele na linha do analista e num campo 'classe_minoria' do scan.json. O plan.py pode ler esse campo e citar a outra hipotese no plano.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio e no scan a classe do modelo que discordou, para q
+  - categoria: Script
 - **M135**, feita (commit c7456f4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1100,6 +1237,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
   - origem: regra lab
   - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
+  - categoria: Script
 - **M136**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Nothing in this folder turns an absolute address into module+offset or back. The disassembly the model reads has only absolute addresses, and no file gives the module bases. The measure also takes abs): A investigação deve escrever cada valor que falta como módulo+offset, no mesmo formato do resumo (sdk+9c998), porque a medição recebe endereços absolutos e um nome de função que ela pode não achar no processo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1108,6 +1246,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt e na validação da saída da investigação, exigir para cada condição um campo pc no formato <módulo>+<offset hex> e um campo do que ler (registrador, retorno ou memória). Recusar a condição que só tem nome de símbolo ou endereço sem módulo, e pedir de novo ao modelo antes de passar para a medição.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação deve escrever cada valor que falta como módulo+offset, 
+  - categoria: Script
 - **M137**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: snx-etapas.sh does not write the PAROU line. The line was in etapas/auto.sh, and M135 (commit c7456f4) already replaced it: the round now continues without the values (etapas/auto.sh:421), so no PAROU): Na parada da medição, copiar para o relatório as últimas linhas do medicao.log e o motivo, em vez de só mandar ler o arquivo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1116,6 +1255,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de gravar a linha PAROU, ler as últimas 15 linhas do medicao.log e a última linha de print. Gravar essas linhas no relatorio.md dentro de um bloco de código, junto da condição que não teve valor.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:na parada da medição, copiar para o relatório as últimas linhas do med
+  - categoria: Script
 - **M138**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change is already in place, and it belongs in etapas/auto.sh, not in snx-etapas.sh. M135 (commit c7456f4) changed `etapas/auto.sh:418-422`. A measurement that records no values now writes a line i): Quando a medição não grava valores, seguir para os geradores com o plano da etapa 4, que já passou na checagem, em vez de jogar fora 2237 s de plano e investigação.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1124,6 +1264,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Se a medição falhar e o plano.json da etapa 4 tiver lugares e 0 problemas, gravar um aviso no relatório e chamar a etapa dos geradores com esse plano. Parar a rodada só se o plano não tiver lugar válido.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a medição não grava valores, seguir para os geradores com o pla
+  - categoria: Script
 - **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1133,6 +1274,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 32 caso(s) com diferenca)
+  - categoria: Script
 - **M140**, aberta: A busca de issues parecidas deve usar a classe do analista e o offset no módulo, e não só a palavra svcBreak, porque as dicas vieram de jogos e falhas diferentes.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -1142,6 +1284,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 32 caso(s) com diferenca)
+  - categoria: Script
 - **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1150,6 +1293,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de gravar o campo faltam, ler fatos.txt e comparar cada condição pelo endereço ou pelo nome da função. Remover as condições que já têm valor e gravar no relatório quantas foram removidas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
+  - categoria: Script
 - **M142**, aberta: Checar antes da medição se cada condição de faltam é de um tipo que a medição sabe ler, como registrador num pc ou retorno de função com endereço conhecido, e parar ou pedir outra condição antes de gastar a etapa 6.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1158,6 +1302,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Para cada condição, resolver um pc no processo e um registrador ou um endereço de memória a ler. Marcar como não medível a condição sem pc resolvido ou com leitura relativa à pilha, e devolver essa lista à investigação para ela trocar a condição antes da etapa 6.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar antes da medição se cada condição de faltam é de um tipo que a 
+  - categoria: Script
 - **M143**, aberta: Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1166,6 +1311,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar plano.json e o resultado da etapa 5 com a chave do resumo (svcBreak sdk+9c998) e o hash dos fatos. Na rodada seguinte, se a chave e o hash são iguais, carregar os dois arquivos e pular as etapas 4 e 5.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:guardar o plano e a investigação da rodada por resumo da falha, e reus
+  - categoria: Script
 - **M144**, aberta: A rodada noturna deve trocar de jogo ou parar depois de 3 rodadas seguidas que param pela mesma causa do lab, em vez de rodar a sétima tentativa igual.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1174,6 +1320,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de começar a rodada, ler as últimas linhas PAROU do histórico do mesmo jogo. Se as 3 últimas têm o mesmo texto de PAROU, gravar um aviso no relatório e ir para o próximo jogo da fila.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve trocar de jogo ou parar depois de N rodadas segu
+  - categoria: Script
 - **M145**, aberta: A medição deve dizer no PAROU se ela roda na plataforma da run, porque a run é do Mac e a medição parou em 7 s sem valor nenhum.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1182,6 +1329,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 6, checar se a ferramenta de medição tem suporte para a plataforma da run (sufixo -mac ou iPhone). Se não tem, gravar esse motivo no relatório e não começar a medição.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a medição deve dizer no parou se ela roda na plataforma da run, porque
+  - categoria: Script
 - **M146**, aberta: O plano revisto 4c deve responder de forma explícita à objeção do revisor 4v, e a rodada deve parar o plano se o 4c volta com os mesmos lugares e a mesma hipótese.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1190,6 +1338,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na chamada 4c, colocar no prompt o texto da objeção do 4v e o plano anterior, e pedir um campo 'resposta_objecao' que cite as linhas do código mostradas pelo revisor. Se os lugares e a hipótese do 4c são iguais aos do 4b e o campo não refuta a objeção, marcar o plano como recusado em vez de seguir para os geradores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o plano revisto Nc deve responder de forma explícita à objeção do revi
+  - categoria: Script
 - **M147**, aberta: O candidato da fila deve ser julgado pelo plano da rodada que o gerou, e não pelo plano novo, porque ele já passou no ctest e só falta o veredito do jogo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1198,6 +1347,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o patch vem da fila (prefixo cand-), carregar o plano.json da rodada de origem do candidato e passar esse plano ao revisor nível 1. Se o plano de origem não existe mais, pular o revisor nível 1 e mandar o candidato direto para a etapa 9.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o candidato da fila deve ser julgado pelo plano da rodada que o gerou,
+  - categoria: Script
 - **M148**, aberta: Depois que uma variante de temperatura de um modelo volta sem patch, pular as outras variantes do mesmo modelo na rodada.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1206,6 +1356,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar o nome base do modelo (antes do sufixo -t0.5 ou -t0.8) que voltou sem patch. Antes de chamar a próxima variante, checar essa lista e pular a variante com uma linha no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois que uma variante de temperatura de um modelo volta sem patch, p
+  - categoria: Script
 - **M149**, feita (sessao Claude Code, 2026-11-06: SNX_GERADOR_LIMITE, 900 s para o gerador inteiro): Cada gerador deve ter um limite de tempo, porque cada chamada do qwen3.8 levou mais de 1 hora e as três juntas gastaram mais de 3 horas sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1214,6 +1365,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar um timeout por chamada de gerador, com valor padrão de 15 minutos e configurável. No timeout, gravar 'sem patch (tempo esgotado)' no relatório e passar para o gerador seguinte.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada gerador deve ter um limite de tempo, porque cada chamada do qwenN
+  - categoria: Script
 - **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1222,6 +1374,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
 - **M151**, aberta: O gerador seguinte deve receber o crash novo que o patch do gerador anterior causou, para não escrever o mesmo erro.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1230,6 +1383,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de cada etapa 9, anexar ao contexto dos geradores seguintes da mesma rodada o diff testado e a linha do crash novo. No prompt, pedir que o gerador explique por que o patch dele não causa o mesmo crash.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o gerador seguinte deve receber o crash novo que o patch do gerador an
+  - categoria: Script
 - **M152**, aberta: A revisão 9b deve julgar o diff e o resultado do jogo com o patch, e não recusar pelos experimentos antigos que não usaram o patch.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -1238,6 +1392,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt do 9b, separar os fatos dos experimentos sem patch do resultado da run com o patch, e dizer que os experimentos sem patch não são prova contra o patch. Pedir que cada recusa cite uma linha do diff ou do log da run com o patch.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a revisão Nb deve julgar o diff e o resultado do jogo com o patch, e n
+  - categoria: Script
 - **M153**, feita (antes de 2026-11-06, __import__("oc") no _call_again do gen_patch.py; marcada pela sessao Claude Code): Corrigir o erro de Python no passo da feature, em que a variavel oc fica sem valor quando o modelo nao devolve mudanca que aplica.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1246,6 +1401,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Dar um valor inicial a oc antes do ramo que trata a resposta do modelo, ou sair do passo antes de usar oc quando nao ha mudanca. Adicionar um caso no testa-pipeline.sh com uma resposta do modelo sem diff, para pegar esse erro sem iPhone.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:corrigir o erro de python no passo da feature, em que a variavel oc fi
+  - categoria: iOS
 - **M154**, aberta: Separar uma excecao do proprio pipeline de uma resposta ruim do modelo no passo da feature, porque a linha culpa o modelo por um erro do codigo do lab.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1254,6 +1410,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Envolver a etapa do passo num try que pegue excecoes do Python a parte e grave 'falha do lab' com o traceback no relatorio. So escrever 'The model gave no change that applies' quando a resposta do modelo de fato nao tem diff que aplica.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:separar uma excecao do proprio pipeline de uma resposta ruim do modelo
+  - categoria: Script
 - **M155**, aberta: Parar a feature com PAROU quando o passo falha por um erro do lab, em vez de mandar a rodada seguinte continuar o mesmo passo com o mesmo erro.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1262,6 +1419,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o passo termina com excecao do pipeline, gravar no features/estado/9001.md o passo como bloqueado pelo lab e escrever PAROU com a excecao. A rodada seguinte so retoma o passo depois que o estado deixa de estar bloqueado.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:parar a feature com parou quando o passo falha por um erro do lab, em 
+  - categoria: Script
 - **M156**, aberta: Gravar no relatorio o que cada passo da feature checou para dar PASSOU, porque a linha nao diz se o passo compilou, passou no ctest ou so aplicou.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1270,6 +1428,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de PASSOU, adicionar as checagens feitas (aplica, compila, ctest) e o numero de linhas do diff. Usar o mesmo formato em todos os passos.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio o que cada passo da feature checou para dar passou
+  - categoria: Script
 - **M157**, aberta: Rodar o jogo de novo depois de refazer o app da base, porque o log da etapa 1 pode ser de uma run com o app do teste.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1278,6 +1437,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o app da base e refeito, marcar o log anterior como invalido e pedir uma run nova antes da etapa 1. Se a run ja foi feita com o app novo, gravar no relatorio o id das probes da run, para mostrar que o log e da base.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:rodar o jogo de novo depois de refazer o app da base, porque o log da 
+  - categoria: Script
 - **M158**, aberta: Gravar no relatorio a hora de inicio do desenho da feature e o modelo que desenhou, porque passam 18 min entre os experimentos e a primeira linha da feature sem nada no relatorio.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
@@ -1286,6 +1446,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever uma linha 4f no relatorio quando o desenho da feature comeca, com o modelo chamado. No fim, escrever o tempo que o desenho levou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
+  - categoria: Script
 - **M159**, aberta: Numa rodada de feature em andamento, pular o analista, a busca de issues e os experimentos, porque o passo da feature não usa esses resultados.
   - data: 2026-11-05
   - rodada: 2026-11-05_054003 (ios)
@@ -1294,6 +1455,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 3, ler features/estado/<id>.md. Se existe uma feature com passos que faltam, ir direto para a etapa 4f e não rodar as etapas 3, 3i e 3e. Gravar no relatório uma linha que diz que essas etapas ficaram de fora por causa da feature.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature em andamento, pular o analista, a busca de issu
+  - categoria: Script
 - **M160**, feita (sessao Claude Code, 2026-11-06: o caso passo-sem-diff do testa-pipeline.sh): Incluir no teste do próprio pipeline um caso do passo da feature em que o modelo devolve uma mudança que não aplica, para pegar o erro de Python antes da rodada noturna.
   - data: 2026-11-05
   - rodada: 2026-11-05_054003 (ios)
@@ -1302,6 +1464,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Adicionar um caso que chama o feature.py com uma resposta falsa do modelo, com um diff que não aplica na base. O caso falha se a saída tem um Traceback ou um UnboundLocalError, e passa se a linha diz só que a mudança não aplica.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:incluir no teste do próprio pipeline um caso do passo da feature em qu
+  - categoria: Script
 - **M161**, aberta: Ligar a feature à issue parecida que a etapa 3i acha, para o modelo do passo receber o contexto da issue sobre a memória dos descriptor pools.
   - data: 2026-11-05
   - rodada: 2026-11-05_054003 (ios)
@@ -1310,6 +1473,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a feature não tem issue, ler a lista de issues da etapa 3i e pôr no prompt do passo o título e o corpo da primeira issue com a mesma classe de falha. Gravar o número da issue no features/estado/<id>.md e no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:ligar a feature à issue parecida que a etapa Ni acha, para o modelo do
+  - categoria: Script
 - **M162**, aberta: A rodada noturna deve contar quantas vezes seguidas o mesmo passo da feature volta sem mudança e parar a feature depois de 3 vezes, qualquer que seja a causa.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1318,6 +1482,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar em features/estado/<id>.md um contador de falhas por passo e zerar o contador quando o passo dá PASSOU. No noite.sh, ler esse contador antes de chamar a rodada seguinte e parar com PAROU quando o mesmo passo falhou 3 vezes seguidas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve contar quantas vezes seguidas o mesmo passo da f
+  - categoria: Script
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1326,6 +1491,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar as tentativas por diretório de run único, sem somar linhas repetidas do diário. Escrever na linha do relatório a data da tentativa mais antiga e da mais nova, em vez de só o id da sessão.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico deve contar só as runs distintas e mostrar a primeira e a 
+  - categoria: Script
 - **M164**, aberta: O passo da feature deve gravar a resposta bruta do modelo num arquivo e citar esse arquivo na linha do relatório, para separar uma resposta vazia de um erro do código.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1334,6 +1500,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de tentar aplicar a mudança, escrever o texto completo da resposta do modelo em features/estado/<id>-passo<N>-resposta.txt. Pôr o caminho desse arquivo e o número de linhas de diff que ele contém na linha 4f do relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o passo da feature deve gravar a resposta bruta do modelo num arquivo 
+  - categoria: Script
 - **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1342,6 +1509,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar em features/estado/<id>.md o tempo de jogo e o footprint da morte da run de antes do passo 1. Em cada rodada, escrever na linha 4f esses dois valores ao lado dos valores da run da etapa 1 desta rodada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
+  - categoria: Script
 - **M166**, aberta: Quando o build do passo da feature falha, mandar o erro do compilador ao mesmo modelo e tentar o passo de novo uma vez na mesma rodada, em vez de terminar a rodada e esperar a seguinte.
   - data: 2026-11-05
   - rodada: 2026-11-05_054914 (ios)
@@ -1350,6 +1518,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No ramo em que o build do passo falha, ler as primeiras linhas de erro do log do build. Chamar o modelo de novo com o diff anterior e esses erros, e só gravar FALHOU se a segunda tentativa também não compila.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o build do passo da feature falha, mandar o erro do compilador 
+  - categoria: Script
 - **M167**, aberta: Gravar o erro do build no arquivo de estado da feature, para o modelo da rodada seguinte receber a causa da falha do mesmo passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_054914 (ios)
@@ -1358,6 +1527,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de um FALHOU por build, escrever em features/estado/<id>.md uma seção com o passo, o modelo, o arquivo e as linhas de erro do compilador. Incluir essa seção no prompt do passo na rodada seguinte.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar o erro do build no arquivo de estado da feature, para o modelo 
+  - categoria: Script
 - **M168**, aberta: A linha do relatório de um passo que falha no build deve citar o primeiro erro do compilador e o caminho do log do build.
   - data: 2026-11-05
   - rodada: 2026-11-05_054914 (ios)
@@ -1366,6 +1536,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Trocar o texto fixo 'o build falhou' pela primeira linha 'error:' do log do build, com arquivo e linha. Acrescentar o caminho do arquivo de log do build no fim da linha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do relatório de um passo que falha no build deve citar o prime
+  - categoria: Script
 - **M169**, aberta: Compilar só os arquivos que o passo muda antes do build completo, para um erro de compilação aparecer em segundos e não depois de 15 min.
   - data: 2026-11-05
   - rodada: 2026-11-05_054914 (ios)
@@ -1374,6 +1545,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Dar ao check_compile.py um modo que recebe a lista de arquivos do diff e compila cada um com as flags do alvo do runtime. O feature.py chama esse modo antes do build completo e passa o erro ao modelo se ele falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
+  - categoria: Script
 - **M170**, aberta: O passo da feature deve comparar a mensagem da falha do teste com a falha do main, e não só o nome do teste, antes de dizer que a falha já existe no main.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1382,6 +1554,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar a saída do ctest do main para cada teste que falha. No passo da feature, comparar a linha da asserção que falha com a do main e só aceitar a falha se as duas forem iguais. Se forem diferentes, marcar o passo como FALHOU com as duas linhas no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o passo da feature deve comparar a mensagem da falha do teste com a fa
+  - categoria: Script
 - **M171**, aberta: Um teste que passou depois de um passo da feature e volta a falhar no passo seguinte deve contar como regressão desse passo, e não como falha que já existe no main.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1390,6 +1563,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar em features/estado/<n>.md a lista de testes que passam depois de cada passo. Antes de aplicar a regra das falhas do main, checar se o teste passou no passo anterior. Se passou, marcar o passo atual como FALHOU (regressão).
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um teste que passou depois de um passo da feature e volta a falhar no 
+  - categoria: Script
 - **M172**, aberta: Quando o teste que já falha no main é da mesma área da feature, a linha do passo deve dizer que o passo não tem verificação por esse teste.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1398,6 +1572,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Comparar o nome dos testes que falham no main com os arquivos e as palavras do desenho da feature (por exemplo pipeline e cache). Se um deles bate, escrever na linha do passo 'PASSOU sem verificação: pipeline_file já falha no main' e pôr esse teste no estado da feature.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o teste que já falha no main é da mesma área da feature, a linh
+  - categoria: Script
 - **M173**, aberta: A linha de um passo que falha deve ter o mesmo formato das linhas dos passos que passam, com o número total de passos e o número da feature.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1406,6 +1581,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Usar uma só função para escrever a linha do passo nos dois casos, PASSOU e FALHOU. A linha deve sempre ter 'passo N de M da feature #X'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de um passo que falha deve ter o mesmo formato das linhas dos 
+  - categoria: Script
 - **M174**, aberta: A linha de cada passo da feature deve gravar o tempo do build e se o build foi completo ou incremental, porque o passo 4 levou 14 min e os passos 1 a 3 levaram menos de 1 min.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1414,6 +1590,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Medir o tempo do build e do ctest de cada passo e contar os arquivos que o build compilou. Escrever os dois tempos e a contagem na linha do relatório, para mostrar quando um passo força um build completo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de cada passo da feature deve gravar o tempo do build e se o b
+  - categoria: Script
 - **M175**, aberta: Numa rodada de feature em que nenhum passo novo passou desde a rodada anterior, pular o jogo da etapa 1, porque o app é o mesmo e o log não traz dado novo para o passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
@@ -1422,6 +1599,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 1, ler features/estado/<n>.md e comparar o número de passos feitos com o da rodada anterior. Se o número não mudou, reusar o game.log da rodada anterior e não rodar o jogo no iPhone.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature em que nenhum passo novo passou desde a rodada 
+  - categoria: Script
 - **M176**, aberta: Quando o build do passo da feature falha com um modelo, tentar o mesmo passo com um segundo modelo na mesma rodada, em vez de terminar a rodada com um único modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
@@ -1430,6 +1608,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ter uma lista de modelos para o passo da feature. Se o build falha com o primeiro modelo, chamar o modelo seguinte da lista com o mesmo passo e o erro do compilador, até um limite de 2 modelos por rodada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o build do passo da feature falha com um modelo, tentar o mesmo
+  - categoria: Script
 - **M177**, aberta: A linha do passo da feature deve citar o título do passo e os arquivos que ele muda, porque a linha diz só o número do passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
@@ -1438,6 +1617,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler o título e os arquivos do passo em features/estado/<n>.md. Escrever os dois na linha do relatório, depois do número do passo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do passo da feature deve citar o título do passo e os arquivos
+  - categoria: Script
 - **M178**, aberta: Tirar o prefixo repetido do título da feature na linha do relatório.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
@@ -1446,6 +1626,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de escrever a linha, remover do título da issue o prefixo 'Feature #<n>:' quando ele existe, porque a linha já escreve 'feature #<n>:'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tirar o prefixo repetido do título da feature na linha do relatório.
+  - categoria: Script
 - **M179**, aberta: Juntar numa linha só as duas linhas do histórico que dão o mesmo número de tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
@@ -1454,6 +1635,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever uma linha só com o número de tentativas, a data da primeira tentativa e o nome do diário da falha, em vez de uma linha para as tentativas e outra para o diário.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:juntar numa linha só as duas linhas do histórico que dão o mesmo númer
+  - categoria: Script
 - **M180**, aberta: Separar no passo da feature uma falha de build no código que o passo muda de uma falha de build em outro arquivo, porque a segunda é da base e não do modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
@@ -1462,6 +1644,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler o primeiro erro do log do build e comparar o caminho do arquivo com a lista de arquivos do diff do passo. Se o arquivo não está no diff, gravar PAROU com a causa 'a base com os passos feitos não compila' e não contar a falha contra o modelo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:separar no passo da feature uma falha de build no código que o passo m
+  - categoria: Script
 - **M181**, aberta: A linha PROXIMA deve dizer que o passo 4 falhou e que a rodada seguinte tenta o mesmo passo de novo, porque a linha agora diz só que a feature não tem todos os passos.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
@@ -1470,6 +1653,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o último passo da rodada tem FALHOU, escrever na linha PROXIMA o número do passo, a causa curta e quantas vezes esse passo já falhou. Usar o texto atual só quando o passo da rodada passou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve dizer que o passo N falhou e que a rodada seguint
+  - categoria: Script
 - **M182**, aberta: O histórico não deve contar uma rodada de feature como mais uma tentativa da mesma falha, porque o passo da feature não tenta corrigir a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
@@ -1478,6 +1662,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Marcar no diário as runs que vêm de uma rodada de feature e tirar essas runs da contagem de tentativas. Mostrar as runs de feature numa contagem à parte na mesma linha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico não deve contar uma rodada de feature como mais uma tentat
+  - categoria: Script
 - **M183**, aberta: Gravar no relatório quais passos da feature estão no app que rodou na etapa 1, para saber se o log da run já tem os passos 1 a 3.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
@@ -1486,6 +1671,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler os commits dos passos feitos no estado da feature e comparar com o commit do app da run da etapa 1. Escrever na linha 4f os passos que o app contém e os que faltam no app.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatório quais passos da feature estão no app que rodou na 
+  - categoria: Script
 - **M184**, aberta: Checar no começo da rodada se o workspace está na branch iphone, em vez de descobrir isso só na etapa 10, depois de 53 min de trabalho.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1494,6 +1680,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Expor uma função que confere a branch do workspace e chamar essa função no início da rodada pelo snx-etapas.sh. Se a branch não for iphone, parar com PAROU e a causa, ou criar uma worktree na branch iphone para o commit.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar no começo da rodada se o workspace está na branch iphone, em ve
+  - categoria: iOS
 - **M185**, aberta: Quando a resposta do testador não tem as duas seções, pedir de novo ao mesmo modelo uma vez com o erro de formato, em vez de seguir sem teste novo.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1502,6 +1689,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No ponto que detecta a falta das duas seções, montar uma segunda chamada com a resposta anterior e a regra do formato. Gravar a resposta bruta das duas chamadas num arquivo e citar o arquivo na linha do relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a resposta do testador não tem as duas seções, pedir de novo ao
+  - categoria: Script
 - **M186**, aberta: Mandar ao revisor do patch (7v) a objeção do revisor do plano (4v), para ele não aprovar um patch que trata só a parte da memória que o 4v disse que não explica o jetsam.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1510,6 +1698,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler o texto do PROBLEMA do 4v da rodada e pôr esse texto no prompt do 7v e do 9b. Pedir ao revisor que diga se o diff responde a cada objeção ou se a objeção continua aberta.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao revisor do patch (Nv) a objeção do revisor do plano (Nv), pa
+  - categoria: Script
 - **M187**, aberta: O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com o crescimento da memória antes da morte, para um plano que explica 190 de 1390 MiB não passar na checagem.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1518,6 +1707,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pedir no prompt do plan.py um campo de economia estimada em MiB por passo, com base em memoria.txt. Na checagem, marcar problema quando a soma é menor que metade do crescimento da memória medido antes da falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o planejador deve dizer quantos mib cada passo do plano economiza e co
+  - categoria: Script
 - **M188**, aberta: A checagem do plano deve achar um passo que pede um código que já existe na linha citada, como o passo 4 que o 4v achou em cmd.c:430.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1526,6 +1716,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Para cada passo com trecho novo, ler as linhas citadas do arquivo e comparar com o trecho que o passo pede. Se o trecho já está no código, marcar o passo como problema na checagem e mandar ao planejador antes do 4v.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a checagem do plano deve achar um passo que pede um código que já exis
+  - categoria: Script
 - **M189**, aberta: O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1534,6 +1725,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Usar os picos das runs da base que o histórico já tem com o mesmo app, ou rodar a base mais vezes, e comparar com a mediana. Gravar na linha o número de runs de cada lado.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o veredito deve comparar o pico do footprint com mais de uma run sem o
+  - categoria: Script
 - **M190**, aberta: O veredito deve comparar o tempo até a morte com e sem o patch, porque 119 s contra 52 s é um sinal que a linha mostra só como motivo para não comparar o fps.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1542,6 +1734,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Para KILLED_BY_SYSTEM, calcular o tempo de jogo até a morte em cada run e gravar a mediana dos dois lados na linha do veredito. Usar esse tempo como segundo critério de MELHOROU, junto do pico do footprint.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o veredito deve comparar o tempo até a morte com e sem o patch, porque
+  - categoria: Script
 - **M191**, aberta: Gravar no diário da falha a objeção do 4v que o patch não resolveu, para a rodada seguinte, que parte do patch, procurar os outros ~1200 MiB e não voltar ao ring.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1550,6 +1743,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No fim da rodada, adicionar ao diário uma entrada com o lugar do patch aplicado e o texto da objeção do 4v. Pôr essa entrada nos fatos do planejador da rodada seguinte como hipótese aberta.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no diário da falha a objeção do Nv que o patch não resolveu, pa
+  - categoria: Script
 - **M192**, aberta: Ligar a issue #832 dos descriptor pools ao plano quando a memória que falta explicar é parecida com a da issue, porque a dica não entrou nos lugares do plano.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -1558,6 +1752,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Devolver com cada issue o arquivo e a função que ela cita. O plan.py deve pedir ao planejador que diga, para a issue de nota mais alta, por que o plano usa ou não usa esse lugar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
+  - categoria: Script
 - **M193**, aberta: Incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda ao modelo, porque a melhoria M114 foi descartada: o lugar certo da mudança fica nesse arquivo e não no plan.py.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1566,6 +1761,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gerar a lista de arquivos do prompt a partir dos arquivos reais do pipeline, com os scripts de etapas/*.sh. Assim o modelo das melhorias pode apontar o arquivo que faz a chamada do 4b.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda a
+  - categoria: Script
 - **M194**, aberta: Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1574,6 +1770,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
+  - categoria: Script
 - **M195**, aberta: Gravar uma linha no relatório para cada entrada nova de MELHORIAS.md, porque o melhorias.py gravou 5 entradas e o relatório mostra o resultado de uma só.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1582,6 +1779,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Para cada entrada nova, escrever uma linha com o id e o resultado: aplicada, descartada ou não tentada. Se o script trata só uma entrada por rodada, dizer isso na linha e dar o número de entradas que ficam na fila.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar uma linha no relatório para cada entrada nova de melhorias.md, 
+  - categoria: Script
 - **M196**, aberta: Depois de um PAROU, a rodada seguinte deve abrir um relatório novo com cabeçalho próprio, porque um segundo PAROU apareceu no mesmo relatório 7 h 26 min depois do primeiro.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1590,6 +1788,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando uma etapa escreve PAROU, fechar o relatório da rodada e não escrever mais nele. A próxima tentativa da etapa 1 deve criar um relatório novo com a hora de início e o jogo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de um parou, a rodada seguinte deve abrir um relatório novo com
+  - categoria: Script
 - **M197**, aberta: Checar no começo da rodada se a medição funciona na plataforma da run, antes do planejador de 984 s, porque a run é do Mac e a medição parou 7 s depois de começar.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -1598,6 +1797,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
+  - categoria: Script
 - **M198**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): Tirar da lista do objetivo os avisos com texto vazio, para a rodada não ter como meta fazer sumir o aviso "".
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1606,6 +1806,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar a lista de avisos que sobram depois de tirar os que o device explica (avisos-do-device.txt), descartar as entradas vazias ou só com espaços. Se não sobrar nenhum aviso, devolver uma lista vazia e não um aviso "".
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tirar da lista do objetivo os avisos com texto vazio, para a rodada nã
+  - categoria: Script
 - **M199**, aberta: Terminar a rodada como sem falha quando o analista dá NO_FAILURE por unanimidade e não sobra aviso com texto, em vez de chamar o planejador e 9 geradores.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1614,6 +1815,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois da etapa 3, se a classe é NO_FAILURE com 3 de 3 modelos e a lista de avisos do objetivo está vazia ou só tem texto vazio, gravar no relatório uma linha de rodada sem falha e sair sem rodar as etapas 4 a 9 e sem gravar PROXIMA de subida de nível.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:terminar a rodada como sem falha quando o analista dá no_failure por u
+  - categoria: Script
 - **M200**, aberta: Não buscar issues parecidas quando o resumo é 'no failure logged', porque as dicas de descriptor pools e do renderer Metal não têm ligação com uma run sem falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1622,6 +1824,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Se o resumo da falha é 'no failure logged' ou a classe do analista é NO_FAILURE, não fazer a busca e gravar no relatório que a busca foi pulada por falta de falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:não buscar issues parecidas quando o resumo é 'no failure logged', por
+  - categoria: Script
 - **M201**, aberta: Mostrar no relatório qual foi o problema da checagem do plano e não mandar aos geradores um plano com problema sem tentar rever.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1630,6 +1833,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever na linha do relatório o texto de cada problema da checagem. Quando há problema, pedir uma revisão ao planejador com o problema, ou marcar o plano como fraco para que a rodada não gaste os geradores nele.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mostrar no relatório qual foi o problema da checagem do plano e não ma
+  - categoria: Script
 - **M202**, aberta: Gravar a resposta de cada gerador num arquivo próprio, porque as 9 linhas citam o mesmo patch-reply.md e cada resposta apaga a anterior.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1638,6 +1842,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Usar no nome do arquivo da resposta o nome do modelo e a temperatura (por exemplo patch-reply-qwen3.6-t0.8.md) e citar esse nome na linha do relatório, para ver depois por que cada gerador voltou sem patch.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar a resposta de cada gerador num arquivo próprio, porque as N lin
+  - categoria: Script
 - **M203**, aberta: A linha PROXIMA deve separar 'nenhum gerador devolveu patch' de 'o patch não tirou o aviso', e não subir para o nível 2 quando o aviso é vazio ou nenhum patch foi testado.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
@@ -1646,6 +1851,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar quantos geradores devolveram patch antes de escrever PROXIMA. Se nenhum devolveu, escrever que nenhum patch foi testado. Se além disso o aviso do objetivo é vazio, não subir de nível e escrever que a rodada não tem o que corrigir.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve separar 'nenhum gerador devolveu patch' de 'o pat
+  - categoria: Script
 - **M204**, aberta: A etapa 1 deve rodar o jogo com o app da base, e não reaproveitar o jogo-com-patch.log de outra rodada, porque o log desta rodada veio de 2026-11-05_070708 e a etapa 1 terminou no mesmo segundo em que a rodada começou.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
@@ -1654,6 +1860,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na etapa 1, recusar um caminho de log que esteja fora do diretório da rodada atual ou que tenha o nome jogo-com-patch.log. Nesse caso, rodar o jogo com o app da base e gravar o log novo no diretório da rodada. Gravar no relatório o tempo de duração da run, para mostrar que o jogo rodou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a etapa N deve rodar o jogo com o app da base, e não reaproveitar o jo
+  - categoria: Script
 - **M205**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): O histórico não deve juntar como tentativas da mesma falha as runs que têm só o aviso vazio, porque 15 tentativas com o aviso "" não são a mesma falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
@@ -1662,6 +1869,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na chave que agrupa as tentativas, ignorar os avisos com texto vazio ou só com espaços. Quando a chave fica sem falha e sem aviso com texto, não contar a run como tentativa nem gravar a entrada no diário da falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico não deve juntar como tentativas da mesma falha as runs que
+  - categoria: Script
 - **M206**, aberta: Não pôr nos fatos a memória antes da falha nem as linhas do iOS quando o analista dá NO_FAILURE, porque esses dados descrevem uma morte que não aconteceu e levam o plano a mexer na memória.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
@@ -1670,6 +1878,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Receber a classe do analista e, quando ela for NO_FAILURE, não escrever memoria.txt nem as linhas [system] em fatos.txt. Gravar no relatório uma linha que diz que esses fatos ficaram de fora porque a run não teve falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:não pôr nos fatos a memória antes da falha nem as linhas do ios quando
+  - categoria: iOS
 - **M207**, aberta: A linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia, resposta sem diff, recusa do modelo ou erro da chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
@@ -1678,6 +1887,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois de cada chamada, classificar a resposta em vazia, sem bloco diff, recusa (o texto diz que não há o que mudar) ou erro/timeout da API. Gravar essa causa e o tempo da chamada na linha do relatório, junto com 'sem patch'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia
+  - categoria: Script
 - **M208**, aberta: A rodada noturna deve parar de rodar um jogo depois de 3 rodadas seguidas em que o analista dá NO_FAILURE, em vez de subir de nível e chamar mais geradores para o mesmo jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
@@ -1686,6 +1896,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar no estado da noite as rodadas seguidas do mesmo jogo com NO_FAILURE unânime. Na terceira, marcar o jogo como sem falha no relatório e passar para o jogo seguinte da fila, sem rodar a etapa de nível 3.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve parar de rodar um jogo depois de N rodadas segui
+  - categoria: Script
 - **M209**, aberta: A linha PROXIMA deve contar os geradores que de fato rodaram na rodada, e não os geradores do nível configurado, porque a rodada chamou só o claude-opus-5-5 e a linha diz que nenhum dos 3 geradores tirou o aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
@@ -1694,6 +1905,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar as linhas da etapa 7 gravadas nesta rodada (uma por gerador chamado) e usar esse número na mensagem da PROXIMA. Quando o número for menor que o do nível, a linha deve dizer quais geradores não rodaram e por quê.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve contar os geradores que de fato rodaram na rodada
+  - categoria: Script
 - **M210**, feita (sessao Claude Code, 2026-11-06: alvo_aviso pula o aviso sem texto, desistidos sem linha vazia): Não gravar em desistidos um aviso com texto vazio, porque uma linha vazia no arquivo de desistidos pode casar com qualquer aviso e tirar do objetivo todos os avisos das rodadas seguintes deste jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
@@ -1702,6 +1914,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de escrever em desistidos/<jogo>.txt, checar se o texto do aviso, sem os espaços, está vazio. Nesse caso não escrever a linha e gravar no relatório que o aviso vazio foi ignorado. Ao ler o arquivo de desistidos, ignorar as linhas vazias.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:não gravar em desistidos um aviso com texto vazio, porque uma linha va
+  - categoria: Script
 - **M211**, aberta: Quando o motivo do resumo da falha não existe, o resumo deve omitir o campo ou escrever 'sem motivo', em vez de mostrar o texto 'None' do Python.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
@@ -1710,6 +1923,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na montagem da linha do resumo, trocar o valor None do segundo campo por uma string vazia e não escrever o separador ' | '. A mesma regra vale para a chave do histórico e do diário que usa esse resumo, para que 'None' não vire parte da chave da falha.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o motivo do resumo da falha não existe, o resumo deve omitir o 
+  - categoria: Script
 - **M212**, aberta: Antes de declarar FIM por falta de aviso, rodar o jogo com o app da base que tem os 27 patches aceitos, porque a decisão saiu de um log de outra rodada (070708) e não de uma run desta base.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -1718,6 +1932,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No ramo que escreve 'FIM: nenhum aviso para tentar', checar se o log da etapa 1 é de uma run do app da base atual; se não for, rodar o jogo com a base e refazer o resumo antes de gravar o FIM. Gravar na linha FIM o caminho e a data do log em que a decisão se baseou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:antes de declarar fim por falta de aviso, rodar o jogo com o app da ba
+  - categoria: Script
 - **M213**, aberta: Depois de um FIM sem aviso para tentar, a rodada noturna deve marcar o jogo como concluído na plataforma e passar ao próximo jogo, em vez de começar outra rodada igual no mesmo jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -1726,6 +1941,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler a linha FIM do relatório da rodada; se ela diz 'nenhum aviso para tentar' e o fps da plataforma não é objetivo, gravar o jogo numa lista de concluídos da passada e pular esse jogo nas rodadas seguintes da noite.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de um fim sem aviso para tentar, a rodada noturna deve marcar o
+  - categoria: Script
 - **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -1734,6 +1950,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na regra que decide se o fps da plataforma é objetivo, tratar como objetivo o fps de ios quando a lista de avisos do jogo está vazia e a base tem patches aceitos, e devolver isso ao snx-etapas.sh antes do FIM.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
+  - categoria: iOS
 - **M215**, aberta: A linha FIM deve mostrar o texto de cada aviso em desistidos, para quem lê saber se o jogo acabou de verdade ou se o único desistido é o aviso vazio.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -1742,6 +1959,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar a linha FIM, ler desistidos/<jogo>-<plataforma>.txt e acrescentar entre aspas o texto de cada aviso, escrevendo '(aviso vazio)' quando a linha estiver em branco.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha fim deve mostrar o texto de cada aviso em desistidos, para que
+  - categoria: Script
 - **M216**, aberta: Checar se sobra aviso para tentar logo depois do resumo, antes de ler o histórico e o diário da falha, porque a rodada carrega fatos e tentativas que não usa quando termina em FIM.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -1750,6 +1968,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
+  - categoria: Script
 - **M217**, feita (sessao Claude Code, 2026-11-06: SNX_GERADOR_LIMITE, 900 s para o gerador inteiro): Os 9 geradores terminam sem patch quase exatamente 120 s depois do anterior, o que parece um limite de tempo que corta a resposta; a linha deve dizer quando a chamada estourou o limite, e o limite dos modelos locais deve ser maior.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
@@ -1758,6 +1977,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Medir a duração de cada chamada ao gerador e, quando ela chega ao timeout configurado, gravar 'sem patch (timeout de N s)' em vez de 'sem patch'. Subir o timeout dos modelos locais, ou torná-lo configurável por modelo, para que a resposta não seja cortada antes do diff.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:os N geradores terminam sem patch quase exatamente N s depois do anter
+  - categoria: Script
 - **M218**, aberta: Quando o objetivo é um aviso, a busca de issues parecidas deve usar o texto do aviso (FP64 float controls, shader not translated), e não o resumo 'no failure logged'.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
@@ -1766,6 +1986,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Se a rodada tem um objetivo de aviso, montar a consulta das issues com as palavras do texto do aviso (sem o hash do shader) em vez do resumo da falha. Descartar as dicas que não têm nenhuma palavra em comum com o aviso.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o objetivo é um aviso, a busca de issues parecidas deve usar o 
+  - categoria: Script
 - **M219**, aberta: O nível dos geradores deve sair do número de tentativas do mesmo aviso no histórico, para um aviso com 16 tentativas não gastar mais uma rodada inteira no nível 1.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
@@ -1774,6 +1995,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 7, ler o número de tentativas do histórico para o aviso e escolher o nível inicial a partir dele (por exemplo, nível 2 a partir de 3 tentativas sem sucesso no nível 1). Gravar no relatório o nível escolhido e o motivo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o nível dos geradores deve sair do número de tentativas do mesmo aviso
+  - categoria: Script
 - **M220**, aberta: Pular o analista de 3 modelos quando o objetivo da rodada é um aviso, porque as etapas 5 e 6 já ignoram a classe e o NO_FAILURE não muda nada no resto da rodada.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
@@ -1782,6 +2004,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o resumo é 'no failure logged' e já existe um objetivo de aviso, devolver NO_FAILURE sem chamar os modelos e gravar no relatório 'analista pulado (objetivo é aviso)'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pular o analista de N modelos quando o objetivo da rodada é um aviso, 
+  - categoria: Script
 - **M221**, aberta: Para um aviso de shader não traduzido, mandar ao planejador e aos geradores o hash, o estágio e as instruções do shader que pedem FP64, para os modelos saberem que caminho do tradutor devem mudar.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
@@ -1790,6 +2013,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o texto do aviso casa com 'shader <hash> ... not translated', procurar no log ou no cache de shaders o dump desse hash. Anexar aos fatos do plano a lista de instruções/opcodes FP64 e a capacidade de float controls que o dispositivo informa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:para um aviso de shader não traduzido, mandar ao planejador e aos gera
+  - categoria: Script
 - **M222**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py already does this at lines 231-247 (uncommitted). ask_level() now applies the STRICT question at every level, so it also covers the online reviewer (ovh-free/Qwen3.5-397B-A17B) when i): o revisor recusou todos os 7 patches da rodada (Qwen3.5-397B-A17B, free)
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1798,6 +2022,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
+  - categoria: Script
 - **M223**, aberta: O planejador deve separar os passos de documentação, como o crédito em docs/CREDITS.md, dos passos de código que vão aos geradores, para o revisor não recusar todos os patches por um passo que nenhum gerador faz.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1806,6 +2031,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No plano.json, marcar os passos que só tocam docs/ ou créditos com um campo como "lab": true e não incluí-los no prompt do gerador. O próprio pipeline acrescenta a entrada de crédito ao patch aceito a partir desse passo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o planejador deve separar os passos de documentação, como o crédito em
+  - categoria: Script
 - **M224**, aberta: O revisor do patch deve saber que a saída gerada do swipc sai do build, para não exigir no diff o dispatcher regenerado.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1814,6 +2040,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Acrescentar ao prompt do revisor 7v a lista dos arquivos gerados no build (saída de *.swipc) com a regra de que não entram no diff. Tirar do plano mandado ao revisor os passos de regenerar saída gerada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o revisor do patch deve saber que a saída gerada do swipc sai do build
+  - categoria: Script
 - **M225**, aberta: O planejador deve receber a lista dos construtores e nomes que existem no runtime para o serviço citado, para o plano dizer o nome real em vez de 'o objeto que já existe'.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1822,6 +2049,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar o modelo, usar build_names.py para buscar os símbolos com o prefixo do serviço do plano (por exemplo nn_nvdrv_*) e as macros de resultado (R_*). Pôr a lista no prompt e pedir que cada passo cite só nomes da lista.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o planejador deve receber a lista dos construtores e nomes que existem
+  - categoria: Script
 - **M226**, aberta: Os nomes que não existem, achados no 8n de um gerador, devem ir no prompt dos geradores seguintes da mesma rodada, porque os 6 patches usaram o mesmo construtor inventado.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1830,6 +2058,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar num arquivo da rodada os nomes do 8n. Acrescentar ao prompt de cada gerador seguinte a linha 'estes nomes não existem no runtime: ...', junto com os nomes parecidos que existem.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:os nomes que não existem, achados no Nn de um gerador, devem ir no pro
+  - categoria: Script
 - **M227**, aberta: Um SEM PROVA do revisor do plano sobre a existência de um objeto do runtime deve levar a uma busca no código e a uma revisão do plano antes dos geradores.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1838,6 +2067,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o veredito é SEM PROVA e a objeção cita um objeto ou serviço do runtime, extrair o nome, fazer grep em src/ e devolver o resultado para uma revisão 4c. Se não existe nada, parar o plano em vez de mandar aos geradores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um sem prova do revisor do plano sobre a existência de um objeto do ru
+  - categoria: Script
 - **M228**, aberta: Checar os nomes do patch (8n) logo depois do 7, antes do revisor 7v e do 7c, para não gastar revisão e reescrita num patch que não compila.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1846,6 +2076,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Mover a chamada da checagem de nomes para antes do 7v. Se ela acha nomes que não existem, mandar ao gerador a reescrita direto e só chamar o 7v com o patch que passa na checagem.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar os nomes do patch (Nn) logo depois do N, antes do revisor Nv e 
+  - categoria: Script
 - **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1854,6 +2085,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Expor uma função que aplica o patch numa cópia e compila só os .c tocados com os flags do compile_commands.json. Chamar essa função antes do 7v e mandar o primeiro erro do compilador ao gerador.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
+  - categoria: Script
 - **M230**, aberta: Quando o 7c volta sem patch revisto, testar o patch original, porque a única objeção era o crédito e o patch do gpt-oss saiu da rodada sem build nem jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1862,6 +2094,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Se a revisão 7c não devolve diff, seguir para a etapa 8 com o patch do 7. Gravar na linha que o patch vai sem a correção pedida pelo revisor.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o Nc volta sem patch revisto, testar o patch original, porque a
+  - categoria: Script
 - **M231**, aberta: A linha PROXIMA deve ver que nenhum patch compilou pela mesma causa do plano e pedir um plano novo, em vez de subir de nível como se os patches tivessem rodado no jogo sem mudar a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1870,6 +2103,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Contar quantos patches chegaram ao jogo. Se foram zero e os 8n repetem o mesmo nome, escrever PROXIMA: plano novo, com os nomes inexistentes no diário da falha, sem trocar o nível dos geradores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve ver que nenhum patch compilou pela mesma causa do
+  - categoria: Script
 - **M232**, aberta: Quando o que falta é o retorno de uma chamada passada, pular o 6b, que só lê a memória no crash, e ir direto aos registradores em endereços (6d).
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1878,6 +2112,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar o modelo, olhar a lista faltam. Se todas as condições são 'return value' ou 'at entry' com endereço, devolver NONE sem modelo e marcar a lista para o 6d.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o que falta é o retorno de uma chamada passada, pular o Nb, que
+  - categoria: Script
 - **M233**, aberta: A investigação 5d deve receber cada valor do 6d ligado à condição que ele responde, porque o 6d mediu c277e74, logo depois da chamada em c277e70, e o 5d ainda pede o w0 dessa chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1886,6 +2121,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar o prompt do 5d, para cada endereço medido que segue um bl, escrever o fato como 'retorno da chamada em <bl>: w0/x0 = ...'. Tirar de faltam as condições assim respondidas antes de chamar o modelo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação Nd deve receber cada valor do Nd ligado à condição que 
+  - categoria: Script
 - **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1894,6 +2130,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+  - categoria: Script
 - **M235**, aberta: O analista deve receber os quadros da pilha no break, para não dar GUEST_HEAP_INIT_FAILED por unanimidade quando a investigação e o plano tratam do nvsrv e do comando 1402 do IUserSession.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -1902,6 +2139,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pôr no prompt do analista as linhas da probe frames-at-break com os nomes das funções (por exemplo nn::nvsrv::BootWithRemoteMemory). Pedir que a classe cite a função da pilha que a justifica.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o analista deve receber os quadros da pilha no break, para não dar gue
+  - categoria: Script
 - **M236**, aberta: Antes de pôr um aviso de shader como objetivo, checar nas capacidades Vulkan da plataforma se o recurso pedido existe (shaderFloat64 e VK_KHR_shader_float_controls no Mac); se não existir, marcar o aviso como limite da plataforma e não como falha do runtime.
   - data: 2026-11-05
   - rodada: 2026-11-05_132427 (macos)
@@ -1910,6 +2148,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na escolha do aviso objetivo, procurar nos fatos de capacidades Vulkan da run a feature citada no texto do aviso (FP64, float controls). Se a capacidade não existe no dispositivo, gravar o aviso com a marca 'limite da plataforma' e passar ao aviso seguinte. Gravar uma linha no relatório com o motivo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:antes de pôr um aviso de shader como objetivo, checar nas capacidades 
+  - categoria: Script
 - **M237**, aberta: Desistir de um aviso e gravá-lo em desistidos depois de N rodadas seguidas em que nenhum gerador devolveu patch, em vez de subir de nível sem fim.
   - data: 2026-11-05
   - rodada: 2026-11-05_132427 (macos)
@@ -1918,6 +2157,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na decisão da linha PROXIMA, contar no diário da falha as rodadas do mesmo aviso que terminaram com zero patches testados. Se forem 3 ou mais e o nível já for o último, gravar o aviso em desistidos e escrever FIM para esse aviso, em vez de pedir o nível seguinte.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:desistir de um aviso e gravá-lo em desistidos depois de n rodadas segu
+  - categoria: Script
 - **M238**, aberta: A linha de cada gerador deve mostrar quanto tempo a chamada levou, para separar uma recusa rápida de uma chamada longa que não terminou com diff.
   - data: 2026-11-05
   - rodada: 2026-11-05_132427 (macos)
@@ -1926,6 +2166,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Medir o tempo de cada chamada ao gerador e acrescentar à linha do relatório o número de segundos e o tamanho da resposta em bytes, por exemplo 'sem patch, 435 s, 0 bytes'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de cada gerador deve mostrar quanto tempo a chamada levou, par
+  - categoria: Script
 - **M239**, aberta: Só gravar o aviso em desistidos depois que todos os geradores do nível rodaram, porque nesta rodada só o claude-opus-5-5 foi chamado e o aviso já saiu do objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
@@ -1934,6 +2175,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de escrever a linha em desistidos, contar os geradores do nível que de fato devolveram resultado. Se faltar algum, chamar os que faltam na mesma rodada. Só depois disso gravar o aviso em desistidos.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:só gravar o aviso em desistidos depois que todos os geradores do nível
+  - categoria: Script
 - **M240**, aberta: Gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos geradores rodaram, para quem lê decidir se apaga a linha e tenta de novo.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
@@ -1942,6 +2184,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Escrever em desistidos um comentário junto da linha do aviso, por exemplo '# 2026-11-05 13:40, sem patch, 1 de 3 geradores', ou gravar esses dados num arquivo ao lado. A leitura de desistidos deve ignorar as linhas de comentário.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos g
+  - categoria: Script
 - **M241**, aberta: A linha do plano deve citar o arquivo e a linha de cada lugar, para saber onde o plano manda mexer quando o gerador volta sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
@@ -1950,6 +2193,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na linha do relatório da etapa 4, listar depois do número os lugares do plano.json no formato arquivo:linha (por exemplo src/nx/gpu/shader/spirv_translate.c:NNN), com no máximo 3 lugares.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano deve citar o arquivo e a linha de cada lugar, para sa
+  - categoria: Script
 - **M242**, aberta: Guardar o plano de um aviso com a chave do texto do aviso e reusá-lo na rodada seguinte com o mesmo aviso, porque o resumo 'no failure logged' é o mesmo em todas as rodadas de aviso e não serve de chave.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
@@ -1958,6 +2202,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, calcular a chave do cache do plano com o hash do texto do aviso e da base. Se já existir um plano com essa chave, usá-lo e pular a chamada ao modelo. Se não existir, gravar o plano novo com essa chave.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
+  - categoria: Script
 - **M243**, aberta: Antes do planejador, procurar no código do runtime o texto do aviso e mandar ao plan.py o arquivo, a função e a linha que emitem o aviso, para o plano ter pelo menos um lugar.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -1966,6 +2211,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, fazer um grep da parte fixa do texto do aviso (sem os números) em src/ e pôr no prompt do planejador cada ocorrência com o arquivo, a linha e a função. Pôr também o trecho de código em volta, para o plano citar esses lugares.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:antes do planejador, procurar no código do runtime o texto do aviso e 
+  - categoria: Script
 - **M244**, aberta: A checagem do plano deve contar um plano com 0 lugares como problema, em vez de dizer que o plano tem 0 problemas.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -1974,6 +2220,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na checagem do plano.json, acrescentar um problema 'plano sem lugares' quando a lista de lugares está vazia. Gravar esse problema na linha do relatório, para que a contagem de problemas não fique 0.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a checagem do plano deve contar um plano com N lugares como problema, 
+  - categoria: Script
 - **M245**, aberta: Quando o plano volta sem lugares, pedir de novo ao mesmo planejador uma vez na mesma rodada, com o erro e os lugares do grep do aviso, em vez de terminar a rodada depois de 180 s de plano.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -1982,6 +2229,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois da checagem, se o plano tem 0 lugares, chamar o plan.py de novo uma única vez. O prompt deve dizer que o plano anterior não tinha lugar e trazer a lista de arquivos candidatos. Só depois dessa segunda tentativa gravar o PROXIMA de parada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano volta sem lugares, pedir de novo ao mesmo planejador um
+  - categoria: Script
 - **M246**, aberta: A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -1990,6 +2238,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao montar o motivo da parada, ver se a lista de lugares está vazia. Se estiver, escrever 'o plano voltou sem lugares'. Se não estiver, escrever 'o plano tem N lugares fora do código enviado' e listar esses lugares.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
+  - categoria: Script
 - **M247**, aberta: Mandar ao planejador as linhas do log com o aviso: quantas vezes ele aparece, o tempo da primeira vez e as linhas logo antes dele, para o modelo saber de onde vem o formato 0.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -1998,6 +2247,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, ler o game.log da etapa 1 e contar as ocorrências do aviso. Pôr nos fatos do planejador a primeira ocorrência, com as 10 linhas anteriores, e o número total de ocorrências.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
+  - categoria: Script
 - **M248**, aberta: Quando a rodada para no plano, a rodada seguinte deve trocar o modelo do planejador, e não subir o nível dos geradores, porque nenhum gerador rodou e subir para o nível 3 não muda o plano.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
@@ -2006,6 +2256,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na decisão da linha PROXIMA, quando a parada vem da etapa 4, guardar no estado do jogo um contador próprio de planos falhos e usá-lo para escolher o próximo modelo do planejador. O nível dos geradores fica como está. A linha deve dizer que o planejador é que muda.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a rodada para no plano, a rodada seguinte deve trocar o modelo 
+  - categoria: Script
 - **M249**, aberta: A linha do plano deve dizer qual modelo planejou e quanto tempo levou, para saber qual planejador volta com 0 lugares para este aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
@@ -2014,6 +2265,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ao gravar a linha '4. plano' no relatório, incluir o nome do modelo usado e a duração da chamada em segundos, por exemplo '4. plano (modelo X, 95 s): 0 lugares, ...'. Gravar os mesmos dois campos no plano.json.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano deve dizer qual modelo planejou e quanto tempo levou,
+  - categoria: Script
 - **M250**, aberta: A busca de issues parecidas deve filtrar pela plataforma da run e pelo jogo, porque numa run do Mac vieram uma issue do RADV e uma issue [game] de outro jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
@@ -2022,6 +2274,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de ordenar, descartar as issues com etiqueta de outra plataforma (como RADV, Windows ou android quando a run é macos) e as issues [game] cujo título ou corpo não citam o título ou o id do jogo da rodada. Manter as issues [vk] e [gpu] genéricas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues parecidas deve filtrar pela plataforma da run e pelo
+  - categoria: Script
 - **M251**, aberta: A busca de issues deve ter uma nota mínima e não mandar como dica as issues de nota baixa, porque as três dicas têm notas de 10 a 13 e não falam do formato de textura.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
@@ -2030,6 +2283,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
+  - categoria: Script
 - **M252**, aberta: A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2038,6 +2292,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de escrever a linha PROXIMA, contar no histórico quantas rodadas deste aviso pararam no plano e com quais modelos. Escrever esse número na linha no lugar do texto fixo 'nos 3 niveis'. Só gravar em desistidos quando cada nível teve a sua tentativa de plano.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima só deve dizer que o plano falhou 'nos N niveis' e mand
+  - categoria: Script
 - **M253**, aberta: O diário da falha deve ter como chave o objetivo da rodada (o texto do aviso), e não só o jogo e a plataforma, para as tentativas de outros avisos do mesmo jogo não entrarem na conta deste aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2046,6 +2301,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é um aviso, montar a chave do diário com o jogo, a plataforma e um hash do texto do aviso. Na leitura, filtrar as tentativas por essa chave. Manter a chave atual só para as falhas com crash.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o diário da falha deve ter como chave o objetivo da rodada (o texto do
+  - categoria: Script
 - **M254**, aberta: O prompt do planejador deve aceitar uma resposta explícita de 'aviso esperado ou vindo do dado do jogo', separada de um plano sem lugares, porque um 'format 0' pode ser uma textura nula do jogo e não um erro do runtime.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2054,6 +2310,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Pôr no esquema do plano.json um campo opcional 'veredito_aviso' com os valores 'runtime', 'dado_do_jogo' ou 'limite_da_plataforma', e um campo com o motivo. Quando o modelo dá 'dado_do_jogo' ou 'limite_da_plataforma', a rodada grava o aviso como esperado, com esse motivo, em vez de tratar os 0 lugares como falha do plano.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o prompt do planejador deve aceitar uma resposta explícita de 'aviso e
+  - categoria: Script
 - **M255**, aberta: Quando o plano volta com 0 lugares, gravar no relatório a hipótese e o resumo que o modelo escreveu, para saber se o planejador não achou o código ou se achou que não há nada a mudar.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2062,6 +2319,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Na linha '4. plano' do relatório, acrescentar as primeiras 200 letras do campo de hipótese do plano.json quando a lista de lugares está vazia. Se o campo de hipótese também estiver vazio, escrever 'sem hipotese'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano volta com N lugares, gravar no relatório a hipótese e o
+  - categoria: Script
 - **M256**, aberta: Quando o objetivo é fps, as etapas 5 e 6 devem fazer um perfil do tempo de cada quadro (CPU do guest, tradução de shader, submit do Vulkan, espera da GPU) em vez de serem puladas, para o planejador e os geradores saberem onde o tempo é gasto.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2070,6 +2328,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No ramo do objetivo fps, em vez de pular 5 e 6, chamar uma medição de perfil (amostras de pc por módulo e tempo por fase do quadro) durante uma run de 60 s. Gravar o resultado em perfil.json e passá-lo ao plan.py como fato obrigatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o objetivo é fps, as etapas N e N devem fazer um perfil do temp
+  - categoria: Script
 - **M257**, aberta: O valor de fps da base deve vir da média de mais de uma run, com o desvio entre as runs, para a rodada saber que ganho de fps é sinal e que ganho é ruído.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2078,6 +2337,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Rodar o app da base pelo menos 3 vezes quando o objetivo é fps e gravar a média e o desvio padrão. A linha do objetivo deve mostrar os dois valores, e o veredito só aceita um ganho de fps maior que duas vezes o desvio.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o valor de fps da base deve vir da média de mais de uma run, com o des
+  - categoria: Script
 - **M258**, aberta: O objetivo fps deve ter uma meta numérica e uma regra de parada, porque o modo até corrigir não tem fim quando não existe falha para corrigir.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2086,6 +2346,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ler uma meta de fps por jogo e plataforma (por exemplo 30 ou 60) e encerrar o objetivo quando a média da base passar da meta. Depois de N rodadas de fps seguidas sem patch aceito, passar ao próximo jogo em vez de começar outra rodada igual.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o objetivo fps deve ter uma meta numérica e uma regra de parada, porqu
+  - categoria: Script
 - **M259**, aberta: A linha PROXIMA de uma rodada de fps deve falar do fps, e não de 'mudar a falha', e dizer quantos patches foram de fato testados no jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2094,6 +2355,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando o objetivo é fps, montar a linha PROXIMA com o fps da base, o melhor fps de um patch e o número de patches testados. Se nenhum patch foi testado, escrever 'nenhum patch para testar' em vez de 'não mudou a falha'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima de uma rodada de fps deve falar do fps, e não de 'muda
+  - categoria: Script
 - **M260**, aberta: O prompt dos geradores para o objetivo fps deve dizer que não há falha, qual é o fps de agora e qual métrica aceita o patch, em vez de usar o texto de uma correção de falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2102,6 +2364,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Ter um modelo de prompt próprio para o objetivo fps com o fps da base, o perfil do quadro e o lugar do plano, pedindo uma mudança de desempenho que não altera o comportamento. Não mandar o resumo 'no failure logged' como se fosse a falha a corrigir.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o prompt dos geradores para o objetivo fps deve dizer que não há falha
+  - categoria: Script
 - **M261**, aberta: Quando o objetivo é fps, a busca de issues deve procurar por desempenho do jogo e da plataforma, e não pelo resumo da falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -2110,6 +2373,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No objetivo fps, montar a consulta com o id do jogo, a plataforma e termos como fps, lento, stutter, performance. Pular a busca por falha parecida, que com 'no failure logged' não acha nada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o objetivo é fps, a busca de issues deve procurar por desempenh
+  - categoria: Script
 - **M262**, feita (commit 95a737a, sessao Claude Code): a investigacao le o lr do fatal de codigo que o recompilador nao pegou
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
@@ -2118,6 +2382,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: sem frames, o "(lr X)" do texto do fatal vira um frame de retorno, e a funcao em volta dele sai no disasm.txt com a chamada marcada
   - origem: sessao Claude Code
   - chave: sessao:investigacao-le-o-lr
+  - categoria: Script
 - **M263**, feita (a mesma coisa que a M273, 2026-11-06): portar as probes do Switch 2 para a base feat/ounce, porque nenhuma aplica na wt-switch2 desde a troca da base
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
@@ -2126,6 +2391,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer contra a wt-switch2 (feat/ounce, 448 commits atras da main) as probes que o Switch 2 usa, como a M107 fez para a main, e atualizar o esperado do teste
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-feat-ounce
+  - categoria: SW2
 - **M264**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already has gen_patch's time limits. The Opus path (`oc.ask_claude`) uses the same default of 900 s for each model as gen_patch. The free path uses `timeout=900`, and `testador_novo` alr): o write_test.py deve ter um limite de tempo, porque passou 15 min sem saida e o teste novo nao compilou
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
@@ -2134,6 +2400,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao write_test.py o limite de tempo dos outros modelos (o de gen_patch), e seguir sem teste novo quando ele passa
   - origem: sessao Claude Code
   - chave: sessao:write-test-limite-de-tempo
+  - categoria: Script
 - **M265**, aberta: Quando o 6b responde NONE porque o relatório do crash só vê os registradores no lugar do crash, a rodada deve pôr uma probe na entrada da função pedida (9076070) em vez de seguir sem o valor.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2142,6 +2409,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Quando a condição de 'faltam' tem a forma 'registrador at function <endereço> entry', gerar uma probe de entrada nesse endereço que grava x0..x7 e o lr. Usar essa probe no lugar do 6b, que só lê o estado no crash.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o Nb responde none porque o relatório do crash só vê os registr
+  - categoria: Script
 - **M266**, aberta: O analista deve separar uma chamada para o endereço 0 (ponteiro de função nulo) de um código que o recompilador não pegou.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2150,6 +2418,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes de chamar os modelos, ler o endereço do fatal. Se o endereço do guest for 0 ou estiver abaixo de uma página, classificar como NULL_CALLBACK_CALL e gravar o lr, em vez de CODE_MISSED_BY_RECOMPILER. Assim o planejador não procura código que falta no pacote AOT.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o analista deve separar uma chamada para o endereço N (ponteiro de fun
+  - categoria: Script
 - **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2158,6 +2427,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar o endereço e o lr do fatal antes de trocar os números por N. Dar MUDOU quando o endereço ou o lr mudam entre a base e o patch. Quando a morte vem antes de 2 s, não usar a regra de 1,5 vezes o tempo, porque diferenças de décimos de segundo são ruído.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o veredito de um fatal de código não pego deve comparar o endereço e o
+  - categoria: Script
 - **M268**, aberta: O plano revisto 4c deve passar de novo pela checagem e pelo revisor 4v antes dos geradores, porque ele troca todos os lugares do 4b.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2166,6 +2436,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois do 4c, rodar a checagem do plano e o 4v sobre o plano novo e gravar no relatório uma linha 4v2 com o resultado. Se o 4v2 der PROBLEMA, parar o plano em vez de mandar aos geradores um plano que ninguém revisou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o plano revisto Nc deve passar de novo pela checagem e pelo revisor Nv
+  - categoria: Script
 - **M269**, aberta: O patch revisto pelo 7c deve voltar ao revisor 7v antes do teste da etapa 8, que leva 16 min.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2174,6 +2445,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Depois do 7c, chamar o 7v de novo com o patch revisto e com a objeção anterior, e perguntar se a objeção foi atendida: as três funções e os tamanhos medidos. Só seguir para a etapa 8 se o 7v responder OK.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o patch revisto pelo Nc deve voltar ao revisor Nv antes do teste da et
+  - categoria: Script
 - **M270**, aberta: Os geradores seguintes da rodada devem receber a objeção do 7v e o IGUAL do patch do qwen3.8, para não escrever o mesmo patch parcial nem desistir sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2182,6 +2454,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Acrescentar ao prompt de cada gerador uma seção 'tentativas desta rodada' com o diff de cada gerador anterior, a objeção do 7v e o veredito da etapa 9. Pedir que o patch novo trate o que a objeção diz que faltou.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:os geradores seguintes da rodada devem receber a objeção do Nv e o igu
+  - categoria: Script
 - **M271**, aberta: Mandar ao planejador e ao revisor 4v a desmontagem da função do jogo em volta do lr do fatal, porque o 4v pede essa desmontagem e nenhuma etapa a fornece.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2190,6 +2463,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Para o lr do fatal e para a entrada da função que o contém (aqui 9076070 e 90760ac), gravar nos fatos a desmontagem de cerca de 40 instruções do binário do jogo. Incluir os loads que leem os campos +0xe8 e +0xf0, e mandar esses fatos ao plan.py e ao critic.py.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao planejador e ao revisor Nv a desmontagem da função do jogo e
+  - categoria: Script
 - **M272**, aberta: A linha de etapa lenta deve dizer qual chamada do planejador foi lenta (4, 4b ou 4c), porque ela sai junto com o 4c e fala da etapa 4.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -2198,6 +2472,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Gravar o tempo de cada chamada do plan.py com o rótulo da subetapa (4, 4b, 4c) em tempo-plano.txt. Fazer a linha de etapa lenta citar o rótulo, por exemplo '4c. etapa lenta, 152 s', e usar a mediana da mesma subetapa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
+  - categoria: Script
 - **M274**, feita (sessao Claude Code, 2026-11-06: base_confere depois de cada gerador, base_suja_no_inicio na passada): um patch de gerador ficou na wt-switch2 (a base da passada), e nao so na wt-test-switch2
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2), parada com Ctrl+C perto das 17:15
@@ -2206,6 +2481,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o passo que escreve na base (um git apply sem --check, ou um apply que o Ctrl+C cortou) e fazer ele escrever so na wt-test, ou desfazer no trap de saida. No inicio da passada, avisar quando a base tem mudancas que nao sao commits
   - origem: sessao Claude Code
   - chave: sessao:patch-na-base
+  - categoria: SW2
 - **M273**, feita (sessao Claude Code, 2026-11-06: 6 portes novos, 10 copias sairam porque a versao da main aplica): 16 probes de probes/switch2/ nao aplicam mais na wt-switch2 depois do rebase na feat/ounce de 2026-11-06
   - data: 2026-11-06
   - rodada: testa-pipeline.sh, caso probes-switch2 (14:04)
@@ -2214,6 +2490,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: portar cada probe para a wt-switch2 de agora (git apply --check --recount nela) e rodar o testa-pipeline.sh ate o caso probes-switch2 dar "todas". O pcs-at.patch ja foi portado (1fc843e)
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-rebase
+  - categoria: SW2
 - **M275**, aberta: apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
   - data: 2026-11-06
   - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
@@ -2222,7 +2499,8 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no inicio de cada passada, apagar com rm cada pasta de iphone/runs e de shots com mtime de mais de 7 dias. Manter a pasta que uma entrada aberta do MELHORIAS.md cita na evidencia, e a pasta que um arquivo de aceitos/ cita. Antes de cada rm -rf, checar que o caminho nao esta vazio e que fica dentro de iphone/runs ou shots. Escrever no relatorio da passada quantas pastas e quantos GB sairam. Um caso novo no testa-pipeline.sh: uma pasta velha sai, uma pasta nova fica, e uma pasta velha citada fica
   - origem: sessao Claude Code
   - chave: sessao:rotacao-corridas-7-dias
-- **M276**, aberta: o ios_fps do lib/jogar.sh grava o ini do jogo de novo depois de uma leitura que falhou, e isso apagou o ini do jogo uma vez
+  - categoria: Script
+- **M276**, feita (commit 3295f27 da sessao singapore, ini_le no lib/jogar.sh): o ios_fps do lib/jogar.sh grava o ini do jogo de novo depois de uma leitura que falhou, e isso apagou o ini do jogo uma vez
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
   - arquivo: lib/jogar.sh
@@ -2230,6 +2508,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: quando o phone_get do ini falha, nao gravar o ini: parar a run com um PAROU que diz que o ini nao foi lido. So gravar quando a leitura deu um arquivo
   - origem: sessao Claude Code
   - chave: sessao:ios-fps-ini-apagado
+  - categoria: iOS
 - **M277**, aberta: o check_compile.py le os headers gerados da wt-main, e nao os da base da rodada, e recusa um patch certo
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2238,6 +2517,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: usar o compile_commands.json e o build/ da base da rodada (SRC, ou SNX_SRC) quando eles existem, e so cair na wt-main quando a base nao tem build. Dizer na saida qual build deu os headers
   - origem: sessao Claude Code
   - chave: sessao:check-compile-headers-da-base
+  - categoria: Script
 - **M278**, aberta: as probes audio-session, page-at-crash e vm-faults nao aplicam na main nova
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2246,6 +2526,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer cada uma na wt-main de agora (git apply --3way, e o conflito resolvido a mao com o codigo da base e o da probe), checar com check_compile.py e rodar o testa-pipeline.sh
   - origem: sessao Claude Code
   - chave: sessao:probes-main-nova
+  - categoria: Script
 - **M279**, aberta: a probe vma-heaps da main chama vk_desc_pools(), que nao existe em nenhuma base, e nao compila
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2254,6 +2535,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: tirar a contagem de pools da probe, como o porte do Switch 2, ou contar os pools no proprio patch da probe (um contador em cmd.c, onde vk_desc_pool_new cria cada pool)
   - origem: sessao Claude Code
   - chave: sessao:vma-heaps-desc-pools
+  - categoria: Script
 - **M280**, aberta: o timeout de uma chamada de modelo e o limite do gerador matam so o processo filho, e os netos do opencode ficam vivos
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2262,6 +2544,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: rodar opencode e claude com start_new_session=True e, no timeout ou na excecao do limite, mandar SIGTERM ao grupo do processo (os.killpg) antes de seguir
   - origem: sessao Claude Code
   - chave: sessao:oc-grupo-de-processos
+  - categoria: Script
 - **M281**, aberta: o melhorias.py e uma sessao podem dar o mesmo numero a duas entradas, e o MELHORIAS.md teve dois M265
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2270,6 +2553,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: ler o maior numero e escrever as entradas novas com o arquivo travado (o mesmo MELHORIAS.md.lock do aplica_melhoria.py), e dizer no topo do MELHORIAS.md que uma sessao usa a mesma trava ou o proximo numero depois de ler o arquivo
   - origem: sessao Claude Code
   - chave: sessao:numero-duplicado
+  - categoria: Script
 - **M282**, aberta: o caso probes-switch2 so confere as probes portadas, e nao as probes da main que o Switch 2 usa pelo probe_patch
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2279,6 +2563,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-da-main
   - esperados: probes-switch2
+  - categoria: SW2
 - **M283**, aberta: decidir: renovar o perfil de assinatura do runner de UI (XCUITest) do iPhone, que expirou
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2287,3 +2572,22 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: uma pessoa renova o perfil no Xcode. Depois disso, uma linha no inicio da passada do iPhone pode avisar quantos dias faltam para o perfil expirar
   - origem: sessao Claude Code
   - chave: sessao:perfil-ui-runner
+  - categoria: iOS
+- **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
+  - evidencia: raleigh 2026-11-05: o log do app estatico das 08:02 diz "the module calls every function it exports through its dispatch slot (it has no route list)". O main.c (load_module) so carrega a route list no caminho do pack (load_pack, snx_code_lookup "snx_routes"), e o caminho estatico (snx_module_static) devolve o modulo sem ela. Com a mudanca na ~/snx-lab/wt-caminhos, o log diz "the functions of the 545 symbols ... and every other function directly"
+  - mudanca: um patch de lab probes/_ios-static-routes.patch com o git diff do main.c e do src/nx/CMakeLists.txt da wt-caminhos, so as linhas de snx_routes_static (a declaracao weak, o routes_load no ramo de snx_module_static e o LINKER:-U,_snx_routes_static). O ios_sem_jit.sh ja exporta snx_routes_static na entrada.c (commit desta sessao). Conferir com o log de uma corrida do app estatico
+  - origem: sessao Claude Code
+  - chave: sessao:static-route-list
+  - categoria: iOS
+- **M285**, aberta: no iPhone, as etapas leem o game.log da pasta do app, que para de crescer depois de uns 50 s
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh (jogar_com_toques), etapas/jogo.sh, veredito.py
+  - evidencia: raleigh 2026-11-05: ~/snx-lab/iphone/runs/2026-11-05_153139-title-id-A/game.log termina aos 52 s com "1 shown in all", e o console.log do dia tem a corrida inteira (370 linhas perf:, 50 a 59 fps). O mesmo nas corridas do pipeline de 2026-11-05 12:13 (o fps medido dava 0)
+  - mudanca: o jogar_com_toques junta ao game.log o trecho do console.log desde o ultimo "===== ScarletNX starts" (como o etapas/teoria.sh faz no console-run.log desde o commit desta sessao), e o fps_do e o veredito leem esse trecho. Conferir com uma corrida de 90 s: o fps medido tem de ser o do HUD
+  - origem: sessao Claude Code
+  - chave: sessao:ios-console-log
+  - categoria: iOS
