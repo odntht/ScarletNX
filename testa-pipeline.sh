@@ -573,9 +573,10 @@ print("modo programa: limite", seen)
 sent, claude = [], []
 oc.ask = lambda p, models, **k: (sent.append((models[0], p)) or ("ok" if models[0] == oc.FREE[1] else None), None)
 oc.ask_claude = lambda p, models, **k: (claude.append(1) or "opus", models[0])
+oc._ONLINE_FALHOU = False   # the critics above asked online_primeiro, and its stubs left the mark of "all failed"
 t, who = oc.ask_fora("question\n[  64.80] memory: a log line\nend")
 print("fora: respondeu", who == oc.FREE[1], "tentou", len(sent), "opus", len(claude), "log vai", all("64.80" in p for _, p in sent))
-import os; os.environ["SNX_FILTRA_JOGO"] = "1"; sent.clear()
+import os; os.environ["SNX_FILTRA_JOGO"] = "1"; sent.clear(); oc._ONLINE_FALHOU = False
 oc.ask_fora("question\n[  64.80] memory: a log line\nend")
 print("com SNX_FILTRA_JOGO=1, log fora:", all("64.80" not in p for _, p in sent)); del os.environ["SNX_FILTRA_JOGO"]
 # a local model that fails (the Ollama down, a timeout) after the key i or j: opencode, then Opus, and not a lost step
