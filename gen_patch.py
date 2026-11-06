@@ -278,6 +278,20 @@ _recusa = _read("revisao.txt")
 _recusa = ("\n\nThe reviewers refused the last patch of this round, which had the same plan. The reason names the steps "
            "of the plan that the patch did not do. Your patch must do them:\n" + _recusa[len("RECUSA:"):].strip()
            ) if _recusa.startswith("RECUSA") else ""
+# the new crash that a patch of this round gave in the game (etapa 9: auto.sh writes the verdict and the diff to
+# tentativas.txt, after the .herdado bytes of the older rounds). On 2026-11-04 gpt-oss and then qwen3.6 wrote the
+# same patch, and each one crashed in MVKDescriptorPool::reset
+try:
+    _herdado = int(_read(".herdado") or 0)
+except ValueError:
+    _herdado = 0
+_tf = os.path.join(run, "tentativas.txt")
+_rodada = open(_tf, "rb").read()[_herdado:].decode("utf-8", "replace") if os.path.exists(_tf) else ""
+_crash = [b.strip() for b in re.split(r"(?m)^(?=## )", _rodada) if re.match(r"## [^\n]*: MUDOU: antes .*, com o patch crash", b)]
+if _crash:
+    _recusa += ("\n\nEarlier patches of this round gave a new crash in the game. Each one shows the verdict line with "
+                "the crash, then the diff that the game ran. Before your blocks, under \"Why not the same crash:\", "
+                "explain why your patch does not cause this crash:\n" + "\n\n".join(_crash[-3:]))
 user += _recusa
 
 if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
