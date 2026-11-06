@@ -32,7 +32,12 @@ _pp = os.path.join(run, "plano.json")
 _p = json.load(open(_pp)) if os.path.exists(_pp) else {}
 plan_text = json.dumps({k: _p.get(k) for k in ("hypothesis", "steps", "edge_cases") if _p.get(k)},
                        ensure_ascii=False)[:2000] if _p else ""
-facts = "\n".join(l for l in read(os.path.join(run, "fatos.txt")).split("\n") if not l.startswith("reject diff:"))[:3000]
+_fl = [l for l in read(os.path.join(run, "fatos.txt")).split("\n") if not l.startswith("reject diff:")]
+# the ini experiments (lib/experimentos.sh, "ini experiment ...") ran the game with no patch, and the verdict of the run
+# with the patch is jogo.txt (etapa 9). On 2026-11-04 the council refused a patch by the old experiments (M152)
+facts = "\n".join(l for l in _fl if not l.startswith("ini experiment "))[:3000]
+exp_facts = "\n".join(l for l in _fl if l.startswith("ini experiment "))[:2000]
+run_result = read(os.path.join(run, "jogo.txt"))
 
 # the source around each hunk, from SRC (the code before the patch)
 context = []
@@ -93,11 +98,20 @@ Check:
 3. Does it contradict a measured fact?
 4. When a plan is given: does the patch do what the plan asks, and does it handle each edge case of the plan?
 5. When the log is given: does a new line with the patch show a new error, a skipped draw or a broken stream?
+6. Judge the diff and the result of the run with the patch. The ini experiments ran the game with no patch: they
+   are not proof against the patch.
 Answer with one line that starts with APROVA or RECUSA, then one to three sentences why. Nothing else.
+A RECUSA must quote one line of the diff or of the log with the patch.
 
 Goal: %s
 
 Facts measured before (values, not advice):
+%s
+
+The ini experiments, runs of the game with no patch (not proof against the patch):
+%s
+
+The result of the run with the patch:
 %s
 
 The plan (etapa 4):
@@ -111,7 +125,8 @@ The patch:
 
 The game log (the run before the patch, and the run of 60 seconds with it):
 %s
-""" % (goal_line, facts or "none", plan_text or "none", context or "none", diff[:8000], log_text or "none")
+""" % (goal_line, facts or "none", exp_facts or "none", run_result or "none", plan_text or "none", context or "none",
+       diff[:8000], log_text or "none")
 
 from concurrent.futures import ThreadPoolExecutor  # noqa: E402
 from oc import ask, FREE  # noqa: E402
