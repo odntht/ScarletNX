@@ -1004,7 +1004,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - origem: regra lab
   - chave: lab:parou: a etapa N nao pegou um log novo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:400` (called from `etapas/auto.sh:208`) stops a round that ran before this change. The round now ends with `exit 1` when `$RODADAS/.app-ios` does not say `base`. **Cause:** 1. From round 2 on, `etapas/auto.sh:143-153` installs the base again when the iPhone has the app of a te)
-- **M124**, aberta: O aplica_melhoria.py deve levar a melhoria para o arquivo certo quando o modelo aponta outro arquivo, em vez de descartar a melhoria.
+- **M124**, feita (sessao Claude Code, 2026-11-06: a resposta MOVE troca os arquivos da entrada e pergunta de novo): O aplica_melhoria.py deve levar a melhoria para o arquivo certo quando o modelo aponta outro arquivo, em vez de descartar a melhoria.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
   - arquivo: aplica_melhoria.py

@@ -5,6 +5,10 @@
 # commits only when every case passes. Otherwise it restores the files and counts the try in the entry: after 2 tries
 # the entry waits for a person. An entry whose idea starts with "decidir" is a decision of Fernando, never a patch.
 # --escolhe: print the entry that a run would take, and change nothing (for testa-pipeline.sh).
+# --id N: take entry MN (open, not a decision, with files), also after 2 tries (option 8 of the menu, 2026-11-06).
+# When the model answers that the change belongs in other files of the folder (MOVE:), the entry gets those files and
+# the model is asked again with them (M124). Before, 7 entries of 2026-11-06 were discarded for that reason.
+# One run at a time: testes/.aplica-melhoria.lock (a round and option 8 can start it together).
 # The patch and the review come only from Opus, with no fallback to another model (Fernando, 2026-11-04: "sempre o Opus").
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
@@ -16,6 +20,8 @@ OPUS = "claude-opus-5-5"
 sys.path.insert(0, HERE)
 md = os.path.abspath(sys.argv[1])
 only_pick = "--escolhe" in sys.argv[2:]
+_ida = sys.argv.index("--id") if "--id" in sys.argv else -1
+only_id = int(sys.argv[_ida + 1].lstrip("Mm")) if _ida > 0 and len(sys.argv) > _ida + 1 else None
 MAX_TRIES = 2
 MAX_LINES = 4000   # of each file that goes to the model
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
@@ -36,8 +42,12 @@ def parse(lines):
 
 def files_of(e):
     """The files of the entry that exist in logcls, never the tests' expected results, git or this file."""
+    return valid_files(e.get("arquivo", ""))
+
+
+def valid_files(text):
     out = []
-    for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", e.get("arquivo", ""))):
+    for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
         p = os.path.normpath(os.path.join(HERE, f))
         if (f and os.path.isfile(p) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
                 and os.path.basename(p) not in ("MELHORIAS.md", "aplica_melhoria.py")):
@@ -46,6 +56,11 @@ def files_of(e):
 
 
 def pick(entries):
+    if only_id is not None:
+        e = next((x for x in entries if x["id"] == only_id), None)
+        if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e):
+            return e, int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
+        return None, 0
     # an entry with "  - prioridade: alta" goes first (2026-11-03: an important entry waited behind 14), then the entries
     # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each
     for e in sorted(entries, key=lambda x: (x.get("prioridade", "").strip() != "alta",
@@ -109,7 +124,10 @@ def diff_of(e, files, erro=""):
     if os.environ.get("SNX_MELHORIA_PATCH"):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
     if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
-        return blocks_to_diff(open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read(), files)
+        t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
+        if t.strip().startswith(("SKIP:", "MOVE:")):
+            raise (Skip if t.strip().startswith("SKIP:") else Move)(t.strip()[5:].split("\n")[0].strip())
+        return blocks_to_diff(t, files)
     import oc
     code = ""
     for f in files:
@@ -125,7 +143,9 @@ def diff_of(e, files, erro=""):
               "other files of this folder with your tools: read the callers, the helpers and the files that the scripts "
               "write before you answer. Change only the files below. If the entry is vague, or the change needs a "
               "format or a behavior that no file of the folder shows, do not guess. Then answer only "
-              "with one line: SKIP: the reason")
+              "with one line: SKIP: the reason. If the change belongs in other files of this folder than the files "
+              "below (the entry named the wrong file), answer only with one line: MOVE: path, path (at most 3 "
+              "paths, relative to this folder). Use SKIP only when the change is not worth it or cannot be made")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
         import json, urllib.request
@@ -147,11 +167,17 @@ def diff_of(e, files, erro=""):
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):
         raise Skip(" ".join(text.strip()[5:].split())[:200])
+    if text.strip().startswith("MOVE:"):
+        raise Move(text.strip()[5:].split("\n")[0])
     return blocks_to_diff(text, files)
 
 
 class Skip(Exception):
     """The model found the entry too vague to change the files with no guess."""
+
+
+class Move(Exception):
+    """The model says that the change belongs in other files (M124). The argument: the paths, as the model wrote them."""
 
 
 def review(e, files):
@@ -203,6 +229,25 @@ def checks(files):
     return None if r.returncode == 0 else "testa-pipeline: %s" % (r.stdout.strip().split("\n") or ["?"])[-1][:160]
 
 
+def save_files(eid, ideia, files):
+    """The arquivo: field of entry eid becomes FILES (M124), so that a later try uses them too."""
+    with open(md + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        lines = open(md, encoding="utf-8").read().split("\n")
+        e = next((x for x in parse(lines) if x["id"] == eid and x["ideia"] == ideia), None)
+        if not e:
+            return
+        k = e["at"] + 1
+        while k < len(lines) and lines[k].startswith("  - "):
+            if lines[k].startswith("  - arquivo: "):
+                lines[k] = "  - arquivo: %s (antes: %s)" % (", ".join(files), lines[k][len("  - arquivo: "):][:120])
+                write(lines)
+                return
+            k += 1
+        lines.insert(k, "  - arquivo: %s" % ", ".join(files))
+        write(lines)
+
+
 def save(eid, state, note, ideia=None):
     """The state or the tries of entry eid, in the file as it is now: the model takes minutes, and an entry that came in
     meanwhile was lost when the copy of the start went back (2026-11-03, two entries of the night)."""
@@ -217,6 +262,15 @@ def save(eid, state, note, ideia=None):
 
 
 def main():
+    os.makedirs(os.path.join(HERE, "testes"), exist_ok=True)
+    # not in the test modes: testa-pipeline.sh runs inside an application (checks), and its cases call this file again
+    if not (only_pick or os.environ.get("SNX_MELHORIA_RESPOSTA") or os.environ.get("SNX_MELHORIA_PATCH")):
+        one = open(os.path.join(HERE, "testes", ".aplica-melhoria.lock"), "w")
+        try:
+            fcntl.flock(one, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("aplica_melhoria: outra aplicacao de melhoria roda agora, fica para depois")
+            return
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")
@@ -233,9 +287,26 @@ def main():
         return
     try:
         try:
-            diff = diff_of(e, files)
+            try:
+                diff = diff_of(e, files)
+            except Move as mv:   # M124: the right files, then the model again with them
+                novos = valid_files(str(mv))
+                if not novos or novos == files:
+                    raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
+                if git("status", "--porcelain", "--", *novos).stdout.strip():
+                    raise RuntimeError("o lugar certo (%s) tem mudancas sem commit" % " ".join(novos))
+                save_files(e["id"], e["ideia"], novos)
+                e["arquivo"] = ", ".join(novos)
+                print("aplica_melhoria: M%03d: o lugar certo e %s, e nao %s" % (e["id"], " ".join(novos), " ".join(files)), flush=True)
+                files = novos
+                diff = diff_of(e, files)
         except ValueError as ex:   # a block that does not apply: one more try with the reason
             diff = diff_of(e, files, str(ex))
+    except Move as ex:
+        why = "o modelo apontou outro lugar duas vezes: %s" % str(ex)[:120]
+        save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
+        print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
+        return
     except Skip as ex:   # a person can open the entry again with a clearer change
         save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
         git("add", "--", md)

@@ -377,6 +377,21 @@ if [ -f "$T/rodada-aplica/MELHORIAS.md" ]; then
     printf '%s\n' "M006 plan.py" > "$OUT/aplica.esperado"
     compara aplica "$OUT/aplica.txt" "$OUT/aplica.esperado" || falhas=$((falhas + 1))
 fi
+# M124 e a opcao 8 (2026-11-06): um MOVE do modelo troca os arquivos da entrada e pergunta de novo, e --id escolhe a
+# entrada. A resposta do arquivo diz MOVE as duas vezes, entao nenhum arquivo do lab muda
+casos=$((casos + 1))
+rm -rf "$OUT/mv"; mkdir -p "$OUT/mv"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" \
+    "- **M901**, aberta: outra ideia" "  - arquivo: veredito.py" > "$OUT/mv/MELHORIAS.md"
+printf 'MOVE: veredito.py, etapas/auto.sh\n' > "$OUT/mv/resposta.txt"
+{   python3 -I "$HERE/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --escolhe --id M901
+    SNX_MELHORIA_RESPOSTA=$OUT/mv/resposta.txt python3 -I "$HERE/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --id 900
+    grep -A3 '^- \*\*M900' "$OUT/mv/MELHORIAS.md"; } > "$OUT/aplica-move.txt" 2>&1
+printf '%s\n' "M901 veredito.py" "aplica_melhoria: M900: o lugar certo e veredito.py etapas/auto.sh, e nao plan.py" \
+    "aplica_melhoria: M900: sem patch, o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh" \
+    "- **M900**, aberta: a ideia de teste" "  - arquivo: veredito.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
+    "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
+compara aplica-move "$OUT/aplica-move.txt" "$OUT/aplica-move.esperado" || falhas=$((falhas + 1))
 # a ordem do aplica_melhoria.py (2026-11-03): as entradas das regras e das sessoes antes das ideias do modelo local
 if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
     casos=$((casos + 1))
