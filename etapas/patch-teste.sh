@@ -52,7 +52,10 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
     escolhe_modelo "Modelo do gerador:" 5 || return
     local m=$MODELO
     remoto "$m" || precisa_ollama || { pausa; return; }
-    info "Gerando com $m (pode levar alguns minutos)..."
+    # oc.py online_primeiro: um modelo online gratis responde antes de um modelo local grande, e o local so roda se nenhum
+    # responder (Fernando, 2026-11-06: a linha antiga dizia que o local ia gerar)
+    if remoto "$m" || [ "${SNX_LOCAL_PRIMEIRO:-}" = 1 ]; then info "Gerando com $m (pode levar alguns minutos)..."
+    else info "Gerando: primeiro um modelo online gratis, e o $m (local) so se nenhum responder. Pode levar alguns minutos..."; fi
     # M274: o gerador nunca pode escrever na base. Em 2026-11-05 um patch de gerador ficou na wt-switch2, e a causa nao
     # apareceu nos logs. O estado da base antes e depois de cada gerador aponta o culpado na proxima vez
     local base0

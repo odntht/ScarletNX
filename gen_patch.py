@@ -352,7 +352,7 @@ else:
     if text:
         with open(_usados_f, "a", encoding="utf-8") as _f:
             _f.write(_who + "\n")
-        print("gen_patch: respondeu %s antes do modelo local" % _who, flush=True)
+        print("gen_patch: respondeu %s (online gratis), e o local %s nao rodou" % (_who, model), flush=True)
         model, _c = _who, ""
         oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else user
     elif not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory

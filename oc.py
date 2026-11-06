@@ -235,7 +235,7 @@ def online_primeiro(model, system, user, check=None, budget=600, per=120, skip=(
         except Exception as e:
             print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
             continue
-        print("# %s: respondeu %s antes do modelo local" % (model, m), file=sys.stderr)
+        print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
         _ONLINE_FALHOU = False
         return text, m
     print("# %s: nenhum modelo online respondeu, roda o local" % model, file=sys.stderr)
