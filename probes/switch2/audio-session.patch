@@ -1,8 +1,8 @@
 diff --git a/src/nx/runtime/platform/backend/sdl3.c b/src/nx/runtime/platform/backend/sdl3.c
-index e16d9618c..d79f2a6f1 100644
+index 33172966e..aea514819 100644
 --- a/src/nx/runtime/platform/backend/sdl3.c
 +++ b/src/nx/runtime/platform/backend/sdl3.c
-@@ -85,6 +85,67 @@ static struct {
+@@ -91,6 +91,67 @@ static struct {
  static SDL_Haptic* g_buzzer; /* the phone's vibrator, for the on-screen controls' taps (Android) */
  static u32 g_generation;     /* the window's surface came back this many times */
  
@@ -70,7 +70,7 @@ index e16d9618c..d79f2a6f1 100644
  struct PAudio {
      SDL_AudioStream* stream;
      int logged_data, logged_nonzero;
-@@ -119,6 +180,19 @@ void plat_audio_close(PAudio* a) {
+@@ -135,6 +196,19 @@ void plat_audio_close(PAudio* a) {
  
  int plat_audio_queue(PAudio* a, const void* samples, u32 bytes) {
      if (!a || !bytes) return 0;
@@ -90,13 +90,13 @@ index e16d9618c..d79f2a6f1 100644
      /* SDL's length is signed. Split only at whole stereo frames, without truncating a large guest buffer. */
      const u8* p = samples;
      u32 left = bytes;
-@@ -378,6 +452,9 @@ void video_init(const char* title, const char* addons) {
-         SDL_VERSIONNUM_MICRO(SDL_GetVersion()), SDL_GetCurrentVideoDriver());
-     unattended_start();
-     SDL_AddEventWatch(lifecycle, NULL);
+@@ -460,6 +534,9 @@ void video_init(const char* title, const char* addons) {
+     pressure_watch();
+ #else
+     plat_memory_watch(memory_line); /* Linux, Windows; its log line says why where it cannot */
++#endif
 +#ifdef SNX_IOS
 +    probe_audio_session_watch(); /* LAB PROBE (not a fix, never commit) */
-+#endif
+ #endif
      /* a game runs for minutes with nobody touching the screen: a phone that locks it takes the GPU from the app */
      SDL_DisableScreenSaver();
-     int w, h;

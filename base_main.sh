@@ -34,6 +34,39 @@ atualiza_main() {
     fi
 }
 
+# atualiza_sw2 LOG: the base of the Switch 2 passes (wt-switch2, SRC of lib/config.sh) follows the branch sw2, the
+# newest Switch 2 branch (Fernando, 2026-11-06: main, feat/ounce, ounce/game-B and the other Switch 2 branches, in the
+# workspace nukualofa). wt-switch2 stays a worktree of its own, detached at the commit of sw2. A pass never writes into
+# the workspace, where a person can have work that is not in a commit. A wt-switch2 with changes stays as it is. The
+# macOS build of wt-switch2 follows when it is missing or old (build/macos/.base-sw2)
+atualiza_sw2() {
+    local log=$1 w=$HOME/snx-lab/wt-switch2 t=$HOME/snx-lab/logcls/testes alvo agora
+    alvo=$(git -C "$w" rev-parse --short=9 sw2 2>/dev/null) || { echo "== $(date +%H:%M) sw2: a branch sw2 nao existe, a passada usa a wt-switch2 como esta" | tee -a "$log"; return 0; }
+    agora=$(git -C "$w" rev-parse --short=9 HEAD)
+    if [ "$agora" != "$alvo" ]; then
+        if [ -n "$(git -C "$w" status --porcelain --untracked-files=no)" ]; then
+            echo "== $(date +%H:%M) AVISO: a wt-switch2 tem mudancas sem commit, entao ela fica em $agora e nao vai para a sw2 ($alvo)" | tee -a "$log"
+        elif git -C "$w" checkout -q --detach "$alvo" 2>> "$log"; then
+            echo "== $(date +%H:%M) sw2: a wt-switch2 foi de $agora para a sw2 ($alvo)" | tee -a "$log"
+        else
+            echo "== $(date +%H:%M) AVISO: a wt-switch2 nao foi para a sw2 ($alvo), a passada usa $agora" | tee -a "$log"
+        fi
+    else
+        echo "== $(date +%H:%M) sw2: a wt-switch2 esta na sw2 ($alvo)" | tee -a "$log"
+    fi
+    agora=$(git -C "$w" rev-parse --short=9 HEAD)
+    if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-sw2" 2>/dev/null)" != "$agora" ]; then
+        echo "== $(date +%H:%M) sw2: compilando a wt-switch2 de macOS ($agora)..." | tee -a "$log"
+        if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+            nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-switch2.txt" 2>&1 < /dev/null; then
+            printf '%s\n' "$agora" > "$w/build/macos/.base-sw2"
+        else
+            echo "== $(date +%H:%M) sw2: a build da wt-switch2 falhou ($t/build-wt-switch2.txt)" | tee -a "$log"
+            return 1
+        fi
+    fi
+}
+
 # rebase_alvo SRC BRANCH WT OUT LOG: the commits of BRANCH (worktree WT) on top of the HEAD of SRC, one at a time, in a
 # temporary worktree. Each commit goes into the index, with no commit (no signature). A conflict goes to the Opus: the
 # file with the markers, with the main code around them. Then check_compile.py and the macOS build. OUT gets the diff of

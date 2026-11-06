@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
-index dcdc1c184..028d8dbc2 100644
+index 9302a9c33..a0bfba0dc 100644
 --- a/src/nx/gpu/vk/cmd.c
 +++ b/src/nx/gpu/vk/cmd.c
-@@ -163,6 +163,75 @@ static void dead_free(Frame* f) {
+@@ -203,6 +203,75 @@ static void dead_free(Frame* f) {
      f->ndead = 0;
  }
  
@@ -78,7 +78,7 @@ index dcdc1c184..028d8dbc2 100644
  void vk_cmd_init(void) {
      VkCommandPoolCreateInfo pci = {.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
                                     .flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
-@@ -275,6 +344,10 @@ static void timeline_wait(u64 value, int kind) {
+@@ -297,6 +366,10 @@ static void timeline_wait(u64 value, int kind) {
      VK_OK(vkWaitSemaphores(g_vk.dev, &wi, UINT64_MAX));
      SNX_ZONE_END(z);
      gpu_wait_note(NULL, 0);
@@ -90,10 +90,10 @@ index dcdc1c184..028d8dbc2 100644
          g_vk_wait_ns[kind] += plat_ns() - t0;
          g_vk_waits[kind]++;
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index 0cecd8fc2..3c659e89f 100644
+index 1668e6c02..98af7e2a6 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
-@@ -353,6 +353,7 @@ static void cs_submit(void) {
+@@ -330,6 +330,7 @@ static void cs_submit(void) {
          VK_OK(vkSignalSemaphore(g_vk.dev, &ss));
      }
  }
@@ -101,19 +101,19 @@ index 0cecd8fc2..3c659e89f 100644
  static void cs_wait(u64 value) {
      VkSemaphoreWaitInfo wi = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO,
                                .semaphoreCount = 1,
-@@ -365,6 +366,7 @@ static void cs_wait(u64 value) {
+@@ -342,6 +343,7 @@ static void cs_wait(u64 value) {
      VK_OK(vkWaitSemaphores(g_vk.dev, &wi, UINT64_MAX));
      gpu_wait_note(NULL, 0);
      __atomic_add_fetch(&g_vk_cs_wait_ns, plat_ns() - t0, __ATOMIC_RELAXED);
 +    probe_waits_note(3 /* PROBE_WAITS_COMPUTE */, plat_ns() - t0, value); /* LAB PROBE (not a fix, never commit) */
  }
- /* a logged result's runs, gathered for vk_write_runs */
- static VkRun* g_runs;
+ /* the arena's results that changed, into guest memory, after its batch is done */
+ static void cs_write_back(VmaAllocation mem, const u8* ar, const u8* org, const CsOut* out, int nout) {
 diff --git a/src/nx/gpu/vk/owned.c b/src/nx/gpu/vk/owned.c
-index f8b997586..b5f5d93af 100644
+index 90b7d817c..7250be63f 100644
 --- a/src/nx/gpu/vk/owned.c
 +++ b/src/nx/gpu/vk/owned.c
-@@ -186,6 +186,9 @@ static void land_prepare(u64 size) {
+@@ -192,6 +192,9 @@ static void land_prepare(u64 size) {
  /* the submission a resource's writes are in (0: unstamped, everything submitted): own.c's writer, on a thread without
     vk_lock too */
  static u64 own_writer(void* res) { return __atomic_load_n(&((const VkOwnRes*)res)->written, __ATOMIC_ACQUIRE); }
@@ -123,7 +123,7 @@ index f8b997586..b5f5d93af 100644
  /* own.c's land uses a private reusable command pool and host-cached buffer.
     Frame result callbacks run only once own.c has removed the landing marks. */
  static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
-@@ -266,7 +269,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
+@@ -272,7 +275,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
          if (apart || finished) vk_queue_unlock(queue);
          if (!VK_OK(sr)) fatal("vulkan: could not submit ownership readback");
          gpu_wait_note("GPU-owned memory readback", 0);

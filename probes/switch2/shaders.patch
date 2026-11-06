@@ -1,9 +1,9 @@
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index 0cecd8fc2..03039f846 100644
+index 1668e6c02..54f83f32f 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
-@@ -777,6 +777,8 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 lx, u32 ly, u32 lz
-     u32* spv = vk_translate_spirv(code, CS_CODE + 80, ST_CS, &p->si, &nw, read, &p->cbr);
+@@ -717,6 +717,8 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
+     u32* spv = vk_translate_spirv(code, 0x10000 + 80, ST_CS, &p->si, &nw, read, &p->cbr);
      if (!spv || p->si.unsupported) {
          p->failed = 1;
 +        LOG_LIMIT(300, "probe: shader reject: compute hash %016llx: %s\n", (unsigned long long)key, /* LAB PROBE */
@@ -11,7 +11,7 @@ index 0cecd8fc2..03039f846 100644
          LOG("vulkan: compute %016llx not translated: %s\n", (unsigned long long)key,
              p->si.first_unsupported[0] ? p->si.first_unsupported : "unsupported feature or shader");
          return p;
-@@ -806,7 +808,14 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 lx, u32 ly, u32 lz
+@@ -746,7 +748,14 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
                                                  .module = m,
                                                  .pName = "main"},
                                        .layout = g_vk.cs_playout};
@@ -27,10 +27,10 @@ index 0cecd8fc2..03039f846 100644
      if (!p->failed)
          LOG_LIMIT(12, "vulkan: compute %016llx ready: block %ux%ux%u, %d global buffers, %d textures, %d images\n",
 diff --git a/src/nx/gpu/vk/pipeline.c b/src/nx/gpu/vk/pipeline.c
-index 571432248..0c90f6c77 100644
+index 2f010705d..4c19e771a 100644
 --- a/src/nx/gpu/vk/pipeline.c
 +++ b/src/nx/gpu/vk/pipeline.c
-@@ -632,6 +632,14 @@ static u32* sh_spirv(VkSh* s, const u8* code, u64 h, int stage, const u32 mask[2
+@@ -643,6 +643,14 @@ static u32* sh_spirv(VkSh* s, const u8* code, u64 h, int stage, const u32 mask[2
                       "storage image stage, feature or descriptor limit");
          }
      }
@@ -45,7 +45,7 @@ index 571432248..0c90f6c77 100644
      return spv;
  }
  /* A draw's shader (sh_spirv's arguments, and mlen, the bytes of code the translation reads): translated, its module
-@@ -1554,6 +1562,13 @@ static VkPipeline pipe_make(const Pipe* e, int record) {
+@@ -1583,6 +1591,13 @@ static VkPipeline pipe_make(const Pipe* e, int record) {
      VkPipeline p = e->lib[0] ? gpl_fast(e, &hit) : pipe_create(e, &hit);
      SNX_ZONE_END(z);
      pipe_slow_say(e, plat_ns() - t0, hit);
