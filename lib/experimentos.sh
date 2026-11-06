@@ -294,8 +294,12 @@ rodada_feature() {
             if grep -q '^PASSOU' "$RUN/teste.txt"; then
                 cp "$RUN/patch.diff" "$est.diff"
                 rm -f "$est-erro-$n.txt"
-                python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $(head -1 "$RUN/teste.txt")"
-                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $(head -1 "$RUN/teste.txt")"
+                # o que o passo checou para dar PASSOU: a linha "PASSOU " nao dizia se o passo compilou, passou no ctest ou
+                # so aplicou (rodadas-ios/2026-11-05_050021/relatorio.md:14). O filtro e o de teste.txt (etapa_teste)
+                local checou
+                checou="aplica, compila, ctest $(sed -n '2s/.*, filtro //p' "$RUN/teste.txt"), $(grep -c '^[-+][^-+]' "$RUN/feature-passo-$n-$m.diff") linhas no diff do passo"
+                python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $(head -1 "$RUN/teste.txt") [checou: $checou]"
+                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $(head -1 "$RUN/teste.txt") [checou: $checou]"
                 ok_passo=1; break
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
