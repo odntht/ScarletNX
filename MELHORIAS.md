@@ -1381,7 +1381,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
   - categoria: Script
-- **M151**, aberta: O gerador seguinte deve receber o crash novo que o patch do gerador anterior causou, para não escrever o mesmo erro.
+- **M151**, feita (commit 75d1b73, pelo pipeline): O gerador seguinte deve receber o crash novo que o patch do gerador anterior causou, para não escrever o mesmo erro.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
   - arquivo: gen_patch.py
