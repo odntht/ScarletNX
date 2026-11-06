@@ -15,7 +15,19 @@ function 0x8ca9b64, stage 0, object 0x11d9956f70, and returns 0 on every pass. I
 [x0], a table at [x1+0x208..0x230]). So a resource that the task asks for is never resident. Not the cause: the 'File'
 thread (an idle queue worker, 1 ms sleeps), and the only fs errors, 4 x IFileSystem OpenFile -> 0x202 for the save
 files /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN and /S00/SYDAT.BIN (normal on a first start, the game makes a new save).
-Next: hook 0x87f96e0 and its caller to get the handle that fails, and find the load that should make it resident.
+Measured further (2026-11-06 02:50, the 6d hook with memory dumps in the test tree):
+- The stuck task (x3 = 0x11d9956f70) asks for the resource at [[x3+0x28]+8] = 0x11f3fe89b8: alive (refs 0x121000001),
+  id 0xcd2c353f in the high word of its hash, type 0x786dcd84 in the low word.
+- 0x87f96e0 keeps two bit tables per slot (at the address from 0x9f2187c): "loading" (tested at 0x87f97b4) and
+  "loaded". This resource has the "loading" bit, so the call returns 0 with no new request (0x87f97f0 never runs).
+- A resource with 0 references goes to 0x9f2343c, which queues the load and signals the LightEvent of the thread
+  'KIDSResourceScheduler' (0x11f39cefc8, nn::os::SignalLightEvent at sdk+0x144240, from 0x9f2347c). A second caller,
+  0x9f286c4, is probably the end of a load.
+- All the signals of that event come in the first 2 s of the run, from one thread, and none after. The scheduler then
+  waits on it (WaitForAddress type 2, value 1) for good.
+- So the load of resource 0xcd2c353f started and its completion never came. The file reads show no error but the 3
+  missing save files. HYPOTHESIS (not tested): the resource depends on the save data (SYDAT, CMNDAT), which the game
+  does not create on this first start.
 
 State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
 0x18-byte 204 request): the game passes its graphics boot, gets a 10160 MB heap, reads its RomFS, and its NVN makes the
