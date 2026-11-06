@@ -150,5 +150,6 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   reads, the same Ditto at 120 s).
   Eglantine (older) gave an event, which Lichii replaced.
 - ssl:s 5 is SetInterfaceVersion (no output) and hid 3136 to 3139 are StubReplyZeroed in all three: zeros are right.
-- The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache).
+- The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache). Done in
+  ounce/game-B cc2f6e68, at each vsync. NOT the cause: the game writes no request in the RW page (both read 0).
 - The save files on a first start: none of the three does anything special for SYDAT or CMNDAT.
