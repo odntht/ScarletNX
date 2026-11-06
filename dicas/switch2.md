@@ -139,3 +139,15 @@ The game makes its window and stops in a loop of the vi2 display setup. gsv 1510
 the size and the alignment of a block-linear image (a size of 0 makes the window init fail). Then the native images
 (gsv 111, 112, 114, 423, 429, 430, 435) and the vi2 229 present follow. Lichii's NX2_NOTES.md (rows 33, 47, 48) has
 them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
+
+## The services that answer zeros, checked against Lichii, Eglantine and Eden-NS2 (2026-11-06)
+
+- stpl:u IUserService 300: Lichii (nx2_streamplay.h, ngc/guest_hid.h, GPL-3.0-or-later, 2026-11-06) answers
+  GetGuestHidSharedMemory: u64 size 0x9b000, u64 offset 0, and a COPY handle to a shared memory of 0x9b000 bytes (RW for
+  the service, R for the game), made one time and given again. Its docs/STARFOX_COMMUNITY_CRASHES.md read the SDK: the
+  command-300 wrapper reads the two u64 and the handle, and nn::streamplay::detail::HidApplicationResourceHolder maps it
+  with nn::os::MapSharedMemory. The runtime answers zeros with no handle: the best candidate for the stuck load.
+  Eglantine (older) gave an event, which Lichii replaced.
+- ssl:s 5 is SetInterfaceVersion (no output) and hid 3136 to 3139 are StubReplyZeroed in all three: zeros are right.
+- The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache).
+- The save files on a first start: none of the three does anything special for SYDAT or CMNDAT.
