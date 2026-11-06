@@ -103,11 +103,11 @@ plataforma() {
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
             "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
-            "Teorias  -  comparar as variantes de uma ideia (testar-teorias.sh, so o relatorio)" \
+            "Ideias e testes  -  ideias, coisas a fazer e a testar, cada uma com as suas variantes (testar-teorias.sh, so o relatorio)" \
             "Melhorias do pipeline  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
-        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Teorias ;; 8) titulo_mais Melhorias ;; esac
+        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Ideias ;; 8) titulo_mais Melhorias ;; esac
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 6 ]; then
@@ -155,8 +155,8 @@ plataforma() {
         if [ "$onde" = 7 ]; then
             local nomes=() titulos=() n t teo alvo
             while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
-            if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma teoria valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
-            menu "Qual teoria?" "${titulos[@]}" "Voltar"
+            if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
+            menu "Qual ideia ou teste?" "${titulos[@]}" "Voltar"
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#nomes[@]} ] || continue
             teo=${nomes[$((ESCOLHA - 1))]}
             titulo_mais "$teo"
@@ -167,7 +167,7 @@ plataforma() {
                 alvo=ios
             else
                 # o Switch 2 no Mac (2026-11-06): a base wt-switch2 e o home-sw2, como a opcao 5
-                menu "Onde testar a teoria?" "iPhone" "macOS" "Switch 2 (no Mac)" "Voltar"
+                menu "Onde testar?" "iPhone" "macOS" "Switch 2 (no Mac)" "Voltar"
                 case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; 3) alvo=sw2 ;; *) continue ;; esac
             fi
             if [ "$alvo" = sw2 ]; then
