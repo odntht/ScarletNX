@@ -9,3 +9,4 @@ corridas: 6
 segundos: 240
 roteiro: game-A-cutscene
 save: novo
+base: macos

@@ -57,6 +57,8 @@ echo "passada: ${#jogos[@]} jogos: ${jogos[*]}" | tee "$passada/passada.log"
 atualiza_main "$passada/passada.log"
 # a passada com um jogo de Switch 2 (a opcao 5): a wt-switch2 segue a branch sw2 (Fernando, 2026-11-06)
 for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" && { atualiza_sw2 "$passada/passada.log" || exit 1; break; }; done
+# a passada com um jogo de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)
+for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" || { atualiza_macos "$passada/passada.log" || exit 1; break; }; done
 for id in "${jogos[@]}"; do
     # um nome curto (game-A) vira o title ID: sem isso o guarda de disco e o arquivo de progresso usavam "game-A" (2026-10-30)
     id=$(game_id "$id")

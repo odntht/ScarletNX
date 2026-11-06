@@ -10,3 +10,4 @@ segundos: 240
 roteiro: game-A-cutscene
 save: novo
 sinal: occlusion-tested draws are predicated on the GPU
+base: macos

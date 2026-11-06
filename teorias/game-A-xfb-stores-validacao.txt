@@ -11,3 +11,4 @@ segundos: 300
 roteiro: game-A-explore
 save: novo
 sinal: vulkan validation:|meets a writable|transform-feedback control operation
+base: origin/main

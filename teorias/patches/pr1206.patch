@@ -15,10 +15,10 @@ index 7e53122a7..619638717 100755
  printf '%s' "$r" | grep -q '"decision": "block"' || { echo "FAIL: the hook must block a report with a rule break"; fail=1; }
  [ $fail -eq 0 ] && echo "check.py: each rule in flagged.md, none in clean.md, exit codes and hooks: passed"
 diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
-index f34dd1eee..bb0c36aa2 100644
+index 652a05f1d..3cf2f95f6 100644
 --- a/.github/workflows/build.yml
 +++ b/.github/workflows/build.yml
-@@ -1358,7 +1358,7 @@ jobs:
+@@ -1476,7 +1476,7 @@ jobs:
              "https://github.com/V380-Ori/Ryujinx.MoltenVK/releases/download/$MOLTENVK_RELEASE/MoltenVK-macos.tar"
            echo "$MOLTENVK_MACOS_SHA256  moltenvk-macos.tar" | shasum -a 256 -c
            mkdir moltenvk-macos && tar -xf moltenvk-macos.tar -C moltenvk-macos
@@ -131,7 +131,7 @@ index 7ebe0817b..986163404 100644
      # in it (the rules run in the order they are declared, CMP0082, and this is the last). Only when the prefix is an
      # app's Contents
 diff --git a/docs/APPLE.md b/docs/APPLE.md
-index e4f34aa46..4c53800b1 100644
+index 0d562d896..237d32fc0 100644
 --- a/docs/APPLE.md
 +++ b/docs/APPLE.md
 @@ -6,6 +6,7 @@
@@ -142,7 +142,7 @@ index e4f34aa46..4c53800b1 100644
    * [iOS](#ios)
    * [Running a game on iOS](#running-a-game-on-ios)
    * [Installing from a Mac](#installing-from-a-mac)
-@@ -52,6 +53,63 @@ different type, so the surface call hands one copy's instance to the other's `vk
+@@ -53,6 +54,63 @@ different type, so the surface call hands one copy's instance to the other's `vk
  segfaults. That is what a Mac with Homebrew's `molten-vk` in the loader's ICD folders saw when volk took the system
  loader and SDL took the bundle's library.
  
@@ -207,7 +207,7 @@ index e4f34aa46..4c53800b1 100644
  
  An iOS app runs one process and may not start another, so the iOS app works like Android's game activity without its
 diff --git a/docs/BUILD.md b/docs/BUILD.md
-index 7b3b84c5e..d5c54e5e1 100644
+index a6ab78ac4..e1b732790 100644
 --- a/docs/BUILD.md
 +++ b/docs/BUILD.md
 @@ -229,6 +229,10 @@ already has MoltenVK. The app is signed ad hoc, so a downloaded copy may need *O
@@ -222,7 +222,7 @@ index 7b3b84c5e..d5c54e5e1 100644
  
  ```powershell
 diff --git a/docs/CREDITS.md b/docs/CREDITS.md
-index 7b78f1070..b2bb8eea3 100644
+index 89b955385..13044645e 100644
 --- a/docs/CREDITS.md
 +++ b/docs/CREDITS.md
 @@ -30,6 +30,8 @@ Generated modules include runtime ABI code. Game assets, keys and firmware are e
@@ -235,7 +235,7 @@ index 7b78f1070..b2bb8eea3 100644
  | The AppImage's runtime (uruntime) and launcher (sharun, with Anylinux-sharun's `anylinux.so` and cross-libc-dlopen) | MIT |
  | Tracy (the profiler client, built only with `SNX_TRACY`) | BSD-3-Clause |
 diff --git a/docs/SETTINGS.md b/docs/SETTINGS.md
-index 4925c16a4..036821373 100644
+index 328de8fde..b25623635 100644
 --- a/docs/SETTINGS.md
 +++ b/docs/SETTINGS.md
 @@ -68,6 +68,7 @@ type, range and help, tab-separated. Every setting, the recompiler's too, is des
@@ -244,10 +244,10 @@ index 4925c16a4..036821373 100644
  | `vulkan_video` | `0` | `1` decodes H.264 movies on the GPU with Vulkan Video (FFmpeg's Vulkan decoder), where the GPU and its driver have an H.264 decode queue. Experimental and untested. `0` decodes them on the CPU, as VP9 movies always are |
 +| `vulkan_driver` | `auto` | The Vulkan driver on macOS. `auto` is the MoltenVK the app carries, else the system's own driver. `moltenvk` is a MoltenVK library, carried or installed on the Mac (Homebrew, `/usr/local`, the Vulkan SDK). `kosmickrisp` is Mesa's KosmicKrisp through the Vulkan loader, from Homebrew's `mesa`, the LunarG Vulkan SDK, or the app when it carries one. KosmicKrisp is experimental: a game may draw wrong or stop on it, and MoltenVK stays the default until its support is stable. It needs an Apple silicon Mac with macOS 26 or later. The log says which driver runs. A value that is not one of the three stops the game with a line saying so, and a driver that is not there is said in the log, with the other driver playing instead. It is listed on macOS only. |
  | `vertex_input_dynamic_state` | `auto` | How a draw gives the GPU its vertex layout. `auto` sets it as dynamic state (`VK_EXT_vertex_input_dynamic_state`) where the GPU's driver has the extension and its `vertexInputDynamicState` feature, but not on the drivers known to draw it wrong: NVIDIA's before 580.119.02 and Intel's Windows driver before 27.20.100.0 (of whose four numbers the driver gives the last two: below 100.0), and not on Android, whatever the driver, as Eden: Qualcomm's 512.800.48 draws it wrong. `on` sets it as dynamic state wherever the driver has it, those too. `off` puts it in the pipeline: each layout a program is drawn with takes a pipeline of its own, where dynamic state has one serve them all. The log says which, with the device, its driver and version. `on` on a device without the extension says so and puts the layout in the pipeline; any value but `auto`, `on` and `off` stops the game, saying so. Pipelines kept for the next run (`.vkshaders`) are made again when the choice changes |
- | `astc_bc` | `0` | `1`, on a GPU that samples BCn but not ASTC (most desktop ones), decodes ASTC textures and encodes them again as BC7, in a quarter of RGBA8's memory, close to what the blocks decode to but not always the same. `0` decodes them to RGBA8 exactly. Where the GPU samples ASTC it does nothing |
+ | `astc_mode` | `0` | `0` (Auto), on a GPU that samples BCn but not ASTC (most desktop ones), decodes ASTC textures and encodes them again as BC7, in a quarter of RGBA8's memory, close to what the blocks decode to but not always the same. `1` (Exact) decodes them to RGBA8 exactly, in four times the memory. Where the GPU samples ASTC it does nothing. It takes the place of `astc_bc`, whose `1` was Auto ([DEPRECATIONS](DEPRECATIONS.md)) |
  
 diff --git a/src/3ds/gpu/vk/device.c b/src/3ds/gpu/vk/device.c
-index efd22b22a..c74c6eb8f 100644
+index 494cdd168..91b09d6dc 100644
 --- a/src/3ds/gpu/vk/device.c
 +++ b/src/3ds/gpu/vk/device.c
 @@ -9,6 +9,7 @@
@@ -259,7 +259,7 @@ index efd22b22a..c74c6eb8f 100644
  
  static struct {
 diff --git a/src/common/gpu/vk/vk_common.c b/src/common/gpu/vk/vk_common.c
-index ff0e8a656..d2ed439b2 100644
+index 128c307a7..f8557dd5e 100644
 --- a/src/common/gpu/vk/vk_common.c
 +++ b/src/common/gpu/vk/vk_common.c
 @@ -1,6 +1,7 @@
@@ -279,10 +279,10 @@ index ff0e8a656..d2ed439b2 100644
      uint32_t n = 0;
      if (vkEnumerateInstanceLayerProperties(&n, NULL) != VK_SUCCESS || !n) return false;
 diff --git a/src/common/utilities/common.c b/src/common/utilities/common.c
-index adb09031f..da7b1e114 100644
+index 44c70aab3..85c5f2e43 100644
 --- a/src/common/utilities/common.c
 +++ b/src/common/utilities/common.c
-@@ -867,48 +867,276 @@ int snx_symlink(const char* target, const char* link) {
+@@ -872,48 +872,276 @@ int snx_symlink(const char* target, const char* link) {
      return symlink(target, link) != 0;
  #endif
  }
@@ -584,7 +584,7 @@ index adb09031f..da7b1e114 100644
  }
  int snx_path_within(const char* path, const char* parent) {
 diff --git a/src/common/utilities/common.h b/src/common/utilities/common.h
-index 71a06b01c..b76af1f08 100644
+index 6009a86a9..e0bc11791 100644
 --- a/src/common/utilities/common.h
 +++ b/src/common/utilities/common.h
 @@ -91,8 +91,24 @@ int snx_symlink(const char* target, const char* link);
@@ -615,10 +615,10 @@ index 71a06b01c..b76af1f08 100644
  int snx_deploy_vulkan_driver(const char* program, const char* folder);
  int snx_path_within(const char* path, const char* parent);
 diff --git a/src/gui/main.c b/src/gui/main.c
-index 2200ee9d8..9060fa2be 100644
+index f3db4a9df..87950af32 100644
 --- a/src/gui/main.c
 +++ b/src/gui/main.c
-@@ -4352,8 +4352,11 @@ enum {
+@@ -4357,8 +4357,11 @@ enum {
     folders), Save States (S's box, the way a finger has to it), Clean Cache, its own GPU Driver and Freedreno Settings
     (their pages), Save and Play; on every system, a phone's Files app showing the folders */
  static const int addons_tail[] = {ROW_ADD_MOD,     ROW_MODS_FOLDER, ROW_ADD_CHEATS,  ROW_CHEATS_FOLDER,
@@ -632,7 +632,7 @@ index 2200ee9d8..9060fa2be 100644
  #define ADDONS_TAIL ((int)SDL_arraysize(addons_tail))
  /* the box's rows; on Open Folder's page, a folder of the game's each */
  static int addons_rows(const App* app) {
-@@ -7469,6 +7472,7 @@ static const GuiThemeKey app_keys[] = {
+@@ -7481,6 +7484,7 @@ static const GuiThemeKey app_keys[] = {
      {"", SNX_TR_NOOP("Folders"), GUI_KEY_ACTION, offsetof(GuiAppForm, places), sizeof(((GuiAppForm*)0)->places), NULL,
       0, SNX_TR_NOOP("The data and the extractions, and the libraries Games lists: recompiled games and dumps"), 0, 0, 0,
       0, NULL},
@@ -640,7 +640,7 @@ index 2200ee9d8..9060fa2be 100644
      {"", SNX_TR_NOOP("GPU Drivers"), GUI_KEY_ACTION, offsetof(GuiAppForm, drivers), sizeof(((GuiAppForm*)0)->drivers),
       NULL, 0,
       SNX_TR_NOOP("Vulkan drivers for Adreno GPUs on Android, Turnip among them: add, remove, and the one games use"), 0,
-@@ -7477,6 +7481,7 @@ static const GuiThemeKey app_keys[] = {
+@@ -7489,6 +7493,7 @@ static const GuiThemeKey app_keys[] = {
       sizeof(((GuiAppForm*)0)->freedreno), NULL, 0,
       SNX_TR_NOOP("Mesa's Freedreno and Turnip variables every game starts with (TU_DEBUG...), and their presets"), 0, 0,
       0, 0, NULL},
@@ -648,7 +648,7 @@ index 2200ee9d8..9060fa2be 100644
      {"", SNX_TR_NOOP("Clean Old Settings"), GUI_KEY_ACTION, 0, 0, NULL, 0,
       SNX_TR_NOOP("Removes the settings this version no longer reads. Asks first"), 0, 0, 0, 0, NULL},
      {"", SNX_TR_NOOP("Move Old Files"), GUI_KEY_ACTION, offsetof(GuiAppForm, moves), sizeof(((GuiAppForm*)0)->moves),
-@@ -7492,8 +7497,10 @@ enum {
+@@ -7504,8 +7509,10 @@ enum {
      GUI_APP_BACKGROUND,
      GUI_APP_EDITOR,
      GUI_APP_PLACES,
@@ -659,7 +659,7 @@ index 2200ee9d8..9060fa2be 100644
      GUI_APP_CLEAN,
      GUI_APP_MOVE,
      GUI_APP_RESET,
-@@ -9864,10 +9871,13 @@ static void leave_form(App* app) {
+@@ -9878,10 +9885,13 @@ static void leave_form(App* app) {
          drivers_show(app, 0);
          app->editor.row = gui_editor_rows(&app->editor) - 2;
          drivers_note(app);
@@ -674,7 +674,7 @@ index 2200ee9d8..9060fa2be 100644
      else if (form == GUI_FORM_THEME && app->theme_from_app) {
          app->theme_from_app = false;
          open_app(app, GUI_APP_EDITOR);
-@@ -10132,13 +10142,17 @@ static void app_action(App* app, int row, int step) {
+@@ -10150,13 +10160,17 @@ static void app_action(App* app, int row, int step) {
      } else if (row == GUI_APP_PLACES && !step) {
          open_folders(app, 0);
          return;
@@ -694,7 +694,7 @@ index 2200ee9d8..9060fa2be 100644
          if (!step && !queue_waits(app, SNX_TR_NOOP("Clean Old Settings"))) clean_row(app);
          return;
      } else if (row == GUI_APP_MOVE) {
-@@ -11082,8 +11096,10 @@ static unsigned form_icon(const App* app, const GuiEditor* e, int r) {
+@@ -11100,8 +11114,10 @@ static unsigned form_icon(const App* app, const GuiEditor* e, int r) {
      if (e->keys == app_keys)
          return r == GUI_APP_EDITOR      ? GUI_ICON_PAINTBRUSH
                 : r == GUI_APP_PLACES    ? GUI_ICON_FOLDER
@@ -706,10 +706,10 @@ index 2200ee9d8..9060fa2be 100644
                 : r == GUI_APP_MOVE      ? GUI_ICON_FOLDER_INPUT
                 : r == GUI_APP_RESET     ? GUI_ICON_ROTATE_CCW
 diff --git a/src/nx/gpu/vk/device.c b/src/nx/gpu/vk/device.c
-index 836ce2401..f13aa0a4f 100644
+index 5743bdecf..1bb2b7d18 100644
 --- a/src/nx/gpu/vk/device.c
 +++ b/src/nx/gpu/vk/device.c
-@@ -222,7 +222,10 @@ static int create_device(void) {
+@@ -288,7 +288,10 @@ static int create_device(void) {
      g_shader_quad = (g_vk_subgroup_stages & VK_SHADER_STAGE_FRAGMENT_BIT) &&
                      (subgroup.supportedOperations & VK_SUBGROUP_FEATURE_QUAD_BIT);
      g_vk_preserve_infnan = p12.shaderSignedZeroInfNanPreserveFloat32 != 0;
@@ -722,10 +722,10 @@ index 836ce2401..f13aa0a4f 100644
      g_vk_preserve_infnan64 = p12.shaderSignedZeroInfNanPreserveFloat64 != 0;
      g_vk.has_minmax_swizzle = p12.filterMinmaxImageComponentMapping != 0;
 diff --git a/src/nx/runtime/driver/driver.c b/src/nx/runtime/driver/driver.c
-index 103dbfe6a..53d8b5c34 100644
+index 34d26ff24..64cf72e35 100644
 --- a/src/nx/runtime/driver/driver.c
 +++ b/src/nx/runtime/driver/driver.c
-@@ -171,15 +171,19 @@ static int same_bytes(const char* a, const char* b) {
+@@ -173,15 +173,19 @@ static int same_bytes(const char* a, const char* b) {
      if (y) fclose(y);
      return same;
  }
@@ -749,7 +749,7 @@ index 103dbfe6a..53d8b5c34 100644
  #else
      (void)run;
 diff --git a/src/nx/runtime/ini.c b/src/nx/runtime/ini.c
-index bca79f171..dd3b3826e 100644
+index a6ca10bd1..bcd41b5b3 100644
 --- a/src/nx/runtime/ini.c
 +++ b/src/nx/runtime/ini.c
 @@ -213,6 +213,16 @@ static const char* repeated_help(const IniOpt* table, const IniOpt* o) {
@@ -793,10 +793,10 @@ index dc14acf93..bce9e07e7 100644
  typedef struct IniOpt IniOpt;
  struct IniOpt {
 diff --git a/src/nx/runtime/platform/backend/sdl3.c b/src/nx/runtime/platform/backend/sdl3.c
-index 4c93a43a3..789f7f512 100644
+index 33172966e..e954477d4 100644
 --- a/src/nx/runtime/platform/backend/sdl3.c
 +++ b/src/nx/runtime/platform/backend/sdl3.c
-@@ -367,6 +367,42 @@ static void renderer_failed(const char* what) {
+@@ -419,6 +419,42 @@ static void renderer_failed(const char* what) {
      if (why && why[0]) fatal("%s: %s.", what, why);
      fatal("%s (see the log). ScarletNX needs a GPU and driver with Vulkan 1.3.", what);
  }
@@ -839,7 +839,7 @@ index 4c93a43a3..789f7f512 100644
  void video_init(const char* title, const char* addons) {
      if (g_opt_headless) {
          /* No SDL video subsystem: this also works without DISPLAY, WAYLAND_DISPLAY or a seat. */
-@@ -384,16 +420,8 @@ void video_init(const char* title, const char* addons) {
+@@ -436,16 +472,8 @@ void video_init(const char* title, const char* addons) {
      SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
      SDL_SetHint(SDL_HINT_PEN_MOUSE_EVENTS, "0");
  #ifdef __APPLE__
@@ -858,7 +858,7 @@ index 4c93a43a3..789f7f512 100644
  #endif
      if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) fatal("SDL could not start its video: %s", SDL_GetError());
      gamepad_scan();
-@@ -443,18 +471,15 @@ void* backend_vk_driver(void) {
+@@ -500,18 +528,15 @@ void* backend_vk_driver(void) {
      void* own = gpu_driver_open();
      if (own) return own;
  #ifdef __APPLE__
@@ -883,7 +883,7 @@ index 4c93a43a3..789f7f512 100644
      return module ? (void*)dlsym(module, "vkGetInstanceProcAddr") : NULL;
  #else
 diff --git a/src/nx/runtime/settings.txt b/src/nx/runtime/settings.txt
-index 96161610b..f4f1075e8 100644
+index 54eba0e8e..4442e7603 100644
 --- a/src/nx/runtime/settings.txt
 +++ b/src/nx/runtime/settings.txt
 @@ -34,6 +34,7 @@
@@ -902,7 +902,7 @@ index 96161610b..f4f1075e8 100644
      help The Vulkan driver the game runs with: empty = the system's, else a driver package the launcher's GPU Drivers
      help added, by its folder's name in gpu_drivers/ of the user's data folder. Packages load on Android 9 or newer,
      help arm64, with an Adreno GPU. One that does not load stops the game, saying why. Left out, the launcher passes
-@@ -235,6 +237,16 @@ setting Vulkan Video decode
+@@ -236,6 +238,16 @@ setting Vulkan Video decode
      help 1 = H.264 movies decode on the GPU with Vulkan Video (FFmpeg's Vulkan decoder), where the GPU and its driver
      help have an H.264 decode queue. Experimental and untested. 0 = FFmpeg decodes them on the CPU. VP9 movies always
      help decode on the CPU
@@ -935,10 +935,10 @@ index 8061164c1..7a99ea036 100644
  
  static struct {
 diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
-index 7ab3a5069..a2a371531 100644
+index c54f58885..07b577146 100644
 --- a/tests/CMakeLists.txt
 +++ b/tests/CMakeLists.txt
-@@ -1491,10 +1491,12 @@ snx_test_target(snx-test-link-file 99)
+@@ -1652,10 +1652,12 @@ snx_test_target(snx-test-link-file 99)
  target_link_libraries(snx-test-link-file PRIVATE snx_test_common)
  add_test(NAME link_file COMMAND snx-test-link-file)
  if(APPLE)
@@ -954,10 +954,10 @@ index 7ab3a5069..a2a371531 100644
  endif()
  add_executable(snx-test-launcher-name launcher_name.c)
 diff --git a/tests/gui_sdl.c b/tests/gui_sdl.c
-index 28f33524b..3f2994e25 100644
+index adedaa584..5a3b56739 100644
 --- a/tests/gui_sdl.c
 +++ b/tests/gui_sdl.c
-@@ -2087,8 +2087,11 @@ static void add_mod(App* app, const char* temporary) {
+@@ -2102,8 +2102,11 @@ static void add_mod(App* app, const char* temporary) {
      char *to = snx_path_join(mods, "Better Fonts"), *to_first = snx_path_join(mods, "A first"), want[2048];
      const char* cloud = "content://com.example.cloud.documents/tree/abc%3Amods";
      static const int tail[] = {ROW_ADD_MOD,     ROW_MODS_FOLDER, ROW_ADD_CHEATS,  ROW_CHEATS_FOLDER,
@@ -971,7 +971,7 @@ index 28f33524b..3f2994e25 100644
      size_t index = 0;
      int i, nx, ny;
      while (index < app->games.count &&
-@@ -2549,6 +2552,7 @@ static void add_cheats(App* app, const char* temporary) {
+@@ -2564,6 +2567,7 @@ static void add_cheats(App* app, const char* temporary) {
      free(cheats);
      free(root);
  }
@@ -979,7 +979,7 @@ index 28f33524b..3f2994e25 100644
  /* a GPU driver package's zip, as released: meta.json, an arm64 library (its ELF header) and its folder name's file */
  static char* driver_zip(const char* temporary, const char* name) {
      mz_zip_archive z = {0};
-@@ -2848,6 +2852,7 @@ static void game_gpu_driver(App* app) {
+@@ -2863,6 +2867,7 @@ static void game_gpu_driver(App* app) {
      free(ini);
      free(game);
  }
@@ -987,7 +987,7 @@ index 28f33524b..3f2994e25 100644
  #ifdef SNX_XDG
  /* the message an answer from a picker's own thread leaves, waited for up to 5 seconds */
  static void message_waited(App* app) {
-@@ -4513,9 +4518,17 @@ int main(int argc, char** argv) {
+@@ -4528,9 +4533,17 @@ int main(int argc, char** argv) {
      /* App: the theme and the letters, either way round, and the theme editor, which comes back here */
      app.editor.row = 0;
      key(&app, SDLK_RETURN);
@@ -1005,7 +1005,7 @@ index 28f33524b..3f2994e25 100644
      app.editor.row = GUI_APP_THEME;
      {
          char first[64], line[1024];
-@@ -8658,7 +8671,9 @@ int main(int argc, char** argv) {
+@@ -8729,7 +8742,9 @@ int main(int argc, char** argv) {
                  add_cheats(&app, temporary);
                  key(&app, SDLK_M);
                  assert(app.addons_shown && !app.mods_count && !app.cheats_count);
@@ -1015,7 +1015,7 @@ index 28f33524b..3f2994e25 100644
                  key(&app, SDLK_ESCAPE);
                  assert(!app.addons_shown && !app.menu.running && app.menu.view == GUI_LOAD_GAMES);
                  { /* and on its row of the recent games: the same box, named as the run named it */
-@@ -8909,13 +8924,18 @@ int main(int argc, char** argv) {
+@@ -8980,13 +8995,18 @@ int main(int argc, char** argv) {
                 Mod, Open Mods Folder, Add Cheats, Open Cheats Folder, Open Folder, Save States, Clean Cache, GPU Driver,
                 Freedreno Settings, Save, Play */
              assert(app.addons_shown && !app.menu.running && app.addons.count == 3 && app.mods_count == 2 &&
@@ -1038,7 +1038,7 @@ index 28f33524b..3f2994e25 100644
              build_ids(&app, dirs);
              assert(!app.addons_checked[0] && !app.addons_checked[1] && app.addons_checked[2]);
              assert(app.mods_on[0] && !app.mods_on[1] && !strcmp(app.mods[0], "A mod"));
-@@ -9005,8 +9025,8 @@ int main(int argc, char** argv) {
+@@ -9076,8 +9096,8 @@ int main(int argc, char** argv) {
                     !strcmp(app.message,
                             "\"Speed x2|x4\" always runs: a | in its name, which cheats_off= puts between two"));
              /* past Open Folder, Save States, Clean Cache, GPU Driver and Freedreno Settings */
@@ -1049,7 +1049,7 @@ index 28f33524b..3f2994e25 100644
              key(&app, SDLK_RETURN);
              assert(!app.addons_shown && !app.menu.running && strstr(app.message, "kept"));
              checked = snx_ini_value(ini, "addons");
-@@ -9160,8 +9180,8 @@ int main(int argc, char** argv) {
+@@ -9231,8 +9251,8 @@ int main(int argc, char** argv) {
              key(&app, SDLK_DOWN);
              key(&app, SDLK_DOWN);
              key(&app, SDLK_RETURN);

@@ -34,7 +34,10 @@ mkdir -p "$res"
 echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"
 . "$HERE/base_main.sh"
 if [ "${SNX_SW2:-0}" = 1 ]; then atualiza_sw2 "$res/passada.log" || exit 1   # a wt-switch2 segue a branch sw2
-else atualiza_main "$res/passada.log" || exit 1; fi
+else atualiza_main "$res/passada.log" || exit 1
+    # macOS de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)
+    [ "$TARGET" = macos ] && { atualiza_macos "$res/passada.log" || exit 1; }
+fi
 AUTO=1 "$HERE/snx-etapas.sh" --teoria "$TEORIA" "$id" "$res" 2>&1 | tee >(perl "$HERE/lib/hora.pl" >> "$res/passada.log")
 rc=${PIPESTATUS[0]}
 if [ -s "$res/RELATORIO.md" ]; then

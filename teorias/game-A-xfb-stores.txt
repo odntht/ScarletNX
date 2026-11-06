@@ -9,3 +9,4 @@ segundos: 300
 roteiro: game-A-explore
 save: novo
 sinal: transform-feedback control operation
+base: origin/main
