@@ -9,7 +9,7 @@
 # What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
-import os, re, subprocess, sys, tempfile, time
+import os, re, signal, subprocess, sys, tempfile, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # the free models of OpenRouter (an account of Fernando, 2026-10-30): when the opencode free limit is reached
@@ -63,6 +63,25 @@ def _esgota(model, err):
         f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), prov))
 
 
+def _run(cmd, timeout, input=None, cwd=None):
+    """subprocess.run(capture_output=True, text=True) in a new session. On the timeout, or on the generator limit of
+    gen_patch.py (a BaseException), SIGTERM goes to the whole process group before the exception goes on: on
+    2026-11-06 a sleep of a fake opencode stayed alive after the limit, because subprocess.run kills only its child."""
+    with subprocess.Popen(cmd, cwd=cwd, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
+        try:
+            out, err = p.communicate(input, timeout=timeout)
+        except BaseException:
+            try:
+                os.killpg(p.pid, signal.SIGTERM)
+            except OSError:
+                pass
+            p.kill()
+            p.wait()
+            raise
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
 def ask(prompt, models=None, timeout=300):
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else FREE)
     prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
@@ -71,8 +90,8 @@ def ask(prompt, models=None, timeout=300):
         if model.split("/", 1)[0] in _esgotados():
             continue
         try:
-            r = subprocess.run(["opencode", "run"] + (["--agent", os.environ["SNX_OC_AGENT"]] if os.environ.get("SNX_OC_AGENT") else []) + ["-m", model, prompt], cwd=work,
-                               capture_output=True, text=True, timeout=timeout)
+            r = _run(["opencode", "run"] + (["--agent", os.environ["SNX_OC_AGENT"]] if os.environ.get("SNX_OC_AGENT") else []) + ["-m", model, prompt], cwd=work,
+                     timeout=timeout)
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
             continue
@@ -108,8 +127,7 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
              "--setting-sources", "project"]
     for model in models or CLAUDE:
         try:
-            r = subprocess.run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, capture_output=True,
-                               text=True, timeout=timeout)
+            r = _run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, timeout=timeout)
         except (OSError, subprocess.TimeoutExpired) as e:
             print("# %s: %s" % (model, e), file=sys.stderr)
             continue
