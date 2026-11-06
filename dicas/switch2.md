@@ -5,6 +5,11 @@ through an HLE of the NVN loader, with an SM86 shader frontend. Read docs/OUNCE.
 below come from the older branch switch2/game-B-boot, which served the gsv protocol by hand. Its facts about the
 SDK stay true, but its file and function names may not exist in feat/ounce.
 
+State on 2026-11-06 01:20 (ounce/game-B, 051cb6b6): the memory callback, stpl:u, the vi2 player displays, the SM86
+fallback without shaderFloat64, F2FP.MERGE_C, HMUL2 and ATOMS are done. The game draws its load icon (0 draws skipped)
+and stays on it. The 'MAssetMgr' thread polls 0x89650a0(x22, 0, x21, 0) at 0x87fe4e0 with sleeps of 0.1 ms, and all
+file reads end in the first 10 s.
+
 State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
 0x18-byte 204 request): the game passes its graphics boot, gets a 10160 MB heap, reads its RomFS, and its NVN makes the
 1920x1080 window with 3 textures, the queue and the texture and sampler pools. Then it calls a null function pointer:
