@@ -25,7 +25,7 @@ As ideias 1 a 4 e 6 viraram teorias da opção 7 (`teorias/game-A-*.txt`, dry ru
 `wt-main` na main atual: hoje ela está 202 commits atrás, e os patches não aplicam nela.
 
 
-Estas não cabem na opção 7 (ela só troca settings): cada uma precisa de um patch ou de uma branch.
+A lista abaixo fica como registro de cada ideia.
 
 1. Por que 2 de 10 corridas no MoltenVK fizeram 59 fps na cutscene (série da bishkek), contra 1 a 2 nas outras 8.
    Comparar os logs das corridas rápidas e lentas. Se for achado, vale também para o iPhone.
