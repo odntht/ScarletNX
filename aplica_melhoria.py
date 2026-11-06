@@ -231,7 +231,13 @@ def checks(files):
         if r and r.returncode:
             return "%s: %s" % (f, (r.stderr.strip().split("\n") or ["?"])[-1][:160])
     r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
-    return None if r.returncode == 0 else "testa-pipeline: %s" % (r.stdout.strip().split("\n") or ["?"])[-1][:160]
+    if r.returncode == 0:
+        return None
+    # the names of the cases that failed: a case that fails for each entry is a fault of the test, not of the entry
+    # (2026-11-06: 6 entries failed on "1 de 34", and no line said which case)
+    casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
+    return "testa-pipeline: %s%s" % ((r.stdout.strip().split("\n") or ["?"])[-1][:160],
+                                     " (%s)" % " ".join(casos) if casos else "")
 
 
 def save_files(eid, ideia, files):
