@@ -25,7 +25,8 @@ passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-prs-$TARGET
 mkdir -p "$passada"
 id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO" | tee "$passada/passada.log"; exit 1; }
 . "$HERE/base_main.sh"
-atualiza_main "$passada/passada.log" || exit 1
+if [ "$TARGET" = ios ]; then atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone
+else atualiza_main "$passada/passada.log" || exit 1; fi
 main=$(git -C "$HOME/snx-lab/wt-main" rev-parse --short=8 HEAD)
 gh_() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
 prs=("$@")

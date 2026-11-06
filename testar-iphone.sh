@@ -42,9 +42,9 @@ passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios
 mkdir -p "$passada"
 [ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 echo "passada iOS: $#: $*" | tee "$passada/passada.log"
-# cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
+# a base da passada e a wt-iphone, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
-atualiza_main "$passada/passada.log"
+atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone (singapore)
 "$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
 # status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa

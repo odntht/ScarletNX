@@ -71,7 +71,7 @@ if [ "${TARGET:-ios}" = sim ]; then
     MEU_LOCK=$HERE/testes/.lock-sim
     export PACKS=$L/packs-sim SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-sim
     # desde 2026-11-06 a base do simulador e a wt-simulador, que segue a branch simulador do workspace seattle
-    # (atualiza_sim de base_main.sh). A wt-main fica como base do iPhone e do Mac
+    # (atualiza_sim de base_main.sh). A wt-main fica como base do Mac
     export SRC=$HOME/snx-lab/wt-simulador
 fi
 if [ "${SNX_SW2:-0}" = 1 ]; then
@@ -87,6 +87,13 @@ fi
 # (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
 if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-macos/build/macos/scarletnx" ]; then
     export SRC=$HOME/snx-lab/wt-macos
+fi
+# a passada do iPhone usa a wt-iphone, que segue a branch iphone do workspace singapore (atualiza_iphone de base_main.sh,
+# Fernando 2026-11-06), com as probes portadas para ela em probes/ios/ (as outras vem de probes/). Sem a build de macOS
+# da wt-iphone, a wt-main como antes
+if [ "${TARGET:-ios}" = ios ] && [ -x "$HOME/snx-lab/wt-iphone/build/macos/scarletnx" ]; then
+    export SRC=$HOME/snx-lab/wt-iphone
+    PROBES_BASE=$HERE/probes/ios
 fi
 . "$HERE/pesado.sh"
 SCAN_BIN=$SRC/build/macos/scarletnx

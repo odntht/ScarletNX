@@ -79,6 +79,8 @@ atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" sw2; }
 # atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows the branch simulador of the workspace seattle
 # (Fernando, 2026-11-06). wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
 atualiza_sim() { atualiza_branch "$1" "$HOME/snx-lab/wt-simulador" simulador; }
+# the iPhone passes (2026-11-06, Fernando): wt-iphone follows the local branch iphone of the workspace singapore
+atualiza_iphone() { atualiza_branch "$1" "$HOME/snx-lab/wt-iphone" iphone; }
 
 # atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows the branch
 # macos of the workspace worcester (Fernando, 2026-11-06: main plus the macOS work, as atualiza_sw2 does for sw2).
