@@ -1408,10 +1408,10 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:corrigir o erro de python no passo da feature, em que a variavel oc fi
   - categoria: iOS
-- **M154**, aberta: Separar uma excecao do proprio pipeline de uma resposta ruim do modelo no passo da feature, porque a linha culpa o modelo por um erro do codigo do lab.
+- **M154**, feita (commit 086ace1, pelo pipeline): Separar uma excecao do proprio pipeline de uma resposta ruim do modelo no passo da feature, porque a linha culpa o modelo por um erro do codigo do lab.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
   - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:18
   - mudanca: Envolver a etapa do passo num try que pegue excecoes do Python a parte e grave 'falha do lab' com o traceback no relatorio. So escrever 'The model gave no change that applies' quando a resposta do modelo de fato nao tem diff que aplica.
   - origem: modelo claude/claude-opus-5-5
