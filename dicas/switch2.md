@@ -9,6 +9,13 @@ State on 2026-11-06 01:20 (ounce/game-B, 051cb6b6): the memory callback, stpl:u,
 fallback without shaderFloat64, F2FP.MERGE_C, HMUL2 and ATOMS are done. The game draws its load icon (0 draws skipped)
 and stays on it. The 'MAssetMgr' thread polls 0x89650a0(x22, 0, x21, 0) at 0x87fe4e0 with sleeps of 0.1 ms, and all
 file reads end in the first 10 s.
+Measured with the 6d hook (pcs-at.patch, 2026-11-06 01:30): in the poll, the task that never ends has the stage
+function 0x8ca9b64, stage 0, object 0x11d9956f70, and returns 0 on every pass. It returns 0 at 0x8ca9bb0, where
+0x87f96e0(resource manager [[x3+0x28]+8], x2) gives 0. 0x87f96e0 resolves a resource handle (atomic references at
+[x0], a table at [x1+0x208..0x230]). So a resource that the task asks for is never resident. Not the cause: the 'File'
+thread (an idle queue worker, 1 ms sleeps), and the only fs errors, 4 x IFileSystem OpenFile -> 0x202 for the save
+files /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN and /S00/SYDAT.BIN (normal on a first start, the game makes a new save).
+Next: hook 0x87f96e0 and its caller to get the handle that fails, and find the load that should make it resident.
 
 State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
 0x18-byte 204 request): the game passes its graphics boot, gets a 10160 MB heap, reads its RomFS, and its NVN makes the
