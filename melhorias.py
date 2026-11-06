@@ -14,6 +14,7 @@ import fcntl, glob, json, os, re, statistics, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import arquiva_melhorias  # noqa: E402
 run, md, rodadas = (os.path.abspath(x) for x in sys.argv[1:4])
 offset = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else None
 errors = []
@@ -373,17 +374,21 @@ def main():
     fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
     text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
     existing = parse(text)
+    # the feita and descartada entries live in their own files (arquiva_melhorias.py): they still give the next number
+    # and the ideas that must not come again
+    antigas = [e for p in arquiva_melhorias.caminhos(md) if os.path.exists(p)
+               for e in parse(open(p, encoding="utf-8").read())]
     try:
-        cands += model_ideas(existing + cands)
+        cands += model_ideas(existing + antigas + cands)
     except Exception as ex:
         errors.append("modelo: %s" % str(ex)[:160])
-    nxt = max([e["id"] for e in existing] or [0]) + 1
+    nxt = max([e["id"] for e in existing + antigas] or [0]) + 1
     added = []
     for c in cands:
         # two rules compare by their key, and an idea of the model also by its words
         if any(c["chave"] == e.get("chave") or
                ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
-               for e in existing + added):
+               for e in existing + antigas + added):
             continue
         text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + render(nxt, c)
         c["id"] = nxt

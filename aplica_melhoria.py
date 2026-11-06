@@ -19,6 +19,7 @@ import fcntl, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
 sys.path.insert(0, HERE)
+import arquiva_melhorias  # noqa: E402
 md = os.path.abspath(sys.argv[1])
 only_pick = "--escolhe" in sys.argv[2:]
 _ida = sys.argv.index("--id") if "--id" in sys.argv else -1
@@ -53,7 +54,7 @@ def valid_files(text):
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
         p = os.path.normpath(os.path.join(HERE, f))
         if (f and os.path.isfile(p) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
-                and os.path.basename(p) not in ("MELHORIAS.md", "aplica_melhoria.py")):
+                and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "aplica_melhoria.py")):
             out.append(os.path.relpath(p, HERE))
     return list(dict.fromkeys(out))[:3]
 
@@ -240,6 +241,12 @@ def checks(files):
                                      " (%s)" % " ".join(casos) if casos else "")
 
 
+def arquiva(md):
+    """The feita and descartada entries go to their files (arquiva_melhorias.py). -> the files for git add."""
+    arquiva_melhorias.arquiva(md)
+    return [md] + [p for p in arquiva_melhorias.caminhos(md) if os.path.exists(p)]
+
+
 def save_files(eid, ideia, files):
     """The arquivo: field of entry eid becomes FILES (M124), so that a later try uses them too."""
     with open(md + ".lock", "w") as lock:
@@ -320,7 +327,7 @@ def main():
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
-        git("add", "--", md)
+        git("add", "--", *arquiva(md))
         git("commit", "-q", "-m", "melhorias: M%03d descartada pelo modelo" % e["id"])
         print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
         return
@@ -395,7 +402,7 @@ def main():
         return
     h = git("log", "-1", "--format=%h").stdout.strip()
     save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
-    git("add", "--", md)
+    git("add", "--", *arquiva(md))
     git("commit", "-q", "-m", "melhorias: M%03d feita (%s)" % (e["id"], h))
     print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)" % (e["id"], h, " ".join(touched)))
 

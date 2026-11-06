@@ -1,0 +1,770 @@
+# Melhorias descartadas
+
+As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.
+- **M007**, descartada (o Fernando decidiu em 2026-11-03: uma mudanca de comportamento e um progresso, e o MUDOU com a tela preta continua podendo virar a base): decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
+  - data: 2026-11-02
+  - rodada: 2026-11-02_172627-title-id-A-semjit (ios, o experimento dos argument buffers)
+  - arquivo: snx-etapas.sh (o fim da rodada em etapa_auto: "MUDOU*) ... exit 2") e veredito.py
+  - evidencia: veredito.py:152 (um MELHOROU com a tela preta ou com 5 ou mais falhas de shader e pipeline vira MUDOU, e um MUDOU faz a rodada seguinte partir do patch)
+  - mudanca: o Fernando ainda nao decidiu. Uma opcao: um MUDOU que vem da tela preta nao entra na base (status 4, nao 2). Nao mudar antes da decisao dele
+  - origem: sessao Claude Code (decisao do Fernando pendente)
+  - chave: sessao:mudou-tela-preta-base
+  - categoria: Script
+- **M019**, descartada (2026-11-03, sessao Claude Code: o commit 683a410 lia um experimentos.json que nenhuma rodada escreve, revertido em ff2fe69): O pipeline deve interromper a rodada imediatamente se os experimentos de diagnóstico retornarem o mesmo resultado da falha original, evitando a geração de planos inúteis.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:10
+  - mudanca: Adicionar uma verificação no início da função de planejamento que lê os resultados dos experimentos recentes. Se todos os experimentos retornarem o status 'IGUAL' com a mesma descrição de falha, o script deve encerrar a rodada com um código de saída específico indicando 'diagnóstico inconclusivo', impedindo a chamada ao planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se os experimentos 
+  - categoria: Script
+- **M020**, descartada (2026-11-03, sessao Claude Code: o commit d33ff4c punha 120 s no planejador todo, menos que o Opus e a trava de memoria, e cortava a troca de modelo da M015. Revertido em 95b6fb8. A M015 ja avisa quando o planejador nao responde): Implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:15
+  - mudanca: Inserir um wrapper de execução com limite de tempo (por exemplo, 120 segundos) ao redor da chamada principal do planejador. Caso o tempo limite seja excedido, o script deve registrar um erro de 'TIMEOUT_PLANNER' no log e encerrar o processo, em vez de aguardar indefinidamente até a falha do sistema.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:implementar um mecanismo de timeout com alerta explícito para a etapa 
+  - categoria: Script
+- **M021**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py reads one crash log and has no attempt history, and the files do not show the history format, the "already investigated" marker, or how bench_gen.py would read it.): O histórico de tentativas deve ser consolidado antes da análise para evitar a repetição de experimentos já executados em rodadas anteriores do mesmo dia.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_202808 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-02_202808/relatorio.md:5
+  - mudanca: Modificar a lógica de leitura do histórico para identificar e agrupar tentativas com a mesma falha e data, marcando-as como 'já investigadas'. Isso permitirá que a etapa de experimentos (bench_gen.py) pule a execução de testes redundantes para falhas que já foram submetidas a variação de parâmetros nas tentativas anteriores.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o histórico de tentativas deve ser consolidado antes da análise para e
+  - categoria: Script
+- **M024**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a new category 'Aviso de Dispositivo' that is not in CATS, and the files do not show how plan.py, investigate.py or experimentos/ handle it. Also, rule_gpu_oom already returns None ): A etapa de classificação deve considerar o contexto de avisos vazios para evitar a classificação de falhas genéricas quando o log indica ausência de erros explícitos.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:4
+  - mudanca: Atualizar a lógica de classificação para detectar o padrão 'no failure logged' e, em vez de classificar como falha de GPU genérica, marcar o caso como 'Aviso de Dispositivo' para direcionar a investigação para logs específicos do dispositivo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de classificação deve considerar o contexto de avisos vazios p
+  - categoria: Script
+- **M025**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: region_facts.py only prints svcGetInfo memory facts and has no Vulkan capability data, no plan step and no memory or GPU error check, so the filter needs a file and a format that the files do not show): O pipeline deve garantir que os fatos de capacidades Vulkan sejam integrados ao plano de ação apenas quando houver evidência de falha relacionada a recursos gráficos.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: region_facts.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:7
+  - mudanca: Adicionar uma condição de filtro que verifica a presença de erros de memória ou GPU antes de incluir os dados de capacidades Vulkan no conjunto de fatos, evitando ruído em casos onde o problema é de outra natureza.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve garantir que os fatos de capacidades vulkan sejam inte
+  - categoria: Script
+- **M026**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py only reviews a patch that already exists, and it has no "nível 1"/"nível 2" model tiers, no record of rejected patches across a round, and no file or format that sets up the models or ): A etapa de revisão de patches deve incluir um mecanismo de fallback automático quando todos os modelos de nível 1 falham em gerar uma solução.
+  - data: 2026-11-02
+  - rodada: 2026-11-02_211248 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-02_211248/relatorio.md:17
+  - mudanca: Implementar uma lógica que, ao detectar que todos os patches do nível 1 foram rejeitados ou não gerados, automaticamente configure a próxima rodada para utilizar modelos de nível 2 com parâmetros de prompt ajustados para maior profundidade de análise.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de revisão de patches deve incluir um mecanismo de fallback au
+  - categoria: Script
+- **M033**, descartada (repete a M019): O pipeline deve interromper a geração de patches se múltiplos experimentos de diagnóstico indicarem que a falha persiste com o mesmo tempo de ocorrência, evitando a criação de soluções para um problema de estabilidade de tempo.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:12
+  - mudanca: Adicionar uma verificação no início da etapa de planejamento que analisa os resultados dos experimentos anteriores. Se a maioria dos experimentos retornar 'IGUAL' com tempos de falha dentro de uma margem de 5% do tempo original, o planejador deve gerar um plano de diagnóstico adicional em vez de um plano de correção de código.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se múltiplos experime
+  - categoria: Script
+- **M034**, descartada (repete a M021, e as M030, M031 e M038 das regras): O pipeline deve consolidar os resultados de experimentos com o mesmo parâmetro de configuração antes de iniciar a etapa de planejamento para evitar a repetição de análises de variáveis já testadas.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: pcs_facts.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:19
+  - mudanca: Implementar uma lógica de agregação que agrupa experimentos com o mesmo nome de configuração (ex: vk_budget_mb) e calcula uma estatística média de tempo de falha antes de escrever os fatos para o planejador. Isso garantirá que o plano seja baseado em uma visão consolidada dos dados de diagnóstico em vez de entradas individuais.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de experimentos com o mesmo p
+  - categoria: Script
+- **M035**, descartada (repete a M037, e a etapa 8a ja confere o git apply antes do build): A etapa de geração de patches deve verificar a aplicabilidade do patch no arquivo alvo antes de iniciar o processo de compilação e teste, evitando ciclos de reescrita desnecessários.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:36
+  - mudanca: Inserir uma etapa de pré-validação que aplica o patch gerado em um ambiente de teste local para verificar conflitos de linha ou contexto antes de enviar para a etapa de compilação. Se a aplicação falhar, o gerador deve ser acionado imediatamente para reescrever o patch com as linhas reais do arquivo alvo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de geração de patches deve verificar a aplicabilidade do patch
+  - categoria: Script
+- **M036**, descartada (repete a M023): O pipeline deve implementar um mecanismo de decisão de parada antecipada quando todos os geradores de patches falharem em alterar o comportamento da falha, evitando rodadas subsequentes redundantes.
+  - data: 2026-11-03
+  - rodada: 2026-11-02_235042 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-02_235042/relatorio.md:39
+  - mudanca: Adicionar uma lógica que verifica se todos os patches testados resultaram em 'IGUAL' ou falhas de aplicação. Se confirmado, o veredito deve sugerir uma mudança de estratégia para a próxima rodada, como a introdução de novos experimentos de diagnóstico ou a alteração do escopo do plano, em vez de repetir o mesmo ciclo de geração de patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de decisão de parada antecipa
+  - categoria: Script
+- **M039**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py does not read the plan or know its critical steps, and it does not control step 7c or the choice of patch generator. The new "Estruturalmente Inviável" status needs a new output line o): O pipeline deve interromper a geração de patches se o revisor identificar que o patch não implementa os passos críticos definidos no plano, evitando ciclos de revisão para correções estruturais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:18
+  - mudanca: Adicionar uma verificação no `review_patch.py` que, ao detectar a palavra-chave 'does not implement' ou 'missing' na justificativa do revisor referente a passos do plano, marque o patch como 'Estruturalmente Inviável'. Isso deve impedir a geração de um patch revisado (etapa 7c) e forçar a seleção de um novo gerador de patches ou a reavaliação do plano.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se o revisor identifi
+  - categoria: Script
+- **M040**, descartada (repete a M021): O pipeline deve consolidar o histórico de tentativas do mesmo dia antes da etapa de investigação para evitar a repetição de análises quando a falha já foi classificada como 'KILLED_BY_SYSTEM' em tentativas anteriores.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:5
+  - mudanca: Modificar o `investigate.py` para ler o arquivo de histórico e verificar se a classificação atual ('KILLED_BY_SYSTEM') já ocorreu em tentativas do mesmo dia. Se confirmado, a etapa deve pular a geração de novas condições de investigação e passar diretamente para a consolidação de fatos, evitando a repetição de diagnósticos idênticos.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas do mesmo dia ante
+  - categoria: Script
+- **M041**, descartada (repete a M037): O pipeline deve implementar um mecanismo de fallback automático para a etapa de geração de patches quando o primeiro gerador falha na aplicação do patch devido a erros de linha, evitando a reescrita manual do mesmo arquivo.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:21
+  - mudanca: Atualizar o `gen_patch.py` para capturar erros de aplicação de patch (como 'patch failed') e, em vez de apenas solicitar uma reescrita do mesmo modelo, acionar imediatamente um modelo alternativo ou ajustar o contexto de entrada com as linhas reais do arquivo alvo antes de tentar a próxima geração.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de fallback automático para a
+  - categoria: Script
+- **M042**, descartada (repete a M036 e a M023): O pipeline deve parar a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_011918 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_011918/relatorio.md:26
+  - mudanca: Inserir uma lógica de decisão no `plan.py` que, ao final da etapa de geração de patches, verifique se houve mudança na falha. Se nenhum dos geradores tiver sucesso, o script deve sinalizar uma parada da rodada atual e sugerir uma revisão do plano de ação, em vez de iniciar automaticamente uma nova rodada com o mesmo estado.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve parar a rodada imediatamente se todos os geradores de 
+  - categoria: Script
+- **M046**, descartada (repete a M021, e a etapa 3e ja roda antes do plano): O pipeline deve consolidar os resultados de todos os experimentos de diagnóstico antes de iniciar a etapa de planejamento para evitar a geração de planos baseados em dados parciais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:18
+  - mudanca: Modificar o script para aguardar a conclusão de todos os experimentos listados na etapa 3e antes de invocar a função de geração do plano. Isso garante que o arquivo de fatos (facts) contenha todas as métricas de tempo e memória dos experimentos antes da análise do planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de todos os experimentos de d
+  - categoria: Script
+- **M047**, descartada (repete a M037 e a M041): O pipeline deve implementar um loop de correção automática para patches que falham na aplicação devido a erros de contexto ou formato, evitando a necessidade de intervenção manual ou reescrita completa.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:30
+  - mudanca: Adicionar uma lógica de retry no script que captura erros de aplicação de patch, analisa a mensagem de erro para identificar problemas de contexto e reenvia o patch para o modelo com instruções específicas de correção de formato antes de tentar aplicar novamente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um loop de correção automática para patche
+  - categoria: Script
+- **M048**, descartada (repete a M036 e a M042): O pipeline deve interromper a rodada imediatamente se todos os geradores de patches falharem em alterar o comportamento da falha, evitando a execução de uma nova rodada redundante com o mesmo histórico.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_024113 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-03_024113/relatorio.md:34
+  - mudanca: Inserir uma condição de parada no script principal que verifica o status de todos os geradores de patches; se todos retornarem 'sem mudança' ou 'recusado', o script deve encerrar a rodada atual e gerar um relatório de estagnação em vez de iniciar imediatamente uma nova rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se todos os gerador
+  - categoria: Script
+- **M049**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py does not read any memory or Vulkan capability file (it reads only scan.json, plano.json and valores.txt), so the names and format of those files are unknown. Also, the planner runs befo): A etapa de investigação deve ser executada apenas se houver dados de memória ou capacidades Vulkan disponíveis, evitando a geração de planos vazios quando os dados de entrada estão ausentes.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_034640 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_034640/relatorio.md:14
+  - mudanca: Implementar uma validação de entrada que verifica a existência e o conteúdo dos arquivos de memória e capacidades Vulkan antes de iniciar a lógica de investigação. Se os dados estiverem ausentes ou vazios, o script deve registrar um aviso e pular a etapa de geração de condições, passando diretamente para a etapa de planejamento com os dados existentes.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de investigação deve ser executada apenas se houver dados de m
+  - categoria: Script
+- **M052**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not read any investigation output or count of conditions, and it does not show how a stop reason is recorded, so the file name, the format and the stop mechanism would be guesses.): O pipeline deve interromper a geração de patches se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_041405 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_041405/relatorio.md:12
+  - mudanca: Adicionar uma verificação no início da etapa de planejamento que lê o resultado da investigação. Se o número de condições for zero, o script deve abortar a geração de patches e registrar um motivo de parada específico para 'investigação vazia', evitando o desperdício de recursos em modelos que não têm contexto suficiente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches se a etapa de investi
+  - categoria: Script
+- **M053**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs a history file across the runs of one day, and no file here shows one (tentativas.txt is per run), nor its format, how to match "the same failure", or a "histórico exausto" status that): O pipeline deve consolidar o histórico de tentativas antes da etapa de geração de patches para evitar a criação de soluções quando múltiplos geradores já falharam em rodadas anteriores do mesmo dia.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_041405 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_041405/relatorio.md:5
+  - mudanca: Implementar uma leitura do arquivo de histórico no início do script para contar o número de tentativas anteriores com a mesma falha no dia atual. Se o contador exceder um limite pré-definido (ex: 30 tentativas), o script deve retornar um status de 'histórico exausto' e pular a geração de novos patches, sugerindo uma mudança de estratégia de diagnóstico.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas antes da etapa de
+  - categoria: Script
+- **M057**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry needs a specific exit code, but no file shows which code the pipeline reads to stop the patch generator, and the script has no main function. The planner also runs before this step, not afte): O pipeline deve interromper a geração de patches imediatamente se a etapa de investigação retornar zero condições, indicando que os dados de entrada são insuficientes para guiar a solução.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_060629 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-03_060629/relatorio.md:14
+  - mudanca: Adicionar uma verificação no início da função principal que verifica se o número de condições geradas é zero. Se for zero, o script deve retornar um código de saída específico e uma mensagem de erro que sinaliza a falta de dados, impedindo a chamada subsequente do planejador.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se a et
+  - categoria: Script
+- **M060**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py does not show the format of a history file with dates or a failure classification per attempt (tentativas.txt has no visible date or class fields), and it does not show the early-stop status t): O pipeline deve interromper a geração de patches imediatamente se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_081812 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-03_081812/relatorio.md:7
+  - mudanca: Adicionar uma verificação no início da função de planejamento que conta o número de tentativas no arquivo de histórico para o dia atual. Se o contador exceder 50 e a classificação da falha for idêntica à atual, o script deve retornar um status de parada antecipada antes de gerar novos planos ou patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a geração de patches imediatamente se o hi
+  - categoria: Script
+- **M061**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only runs plan.py per model and writes a summary. It does not read experiment results, and it does not call a patch stage. The files do not show where the 12 results come from, their for): O pipeline deve consolidar os resultados de experimentos de diagnóstico antes de iniciar a etapa de geração de patches para evitar a criação de soluções baseadas em dados parciais.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_081812 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-03_081812/relatorio.md:11
+  - mudanca: Modificar o fluxo de entrada do planejador para aguardar a conclusão e consolidação de todos os 12 resultados de experimentos antes de passar os dados para a etapa de geração de patches. Isso garante que o plano seja construído com a visão completa dos dados de diagnóstico disponíveis.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de experimentos de diagnóstic
+  - categoria: Script
+- **M063**, descartada (2026-11-04, o Fernando decidiu: o arquivo esta errado, a logica fica no feature.py e no snx-etapas.sh, e a M064 quase igual ja mostrou que o feature.py para a feature depois de 3 falhas): A etapa de execução de features deve verificar o estado de compilação do passo anterior antes de iniciar o próximo passo, garantindo que falhas de build não sejam ignoradas e causem a continuação da rodada.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_093820 (ios)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/2026-11-03_093820/relatorio.md:15
+  - mudanca: Modificar a lógica de transição entre passos para que, ao detectar uma falha de build no passo atual, o script interrompa a sequência de passos da feature e sinalize a necessidade de uma nova rodada focada na correção do build, em vez de apenas registrar a falha e continuar.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de execução de features deve verificar o estado de compilação 
+  - categoria: Script
+- **M064**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The loop that tries each generator is in snx-etapas.sh (rodada_feature), which is not shown. feature.py gets only one "marca falhou" per round, after all generators fail, and it already stops the feat): O pipeline deve interromper a execução de uma feature em andamento se todos os modelos de geração de patches falharem em produzir uma mudança aplicável no mesmo passo.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_095912 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_095912/relatorio.md:15
+  - mudanca: Adicionar uma verificação no loop de execução da feature que conta o número de tentativas consecutivas sem sucesso (sem diff aplicável) no passo atual. Se esse contador atingir o número total de modelos disponíveis (3 no caso), o script deve marcar a feature como 'bloqueada' e sugerir a pausa da rodada em vez de prosseguir para a próxima rodada automaticamente.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a execução de uma feature em andamento se 
+  - categoria: Script
+- **M065**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: gen_patch.py runs one model per call (MODEL is argv[1]), so it cannot see whether every model failed the same step. The loop over the models and the step order live in the caller (feature.py or the ro): A etapa de geração de patches deve incluir um mecanismo de fallback automático quando todos os modelos falharem em gerar um diff aplicável, evitando a continuação da rodada com um passo vazio.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_095912 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-03_095912/relatorio.md:12
+  - mudanca: Implementar uma lógica de controle de fluxo que capture o status de 'sem mudanca que aplique' de todos os modelos chamados em sequência. Ao detectar que todos os modelos falharam no mesmo passo, o script deve acionar um sinal de parada ou solicitar uma reavaliação do prompt de entrada antes de prosseguir para o próximo passo da feature.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de geração de patches deve incluir um mecanismo de fallback au
+  - categoria: Script
+- **M067**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The history logs one line per round, not per try, and has no ID for "the same failure", so a count of more than 50 tries a day cannot come from it. MAX_FALHAS = 3 already stops a feature at 3 failed r): O pipeline deve interromper a execução da feature atual se o histórico indicar que a mesma falha já foi investigada em mais de 50 tentativas no mesmo dia sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_101216 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_101216/relatorio.md:6
+  - mudanca: Adicionar uma verificação no início da execução da feature que consulta o arquivo de histórico para contar o número de tentativas da falha atual no dia corrente. Se o contador exceder 50, o script deve marcar a feature como 'estagnada' e interromper a geração de novos passos, sugerindo uma revisão manual ou mudança de estratégia.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a execução da feature atual se o histórico
+  - categoria: Script
+- **M068**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: feature.py does not run the build or read its result (the compile and the check run in snx-etapas.sh, which is not given), and the entry names an error report for the step whose file and format the fi): A etapa de execução de passos de feature deve verificar o estado de compilação antes de registrar o passo como concluído, garantindo que falhas de build não sejam ignoradas.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_101216 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-03_101216/relatorio.md:12
+  - mudanca: Modificar a lógica de atualização de estado do passo para incluir uma validação explícita do retorno da compilação. Se o build falhar, o passo não deve ser marcado como 'feito' e o pipeline deve gerar um relatório de erro específico para o passo atual antes de decidir a continuação da rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de execução de passos de feature deve verificar o estado de co
+  - categoria: Script
+- **M070**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for the cause of the stop, but the files do not show relatorio.md, medicao.log or the last screenshot. In snx-etapas.sh, the message "PAROU: a medicao nao gravou valores" comes from `no): uma etapa falhou por causa do lab, nao do jogo: PAROU: a medicao nao gravou valores (veja medicao.log e o ultimo print)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:11
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: a medicao nao gravou valores (veja medicao.log e o ultimo print
+  - categoria: Script
+- **M071**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change (the `earlier` plans with the IGUAL verdict, the SYSTEM rule that asks for a new fact, and the re-ask in `_refuted`), and the files do not show why it did not act in r): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/plano.json:1 (places[0] e [1] nas rodadas 2026-11-01_204130, 2026-11-01_222643, 2026-11-03_174042)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:svcbreak in N sdk
+  - categoria: Script
+- **M072**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks to find what step 4 waited for in the round's relatorio.md and .err files, and those files are not shown. Step 4 already writes its time split to tempo-plano.txt and warns above 120 s, ): a etapa 4 levou 1584 s, mais que o dobro do tempo de sempre (59 s, a mediana das ultimas 20)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1086
+  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:4
+  - categoria: Script
+- **M073**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the round's relatorio.md and .err files are not in the input, so the cause of the 938 s wait in step 5 is unknown (one candidate: in step 6b, write_probe.py and etapa_medir run under the "painel 5" ti): a etapa 5 levou 938 s, mais que o dobro do tempo de sempre (44 s, a mediana das ultimas 20)
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1087
+  - mudanca: achar o que a etapa 5 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:5
+  - categoria: Script
+- **M074**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py does not read or write medicao.log and does not run a measurement step or an investigation step, and no file shows the format of the "expected values" or the form of a "critical stop"): O pipeline deve interromper a rodada imediatamente se a etapa de medição falhar em gravar valores, evitando a continuação do fluxo com dados de investigação incompletos.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:11
+  - mudanca: Adicionar uma verificação de integridade no arquivo de saída da medição (medicao.log) antes de prosseguir para a etapa de investigação. Se o arquivo estiver vazio ou não contiver os valores esperados, o script deve lançar uma exceção de parada crítica com um relatório detalhado.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se a etapa de mediç
+  - categoria: Script
+- **M075**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py on one run, and the files do not show the format of earlier runs, the failure classification, or how plan.py can receive a signal to change its approach or stop.): O pipeline deve consolidar o histórico de tentativas anteriores do mesmo dia antes da etapa de planejamento para evitar a geração de planos redundantes quando a falha já foi investigada múltiplas vezes sem sucesso.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:6
+  - mudanca: Implementar uma lógica de pré-processamento que agrupa e analisa as tentativas do mesmo dia antes de chamar o modelo de planejamento. Se o histórico indicar múltiplas tentativas com a mesma classificação de falha, o script deve sinalizar para o planejador priorizar novas abordagens ou interromper a rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de tentativas anteriores do mes
+  - categoria: Script
+- **M076**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already sets a 900 s timeout on the Ollama call and prints a message before it asks the next local model. The entry gives 1200 s only as an example and does not name the alert format or its fi): O pipeline deve implementar um mecanismo de timeout com alerta explícito para a etapa de planejamento, garantindo que a rodada não pare silenciosamente quando o modelo demora excessivamente na geração do plano.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:8
+  - mudanca: Inserir um monitor de tempo de execução dentro do script que interrompa o processo se o tempo exceder um limite pré-definido (ex: 1200s) e gerar um log de alerta específico. Isso permitirá que o pipeline decida se deve tentar um modelo alternativo ou encerrar a rodada com um diagnóstico de timeout.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve implementar um mecanismo de timeout com alerta explíci
+  - categoria: Script
+- **M077**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: investigate.py writes only disasm.txt and investigacao.json, not a report file, and the files do not show the planner's input format or what a "missing condition" is beyond the existing values_needed ): A etapa de investigação deve registrar explicitamente as condições ausentes identificadas no log para que o planejador possa ajustar o escopo do plano de ação com base nessas lacunas de dados.
+  - data: 2026-11-03
+  - rodada: 2026-11-03_174042 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-03_174042/relatorio.md:10
+  - mudanca: Modificar a saída do script para incluir uma seção dedicada de 'condições ausentes' no arquivo de relatório de investigação. Essa seção deve ser formatada para ser facilmente consumida pelo script de planejamento, permitindo que o modelo de IA receba um contexto mais rico sobre as limitações dos dados disponíveis.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de investigação deve registrar explicitamente as condições aus
+  - categoria: Script
+- **M082**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does this change: `earlier` reads the plano.json of earlier runs with the same scan signature, the prompt gives each plan with the verdict IGUAL, and `_refuted()` asks again for a new ): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/shader/spirv_translate.c)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-04_005747/plano.json:1 (places[0] e [1] nas rodadas 2026-11-02_133640, 2026-11-02_134821, 2026-11-04_005747)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:
+  - categoria: Script
+- **M083**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks me to find what step 1 waited on, but the files do not include the round's relatorio.md, the .err files or the tempos.tsv lines. Step 1 already reports two waits: espera.txt over 60 s a): a etapa 1 levou 150 s, mais que o dobro do tempo de sempre (7 s, a mediana das ultimas 15)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1106
+  - mudanca: achar o que a etapa 1 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:1
+  - categoria: Script
+- **M084**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs the round's relatorio.md and .err files to find what step 7 waited for, and only snx-etapas.sh is shown. In auto mode the step 7 time (painel 7 to painel 8) covers several calls: etapa): a etapa 7 levou 1033 s, mais que o dobro do tempo de sempre (139 s, a mediana das ultimas 20)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: tempos.tsv:1122
+  - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:7
+  - categoria: Script
+- **M085**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: review_patch.py already exits 1 on RECUSA, and blocking etapa 8 and forcing a new patch iteration is pipeline orchestration that lives in a file not shown here. Consolidating the results of all patch ): O pipeline deve consolidar os resultados de todos os geradores de patches antes de iniciar a etapa de teste, garantindo que apenas patches que atendam aos critérios de implementação do plano sejam submetidos à compilação.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:23
+  - mudanca: Atualizar o `review_patch.py` para bloquear a passagem para a etapa de teste (etapa 8) se o patch for rejeitado por falta de implementação de lógica crítica, forçando uma nova iteração de geração de patch antes de qualquer compilação.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de todos os geradores de patc
+  - categoria: Script
+- **M086**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already does this check: it exits 1 when the CMake lines have no add_executable of lab_novo.c or no add_test NAME lab_novo, and a generated skeleton needs a format that the files do not ): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: write_test.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:20
+  - mudanca: Implementar no `write_test.py` uma validação que verifica a presença de `add_executable` e `add_test` no arquivo CMake gerado. Se ausentes, o script deve gerar automaticamente um esqueleto de teste ou sinalizar a necessidade de intervenção antes de prosseguir para a execução do teste.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+  - categoria: Script
+- **M087**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry gives the threshold only as an example ("ex: 1800s") and the files do not show what a "diagnostic step focused on resource analysis" contains or how the next stages (etapa 6 or the generator): A etapa de planejamento deve considerar o tempo excessivo de execução como um indicador de complexidade, ajustando o escopo do plano para incluir etapas de diagnóstico adicionais antes da geração de patches.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_005747 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-04_005747/relatorio.md:9
+  - mudanca: Modificar o `plan.py` para monitorar o tempo de execução da etapa de planejamento. Se o tempo exceder um limiar definido (ex: 1800s), o script deve expandir o plano para incluir uma etapa de diagnóstico adicional focada na análise de recursos antes de prosseguir para a geração de patches.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de planejamento deve considerar o tempo excessivo de execução 
+  - categoria: Script
+- **M090**, descartada (2026-11-04, sessao Claude Code: o SKIP do aplica_melhoria ja descarta uma entrada que o codigo ja faz, com o motivo): O pipeline deve evitar a rejeição de melhorias que já foram implementadas no planejador, verificando o histórico de mudanças no arquivo plano.json antes de submeter ao modelo.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:5
+  - mudanca: Implementar uma etapa de pré-validação em `aplica_melhoria.py` que compara a descrição da melhoria proposta com as alterações recentes registradas no `plano.json` e no histórico de execuções anteriores. Se a melhoria já estiver presente na lógica do planejador, o sistema deve pular a submissão ao modelo e registrar a melhoria como 'já implementada'.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve evitar a rejeição de melhorias que já foram implementa
+  - categoria: Script
+- **M095**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not show medicao.log, its format, or the step that reads it, and the entry asks me to invent a "standard format", so the change needs a file and a format that I cannot see.): A etapa de validação deve integrar a leitura e gravação do arquivo medicao.log para garantir que as medições de valores esperados sejam registradas e disponíveis para análise.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:10
+  - mudanca: Adicionar funcionalidade em `validate_step.py` para ler o arquivo `medicao.log` e escrever os resultados da validação nele. Incluir uma etapa de medição que capture os valores esperados e defina um formato padrão para esses dados, permitindo que etapas subsequentes de investigação acessem essas informações.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de validação deve integrar a leitura e gravação do arquivo med
+  - categoria: Script
+- **M096**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry is vague and needs things the files do not show: the plan.py interface for "signals", the failure classes, the format of earlier runs, and the evidence file rodadas-ios/simbolos/relatorio.md): O pipeline deve consolidar os resultados de benchmark do planejador em múltiplas execuções, incluindo a classificação de falhas e sinais de mudança, para evitar análises baseadas em uma única execução.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:12
+  - mudanca: Expandir `bench_plan.py` para executar o `plan.py` em múltiplas rodadas e consolidar os resultados em um único relatório. O script deve incluir a formatação de execuções anteriores, a classificação de falhas e a definição de sinais que o planejador pode receber para ajustar seu comportamento.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar os resultados de benchmark do planejador em
+  - categoria: iOS
+- **M097**, descartada (2026-11-04, sessao Claude Code: a mesma ideia da M086, que write_test.py ja faz): A etapa de teste deve verificar a existência de testes unitários específicos para a nova funcionalidade antes de considerar o teste como concluído, evitando a aprovação de patches que não possuem cobertura de teste adequada.
+  - data: 2026-11-04
+  - rodada: simbolos (?)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/simbolos/relatorio.md:18
+  - mudanca: Refinar a lógica de verificação em `write_test.py` para garantir que a presença de testes unitários específicos seja um critério obrigatório para a conclusão da etapa. Adicionar validação explícita das linhas do CMake para assegurar a cobertura de teste adequada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de teste deve verificar a existência de testes unitários espec
+  - categoria: Script
+- **M098**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files show no way to check if the iPhone is unlocked or on Wi-Fi (no lock-state or network query in snx-etapas.sh or the shown helpers), so the pre-round checks need commands the files do not show): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o autorun.txt nao foi para o iPhone (o iPhone responde?)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:13
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: o jogo nao rodou no iphone: o autorun.txt nao foi para o iphone
+  - categoria: iOS
+- **M099**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the autorun.txt transfer step runs inside snx-etapas.sh, not in testar-iphone.sh, and the files show neither the path of autorun.txt on the iPhone nor a command that reads a file from the device, so a): O pipeline deve interromper a rodada imediatamente se o arquivo autorun.txt não for transferido para o dispositivo, evitando a execução de etapas subsequentes com base em uma falha de infraestrutura.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:13
+  - mudanca: Adicionar uma verificação de existência e conteúdo do arquivo autorun.txt no dispositivo após a etapa de transferência. Se o arquivo estiver ausente ou vazio, o script deve encerrar a execução com um código de erro específico e uma mensagem de parada antecipada, em vez de prosseguir para a execução do jogo.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve interromper a rodada imediatamente se o arquivo autoru
+  - categoria: iOS
+- **M100**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: bench_plan.py only benchmarks plan.py across models and does not read the attempt history; the history file and format (the "62 tentativas" data), the root-cause analysis step and the stop behavior ar): O pipeline deve consolidar o histórico de 62 tentativas com a mesma falha antes de iniciar a etapa de experimentos para evitar a repetição de diagnósticos já exaustivamente testados.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:5
+  - mudanca: Implementar uma lógica no início do planejador que leia o histórico de tentativas do dia atual e, ao detectar um número elevado de repetições da mesma falha (ex: >50), pule a geração de novos experimentos e direcione o fluxo para uma análise de causa raiz ou parada da rodada.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:o pipeline deve consolidar o histórico de N tentativas com a mesma fal
+  - categoria: Script
+- **M101**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already reads fatos.txt and puts it in the prompt as "Facts measured before", and relatorio.md:7 says that the Vulkan capabilities and memoria.txt already go into those facts. The files do not): A etapa de planejamento deve integrar explicitamente os dados de capacidades Vulkan e memória pré-falha como pré-requisitos obrigatórios para a geração do plano de ação.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_132941/relatorio.md:7
+  - mudanca: Modificar o prompt de entrada do modelo para garantir que os arquivos de fatos contendo capacidades Vulkan e memória sejam lidos e referenciados antes da geração do plano.json, assegurando que o plano considere esses recursos críticos.
+  - origem: modelo huihui_ai/qwen3.5-abliterated:27b
+  - chave: modelo:a etapa de planejamento deve integrar explicitamente os dados de capac
+  - categoria: Script
+- **M110**, descartada (a ideia estava errada: a etapa 6 sempre grava um valores.txt novo, com as probes sempre ligadas, e o 4b e o unico plano que o le. O revisor achou isso nas 2 tentativas): o plano 4b com os valores so roda quando a medicao ou a investigacao 5b trouxe coisa nova
+  - data: 2026-11-04
+  - rodada: 2026-11-04_132941 e 2026-11-04_161010 (ios, a passada testes/2026-11-04_1420-ios, parada a mao as 16:47)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_161010/relatorio.md (o plano levou 601 s, a 5b disse "faltam: nada", e o 4b levou mais 414 s), snx-etapas.sh:2714-2717
+  - mudanca: quando a investigacao da etapa 5 nao pediu nenhum valor (values_needed vazio, snx-etapas.sh:2647), a medicao da etapa 6 nao trouxe nada que o plano pediu: pular o 4b (snx-etapas.sh:2714-2717), manter o plano.json da etapa 4 e escrever no relatorio "4b. pulado: a investigacao nao pediu valores". Com values_needed nao vazio, o 4b roda como hoje
+  - origem: sessao Claude Code (analise da passada de iPhone parada)
+  - chave: sessao:plano-4b-so-com-novo
+  - categoria: Script
+- **M113**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The fix belongs in `etapas/patch-teste.sh`, not in `check_compile.py`. - **Cause:** `teste-novo-build.txt:205` shows `vk.h:40:10: fatal error: 'volk.h' file not found`. The new test `tests/lab_novo.c`): uma etapa falhou por causa do lab, nao do jogo: 8t. gpt-oss-t0.5: nota: o teste novo nao compila (teste-novo-build.txt)
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:35
+  - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
+  - origem: regra lab
+  - chave: lab:nota: o teste novo nao compila (teste-novo-build.txt)
+  - categoria: Script
+- **M114**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan.py cannot stop that call. Also, the probe facts that plan.py reads come from `valores.txt`, which `): Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:17
+  - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
+  - categoria: Script
+- **M115**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.py`. A signal from `investigate.py` alone does not skip a step. The caller must read the signal, and ): Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:16
+  - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
+  - categoria: Script
+- **M116**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The list must reach the prompt of gen_patch.py before the first answer, but gen_patch.py does not call build_names.py. build_names.py runs only after a failed build (etapas/auto.sh:671). A change to b): Dar ao gerador a lista dos nomes que existem na API de memória livre do lugar do plano (svc_mem.c), para que ele não invente uma função e perca 30 min no ciclo de build e reescrita.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: build_names.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:26
+  - mudanca: Extrair as funções e símbolos declarados nos arquivos dos lugares do plano e nos headers que eles incluem. Pôr essa lista no prompt do gen_patch.py antes da primeira resposta, não só depois da falha de build.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:dar ao gerador a lista dos nomes que existem na api de memória livre d
+  - categoria: Script
+- **M117**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The named file is wrong, and the check the entry asks for does not exist. The level 1 reviewer is `validate_step.py patch` (`etapas/auto.sh:591`), not `review_patch.py`, which is the opencode council ): Fazer o revisor nível 1 checar os nomes do diff contra os símbolos da base antes do OK, porque ele aprovou um patch que não compilava.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:24
+  - mudanca: Antes de chamar o modelo revisor, rodar a checagem de nomes do build_names.py no diff. Se um nome não existe, recusar sem chamar o modelo e devolver o nome ao gerador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N checar os nomes do diff contra os símbolos da 
+  - categoria: Script
+- **M118**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, which `etapas/auto.sh:591` calls with devstral-small-2 on local Ollama. It does not come from `revie): Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
+  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
+  - categoria: Script
+- **M120**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the two runs had no game log, so `veredito.py` never ran. The M113 comment at `etapas/auto.sh:707-709` names these same two patches ("de 20:32 a 21:21, dois patches ficaram sem log"), and `etapas/jogo): Classificar como resultado uma run que chega ao fim do tempo sem a falha, em vez de 'sem resultado do jogo' depois de 15 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:37
+  - mudanca: Quando o jogo roda até o limite de tempo e o log não tem a falha de antes, emitir um veredito próprio (por exemplo SOBREVIVEU) com o tempo de jogo. Se a causa da falta de resultado é outra, escrever essa causa na linha do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:classificar como resultado uma run que chega ao fim do tempo sem a fal
+  - categoria: Script
+- **M121**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The PROXIMA line comes from `etapas/auto.sh:763`, not from `snx-etapas.sh`, which only greps it at line 130. The candidate queue also runs in `etapas/auto.sh:507-509`, after stages 4 to 6, so running ): Fazer a linha PROXIMA contar o MUDOU recusado no 9b à parte e rodar primeiro os patches da fila de candidatos, em vez de dizer que nenhum gerador mudou a falha e gerar tudo de novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:46
+  - mudanca: Ao montar a linha PROXIMA, separar os casos MUDOU com RECUSA, sem veredito e IGUAL. Se a pasta de candidatos tem patches sem veredito, a rodada seguinte roda esses patches no jogo antes das etapas 4 a 8.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer a linha proxima contar o mudou recusado no Nb à parte e rodar pr
+  - categoria: Script
+- **M122**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks the generator to answer only with a unified diff, but gen_patch.py moved to OLD/NEW blocks on 2026-11-03 because about half of the diffs did not apply (the `FORMAT` text and the header ): Pedir no prompt do gerador a resposta só com o diff no formato unificado, porque o qwen3.8 precisou de uma segunda chamada para mandar o diff.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:22
+  - mudanca: Pôr no fim do prompt um exemplo curto de bloco diff --git e a regra de responder com esse bloco. Registrar por modelo quantas vezes a 1a resposta vem sem diff, para trocar o prompt desse modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pedir no prompt do gerador a resposta só com o diff no formato unifica
+  - categoria: Script
+- **M125**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the target that contains src/nx/gpu/vk, which is `snx_vk`. `snx_vk` is an OBJECT library (`snx_component` in src/nx/CMakeLists.txt:31-34), so if a test links it, the test gets all the ): O teste novo deve compilar com os mesmos include dirs do alvo do runtime, porque o build do teste não acha o volk.h.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:42
+  - mudanca: Gerar o alvo do teste novo com target_link_libraries para o mesmo alvo do runtime que contém src/nx/gpu/vk, para herdar os include dirs do volk. Se o teste não usa Vulkan, não incluir vk.h no esqueleto do teste.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o teste novo deve compilar com os mesmos include dirs do alvo do runti
+  - categoria: Script
+- **M126**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The second call already runs for every generator, and it lives in etapas/auto.sh:541-550, not in gen_patch.py. For gpt-oss it ran at 20:40, as the "## 20:40, gpt-oss: sem diff" header at rodadas-ios/2): Quando um gerador volta sem patch, fazer a segunda chamada que o qwen3.8 já recebeu, em vez de passar para o gerador seguinte.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:31
+  - mudanca: Aplicar ao caso 'sem patch' a mesma segunda chamada da etapa 7d, com a resposta anterior e o pedido de só o diff. Registrar no relatório '7d. <modelo>: sem diff na 1a resposta' também nesse caso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando um gerador volta sem patch, fazer a segunda chamada que o qwenN
+  - categoria: iOS
+- **M127**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the generator loop that writes "9. $modelo: sem resultado do jogo" is in etapas/auto.sh:711, inside snx-etapas.sh. testar-iphone.sh only reads relatorio.md after snx-etapas.sh exits, so it cannot coun): Depois de duas runs seguidas sem resultado do jogo, checar o canal do log do iPhone e parar a rodada antes do próximo gerador.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:37
+  - mudanca: Contar as runs 'sem resultado do jogo' da rodada. Na segunda seguida, copiar o game.log do aparelho de novo e conferir se ele tem linhas além da marca da limpeza. Se não tiver, parar com 'PAROU: o log do iPhone não chega', porque a rodada seguinte também parou na etapa 1 sem log novo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de duas runs seguidas sem resultado do jogo, checar o canal do 
+  - categoria: iOS
+- **M128**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias.py already skips repeats by key, and same_idea() already catches model ideas in other words. The entries the change cites as repeats are not the same idea: each "tres rodadas seguidas" entry): O melhorias.py deve comparar cada ideia nova com as de MELHORIAS.md e não gravar as repetidas.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: melhorias.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:47
+  - mudanca: Antes de gravar, normalizar o texto (minúsculas, sem números de tempo) e comparar com as entradas existentes por título e por arquivo mais evidência. Pular a entrada quando já existe uma igual, porque a lista atual já tem a mesma ideia de 'tres rodadas seguidas com o mesmo lugar' e dos experimentos repetidos duas vezes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o melhorias.py deve comparar cada ideia nova com as de melhorias.md e 
+  - categoria: Script
+- **M130**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatório. A chamada de cada etapa e todos os `rel "PAROU: ..."` ficam em etapas/auto.sh (`etapas/auto.sh:23): Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
+  - categoria: Script
+- **M131**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: o texto 'a etapa 1 nao pegou um log novo' não está em snx-etapas.sh. Ele está em etapas/auto.sh:236, e esse arquivo não está na lista dos arquivos que posso mudar.): A mensagem de parada deve dizer qual etapa e qual run nao pegou o log, porque a etapa 1 desta rodada pegou o log as 18:36:41 e a parada culpa a etapa 1.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:3
+  - mudanca: Trocar o texto fixo 'a etapa 1 nao pegou um log novo' por um texto que leva o numero da etapa que chamou a run e o caminho do diretorio da run. Se a run e da etapa 9 ou de uma rodada nova, dizer isso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a mensagem de parada deve dizer qual etapa e qual run nao pegou o log,
+  - categoria: Script
+- **M132**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: testar-macos.sh never waits for a game.log, so this change cannot go in that file. The Mac game runs in `jogar_mac` at lib/jogar.sh:231-233, and that call has no time limit. The PAROU comes from etapa): A espera pelo log novo do jogo no Mac deve ter um limite de tempo, para a rodada nao ficar quase 5 horas parada antes do PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: testar-macos.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Colocar um limite de 20 min na espera pelo game.log novo, contado a partir do inicio do jogo. Ao passar o limite, matar o processo do jogo, gravar o motivo e o tempo de espera no relatorio e sair com o codigo de parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a espera pelo log novo do jogo no mac deve ter um limite de tempo, par
+  - categoria: MacOS
+- **M133**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: crash_history.py has no attempt history or class, because it reads one crash log for one probe line. The class of each attempt is not in tentativas.txt. classify.py runs one model for each call, and e): Quando o historico tem varias tentativas com a mesma falha e a mesma classe, reaproveitar a classe sem chamar os 3 modelos do analista.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:6
+  - mudanca: Ler a classe das tentativas anteriores em crash_history.py. Se o resumo (svcBreak no mesmo offset sdk+9c998) e igual e a classe foi a mesma em pelo menos 3 tentativas, usar essa classe e escrever 'do historico' no relatorio no lugar da chamada aos modelos.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o historico tem varias tentativas com a mesma falha e a mesma c
+  - categoria: Script
+- **M134**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The vote isn't in classify.py, so the change can't be made in the only file I'm allowed to edit. classify.py classifies with one model per call and never sees the other votes. The majority vote is com): Gravar no relatorio e no scan a classe do modelo que discordou, para que o planejador saiba que a classificacao nao foi unanime.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:7
+  - mudanca: Junto do voto da maioria, escrever o nome do modelo que discordou e a classe dele na linha do analista e num campo 'classe_minoria' do scan.json. O plan.py pode ler esse campo e citar a outra hipotese no plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatorio e no scan a classe do modelo que discordou, para q
+  - categoria: Script
+- **M136**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Nothing in this folder turns an absolute address into module+offset or back. The disassembly the model reads has only absolute addresses, and no file gives the module bases. The measure also takes abs): A investigação deve escrever cada valor que falta como módulo+offset, no mesmo formato do resumo (sdk+9c998), porque a medição recebe endereços absolutos e um nome de função que ela pode não achar no processo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:11
+  - mudanca: No prompt e na validação da saída da investigação, exigir para cada condição um campo pc no formato <módulo>+<offset hex> e um campo do que ler (registrador, retorno ou memória). Recusar a condição que só tem nome de símbolo ou endereço sem módulo, e pedir de novo ao modelo antes de passar para a medição.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação deve escrever cada valor que falta como módulo+offset, 
+  - categoria: Script
+- **M137**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: snx-etapas.sh does not write the PAROU line. The line was in etapas/auto.sh, and M135 (commit c7456f4) already replaced it: the round now continues without the values (etapas/auto.sh:421), so no PAROU): Na parada da medição, copiar para o relatório as últimas linhas do medicao.log e o motivo, em vez de só mandar ler o arquivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:12
+  - mudanca: Antes de gravar a linha PAROU, ler as últimas 15 linhas do medicao.log e a última linha de print. Gravar essas linhas no relatorio.md dentro de um bloco de código, junto da condição que não teve valor.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:na parada da medição, copiar para o relatório as últimas linhas do med
+  - categoria: Script
+- **M138**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change is already in place, and it belongs in etapas/auto.sh, not in snx-etapas.sh. M135 (commit c7456f4) changed `etapas/auto.sh:418-422`. A measurement that records no values now writes a line i): Quando a medição não grava valores, seguir para os geradores com o plano da etapa 4, que já passou na checagem, em vez de jogar fora 2237 s de plano e investigação.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:10
+  - mudanca: Se a medição falhar e o plano.json da etapa 4 tiver lugares e 0 problemas, gravar um aviso no relatório e chamar a etapa dos geradores com esse plano. Parar a rodada só se o plano não tiver lugar válido.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a medição não grava valores, seguir para os geradores com o pla
+  - categoria: Script
+- **M142**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The folder has no format for sending a list of conditions that cannot be measured back to investigate.py. investigate.py reads only valores.txt, so I would have to invent a new input file and new prom): Checar antes da medição se cada condição de faltam é de um tipo que a medição sabe ler, como registrador num pc ou retorno de função com endereço conhecido, e parar ou pedir outra condição antes de gastar a etapa 6.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: pcs_needed.py, investigate.py, etapas/auto.sh (antes: etapas/auto.sh, etapas/investigar.sh, plan.py (antes: pcs_needed.py))
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:11
+  - mudanca: Para cada condição, resolver um pc no processo e um registrador ou um endereço de memória a ler. Marcar como não medível a condição sem pc resolvido ou com leitura relativa à pilha, e devolver essa lista à investigação para ela trocar a condição antes da etapa 6.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar antes da medição se cada condição de faltam é de um tipo que a 
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  investigate.py, pcs_needed.py, etapas/auto.sh)
+- **M143**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry does not say which calls to skip. In a failure round, steps 4 and 5 run more than once (4, 5, 5b, 5c, 5d, 4b, 4v/4c), and step 6 runs between them and changes fatos.txt and valores.txt. The ): Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: etapas/auto.sh, etapas/analista-plano.sh, etapas/investigar.sh (antes: memoria.py)
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:9
+  - mudanca: Gravar plano.json e o resultado da etapa 5 com a chave do resumo (svcBreak sdk+9c998) e o hash dos fatos. Na rodada seguinte, se a chave e o hash são iguais, carregar os dois arquivos e pular as etapas 4 e 5.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o plano e a investigação da rodada por resumo da falha, e reus
+  - categoria: Script
+- **M145**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapa_medir already has a macOS path (the macOS build plus jogar_local at etapas/medir.sh:150-156), so no file in the folder defines a platform it does not support, and the PAROU in relatorio.md:3 com): A medição deve dizer no PAROU se ela roda na plataforma da run, porque a run é do Mac e a medição parou em 7 s sem valor nenhum.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: etapas/auto.sh, etapas/medir.sh (antes: validate_step.py)
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:3
+  - mudanca: Antes da etapa 6, checar se a ferramenta de medição tem suporte para a plataforma da run (sufixo -mac ou iPhone). Se não tem, gravar esse motivo no relatório e não começar a medição.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição deve dizer no parou se ela roda na plataforma da run, porque
+  - categoria: Script
+- **M150**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `review_patch.py` read only MELHOROU, MUDOU, PIOROU and IGUAL. Also, `veredito.py` does not receive th): Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
+- **M222**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py already does this at lines 231-247 (uncommitted). ask_level() now applies the STRICT question at every level, so it also covers the online reviewer (ovh-free/Qwen3.5-397B-A17B) when i): o revisor recusou todos os 7 patches da rodada (Qwen3.5-397B-A17B, free)
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:20
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
+  - categoria: Script
+- **M264**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_test.py already has gen_patch's time limits. The Opus path (`oc.ask_claude`) uses the same default of 900 s for each model as gen_patch. The free path uses `timeout=900`, and `testador_novo` alr): o write_test.py deve ter um limite de tempo, porque passou 15 min sem saida e o teste novo nao compilou
+  - data: 2026-11-05
+  - rodada: 2026-11-05_162942 (macos, Switch 2)
+  - arquivo: etapas/patch-teste.sh, write_test.py
+  - evidencia: testes/2026-11-05_1625-sw2/title-id-C.txt, das 16:52 as 17:07 ("ainda rodando, sem saida ha 15 min"), e depois "o teste novo nao compila (teste-novo-build.txt)"
+  - mudanca: dar ao write_test.py o limite de tempo dos outros modelos (o de gen_patch), e seguir sem teste novo quando ele passa
+  - origem: sessao Claude Code
+  - chave: sessao:write-test-limite-de-tempo
+  - categoria: Script
+- **M275**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the pass starts and writes its report (passada.log, RELATORIO.md) in five testar-*.sh scripts (iphone, simulador, macos, prs, teorias), not in base_main.sh, and that is more than three files for a MOV): apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
+  - data: 2026-11-06
+  - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
+  - arquivo: base_main.sh, testa-pipeline.sh (antes: snx-etapas.sh, lib/jogar.sh)
+  - evidencia: iphone/runs tem 2,8 GB em 117 corridas e shots tem 5,8 GB em 154 corridas, todas dos ultimos 2 dias. Nada apaga as corridas velhas, e o disco estava em 91%
+  - mudanca: no inicio de cada passada, apagar com rm cada pasta de iphone/runs e de shots com mtime de mais de 7 dias. Manter a pasta que uma entrada aberta do MELHORIAS.md cita na evidencia, e a pasta que um arquivo de aceitos/ cita. Antes de cada rm -rf, checar que o caminho nao esta vazio e que fica dentro de iphone/runs ou shots. Escrever no relatorio da passada quantas pastas e quantos GB sairam. Um caso novo no testa-pipeline.sh: uma pasta velha sai, uma pasta nova fica, e uma pasta velha citada fica
+  - origem: sessao Claude Code
+  - chave: sessao:rotacao-corridas-7-dias
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: mudou o esperado de casos fora de esperados: testes-pipeline/teoria-app.esperado.txt testes-pipeline/teoria-mac.esperado.txt)
+- **M279**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Tirar a contagem quebra o memoria.py, porque a regex HEAP (memoria.py:24) e o burst_peak exigem "descriptor pools N". O contador em cmd.c precisa do código em volta de vk_desc_pool_new, e nenhum arqui): a probe vma-heaps da main chama vk_desc_pools(), que nao existe em nenhuma base, e nao compila
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: probes/vma-heaps.patch
+  - evidencia: 2026-11-06: check_compile.py na wt-switch2 deu 'use of undeclared identifier vk_desc_pools'. A funcao nao esta na wt-main nem na wt-switch2. O porte do Switch 2 (30e88fc) saiu sem a contagem de pools
+  - mudanca: tirar a contagem de pools da probe, como o porte do Switch 2, ou contar os pools no proprio patch da probe (um contador em cmd.c, onde vk_desc_pool_new cria cada pool)
+  - origem: sessao Claude Code
+  - chave: sessao:vma-heaps-desc-pools
+  - categoria: Script
+- **M284**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do git diff exato do main.c e do src/nx/CMakeLists.txt de lá, com as linhas de contexto, e não dá pra mon): o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
+  - evidencia: raleigh 2026-11-05: o log do app estatico das 08:02 diz "the module calls every function it exports through its dispatch slot (it has no route list)". O main.c (load_module) so carrega a route list no caminho do pack (load_pack, snx_code_lookup "snx_routes"), e o caminho estatico (snx_module_static) devolve o modulo sem ela. Com a mudanca na ~/snx-lab/wt-caminhos, o log diz "the functions of the 545 symbols ... and every other function directly"
+  - mudanca: um patch de lab probes/_ios-static-routes.patch com o git diff do main.c e do src/nx/CMakeLists.txt da wt-caminhos, so as linhas de snx_routes_static (a declaracao weak, o routes_load no ramo de snx_module_static e o LINKER:-U,_snx_routes_static). O ios_sem_jit.sh ja exporta snx_routes_static na entrada.c (commit desta sessao). Conferir com o log de uma corrida do app estatico
+  - origem: sessao Claude Code
+  - chave: sessao:static-route-list
+  - categoria: iOS
+- **M288**, descartada (duplicada da M278, que tem o mesmo defeito): as probes sempre ligadas audio-session, page-at-crash e vm-faults nao aplicam na main de agora
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
+  - evidencia: nos 7 builds do teste de memoria do iPhone (~/snx-lab/game-A-mem-variants/driver*.out, bases 3093fb35f e 57a0e6c69) as tres deram "(sempre ligada) nao aplica na base: ficou de fora". Os logs dessas corridas nao tem as linhas delas
+  - mudanca: portar cada probe para a main 3468cf241 numa worktree descartavel, como o vk-allocs-main.patch (1cfdd8e), e guardar a versao da main ao lado da antiga ate a wt-main andar. Conferir com `git apply --check` na main e com um build de macOS sem aviso
+  - origem: sessao Claude Code
+  - chave: sessao:probes-main-3468cf241
+  - categoria: iOS
+- **M289**, descartada (duplicada da M283, que tem o mesmo defeito): o runner de UI do iPhone (device-test.sh) nao instala: o perfil de provisionamento venceu
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: ~/snx-lab/lab/ios-ui (o runner de XCUITest), lib/jogar.sh (ios_vpn)
+  - evidencia: 2026-11-06 12:56, jogar_com_toques: "o runner de UI nao instala no iPhone: o perfil de provisionamento expirou (assine o runner de novo)". A corrida parou antes do jogo. As corridas com SNX_IOS_SEM_SENHA=1 e o app sem JIT rodam sem o runner
+  - mudanca: o Fernando assina o runner de novo (Xcode ou apple-resign.sh). Depois, a passada confere a validade do perfil do runner antes da primeira corrida (como o teo_validade do tipo app) e avisa com a data
+  - origem: sessao Claude Code
+  - chave: sessao:ui-runner-perfil
+  - categoria: iOS
+- **M290**, descartada (duplicada da M277, que tem o mesmo defeito): o check_compile.py usa os headers gerados da wt-main, e numa base mais nova um patch certo falha
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: check_compile.py, lib/historico.sh (instala_base_ios)
+  - evidencia: na base 57a0e6c69 o xfb-stores.patch falhou com "use of undeclared identifier 'O_JMX'" em emit_flow.c, e a base tem O_JMX. O compile_commands.json e os headers vinham da wt-main 98173761. Com SRC=wt-test-ios (o build da base) o mesmo patch passou e o app rodou (n-xfb, 16:52)
+  - mudanca: o instala_base_ios passa ao check_compile.py a arvore do build (SRC=$TESTE) quando o build/macos dela e da mesma base, e o da wt-main nos outros casos. Conferir com o caso do O_JMX
+  - origem: sessao Claude Code
+  - chave: sessao:check-compile-headers
+  - categoria: Script
