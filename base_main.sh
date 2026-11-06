@@ -34,34 +34,86 @@ atualiza_main() {
     fi
 }
 
-# atualiza_sw2 LOG: the base of the Switch 2 passes (wt-switch2, SRC of lib/config.sh) follows the branch sw2, the
-# newest Switch 2 branch (Fernando, 2026-11-06: main, feat/ounce, ounce/game-B and the other Switch 2 branches, in the
-# workspace nukualofa). wt-switch2 stays a worktree of its own, detached at the commit of sw2. A pass never writes into
-# the workspace, where a person can have work that is not in a commit. A wt-switch2 with changes stays as it is. The
-# macOS build of wt-switch2 follows when it is missing or old (build/macos/.base-sw2)
-atualiza_sw2() {
-    local log=$1 w=$HOME/snx-lab/wt-switch2 t=$HOME/snx-lab/logcls/testes alvo agora
-    alvo=$(git -C "$w" rev-parse --short=9 sw2 2>/dev/null) || { echo "== $(date +%H:%M) sw2: a branch sw2 nao existe, a passada usa a wt-switch2 como esta" | tee -a "$log"; return 0; }
+# atualiza_branch LOG WT BRANCH: the base worktree WT of a pass (SRC of lib/config.sh) follows BRANCH, the newest branch
+# of a workspace. WT stays a worktree of its own, detached at the commit of BRANCH, and is made when it is missing. A
+# pass never writes into the workspace, where a person can have work that is not in a commit. A WT with changes stays
+# as it is. The macOS build of WT follows when it is missing or old (build/macos/.base-BRANCH)
+atualiza_branch() {
+    local log=$1 w=$2 b=$3 t=$HOME/snx-lab/logcls/testes n alvo agora
+    n=$(basename "$w")
+    alvo=$(git -C "$HOME/Documents/ScarletNX" rev-parse --short=9 "$b" 2>/dev/null) || { echo "== $(date +%H:%M) $b: a branch $b nao existe, a passada usa a $n como esta" | tee -a "$log"; return 0; }
+    if [ ! -e "$w/.git" ]; then
+        git -C "$HOME/Documents/ScarletNX" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
+            { echo "== $(date +%H:%M) $b: nao consegui criar a $n" | tee -a "$log"; return 1; }
+        echo "== $(date +%H:%M) $b: a $n nasceu na $b ($alvo)" | tee -a "$log"
+    fi
     agora=$(git -C "$w" rev-parse --short=9 HEAD)
     if [ "$agora" != "$alvo" ]; then
         if [ -n "$(git -C "$w" status --porcelain --untracked-files=no)" ]; then
-            echo "== $(date +%H:%M) AVISO: a wt-switch2 tem mudancas sem commit, entao ela fica em $agora e nao vai para a sw2 ($alvo)" | tee -a "$log"
+            echo "== $(date +%H:%M) AVISO: a $n tem mudancas sem commit, entao ela fica em $agora e nao vai para a $b ($alvo)" | tee -a "$log"
         elif git -C "$w" checkout -q --detach "$alvo" 2>> "$log"; then
-            echo "== $(date +%H:%M) sw2: a wt-switch2 foi de $agora para a sw2 ($alvo)" | tee -a "$log"
+            echo "== $(date +%H:%M) $b: a $n foi de $agora para a $b ($alvo)" | tee -a "$log"
         else
-            echo "== $(date +%H:%M) AVISO: a wt-switch2 nao foi para a sw2 ($alvo), a passada usa $agora" | tee -a "$log"
+            echo "== $(date +%H:%M) AVISO: a $n nao foi para a $b ($alvo), a passada usa $agora" | tee -a "$log"
         fi
     else
-        echo "== $(date +%H:%M) sw2: a wt-switch2 esta na sw2 ($alvo)" | tee -a "$log"
+        echo "== $(date +%H:%M) $b: a $n esta na $b ($alvo)" | tee -a "$log"
     fi
     agora=$(git -C "$w" rev-parse --short=9 HEAD)
-    if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-sw2" 2>/dev/null)" != "$agora" ]; then
-        echo "== $(date +%H:%M) sw2: compilando a wt-switch2 de macOS ($agora)..." | tee -a "$log"
+    if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-$b" 2>/dev/null)" != "$agora" ]; then
+        echo "== $(date +%H:%M) $b: compilando a $n de macOS ($agora)..." | tee -a "$log"
         if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
-            nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-switch2.txt" 2>&1 < /dev/null; then
-            printf '%s\n' "$agora" > "$w/build/macos/.base-sw2"
+            nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-$n.txt" 2>&1 < /dev/null; then
+            printf '%s\n' "$agora" > "$w/build/macos/.base-$b"
         else
-            echo "== $(date +%H:%M) sw2: a build da wt-switch2 falhou ($t/build-wt-switch2.txt)" | tee -a "$log"
+            echo "== $(date +%H:%M) $b: a build da $n falhou ($t/build-$n.txt)" | tee -a "$log"
+            return 1
+        fi
+    fi
+}
+
+# atualiza_sw2 LOG: wt-switch2 follows the branch sw2 of the workspace nukualofa (Fernando, 2026-11-06: main,
+# feat/ounce, ounce/game-B and the other Switch 2 branches)
+atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" sw2; }
+
+# atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows the branch simulador of the workspace seattle
+# (Fernando, 2026-11-06). wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
+atualiza_sim() { atualiza_branch "$1" "$HOME/snx-lab/wt-simulador" simulador; }
+
+# atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows the branch
+# macos of the workspace worcester (Fernando, 2026-11-06: main plus the macOS work, as atualiza_sw2 does for sw2).
+# wt-macos is a worktree of its own, detached at the commit of macos, made here when it is missing. A pass never writes
+# into the workspace. A wt-macos with changes stays as it is. Its macOS build follows when it is missing or old
+# (build/macos/.base-macos). The iPhone passes keep the wt-main
+atualiza_macos() {
+    local log=$1 w=$HOME/snx-lab/wt-macos t=$HOME/snx-lab/logcls/testes alvo agora
+    alvo=$(git -C "$HOME/snx-lab/wt-main" rev-parse --short=9 macos 2>/dev/null) ||
+        { echo "== $(date +%H:%M) macos: a branch macos nao existe, a passada usa a wt-main" | tee -a "$log"; return 0; }
+    if [ ! -d "$w" ]; then
+        git -C "$HOME/snx-lab/wt-main" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
+            { echo "== $(date +%H:%M) AVISO: a wt-macos nao foi criada, a passada usa a wt-main" | tee -a "$log"; return 0; }
+        echo "== $(date +%H:%M) macos: a wt-macos foi criada na macos ($alvo)" | tee -a "$log"
+    fi
+    agora=$(git -C "$w" rev-parse --short=9 HEAD)
+    if [ "$agora" != "$alvo" ]; then
+        if [ -n "$(git -C "$w" status --porcelain --untracked-files=no)" ]; then
+            echo "== $(date +%H:%M) AVISO: a wt-macos tem mudancas sem commit, entao ela fica em $agora e nao vai para a macos ($alvo)" | tee -a "$log"
+        elif git -C "$w" checkout -q --detach "$alvo" 2>> "$log"; then
+            echo "== $(date +%H:%M) macos: a wt-macos foi de $agora para a macos ($alvo)" | tee -a "$log"
+        else
+            echo "== $(date +%H:%M) AVISO: a wt-macos nao foi para a macos ($alvo), a passada usa $agora" | tee -a "$log"
+        fi
+    else
+        echo "== $(date +%H:%M) macos: a wt-macos esta na macos ($alvo)" | tee -a "$log"
+    fi
+    agora=$(git -C "$w" rev-parse --short=9 HEAD)
+    if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-macos" 2>/dev/null)" != "$agora" ]; then
+        echo "== $(date +%H:%M) macos: compilando a wt-macos ($agora)..." | tee -a "$log"
+        if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+            nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-macos.txt" 2>&1 < /dev/null; then
+            printf '%s\n' "$agora" > "$w/build/macos/.base-macos"
+        else
+            echo "== $(date +%H:%M) macos: a build da wt-macos falhou ($t/build-wt-macos.txt)" | tee -a "$log"
             return 1
         fi
     fi

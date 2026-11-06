@@ -70,6 +70,9 @@ if [ "${TARGET:-ios}" = sim ]; then
     STATUS=$HERE/testes/status-sim.txt
     MEU_LOCK=$HERE/testes/.lock-sim
     export PACKS=$L/packs-sim SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-sim
+    # desde 2026-11-06 a base do simulador e a wt-simulador, que segue a branch simulador do workspace seattle
+    # (atualiza_sim de base_main.sh). A wt-main fica como base do iPhone e do Mac
+    export SRC=$HOME/snx-lab/wt-simulador
 fi
 if [ "${SNX_SW2:-0}" = 1 ]; then
     MEU_LOCK=$HERE/testes/.lock-sw2
@@ -79,6 +82,11 @@ fi
 # a worktree do write_probe.py nasce aqui na primeira passada de um alvo novo
 if [ -n "${SNX_GENCHECK:-}" ] && [ ! -e "$SNX_GENCHECK/.git" ]; then
     git -C "$SRC" worktree add --detach "$SNX_GENCHECK" HEAD >/dev/null 2>&1 || :
+fi
+# a passada de macOS de um jogo de Switch 1 usa a wt-macos, que segue a branch macos do workspace worcester
+# (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
+if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-macos/build/macos/scarletnx" ]; then
+    export SRC=$HOME/snx-lab/wt-macos
 fi
 . "$HERE/pesado.sh"
 SCAN_BIN=$SRC/build/macos/scarletnx

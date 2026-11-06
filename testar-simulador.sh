@@ -49,9 +49,9 @@ trap 'rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-sim
 mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
-# cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
+# a base do simulador (wt-simulador) segue a branch simulador do workspace seattle (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
-atualiza_main "$passada/passada.log"
+atualiza_sim "$passada/passada.log" || exit 1
 for g in "$@"; do
     id=$(game_id "$g")
     wait_machine_free
