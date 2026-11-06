@@ -134,14 +134,21 @@ plataforma() {
         # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py, so o Opus), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
         if [ "$onde" = 8 ]; then
-            local abertas args=()
+            local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
             info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do Opus, mais uns 2 min do teste."
+            # a categoria de cada entrada (categoria.py, Fernando 2026-11-06): o script em si ou uma plataforma
+            for c in "${cats[@]}"; do
+                contas+=("$c ($(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md") abertas)")
+            done
+            menu "Qual categoria?" "Todas" "${contas[@]}" "Voltar"
+            [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ] || continue
+            [ "$ESCOLHA" -gt 1 ] && args=(--categoria "${cats[$((ESCOLHA - 2))]}")
             menu "Quais aplicar?" "5, na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" \
                 "Todas as abertas (para em 2 seguidas sem commit)" "Escolher os numeros (M150 M151 ...)" "Voltar"
             case $ESCOLHA in
-            1) args=(5) ;;
-            2) args=() ;;
+            1) args+=(5) ;;
+            2) ;;
             3) pergunta "Numeros das entradas, separados por espaco (M150 M151)"
                # shellcheck disable=SC2206
                args=($REPLY); [ ${#args[@]} -gt 0 ] || continue ;;

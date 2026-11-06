@@ -5,6 +5,7 @@
 # commits only when every case passes. Otherwise it restores the files and counts the try in the entry: after 2 tries
 # the entry waits for a person. An entry whose idea starts with "decidir" is a decision of Fernando, never a patch.
 # --escolhe: print the entry that a run would take, and change nothing (for testa-pipeline.sh).
+# --categoria X: only the entries of category X (iOS, MacOS, SW2, Simulador, Mini, Script; categoria.py).
 # --id N: take entry MN (open, not a decision, with files), also after 2 tries (option 8 of the menu, 2026-11-06).
 # When the model answers that the change belongs in other files of the folder (MOVE:), the entry gets those files and
 # the model is asked again with them (M124). Before, 7 entries of 2026-11-06 were discarded for that reason.
@@ -22,6 +23,8 @@ md = os.path.abspath(sys.argv[1])
 only_pick = "--escolhe" in sys.argv[2:]
 _ida = sys.argv.index("--id") if "--id" in sys.argv else -1
 only_id = int(sys.argv[_ida + 1].lstrip("Mm")) if _ida > 0 and len(sys.argv) > _ida + 1 else None
+_ica = sys.argv.index("--categoria") if "--categoria" in sys.argv else -1
+only_cat = sys.argv[_ica + 1].lower() if _ica > 0 and len(sys.argv) > _ica + 1 else None
 MAX_TRIES = 2
 MAX_LINES = 4000   # of each file that goes to the model
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
@@ -65,6 +68,8 @@ def pick(entries):
     # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each
     for e in sorted(entries, key=lambda x: (x.get("prioridade", "").strip() != "alta",
                                             x.get("origem", "").startswith("modelo"), x["id"])):
+        if only_cat and e.get("categoria", "Script").strip().lower() != only_cat:
+            continue
         tries = int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
             return e, tries

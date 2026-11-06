@@ -1,9 +1,10 @@
 #!/bin/bash
-# melhorias-todas.sh [N | MNNN...]: run aplica_melhoria.py again and again (Fernando, 2026-11-03: "pode rodar as
+# melhorias-todas.sh [--categoria X] [N | MNNN...]: run aplica_melhoria.py again and again (Fernando, 2026-11-03: "pode rodar as
 # melhorias ... que nao precisam do iphone"). Option 8 of the Etapas menu calls it (2026-11-06).
 #   no argument   every open entry, until none is left for the pipeline
 #   N             at most N entries, in the order of aplica_melhoria.py
 #   MNNN...       these entries, in this order (aplica_melhoria.py --id), also after 2 tries
+#   --categoria X only the entries of category X (iOS, MacOS, SW2, Simulador, Mini, Script; categoria.py)
 # Each run commits one entry or counts one try, so the loop ends. It stops:
 #   - after 2 runs in a row with no commit (the model or the self-test fails on each entry: a person must look)
 #   - on a run that changes nothing (an entry with changes that are not in a commit, or another application runs)
@@ -16,11 +17,12 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 log=$HERE/melhorias-todas.log
 diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
-max=0 ids=()
+max=0 ids=() cat=()
+[ "${1:-}" = --categoria ] && { [ -n "${2:-}" ] || { echo "uso: melhorias-todas.sh [--categoria X] [N | MNNN...]"; exit 2; }; cat=(--categoria "$2"); shift 2; }
 for a in "$@"; do
     case $a in
     [Mm][0-9]*) ids+=("${a#[Mm]}") ;;
-    *[!0-9]* | "") echo "uso: melhorias-todas.sh [N | MNNN...]"; exit 2 ;;
+    *[!0-9]* | "") echo "uso: melhorias-todas.sh [--categoria X] [N | MNNN...]"; exit 2 ;;
     *) max=$a ;;
     esac
 done
@@ -40,12 +42,12 @@ while :; do
         [ "$k" -ge ${#ids[@]} ] && { diga "fim: as ${#ids[@]} entrada(s) pedidas"; break; }
         extra=(--id "${ids[$k]}"); k=$((k + 1))
     else
-        extra=()
+        extra=(${cat[@]+"${cat[@]}"})
     fi
     pega=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe ${extra[@]+"${extra[@]}"})
     case $pega in
     aplica_melhoria:*)
-        [ ${#extra[@]} -gt 0 ] && { diga "pulada: M${extra[1]} nao esta aberta, e decisao ou nao tem arquivo"; continue; }
+        [ "${extra[0]:-}" = --id ] && { diga "pulada: M${extra[1]} nao esta aberta, e decisao ou nao tem arquivo"; continue; }
         diga "fim: $pega"; break ;;
     esac
     livre=$(df -k "$HERE" | awk 'NR == 2 {print int($4 / 1048576)}')

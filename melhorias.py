@@ -351,10 +351,13 @@ def parse(text):
 
 
 def render(i, e):
+    # the category (categoria.py, Fernando 2026-11-06): from the idea, the files and the change
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    cat = __import__("categoria").de("\n".join((e["ideia"], e["arquivo"], e["mudanca"])))
     return ("- **M%03d**, aberta: %s\n  - data: %s\n  - rodada: %s (%s)\n  - arquivo: %s\n  - evidencia: %s\n"
-            "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n" % (
+            "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n  - categoria: %s\n" % (
                 i, e["ideia"], time.strftime("%Y-%m-%d"), os.path.basename(run), platform_of(run) or "?",
-                e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"]))
+                e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"], cat))
 
 
 def main():

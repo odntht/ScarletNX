@@ -24,6 +24,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
   - origem: regra lab
   - chave: lab:ficou de fora
+  - categoria: Script
 - **M002**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o planejador nao respondeu
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
@@ -32,6 +33,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: tentar o planejador com o modelo local seguinte antes de parar a rodada
   - origem: regra lab
   - chave: lab:parou: o planejador nao respondeu
+  - categoria: Script
 - **M003**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/surface.c)
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
@@ -40,6 +42,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
   - origem: regra plano repetido
   - chave: plano-repetido:crash (invalid memory access) in example
+  - categoria: Script
 - **M004**, aberta: todos os patches da rodada mudam so src/nx/runtime/platform/backend/sdl3.c, e o plano deu primeiro src/nx/gpu/vk/cmd.c
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
@@ -48,6 +51,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: mandar o gerador comecar pelo primeiro lugar do plano, ou fazer o planejador por primeiro o lugar onde os geradores mexem
   - origem: regra patches fora do plano
   - chave: patches-fora-do-plano:src/nx/runtime/platform/backend/sdl3.c
+  - categoria: Script
 - **M005**, aberta: o revisor recusou todos os 2 patches da rodada (revisor-x)
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
@@ -56,6 +60,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
   - origem: regra revisor
   - chave: revisor-recusa-tudo:revisor-x
+  - categoria: Script
 - **M006**, aberta: o experimento vk_budget_mb=1024 rodou de novo com o mesmo resultado (IGUAL)
   - data: DATA
   - rodada: 2026-01-01_120000 (ios)
@@ -64,3 +69,4 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: no experimentos_da_falha, procurar a chave tambem nos diarios das outras assinaturas do mesmo jogo e plataforma antes de rodar
   - origem: regra experimento repetido
   - chave: experimento-repetido:vk_budget_mb=1024
+  - categoria: Script

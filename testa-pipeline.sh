@@ -392,6 +392,16 @@ printf '%s\n' "M901 veredito.py" "aplica_melhoria: M900: o lugar certo e veredit
     "- **M900**, aberta: a ideia de teste" "  - arquivo: veredito.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
     "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
 compara aplica-move "$OUT/aplica-move.txt" "$OUT/aplica-move.esperado" || falhas=$((falhas + 1))
+# as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
+casos=$((casos + 1))
+rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia do script" "  - arquivo: plan.py" "  - categoria: Script" \
+    "- **M901**, aberta: a ideia do iPhone" "  - arquivo: veredito.py" "  - categoria: iOS" > "$OUT/cat/MELHORIAS.md"
+{   python3 -I "$HERE/categoria.py" teste && echo "classificador: ok"
+    for c in iOS Script SW2; do echo "$c: $(python3 -I "$HERE/aplica_melhoria.py" "$OUT/cat/MELHORIAS.md" --escolhe --categoria $c)"; done
+} > "$OUT/categorias.txt" 2>&1
+printf '%s\n' "classificador: ok" "iOS: M901 veredito.py" "Script: M900 plan.py" "SW2: aplica_melhoria: nenhuma entrada aberta para o pipeline" > "$OUT/categorias.esperado"
+compara categorias "$OUT/categorias.txt" "$OUT/categorias.esperado" || falhas=$((falhas + 1))
 # a ordem do aplica_melhoria.py (2026-11-03): as entradas das regras e das sessoes antes das ideias do modelo local
 if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
     casos=$((casos + 1))
