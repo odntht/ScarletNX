@@ -2204,3 +2204,11 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o passo que escreve na base (um git apply sem --check, ou um apply que o Ctrl+C cortou) e fazer ele escrever so na wt-test, ou desfazer no trap de saida. No inicio da passada, avisar quando a base tem mudancas que nao sao commits
   - origem: sessao Claude Code
   - chave: sessao:patch-na-base
+- **M273**, aberta: 16 probes de probes/switch2/ nao aplicam mais na wt-switch2 depois do rebase na feat/ounce de 2026-11-06
+  - data: 2026-11-06
+  - rodada: testa-pipeline.sh, caso probes-switch2 (14:04)
+  - arquivo: probes/switch2/*.patch, testes-pipeline/probes-switch2.esperado.txt
+  - evidencia: "as portadas aplicam na wt-switch2: _probe-ns.patch caches.patch cores.patch frame-time.patch fs-reads.patch gpu-waits.patch oversleep.patch present.patch shaders.patch swapchain.patch sync-short.patch sync.patch textures.patch uploads.patch vk-allocs.patch vma-heaps.patch". A medicao da opcao 5 nao aplica essas probes
+  - mudanca: portar cada probe para a wt-switch2 de agora (git apply --check --recount nela) e rodar o testa-pipeline.sh ate o caso probes-switch2 dar "todas". O pcs-at.patch ja foi portado (1fc843e)
+  - origem: sessao Claude Code
+  - chave: sessao:probes-switch2-rebase
