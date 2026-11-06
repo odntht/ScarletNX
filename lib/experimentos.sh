@@ -261,6 +261,15 @@ rodada_feature() {
                   printf 'Write the whole step now, with a block for each change. Leave nothing for later.\n'; } > "$RUN/feature-erro.txt"
                 rel "4f. passo $n, $m: a resposta deixou blocos para depois, o modelo escreve o passo de novo"
             done
+            # an exception of gen_patch.py is a failure of the lab, not a bad answer of the model: on 2026-11-05 the
+            # UnboundLocalError of the oc became "The model gave no change that applies" (rodadas-ios/2026-11-05_050021/relatorio.md:18)
+            if grep -q '^Traceback (most recent call last):' "$RUN/feature-gen-$n-$m.txt" 2>/dev/null; then
+                { printf 'Lab failure: gen_patch.py stopped with a Python exception, not because of the answer of the model.\n'
+                  sed -n '/^Traceback (most recent call last):/,$p' "$RUN/feature-gen-$n-$m.txt"; } > "$RUN/feature-erro.txt"
+                rel "4f. passo $n, $m: falha do lab (uma excecao do Python em gen_patch.py, $(tail -1 "$RUN/feature-gen-$n-$m.txt" | cut -c1-120))"
+                sed -n '/^Traceback (most recent call last):/,$p' "$RUN/feature-gen-$n-$m.txt" | sed 's/^/    /' >> "$RUN/relatorio.md"
+                continue
+            fi
             if [ ! -s "$RUN/patch.diff" ] || ! git -C "$FEATWT" apply --check --recount "$RUN/patch.diff" 2> "$RUN/patch-check.txt"; then
                 { printf 'The model gave no change that applies. %s\n' "$(tail -1 "$RUN/feature-gen-$n-$m.txt")"
                   cat "$RUN/patch-check.txt" 2>/dev/null; } | head -8 > "$RUN/feature-erro.txt"
