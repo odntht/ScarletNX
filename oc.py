@@ -12,9 +12,17 @@
 import os, re, signal, subprocess, sys, tempfile, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
+# 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
+FREE += ["opencode/big-pickle", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-super-vl-free",
+         "opencode/flint-40b-free", "opencode/beam-free", "opencode/crouton-alpha-free", "opencode/iceman-free"]
 # the free models of OpenRouter (an account of Fernando, 2026-10-30): when the opencode free limit is reached
 # ("Free usage limit reached"), and level 3 of the generator ladder. About 50 requests a day with no credits
-OPENROUTER = ["openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/thinkingmachines/inkling:free",
+# 2026-11-06: each ":free" model in "opencode models" that day, best first (the ClawLabs ranking). inkling:free is gone
+OPENROUTER = ["openrouter/google/gemma-4-26b-a4b-it:free", "openrouter/google/gemma-4-31b-it:free",
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/cohere/north-mini-code:free",
+              "openrouter/xingchen-agi/xing4.0-29b-a4b:free", "openrouter/recursive/flint-v1.0:free",
+              "openrouter/nvidia/nemotron-3.5-super-vl:free", "openrouter/nvidia/nemotron-3.5-lightning:free",
+              "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "openrouter/liquid/lfm-2.5-2.6b:free",
               "openrouter/openrouter/free"]
 # more free providers that Fernando added to opencode (2026-10-30). The test of that night ("(int32_t)(uint32_t)0xFFFFFFFF"):
 # apinex and moonmath-zro answered. anyrouter, nvidia-build, tokenharbor, beatapi and the DeepSeek key gave no answer
