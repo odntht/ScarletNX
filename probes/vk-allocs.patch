@@ -19,7 +19,7 @@ index a01504b4..29377341 100644
 +/* LAB PROBE (not a fix, never commit): vk-allocs. Each ring made (a growth, or a ring made again after it went), with
 +   the bytes that the frame slot keeps until its work is done (the old rings among them), and the rings of all slots */
 +enum { PROBE_VK_IMAGE, PROBE_VK_BUFFER, PROBE_VK_RING, PROBE_VK_READBACK, PROBE_VK_BLOCK };
-+extern _Thread_local int t_probe_vk_use; /* memory.c */
++extern __thread int t_probe_vk_use; /* memory.c */
 +static u64 g_rb_cap; /* the readback ring's size, defined below */
 +static void probe_vk_ring(Frame* f, const Ring* r, u64 old, u64 size) {
 +    static u32 said;
@@ -110,7 +110,7 @@ index dff1db88..a02e3778 100644
 +/* LAB PROBE (not a fix, never commit): vk-allocs, in memory.c */
 +enum { PROBE_VK_IMAGE, PROBE_VK_BUFFER, PROBE_VK_RING, PROBE_VK_READBACK, PROBE_VK_BLOCK };
 +void probe_vk_alloc(int use, u64 size, const char* what);
-+extern _Thread_local int t_probe_vk_use;
++extern __thread int t_probe_vk_use;
  VkResult vk_buffer_create(VmaAllocator allocator, const VkBufferCreateInfo* info,
                             const VmaAllocationCreateInfo* allocation, VkBuffer* buffer,
                             VmaAllocation* memory, VmaAllocationInfo* details) {
@@ -220,8 +220,8 @@ index d4ecc7fb..13579c83 100644
 +u64 g_probe_vk_count[PROBE_VK_N], g_probe_vk_bytes[PROBE_VK_N]; /* since the start, all sizes */
 +u64 g_probe_vk_image_live; /* the bytes of the images that vk_image_create_r made in one allocation, not destroyed */
 +u64 g_probe_vk_device;     /* the device memory that VMA holds (its vkAllocateMemory less its vkFreeMemory) */
-+extern _Thread_local int t_probe_vk_use;
-+_Thread_local int t_probe_vk_use; /* cmd.c tells vk_buffer_create what the buffer is: PROBE_VK_ + 1, 0 none */
++extern __thread int t_probe_vk_use;
++__thread int t_probe_vk_use; /* cmd.c tells vk_buffer_create what the buffer is: PROBE_VK_ + 1, 0 none */
 +static void probe_vk_where(char* out, size_t n) {
 +    out[0] = 0;
 +#if defined(__APPLE__)
