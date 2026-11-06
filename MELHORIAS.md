@@ -1236,7 +1236,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: No prompt do 9b, separar os fatos dos experimentos sem patch do resultado da run com o patch, e dizer que os experimentos sem patch não são prova contra o patch. Pedir que cada recusa cite uma linha do diff ou do log da run com o patch.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a revisão Nb deve julgar o diff e o resultado do jogo com o patch, e n
-- **M153**, aberta: Corrigir o erro de Python no passo da feature, em que a variavel oc fica sem valor quando o modelo nao devolve mudanca que aplica.
+- **M153**, feita (antes de 2026-11-06, __import__("oc") no _call_again do gen_patch.py; marcada pela sessao Claude Code): Corrigir o erro de Python no passo da feature, em que a variavel oc fica sem valor quando o modelo nao devolve mudanca que aplica.
   - data: 2026-11-05
   - rodada: 2026-11-05_050021 (ios)
   - arquivo: feature.py
@@ -1292,7 +1292,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Antes da etapa 3, ler features/estado/<id>.md. Se existe uma feature com passos que faltam, ir direto para a etapa 4f e não rodar as etapas 3, 3i e 3e. Gravar no relatório uma linha que diz que essas etapas ficaram de fora por causa da feature.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature em andamento, pular o analista, a busca de issu
-- **M160**, aberta: Incluir no teste do próprio pipeline um caso do passo da feature em que o modelo devolve uma mudança que não aplica, para pegar o erro de Python antes da rodada noturna.
+- **M160**, feita (sessao Claude Code, 2026-11-06: o caso passo-sem-diff do testa-pipeline.sh): Incluir no teste do próprio pipeline um caso do passo da feature em que o modelo devolve uma mudança que não aplica, para pegar o erro de Python antes da rodada noturna.
   - data: 2026-11-05
   - rodada: 2026-11-05_054003 (ios)
   - arquivo: testa-pipeline.sh

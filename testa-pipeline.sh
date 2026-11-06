@@ -468,6 +468,20 @@ if [ -d "$T/rodada-blocos" ]; then
     printf '%s\n' "no answer: the generator time limit of 2 s (SNX_GERADOR_LIMITE)" "cortou antes de 10 s" > "$OUT/limite.esperado"
     compara limite-gerador "$OUT/limite.txt" "$OUT/limite.esperado" || falhas=$((falhas + 1))
 fi
+# M153, M160: um passo da feature com blocos que nao aplicam chama o mesmo modelo de novo (_call_again) sem o
+# UnboundLocalError do oc de 2026-11-05 (um "import oc" dentro da funcao tornava o oc local)
+if [ -d "$T/rodada-blocos" ]; then
+    casos=$((casos + 1))
+    sd=$OUT/sd; rm -rf "$sd"; mkdir -p "$sd/bin" "$sd/w/run"; cp -R "$T/rodada-blocos/src" "$sd/w/src"; git -C "$sd/w" init -q
+    cp "$T/rodada-blocos/scan.json" "$T/rodada-blocos/analysis.json" "$sd/w/run/"; echo "passo 1: x" > "$sd/w/run/feature-passo.txt"
+    printf '#!/bin/sh\necho x >> "$CHAMADAS"\nprintf "FILE: src/nx/ring.c\\n<<<<<<< OLD\\nnot in the file\\n=======\\nint y;\\n>>>>>>> NEW\\n"\n' > "$sd/bin/opencode"
+    chmod +x "$sd/bin/opencode"
+    PATH=$sd/bin:$PATH CHAMADAS=$sd/ch SNX_GERADOR_LIMITE=60 SNX_OC_MODEL=opencode/x SNX_PASSO=$sd/w/run/feature-passo.txt \
+        python3 -I -B "$HERE/gen_patch.py" opencode/x "$sd/w/run" "$sd/w" src/nx/ring.c > "$sd/out.txt" 2>&1
+    echo "chamadas=$(wc -l < "$sd/ch" | tr -d ' ') traceback=$(grep -c Traceback "$sd/out.txt")" > "$OUT/passo-sem-diff.txt"
+    echo "chamadas=2 traceback=0" > "$OUT/passo-sem-diff.esperado"
+    compara passo-sem-diff "$OUT/passo-sem-diff.txt" "$OUT/passo-sem-diff.esperado" || falhas=$((falhas + 1))
+fi
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
 if [ -f "$HERE/gen_patch.py" ]; then
