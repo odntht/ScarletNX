@@ -2494,12 +2494,13 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
 - **M275**, aberta: apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
   - data: 2026-11-06
   - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
-  - arquivo: snx-etapas.sh, lib/jogar.sh
+  - arquivo: base_main.sh, testa-pipeline.sh (antes: snx-etapas.sh, lib/jogar.sh)
   - evidencia: iphone/runs tem 2,8 GB em 117 corridas e shots tem 5,8 GB em 154 corridas, todas dos ultimos 2 dias. Nada apaga as corridas velhas, e o disco estava em 91%
   - mudanca: no inicio de cada passada, apagar com rm cada pasta de iphone/runs e de shots com mtime de mais de 7 dias. Manter a pasta que uma entrada aberta do MELHORIAS.md cita na evidencia, e a pasta que um arquivo de aceitos/ cita. Antes de cada rm -rf, checar que o caminho nao esta vazio e que fica dentro de iphone/runs ou shots. Escrever no relatorio da passada quantas pastas e quantos GB sairam. Um caso novo no testa-pipeline.sh: uma pasta velha sai, uma pasta nova fica, e uma pasta velha citada fica
   - origem: sessao Claude Code
   - chave: sessao:rotacao-corridas-7-dias
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: mudou o esperado de casos fora de esperados: testes-pipeline/teoria-app.esperado.txt testes-pipeline/teoria-mac.esperado.txt)
 - **M276**, feita (commit 3295f27 da sessao singapore, ini_le no lib/jogar.sh): o ios_fps do lib/jogar.sh grava o ini do jogo de novo depois de uma leitura que falhou, e isso apagou o ini do jogo uma vez
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -2518,7 +2519,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:check-compile-headers-da-base
   - categoria: Script
-- **M278**, aberta: as probes audio-session, page-at-crash e vm-faults nao aplicam na main nova
+- **M278**, feita (commits ed44418 e 63541f2 da sessao singapore: os portes em probes/ios/ para a base do iPhone; as de probes/ seguem a wt-main): as probes audio-session, page-at-crash e vm-faults nao aplicam na main nova
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
   - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
@@ -2643,7 +2644,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: sessao:check-compile-headers
   - categoria: Script
 
-- **M291**, aberta: o vk-allocs.patch sempre ligado nao aplica na main com o #1267, e o vk-allocs-main.patch vive so nas teorias
+- **M291**, feita (commit 63541f2 da sessao singapore: probes/ios/vk-allocs.patch, o porte para o chunk pool do #1267): o vk-allocs.patch sempre ligado nao aplica na main com o #1267, e o vk-allocs-main.patch vive so nas teorias
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, singapore)
   - arquivo: probes/vk-allocs.patch, teorias/patches/vk-allocs-main.patch
