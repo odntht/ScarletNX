@@ -2538,7 +2538,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:vma-heaps-desc-pools
   - categoria: Script
-- **M280**, aberta: o timeout de uma chamada de modelo e o limite do gerador matam so o processo filho, e os netos do opencode ficam vivos
+- **M280**, feita (commit 07c7334, pelo pipeline): o timeout de uma chamada de modelo e o limite do gerador matam so o processo filho, e os netos do opencode ficam vivos
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
   - arquivo: oc.py
