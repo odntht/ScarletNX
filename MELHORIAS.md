@@ -2491,7 +2491,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:probes-switch2-rebase
   - categoria: SW2
-- **M275**, aberta: apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
+- **M275**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the pass starts and writes its report (passada.log, RELATORIO.md) in five testar-*.sh scripts (iphone, simulador, macos, prs, teorias), not in base_main.sh, and that is more than three files for a MOV): apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
   - data: 2026-11-06
   - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
   - arquivo: base_main.sh, testa-pipeline.sh (antes: snx-etapas.sh, lib/jogar.sh)
@@ -2519,6 +2519,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:check-compile-headers-da-base
   - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: check_compile.py:13 lê `SNX_SRC`, mas nenhum script desta pasta define essa variável. O fallback novo nunca roda. 1. **Onde procurei.** Busquei `SNX_SRC` em todos os `.sh` e `.py` de `logcls/`. Só aparece em `check_compile.py:11` e `check_compile.py:13`, e no texto da M277 em `MELHORIAS.md`)
 - **M278**, feita (commits ed44418 e 63541f2 da sessao singapore: os portes em probes/ios/ para a base do iPhone; as de probes/ seguem a wt-main): as probes audio-session, page-at-crash e vm-faults nao aplicam na main nova
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
