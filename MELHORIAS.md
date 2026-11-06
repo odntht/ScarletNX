@@ -2601,6 +2601,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:wt-main-atras-das-teorias
   - categoria: Script
+  - nota 2026-11-06 (singapore): o campo `base:` existe desde 1cfdd8e (so no tipo runtime, no Mac e no iPhone). Falta decidir se a wt-main vai para a main
 
 - **M287**, aberta: o `teorias.py lista` nao confere o tamanho do script do roteiro, so o `plano` confere
   - data: 2026-11-06
@@ -2611,3 +2612,43 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:roteiro-script-4095
   - categoria: Script
+
+- **M288**, aberta: as probes sempre ligadas audio-session, page-at-crash e vm-faults nao aplicam na main de agora
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
+  - evidencia: nos 7 builds do teste de memoria do iPhone (~/snx-lab/game-A-mem-variants/driver*.out, bases 3093fb35f e 57a0e6c69) as tres deram "(sempre ligada) nao aplica na base: ficou de fora". Os logs dessas corridas nao tem as linhas delas
+  - mudanca: portar cada probe para a main 3468cf241 numa worktree descartavel, como o vk-allocs-main.patch (1cfdd8e), e guardar a versao da main ao lado da antiga ate a wt-main andar. Conferir com `git apply --check` na main e com um build de macOS sem aviso
+  - origem: sessao Claude Code
+  - chave: sessao:probes-main-3468cf241
+  - categoria: iOS
+
+- **M289**, aberta: o runner de UI do iPhone (device-test.sh) nao instala: o perfil de provisionamento venceu
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: ~/snx-lab/lab/ios-ui (o runner de XCUITest), lib/jogar.sh (ios_vpn)
+  - evidencia: 2026-11-06 12:56, jogar_com_toques: "o runner de UI nao instala no iPhone: o perfil de provisionamento expirou (assine o runner de novo)". A corrida parou antes do jogo. As corridas com SNX_IOS_SEM_SENHA=1 e o app sem JIT rodam sem o runner
+  - mudanca: o Fernando assina o runner de novo (Xcode ou apple-resign.sh). Depois, a passada confere a validade do perfil do runner antes da primeira corrida (como o teo_validade do tipo app) e avisa com a data
+  - origem: sessao Claude Code
+  - chave: sessao:ui-runner-perfil
+  - categoria: iOS
+
+- **M290**, aberta: o check_compile.py usa os headers gerados da wt-main, e numa base mais nova um patch certo falha
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: check_compile.py, lib/historico.sh (instala_base_ios)
+  - evidencia: na base 57a0e6c69 o xfb-stores.patch falhou com "use of undeclared identifier 'O_JMX'" em emit_flow.c, e a base tem O_JMX. O compile_commands.json e os headers vinham da wt-main 98173761. Com SRC=wt-test-ios (o build da base) o mesmo patch passou e o app rodou (n-xfb, 16:52)
+  - mudanca: o instala_base_ios passa ao check_compile.py a arvore do build (SRC=$TESTE) quando o build/macos dela e da mesma base, e o da wt-main nos outros casos. Conferir com o caso do O_JMX
+  - origem: sessao Claude Code
+  - chave: sessao:check-compile-headers
+  - categoria: Script
+
+- **M291**, aberta: o vk-allocs.patch sempre ligado nao aplica na main com o #1267, e o vk-allocs-main.patch vive so nas teorias
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: probes/vk-allocs.patch, teorias/patches/vk-allocs-main.patch
+  - evidencia: o #1267 trocou os rings do cmd.c pelo pool de pedacos. Na arvore com o #1267 a probe antiga ficou de fora, e as corridas do 1267 e do both nao tem nenhuma linha "probe: vk alloc". O vk-allocs-main.patch (1cfdd8e) aplica na main 3468cf241
+  - mudanca: quando a wt-main andar para depois do #1267 (M286), trocar o probes/vk-allocs.patch pelo vk-allocs-main.patch. Ate la, o instala_base_ios tenta o antigo e, se ele nao aplicar, tenta o da main
+  - origem: sessao Claude Code
+  - chave: sessao:vk-allocs-main
+  - categoria: iOS
