@@ -1,17 +1,63 @@
 #!/bin/bash
-# melhorias-todas.sh: run aplica_melhoria.py again and again until no open entry is left for the pipeline (Fernando,
-# 2026-11-03: "pode rodar as melhorias ... que nao precisam do iphone"). Each run commits one entry or counts one try,
-# so the loop ends. It also stops on a run that changes nothing (an entry with changes that are not in a commit).
-# The lines of each run: melhorias-todas.log.
+# melhorias-todas.sh [N | MNNN...]: run aplica_melhoria.py again and again (Fernando, 2026-11-03: "pode rodar as
+# melhorias ... que nao precisam do iphone"). Option 8 of the Etapas menu calls it (2026-11-06).
+#   no argument   every open entry, until none is left for the pipeline
+#   N             at most N entries, in the order of aplica_melhoria.py
+#   MNNN...       these entries, in this order (aplica_melhoria.py --id), also after 2 tries
+# Each run commits one entry or counts one try, so the loop ends. It stops:
+#   - after 2 runs in a row with no commit (the model or the self-test fails on each entry: a person must look)
+#   - on a run that changes nothing (an entry with changes that are not in a commit, or another application runs)
+#   - when the disk has less than 2 GiB free (testa-pipeline.sh and the model's tools write files)
+# Before each run it waits, for at most 30 min, while another session has changes in a tracked file of logcls. The
+# commits of the loop must not take or break the work of that session. MELHORIAS.md is not counted: a failed try
+# writes its count there with no commit.
+# The lines of each run: melhorias-todas.log. Each line goes to stdout too.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 log=$HERE/melhorias-todas.log
-n=0
+diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
+max=0 ids=()
+for a in "$@"; do
+    case $a in
+    [Mm][0-9]*) ids+=("${a#[Mm]}") ;;
+    *[!0-9]* | "") echo "uso: melhorias-todas.sh [N | MNNN...]"; exit 2 ;;
+    *) max=$a ;;
+    esac
+done
+outros() { git -C "$HERE" status --porcelain --untracked-files=no | grep -v ' MELHORIAS.md$'; }
+espera_outros() {
+    local t=0
+    while [ -n "$(outros)" ]; do
+        [ $t -eq 0 ] && diga "esperando: outra sessao tem mudancas sem commit ($(outros | awk '{print $2}' | tr '\n' ' '))"
+        [ $t -ge 1800 ] && { diga "parou: as mudancas de outra sessao continuam depois de 30 min"; return 1; }
+        sleep 60; t=$((t + 60))
+    done
+}
+n=0 seguidas=0 k=0
 while :; do
-    pega=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe)
-    case $pega in aplica_melhoria:*) echo "$(date +%H:%M:%S) fim: $pega" >> "$log"; break ;; esac
+    [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }
+    if [ ${#ids[@]} -gt 0 ]; then
+        [ "$k" -ge ${#ids[@]} ] && { diga "fim: as ${#ids[@]} entrada(s) pedidas"; break; }
+        extra=(--id "${ids[$k]}"); k=$((k + 1))
+    else
+        extra=()
+    fi
+    pega=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe ${extra[@]+"${extra[@]}"})
+    case $pega in
+    aplica_melhoria:*)
+        [ ${#extra[@]} -gt 0 ] && { diga "pulada: M${extra[1]} nao esta aberta, e decisao ou nao tem arquivo"; continue; }
+        diga "fim: $pega"; break ;;
+    esac
+    livre=$(df -k "$HERE" | awk 'NR == 2 {print int($4 / 1048576)}')
+    [ "${livre:-0}" -lt 2 ] && { diga "parou: so ${livre:-0} GiB livres no disco"; break; }
+    espera_outros || break
     n=$((n + 1))
-    linha=$(caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" 2>&1 | tail -1)
-    echo "$(date +%H:%M:%S) $n $pega: $linha" >> "$log"
-    case $linha in *"fica para depois"*) echo "$(date +%H:%M:%S) parou: sem progresso" >> "$log"; break ;; esac
+    linha=$(caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" ${extra[@]+"${extra[@]}"} 2>&1 | tail -1)
+    diga "$n $pega: $linha"
+    case $linha in
+    *"fica para depois"*) diga "parou: sem progresso"; break ;;
+    *" feita pelo pipeline"*) seguidas=0 ;;
+    *) seguidas=$((seguidas + 1)) ;;
+    esac
+    [ "$seguidas" -ge 2 ] && { diga "parou: 2 entradas seguidas sem commit (a ultima: $linha)"; break; }
 done

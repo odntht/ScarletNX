@@ -103,10 +103,11 @@ plataforma() {
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
             "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
-            "Teorias  -  comparar as variantes de uma ideia (testar-teorias.sh, so o relatorio)" "Sair"
+            "Teorias  -  comparar as variantes de uma ideia (testar-teorias.sh, so o relatorio)" \
+            "Melhorias do pipeline  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
-        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Teorias ;; esac
+        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Teorias ;; 8) titulo_mais Melhorias ;; esac
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 6 ]; then
@@ -128,6 +129,26 @@ plataforma() {
             [ "$alvo" = ios ] && escolhe_senha
             # shellcheck disable=SC2086
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-prs.sh" "$alvo" "$JOGO" $lista
+            pausa; continue
+        fi
+        # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py, so o Opus), uma
+        # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
+        if [ "$onde" = 8 ]; then
+            local abertas args=()
+            abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
+            info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do Opus, mais uns 2 min do teste."
+            menu "Quais aplicar?" "5, na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" \
+                "Todas as abertas (para em 2 seguidas sem commit)" "Escolher os numeros (M150 M151 ...)" "Voltar"
+            case $ESCOLHA in
+            1) args=(5) ;;
+            2) args=() ;;
+            3) pergunta "Numeros das entradas, separados por espaco (M150 M151)"
+               # shellcheck disable=SC2206
+               args=($REPLY); [ ${#args[@]} -gt 0 ] || continue ;;
+            *) continue ;;
+            esac
+            bash "$HERE/melhorias-todas.sh" ${args[@]+"${args[@]}"}
+            info "O registro de cada uma: $HERE/melhorias-todas.log"
             pausa; continue
         fi
         # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
