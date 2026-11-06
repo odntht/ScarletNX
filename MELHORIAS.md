@@ -1317,16 +1317,17 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
 - **M144**, aberta: A rodada noturna deve trocar de jogo ou parar depois de 3 rodadas seguidas que param pela mesma causa do lab, em vez de rodar a sétima tentativa igual.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: noite.sh
+  - arquivo: testar-macos.sh (antes: noite.sh)
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:6
   - mudanca: Antes de começar a rodada, ler as últimas linhas PAROU do histórico do mesmo jogo. Se as 3 últimas têm o mesmo texto de PAROU, gravar um aviso no relatório e ir para o próximo jogo da fila.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve trocar de jogo ou parar depois de N rodadas segu
   - categoria: Script
-- **M145**, aberta: A medição deve dizer no PAROU se ela roda na plataforma da run, porque a run é do Mac e a medição parou em 7 s sem valor nenhum.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
+- **M145**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapa_medir already has a macOS path (the macOS build plus jogar_local at etapas/medir.sh:150-156), so no file in the folder defines a platform it does not support, and the PAROU in relatorio.md:3 com): A medição deve dizer no PAROU se ela roda na plataforma da run, porque a run é do Mac e a medição parou em 7 s sem valor nenhum.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: validate_step.py
+  - arquivo: etapas/auto.sh, etapas/medir.sh (antes: validate_step.py)
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:3
   - mudanca: Antes da etapa 6, checar se a ferramenta de medição tem suporte para a plataforma da run (sufixo -mac ou iPhone). Se não tem, gravar esse motivo no relatório e não começar a medição.
   - origem: modelo claude/claude-opus-5-5
