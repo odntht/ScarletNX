@@ -2591,3 +2591,23 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:ios-console-log
   - categoria: iOS
+
+- **M286**, aberta: decidir: a wt-main esta 202 commits atras da main, e as teorias com patch feito na main atual nao aplicam nela
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, worcester)
+  - arquivo: teorias.py, etapas/teoria.sh
+  - evidencia: `teorias.py plano` das 6 teorias game-A-*.txt: na wt-main (981737618) os patches pr1206, xfb-stores, cmpq e frag-noend nao aplicam ("patch failed"); numa arvore na main 57a0e6c69 todos aplicam
+  - mudanca: o Fernando decide entre mover a wt-main para a main (a regra feedback_test_bench_from_updated_main pede o OK dele) ou dar a uma teoria um campo `base:` que escolhe a arvore do build. O `plano` ja aceita uma arvore como segundo argumento
+  - origem: sessao Claude Code
+  - chave: sessao:wt-main-atras-das-teorias
+  - categoria: pipeline
+
+- **M287**, aberta: o `teorias.py lista` nao confere o tamanho do script do roteiro, so o `plano` confere
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, worcester)
+  - arquivo: teorias.py
+  - evidencia: o runtime ignora um `--script` com mais de 4095 bytes ("settings: script's value is longer than 4095 bytes: it keeps \"\""), e uma corrida de 300 s do game-A ficou parada na tela de idioma por isso (worcester, ex1)
+  - mudanca: no le(), recusar um `roteiro:` cujo `script=` passe de 4095 bytes, com a mesma mensagem do `plano`
+  - origem: sessao Claude Code
+  - chave: sessao:roteiro-script-4095
+  - categoria: pipeline
