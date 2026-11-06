@@ -341,6 +341,21 @@ TOQUE_JOGO="0.25|0.196"
 # e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
 # accepted" aos 30 s), sem driver de UI e sem senha. Em 10-31 o swkbd_text estava so no ini de Documents/, e o runtime
 # le o de Library/. Sem roteiro, nada muda
+# ini_le REMOTE LOCAL: an ini of the phone into LOCAL. 0 with the file, or 0 with an empty LOCAL when the phone has no
+# such file. 1 when the read failed and the file is there (or the phone gave no list): the caller must not write it
+# back. On 2026-11-06 a failed Wi-Fi read let ios_fps write the global settings.ini and the 27 KB game ini again
+# with only fps_limit, and the game lost its settings and the roteiro
+ini_le() {
+    local lista
+    phone_get "$1" "$2" && return 0
+    lista=$(limite 60 xcrun devicectl device info files --device "$UDID" --domain-type appDataContainer \
+        --domain-identifier "$BUNDLE" --subdirectory "$(dirname "$1")" 2>/dev/null) || lista=""
+    if [ -n "$lista" ] && ! printf '%s\n' "$lista" | grep -q "^$(basename "$1") "; then
+        : > "$2"; return 0
+    fi
+    aviso "iPhone: nao li $1, e ele existe (ou o iPhone nao respondeu): o ini fica como esta"
+    return 1
+}
 ios_roteiro() {
     local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome press
     [ -s "$r" ] || return 0
@@ -362,7 +377,7 @@ ios_roteiro() {
     fi
     tmp=$(mktemp -d)
     for remoto in "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
-        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        ini_le "$remoto" "$tmp/ini" || continue
         { printf 'script=%s\npress_len=%s\n' "$sc" "${press:-300}"; [ -n "$nome" ] && printf 'swkbd_text=%s\n' "$nome"
           grep -v -E '^(script|press_len|swkbd_text)=' "$tmp/ini"; } > "$tmp/novo"
         phone_put "$tmp/novo" "$remoto" || :
@@ -379,7 +394,7 @@ ios_fps() {
     mkdir -p "$HOME/snx-lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
     for remoto in "Library/scarletnx/config/settings.ini" "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
-        phone_get "$remoto" "$tmp/ini" || : > "$tmp/ini"
+        ini_le "$remoto" "$tmp/ini" || continue
         cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${remoto%%/*}.ini"
         if grep -q '^fps_limit=' "$tmp/ini"; then
             sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
