@@ -1288,21 +1288,23 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
 - **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: investigate.py
+  - arquivo: investigate.py, etapas/auto.sh (antes: investigate.py)
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:5
   - mudanca: Antes de gravar o campo faltam, ler fatos.txt e comparar cada condição pelo endereço ou pelo nome da função. Remover as condições que já têm valor e gravar no relatório quantas foram removidas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
   - categoria: Script
-- **M142**, aberta: Checar antes da medição se cada condição de faltam é de um tipo que a medição sabe ler, como registrador num pc ou retorno de função com endereço conhecido, e parar ou pedir outra condição antes de gastar a etapa 6.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 34 caso(s) com diferenca)
+- **M142**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The folder has no format for sending a list of conditions that cannot be measured back to investigate.py. investigate.py reads only valores.txt, so I would have to invent a new input file and new prom): Checar antes da medição se cada condição de faltam é de um tipo que a medição sabe ler, como registrador num pc ou retorno de função com endereço conhecido, e parar ou pedir outra condição antes de gastar a etapa 6.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: pcs_needed.py
+  - arquivo: pcs_needed.py, investigate.py, etapas/auto.sh (antes: etapas/auto.sh, etapas/investigar.sh, plan.py (antes: pcs_needed.py))
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:11
   - mudanca: Para cada condição, resolver um pc no processo e um registrador ou um endereço de memória a ler. Marcar como não medível a condição sem pc resolvido ou com leitura relativa à pilha, e devolver essa lista à investigação para ela trocar a condição antes da etapa 6.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar antes da medição se cada condição de faltam é de um tipo que a 
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  investigate.py, pcs_needed.py, etapas/auto.sh)
 - **M143**, aberta: Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -2595,6 +2597,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:ios-console-log
   - categoria: iOS
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
 
 - **M286**, aberta: decidir: a wt-main esta 202 commits atras da main, e as teorias com patch feito na main atual nao aplicam nela
   - data: 2026-11-06
@@ -2616,6 +2619,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:roteiro-script-4095
   - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: the new check in `le()` at `teorias.py:102-106` stops `plano` before it prints its report. `plano()` calls `le()` first, at `teorias.py:460`. **What changes.** Take a roteiro whose `script=` is over 4095 bytes. - Before this change, `plano` printed the full dry run. That run includes the ro)
 
 - **M288**, descartada (duplicada da M278, que tem o mesmo defeito): as probes sempre ligadas audio-session, page-at-crash e vm-faults nao aplicam na main de agora
   - data: 2026-11-06
