@@ -6,7 +6,7 @@ boa	Nivel de otimizacao
 saida: 0
 == le boa
 TEO_TITULO='Nivel de otimizacao' TEO_TIPO=recompile TEO_DESEMPENHO=1 TEO_CORRIDAS=3 TEO_SEGUNDOS= TEO_SINAL=''
-TEO_ROTEIRO='' TEO_SAVE=''
+TEO_ROTEIRO='' TEO_SAVE='' TEO_BASE=''
 TEO_VARIANTES=(opt=2 'opt=s resolution=0.5' opt=z)
 TEO_PASTAS=(v0-opt_2 v1-opt_s_resolution_0.5 v2-opt_z)
 saida: 0

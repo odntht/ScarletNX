@@ -385,6 +385,9 @@ instala_app_ios() {
     local g=${AUTO_JOGO:-$(grep -a -m1 -oE '01[0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null)} rec=--no-recompile
     [ -n "$g" ] || g=$(game_id "${JOGO:-game-A}")
     { [ "$1" = base ] || { [ "$1" = medida ] && [ -n "${PROBE_PCS:-}" ]; }; } && rec=""
+    # SNX_IOS_NO_RECOMPILE=1 (2026-11-06): the game code of the last base install stays. The tipo runtime of a theory
+    # installs one app for each variant, and its patches never change the game code (the ABI check)
+    [ -n "${SNX_IOS_NO_RECOMPILE:-}" ] && rec=--no-recompile
     SNX_PROBE_PCS=${PROBE_PCS:-} nice -n 10 "$HERE/ios_sem_jit.sh" "$g" --tree "$TESTE" --keep $rec || return
     guarda_simbolos "$TESTE/build/ios-static/scarletnx.app/scarletnx"
 }

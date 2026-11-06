@@ -29,7 +29,7 @@ DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
 # the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
 SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
     os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2"))
-CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save"}
+CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save", "base"}
 PATCHES = os.path.join(DIR, "patches")
 ENV = re.compile(r"[A-Z_][A-Z0-9_]*=\S+")
 WARMUP_S = 30          # a speed theory skips the perf: lines of the loading screens
@@ -99,6 +99,16 @@ def le(path):
     r = t.get("roteiro", "")
     if r and (not re.fullmatch(r"[A-game-A-z0-9._-]+", r) or not os.path.isfile(os.path.join(HERE, "roteiros", r + ".ini"))):
         raise ValueError("roteiro %r: nao ha roteiros/%s.ini" % (r, r))
+    # base: REF (2026-11-06, singapore): the commit that the variants build on, in place of the wt-main HEAD. Only the
+    # tipo runtime, which builds each variant. The ref must name a commit of the wt-main repo (a fetch gives origin/main)
+    if t.get("base"):
+        import subprocess
+        if t["tipo"] != "runtime":
+            raise ValueError("base %r: so no tipo runtime" % t["base"])
+        r = subprocess.run(["git", "-C", os.path.expanduser("~/snx-lab/wt-main"), "rev-parse", "--verify", "--quiet",
+                            t["base"] + "^{commit}"], capture_output=True, text=True)
+        if r.returncode or not re.fullmatch(r"[A-game-A-z0-9._/-]+", t["base"]):
+            raise ValueError("base %r: nao e um commit do repo da wt-main" % t["base"])
     if t.get("save", "novo") != "novo":
         raise ValueError("save %r: so novo" % t["save"])
     t["desempenho"] = t.get("desempenho", "0")
@@ -162,7 +172,7 @@ def le_cmd(nome):
     q = shlex.quote
     print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d TEO_SEGUNDOS=%s TEO_SINAL=%s" % (
         q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"], t.get("segundos", ""), q(t.get("sinal", ""))))
-    print("TEO_ROTEIRO=%s TEO_SAVE=%s" % (q(t.get("roteiro", "")), q(t.get("save", ""))))
+    print("TEO_ROTEIRO=%s TEO_SAVE=%s TEO_BASE=%s" % (q(t.get("roteiro", "")), q(t.get("save", "")), q(t.get("base", ""))))
     print("TEO_VARIANTES=(%s)" % " ".join(q(v) for v in t["variantes"]))
     print("TEO_PASTAS=(%s)" % " ".join(q(pasta(i, v)) for i, v in enumerate(t["variantes"])))
     if t["tipo"] == "app":
@@ -389,6 +399,15 @@ def teste():
             return le(p)
         t = teo_rt("variantes: base | patch:p1 env:SDL_AUDIO_DRIVER=dummy\nsegundos: 180\nsinal: texture of format\n")
         assert t["variantes"] == ["base", "patch:p1 env:SDL_AUDIO_DRIVER=dummy"] and t["segundos"] == "180", t
+        # base: (2026-11-06): a commit of the wt-main repo, only in the tipo runtime
+        t = teo_rt("variantes: base | patch:p1\nbase: HEAD\n")
+        assert t["base"] == "HEAD", t
+        for ruim in ("variantes: base | patch:p1\nbase: nao-e-um-commit\n", "variantes: base | patch:p1\nbase: HEAD;ls\n"):
+            try:
+                teo_rt(ruim)
+                raise AssertionError("aceitou " + ruim)
+            except ValueError:
+                pass
         assert teo_rt("variantes: base | pcs:9f0e2a4,87f97f0\n")["variantes"][1] == "pcs:9f0e2a4,87f97f0"
         for ruim in ("variantes: base | patch:nada\n", "variantes: base | pcs:0x9f0e2a4\n", "variantes: base | env:x\n", "variantes: base | env:A=1\nsegundos: 5\n",
                      "variantes: base | env:A=1\nsinal: (\n"):
@@ -435,10 +454,11 @@ def plano(nome, base=None):
     import subprocess, tempfile
     t = le(os.path.join(DIR, nome + ".txt"))
     base = base or os.path.expanduser("~/snx-lab/wt-main")
-    head = subprocess.run(["git", "-C", base, "log", "-1", "--format=%h %cs"], capture_output=True, text=True).stdout.strip()
+    ref = t.get("base") or "HEAD"   # the base: field, or the tree's HEAD
+    head = subprocess.run(["git", "-C", base, "log", "-1", "--format=%h %cs", ref], capture_output=True, text=True).stdout.strip()
     print("# %s (%s): %s, %d corridas por variante, %s s" % (nome, t["tipo"], t["titulo"], t["corridas"],
                                                              t.get("segundos") or ("90" if t["desempenho"] == "1" else "60")))
-    print("- base do build: %s (%s)" % (base, head or "nao e um repo git"))
+    print("- base do build: %s%s (%s)" % (base, " em " + ref if ref != "HEAD" else "", head or "nao e um repo git"))
     erros = 0
     if t.get("roteiro"):
         rot = os.path.join(HERE, "roteiros", t["roteiro"] + ".ini")
@@ -464,7 +484,7 @@ def plano(nome, base=None):
             with tempfile.TemporaryDirectory() as td:
                 idx = os.path.join(td, "index")
                 env = dict(os.environ, GIT_INDEX_FILE=idx)
-                subprocess.run(["git", "-C", base, "read-tree", "HEAD"], env=env, capture_output=True)
+                subprocess.run(["git", "-C", base, "read-tree", ref], env=env, capture_output=True)
                 for pn in pats:
                     pf = os.path.join(PATCHES, pn + ".patch")
                     r = subprocess.run(["git", "-C", base, "apply", "--cached", pf], env=env, capture_output=True, text=True)

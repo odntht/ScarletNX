@@ -8,6 +8,7 @@
 # and signal traps here, and pendencias() at the start of the next pass after a kill -9 (the markers below).
 TEO_MAC_MARCA=$HERE/testes/.teoria-mac           # "<id> <the copy of the base folder>"
 TEO_IOS_MARCA=$HERE/rodadas-ios/.teoria-pendente # "<id> <the folder with the code and the ini of the phone>"
+TEO_IOS_RT_MARCA=$HERE/rodadas-ios/.teoria-runtime # tipo runtime on the iPhone: the app of a variant is on the phone
 # tipo app (2026-11-06): line 1 the base app (rodadas-ios/.app-ios-pasta), line 2 the app on the iPhone now
 TEO_APP_MARCA=$HERE/rodadas-ios/.teoria-app
 LC_BUNDLE=com.kdt.livecontainer.${TEAM:-}        # LiveContainer, which runs the static app as a guest
@@ -153,6 +154,13 @@ teo_restaura() {
         fi
     fi
     [ "$TARGET" = ios ] && exp_restaura
+    # tipo runtime on the iPhone: the app of the last variant stays on the phone. The mark tells the next pass of the
+    # iPhone to install the app of its base (confere_iphone, testar-iphone.sh)
+    if [ "$TARGET" = ios ] && [ -n "${TEO_IOS_RT_MARCA:-}" ] && [ -e "$TEO_IOS_RT_MARCA" ]; then
+        echo desconhecido > "$RODADAS/.app-ios"
+        rm -f "$TEO_IOS_RT_MARCA"
+        info "Teoria: o app de uma variante ficou no iPhone. A proxima passada do iPhone instala o da base."
+    fi
     # tipo runtime: a wt-test volta limpa, na base (a proxima passada faz o checkout dela)
     [ -n "${TEO_TESTE_SUJO:-}" ] && limpa_teste && TEO_TESTE_SUJO=""
     return 0
@@ -165,7 +173,7 @@ teo_build_runtime() {
     local pasta=$1 kv abi
     shift
     TEO_TESTE_SUJO=1
-    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" ||
+    limpa_teste && git -C "$TESTE" checkout -q --detach "${TEO_BASE:-$(git -C "$SRC" rev-parse HEAD)}" ||
         { erro "Teoria: nao pus a wt-test ($TESTE) na base."; return 1; }
     for kv in "$@"; do
         case $kv in
@@ -184,6 +192,45 @@ teo_build_runtime() {
         nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$pasta/build.txt" 2>&1 < /dev/null ||
         { erro "Teoria: o build de $* falhou ($pasta/build.txt)."; return 1; }
     cp -c "$TESTE/build/macos/scarletnx" "$pasta/scarletnx" || { erro "Teoria: nao guardei o runtime de $*."; return 1; }
+}
+
+# teo_diff_ios PASTA ITENS...: tipo runtime on the iPhone (2026-11-06), the patch:NOME of the ITENS on the base
+# (TEO_BASE, or the HEAD of SRC), as one diff in PASTA/variante.diff. No build here: each install builds the no-JIT app
+# of the diff (teo_app_runtime). A patch that changes the SNX_ABI is refused, because all variants run the same game code
+teo_diff_ios() {
+    local pasta=$1 kv abi
+    shift
+    TEO_TESTE_SUJO=1
+    limpa_teste && git -C "$TESTE" checkout -q --detach "${TEO_BASE:-$(git -C "$SRC" rev-parse HEAD)}" ||
+        { erro "Teoria: nao pus a wt-test ($TESTE) na base."; return 1; }
+    abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    for kv in "$@"; do
+        case $kv in
+        patch:*)
+            git -C "$TESTE" apply --recount "$HERE/teorias/patches/${kv#patch:}.patch" 2>> "$pasta/patch.txt" ||
+                { erro "Teoria: o ${kv#patch:}.patch nao aplica na base ($pasta/patch.txt)."; return 1; } ;;
+        esac
+    done
+    abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    [ "$abi" = "$abi_src" ] || { erro "Teoria: o patch muda o SNX_ABI ($abi_src para $abi). Isso pede o tipo recompile."; return 1; }
+    git -C "$TESTE" diff > "$pasta/variante.diff"
+    limpa_teste
+}
+# teo_app_runtime PASTA LOG: the no-JIT app of PASTA/variante.diff on the base, with the probes of the passes, on the
+# iPhone (instala_base_ios). The first install recompiles the game with the base, the next ones keep that code
+teo_app_runtime() {
+    local pasta=$1 log=$2 rc=0
+    limpa_teste && git -C "$TESTE" checkout -q --detach "${TEO_BASE:-$(git -C "$SRC" rev-parse HEAD)}" ||
+        { erro "Teoria: nao pus a wt-test ($TESTE) na base."; return 1; }
+    wait_machine_free
+    # SRC=TESTE: check_compile.py reads the generated headers of SRC, and a base newer than the wt-main has other ones
+    SNX_IOS_SEM_JIT=1 SNX_IOS_NO_RECOMPILE=${TEO_RT_NOREC:-} SRC=$TESTE instala_base_ios "$TESTE" "$pasta/variante.diff" \
+        > "$log" 2>&1 || rc=1
+    cp "$RODADAS/base-instalada.txt" "${log%.txt}-base.txt" 2>/dev/null
+    : > "$TEO_IOS_RT_MARCA"
+    echo desconhecido > "$RODADAS/.app-ios"
+    [ $rc -eq 0 ] && TEO_RT_NOREC=1
+    return $rc
 }
 
 # teo_ini_ios GID SEGUNDOS KV...: one iPhone run with the keys in the game ini, and the ini of before after it
@@ -239,7 +286,13 @@ etapa_teoria() {
     # o Switch 2 (2026-11-06): so no Mac, com a base, o home e a trava dele (SNX_SW2=1 do testar-teorias.sh, lib/config.sh)
     is_sw2 "$gid" && [ "$TARGET" != macos ] && { erro "Teoria: o Switch 2 roda so no Mac."; return 1; }
     is_sw2 "$gid" && [ "${SNX_SW2:-0}" != 1 ] && { erro "Teoria: um jogo de Switch 2 pede SNX_SW2=1 (rode pelo testar-teorias.sh)."; return 1; }
-    [ "$TEO_TIPO" = runtime ] && [ "$TARGET" != macos ] && { erro "Teoria: o tipo runtime roda so no Mac por enquanto."; return 1; }
+    if [ "$TEO_TIPO" = runtime ] && [ "$TARGET" = ios ]; then
+        # the iPhone (2026-11-06): base, settings and patch:. No env: (the app has no environment of its own) and no
+        # pcs: (the hook needs a recompile of the game with it)
+        for kv in "${TEO_VARIANTES[@]}"; do
+            case " $kv " in *" env:"* | *" pcs:"*) erro "Teoria: no iPhone, o tipo runtime nao tem env: nem pcs: ($kv)."; return 1 ;; esac
+        done
+    fi
     [ "$TEO_TIPO" = app ] && [ "$TARGET" != ios ] && { erro "Teoria: o tipo app roda so no iPhone, nao em $TARGET."; return 1; }
     TEO_RES=$res
     mkdir -p "$res"
@@ -262,7 +315,7 @@ etapa_teoria() {
     if [ "$TARGET" = ios ]; then
         export SNX_IOS_FPS=10
         [ "$TEO_DESEMPENHO" = 1 ] && SNX_IOS_FPS=$lim
-        if [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
+        if [ "$TEO_TIPO" != runtime ] && [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
             erro "Teoria: o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca')). Rode uma passada do iPhone antes."
             return 1
         fi
@@ -315,7 +368,17 @@ etapa_teoria() {
             case " ${TEO_VARIANTES[$i]} " in *" pcs:"*) rt_pcs=1 ;; esac
         done
         [ -n "$rt_pcs" ] && g=$DATA/recompiled/$gid
-        if [ -n "$rt_patch" ]; then
+        if [ "$TARGET" = ios ]; then
+            # one diff for each variant, the base too. The apps come in the runs, one install when the variant changes
+            export SNX_IOS_SEM_JIT=1 SNX_IOS_SEM_SENHA=1
+            TEO_RT_NOREC="" TEO_RT_ATUAL=""
+            for i in "${!TEO_VARIANTES[@]}"; do
+                pasta=$res/${TEO_PASTAS[$i]}; mkdir -p "$pasta"
+                # shellcheck disable=SC2086
+                teo_diff_ios "$pasta" ${TEO_VARIANTES[$i]} || return 1
+            done
+            [ -n "${TEO_TESTE_SUJO:-}" ] && limpa_teste && TEO_TESTE_SUJO=""
+        elif [ -n "$rt_patch" ]; then
             for i in "${!TEO_VARIANTES[@]}"; do
                 pasta=$res/${TEO_PASTAS[$i]}; mkdir -p "$pasta"
                 info "Teoria: o runtime da variante ${TEO_VARIANTES[$i]} (de 2 a 20 minutos)..."
@@ -334,7 +397,7 @@ etapa_teoria() {
     local ordem
     for ((r = 1; r <= TEO_CORRIDAS; r++)); do
         ordem=("${!TEO_VARIANTES[@]}")
-        if [ "$TEO_TIPO" = app ] && [ $((r % 2)) -eq 0 ]; then
+        if { [ "$TEO_TIPO" = app ] || { [ "$TEO_TIPO" = runtime ] && [ "$TARGET" = ios ]; }; } && [ $((r % 2)) -eq 0 ]; then
             ordem=(); for ((i = ${#TEO_VARIANTES[@]} - 1; i >= 0; i--)); do ordem+=("$i"); done
         fi
         for i in "${ordem[@]}"; do
@@ -383,6 +446,17 @@ etapa_teoria() {
                     (PACKS=$L/packs-ios-teorias/$nome/${TEO_PASTAS[$i]} "$L/iphone/push-game-ios.sh" "$gid" --code-only) > "$rd/push.txt" 2>&1 < /dev/null ||
                         { erro "Teoria: o codigo de ${TEO_VARIANTES[$i]} nao foi para o iPhone ($rd/push.txt)."; return 1; }
                     jogar_com_toques "$gid" "$secs"
+                elif [ "$TEO_TIPO" = runtime ]; then
+                    if [ "$TEO_RT_ATUAL" != "$i" ]; then
+                        info "Teoria: o app da variante ${TEO_VARIANTES[$i]} no iPhone (de 3 a 15 minutos)..."
+                        teo_app_runtime "$pasta" "$rd/instalacao.txt" ||
+                            { erro "Teoria: o app de ${TEO_VARIANTES[$i]} nao foi para o iPhone ($rd/instalacao.txt)."; return 1; }
+                        TEO_RT_ATUAL=$i
+                        t_ini=$(date +%s)   # the run starts after the install
+                    fi
+                    local sets=()
+                    for kv in ${TEO_VARIANTES[$i]}; do case $kv in base | patch:*) ;; *) sets+=("$kv") ;; esac; done
+                    if [ ${#sets[@]} -gt 0 ]; then teo_ini_ios "$gid" "$secs" "${sets[@]}"; else jogar_com_toques "$gid" "$secs"; fi
                 elif [ "$TEO_TIPO" = app ]; then
                     teo_app_poe "${TEO_MODOS[$i]}" ||
                         { erro "Teoria: o app do modo ${TEO_MODOS[$i]} nao foi para o iPhone ($res/instalacoes.txt)."; return 1; }

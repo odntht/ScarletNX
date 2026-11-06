@@ -1,6 +1,8 @@
-# Teorias (opcao 7 do menu ScarletNX Etapas)
+# Ideias e testes (opcao 7 do menu ScarletNX Etapas)
 
-Uma teoria e uma ideia para testar: o jogo roda com cada variante, e o relatorio compara as variantes com a base.
+Ate 2026-11-06 a opcao se chamava "Teorias". Os arquivos, a pasta `teorias/` e o `testar-teorias.sh` mantem o nome.
+
+Uma teoria e uma ideia, uma coisa a fazer ou um teste: o jogo roda com cada variante, e o relatorio compara as variantes com a base.
 So relatorio: nada vai ao `MELHORIAS.md`, ao `PATCHES.md` nem a uma branch.
 
 ## O arquivo
@@ -32,6 +34,9 @@ corridas: 5
   jogo novo (`game-A-cutscene`) ou andar pela cidade (`game-A-explore`). O runtime ignora um `script` com mais de 4095 bytes.
 - `save` (opcional, so `novo`): no Mac, cada corrida comeca sem save. O save do lab home sai de lado no comeco da
   passada e volta no fim (tambem no Ctrl+C e na proxima passada depois de um `kill -9`).
+- `base` (opcional, so no tipo `runtime`, 2026-11-06): um commit do repo da wt-main (`3468cf241`, `origin/main`) no
+  lugar do HEAD da wt-main. As variantes compilam nessa base. Serve para uma ideia que precisa de uma main mais nova
+  que a wt-main, sem mover a wt-main.
 - Uma chave de setting que um `patch:` da propria variante cria no `settings.txt` tambem vale (por exemplo
   `vulkan_driver`, da PR #1206, com `patch:pr1206`).
 
@@ -88,7 +93,7 @@ LiveContainer nao entra na conferencia: com ela vencida, as corridas dele saem "
 
 ## O tipo runtime: patch, ambiente e gancho (2026-11-06)
 
-So no Mac (macOS e Switch 2). Cada item de uma variante e um destes:
+No Mac (macOS e Switch 2) e no iPhone. Cada item de uma variante e um destes:
 
 - `base`: nada.
 - `chave=valor`: um setting do runtime, como no tipo `ini`.
@@ -99,6 +104,16 @@ So no Mac (macOS e Switch 2). Cada item de uma variante e um destes:
 - `pcs:ENDERECO[,ENDERECO]`: o gancho da etapa 6d. O build leva o `pcs-at.patch` (`probes/switch2/` no Switch 2), e o
   jogo e recompilado com `SNX_PROBE_PCS` (uns 4 min no game-B). O runtime loga os registradores antes de cada endereco
   (`probe: at pc ...`). As outras variantes rodam com o codigo da base, e o codigo sem o gancho volta no fim.
+
+No iPhone (2026-11-06, singapore):
+
+- So `base`, `chave=valor` e `patch:NOME`. Sem `env:` (o app nao tem ambiente proprio) e sem `pcs:`.
+- Cada variante vira um diff (`variante.diff` na pasta dela). Cada corrida que troca de variante instala o app sem JIT
+  dela (`instala_base_ios` com `SNX_IOS_SEM_JIT=1`), com as probes das passadas. A primeira instalacao recompila o
+  jogo com a base, as outras mantem esse codigo (`SNX_IOS_NO_RECOMPILE=1`). Um patch que muda o `SNX_ABI` e recusado.
+- As corridas vao e voltam (v0 v1, v1 v0), como no tipo `app`, para instalar menos.
+- No fim, `rodadas-ios/.app-ios` fica `desconhecido`: a proxima passada do iPhone instala o app da base dela.
+- Um `chave=valor` vai para o ini do jogo so naquela corrida (`teo_ini_ios`).
 
 ```
 titulo: Switch 2: AudioOut comeca no primeiro append (sem Start)
@@ -117,5 +132,5 @@ setting da variante. As teorias `sw2-*.txt` sao os leads do loading de um jogo d
 
 ## Fora da versao 1
 
-O tipo `branch`, o simulador, o mini-server, o tipo `runtime` no iPhone e a memoria no Mac (o log do Mac nao tem
+O tipo `branch`, o simulador, o mini-server e a memoria no Mac (o log do Mac nao tem
 footprint).
