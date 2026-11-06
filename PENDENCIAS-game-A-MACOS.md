@@ -14,12 +14,16 @@ O relatório completo da noite e da tarde está em
 
 | O quê | Onde | Estado |
 |---|---|---|
-| Port da #812 para a main 57a0e6c69 | `~/snx-lab/wt-812`, branch `lab/xfb-stores-port`, patch `worcester/.context/za60/812-port.diff` | compila, `shader_direct` passa. A árvore tem também a #1206 aplicada só para o teste no KosmicKrisp: tirar antes de um PR |
+| Port da #812 para a main 57a0e6c69, com a correção do controle (testada: 0 avisos, modelos inteiros, cidade a 50 fps nos dois drivers) | `~/snx-lab/wt-812`, branch `lab/xfb-stores-port`, patch `worcester/.context/za60/812-port.diff` | compila, `shader_direct` passa. A árvore tem também a #1206 aplicada só para o teste no KosmicKrisp: tirar antes de um PR |
 | Comparação de dois reports na fila (lab `SNX_LAB_CMPQ`) | `~/snx-lab/wt-60` e `wt-60b`, `release.c` | medido, falta virar mudança de verdade com teste |
 | Merge da combinação (#1267 + #1261/#1269/#1263/#1268) | `~/snx-lab/wt-60b`, branch `lab/combo` | merge sem commit, conflito de `cmd.c` resolvido como a #1267 diz |
 | Correção da #777 com o shader lendo o predicado | `~/snx-lab/wt-777` e `wt-60c` | não ajuda no MoltenVK (GPU a 99%) |
 
 ## Teorias e ideias para testar depois
+
+As ideias 1 a 4 e 6 viraram teorias da opção 7 (`teorias/game-A-*.txt`, dry run com `teorias.py plano NOME`). Elas pedem a
+`wt-main` na main atual: hoje ela está 202 commits atrás, e os patches não aplicam nela.
+
 
 Estas não cabem na opção 7 (ela só troca settings): cada uma precisa de um patch ou de uma branch.
 
