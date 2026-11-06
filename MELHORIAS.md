@@ -1390,7 +1390,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o gerador seguinte deve receber o crash novo que o patch do gerador an
   - categoria: Script
-- **M152**, aberta: A revisão 9b deve julgar o diff e o resultado do jogo com o patch, e não recusar pelos experimentos antigos que não usaram o patch.
+- **M152**, feita (commit f950ee9, pelo pipeline): A revisão 9b deve julgar o diff e o resultado do jogo com o patch, e não recusar pelos experimentos antigos que não usaram o patch.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
   - arquivo: review_patch.py
@@ -2664,3 +2664,39 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - origem: sessao Claude Code
   - chave: sessao:vk-allocs-main
   - categoria: iOS
+- **M292**, aberta: Mandar aos geradores os 2 problemas que a checagem achou no plano, para eles saberem que parte do plano está errada e não voltarem sem patch por um passo que não conseguem seguir.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:8
+  - mudanca: Ler o resultado da checagem do plano da rodada (a lista de problemas) e incluir no prompt de cada gerador uma seção 'problemas conhecidos do plano', com cada problema e o lugar a que ele se refere. Se a checagem não grava a lista num arquivo, gravá-la ao lado do plano.json para o gen_patch.py ler.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar aos geradores os N problemas que a checagem achou no plano, par
+  - categoria: Script
+- **M293**, aberta: Parar os geradores do nível quando o primeiro modelo de cada família (qwen3.8, gpt-oss, qwen3.6) volta sem patch para o mesmo plano, e pedir um plano revisto em vez de gastar os 12 min das 9 chamadas.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:18
+  - mudanca: No laço da etapa 7, contar quantos modelos distintos voltaram sem patch. Quando esse número chega a 3, sem nenhum patch na rodada, sair do laço e chamar de novo o plan.py com a nota 'nenhum gerador conseguiu seguir este plano', em vez de seguir para as variantes restantes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:parar os geradores do nível quando o primeiro modelo de cada família (
+  - categoria: Script
+- **M294**, aberta: O cabeçalho do relatório deve gravar a plataforma, o commit da base e o nível dos geradores da rodada, para comparar rodadas do mesmo jogo sem abrir outros arquivos.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:1
+  - mudanca: Na escrita do cabeçalho do relatorio.md, acrescentar depois do id do jogo a plataforma (macos/ios), o hash curto do commit da base (git rev-parse --short HEAD do workspace da base) e o nível dos geradores que a rodada vai usar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o cabeçalho do relatório deve gravar a plataforma, o commit da base e 
+  - categoria: Script
+- **M295**, aberta: Quando o plano tem problemas na checagem e nenhum gerador devolve patch, a linha PROXIMA deve pedir um plano novo e não subir para o nível 2, porque a causa provável é o plano e não a força dos geradores.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:19
+  - mudanca: Antes de decidir subir de nível, checar se a checagem do plano da rodada teve problemas maiores que zero e se nenhum patch chegou ao teste. Nesse caso, gravar em PROXIMA 'refazer o plano no mesmo nível', com o número de problemas da checagem, e não incrementar o nível.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano tem problemas na checagem e nenhum gerador devolve patc
+  - categoria: Script
