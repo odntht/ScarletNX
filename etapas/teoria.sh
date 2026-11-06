@@ -8,11 +8,113 @@
 # and signal traps here, and pendencias() at the start of the next pass after a kill -9 (the markers below).
 TEO_MAC_MARCA=$HERE/testes/.teoria-mac           # "<id> <the copy of the base folder>"
 TEO_IOS_MARCA=$HERE/rodadas-ios/.teoria-pendente # "<id> <the folder with the code and the ini of the phone>"
+# tipo app (2026-11-06): line 1 the base app (rodadas-ios/.app-ios-pasta), line 2 the app on the iPhone now
+TEO_APP_MARCA=$HERE/rodadas-ios/.teoria-app
+LC_BUNDLE=com.kdt.livecontainer.${TEAM:-}        # LiveContainer, which runs the static app as a guest
+
+# teo_lc_liga GUEST: phone_put and phone_get go to the guest folder GUEST in the container of LiveContainer, for the
+# runs of modo=livecontainer. ~/snx-lab/iphone is read-only, so the two functions get a wrapper here. A read that
+# fails takes the HTTP copy of the log (sink_copy), whose name has no guest folder. Nothing when it is already on
+teo_lc_liga() {
+    declare -F teo_put_orig > /dev/null && return 0
+    eval "teo_put_orig() $(declare -f phone_put | tail -n +2)"
+    eval "teo_get_orig() $(declare -f phone_get | tail -n +2)"
+    TEO_LC_DADOS=$1
+    phone_put() { BUNDLE=$LC_BUNDLE teo_put_orig "$1" "$TEO_LC_DADOS/$2"; }
+    phone_get() { BUNDLE=$LC_BUNDLE teo_get_orig "$TEO_LC_DADOS/$1" "$2" || sink_copy "$1" "$2"; }
+    export SNX_IOS_LC=1 SNX_IOS_LC_DADOS=$1
+}
+# teo_lc_solta: the two functions of before. Nothing when the redirect is off (also in a new shell after a kill -9)
+teo_lc_solta() {
+    declare -F teo_put_orig > /dev/null || return 0
+    eval "phone_put() $(declare -f teo_put_orig | tail -n +2)"
+    eval "phone_get() $(declare -f teo_get_orig | tail -n +2)"
+    unset -f teo_put_orig teo_get_orig
+    unset SNX_IOS_LC SNX_IOS_LC_DADOS TEO_LC_DADOS
+}
+# teo_lc_guest: the data folder of the ScarletNX guest in LiveContainer (Documents/Data/Application/<UUID>), the one
+# folder there that has Library/scarletnx. Nothing and 1 when there is no such folder or more than one
+teo_lc_guest() {
+    local d n=0 g=""
+    for d in $(limite 60 afcclient $(rede) -u "$UDID" --container "$LC_BUNDLE" -- ls Documents/Data/Application 2> /dev/null |
+        grep -E '^[0-9A-Fa-f-]{36}$'); do
+        limite 60 afcclient $(rede) -u "$UDID" --container "$LC_BUNDLE" -- ls "Documents/Data/Application/$d/Library/scarletnx" 2> /dev/null |
+            grep -q -x -E 'config|state' && { n=$((n + 1)); g=Documents/Data/Application/$d; }
+    done
+    [ "$n" = 1 ] && printf '%s\n' "$g"
+}
+teo_marca_app() { printf '%s\n%s\n' "$1" "$2" > "$TEO_APP_MARCA.tmp" && mv "$TEO_APP_MARCA.tmp" "$TEO_APP_MARCA"; }
+# teo_instala APP: the signed app folder APP on the iPhone, 300 s at most. The output goes to the pass folder
+teo_instala() {
+    info "Teoria: instalando $1 no iPhone..."
+    printf '== %s %s\n' "$(date +%H:%M:%S)" "$1" >> "${TEO_RES:-$HERE/rodadas-ios}/instalacoes.txt"
+    limite 300 xcrun devicectl device install app --device "$UDID" "$1" >> "${TEO_RES:-$HERE/rodadas-ios}/instalacoes.txt" 2>&1
+}
+# teo_validade APP FIM: 1 when the profile of the signed app folder APP ends before the epoch FIM (a free profile
+# lasts 7 days)
+teo_validade() {
+    local e t
+    e=$(security cms -D -i "$1/embedded.mobileprovision" 2> /dev/null | plutil -extract ExpirationDate raw -o - - 2> /dev/null)
+    t=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$e" +%s 2> /dev/null) || { erro "Teoria: nao li a validade de $1."; return 1; }
+    [ "$t" -ge "$2" ] || { erro "Teoria: a assinatura de $1 vence em $e, antes do fim da passada. Assine o app de novo."; return 1; }
+}
+# teo_app_checa GID SEGUNDOS: the checks of a tipo app pass, before the first run. It sets TEO_APP_BASE, TEO_APP_JIT,
+# TEO_APP_EST and TEO_LC_GUEST
+teo_app_checa() {
+    local gid=$1 fim m f
+    [ "$TARGET" = ios ] || { erro "Teoria: o tipo app roda so no iPhone, nao em $TARGET."; return 1; }
+    TEO_APP_BASE=$(cat "$RODADAS/.app-ios-pasta" 2> /dev/null)
+    [ -d "$TEO_APP_BASE" ] || {
+        erro "Teoria: nao sei qual app e o da base ($RODADAS/.app-ios-pasta). Uma passada do iPhone escreve o arquivo. Se o app do iPhone e o de JIT mais novo, rode:"
+        erro "  ls -1dt ~/snx-lab/ios-signed/*/scarletnx.app | head -1 > $RODADAS/.app-ios-pasta"
+        return 1; }
+    TEO_APP_JIT=$(ls -1dt "$HOME"/snx-lab/ios-signed/*/scarletnx.app 2> /dev/null | head -1)
+    TEO_APP_EST=$(ls -1dt "$HOME"/snx-lab/ios-signed-static/*/scarletnx.app 2> /dev/null | head -1)
+    fim=$(( $(date +%s) + ${#TEO_MODOS[@]} * TEO_CORRIDAS * ($2 + 150) + 1800 ))   # the runs, their waits, the installs
+    teo_validade "$TEO_APP_BASE" "$fim" || return 1
+    for m in "${TEO_MODOS[@]}"; do
+        case $m in
+        jit) f=$TEO_APP_JIT ;;
+        estatico) f=$TEO_APP_EST ;;
+        *) continue ;;
+        esac
+        [ -n "$f" ] && [ -d "$f" ] || { erro "Teoria: sem o app do modo $m (~/snx-lab/ios-signed$([ "$m" = estatico ] && echo -static)/*/scarletnx.app)."; return 1; }
+        teo_validade "$f" "$fim" || return 1
+    done
+    case " ${TEO_MODOS[*]} " in *" livecontainer "*) ;; *) return 0 ;; esac
+    limite 60 xcrun devicectl device info apps --device "$UDID" --bundle-id "$LC_BUNDLE" 2> /dev/null | grep -q "$LC_BUNDLE" ||
+        { erro "Teoria: o LiveContainer ($LC_BUNDLE) nao esta no iPhone."; return 1; }
+    TEO_LC_GUEST=$(teo_lc_guest) ||
+        { erro "Teoria: nao achei uma pasta so do ScarletNX dentro do LiveContainer (Documents/Data/Application/*/Library/scarletnx)."; return 1; }
+    limite 60 afcclient $(rede) -u "$UDID" --container "$LC_BUNDLE" -- ls "$TEO_LC_GUEST/Documents/recompiled/$gid" 2> /dev/null | grep -q -x "$gid.ini" ||
+        { erro "Teoria: o jogo $gid nao esta no ScarletNX do LiveContainer ($TEO_LC_GUEST/Documents/recompiled/$gid)."; return 1; }
+}
+# teo_app_poe MODO: the app of the mode on the iPhone, and the variables of jogar_com_toques. All modes open with no
+# UI driver: with LiveContainer installed, the free profile has no slot for it. The guest is a static app, so it gets
+# SNX_IOS_SEM_JIT too (the missed code goes to the hints). 1 when an install fails
+teo_app_poe() {
+    local app
+    unset SNX_IOS_SEM_JIT
+    export SNX_IOS_SEM_SENHA=1
+    case $1 in
+    livecontainer) export SNX_IOS_SEM_JIT=1; teo_lc_liga "$TEO_LC_GUEST"; return 0 ;;
+    estatico) export SNX_IOS_SEM_JIT=1; app=$TEO_APP_EST ;;
+    *) app=$TEO_APP_JIT ;;
+    esac
+    [ "$app" = "$(sed -n 2p "$TEO_APP_MARCA" 2> /dev/null)" ] && return 0
+    echo teste > "$RODADAS/.app-ios"
+    # "?" during the install: after a kill -9 in it, the restore does not know the app, and installs the base
+    teo_marca_app "$(sed -n 1p "$TEO_APP_MARCA")" "?"
+    teo_instala "$app" || return 1
+    teo_marca_app "$(sed -n 1p "$TEO_APP_MARCA")" "$app"
+}
+
 
 # teo_restaura: the base state back, from the markers. The Mac marker on any target (it is local), the iPhone marker
 # only on an iPhone pass (it needs the phone)
 teo_restaura() {
-    local id bk g
+    local id bk g base atual
+    teo_lc_solta   # first: the restores below write to the normal app
     if [ -s "$TEO_MAC_MARCA" ]; then
         read -r id bk < "$TEO_MAC_MARCA"
         g=$DATA/recompiled/$id
@@ -32,6 +134,19 @@ teo_restaura() {
             rm -f "$TEO_IOS_MARCA"; info "Teoria: o codigo e o ini de $id no iPhone voltaram aos de antes."
         else
             erro "Teoria: o codigo de $id no iPhone ainda e o de uma variante. A proxima passada do iPhone tenta de novo ($bk)."
+        fi
+    fi
+    # tipo app: the base app back. With .app-ios = base, a later pass of the pipeline installed its own base, and the
+    # marker is old. A failed install keeps the marker for the next iPhone pass
+    if [ "$TARGET" = ios ] && [ -s "$TEO_APP_MARCA" ]; then
+        base=$(sed -n 1p "$TEO_APP_MARCA") atual=$(sed -n 2p "$TEO_APP_MARCA")
+        if [ "$(cat "$RODADAS/.app-ios" 2> /dev/null)" = base ]; then
+            rm -f "$TEO_APP_MARCA"
+        elif [ "$atual" = "$base" ] || teo_instala "$base"; then
+            echo base > "$RODADAS/.app-ios"; rm -f "$TEO_APP_MARCA"; info "Teoria: o app da base voltou ao iPhone ($base)."
+        else
+            teo_marca_app "$base" "?"
+            erro "Teoria: o app da base nao voltou ao iPhone ($base). A proxima passada do iPhone tenta de novo."
         fi
     fi
     [ "$TARGET" = ios ] && exp_restaura
@@ -70,6 +185,7 @@ etapa_teoria() {
     eval "$(python3 -I "$HERE/teorias.py" le "$nome")" || return 1
     case $TARGET in ios | macos) ;; *) erro "Teoria: so iPhone ou macOS na versao 1, nao $TARGET."; return 1 ;; esac
     is_sw2 "$gid" && { erro "Teoria: o Switch 2 fica fora da versao 1."; return 1; }
+    [ "$TEO_TIPO" = app ] && [ "$TARGET" != ios ] && { erro "Teoria: o tipo app roda so no iPhone, nao em $TARGET."; return 1; }
     TEO_RES=$res
     mkdir -p "$res"
     cp "$HERE/teorias/$nome.txt" "$res/teoria.txt"
@@ -97,6 +213,10 @@ etapa_teoria() {
                 phone_get "Documents/recompiled/$gid/$gid.ini" "$res/base-iphone/game.ini" ||
                 { erro "Teoria: nao li o codigo ou o ini de $gid no iPhone."; return 1; }
             printf '%s %s\n' "$gid" "$res/base-iphone" > "$TEO_IOS_MARCA"
+        fi
+        if [ "$TEO_TIPO" = app ]; then
+            teo_app_checa "$gid" "$secs" || return 1
+            teo_marca_app "$TEO_APP_BASE" "$TEO_APP_BASE"
         fi
     elif [ "$TEO_TIPO" = recompile ]; then
         g=$DATA/recompiled/$gid
@@ -127,9 +247,15 @@ etapa_teoria() {
             printf '{"recompile_s": %d, "tamanho_mib": %s}\n' $(( $(date +%s) - t0 )) "$(awk -v k="$tam" 'BEGIN{printf "%.1f", k/1024}')" > "$pasta/variante.json"
         done
     fi
-    # 2. as corridas, alternadas entre as variantes
+    # 2. as corridas, alternadas entre as variantes. O tipo app vai e volta (v0 v1 v2, v2 v1 v0): na virada o mesmo
+    # modo roda duas vezes, e o app nao muda. Com corridas par (teorias.py), a posicao media de cada variante e a mesma
+    local ordem
     for ((r = 1; r <= TEO_CORRIDAS; r++)); do
-        for i in "${!TEO_VARIANTES[@]}"; do
+        ordem=("${!TEO_VARIANTES[@]}")
+        if [ "$TEO_TIPO" = app ] && [ $((r % 2)) -eq 0 ]; then
+            ordem=(); for ((i = ${#TEO_VARIANTES[@]} - 1; i >= 0; i--)); do ordem+=("$i"); done
+        fi
+        for i in "${ordem[@]}"; do
             pasta=$res/${TEO_PASTAS[$i]}; rd=$pasta/r$r; mkdir -p "$rd"
             wait_machine_free
             info "Teoria $nome: corrida $r de $TEO_CORRIDAS, variante ${TEO_VARIANTES[$i]}"
@@ -151,6 +277,14 @@ etapa_teoria() {
                     (PACKS=$L/packs-ios-teorias/$nome/${TEO_PASTAS[$i]} "$L/iphone/push-game-ios.sh" "$gid" --code-only) > "$rd/push.txt" 2>&1 < /dev/null ||
                         { erro "Teoria: o codigo de ${TEO_VARIANTES[$i]} nao foi para o iPhone ($rd/push.txt)."; return 1; }
                     jogar_com_toques "$gid" "$secs"
+                elif [ "$TEO_TIPO" = app ]; then
+                    teo_app_poe "${TEO_MODOS[$i]}" ||
+                        { erro "Teoria: o app do modo ${TEO_MODOS[$i]} nao foi para o iPhone ($res/instalacoes.txt)."; return 1; }
+                    jogar_com_toques "$gid" "$secs"
+                    # os inis que a run usou (o hospede do LiveContainer tem os dele): o relatorio avisa quando diferem
+                    phone_get "Library/scarletnx/config/recompiled/$gid/$gid.ini" "$rd/game.ini" > /dev/null 2>&1 || :
+                    phone_get "Library/scarletnx/config/settings.ini" "$rd/settings.ini" > /dev/null 2>&1 || :
+                    teo_lc_solta
                 else
                     # shellcheck disable=SC2086
                     teo_ini_ios "$gid" "$secs" ${TEO_VARIANTES[$i]}

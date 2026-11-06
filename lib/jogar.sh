@@ -461,7 +461,10 @@ sistema_da_run() {
     local dir=$1 f desde
     # from 3 min before the run (.inicio comes after the launch, and the report of an earlier crash comes at the launch)
     desde=$(date -r $(( $(stat -f %m "$dir/.inicio" 2>/dev/null || date +%s) - 180 )) +%Y-%m-%d_%H%M%S)
-    limite 60 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls Documents/logs 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
+    # o hospede do LiveContainer (teorias tipo app): a pasta dele no container do LiveContainer. O phone_get ja vai la
+    local cont=$BUNDLE pre=""
+    [ -n "${SNX_IOS_LC:-}" ] && cont=$LC_BUNDLE pre=$SNX_IOS_LC_DADOS/
+    limite 60 afcclient $(rede) -u "$UDID" --container "$cont" -- ls "${pre}Documents/logs" 2>/dev/null | grep -E '^metrickit-[0-9_-]+\.json$' |
         while read -r f; do
             [[ "${f#metrickit-}" > "$desde" ]] || continue
             mkdir -p "$dir/metrickit"
@@ -472,10 +475,35 @@ sistema_da_run() {
     [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
     return 0
 }
+# para_apps_ios: fecha o ScarletNX, o LiveContainer (o app estatico como hospede, teorias tipo app, 2026-11-06) e o
+# StikDebug antes de uma run, e confere por ate 30 s que nenhum app do jogo ficou vivo. Dois apps do jogo juntos dividem
+# a memoria e o calor do iPhone, e a run media os dois. Volta 1 com um app do jogo vivo. Uma lista vazia e um devicectl
+# que nao respondeu, nao um app vivo
+para_apps_ios() {
+    local lista p pid i vivo
+    for i in 1 2 3 4 5 6; do
+        [ "$i" -gt 1 ] && sleep 5
+        lista=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
+        [ -n "$lista" ] || return 0
+        vivo=""; printf '%s' "$lista" | grep -qi -E 'scarletnx\.app/scarletnx|livecontainer\.app/' && vivo=1
+        [ "$i" -gt 1 ] && [ -z "$vivo" ] && return 0
+        # a primeira volta fecha tambem o StikDebug, sempre (como antes: a folha da sessao anterior cobria o botao do JIT)
+        for p in 'ScarletNX.app/scarletnx' 'LiveContainer.app/' 'StikDebug.app'; do
+            pid=$(printf '%s' "$lista" | awk -v p="$p" 'index(tolower($0), tolower(p)) {print $1; exit}')
+            [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
+        done
+        [ -z "$vivo" ] && return 0
+    done
+    return 1
+}
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
     local t_ini
     t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
+    # o processo do jogo e o nome dele no log do sistema: o do LiveContainer quando o jogo roda nele (SNX_IOS_LC, as
+    # teorias tipo app). Lidos aqui, nao quando o arquivo carrega: a teoria liga o SNX_IOS_LC no meio da passada
+    local proc=ScarletNX.app/scarletnx nome=scarletnx
+    [ -n "${SNX_IOS_LC:-}" ] && proc=LiveContainer.app/ nome=livecontainer
     ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
@@ -513,11 +541,7 @@ jogar_com_toques() {
         ta=$(date +%s)
     elif [ -n "$sem_senha" ]; then
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
-        local p pid
-        for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
-            pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
-            [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
-        done
+        para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
         # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
         # started left the log of the run before as this run's (2026-11-02, a notice of the setup held the autorun)
@@ -542,7 +566,10 @@ jogar_com_toques() {
         done
         # ta de novo: sem isso o duracao.txt conta a espera das tentativas, e a rodada parece uma morte do app
         ta=$(date +%s)
-        if [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
+        if [ -n "${SNX_IOS_LC:-}" ]; then   # o app estatico como hospede do LiveContainer: o link dele abre o ScarletNX
+            limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" \
+                --payload-url "livecontainer://livecontainer-launch?bundle-name=org.scarletnx.app" "$LC_BUNDLE" > "$dir/jit.log" 2>&1 || :
+        elif [ -n "${SNX_IOS_SEM_JIT:-}" ]; then   # o codigo do jogo esta no app: abre direto, sem o StikDebug
             limite 90 xcrun devicectl device process launch --terminate-existing --device "$UDID" "$BUNDLE" > "$dir/jit.log" 2>&1 || :
         else
         limite 60 xcrun devicectl device process launch --device "$UDID" --payload-url "stikjit://enable-jit?bundle-id=$BUNDLE" "$STIK" \
@@ -552,12 +579,7 @@ jogar_com_toques() {
     info "Abrindo o StikDebug, ligando o JIT e tocando em Games e no jogo (sem toque seu)..."
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
     # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
-    local p
-    for p in 'ScarletNX.app/scarletnx' 'StikDebug.app'; do
-        local pid
-        pid=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk -v p="$p" 'tolower($0) ~ tolower(p) {print $1; exit}')
-        [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
-    done
+    para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
     # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
@@ -594,7 +616,7 @@ jogar_com_toques() {
         # the pid of idevicesyslog itself: it ignores SIGPIPE, so a kill of the grep left it, and the run waited for it
         # (2026-11-03, a preflight of 23 min)
         idevicesyslog $(rede) -u "$UDID" 2>/dev/null \
-            > >(grep -a --line-buffered -i -E 'memorystatus: .*scarletnx|scarletnx.*(exceeded|jetsam|killing|termination reported|Process exited|exited$)|(ReportSystemMemory|ReportCrash).*scarletnx' |
+            > >(grep -a --line-buffered -i -E "memorystatus: .*$nome|$nome.*(exceeded|jetsam|killing|termination reported|Process exited|exited\$)|(ReportSystemMemory|ReportCrash).*$nome" |
                 grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
@@ -626,7 +648,7 @@ jogar_com_toques() {
         while [ $espera_fim -lt 90 ]; do
             lista=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
             [ -n "$lista" ] || { vivo=desconhecido; break; }   # no answer: no death to say
-            printf '%s' "$lista" | grep -qi 'scarletnx.app/scarletnx' || { vivo=""; break; }
+            printf '%s' "$lista" | grep -qiF "$proc" || { vivo=""; break; }
             vivo=1; sleep 5; espera_fim=$((espera_fim + 5))
         done
         if [ -z "$vivo" ]; then
@@ -643,7 +665,7 @@ jogar_com_toques() {
     if [ -n "$slog_pid" ]; then
         sleep 3   # the lines of the kill come a moment after the app's end
         kill "$slog_pid" 2>/dev/null; wait "$slog_pid" 2>/dev/null
-        k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+        k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i "$nome" | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
         # no kill in the live capture of an app that died: the log archive of the phone, from the start of the run
         # (Fernando, 2026-11-03: "poe o 2"). It holds what the live relay drops, as the kill of 15:54 showed. About
         # 35 s and 300 MB for each minute, in a folder that goes at once
@@ -656,9 +678,9 @@ jogar_com_toques() {
                 mkdir -p "$arq/a.logarchive" && tar -xf "$arq/a.tar" -C "$arq/a.logarchive" 2> /dev/null; then
                 rm -f "$arq/a.tar"
                 # the end of the app only: "jetsam" alone takes the priority lists of RunningBoard, many lines each
-                /usr/bin/log show --archive "$arq/a.logarchive" --style compact --predicate 'eventMessage CONTAINS[c] "scarletnx" AND (eventMessage CONTAINS "exceeded mem limit" OR eventMessage CONTAINS "killing_specific_process" OR eventMessage CONTAINS "killed by jetsam" OR eventMessage CONTAINS "termination reported" OR eventMessage CONTAINS "Process exited")' 2> /dev/null |
+                /usr/bin/log show --archive "$arq/a.logarchive" --style compact --predicate "eventMessage CONTAINS[c] \"$nome\" AND (eventMessage CONTAINS \"exceeded mem limit\" OR eventMessage CONTAINS \"killing_specific_process\" OR eventMessage CONTAINS \"killed by jetsam\" OR eventMessage CONTAINS \"termination reported\" OR eventMessage CONTAINS \"Process exited\")" 2> /dev/null |
                     grep -a -E '^[0-9]{4}-' | sed 's/^/[archive] /' >> "$dir/syslog.txt"
-                k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i 'scarletnx' | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
+                k=$(grep -a -i 'memorystatus' "$dir/syslog.txt" | grep -a -i "$nome" | grep -a -i -E 'kill|jetsam|exceeded' | tail -1)
             fi
             rm -rf "$arq"
         fi
@@ -670,7 +692,7 @@ jogar_com_toques() {
         local jt; jt=$(mktemp -d)
         sleep 5   # iOS writes the report some seconds after the kill
         idevicecrashreport $(rede) -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
-        find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i 'scarletnx' {} + 2>/dev/null |
+        find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i "$nome" {} + 2>/dev/null |
             while read -r f; do mkdir -p "$dir/jetsam"; cp "$f" "$dir/jetsam/"; done
         rm -rf "$jt"
         [ -d "$dir/jetsam" ] && info "Relatorio de memoria do iOS: $dir/jetsam/" ||
@@ -685,7 +707,7 @@ jogar_com_toques() {
     if [ ! -f "$dir/parado.txt" ] && [ -s "$dir/game.log" ] && ! grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then
         local procs
         procs=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)
-        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -qi 'ScarletNX.app/scarletnx'; then
+        if [ -n "$procs" ] && ! printf '%s' "$procs" | grep -qiF "$proc"; then
             grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ' > "$dir/parado.txt"
             aviso "O app saiu do iPhone sem FATAL no fim da espera: o sistema o fechou (parado.txt)."
         fi

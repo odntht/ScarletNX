@@ -182,6 +182,7 @@ if [ -d "$T/rodada-teorias" ]; then
         echo "== lista"; tp lista 2>&1 | sed "s|$R/||"
         echo "== le boa"; tp le boa
         echo "== le chave-ruim"; tp le chave-ruim 2>&1
+        echo "== teste (o tipo app)"; tp teste 2>&1
         echo "== medidas, desempenho 1 (sem os 30 s do comeco)"
         cp "$R/run-sintetico.txt" "$TD/run/game.log"; cp "$R/run-sintetico.scan.json" "$TD/run/game.scan.json"
         tp medidas "$TD/run" 1; cat "$TD/run/medidas.json"; echo
@@ -215,7 +216,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
     printf '#!/bin/bash\nd=$DATA/recompiled/$1; shift; echo "variante $*" > "$d/${d##*/}_code.so"\n' > "$TM/here/recompila-mac.sh"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\"}"\n' > "$TM/scan.sh"
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
         export DATA=$TM/data
         HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios
@@ -244,6 +245,69 @@ if [ -d "$T/rodada-teoria-mac" ]; then
         echo "depois de teo_restaura (pendencias): codigo [$(cat "$DATA/recompiled/G/G_code.so")], marca: $([ -e "$TEO_MAC_MARCA" ] && echo sim || echo nao), restos: $(ls "$DATA/recompiled" | tr '\n' ' ')"
     ) > "$OUT/teoria-mac.txt" 2>&1
     compara teoria-mac "$OUT/teoria-mac.txt" "$T/teoria-mac.esperado.txt" || falhas=$((falhas + 1))
+fi
+# a passada de uma teoria tipo app no iPhone (etapas/teoria.sh, 2026-11-06), sem iPhone: o xcrun, o afcclient, o
+# phone_put, o phone_get e o jogo sao stubs. Confere a ordem de ida e volta, as instalacoes, o caminho do hospede do
+# LiveContainer so nas corridas dele, o app da base de volta no fim, e de volta depois de um kill -9
+if [ -d "$T/rodada-teoria-app" ]; then
+    casos=$((casos + 1))
+    TA=$OUT/ta; rm -rf "$TA"; mkdir -p "$TA/here/rodadas-ios" "$TA/home/snx-lab/iphone/runs" "$TA/tools/src/common/cpu/aarch64"
+    mkdir -p "$TA/home/snx-lab/ios-signed/d1/scarletnx.app" "$TA/home/snx-lab/ios-signed-static/d2/scarletnx.app"
+    ln -s "$HERE/teorias.py" "$TA/here/teorias.py"; cp -R "$T/rodada-teoria-app/teorias" "$TA/here/teorias"
+    echo '#define SNX_ABI 17' > "$TA/tools/src/common/cpu/aarch64/cpu.h"
+    printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\", \\"build\\": \\"B1\\"}"\n' > "$TA/scan.sh"; chmod +x "$TA/scan.sh"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
+        HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/snx-lab RODADAS=$TA/here/rodadas-ios
+        TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$RODADAS/.teoria-pendente TEO_APP_MARCA=$RODADAS/.teoria-app
+        LC_BUNDLE=lc.bundle UDID=u BUNDLE=snx.bundle
+        J=$HOME/snx-lab/ios-signed/d1/scarletnx.app E=$HOME/snx-lab/ios-signed-static/d2/scarletnx.app
+        game_id() { echo "$1"; }; is_sw2() { return 1; }; wait_machine_free() { :; }; antes_de_pesar() { :; }
+        info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }; exp_restaura() { :; }
+        limite() { shift; "$@"; }; rede() { :; }; sink_copy() { echo "  sink_copy $1"; return 1; }
+        security() { :; }; plutil() { echo 2099-01-01T00:00:00Z; }
+        afcclient() {
+            case "${*: -1}" in
+            Documents/Data/Application) echo 0A1B2C3D-0000-1111-2222-333344445555 ;;
+            */Library/scarletnx) printf 'config\nstate\n' ;;
+            */Documents/recompiled/G) echo G.ini ;;
+            esac
+        }
+        xcrun() {
+            case "$*" in
+            *"install app"*) echo "  instala ${*: -1}" | sed "s|$HOME/snx-lab/||"; [ -n "${MATA_NA_INSTALACAO:-}" ] && kill -9 $BASHPID ;;
+            *"info apps"*) echo "$LC_BUNDLE" ;;
+            esac
+            return 0
+        }
+        phone_put() { echo "  put $2 ($BUNDLE)"; }
+        phone_get() { echo "  get $1 ($BUNDLE)"; return 1; }
+        N=0
+        jogar_com_toques() {
+            local d; N=$((N + 1)); d=$HOME/snx-lab/iphone/runs/$N-G; mkdir -p "$d"; sleep 1
+            echo "corrida $N: lc [${SNX_IOS_LC:-}] sem_jit [${SNX_IOS_SEM_JIT:-}] sem_senha [${SNX_IOS_SEM_SENHA:-}]"
+            phone_put x Documents/autorun.txt
+            printf '[   0.10] available memory before the first allocation: 4088 MiB\n[  40.00] perf: 30.0 frames a second over 5.0 s (1 shown in all)\n' > "$d/game.log"
+        }
+        estado() { echo "$1: .app-ios $(cat "$RODADAS/.app-ios"), marca: $([ -e "$TEO_APP_MARCA" ] && sed "s|$HOME/snx-lab/||" "$TEO_APP_MARCA" | tr '\n' ' ' || echo nao)"; }
+        echo base > "$RODADAS/.app-ios"
+        echo "== sem o registro do app da base"
+        ( etapa_teoria app G "$TA/res-0" ) 2>&1 | grep -m1 'erro:' | sed "s|$TA/||g"
+        echo "$J" > "$RODADAS/.app-ios-pasta"
+        echo "== 3 modos x 4 corridas"
+        ( etapa_teoria app G "$TA/res" ) 2>&1 | grep -v -E '^  get ' | sed "s|$TA/||g"
+        estado "no fim"
+        echo "instalacoes:"; grep '  instala' "$TA/res/instalacoes.txt"
+        sed -n '/^| `/p;/Aviso/p' "$TA/res/RELATORIO.md"
+        echo "== kill -9 na primeira instalacao"
+        N=0; rm -rf "$HOME/snx-lab/iphone/runs"/*
+        ( ( MATA_NA_INSTALACAO=1; etapa_teoria app G "$TA/res-kill" ) 2>&1 | grep -v -E '^  get ' | sed "s|$TA/||g" ) 2>/dev/null
+        estado "depois do kill"
+        TEO_RES=$TA/res-kill teo_restaura
+        echo "instalacoes:"; grep '  instala' "$TA/res-kill/instalacoes.txt"
+        estado "depois de teo_restaura (pendencias)"
+        echo "redirecao desligada: $(declare -F teo_put_orig > /dev/null && echo nao || echo sim)"
+    ) > "$OUT/teoria-app.txt" 2>&1
+    compara teoria-app "$OUT/teoria-app.txt" "$T/teoria-app.esperado.txt" || falhas=$((falhas + 1))
 fi
 # o hash das probes da base (probes_hash): igual sem mudanca, igual com uma probe que nao vai na base (pcs-at, auto-*),
 # outro com uma probe da base mudada ou nova

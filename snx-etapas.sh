@@ -139,15 +139,21 @@ plataforma() {
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#nomes[@]} ] || continue
             teo=${nomes[$((ESCOLHA - 1))]}
             titulo_mais "$teo"
-            menu "Onde testar a teoria?" "iPhone" "macOS" "Voltar"
-            case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) continue ;; esac
+            eval "$(python3 -I "$HERE/teorias.py" le "$teo")"
+            # o tipo app compara os jeitos de rodar o jogo no iPhone (2026-11-06): so iPhone, e a passada escolhe a senha
+            # e o JIT de cada variante
+            if [ "$TEO_TIPO" = app ]; then
+                alvo=ios
+            else
+                menu "Onde testar a teoria?" "iPhone" "macOS" "Voltar"
+                case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) continue ;; esac
+            fi
             if [ "$alvo" = ios ]; then titulo_mais iOS; else titulo_mais MacOS; fi
             escolhe_jogo || continue
-            eval "$(python3 -I "$HERE/teorias.py" le "$teo")"
             local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90
             info "Estimativa: ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $s s = $(( ${#TEO_VARIANTES[@]} * TEO_CORRIDAS * (s + 60) / 60 )) min com a espera de cada corrida$([ "$TEO_TIPO" = recompile ] && printf ', mais de 4 a 60 min por recompile (o tempo depende do tamanho do jogo)')$([ "$alvo" = ios ] && [ "$TEO_TIPO" = recompile ] && printf ', mais uns 2 min para por o codigo de cada corrida no iPhone')."
             SEM_SENHA="" SEM_JIT=""
-            [ "$alvo" = ios ] && escolhe_senha
+            [ "$alvo" = ios ] && [ "$TEO_TIPO" != app ] && escolhe_senha
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-teorias.sh" "$alvo" "$JOGO" "$teo"
             pausa; continue
         fi

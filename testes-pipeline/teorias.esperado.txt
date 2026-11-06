@@ -1,6 +1,6 @@
 == lista
 teorias: chave-ruim.txt: variante 'nada=1': a chave nada nao esta no settings.txt
-teorias: tipo-ruim.txt: tipo 'x': so ini ou recompile
+teorias: tipo-ruim.txt: tipo 'x': so ini, recompile ou app
 teorias: uma-corrida.txt: corridas '1': pelo menos 3
 boa	Nivel de otimizacao
 saida: 0
@@ -12,6 +12,8 @@ saida: 0
 == le chave-ruim
 teorias: variante 'nada=1': a chave nada nao esta no settings.txt
 saida: 1
+== teste (o tipo app)
+saida: 0
 == medidas, desempenho 1 (sem os 30 s do comeco)
 saida: 0
 {

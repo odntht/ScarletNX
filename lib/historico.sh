@@ -403,7 +403,8 @@ instala_base_ios() {
         erro "O app da base saiu sem os patches (sem -dirty no carimbo): veja $RODADAS/base-instalada.txt."
         rc=1
     fi
-    [ $rc -eq 0 ] && { echo base > "$RODADAS/.app-ios"; printf '%s\n' "$hash" > "$RODADAS/.probes-base"; }
+    # .app-ios-pasta: o app da base que foi para o iPhone, que uma teoria tipo app devolve no fim (2026-11-06)
+    [ $rc -eq 0 ] && { echo base > "$RODADAS/.app-ios"; printf '%s\n' "$hash" > "$RODADAS/.probes-base"; printf '%s\n' "$app" > "$RODADAS/.app-ios-pasta"; }
     return $rc
 }
 # t_falha LOG: o segundo da falha (FATAL, crash ou abort) no log, sem a fracao. Nada sem falha
