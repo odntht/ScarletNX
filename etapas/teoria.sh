@@ -113,6 +113,10 @@ teo_app_poe() {
 # only on an iPhone pass (it needs the phone)
 teo_restaura() {
     local id bk g base atual
+    # save: novo puts the lab's save back (the runs' own saves go)
+    if [ -n "${teo_save_sv:-}" ] && [ -d "$teo_save_sv.teoria-guardado" ]; then
+        rm -rf "$teo_save_sv" && mv "$teo_save_sv.teoria-guardado" "$teo_save_sv"
+    fi
     teo_lc_solta   # first: the restores below write to the normal app
     if [ -s "$TEO_MAC_MARCA" ]; then
         read -r id bk < "$TEO_MAC_MARCA"
@@ -250,6 +254,9 @@ etapa_teoria() {
     [ "$TEO_DESEMPENHO" = 1 ] && secs=90 lim=${SNX_TEO_FPS:-0}
     [ -n "${TEO_SEGUNDOS:-}" ] && secs=$TEO_SEGUNDOS
     export SNX_JOGA=1
+    # roteiro: NAME and save: novo (2026-11-06, worcester): the theory's own input, and runs with no save on the Mac
+    if [ -n "${TEO_ROTEIRO:-}" ]; then export SNX_ROTEIRO=$HERE/roteiros/$TEO_ROTEIRO.ini; else unset SNX_ROTEIRO; fi
+    teo_save_sv="${LAB_HOME:-$HOME/snx-lab/home}/Library/Application Support/scarletnx/save"
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
     info "Teoria $nome ($TEO_TITULO): $TARGET, $gid, ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $secs s"
     if [ "$TARGET" = ios ]; then
@@ -335,6 +342,15 @@ etapa_teoria() {
             wait_machine_free
             info "Teoria $nome: corrida $r de $TEO_CORRIDAS, variante ${TEO_VARIANTES[$i]}"
             t_ini=$(date +%s); dir=""
+            if [ "$TARGET" = macos ] && [ "${TEO_SAVE:-}" = novo ]; then
+                # the lab's save goes aside one time for the pass (teo_restaura puts it back), and each run's own is removed
+                case $teo_save_sv in */scarletnx/save) ;; *) erro "Teoria: o caminho do save e estranho: $teo_save_sv"; return 1 ;; esac
+                if [ -d "$teo_save_sv" ] && [ ! -e "$teo_save_sv.teoria-guardado" ]; then mv "$teo_save_sv" "$teo_save_sv.teoria-guardado"
+                else rm -rf "$teo_save_sv"; fi
+            fi
+            # carga.txt (off with SNX_TEO_CARGA=0, as testa-pipeline does): the time, the load and the GPU's use in % (IOAccelerator, Apple) every 5 s of the run
+            [ "${SNX_TEO_CARGA:-1}" = 0 ] || ( while :; do echo "$(date +%s) $(sysctl -n vm.loadavg | awk '{print $2}') $(ioreg -r -d 1 -c IOAccelerator 2>/dev/null | grep -o '"Device Utilization %"=[0-9]*' | head -1 | cut -d= -f2)"; sleep 5; done ) > "$rd/carga.txt" 2>/dev/null &
+            teo_carga_pid=$!
             if [ "$TARGET" = macos ]; then
                 extra=(--fps_limit=$lim)
                 if [ "$TEO_TIPO" = recompile ]; then
@@ -397,6 +413,7 @@ etapa_teoria() {
             else
                 aviso "Teoria: a corrida $r de ${TEO_VARIANTES[$i]} nao deu log novo. Ela conta como sem valor."
             fi
+            kill "$teo_carga_pid" 2>/dev/null; wait "$teo_carga_pid" 2>/dev/null
             python3 -I "$HERE/teorias.py" medidas "$rd" "$TEO_DESEMPENHO" "${TEO_SINAL:-}" > /dev/null
         done
     done

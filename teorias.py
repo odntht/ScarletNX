@@ -29,7 +29,7 @@ DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
 # the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
 SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
     os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2"))
-CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal"}
+CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save"}
 PATCHES = os.path.join(DIR, "patches")
 ENV = re.compile(r"[A-Z_][A-Z0-9_]*=\S+")
 WARMUP_S = 30          # a speed theory skips the perf: lines of the loading screens
@@ -52,6 +52,18 @@ def chaves_validas():
         except OSError:
             pass
     return ks    # None with no settings.txt: no check of the keys
+
+
+def chaves_dos_patches(variante):
+    """The settings keys that the patch: items of a variant add (lines '+    key NAME' of their settings.txt hunks)."""
+    ks = set()
+    for kv in variante.split():
+        if kv.startswith("patch:"):
+            try:
+                ks |= set(re.findall(r"^\+\s+key\s+(\S+)", open(os.path.join(PATCHES, kv[6:] + ".patch"), encoding="utf-8").read(), re.M))
+            except OSError:
+                pass
+    return ks
 
 
 def pasta(i, variante):
@@ -82,6 +94,13 @@ def le(path):
             re.compile(t["sinal"])
         except re.error as e:
             raise ValueError("sinal %r: %s" % (t["sinal"], e))
+    # roteiro: NAME (2026-11-06, worcester): roteiros/NAME.ini in place of the game's own roteiro, for a theory that
+    # needs its own input (a cutscene from a new game, a walk through a scene). save: novo: every run starts with no save
+    r = t.get("roteiro", "")
+    if r and (not re.fullmatch(r"[A-game-A-z0-9._-]+", r) or not os.path.isfile(os.path.join(HERE, "roteiros", r + ".ini"))):
+        raise ValueError("roteiro %r: nao ha roteiros/%s.ini" % (r, r))
+    if t.get("save", "novo") != "novo":
+        raise ValueError("save %r: so novo" % t["save"])
     t["desempenho"] = t.get("desempenho", "0")
     if t["desempenho"] not in ("0", "1"):
         raise ValueError("desempenho %r: so 0 ou 1" % t["desempenho"])
@@ -121,7 +140,8 @@ def le(path):
             k, sep, val = kv.partition("=")
             if not sep or not k or not val:
                 raise ValueError("variante %r: cada item e chave=valor" % v)
-            if chaves is not None and k not in chaves:
+            # a key that one of this variant's own patches adds to settings.txt counts too (2026-11-06, worcester)
+            if chaves is not None and k not in chaves and k not in chaves_dos_patches(v):
                 raise ValueError("variante %r: a chave %s nao esta no settings.txt" % (v, k))
     t["variantes"] = vs
     return t
@@ -142,6 +162,7 @@ def le_cmd(nome):
     q = shlex.quote
     print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d TEO_SEGUNDOS=%s TEO_SINAL=%s" % (
         q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"], t.get("segundos", ""), q(t.get("sinal", ""))))
+    print("TEO_ROTEIRO=%s TEO_SAVE=%s" % (q(t.get("roteiro", "")), q(t.get("save", ""))))
     print("TEO_VARIANTES=(%s)" % " ".join(q(v) for v in t["variantes"]))
     print("TEO_PASTAS=(%s)" % " ".join(q(pasta(i, v)) for i, v in enumerate(t["variantes"])))
     if t["tipo"] == "app":
@@ -209,6 +230,16 @@ def medidas(rundir, desemp, sinal=""):
          "falha": falha, "sem_log": not os.path.exists(log)}
     if rs:
         d["sinal"] = nsinal
+    try:
+        ls = [l.split() for l in open(os.path.join(rundir, "carga.txt"))]
+        cs = [float(x[1]) for x in ls if len(x) >= 2]
+        gs = [float(x[2]) for x in ls if len(x) >= 3]
+        if cs:
+            d["carga"] = round(sum(cs) / len(cs), 1)
+        if gs:
+            d["gpu_pct"] = round(sum(gs) / len(gs))
+    except (OSError, ValueError):
+        pass
     # tipo app (2026-11-06): the build and the inis of the run, so that the report can warn about two builds or two inis
     inis = [os.path.join(rundir, n) for n in ("game.ini", "settings.ini") if os.path.exists(os.path.join(rundir, n))]
     if mem0 is not None or scan.get("build") or inis:
@@ -267,8 +298,8 @@ def relatorio(d):
            "- tipo: %s, desempenho: %s, corridas por variante: %d" % (t["tipo"], t["desempenho"], t["corridas"]),
            "- a base e a primeira variante. Uma celula so ganha marca com %d corridas boas nos dois lados, faixas que "
            "nao se cruzam e uma diferenca de %d%% no fps ou %d MiB no footprint" % (MIN_BOAS, FPS_PCT, FP_MIB), "",
-           "| variante | corridas | fps | vs base | footprint pico (MiB) | vs base | falhas | recompile (s) | codigo (MiB) |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "| variante | corridas | fps | vs base | footprint pico (MiB) | vs base | falhas | recompile (s) | codigo (MiB) | carga |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     app = t["tipo"] == "app"
     if app:
         out[-2] += " build | memoria no inicio (MiB) |"
@@ -288,9 +319,10 @@ def relatorio(d):
             falhas = "%d/%d (%s%s)" % (len(fal), n, fal[0]["outcome"], ", aos " + ", ".join("%d s" % x for x in ts) if ts else "")
         else:
             falhas = "0/%d" % n
-        out.append("| `%s` | %d (fps em %d) | %s | %s | %s | %s | %s | %s | %s |" % (
+        cg = [m["carga"] for m in ms if m.get("carga") is not None]
+        out.append("| `%s` | %d (fps em %d) | %s | %s | %s | %s | %s | %s | %s | %s |" % (
             v, n, len(fps), faixa(fps), vf, faixa(fp) if fp else "sem valor", vm, falhas,
-            meta.get("recompile_s", "-"), meta.get("tamanho_mib", "-")) + (
+            meta.get("recompile_s", "-"), meta.get("tamanho_mib", "-"), (faixa(cg) if cg else "-") + (" (GPU %s%%)" % faixa(gp) if (gp := [m["gpu_pct"] for m in ms if m.get("gpu_pct") is not None]) else "")) + (
             " %s | %s |" % (", ".join(sorted({m["build"] for m in ms if m.get("build")})) or "-",
                             faixa([m["memoria_inicio_mib"] for m in ms if m.get("memoria_inicio_mib") is not None]))
             if app else "") + (
@@ -378,7 +410,72 @@ def teste():
         with contextlib.redirect_stdout(io.StringIO()):
             relatorio(res2)
         r = open(os.path.join(res2, "RELATORIO.md")).read()
-        assert "| codigo (MiB) | sinal | vs base |" in r and "**MAIS ALTO +6.0** |" in r, r
+        assert "| codigo (MiB) | carga | sinal | vs base |" in r and "**MAIS ALTO +6.0** |" in r, r
+        # roteiro, save and carga (2026-11-06, worcester)
+        rot = [f[:-4] for f in os.listdir(os.path.join(HERE, "roteiros")) if f.endswith(".ini")]
+        if rot:
+            t = teo_rt("variantes: base | env:A=1\nroteiro: %s\nsave: novo\n" % rot[0])
+            assert t.get("roteiro") == rot[0] and t.get("save") == "novo", t
+        for ruim in ("variantes: base | env:A=1\nroteiro: nao-existe\n", "variantes: base | env:A=1\nsave: velho\n"):
+            try:
+                teo_rt(ruim)
+                raise AssertionError("aceitou: %r" % ruim)
+            except ValueError:
+                pass
+        os.makedirs(os.path.join(d, "rc"), exist_ok=True)
+        open(os.path.join(d, "rc", "carga.txt"), "w").write("1 4.0 50\n2 6.0 70\n")
+        mc = medidas(os.path.join(d, "rc"), "0")
+        assert mc.get("carga") == 5.0 and mc.get("gpu_pct") == 60, mc
+
+
+def plano(nome, base=None):
+    """The dry run of a theory (2026-11-06, worcester): what each variant would do, with no build and no game. It checks
+    that each variant's patches apply in order on the base tree (git apply --check on a scratch copy of the index), that
+    its settings keys exist, and that its roteiro fits the runtime's 4095 bytes of script. Returns the number of problems."""
+    import subprocess, tempfile
+    t = le(os.path.join(DIR, nome + ".txt"))
+    base = base or os.path.expanduser("~/snx-lab/wt-main")
+    head = subprocess.run(["git", "-C", base, "log", "-1", "--format=%h %cs"], capture_output=True, text=True).stdout.strip()
+    print("# %s (%s): %s, %d corridas por variante, %s s" % (nome, t["tipo"], t["titulo"], t["corridas"],
+                                                             t.get("segundos") or ("90" if t["desempenho"] == "1" else "60")))
+    print("- base do build: %s (%s)" % (base, head or "nao e um repo git"))
+    erros = 0
+    if t.get("roteiro"):
+        rot = os.path.join(HERE, "roteiros", t["roteiro"] + ".ini")
+        sc = next((l.split("=", 1)[1].strip() for l in open(rot, encoding="utf-8") if l.startswith("script=")), "")
+        ok = 0 < len(sc) <= 4095
+        erros += not ok
+        print("- roteiro: %s, script de %d bytes (%s)" % (rot, len(sc), "cabe" if ok else "PASSA DE 4095: o runtime ignora"))
+    else:
+        print("- roteiro: o do jogo (roteiros/<title ID>.ini)")
+    print("- save: %s" % ("novo em cada corrida (o save do lab fica de lado na passada)" if t.get("save") else "o do lab"))
+    if t.get("sinal"):
+        print("- sinal: %s" % t["sinal"])
+    for i, v in enumerate(t["variantes"]):
+        items = v.split()
+        pats = [x[6:] for x in items if x.startswith("patch:")]
+        envs = [x[4:] for x in items if x.startswith("env:")]
+        sets = ["--" + x for x in items if "=" in x and not x.startswith(("env:", "patch:", "pcs:"))]
+        print("\n## v%d: `%s`%s" % (i, v, " (base)" if i == 0 else ""))
+        print("- runtime: %s" % ("build da wt-test com %s" % ", ".join(pats) if pats else "o da base"))
+        print("- settings: %s" % (" ".join(sets) or "nenhum"))
+        print("- ambiente: %s" % (" ".join(envs) or "nenhum"))
+        if pats:
+            with tempfile.TemporaryDirectory() as td:
+                idx = os.path.join(td, "index")
+                env = dict(os.environ, GIT_INDEX_FILE=idx)
+                subprocess.run(["git", "-C", base, "read-tree", "HEAD"], env=env, capture_output=True)
+                for pn in pats:
+                    pf = os.path.join(PATCHES, pn + ".patch")
+                    r = subprocess.run(["git", "-C", base, "apply", "--cached", pf], env=env, capture_output=True, text=True)
+                    if r.returncode:
+                        erros += 1
+                        why = (r.stderr.strip().splitlines() or ["?"])[0]
+                        print("- patch %s: NAO APLICA na base (%s)" % (pn, why))
+                        break
+                    print("- patch %s: aplica" % pn)
+    print("\n%s" % ("Pronta para rodar." if not erros else "%d problema(s): a passada para nisso." % erros))
+    return erros
 
 
 def main(a):
@@ -391,6 +488,8 @@ def main(a):
             medidas(*a[1:])
         elif a[:1] == ["relatorio"] and len(a) == 2:
             relatorio(a[1])
+        elif a[:1] == ["plano"] and len(a) in (2, 3):
+            return 1 if plano(*a[1:]) else 0
         elif a == ["teste"]:
             teste()
         else:

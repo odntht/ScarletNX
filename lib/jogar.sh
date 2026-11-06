@@ -183,10 +183,12 @@ jogar_mac() {
         for ((t = 6000; t < ${2:-60} * 1000 - 3000; t += 3000)); do toques="${toques:+$toques,}$t:1"; done
     fi
     # SNX_JOGA=1 (o exploratorio jogando sozinho): o roteiro do jogo, os botoes e o nome, como no iPhone (2026-11-02)
-    if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$HERE/roteiros/$1.ini" ]; then
-        toques=$(grep -m1 '^script=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
-        nome=$(grep -m1 '^tipo=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
-        press=$(grep -m1 '^press=' "$HERE/roteiros/$1.ini" | cut -d= -f2-)
+    # SNX_ROTEIRO (a theory's roteiro: field, 2026-11-06): that file in place of the game's own
+    local rot=${SNX_ROTEIRO:-$HERE/roteiros/$1.ini}
+    if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$rot" ]; then
+        toques=$(grep -m1 '^script=' "$rot" | cut -d= -f2-)
+        nome=$(grep -m1 '^tipo=' "$rot" | cut -d= -f2-)
+        press=$(grep -m1 '^press=' "$rot" | cut -d= -f2-)
         press=${press:-300}
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a

@@ -27,7 +27,22 @@ corridas: 5
 - `sinal` (opcional): uma regex. Cada corrida conta as linhas do game.log que casam, e o relatorio compara a conta com
   a da base. Serve para medir progresso, como as texturas e os shaders novos de uma cena depois do loading.
 
+- `roteiro` (opcional, 2026-11-06): o nome de um `roteiros/NOME.ini` (os campos `script=`, `press=` e `tipo=`), no
+  lugar do roteiro do jogo. Serve para uma teoria que precisa da propria entrada, como chegar na cutscene a partir de um
+  jogo novo (`game-A-cutscene`) ou andar pela cidade (`game-A-explore`). O runtime ignora um `script` com mais de 4095 bytes.
+- `save` (opcional, so `novo`): no Mac, cada corrida comeca sem save. O save do lab home sai de lado no comeco da
+  passada e volta no fim (tambem no Ctrl+C e na proxima passada depois de um `kill -9`).
+- Uma chave de setting que um `patch:` da propria variante cria no `settings.txt` tambem vale (por exemplo
+  `vulkan_driver`, da PR #1206, com `patch:pr1206`).
+
+Toda corrida grava `carga.txt` (a carga e o uso da GPU a cada 5 s), e o relatorio mostra a coluna `carga`, porque
+outras sessoes no mesmo Mac mudam o fps. `SNX_TEO_CARGA=0` desliga.
+
 `python3 teorias.py lista` mostra as teorias validas e o erro de cada uma que nao e.
+
+`python3 teorias.py plano NOME [ARVORE]` e o teste a seco de uma teoria, sem build e sem jogo: o que cada variante faria
+(o runtime, os settings, o ambiente, o roteiro e o save), se os patches de cada variante aplicam em ordem na arvore
+(a `wt-main` por padrao) e se o roteiro cabe nos 4095 bytes. Sai com 1 quando a passada pararia.
 
 ## A passada
 

@@ -217,7 +217,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\"}"\n' > "$TM/scan.sh"
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
     (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
-        export DATA=$TM/data
+        export DATA=$TM/data SNX_TEO_CARGA=0
         HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios
         game_id() { echo "$1"; }; is_sw2() { return 1; }; wait_machine_free() { :; }; antes_de_pesar() { :; }
@@ -257,7 +257,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
     echo '#define SNX_ABI 17' > "$TA/tools/src/common/cpu/aarch64/cpu.h"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\", \\"build\\": \\"B1\\"}"\n' > "$TA/scan.sh"; chmod +x "$TA/scan.sh"
     (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
-        HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/snx-lab RODADAS=$TA/here/rodadas-ios
+        export SNX_TEO_CARGA=0; HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/snx-lab RODADAS=$TA/here/rodadas-ios
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$RODADAS/.teoria-pendente TEO_APP_MARCA=$RODADAS/.teoria-app
         LC_BUNDLE=lc.bundle UDID=u BUNDLE=snx.bundle
         J=$HOME/snx-lab/ios-signed/d1/scarletnx.app E=$HOME/snx-lab/ios-signed-static/d2/scarletnx.app

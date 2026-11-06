@@ -32,9 +32,9 @@ instalacoes:
   instala ios-signed/d1/scarletnx.app
   instala ios-signed-static/d2/scarletnx.app
   instala ios-signed/d1/scarletnx.app
-| `modo=jit` | 4 (fps em 4) | 30.0 (30.0-30.0) | base | sem valor | base | 0/4 | - | - | B1 | 4088.0 (4088.0-4088.0) |
-| `modo=estatico` | 4 (fps em 4) | 30.0 (30.0-30.0) | dentro do ruido | sem valor | - | 0/4 | - | - | B1 | 4088.0 (4088.0-4088.0) |
-| `modo=livecontainer` | 4 (fps em 4) | 30.0 (30.0-30.0) | dentro do ruido | sem valor | - | 0/4 | - | - | B1 | 4088.0 (4088.0-4088.0) |
+| `modo=jit` | 4 (fps em 4) | 30.0 (30.0-30.0) | base | sem valor | base | 0/4 | - | - | - | B1 | 4088.0 (4088.0-4088.0) |
+| `modo=estatico` | 4 (fps em 4) | 30.0 (30.0-30.0) | dentro do ruido | sem valor | - | 0/4 | - | - | - | B1 | 4088.0 (4088.0-4088.0) |
+| `modo=livecontainer` | 4 (fps em 4) | 30.0 (30.0-30.0) | dentro do ruido | sem valor | - | 0/4 | - | - | - | B1 | 4088.0 (4088.0-4088.0) |
 == kill -9 na primeira instalacao
 corrida 1: lc [] sem_jit [] sem_senha [1]
   put Documents/autorun.txt (snx.bundle)
