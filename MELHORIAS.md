@@ -1204,7 +1204,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Guardar o nome base do modelo (antes do sufixo -t0.5 ou -t0.8) que voltou sem patch. Antes de chamar a próxima variante, checar essa lista e pular a variante com uma linha no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois que uma variante de temperatura de um modelo volta sem patch, p
-- **M149**, aberta: Cada gerador deve ter um limite de tempo, porque cada chamada do qwen3.8 levou mais de 1 hora e as três juntas gastaram mais de 3 horas sem patch.
+- **M149**, feita (sessao Claude Code, 2026-11-06: SNX_GERADOR_LIMITE, 900 s para o gerador inteiro): Cada gerador deve ter um limite de tempo, porque cada chamada do qwen3.8 levou mais de 1 hora e as três juntas gastaram mais de 3 horas sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
   - arquivo: gen_patch.py
@@ -1748,7 +1748,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
-- **M217**, aberta: Os 9 geradores terminam sem patch quase exatamente 120 s depois do anterior, o que parece um limite de tempo que corta a resposta; a linha deve dizer quando a chamada estourou o limite, e o limite dos modelos locais deve ser maior.
+- **M217**, feita (sessao Claude Code, 2026-11-06: SNX_GERADOR_LIMITE, 900 s para o gerador inteiro): Os 9 geradores terminam sem patch quase exatamente 120 s depois do anterior, o que parece um limite de tempo que corta a resposta; a linha deve dizer quando a chamada estourou o limite, e o limite dos modelos locais deve ser maior.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
   - arquivo: gen_patch.py

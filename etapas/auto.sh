@@ -565,6 +565,13 @@ PY
             fi
             # Fernando, 2026-10-31: 106 respostas sem diff, muitas com o mecanismo em texto. O mesmo gerador recebe a
             # resposta dele e escreve so o diff, uma vez. O texto vai para tentativas.txt, para o gerador seguinte
+            # M217: a generator that reached its time limit gets no second call, and the line says so
+            local limite_txt
+            [ "$(stat -f %m "$RUN/patch-reply.md" 2>/dev/null || echo 0)" -ge "$T0" ] &&
+                limite_txt=$(grep -m1 '^no answer: the generator time limit' "$RUN/patch-reply.md" 2>/dev/null) || limite_txt=""
+            if [ -n "$limite_txt" ] && ! novo patch.diff; then
+                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: })"; continue
+            fi
             if ! novo patch.diff && [ -s "$RUN/patch-reply.md" ] && [ "$(stat -f %m "$RUN/patch-reply.md")" -ge "$T0" ]; then
                 { printf '## %s, %s: sem diff. A analise que ele escreveu:\n' "$(date '+%H:%M')" "$modelo"
                   grep -v '^[[:space:]]*$' "$RUN/patch-reply.md" | head -25; printf '\n'; } >> "$RUN/tentativas.txt"

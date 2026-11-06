@@ -7,8 +7,39 @@
 # diffs of the generators did not apply in the night of 11-02. The blocks become the unified diff that the next steps
 # read (repair_diff.blocks_to_diff), and a ```diff block is the fallback.
 # Env: SNX_TEMPERATURA (the temperature of a local model, 0.2), SNX_GEN_RESPOSTA (a file with an answer, in place of
-# the model, for testa-pipeline.sh).
-import json, os, re, subprocess, sys, urllib.request
+# the model, for testa-pipeline.sh), SNX_GERADOR_LIMITE (the time limit of this generator in seconds, 900, 0 for none).
+import json, os, re, signal, subprocess, sys, urllib.request
+
+# M149, M217: one time limit for the whole generator, all its calls and retries. On 2026-11-05 each call of qwen3.8
+# took more than 1 hour, and 3 calls took more than 3 hours with no patch. The limit is a BaseException, so the
+# "except OSError" of the model calls does not take it for a failed call and ask the next model. subprocess.run kills
+# its child (opencode, claude) when the exception goes through it.
+# shortcut: subprocess.run kills only its direct child, not the grandchildren of opencode. The old per-call timeout
+# has the same limit. Upgrade to a process group in oc.py if orphan model processes show up after a limit
+LIMITE = int(os.environ.get("SNX_GERADOR_LIMITE", "900") or 0)
+LIMITE_TEXTO = "no answer: the generator time limit of %d s (SNX_GERADOR_LIMITE)"
+
+
+class _Limite(BaseException):
+    pass
+
+
+def _alarme(_sig, _frame):
+    raise _Limite()
+
+
+def _fim_do_limite(tipo, valor, tb):
+    if not issubclass(tipo, _Limite):
+        return sys.__excepthook__(tipo, valor, tb)
+    if len(sys.argv) > 2 and os.path.isdir(sys.argv[2]):
+        open(os.path.join(sys.argv[2], "patch-reply.md"), "w").write(LIMITE_TEXTO % LIMITE + "\n")
+    print("gen_patch.py: " + LIMITE_TEXTO % LIMITE, file=sys.stderr)
+
+
+if LIMITE > 0 and not os.environ.get("SNX_GEN_RESPOSTA"):
+    sys.excepthook = _fim_do_limite
+    signal.signal(signal.SIGALRM, _alarme)
+    signal.alarm(LIMITE)
 
 
 

@@ -456,6 +456,18 @@ printf '\n\n' > "$av/desistidos.txt"
     echo "[$(bash -c '. "$1/lib/jogar.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av")]"; } > "$OUT/alvo-vazio.txt" 2>&1
 printf '%s\n' "texture format 0 at image" "[]" > "$OUT/alvo-vazio.esperado"
 compara alvo-vazio "$OUT/alvo-vazio.txt" "$OUT/alvo-vazio.esperado" || falhas=$((falhas + 1))
+# M149, M217: o limite de tempo do gerador inteiro (SNX_GERADOR_LIMITE) corta um modelo que nao responde
+if [ -d "$T/rodada-blocos" ]; then
+    casos=$((casos + 1))
+    gl=$OUT/gl; rm -rf "$gl"; mkdir -p "$gl/bin" "$gl/w/run"; cp -R "$T/rodada-blocos/src" "$gl/w/src"; git -C "$gl/w" init -q
+    cp "$T/rodada-blocos/scan.json" "$T/rodada-blocos/analysis.json" "$gl/w/run/"
+    printf '#!/bin/sh\nexec sleep 30\n' > "$gl/bin/opencode"; chmod +x "$gl/bin/opencode"
+    t0=$(date +%s)
+    PATH=$gl/bin:$PATH SNX_GERADOR_LIMITE=2 SNX_OC_MODEL=teste/x python3 -I -B "$HERE/gen_patch.py" teste/x "$gl/w/run" "$gl/w" src/nx/ring.c > /dev/null 2>&1
+    { cat "$gl/w/run/patch-reply.md"; [ $(( $(date +%s) - t0 )) -lt 10 ] && echo "cortou antes de 10 s"; } > "$OUT/limite.txt" 2>&1
+    printf '%s\n' "no answer: the generator time limit of 2 s (SNX_GERADOR_LIMITE)" "cortou antes de 10 s" > "$OUT/limite.esperado"
+    compara limite-gerador "$OUT/limite.txt" "$OUT/limite.esperado" || falhas=$((falhas + 1))
+fi
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
 if [ -f "$HERE/gen_patch.py" ]; then
