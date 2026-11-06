@@ -228,7 +228,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
             c=$(cat "$DATA/recompiled/$1/$1_code.so"); case "$c $*" in *opt=s* | *resolution=0.5*) fps=60 ;; esac
             echo "corrida $N: codigo [$c] args [${*:4}]"
             printf '[  40.00] perf: %s frames a second over 5.0 s (1 shown in all)\n' "$fps" > "$d/game.log"
-            [ "$N" = "${MATA_NA:-0}" ] && kill -9 $BASHPID
+            [ "$N" = "${MATA_NA:-0}" ] && sh -c 'kill -9 $PPID'
             return 0
         }
         echo "== recompile, 2 variantes x 3 corridas"
@@ -276,7 +276,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
         }
         xcrun() {
             case "$*" in
-            *"install app"*) echo "  instala ${*: -1}" | sed "s|$HOME/snx-lab/||"; [ -n "${MATA_NA_INSTALACAO:-}" ] && kill -9 $BASHPID ;;
+            *"install app"*) echo "  instala ${*: -1}" | sed "s|$HOME/snx-lab/||"; [ -n "${MATA_NA_INSTALACAO:-}" ] && sh -c 'kill -9 $PPID' ;;
             *"info apps"*) echo "$LC_BUNDLE" ;;
             esac
             return 0
