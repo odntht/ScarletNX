@@ -2613,7 +2613,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: sessao:roteiro-script-4095
   - categoria: Script
 
-- **M288**, aberta: as probes sempre ligadas audio-session, page-at-crash e vm-faults nao aplicam na main de agora
+- **M288**, descartada (duplicada da M278, que tem o mesmo defeito): as probes sempre ligadas audio-session, page-at-crash e vm-faults nao aplicam na main de agora
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, singapore)
   - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
@@ -2623,7 +2623,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: sessao:probes-main-3468cf241
   - categoria: iOS
 
-- **M289**, aberta: o runner de UI do iPhone (device-test.sh) nao instala: o perfil de provisionamento venceu
+- **M289**, descartada (duplicada da M283, que tem o mesmo defeito): o runner de UI do iPhone (device-test.sh) nao instala: o perfil de provisionamento venceu
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, singapore)
   - arquivo: ~/snx-lab/lab/ios-ui (o runner de XCUITest), lib/jogar.sh (ios_vpn)
@@ -2633,7 +2633,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: sessao:ui-runner-perfil
   - categoria: iOS
 
-- **M290**, aberta: o check_compile.py usa os headers gerados da wt-main, e numa base mais nova um patch certo falha
+- **M290**, descartada (duplicada da M277, que tem o mesmo defeito): o check_compile.py usa os headers gerados da wt-main, e numa base mais nova um patch certo falha
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, singapore)
   - arquivo: check_compile.py, lib/historico.sh (instala_base_ios)
