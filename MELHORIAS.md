@@ -2600,7 +2600,7 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - mudanca: o Fernando decide entre mover a wt-main para a main (a regra feedback_test_bench_from_updated_main pede o OK dele) ou dar a uma teoria um campo `base:` que escolhe a arvore do build. O `plano` ja aceita uma arvore como segundo argumento
   - origem: sessao Claude Code
   - chave: sessao:wt-main-atras-das-teorias
-  - categoria: pipeline
+  - categoria: Script
 
 - **M287**, aberta: o `teorias.py lista` nao confere o tamanho do script do roteiro, so o `plano` confere
   - data: 2026-11-06
@@ -2610,4 +2610,4 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - mudanca: no le(), recusar um `roteiro:` cujo `script=` passe de 4095 bytes, com a mesma mensagem do `plano`
   - origem: sessao Claude Code
   - chave: sessao:roteiro-script-4095
-  - categoria: pipeline
+  - categoria: Script
