@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
-index b8c56014c..f65d23515 100644
+index dcdc1c184..028d8dbc2 100644
 --- a/src/nx/gpu/vk/cmd.c
 +++ b/src/nx/gpu/vk/cmd.c
-@@ -152,6 +152,75 @@ static void dead_free(Frame* f) {
+@@ -163,6 +163,75 @@ static void dead_free(Frame* f) {
      f->ndead = 0;
  }
  
@@ -78,56 +78,22 @@ index b8c56014c..f65d23515 100644
  void vk_cmd_init(void) {
      VkCommandPoolCreateInfo pci = {.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
                                     .flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
-@@ -246,7 +315,8 @@ static void ring_reset(Ring* r, const VmaBudget* budget) {
-     r->used = 0;
- }
- 
--static void timeline_wait(u64 value) {
-+static void timeline_wait(u64 value, int probe_kind) { /* LAB PROBE (not a fix, never commit): probe_kind */
-+    u64 probe_t0 = probe_ns();
-     VkSemaphoreWaitInfo wi = {
-         .sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO, .semaphoreCount = 1, .pSemaphores = &g_gsem, .pValues = &value};
-     SNX_ZONE_C(z_wait, "vk timeline wait", 0xb05252);
-@@ -255,6 +325,7 @@ static void timeline_wait(u64 value) {
+@@ -275,6 +344,10 @@ static void timeline_wait(u64 value, int kind) {
      VK_OK(vkWaitSemaphores(g_vk.dev, &wi, UINT64_MAX));
      SNX_ZONE_END(z);
      gpu_wait_note(NULL, 0);
-+    probe_waits_note(probe_kind, probe_ns() - probe_t0, value); /* LAB PROBE (not a fix, never commit): gpu-waits */
- }
- /* the storage results of every submission up to value, which has finished, land in guest memory, in order */
- static void land_through(u64 value) {
-@@ -269,7 +340,7 @@ static void frame_recycle(Frame* f) {
-     u64 done = f->last > f->hold ? f->last : f->hold;
-     SNX_ZONE(z, "vk frame recycle");
-     if (done) {
--        timeline_wait(done);
-+        timeline_wait(done, PROBE_WAITS_RECYCLE);
-         land_through(done);
-         f->last = 0;
-         f->hold = 0;
-@@ -518,7 +589,7 @@ void vk_finish(void) {
-     u64 t0 = plat_ns();
-     SNX_ZONE(z_finish, "vk finish");
-     vk_submit(VK_NULL_HANDLE, 0, VK_NULL_HANDLE);
--    timeline_wait(g_gval);
-+    timeline_wait(g_gval, PROBE_WAITS_FINISH);
-     land_through(g_gval);
-     g_vk_finishes++;
-     g_vk_finish_ns += plat_ns() - t0;
-@@ -558,7 +629,7 @@ void vk_submit_progress(u64* submitted, u64* done) {
-     *done = 0;
-     if (g_gsem) VK_OK(vkGetSemaphoreCounterValue(g_vk.dev, g_gsem, done));
- }
--void vk_wait_submit(u64 value) { timeline_wait(value); }
-+void vk_wait_submit(u64 value) { timeline_wait(value, PROBE_WAITS_SUBMIT); }
- void vk_land_through(u64 value) { land_through(value < g_gval ? value : g_gval); }
- u64 vk_frame_id(void) { return g_frame_id; }
- void vk_frame_hold(u64 frame_id) {
++    /* LAB PROBE (not a fix, never commit): gpu-waits */
++    probe_waits_note(kind == VK_WAIT_RECYCLE ? PROBE_WAITS_RECYCLE : kind == VK_WAIT_FINISH ? PROBE_WAITS_FINISH
++                                                                                            : PROBE_WAITS_SUBMIT,
++                     plat_ns() - t0, value);
+     if (mine) {
+         g_vk_wait_ns[kind] += plat_ns() - t0;
+         g_vk_waits[kind]++;
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index d776d7a5f..bf887215c 100644
+index 0cecd8fc2..3c659e89f 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
-@@ -331,6 +331,7 @@ static void cs_submit(void) {
+@@ -353,6 +353,7 @@ static void cs_submit(void) {
          VK_OK(vkSignalSemaphore(g_vk.dev, &ss));
      }
  }
@@ -135,31 +101,31 @@ index d776d7a5f..bf887215c 100644
  static void cs_wait(u64 value) {
      VkSemaphoreWaitInfo wi = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO,
                                .semaphoreCount = 1,
-@@ -343,6 +344,7 @@ static void cs_wait(u64 value) {
+@@ -365,6 +366,7 @@ static void cs_wait(u64 value) {
      VK_OK(vkWaitSemaphores(g_vk.dev, &wi, UINT64_MAX));
      gpu_wait_note(NULL, 0);
      __atomic_add_fetch(&g_vk_cs_wait_ns, plat_ns() - t0, __ATOMIC_RELAXED);
 +    probe_waits_note(3 /* PROBE_WAITS_COMPUTE */, plat_ns() - t0, value); /* LAB PROBE (not a fix, never commit) */
  }
- /* the arena's results that changed, into guest memory, after its batch is done */
- static void cs_write_back(VmaAllocation mem, const u8* ar, const u8* org, const CsOut* out, int nout) {
+ /* a logged result's runs, gathered for vk_write_runs */
+ static VkRun* g_runs;
 diff --git a/src/nx/gpu/vk/owned.c b/src/nx/gpu/vk/owned.c
-index dde91a8ee..a69a9e159 100644
+index f8b997586..b5f5d93af 100644
 --- a/src/nx/gpu/vk/owned.c
 +++ b/src/nx/gpu/vk/owned.c
-@@ -142,6 +142,9 @@ static void land_prepare(u64 size) {
-     g_owned.cap = cap;
- }
- 
+@@ -186,6 +186,9 @@ static void land_prepare(u64 size) {
+ /* the submission a resource's writes are in (0: unstamped, everything submitted): own.c's writer, on a thread without
+    vk_lock too */
+ static u64 own_writer(void* res) { return __atomic_load_n(&((const VkOwnRes*)res)->written, __ATOMIC_ACQUIRE); }
 +/* LAB PROBE (not a fix, never commit): gpu-waits, in cmd.c */
 +#include "nx/runtime/platform/plat.h"
 +void probe_waits_note(int kind, u64 ns, u64 value);
  /* own.c's land uses a private reusable command pool and host-cached buffer.
     Frame result callbacks run only once own.c has removed the landing marks. */
  static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
-@@ -189,7 +192,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
-             !VK_OK(vkQueueSubmit2(g_vk.gfx, 1, &si, g_owned.fence)))
-             fatal("vulkan: could not submit ownership readback");
+@@ -266,7 +269,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
+         if (apart || finished) vk_queue_unlock(queue);
+         if (!VK_OK(sr)) fatal("vulkan: could not submit ownership readback");
          gpu_wait_note("GPU-owned memory readback", 0);
 +        u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit): gpu-waits */
          int ok = VK_OK(vkWaitForFences(g_vk.dev, 1, &g_owned.fence, VK_TRUE, UINT64_MAX));

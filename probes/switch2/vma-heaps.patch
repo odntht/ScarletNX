@@ -1,16 +1,16 @@
 diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
-index f32802b13..49d2a3109 100644
+index fa93d34ff..73ebf7ad0 100644
 --- a/src/nx/gpu/vk/memory.c
 +++ b/src/nx/gpu/vk/memory.c
-@@ -14,6 +14,7 @@
-    command buffers submitted after it, on that queue or on the compute queue, without a semaphore each of them would
-    have to wait on, and an image this big is made once. */
- #include <stdlib.h>
+@@ -25,6 +25,7 @@
+ #include "common/utilities/common.h"
+ #include "nx/gpu/vk/uma_budget.h"
+ #endif
 +#include "common/utilities/common.h" /* LAB PROBE: snx_footprint, snx_memory_available */
  #include "nx/runtime/options.h"
  #include "nx/runtime/platform/log.h"
  #include "nx/runtime/platform/plat.h"
-@@ -235,6 +236,28 @@ void vk_mem_present(void) {
+@@ -568,6 +569,28 @@ void vk_mem_present(void) {
      g_clock[g_clock_at].present = g_vk_present;
      g_clock[g_clock_at].ns = now;
      if (g_clock_n < CLOCK_N) g_clock_n++;

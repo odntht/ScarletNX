@@ -2116,7 +2116,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: sem frames, o "(lr X)" do texto do fatal vira um frame de retorno, e a funcao em volta dele sai no disasm.txt com a chamada marcada
   - origem: sessao Claude Code
   - chave: sessao:investigacao-le-o-lr
-- **M263**, aberta: portar as probes do Switch 2 para a base feat/ounce, porque nenhuma aplica na wt-switch2 desde a troca da base
+- **M263**, feita (a mesma coisa que a M273, 2026-11-06): portar as probes do Switch 2 para a base feat/ounce, porque nenhuma aplica na wt-switch2 desde a troca da base
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
   - arquivo: probes/, testes-pipeline/probes-switch2.esperado.txt
@@ -2204,7 +2204,7 @@ que comeca com "decidir" espera o Fernando. Uma sessao do Claude Code tambem pod
   - mudanca: achar o passo que escreve na base (um git apply sem --check, ou um apply que o Ctrl+C cortou) e fazer ele escrever so na wt-test, ou desfazer no trap de saida. No inicio da passada, avisar quando a base tem mudancas que nao sao commits
   - origem: sessao Claude Code
   - chave: sessao:patch-na-base
-- **M273**, aberta: 16 probes de probes/switch2/ nao aplicam mais na wt-switch2 depois do rebase na feat/ounce de 2026-11-06
+- **M273**, feita (sessao Claude Code, 2026-11-06: 6 portes novos, 10 copias sairam porque a versao da main aplica): 16 probes de probes/switch2/ nao aplicam mais na wt-switch2 depois do rebase na feat/ounce de 2026-11-06
   - data: 2026-11-06
   - rodada: testa-pipeline.sh, caso probes-switch2 (14:04)
   - arquivo: probes/switch2/*.patch, testes-pipeline/probes-switch2.esperado.txt

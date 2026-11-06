@@ -1,5 +1,5 @@
 diff --git a/src/nx/gpu/vk/texconv.c b/src/nx/gpu/vk/texconv.c
-index b492b20d1..7be7092c4 100644
+index 54e1d3ad8..c677b7aab 100644
 --- a/src/nx/gpu/vk/texconv.c
 +++ b/src/nx/gpu/vk/texconv.c
 @@ -127,6 +127,10 @@ u64 vk_tc_out_size(const VkTcShape* s, u32 rows, u32 slices) {
@@ -14,18 +14,10 @@ index b492b20d1..7be7092c4 100644
      if (in_size > lim->maxStorageBufferRange || out_size > lim->maxStorageBufferRange ||
          gx > lim->maxComputeWorkGroupCount[0] || rows > lim->maxComputeWorkGroupCount[1] ||
 diff --git a/src/nx/gpu/vk/texture.c b/src/nx/gpu/vk/texture.c
-index 14edc6adb..c85eb1d82 100644
+index 6f25b1bc6..f4f4b485e 100644
 --- a/src/nx/gpu/vk/texture.c
 +++ b/src/nx/gpu/vk/texture.c
-@@ -11,6 +11,7 @@
- #include "nx/gpu/gpu.h"
- #include "nx/gpu/renderer.h"
- #include "nx/runtime/platform/log.h"
-+#include "nx/runtime/platform/plat.h" /* LAB PROBE: probe_ns */
- #include "nx/gpu/vk/vk.h"
- #include "nx/memory/own.h"
- #include "nx/runtime/platform/tracy.h"
-@@ -365,8 +366,17 @@ static int tex_upload_(Surf* t);
+@@ -607,8 +607,17 @@ static int tex_upload_(Surf* t);
  /* a texture's upload as a profiler zone (SNX_TRACY builds) */
  static int tex_upload(Surf* t) {
      SNX_ZONE_V(z, "texture upload", t->size);
@@ -35,11 +27,11 @@ index 14edc6adb..c85eb1d82 100644
 +    if (t->size > (8ull << 20)) /* LAB PROBE: an upload above 8 MiB, with its format and size */
 +        LOG_LIMIT(300,
 +                  "probe: texture upload %llu MiB at %llx: %ux%u, depth %u, %u layers, %u levels, VkFormat %d (bpp %u, "
-+                  "block %ux%u, conversion %u), %s, took %llu ms%s\n",
++                  "block %ux%u, conversion %u), %s%s, took %llu ms%s\n",
 +                  (unsigned long long)(t->size >> 20), (unsigned long long)t->gva, t->w, t->h, t->depth3d, t->layers,
 +                  t->levels, (int)t->f.vk, t->f.bpp, t->f.bw, t->f.bh, t->f.conv, t->bl ? "block linear" : "pitch",
-+                  (unsigned long long)((probe_ns() - probe_t0) / 1000000),
++                  t->msaa ? ", MSAA" : "", (unsigned long long)((probe_ns() - probe_t0) / 1000000),
 +                  r ? "" : ", incomplete");
      return r;
  }
- static int tex_upload_(Surf* t) {
+ static int tex_upload_(Surf* t);

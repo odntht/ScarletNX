@@ -1,8 +1,8 @@
 diff --git a/src/nx/hle/filesystem/fs.c b/src/nx/hle/filesystem/fs.c
-index 4af27e599..70ab850d0 100644
+index 0d0ad947e..5412547cf 100644
 --- a/src/nx/hle/filesystem/fs.c
 +++ b/src/nx/hle/filesystem/fs.c
-@@ -34,6 +34,8 @@
+@@ -36,6 +36,8 @@
  #include <sys/stat.h>
  #include <unistd.h>
  #endif
@@ -11,7 +11,7 @@ index 4af27e599..70ab850d0 100644
  
  /* nn::fs results */
  #define FS_NOTFOUND            RC(2, 1)
-@@ -1255,6 +1257,7 @@ static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i6
+@@ -1307,6 +1309,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      if (!data) { /* the RomFS */
          R_UNLESS(sz <= (u64)INT64_MAX - off && romfs_in(off, sz), FS_OUT_OF_RANGE);
          R_UNLESS(buffer_valid(a, sz), FS_OUT_OF_RANGE);
@@ -19,7 +19,7 @@ index 4af27e599..70ab850d0 100644
          return romfs_read(off, GP(a), sz, 0) ? FS_OUT_OF_RANGE : 0;
      }
      R_UNLESS(sz <= (u64)INT64_MAX - off && buffer_valid(a, sz), FS_OUT_OF_RANGE);
-@@ -1269,6 +1272,37 @@ static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i6
+@@ -1321,6 +1324,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      pm_unlock(&g_hle.fs.tree.lock);
      return rc;
  }
@@ -54,35 +54,36 @@ index 4af27e599..70ab850d0 100644
 +    }
 +    LOG("probe: fs reads recorded: %u\n", total);
 +}
- /* the read-only storages: their backend rejects Write and SetSize, after the adapter's argument checks. Flush
-    succeeds for these immutable images */
- static int nn_fssrv_sf_IStorage_Write(SvcObj* self, i64 offset, IpcBuf buffer, i64 size) {
-@@ -1358,6 +1392,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
-         R_UNLESS(!ferror(f->f), FS_OUT_OF_RANGE);
-     }
++
+ static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i64 size_in) {
+     u64 off = (u64)offset, sz = (u64)size_in, a = buffer.addr;
+     int rc = check_transfer(offset, buffer, size_in);
+@@ -1431,6 +1466,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
+     plat_ww_close(GP(a), sz);
+     if (rc) return rc;
      __atomic_add_fetch(&g_fs_bytes_read, n, __ATOMIC_RELAXED);
 +    probe_read(a, sz, off, n, f->node->name);
      *bytes_read = (i64)n;
      R_SUCCEED();
  }
 diff --git a/src/nx/hle/filesystem/fs.h b/src/nx/hle/filesystem/fs.h
-index 3a8dd20fe..de726aacd 100644
+index e455a953e..3531745a5 100644
 --- a/src/nx/hle/filesystem/fs.h
 +++ b/src/nx/hle/filesystem/fs.h
-@@ -12,6 +12,8 @@
- 
- /* Indexes the game's data folder and maps RomFS and ExeFS for the run. Called once, before any guest file is loaded */
- void fs_init(const char* keys, const char* title_keys);
+@@ -15,6 +15,8 @@ void fs_init(const char* keys, const char* title_keys);
+ /* save_layout=global's saves under root (the data folder's save/), this title's folders there now grafted: after the
+    users are known, before the game runs (fs.c's save_global) */
+ void fs_saves_init(const char* root);
 +/* LAB PROBE (not a fix, never commit): log the recent reads whose buffer holds one of the values */
 +void fs_probe_reads_covering(const u64* values, int n);
- extern u64 g_fs_bytes_read, g_fs_bytes_written; /* the game's file I/O, for the rate plot */
- /* Lookups by a path in the index. *size is 0 when the file isn't there */
- FILE* fs_open_read(const char* path, u64* size);
+ /* the folders of uid's saves this run reaches, out of the index for acc's DeleteUser to move to the Trash: the data
+    folder's save/user.<uid>/ (save_layout=global's, every title's) and this game's own save/user.<uid> (game's). Their
+    host paths into paths, max of them; how many */
 diff --git a/src/nx/runtime/crash.c b/src/nx/runtime/crash.c
-index e21526659..7ca977e89 100644
+index 67c4e748d..8b86aa64b 100644
 --- a/src/nx/runtime/crash.c
 +++ b/src/nx/runtime/crash.c
-@@ -161,6 +161,10 @@ void crash_report(void* host_pc, void* fault, int sig) {
+@@ -169,6 +169,10 @@ void crash_report(void* host_pc, void* fault, int sig) {
          kernel_dump_regs(&t->cpu);
      } else
          WARN("  on one of the runtime's threads, not the game's\n");
@@ -90,6 +91,6 @@ index e21526659..7ca977e89 100644
 +        void fs_probe_reads_covering(const u64* values, int n);
 +        fs_probe_reads_covering(t->cpu.x, 31);
 +    }
-     if (g_mem) {
+     if (mem_reserved()) {
+         char foreign[512];
          mem_report(memory, sizeof memory);
-         WARN("  memory: %s\n", memory);
