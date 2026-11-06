@@ -153,3 +153,25 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
 - The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache). Done in
   ounce/game-B cc2f6e68, at each vsync. NOT the cause: the game writes no request in the RW page (both read 0).
 - The save files on a first start: none of the three does anything special for SYDAT or CMNDAT.
+
+## Tests of 2026-11-06 13:00 (none ended the load)
+
+- Save folders and empty save files: the game reads the files and stays on the load screen. Not the cause.
+- --docked=1 and --network=1: no change.
+- The two upstream commits of 11-06 02:58 (kernel fault yield, vk landing): no change.
+- Land all GPU results at each present (vk_compute_land, vk_buf_land): no change. Not a GPU result.
+- Real audio (CoreAudio) in place of SDL dummy: no change.
+- NOTE: memory_fit_mode=0 (Auto) tells the game less memory when the Mac is busy (6827 MiB at 13:10), and the game then
+  exits at boot. Run the tests with --memory_fit_mode=1.
+
+## The mechanism of the stop, measured (2026-11-06)
+
+- The MAIN thread runs the loader at 0x88026c0..0x8802c40 (frame #6 0x8802ab4, from nnMain). It sets bit 21 (0x200000)
+  of manager+0x1e8 at 0x8802760 (the only writer), takes bit 27, and then loops at 0x8802a04 while
+  0x9f0e2a4(manager, 0, 1, 0) returns 1. That call pumps the loads on the main thread and draws the load screen.
+- With bit 21 set, 0x87f96e0 and 0x9f28684 neither queue a load nor wake 'KIDSResourceScheduler' (tbnz w8, #0x15).
+  So the resource 0xcd2c353f that is marked "loading" must end inside the main thread's pump, and it never does.
+- manager+0x1e8 reads 0x08001f at 1.3 s and 0x28001f from 2.48 s on. manager+0x2c0 reads 0x0a000002.
+- Leads not tested yet: the 'VideoPlay' thread waits on a condition variable (a boot movie?), and the AudioOut gets 4
+  appends and a RegisterBufferEvent but no Start and no GetReleasedAudioOutBuffers in the whole run. The renderer
+  manager of aud:u gets only command 4 (GetAudioDeviceServiceWithRevisionInfo), never OpenAudioRenderer.
