@@ -1305,10 +1305,10 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
   - chave: modelo:checar antes da medição se cada condição de faltam é de um tipo que a 
   - categoria: Script
   - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  investigate.py, pcs_needed.py, etapas/auto.sh)
-- **M143**, aberta: Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
+- **M143**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry does not say which calls to skip. In a failure round, steps 4 and 5 run more than once (4, 5, 5b, 5c, 5d, 4b, 4v/4c), and step 6 runs between them and changes fatos.txt and valores.txt. The ): Guardar o plano e a investigação da rodada por resumo da falha, e reusar na rodada seguinte com o mesmo resumo em vez de chamar de novo o planejador e a investigação.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: memoria.py
+  - arquivo: etapas/auto.sh, etapas/analista-plano.sh, etapas/investigar.sh (antes: memoria.py)
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:9
   - mudanca: Gravar plano.json e o resultado da etapa 5 com a chave do resumo (svcBreak sdk+9c998) e o hash dos fatos. Na rodada seguinte, se a chave e o hash são iguais, carregar os dois arquivos e pular as etapas 4 e 5.
   - origem: modelo claude/claude-opus-5-5
