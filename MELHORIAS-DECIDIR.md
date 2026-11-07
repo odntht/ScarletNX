@@ -450,6 +450,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-evals
   - categoria: Script
+  - leitura (2026-11-07): o opencode instalado e o v2.2.0, e o opencode-evals pede 2.2.3 a 2.2.5. So roda depois de `opencode upgrade` (precisa de OK do Fernando). Sem upgrade, a entrada fica parada.
 - **M552**, aberta: decidir: ler o ocsr e comparar com o oc.py
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -459,6 +460,12 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-ocsr
   - categoria: Script
+  - leitura (2026-11-07): li SKILL.md, AGENTS.md e refs/hierarchical-command.md. O repo nao tem licenca, entao so as ideias servem, nenhum codigo. 4 coisas que o oc.py nao tem:
+    1. Regra de tools so no prompt. O ocsr diz que proibicao no prompt nao e sandbox. O ask() poe 'Do not use any tool' no prompt e roda o `opencode run` sem --agent (SNX_OC_AGENT nao aparece em nenhum script). O opencode.json nao tem agente nem permission de tools, so de skill. Provavelmente as tools de leitura ficam liberadas, e um modelo gratis pode ler um arquivo fora da pasta temporaria (o opencode.json tem as chaves dos provedores) e mandar o conteudo para o provedor. Nao conferi as permissoes padrao do v2.2.0. Proposta: um agente 'sem-tools' com permission '*': deny no opencode.json, e o oc.py passa --agent sem-tools sempre.
+    2. Lista de modelos sem checagem. O ocsr confere a allowlist contra `opencode models --verbose` e para se um ID nao existe. O FREE do oc.py e fixo, e so a cota do dia vai para o cota-esgotada.tsv. Um modelo que saiu do provedor custa um timeout (ate 120 s) em cada chamada. Proposta: gravar tambem 'model not found' no cota-esgotada.tsv, ou conferir o FREE contra `opencode models` uma vez por rodada.
+    3. Telemetria por modelo. O ocsr grava cada chamada (dispatch-log) e so muda o modelo padrao com 5 amostras ou mais. O oc.py so escreve no stderr. Proposta: uma linha por chamada (modelo, segundos, rc, resposta usada ou nao) e a ordem do FREE pela taxa de sucesso.
+    4. Retrabalho na mesma sessao. O ocsr usa --session para pedir a correcao ao mesmo worker sem mandar o prompt de novo. A revisao do pipeline (SNX_REVISAO) manda o prompt inteiro. Ganho pequeno, porque o prompt e grande so uma vez.
+    O item 1 e o mais urgente. A revisao com contexto novo do ocsr ja esta na M384.
 - **M553**, aberta: decidir: usar o downshift para compactar a saida longa de build e de teste
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
