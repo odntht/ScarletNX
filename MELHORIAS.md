@@ -1684,3 +1684,12 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:xfb1306-431
   - categoria: iOS
+- **M435**, aberta: A janela da opcao 10 (Melhorias) deve mostrar a entrada e a etapa de agora, e nao ficar muda ate o fim de cada entrada
+  - data: 2026-11-07
+  - rodada: nenhuma (pedido do Fernando, 01:15)
+  - arquivo: melhorias-todas.sh, aplica_melhoria.py
+  - evidencia: a passada das 01:09 escreveu "esperando: outra sessao tem mudancas sem commit" as 01:10 e mais nada ate 01:15. O aplica_melhoria.py ja rodava a primeira entrada (o opencode/glm-5.3-flash-free respondia), mas a janela so escreve a linha "N Mxxx: resultado" no fim. O Fernando achou que ela estava travada.
+  - mudanca: Antes de cada entrada, escrever o numero, o titulo e a categoria, e "entrada N de M". Depois escrever uma linha com a hora em cada etapa do aplica_melhoria.py: o modelo que responde (opencode, local ou Opus) e a tentativa, o patch aplicado ou recusado, a sintaxe, o testa-pipeline.sh e o commit. Cada linha diz o tempo da etapa e o tempo previsto, como o painel de etapas/auto.sh. Escrever tambem quando a espera de espera_outros acaba.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:melhorias-progresso
+  - categoria: Script
