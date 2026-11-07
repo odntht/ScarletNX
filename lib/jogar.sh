@@ -414,9 +414,14 @@ ios_fps() {
         fi
         for kv in ${sw2kv[@]+"${sw2kv[@]}"}; do
             sec=${kv%%.*} kv=${kv#*.} k=${kv%%=*} v=${kv#*=}
-            if grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini"; then
+            # o settings.ini global fica como esta: ele vale tambem para o Switch 1, e uma chave do Switch 2 la mudaria
+            # as passadas dele (revisao EGM do pipeline, 2026-11-06). So o aviso, porque ele vence o ini do jogo
+            if [ "$remoto" = Library/scarletnx/config/settings.ini ]; then
+                grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini" &&
+                    aviso "iPhone: o settings.ini global tem $k, que vence o $k=$v do ini do jogo de Switch 2"
+            elif grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini"; then
                 sed -i '' -E "s/^[[:space:]]*$k[[:space:]]*=.*/$k=$v/" "$tmp/ini"
-            elif [ "$remoto" != Library/scarletnx/config/settings.ini ]; then
+            else
                 printf '\n[%s]\n%s=%s\n' "$sec" "$k" "$v" >> "$tmp/ini"
             fi
         done

@@ -219,6 +219,9 @@ def rule_slow():
     if offset is None or offset > len(rows):
         return []
     plat = platform_of(run)
+    # the rounds of a Switch 2 pass write their times as TARGET-sw2 (lib/historico.sh painel_tempo, 2026-11-06)
+    if "switch2" in os.path.basename(os.path.dirname(os.path.normpath(run))):
+        plat += "-sw2"
     out = []
     for i in range(offset, len(rows)):
         r = rows[i]
