@@ -2829,3 +2829,39 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
   - chave: sessao:cota-pollinations-groq-tpm
   - categoria: Script
+- **M570**, aberta: decidir: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: vk/render.c (xfb_control_stores), teorias/game-A-xfb-stores-cpu-writes.txt
+  - evidencia: worcester/.context/za60/xfb-bad2, xfb-bad3, xfb-bad4a, xfb-bad4b, xfb-nowrite-a, xfb-nowrite-b: a versao com as gravacoes quebrou os modelos em 3 de 4 caminhadas, sem elas 2 de 2 inteiras.
+  - mudanca: Rodar a teoria game-A-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-570
+  - categoria: MacOS
+- **M571**, aberta: decidir: o push do ccdbc204a no PR #1306 e o comentario com os resultados do Mac e do iPhone
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-xfb (fork vk-xfb-stores)
+  - evidencia: worcester/.context/za60/RESULTADO-pr1306-mac.md: o ccdbc204a passa no KosmicKrisp (59,3 fps) e no MoltenVK (modelos inteiros). iPhone: kill aos 146,6 s, pico 3723 MiB, so Begin e End (singapore/.context/za60/2026-11-06_2237-game-A-xfb-good-ios.log).
+  - mudanca: Build e ctest do wt-pr-xfb, push sem force, corpo do PR com o limite conhecido (as gravacoes da memoria de controle saem). O comentario espera o OK do Fernando.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-571
+  - categoria: MacOS
+- **M572**, aberta: decidir: o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-ioslogs (fork gui-apple-launcher-logs)
+  - evidencia: singapore/.context/egm/review-1306-1307.md: B9 (a linha host: no LiveContainer) precisa do aparelho. O app da branch iphone 33f9d6d2e no iPhone ja tem o codigo.
+  - mudanca: Rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Perguntas: a troca de .item por .data no Frontend.swift:56, e se as linhas de lifecycle voltam a mostrar o estado do menu.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-572
+  - categoria: iOS
+- **M573**, aberta: decidir: o game-B no app da branch iphone aborta no nnosInitialize (svcGetInfo 0x1d)
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: app do iPhone (branch iphone), branch sw2-ios do amarillo
+  - evidencia: singapore/.context/game-B/2026-11-07_0041-game-B-ios.log: svcGetInfo 1d (sub-id 0): unknown, InvalidEnumValue, depois nn::diag abort 0xf001 (2001-0120) aos 3,54 s.
+  - mudanca: Nada a mudar na branch iphone: o suporte a Switch 2 fica na sw2-ios do amarillo. Rodar o game-B no iPhone so com o app da opcao 6.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-573
+  - categoria: SW2
