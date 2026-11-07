@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 # oc.py: one question to a free model of opencode, for review_patch.py and write_probe.py.
 # ask(prompt, models) -> (text, model), or (None, None) when no model answered.
-# - The default agent, in an empty folder. The "plan" agent hung on a review on 2026-10-30, and a custom agent of
-#   opencode.json did not load ("opencode run" uses the background service). SNX_OC_AGENT picks another agent.
+# - The agent "sem-tools" of ~/.config/opencode/opencode.json (permission "*": deny), in an empty folder. On
+#   2026-11-07 the default agent read ~/.config/opencode from the empty folder (the read tool), so a rule in the
+#   prompt is no sandbox. With opencode 2.2.6 and `opencode reload` the custom agent loads (on 2026-10-30 it did not).
+#   With no tools, the request is ~8k tokens smaller (11k to 2.4k for a short prompt), so groq's 8000 TPM fits.
+#   SNX_OC_AGENT picks another agent.
 # - An empty folder is the working folder: the agent must not read the repository or the lab.
+# - Each call goes to oc-chamadas.tsv (date, time, model, seconds, result). ordena() puts last the models that
+#   failed most of their recent calls.
 # - "@name" in a prompt makes opencode look for a file of that name. On 2026-10-30 "@stub" of a .swipc file made it
 #   search the disk, and the run hung. The full-width sign reads the same to the model.
 # What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
@@ -81,11 +86,56 @@ def _esgotados():
         return set()
 
 
-def _esgota(model, err):
-    prov = model.split("/", 1)[0]
-    print("# %s: sem cota hoje, pulado ate amanha (%s)" % (prov, err[-120:]), file=sys.stderr)
+def _esgota(model, err, so_modelo=False):
+    """Skip the provider of model until tomorrow. so_modelo: skip only that model (it is gone from the provider)."""
+    alvo = model if so_modelo else model.split("/", 1)[0]
+    print("# %s: %s, pulado ate amanha (%s)" % (alvo, "sumiu" if so_modelo else "sem cota hoje", err[-120:]),
+          file=sys.stderr)
     with open(ESGOTADOS, "a", encoding="utf-8") as f:
-        f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), prov))
+        f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), alvo))
+
+
+def _pulado(model):
+    s = _esgotados()
+    return model in s or model.split("/", 1)[0] in s
+
+
+# a model that the provider no longer has (opencode 2.2.6: "Error: Model unavailable: groq/x"). It fails at once, but
+# FREE is fixed in this file, so the mark stops the extra call for the rest of the day
+SUMIDO = re.compile(r"Model unavailable: |model[^.]{0,40}not (found|exist)|no such model|unknown model", re.I)
+
+# SNX_OC_CHAMADAS: another file (testa-pipeline.sh, so that its fake opencode calls stay out of the real one)
+CHAMADAS = os.environ.get("SNX_OC_CHAMADAS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "oc-chamadas.tsv")
+
+
+def registra(model, t0, res):
+    """One line in oc-chamadas.tsv. res: ok, timeout, erro, cota, sumido, or sem-uso (online_primeiro: the check
+    refused the text)."""
+    try:
+        with open(CHAMADAS, "a", encoding="utf-8") as f:
+            f.write("%s\t%s\t%d\t%s\n" % (time.strftime("%Y-%m-%d\t%H:%M:%S"), model, time.time() - t0, res))
+    except OSError:
+        pass
+
+
+def ordena(models, dias=7, minimo=5, taxa=0.2):
+    """models in the same order, but a model with minimo or more calls in the last dias days and less than taxa of
+    them used goes last. ok minus sem-uso is a used call (sem-uso follows the ok of the same call)."""
+    desde = time.strftime("%Y-%m-%d", time.localtime(time.time() - dias * 86400))
+    n, bom = {}, {}
+    try:
+        # shortcut: reads the whole file on each call, fine up to ~100k lines. Rotate the file when it grows past that
+        for line in open(CHAMADAS, encoding="utf-8"):
+            c = line.rstrip("\n").split("\t")
+            if len(c) != 5 or c[0] < desde:
+                continue
+            if c[4] != "sem-uso":
+                n[c[2]] = n.get(c[2], 0) + 1
+            bom[c[2]] = bom.get(c[2], 0) + {"ok": 1, "sem-uso": -1}.get(c[4], 0)
+    except OSError:
+        return list(models)
+    ruim = {m for m in n if n[m] >= minimo and bom.get(m, 0) < taxa * n[m]}
+    return [m for m in models if m not in ruim] + [m for m in models if m in ruim]
 
 
 def _run(cmd, timeout, input=None, cwd=None):
@@ -108,25 +158,40 @@ def _run(cmd, timeout, input=None, cwd=None):
 
 
 def ask(prompt, models=None, timeout=300):
-    models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else FREE)
+    models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
     prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
     work = tempfile.mkdtemp(prefix="snx-oc-")
+    agente = os.environ.get("SNX_OC_AGENT", "sem-tools")
     for model in models:
-        if model.split("/", 1)[0] in _esgotados():
+        if _pulado(model):
             continue
+        t0 = time.time()
         try:
-            r = _run(["opencode", "run"] + (["--agent", os.environ["SNX_OC_AGENT"]] if os.environ.get("SNX_OC_AGENT") else []) + ["-m", model, prompt], cwd=work,
-                     timeout=timeout)
+            r = _run(["opencode", "run", "--agent", agente, "-m", model, prompt], cwd=work, timeout=timeout)
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
+            registra(model, t0, "timeout")
             continue
         text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
         if r.returncode or not text:
-            err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr).strip()
+            err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr + r.stdout).strip()
             print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
-            if cota_do_dia(err):
+            if "Agent not found" in err:
+                # never fall back to the default agent: it has the read tool. The caller asks the local model or Opus
+                print("# oc.py: o opencode nao tem o agente %r. Crie em ~/.config/opencode/opencode.json "
+                      "(permission \"*\": deny) e rode `opencode reload`" % agente, file=sys.stderr)
+                registra(model, t0, "erro")
+                return None, None
+            res = "erro"
+            if SUMIDO.search(err):
+                _esgota(model, err.replace("\n", " "), so_modelo=True)
+                res = "sumido"
+            elif cota_do_dia(err):
                 _esgota(model, err.replace("\n", " "))
+                res = "cota"
+            registra(model, t0, res)
             continue
+        registra(model, t0, "ok")
         return text.replace("＠", "@"), model
     return None, None
 
@@ -247,7 +312,7 @@ def online_primeiro(model, system, user, check=None, budget=600, per=120, skip=(
     if os.environ.get("SNX_FILTRA_JOGO") == "1":
         prompt = sem_jogo(prompt)
     t0 = time.time()
-    ordem = ([primeiro] if primeiro in FREE else []) + [m for m in FREE if m != primeiro and m not in skip]
+    ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     for m in ordem:
         left = budget - (time.time() - t0)
         if left < 30:
@@ -260,6 +325,7 @@ def online_primeiro(model, system, user, check=None, budget=600, per=120, skip=(
                 check(text)
         except Exception as e:
             print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
+            registra(m, time.time(), "sem-uso")
             continue
         print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
         _ONLINE_FALHOU = False
@@ -363,6 +429,34 @@ _ask_claude_real = ask_claude
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
     import types
+    _tmp = tempfile.mkdtemp(prefix="oc-teste-")
+    CHAMADAS, ESGOTADOS = os.path.join(_tmp, "ch.tsv"), os.path.join(_tmp, "esg.tsv")
+    # ordena: 5 calls with 0 used go last, 4 calls with 0 used (under minimo) and old calls keep their place
+    hoje, velho = time.strftime("%Y-%m-%d"), "2000-01-01"
+    with open(CHAMADAS, "w") as f:
+        f.write("".join("%s\t10:00:00\ta/1\t3\terro\n" % hoje for _ in range(5)))
+        f.write("".join("%s\t10:00:00\tb/2\t3\ttimeout\n" % hoje for _ in range(4)))
+        f.write("".join("%s\t10:00:00\tc/3\t3\terro\n" % velho for _ in range(9)))
+        f.write("".join("%s\t10:00:00\td/4\t3\tok\n%s\t10:00:00\td/4\t3\tsem-uso\n" % (hoje, hoje) for _ in range(5)))
+        f.write("".join("%s\t10:00:00\te/5\t3\tok\n" % hoje for _ in range(5)))
+    assert ordena(["a/1", "b/2", "c/3", "d/4", "e/5"]) == ["b/2", "c/3", "e/5", "a/1", "d/4"], ordena(["a/1", "b/2", "c/3", "d/4", "e/5"])
+    os.remove(CHAMADAS)
+    # ask: the agent sem-tools always, a gone model skips only itself, a missing agent stops at once
+    _calls = []
+    def _fake(out, err, rc=1):
+        return lambda cmd, timeout, input=None, cwd=None: (_calls.append(cmd) or subprocess.CompletedProcess(cmd, rc, out, err))
+    _run_real = _run
+    _run = lambda cmd, timeout, input=None, cwd=None: (_calls.append(cmd) or subprocess.CompletedProcess(
+        cmd, 1, "", "Error: Model unavailable: groq/x" if cmd[-2] == "groq/x" else "Provider returned error"))
+    assert ask("p", ["groq/x", "groq/y"]) == (None, None) and _calls[0][2:4] == ["--agent", "sem-tools"]
+    assert _pulado("groq/x") and not _pulado("groq/y") and len(_calls) == 2
+    _calls.clear()
+    _run = _fake("", "Error: Agent not found: \"sem-tools\"")
+    assert ask("p", ["m/1", "m/2"]) == (None, None) and len(_calls) == 1
+    _run = _fake("resposta", "", 0)
+    assert ask("p", ["m/3"]) == ("resposta", "m/3")
+    assert [l.split("\t")[4].strip() for l in open(CHAMADAS)] == ["sumido", "erro", "erro", "ok"]
+    _run = _run_real
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
     asked = []
     ask = lambda prompt, models, timeout=300: (asked.append(models[0]) or "ok", models[0])

@@ -17,6 +17,7 @@ ATUALIZA=""
 [ "${1:-}" = --atualiza ] && ATUALIZA=1
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
 OUT=$(mktemp -d)
+export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
 eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|probe_patch|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
