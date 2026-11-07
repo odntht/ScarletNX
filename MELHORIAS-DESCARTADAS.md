@@ -777,3 +777,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature em andamento, pular o analista, a busca de issu
   - categoria: Script
+- **M161**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: No file in the folder gives an issue a failure class, so "the first issue with the same failure class" cannot be matched without a guess. issues.py writes issues/cache.json and issues.md with only the): Ligar a feature à issue parecida que a etapa 3i acha, para o modelo do passo receber o contexto da issue sobre a memória dos descriptor pools.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054003 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054003/relatorio.md:12
+  - mudanca: Quando a feature não tem issue, ler a lista de issues da etapa 3i e pôr no prompt do passo o título e o corpo da primeira issue com a mesma classe de falha. Gravar o número da issue no features/estado/<id>.md e no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:ligar a feature à issue parecida que a etapa Ni acha, para o modelo do
+  - categoria: Script
