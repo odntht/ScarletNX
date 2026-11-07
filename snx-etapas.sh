@@ -195,12 +195,13 @@ plataforma() {
         # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py: opencode, o local, depois o Opus), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
         if [ "$onde" = 10 ]; then
-            local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
+            local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=() nums=() nc
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
             info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local, depois o Opus), mais uns 2 min do teste."
             # a categoria de cada entrada (categoria.py, Fernando 2026-11-06): o script em si ou uma plataforma
             for c in "${cats[@]}"; do
-                contas+=("$c ($(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md") abertas)")
+                nc=$(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md")
+                nums+=("$nc"); contas+=("$c ($nc abertas)")
             done
             # as entradas "decidir" esperam o Fernando (MELHORIAS-DECIDIR.md, decidir.py, 2026-11-06)
             local decs=() dn dt
@@ -223,11 +224,20 @@ plataforma() {
                 pausa; continue
             fi
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ] || continue
-            [ "$ESCOLHA" -gt 1 ] && args=(--categoria "${cats[$((ESCOLHA - 2))]}")
-            menu "Quais aplicar?" "5, na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" \
-                "Todas as abertas (para em 2 seguidas sem commit)" "Escolher os numeros (M150 M151 ...)" "Voltar"
+            nc=$abertas
+            [ "$ESCOLHA" -gt 1 ] && { args=(--categoria "${cats[$((ESCOLHA - 2))]}"); nc=${nums[$((ESCOLHA - 2))]}; }
+            # Fernando, 2026-11-07: com mais de 5, tambem a opcao de todas, na mesma ordem de prioridade. Com 5 ou menos, a
+            # opcao 1 ja e todas
+            local ordem="na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" ops_m=()
+            if [ "$nc" -gt 5 ]; then
+                ops_m=("5, $ordem" "Todas as $nc, $ordem (para em 10 seguidas com falha do sistema)")
+            else
+                ops_m=("Todas as $nc, $ordem")
+            fi
+            menu "Quais aplicar?" "${ops_m[@]}" "Escolher os numeros (M150 M151 ...)" "Voltar"
+            [ ${#ops_m[@]} -eq 1 ] && [ "$ESCOLHA" -ge 2 ] 2>/dev/null && ESCOLHA=$((ESCOLHA + 1))
             case $ESCOLHA in
-            1) args+=(5) ;;
+            1) [ ${#ops_m[@]} -eq 2 ] && args+=(5) ;;
             2) ;;
             3) pergunta "Numeros das entradas, separados por espaco (M150 M151)"
                # shellcheck disable=SC2206

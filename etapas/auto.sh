@@ -848,8 +848,10 @@ PY
         # 2026-11-07: uma queda do Wi-Fi as 03:16 deu 3 paradas em 20 min, e a passada acabou ate as 09:35. A espera
         # cresce (2, 10 e 30 min), e so a 4a parada seguida encerra
         if [ $paradas -lt 4 ]; then
-            local espera
-            espera=$(case $paradas in 1) echo 2 ;; 2) echo 10 ;; *) echo 30 ;; esac)
+            local espera=30
+            # sem case dentro de $(...): o bash 3.2 do macOS nao le o ")" do padrao ali (syntax error, 2026-11-07)
+            [ $paradas -eq 1 ] && espera=2
+            [ $paradas -eq 2 ] && espera=10
             aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em $espera min."
             sleep $((espera * 60))
             # o app do iPhone pode ser o da etapa 9 de antes (sem o autorun, 2026-11-01 00:46): o da base vai de novo
