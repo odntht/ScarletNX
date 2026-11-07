@@ -912,3 +912,53 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-318
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: The cancel stop at `etapas/auto.sh:13` uses `info "PAROU:..."` while the other early stops use `erro "PAROU:..."`; if the report records only `erro` lines, this stop still leaves no line in the report.)
+- **M364**, feita (commit 06a92ab, sessao seattle): aplica_melhoria.py escreve o patch do modelo nos scripts vivos, e uma excecao deixa a mudanca la sem teste
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#1
+  - mudanca: try/finally que desfaz os arquivos e o testes-pipeline e conta a tentativa. TimeoutExpired em checks(). A escrita final com arquivo temporario e os.replace. Melhor ainda: aplicar e testar numa worktree.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-364
+  - categoria: Script
+  - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)
+- **M365**, feita (commit 06a92ab, sessao seattle): aplica_melhoria.py pode mudar os arquivos que decidem um commit, e o testa-pipeline.sh nao cobre esses arquivos
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#2
+  - mudanca: Uma lista de arquivos que so uma pessoa muda: commit_patch.py, regras.py, review_patch.py, veredito.py, etapas/patch-teste.sh, testa-pipeline.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-365
+  - categoria: Script
+  - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)
+- **M366**, feita (commit 06a92ab, sessao seattle): O commit do aplica_melhoria.py leva o que outra sessao deixou no index
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#2
+  - mudanca: git commit -- com os arquivos tocados, nos 3 commits.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-366
+  - categoria: Script
+  - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)
+- **M367**, feita (commit 06a92ab, sessao seattle): aplica_melhoria.py faz git checkout -- testes-pipeline e perde trabalho sem commit
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#6
+  - mudanca: Conferir tambem testes-pipeline/ no inicio, ou voltar so os caminhos que ele mudou.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-367
+  - categoria: Script
+  - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)
+- **M368**, feita (commit 06a92ab, sessao seattle): Um patch do pipeline pode reescrever o teste que o julga
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#3
+  - mudanca: Recusar um patch que muda testa-pipeline.sh junto com outro arquivo. Tirar a regra new_section.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-368
+  - categoria: Script
+  - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)

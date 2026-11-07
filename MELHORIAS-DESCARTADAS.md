@@ -903,3 +903,33 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - chave: sessao:sw2-loading-stall-434
   - categoria: iOS
+- **M538**, descartada (duplicada da M364, que desfaz os arquivos em toda saida, Fernando 2026-11-07): uma tentativa "sem patch" deixa os arquivos da entrada sujos, e o loop espera 30 min por ele mesmo e para
+  - data: 2026-11-07
+  - rodada: nenhuma (melhorias-todas.log, 2026-11-07 03:49 a 04:19, sessao Claude Code, seattle)
+  - arquivo: aplica_melhoria.py
+  - evidencia: melhorias-todas.log, linha "24 M327 ... sem patch, no answer from opencode, qwen3.8:27b or claude-opus-5-5" e depois "parou: as mudancas de outra sessao continuam depois de 30 min". etapas/auto.sh e lib/historico.sh mudaram as 03:39, durante a tentativa 24, com o diff do M327. Um modelo com ferramentas escreveu na pasta, o check recusou a resposta, e o except Exception (aplica_melhoria.py:350-354) e o except Move (339-343) dao return sem git checkout. So o caminho com patch desfaz (400-416). O espera_outros do melhorias-todas.sh conta essas sobras como outra sessao.
+  - mudanca: No except Move e no except Exception, rodar git("checkout", "--", *files) antes do return (a linha 320 ja exige os arquivos limpos antes da tentativa, entao a mudanca e so da tentativa). Fazer o mesmo para um arquivo que o modelo criou ou mudou fora de files: comparar git status --porcelain antes e depois da chamada, e desfazer so os arquivos novos na lista.
+  - origem: sessao Claude Code (seattle, analise da noite de 2026-11-07)
+  - chave: sessao:sem-patch-deixa-sujo
+  - categoria: Script
+  - prioridade: alta
+- **M432**, descartada (pelo Fernando, no menu Decidir melhorias): procurar "transform-feedback" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
+  - data: 2026-11-07
+  - rodada: nenhuma (aviso da sessao worcester)
+  - arquivo: ScarletNX sw2 (nukualofa), nao um script do logcls
+  - revisao de 2026-11-07: a branch sw2 agora se chama sw2-macos. O aviso procurado existe em nvn_draw.c:1405 da sw2-macos. 48211ca44 ainda esta so na macos.
+  - evidencia: worcester/.context/za60/RELATORIO.md (game-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
+  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - categoria: SW2
+- **M315**, descartada (pelo Fernando, no menu Decidir melhorias): O aviso 'unsupported texture format 0, header word 0 00000000' do game-B vem de um descritor de textura todo zerado, não de um formato que falta mapear. Investigar com o sdk-scout qual chamada NVN liga essa textura, em vez de pedir patch aos geradores.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: src/nx/gpu/vk/format.c, src/nx/gpu/nvn/
+  - evidencia: game.log:222 da run 2026-11-06_202038 (header word 0 00000000, a 1,19 s)
+  - mudanca: Tirar esse aviso dos objetivos automáticos. A M313 foi descartada (MELHORIAS-DESCARTADAS.md:816), entao nada o tira sozinho hoje (revisao de 2026-11-07). Achar a chamada NVN e o endereço do descritor que dá o header zerado: o jogo pode ligar uma textura vazia de propósito, ou o runtime pode ler o descritor de um lugar errado ou cedo demais. Só depois decidir entre tratar o descritor zerado como 'sem textura' ou corrigir a leitura.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - destino: 2026-11-07, vai para a sessao do nukualofa (memoria project_switch2_game-B_boot), com o sdk-scout
+  - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
+  - categoria: SW2
+  - resultado: 2026-11-07 10:20, nenhum dos 6 logs do game-B de 09:05 a 10:17 (rodadas-switch2 e rodadas-ios-switch2) tem 'transform-feedback'. A condicao nao acontece: sem cherry-pick.
