@@ -1647,3 +1647,57 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-421
   - categoria: Script
+- **M422**, aberta: O resumo da etapa 2 diz 'hang: no frame' para uma run que apresentou 1082 frames a 10 fps depois do loading
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: hang_scan.py, classify.py, scan da base (--scan-log)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Os 'No new frame' de 24, 47 e 139 s, todos do loading, viraram hang. De 150 s ao fim (254 s) o jogo apresentou a 10 fps. Ligada a entrada do hang_scan com um so relatorio no fim.
+  - mudanca: Hang so quando nao ha frame depois do ultimo 'No new frame' ate o fim do log. Com frames depois, o resultado e 'loading parado' ou nenhum.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-422
+  - categoria: Script
+- **M423**, aberta: Os 3 analistas deram GPU_OOM nas duas rodadas do Switch 2 no iOS, e a falha e um loop de hid no loading
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: etapas/analista-plano.sh, classify.py
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Rodadas 2026-11-06_231149 e 2026-11-06_235009: GPU_OOM 3 de 3. O footprint e alto (3,6 GB), mas a Metal tem 733 de 4096 MiB e nao ha erro de alocacao. A etapa 3e gastou 240 s por chave de memoria. Ligada a entrada decidir do analista.
+  - mudanca: Uma regra antes dos modelos: GPU_OOM so com uma linha de falha de alocacao da Vulkan ou da Metal no log.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-423
+  - categoria: SW2
+- **M424**, aberta: Nenhuma etapa reconhece um loading parado: as leituras de arquivo param e um comando de IPC se repete dezenas de vezes por segundo
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: --scan-log (scan da base), hang_scan.py, classify.py
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: A ultima leitura de RomFS e aos 147 s. Depois, ate 254 s, hid 3112 (StartJcms) vem uns 42 por segundo e hid 214 uns 210 por segundo. O resumo nao cita nenhum dos dois.
+  - mudanca: Uma categoria LOADING_LOOP: sem leitura de arquivo nos ultimos 60 s, e um comando de IPC acima de 10 por segundo. Ela da o comando e a taxa aos fatos do planejador.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-424
+  - categoria: Script
+- **M425**, aberta: Com log=2, o log tem cada chamada de IPC, mas nao o resultado dela
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: probes/hle-results.patch, lib/config.sh (probes_sempre)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Nenhuma linha diz o que hid 3112 e hid 214 responderam ao jogo, e o investigador precisa disso para o loop de StartJcms.
+  - mudanca: A probe hle-results sempre ligada nas passadas do Switch 2, ou o resultado de cada comando com log=2 no runtime.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-425
+  - categoria: SW2
+- **M426**, aberta: Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: etapas/teoria.sh
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: etapas/teoria.sh:287 recusa um jogo de Switch 2 fora do Mac. A teoria sw2-ios-memoria-log2 (log=1 contra log=2, footprint de 3728 MiB) precisa do iPhone.
+  - mudanca: Aceitar TARGET=ios com SNX_SW2=1 no etapa_teoria, com as pastas da opcao 6 (rodadas-ios-switch2, wt-test-ios-switch2).
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-426
+  - categoria: SW2
+- **M427**, aberta: O backtrace da CPU exception do MetricKit sai so em offsets do scarletnx no app com JIT
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: lib/historico.sh (guarda_simbolos), sistema_ios.py
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: [system] its stack: ... scarletnx+2726531 < scarletnx+2739723. guarda_simbolos so roda no app sem JIT (instala_app_ios), entao o sistema_ios.py nao tem os simbolos do app com JIT.
+  - mudanca: guarda_simbolos tambem para o app com JIT, com o binario de build/ios da TESTE.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-427
+  - categoria: iOS
