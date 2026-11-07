@@ -1736,3 +1736,12 @@ sai na proxima vez que ele marca uma.
   - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - categoria: SW2
+- **M433**, aberta: Um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+  - data: 2026-11-07
+  - rodada: 2026-11-07_004228 (macos, Switch 2)
+  - arquivo: travamento.py, classify.py, etapas/auto.sh
+  - evidencia: iphone/runs/2026-11-07_004125-title-id-C-mac/game.log: a ultima linha "RomFS: reading" e aos 5.70 s de 60 s. De 10 s ate o fim, a linha "threads:" da 4.6 a 5.0 s de CPU em cada 5 s para uma thread do jogo. Depois de 5.70 s, so 10928 hid 214 (20 por segundo, sem mudar) e 3280 hid 3112. O jogo desenha a 15 fps, sem draw pulado. O scanner deu "no failure logged", e a rodada foi atras do aviso do ssl:s, que nao tem relacao com o loading.
+  - mudanca: Dar o veredito "travado no loading" quando, nos ultimos 30 s da execucao, nao ha linha "RomFS: reading" e uma thread do jogo tem mais de 90% de CPU em cada linha "threads:". Este veredito vem antes dos avisos e do fps. O objetivo da rodada passa a ser o travamento, e o planejador recebe o tempo da ultima leitura, a thread que gira e os comandos de HLE que repetem.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:sw2-loading-stall-433
+  - categoria: Script
