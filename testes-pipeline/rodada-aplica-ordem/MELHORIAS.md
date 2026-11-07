@@ -7,7 +7,7 @@
   - arquivo: classify.py
   - origem: modelo huihui_ai/qwen3.5-abliterated:27b
 - **M003**, aberta: uma entrada de uma regra, depois das ideias do modelo
-  - arquivo: veredito.py
+  - arquivo: critic.py
   - origem: regra lab
 - **M004**, aberta: uma entrada de uma sessao
   - arquivo: memoria.py

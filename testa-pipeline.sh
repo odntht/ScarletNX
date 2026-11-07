@@ -382,9 +382,9 @@ fi
 casos=$((casos + 1))
 rm -rf "$OUT/mv"; mkdir -p "$OUT/mv"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" \
-    "- **M901**, aberta: outra ideia" "  - arquivo: veredito.py" > "$OUT/mv/MELHORIAS.md"
-printf 'MOVE: veredito.py, etapas/auto.sh\n' > "$OUT/mv/resposta.txt"
-# a clean tree of HEAD with the aplica_melhoria.py of now: the case checks git status of plan.py, veredito.py and
+    "- **M901**, aberta: outra ideia" "  - arquivo: critic.py" > "$OUT/mv/MELHORIAS.md"
+printf 'MOVE: critic.py, etapas/auto.sh\n' > "$OUT/mv/resposta.txt"
+# a clean tree of HEAD with the aplica_melhoria.py of now: the case checks git status of plan.py, critic.py and
 # etapas/auto.sh, and the patch of an entry on one of them made this case fail (2026-11-06: M141, M146, M147, M312)
 git -C "$HERE" worktree add -q --detach "$OUT/mv/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/mv/wt/"
@@ -392,27 +392,55 @@ cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/mv/wt/"
     SNX_MELHORIA_RESPOSTA=$OUT/mv/resposta.txt python3 -I "$OUT/mv/wt/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --id 900
     grep -A3 '^- \*\*M900' "$OUT/mv/MELHORIAS.md"; } > "$OUT/aplica-move.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/mv/wt"
-printf '%s\n' "M901 veredito.py" "aplica_melhoria: M900: o lugar certo e veredito.py etapas/auto.sh, e nao plan.py" \
-    "aplica_melhoria: M900: sem patch, o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh" \
-    "- **M900**, aberta: a ideia de teste" "  - arquivo: veredito.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
-    "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
+printf '%s\n' "M901 critic.py" "aplica_melhoria: M900: o lugar certo e critic.py etapas/auto.sh, e nao plan.py" \
+    "aplica_melhoria: M900: sem patch, o modelo apontou outro lugar duas vezes: critic.py, etapas/auto.sh" \
+    "- **M900**, aberta: a ideia de teste" "  - arquivo: critic.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
+    "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: critic.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
 compara aplica-move "$OUT/aplica-move.txt" "$OUT/aplica-move.esperado" || falhas=$((falhas + 1))
 # as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
 casos=$((casos + 1))
 rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia do script" "  - arquivo: plan.py" "  - categoria: Script" \
-    "- **M901**, aberta: a ideia do iPhone" "  - arquivo: veredito.py" "  - categoria: iOS" > "$OUT/cat/MELHORIAS.md"
+    "- **M901**, aberta: a ideia do iPhone" "  - arquivo: critic.py" "  - categoria: iOS" > "$OUT/cat/MELHORIAS.md"
 {   python3 -I "$HERE/categoria.py" teste && echo "classificador: ok"
     for c in iOS Script SW2; do echo "$c: $(python3 -I "$HERE/aplica_melhoria.py" "$OUT/cat/MELHORIAS.md" --escolhe --categoria $c)"; done
 } > "$OUT/categorias.txt" 2>&1
-printf '%s\n' "classificador: ok" "iOS: M901 veredito.py" "Script: M900 plan.py" "SW2: aplica_melhoria: nenhuma entrada aberta para o pipeline" > "$OUT/categorias.esperado"
+printf '%s\n' "classificador: ok" "iOS: M901 critic.py" "Script: M900 plan.py" "SW2: aplica_melhoria: nenhuma entrada aberta para o pipeline" > "$OUT/categorias.esperado"
 compara categorias "$OUT/categorias.txt" "$OUT/categorias.esperado" || falhas=$((falhas + 1))
+# M365 (2026-11-07): um arquivo do portao do commit (veredito.py) so entra numa entrada com "decisao:" do Fernando
+casos=$((casos + 1))
+rm -rf "$OUT/gate"; mkdir -p "$OUT/gate"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: sem decisao" "  - arquivo: veredito.py" \
+    "- **M901**, aberta: com decisao" "  - arquivo: veredito.py, plan.py" "  - decisao: x" > "$OUT/gate/MELHORIAS.md"
+python3 -I "$HERE/aplica_melhoria.py" "$OUT/gate/MELHORIAS.md" --escolhe > "$OUT/gate.txt" 2>&1
+printf '%s\n' "M901 veredito.py plan.py" > "$OUT/gate.esperado"
+compara portao "$OUT/gate.txt" "$OUT/gate.esperado" || falhas=$((falhas + 1))
+# a linha DOC (Fernando, 2026-11-07): o modelo nao muda doc. Uma doc desatualizada vira entrada nova, e um .md nao vai
+# ao modelo
+casos=$((casos + 1))
+rm -rf "$OUT/doc"; mkdir -p "$OUT/doc"
+printf '%s\n' "# x" "" "- **M005**, aberta: um" "  - arquivo: plan.py" > "$OUT/doc/MELHORIAS.md"
+python3 -I - "$OUT/doc/MELHORIAS.md" "$HERE" > "$OUT/doc.txt" 2>&1 <<'PY'
+import sys, importlib.util
+md, here = sys.argv[1], sys.argv[2]
+sys.argv = ["aplica_melhoria.py", md, "--escolhe"]   # on import main() only prints the entry
+spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")
+am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+old = open(here + "/plan.py").read().split("\n")[0]
+am.blocks_to_diff("FILE: plan.py\n<<<<<<< OLD\n%s\n=======\n#!/x\n>>>>>>> NEW\nDOC: README.md: o passo do plano\n" % old, ["plan.py"])
+am.md = md
+print(am.DOCS, am.doc_entries({"id": 5}, "abc1234"), am.valid_files("README.md, plan.py"))
+print([l for l in open(md).read().split("\n") if l.startswith(("- **M006", "  - arquivo: README"))])
+PY
+printf '%s\n' "M005 plan.py" "['README.md: o passo do plano'] [6] ['plan.py']" \
+    "['- **M006**, aberta: a documentacao ficou desatualizada: o passo do plano', '  - arquivo: README.md']" > "$OUT/doc.esperado"
+compara doc "$OUT/doc.txt" "$OUT/doc.esperado" || falhas=$((falhas + 1))
 # a ordem do aplica_melhoria.py (2026-11-03): as entradas das regras e das sessoes antes das ideias do modelo local
 if [ -f "$T/rodada-aplica-ordem/MELHORIAS.md" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/ao"; mkdir -p "$OUT/ao"; cp "$T/rodada-aplica-ordem/MELHORIAS.md" "$OUT/ao/"
     python3 -I "$HERE/aplica_melhoria.py" "$OUT/ao/MELHORIAS.md" --escolhe > "$OUT/aplica-ordem.txt" 2>&1
-    printf '%s\n' "M003 veredito.py" > "$OUT/aplica-ordem.esperado"
+    printf '%s\n' "M003 critic.py" > "$OUT/aplica-ordem.esperado"
     compara aplica-ordem "$OUT/aplica-ordem.txt" "$OUT/aplica-ordem.esperado" || falhas=$((falhas + 1))
 fi
 # a trava de memoria (memoria_mac.py): um modelo de 9B ou menos nao espera, um nome desconhecido tambem nao, e um modelo

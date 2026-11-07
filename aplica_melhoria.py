@@ -17,7 +17,7 @@
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import fcntl, os, re, subprocess, sys, tempfile
+import fcntl, os, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
@@ -48,9 +48,28 @@ def parse(lines):
     return out
 
 
+# the files that decide a commit (M365, Fernando 2026-11-07): a model changes them only for an entry that Fernando
+# decided ("  - decisao:", from decidir.py). Without it, a patch can make its own judge pass
+GATE = ("commit_patch.py", "regras.py", "review_patch.py", "veredito.py", "etapas/patch-teste.sh", "testa-pipeline.sh")
+
+
 def files_of(e):
     """The files of the entry that exist in logcls, never the tests' expected results, git or this file."""
-    return valid_files(e.get("arquivo", ""))
+    return gate_ok(e, valid_files(e.get("arquivo", "")))
+
+
+LIMPA = []   # the files of this try. They had no change before it (main checks it), so a failure sets them back
+
+
+def desfaz():
+    """M364: a try that ends with no commit leaves no change. A model with tools can write the files itself."""
+    if LIMPA:
+        git("checkout", "--", *dict.fromkeys(LIMPA))
+        git("checkout", "--", "testes-pipeline")
+
+
+def gate_ok(e, files):
+    return files if e.get("decisao") else [f for f in files if f not in GATE]
 
 
 def valid_files(text):
@@ -58,6 +77,7 @@ def valid_files(text):
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
         p = os.path.normpath(os.path.join(HERE, f))
         if (f and os.path.isfile(p) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
+                and not p.endswith(".md")   # the pipeline never edits a doc (Fernando, 2026-11-07): DOC lines, below
                 and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "aplica_melhoria.py")):
             out.append(os.path.relpath(p, HERE))
     return list(dict.fromkeys(out))[:3]
@@ -153,7 +173,9 @@ def diff_of(e, files, erro=""):
               "format or a behavior that no file of the folder shows, do not guess. Then answer only "
               "with one line: SKIP: the reason. If the change belongs in other files of this folder than the files "
               "below (the entry named the wrong file), answer only with one line: MOVE: path, path (at most 3 "
-              "paths, relative to this folder). Use SKIP only when the change is not worth it or cannot be made")
+              "paths, relative to this folder). Use SKIP only when the change is not worth it or cannot be made. Never change a "
+              "doc. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
+              "DOC: path: what is now out of date")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
         import json, urllib.request
@@ -206,7 +228,8 @@ def review(e, files):
          "These are defects:\n- The change reads a file, a field or a format that no script writes.\n"
          "- A time limit stops a step that can take longer: an Opus call takes minutes, and memoria_mac.py waits 300 s "
          "or more before a local model of more than 9B runs.\n- The change removes or skips an older behavior.\n"
-         "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. The first line of your answer must be OK or PROBLEM: the "
+         "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. A doc or a "
+         "README that the change makes out of date is OK: the pipeline records it as a new entry. The first line of your answer must be OK or PROBLEM: the "
          "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
              e["ideia"], e.get("mudanca", ""), git("diff", "--", *files).stdout[:60000]))
     def first_ok(t):
@@ -222,6 +245,7 @@ def review(e, files):
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 
 
+DOCS = []    # the "DOC: path: what" lines of the last answer: docs that the change makes out of date
 BODIES = {}   # the new text of each file of the last blocks: written directly when git apply refuses their diff
 
 
@@ -231,11 +255,36 @@ def blocks_to_diff(text, files):
     time."""
     from repair_diff import blocks_to_diff as to_diff
     diff, bodies = to_diff(text, HERE, files)
+    DOCS[:] = [l[4:].strip() for l in text.split("\n") if l.startswith("DOC:") and l[4:].strip()]
     BODIES.clear()
     BODIES.update(bodies)
     if not bodies:
         raise ValueError("the answer has no block")
     return diff
+
+
+def doc_entries(e, h):
+    """Each DOC line of the answer becomes a new entry for a person (Fernando, 2026-11-07). -> the new ids."""
+    if not DOCS:
+        return []
+    with open(md + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        t = open(md, encoding="utf-8").read()
+        ids = [int(x) for p in [md] + arquiva_melhorias.caminhos(md) if os.path.exists(p)
+               for x in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
+        n, out = max(ids or [0]), []
+        for d in DOCS:
+            path, _, what = d.partition(":")
+            n += 1
+            out.append(n)
+            t = t.rstrip("\n") + "\n" + (
+                "- **M%03d**, aberta: a documentacao ficou desatualizada: %s\n  - data: %s\n  - rodada: nenhuma "
+                "(aplica_melhoria.py, depois da M%03d)\n  - arquivo: %s\n  - evidencia: commit %s, da M%03d\n"
+                "  - mudanca: %s\n  - origem: pipeline (linha DOC do modelo)\n  - chave: doc:M%03d:%s\n"
+                "  - categoria: Script\n" % (n, what.strip()[:150], time.strftime("%Y-%m-%d"), e["id"], path.strip(),
+                                            h, e["id"], what.strip(), e["id"], path.strip()))
+        open(md, "w", encoding="utf-8").write(t)
+    return out
 
 
 def checks(files):
@@ -316,19 +365,22 @@ def main():
     if only_pick:
         print("M%03d %s" % (e["id"], " ".join(files)))
         return
-    if git("status", "--porcelain", "--", *files).stdout.strip():
+    # testes-pipeline too (M367): a failed try sets it back with checkout, and that took the work of a person
+    if git("status", "--porcelain", "--", *files, "testes-pipeline").stdout.strip():
         print("aplica_melhoria: M%03d: %s tem mudancas sem commit, fica para depois" % (e["id"], " ".join(files)))
         return
+    LIMPA[:] = files
     try:
         try:
             try:
                 diff = diff_of(e, files)
             except Move as mv:   # M124: the right files, then the model again with them
-                novos = valid_files(str(mv))
+                novos = gate_ok(e, valid_files(str(mv)))
                 if not novos or novos == files:
                     raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
                 if git("status", "--porcelain", "--", *novos).stdout.strip():
                     raise RuntimeError("o lugar certo (%s) tem mudancas sem commit" % " ".join(novos))
+                LIMPA.extend(novos)
                 save_files(e["id"], e["ideia"], novos)
                 e["arquivo"] = ", ".join(novos)
                 print("aplica_melhoria: M%03d: o lugar certo e %s, e nao %s" % (e["id"], " ".join(novos), " ".join(files)), flush=True)
@@ -339,17 +391,21 @@ def main():
     except Move as ex:
         why = "o modelo apontou outro lugar duas vezes: %s" % str(ex)[:120]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
+        desfaz()
         print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
+        desfaz()
         save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
-        git("add", "--", *arquiva(md))
-        git("commit", "-q", "-m", "melhorias: M%03d descartada pelo modelo" % e["id"])
+        a = arquiva(md)
+        git("add", "--", *a)
+        git("commit", "-q", "-m", "melhorias: M%03d descartada pelo modelo" % e["id"], "--", *a)
         print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
         return
     except Exception as ex:
         why = " ".join(str(ex).split())[:160]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
+        desfaz()
         print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
         return
     pf = os.path.join(tempfile.mkdtemp(prefix="snx-melhoria-"), "m.diff")
@@ -371,6 +427,8 @@ def main():
     why = None
     if not touched or any(t not in files for t in touched):
         why = "o patch muda arquivos fora da entrada (%s)" % " ".join(touched)[:120]
+    elif "testa-pipeline.sh" in touched and len(touched) > 1:   # M368: the patch cannot change the test that judges it
+        why = "o patch muda o testa-pipeline.sh junto com outro arquivo (%s)" % " ".join(touched)[:120]
     elif git("apply", "--check", "--recount", *ctx, pf).returncode and not BODIES:
         why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", *ctx, pf).stderr.strip()[:140]
     else:
@@ -384,16 +442,12 @@ def main():
         # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
         # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
         allowed = [c for c in re.split(r"[,\s]+", e.get("esperados", "")) if c]
-        # a patch to testa-pipeline.sh that only adds lines to the expected results (a new section of the self-test)
-        # also passes with no esperados: field (2026-11-03: M014 failed 2 times only for this reason)
-        new_section = "testa-pipeline.sh" in touched
-        if why and why.startswith("testa-pipeline") and (allowed or new_section):
+        # M368 (2026-11-07): no more "new section" rule. A patch to testa-pipeline.sh alone changed its own judge
+        if why and why.startswith("testa-pipeline") and allowed:
             subprocess.run([os.path.join(HERE, "testa-pipeline.sh"), "--atualiza"], capture_output=True, text=True,
                            timeout=900)
             moved = [x for x in git("diff", "--name-only", "--", "testes-pipeline").stdout.split() if x]
-            removed = [l for l in git("diff", "-U0", "--", "testes-pipeline").stdout.split("\n")
-                       if l.startswith("-") and not l.startswith("---")]
-            if moved and (all(any(c in x for c in allowed) for x in moved) or (new_section and not removed)):
+            if moved and all(any(c in x for c in allowed) for x in moved):
                 why = checks(touched)
                 touched += moved
             else:
@@ -410,20 +464,26 @@ def main():
         print("aplica_melhoria: M%03d: desfeito, %s" % (e["id"], why))
         return
     git("add", "--", *touched)
-    c = git("commit", "-q", "-m", "melhorias: M%03d by the pipeline, %s" % (e["id"], e["ideia"][:70]))
+    c = git("commit", "-q", "-m", "melhorias: M%03d by the pipeline, %s" % (e["id"], e["ideia"][:70]), "--", *touched)
     if c.returncode:
         git("reset", "-q", "--", *touched)
         git("checkout", "--", *touched)
         print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], c.stderr.strip()[:120]))
         return
     h = git("log", "-1", "--format=%h").stdout.strip()
+    docs = doc_entries(e, h)
     save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
-    git("add", "--", *arquiva(md))
-    git("commit", "-q", "-m", "melhorias: M%03d feita (%s)" % (e["id"], h))
-    print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)" % (e["id"], h, " ".join(touched)))
+    a = arquiva(md)
+    git("add", "--", *a)
+    git("commit", "-q", "-m", "melhorias: M%03d feita (%s)" % (e["id"], h), "--", *a)
+    print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)%s" % (e["id"], h, " ".join(touched),
+          "".join(", doc desatualizada: M%03d" % i for i in docs)))
 
 
 try:
     main()
-except Exception as ex:
+except BaseException as ex:   # also a timeout of checks() and a Ctrl+C (M364)
+    desfaz()
+    if not isinstance(ex, Exception):
+        raise
     print("aplica_melhoria: erro: %s" % str(ex)[:200])
