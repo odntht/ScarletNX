@@ -795,3 +795,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a rodada noturna deve contar quantas vezes seguidas o mesmo passo da f
   - categoria: Script
+- **M167**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: this is already in place in `lib/experimentos.sh`. At `lib/experimentos.sh:342`, after all generators fail, the script copies the step error, including the compiler `error:` lines, to `features/estado): Gravar o erro do build no arquivo de estado da feature, para o modelo da rodada seguinte receber a causa da falha do mesmo passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:14
+  - mudanca: Depois de um FALHOU por build, escrever em features/estado/<id>.md uma seção com o passo, o modelo, o arquivo e as linhas de erro do compilador. Incluir essa seção no prompt do passo na rodada seguinte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar o erro do build no arquivo de estado da feature, para o modelo 
+  - categoria: Script
