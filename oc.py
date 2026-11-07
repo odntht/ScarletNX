@@ -136,9 +136,10 @@ def ask(prompt, models=None, timeout=300):
 CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
 
 
-def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
+def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=None):
     """tools: "" for none, or a list such as "Read,Grep,Glob" with cwd the tree that they read (the reviewers of a
-    feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03)."""
+    feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03).
+    settings: a --settings file (seguro.settings(): the secret places that the read tools must not read)."""
     prompt = prompt.replace("@", "\uff20")   # no file mention
     work = cwd or tempfile.mkdtemp(prefix="snx-claude-")
     # --setting-sources project: no user settings, so no ~/.claude/CLAUDE.md and no user plugins or hooks. With them, the
@@ -146,7 +147,7 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None):
     # reply with what you skipped"), and on 2026-11-05 Opus ended a feature step with "Ainda pendente neste passo (2
     # blocos)" in place of the blocks, 3 rounds in a row. The login and the read tools still work
     flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
-             "--setting-sources", "project"]
+             "--setting-sources", "project"] + (["--settings", settings] if settings else [])
     for model in models or CLAUDE:
         try:
             r = _run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, timeout=timeout)
@@ -295,14 +296,19 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
     return text
 
 
-def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800):
+def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
+               skip=(), settings=None):
     """The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
     the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
     raises on an answer that the caller cannot use, and the next one answers. Opus gets claude_user in place of user
-    (with tools, it can read the folder) and no check: it is the last one.
-    -> (text, "provider/model"), or (None, None) when Opus gives no answer either."""
+    (with tools, it can read the folder). The answer of Opus goes through check too, and a failed check is no answer.
+    skip: the online models that already answered (the goldfish reviewers of an issue, each one another model).
+    settings: the --settings file of Claude Code (seguro.settings()).
+    -> (text, "provider/model"), or (None, None) when no answer passes check."""
     import json, urllib.request, memoria_mac
-    text, who = online_primeiro(local, system, user, check=check)
+    global _ONLINE_FALHOU
+    _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
+    text, who = online_primeiro(local, system, user, check=check, skip=skip)
     if text:
         return text, who
     if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
@@ -321,8 +327,16 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
             print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
     else:
         print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
-    text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd)
-    return (text, "claude/" + OPUS) if text else (None, None)
+    text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
+                         settings=settings)
+    if not text:
+        return None, None
+    try:
+        check(text)
+    except Exception as e:
+        print("# %s: resposta sem uso (%s)" % (OPUS, str(e)[:100]), file=sys.stderr)
+        return None, None
+    return text, "claude/" + OPUS
 
 
 def chat(model, system, user, timeout=900):
@@ -340,6 +354,8 @@ def chat(model, system, user, timeout=900):
         raise RuntimeError("no answer from %s" % model)
     return text
 
+
+_ask_claude_real = ask_claude
 
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
@@ -363,8 +379,24 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     ask = lambda prompt, models, timeout=300: (None, None)
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
                                                        espera=lambda m, j: False)
-    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None: (prompt, models[0])
-    assert em_cascata("big", "s", "u", _no, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None: (prompt, models[0])
+    assert em_cascata("big", "s", "u", lambda t: None, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
+    # the check runs on the answer of Opus too
+    assert em_cascata("big", "s", "u", _no, claude_user="cu") == (None, None)
+    # skip goes to online_primeiro, and each call starts with _ONLINE_FALHOU reset
+    ask = lambda prompt, models, timeout=300: ("good", models[0])
+    _ONLINE_FALHOU = True
+    assert em_cascata("big", "s", "u", _no, skip={FREE[0], FREE[1]}) == ("good", FREE[2])
+    # settings goes to ask_claude, and ask_claude puts --settings PATH on the command line
+    ask = lambda prompt, models, timeout=300: (None, None)
+    got = {}
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None: (got.update(s=settings) or "good", models[0])
+    assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + OPUS) and got["s"] == "/x.json"
+    seen = []
+    _run = lambda cmd, timeout, input=None, cwd=None: (seen.append(cmd) or subprocess.CompletedProcess(cmd, 0, "ok", ""))
+    ask_claude = globals()["_ask_claude_real"]
+    assert ask_claude("p", ["m"], settings="/s.json") == ("ok", "m") and seen[-1][-4:-2] == ["--settings", "/s.json"]
+    assert ask_claude("p", ["m"]) == ("ok", "m") and "--settings" not in seen[-1]
     # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
     for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
                 "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",

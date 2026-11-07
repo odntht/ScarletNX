@@ -7,11 +7,17 @@
 # is local, by the words of the failure weighted by how rare they are in the issues: no part of the log leaves the
 # machine. The comments of the 3 best issues come from `gh issue view`, also into the cache.
 # Prints one line, the issues taken ("#12 title (score)"), or nothing. Exit 0 also without gh or network: the round goes on.
+# The commands of the option "Issues abertas" (2026-11-06, plan issues-option.md revision 4). They exit 1 on an error:
+#   abertas          N<tab>updatedAt<tab>labels<tab>title of each open issue, newest first
+#   texto N OUT      issue.md of one issue: the title, the labels, the body and the last 10 comments
+#   prs-abertos      each issue number that the title or the body of an open PR names as #N
+#   --teste          the self-test, with fake caches in a temporary SNX_ISSUES_DIR
+# SNX_ISSUES_DIR is the cache folder (default issues/ beside this file).
 import json, math, os, re, subprocess, sys, time
 
 REPO = "scarletnx/ScarletNX"
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.path.join(HERE, "issues")
+CACHE = os.environ.get("SNX_ISSUES_DIR") or os.path.join(HERE, "issues")
 ENV = dict(os.environ, GH_CONFIG_DIR=os.path.expanduser("~/.config/gh-odntht"))
 STOP = set("""the and for with that this from into when then than have has was were are not but you your its it's
 only also more less some each what which there their them they will would could should about after before over under
@@ -125,7 +131,104 @@ def main():
     print(", ".join("#%d %s (%.0f)" % (i["number"], i["title"][:60], s) for s, i in best))
 
 
+def abertas():
+    out = [i for i in issue_list() if i.get("state", "").upper() == "OPEN"]
+    out.sort(key=lambda i: i.get("updatedAt") or "", reverse=True)
+    return out
+
+
+def labels(i):
+    return ",".join(l.get("name", "") for l in i.get("labels") or [])
+
+
+def texto(n, out):
+    """issue.md of issue n (R1 of the plan): the title, the labels, the body with its code blocks, and the last 10
+    comments with their authors."""
+    i = next((x for x in issue_list() if x["number"] == n), None)
+    if not i:
+        raise RuntimeError("no issue #%d in the list" % n)
+    parts = ["# #%d: %s" % (n, i["title"]), "", "Labels: %s" % (labels(i) or "none"), "", (i.get("body") or "").strip()]
+    cs = comments(n, i.get("updatedAt"))[-10:]
+    if cs:
+        parts += ["", "## The last %d comments" % len(cs)]
+        for c in cs:
+            parts += ["", "### %s" % c["author"], "", c["body"].strip()]
+    open(out, "w", encoding="utf-8").write("\n".join(parts).rstrip() + "\n")
+
+
+def prs_abertos():
+    """The issue numbers that an open PR names as #N, from `gh pr list` (cache prs.json, 1 h)."""
+    path = os.path.join(CACHE, "prs.json")
+    if not (os.path.exists(path) and time.time() - os.path.getmtime(path) < 3600):
+        try:
+            data = gh("pr", "list", "-R", REPO, "--state", "open", "--limit", "500", "--json", "number,title,body")
+            os.makedirs(CACHE, exist_ok=True)
+            json.dump(data, open(path + ".tmp", "w"))
+            os.replace(path + ".tmp", path)
+        except Exception as e:
+            if not os.path.exists(path):
+                raise
+            print("issues.py: gh pr list: %s, the old cache" % e, file=sys.stderr)
+    out = set()
+    for p in json.load(open(path)):
+        out |= {int(x) for x in re.findall(r"(?<![\w&])#(\d+)\b", (p.get("title") or "") + "\n" + (p.get("body") or ""))}
+    return sorted(out)
+
+
+def teste():
+    import tempfile
+    global CACHE
+    CACHE = tempfile.mkdtemp(prefix="snx-issues-")
+    lab = lambda *n: [{"name": x} for x in n]
+    json.dump([{"number": 3, "title": "Old one", "body": "b3", "state": "OPEN", "labels": [], "updatedAt": "2026-01-01T00:00:00Z"},
+               {"number": 5, "title": "Closed one", "body": "b5", "state": "CLOSED", "labels": [], "updatedAt": "2026-03-01T00:00:00Z"},
+               {"number": 7, "title": "New one", "body": "text\n```\ncode\n```", "state": "OPEN",
+                "labels": lab("platform: macos", "preview-effort: small"), "updatedAt": "2026-02-01T00:00:00Z"}],
+              open(os.path.join(CACHE, "cache.json"), "w"))
+    json.dump({"updatedAt": "2026-02-01T00:00:00Z", "comments": [{"author": "a%d" % k, "body": "c%d" % k} for k in range(12)]},
+              open(os.path.join(CACHE, "c7.json"), "w"))
+    json.dump([{"number": 9, "title": "Fix #7", "body": "See &#3; and issue#5"}], open(os.path.join(CACHE, "prs.json"), "w"))
+    got = [(i["number"], labels(i)) for i in abertas()]
+    assert got == [(7, "platform: macos,preview-effort: small"), (3, "")], got
+    out = os.path.join(CACHE, "issue.md")
+    texto(7, out)
+    t = open(out).read()
+    assert t.startswith("# #7: New one\n") and "```\ncode\n```" in t and "Labels: platform: macos" in t, t
+    assert "### a1\n" not in t and "### a2\n" in t and "### a11\n" in t and "last 10 comments" in t, t
+    assert prs_abertos() == [7], prs_abertos()
+    try:
+        texto(99, out)
+        raise AssertionError("no error for #99")
+    except RuntimeError:
+        pass
+    print("issues.py: teste OK")
+
+
+def novo(a):
+    """The new commands, or None for the old call RUN OUT [TARGET]."""
+    if a[:1] == ["abertas"]:
+        for i in abertas():
+            print("%d\t%s\t%s\t%s" % (i["number"], i.get("updatedAt") or "", labels(i), " ".join(i["title"].split())))
+    elif a[:1] == ["texto"] and len(a) == 3 and a[1].isdigit():
+        texto(int(a[1]), a[2])
+    elif a == ["prs-abertos"]:
+        print("\n".join(map(str, prs_abertos())))
+    elif a == ["--teste"]:
+        teste()
+    else:
+        return None
+    return 0
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] in (["abertas"], ["texto"], ["prs-abertos"], ["--teste"]):
+        try:
+            if novo(sys.argv[1:]) is None:
+                sys.exit("issues.py: abertas | texto N OUT | prs-abertos | --teste")
+            sys.exit(0)
+        except Exception as e:
+            print("issues.py: %s" % e, file=sys.stderr)
+            sys.exit(1)
     try:
         main()
     except Exception as e:   # never stop the round

@@ -690,6 +690,14 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
   echo "phone_put limite para 434 MB: $((30 + n / 2097152)) s ($(grep -c 't=$((30 + n / 2097152))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
+# a opcao "Issues abertas" (plano issues-option.md revisao 4, fase 1): o --teste de cada script, com caches falsos numa
+# pasta temporaria (SNX_ISSUES_DIR), sem gh e sem modelo
+for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.py; do
+    casos=$((casos + 1))
+    SNX_ISSUES_DIR=$OUT/issues-dir python3 -I -B "$HERE/${t#*:}" --teste > "$OUT/${t%%:*}.txt" 2>&1
+    printf '%s: teste OK\n' "${t#*:}" > "$OUT/${t%%:*}.esperado"
+    compara "${t%%:*}" "$OUT/${t%%:*}.txt" "$OUT/${t%%:*}.esperado" || falhas=$((falhas + 1))
+done
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
