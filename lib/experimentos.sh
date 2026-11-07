@@ -261,7 +261,7 @@ rodada_feature() {
             local volta pend
             for volta in 1 2; do
                 python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" > "$RUN/feature-passo.txt"
-                rm -f "$RUN/patch.diff"
+                rm -f "$RUN/patch.diff" "$RUN/patch-reply.md"
                 # shellcheck disable=SC2086
                 SNX_PASSO=$RUN/feature-passo.txt python3 -I -B "$HERE/gen_patch.py" "${MODELOS[$((g - 1))]}" "$RUN" "$FEATWT" $spec \
                     > "$RUN/feature-gen-$n-$m.txt" 2>&1
@@ -273,6 +273,11 @@ rodada_feature() {
                   printf 'Write the whole step now, with a block for each change. Leave nothing for later.\n'; } > "$RUN/feature-erro.txt"
                 rel "4f. passo $n, $m: a resposta deixou blocos para depois, o modelo escreve o passo de novo"
             done
+            # a resposta bruta do modelo, antes de aplicar: separa uma resposta vazia de um erro do codigo (o UnboundLocalError
+            # do oc parecia uma resposta sem mudanca, rodadas-ios/2026-11-05_054416/relatorio.md:13)
+            local resp="$est-passo$n-resposta.txt"
+            cp "$RUN/patch-reply.md" "$resp" 2>/dev/null || : > "$resp"
+            rel "4f. passo $n, $m: a resposta do modelo em $resp ($(grep -c '^[-+][^-+]' "$resp") linhas de diff)"
             # an exception of gen_patch.py is a failure of the lab, not a bad answer of the model: on 2026-11-05 the
             # UnboundLocalError of the oc became "The model gave no change that applies" (rodadas-ios/2026-11-05_050021/relatorio.md:18)
             if grep -q '^Traceback (most recent call last):' "$RUN/feature-gen-$n-$m.txt" 2>/dev/null; then
