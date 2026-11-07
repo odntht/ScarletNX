@@ -1,6 +1,7 @@
 # Melhorias a decidir
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 9 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
+
 - **M283**, aberta: decidir: renovar o perfil de assinatura do runner de UI (XCUITest) do iPhone, que expirou
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
@@ -10,6 +11,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code
   - chave: sessao:perfil-ui-runner
   - categoria: iOS
+  - opcao: Renove manualmente o perfil do runner no Xcode para destravar os toques no iPhone. Custo: exige Mac e acesso Apple; risco: o perfil expira novamente.
+  - opcao: Após renovar, adicione em lib/jogar.sh um aviso de dias restantes no início da passada do iPhone. Custo: alteração simples; risco: leitura da expiração pode falhar.
+  - opcao: Configure um lembrete recorrente para renovar o perfil antes do vencimento. Custo: disciplina manual; risco: esquecimento pode interromper os testes outra vez.
 - **M315**, aberta: decidir: O aviso 'unsupported texture format 0, header word 0 00000000' do game-B vem de um descritor de textura todo zerado, não de um formato que falta mapear. Investigar com o sdk-scout qual chamada NVN liga essa textura, em vez de pedir patch aos geradores.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
@@ -19,3 +23,93 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
   - categoria: SW2
+- **M381**, aberta: decidir: tirar o aplica_melhoria.py da rodada e rodar so na opcao do menu, sem trava ativa, numa worktree
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, aplica_melhoria.py, melhorias.py
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F6
+  - mudanca: Abordagens: (a) so na opcao do menu, sem passada rodando; (b) numa worktree com uma branch para uma pessoa juntar; (c) so as regras no melhorias.py, sem BODIES, MOVE e new_section.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-381
+  - categoria: Script
+- **M382**, aberta: decidir: a ordem da rodada de falha, medir e investigar antes de planejar uma vez
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F2
+  - mudanca: Hoje: plano, investigar, medir, investigar, ..., plano, revisao, plano. Proposta: medir, investigar (de novo so com valores novos), planejar uma vez, revisar. Tira o 1o plano, a investigacao 5 e ate 4 chamadas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-382
+  - categoria: Script
+- **M383**, aberta: decidir: a revisao 7v depois do build e do ctest, uma vez, no patch final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F3
+  - mudanca: Hoje o 7v roda antes do apply --check, e os patches refeitos em 8a, 8t e 8n pulam a revisao. Proposta: checagens sem modelo primeiro, depois build e ctest, depois o 7v, sem a lente causa (o conselho ja pergunta isso).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-383
+  - categoria: Script
+- **M384**, aberta: decidir: a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, validate_step.py, critic.py, gen_patch.py, README.md
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
+  - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-384
+  - categoria: Script
+- **M385**, aberta: decidir: os criticos do plano, tirar ou rodar uma vez no plano final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F4
+  - mudanca: Eles rodam em cada plan.py, so viram texto no plan.check e repetem o 4v. Os criticos de patch estao desligados e quebrariam em gen_patch.py:613.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-385
+  - categoria: Script
+- **M386**, aberta: decidir: o analista com regras primeiro e um modelo so quando nenhuma regra serve
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-386
+  - categoria: Script
+- **M387**, aberta: decidir: um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, e testar-macos.sh e testar-teorias.sh movem a wt-switch2 sob uma passada do iOS.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-387
+  - categoria: Script
+- **M388**, aberta: decidir: as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, etapas/auto.sh, etapas/pr.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F4
+  - mudanca: O modo automatico escolhe itens de menu pela posicao e pelo texto da pergunta. Reordenar o menu muda o que ele faz.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-388
+  - categoria: Script
+- **M389**, aberta: decidir: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/medir.sh, etapas/jogo.sh, ios_sem_jit.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - mudanca: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-389
+  - categoria: iOS
+- **M390**, aberta: decidir: os custos de tempo de cada run (a espera de 90 s, o build do simulador a cada run, as 2 runs sem patch no Mac)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F5
+  - mudanca: Abordagens: a espera so quando a ultima leitura nao andou; o build do simulador so com hash novo (probes_hash); a estabilidade da base uma vez por passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-390
+  - categoria: Script

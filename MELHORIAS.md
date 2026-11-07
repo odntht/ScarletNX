@@ -1233,3 +1233,615 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code
   - chave: sessao:log2-maximo-ios-macos
   - categoria: MacOS
+- **M317**, aberta: Ctrl+C no menu de fora limpa a wt-test-ios de uma passada do iPhone que roda em outro Terminal
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#1
+  - mudanca: Uma marca MEXI_TESTE=1 nas etapas que mexem na TESTE. O sair() so chama limpa_teste e a volta do runtime com a marca. O laco plataforma() nunca a liga.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-317
+  - categoria: Script
+- **M318**, aberta: snx-etapas.sh --auto sempre sai com 0, e as paradas cedo da etapa_auto nao deixam linha no relatorio
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/pr.sh, etapas/auto.sh, testar-*.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#1
+  - mudanca: exit $? no --auto, como o --teoria. return 1 em cada parada (auto.sh:5,16,76,101,141,893), cada uma com uma linha 'PAROU: causa. proxima acao'.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-318
+  - categoria: Script
+- **M319**, aberta: O PAROU da etapa 1 vai para o relatorio da rodada anterior, porque a RUN nova nasce so no etapa_log
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, etapas/log-scan.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#3
+  - mudanca: nova_rodada no comeco do subshell da rodada (auto.sh:196). Os erro das linhas 220 e 223 viram rel PAROU com o caminho do log.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-319
+  - categoria: Script
+- **M320**, aberta: O 'rodar em loop ate corrigir' perde o modo de abrir o jogo (SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT, SNX_JOGA)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: snx-etapas.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#2
+  - mudanca: Um array envs para as duas chamadas (a normal e a do loop). SEM_SENHA e SEM_JIT zerados juntos.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-320
+  - categoria: iOS
+- **M321**, aberta: Os menus giram para sempre com a entrada fechada, e pergunta e sim tomam o EOF como resposta
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#5
+  - mudanca: read ... || { erro 'Sem entrada'; exit 2; } em menu, pergunta, sim e pausa.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-321
+  - categoria: Script
+- **M322**, aberta: A trava de lib/trava.sh sem arquivo dono nunca fica velha, e a regra de 120 s esta copiada em 3 testar-*.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/trava.sh, testar-iphone.sh, testar-macos.sh, testar-simulador.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#5
+  - mudanca: A regra dos 120 s em toma_trava, com o caminho e o conserto na mensagem. Depois as 3 copias de espera_lock usam toma_trava.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-322
+  - categoria: Script
+- **M323**, aberta: A TESTE nasce so na passada do Switch 2 no iOS, e o || : esconde a falha da worktree
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/config.sh, lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#7
+  - mudanca: Criar a TESTE para todos os alvos. No lugar do || :, erro com o comando para conferir. instala_base_ios escreve o passo que falhou no base-instalada.txt.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-323
+  - categoria: Script
+- **M324**, aberta: Todas as passadas usam a mesma wt-rebase-alvo, e uma passada apaga a da outra no meio do rebase
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: base_main.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#8
+  - mudanca: Um caminho por passada, por exemplo ${ACUM/wt-acum/wt-rebase-alvo}.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-324
+  - categoria: Script
+- **M325**, aberta: O recomeco AUTO_FROM=7 morre no set -u porque obj e idnow ficam sem valor
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#4
+  - mudanca: No ramo do AUTO_FROM=7: obj do objetivo.txt e o historico. Ou ${obj:-falha} e ${idnow:-} nas linhas 797 e 800.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-325
+  - categoria: Script
+- **M326**, aberta: Sem pasta de run, o pre-voo do iPhone le ./game.log da pasta atual
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#11
+  - mudanca: Depois da linha 110: [ -n "$pv" ] || { aviso ...; continue; }.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-326
+  - categoria: iOS
+- **M327**, aberta: scan_da_base tem duas definicoes e e chamada duas vezes seguidas
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#1
+  - mudanca: Apagar historico.sh:293-307 e auto.sh:97. auto.sh:96 so chama a funcao. Mover os comentarios das linhas 308 e 375 para as funcoes certas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-327
+  - categoria: Script
+- **M328**, aberta: testar-prs.sh atualiza e informa a base errada no iOS, no simulador e no macOS
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-prs.sh, base_main.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#8
+  - mudanca: Um atualiza_base TARGET SW2 LOG em base_main.sh, chamado por todos os testar-*.sh, e o log com o HEAD da worktree certa.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-328
+  - categoria: Script
+- **M329**, aberta: atualiza_main nao configura o cmake, e atualiza_macos copia atualiza_branch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: base_main.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#7
+  - mudanca: Um 4o parametro REPO em atualiza_branch, atualiza_macos numa linha, e compila_macos DIR (configura e compila) nos 4 lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-329
+  - categoria: MacOS
+- **M330**, aberta: No Mac e no simulador, a run sem patch roda da base sem os patches aceitos ($TOOLS), e a run com patch roda de wt-acum mais o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F1
+  - mudanca: A etapa 1 e a linha de base de fps rodam de $SRC. $TOOLS fica so para o disasm e o scan.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-330
+  - categoria: MacOS
+- **M331**, aberta: O menu semi-automatico e a opcao 0 rodam sem trava, nas pastas do iPhone
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: snx-etapas.sh, lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F8
+  - mudanca: toma_trava do alvo antes de qualquer etapa do menu 2. Com a trava ocupada, recusar.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-331
+  - categoria: Script
+- **M332**, aberta: A etapa 6 escolhe a probe pela posicao numa lista que o write_probe.py de outra passada pode mudar
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F9
+  - mudanca: Passar o nome da probe (AUTO_PROBES ja leva os nomes), nao a posicao.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-332
+  - categoria: Script
+- **M333**, aberta: A etapa 10 ignora o codigo de saida do jogar_com_toques e da veredito ao log de uma falha do laboratorio
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#1
+  - mudanca: Guardar o rc. Diferente de 0: jogo-sem-log com o texto do .parou. No repete_tarde, eval || marca '?'.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-333
+  - categoria: iOS
+- **M334**, aberta: Uma queda do Wi-Fi durante a run do iPhone vira KILLED_BY_SYSTEM
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#2
+  - mudanca: Guardar a hora da ultima leitura boa, ler de novo depois do laco, escrever leitura-perdida.txt. classify.py nao da morte com esse arquivo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-334
+  - categoria: iOS
+- **M335**, aberta: Uma run do iPhone pode pegar o log da run anterior: o log e limpo em 4 lugares e a checagem da hora nao vale
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, lib/experimentos.sh, etapas/jogo.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F1
+  - mudanca: Limpar o log uma vez, dentro do jogar_com_toques, em todos os modos. Aceitar o log so com a marca ou com phone_mtime depois do lancamento.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-335
+  - categoria: iOS
+- **M336**, aberta: O veredito da MELHOROU para uma run que nao chegou ate a hora da falha da base
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: veredito.py, etapas/jogo.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#3
+  - mudanca: MELHOROU so com b.seconds >= 1.2 x a hora da falha da base. No Mac e no simulador, a etapa 10 usa secs_do_teste.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-336
+  - categoria: Script
+- **M337**, aberta: Uma pausa longa do jogo encerra a run do iPhone antes do tempo, sem dizer
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#4
+  - mudanca: Com o app vivo depois da espera, voltar ao laco de leitura ate t0+secs+15. SNX_PARADO_LEITURAS com padrao 4.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-337
+  - categoria: iOS
+- **M338**, aberta: hang_scan.py da GUEST_HANG com um so 'No new frame' no fim do log
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: hang_scan.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#5
+  - mudanca: Travamento so com 45 s (SNX_HANG_MIN_S) depois do relatorio, ou com 2 relatorios. Um assert no self_test.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-338
+  - categoria: Script
+- **M339**, aberta: No Mac, uma copia do runtime que falha roda o runtime da base como se fosse o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/jogo.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#6
+  - mudanca: cp && mv || { erro; rm .runtime-trocado; return 1; }. Parar quando o build com as probes falha (jogo.sh:79).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-339
+  - categoria: MacOS
+- **M340**, aberta: A volta do runtime escreve sobre o mesmo inode, o que da Killed: 9 na proxima run
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#7
+  - mudanca: cp para .novo e mv, como jogar.sh:238. Nao sobrescrever o runtime-de-antes enquanto existe .runtime-trocado.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-340
+  - categoria: MacOS
+- **M341**, aberta: phone_put apaga o arquivo do iPhone antes de copiar, e phone_get aceita uma leitura cortada
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: ~/snx-lab/iphone/common.sh, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#8
+  - mudanca: Copiar para um nome novo, conferir o tamanho e renomear. Conferir o tamanho na leitura. ios_roteiro para com o caminho do backup quando a escrita falha.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-341
+  - categoria: iOS
+- **M342**, aberta: Um experimento cujo ini nao volta para a sequencia, e a rodada segue com a chave no ini
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#10
+  - mudanca: return 1 nas linhas 63 e 122, e PAROU em auto.sh:349.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-342
+  - categoria: iOS
+- **M343**, aberta: Varias esperas no aparelho, no simulador e no jogo nao tem limite de tempo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, ~/snx-lab/iphone/common.sh, memoria_mac.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#11
+  - mudanca: limite em cada uma (jogo no Mac secs+120, afcclient 20, crash report 60, bootstatus 180, device-test 180), com erro e .parou. memoria_mac.py com um maximo de janelas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-343
+  - categoria: Script
+- **M344**, aberta: Quatro lugares adivinham a pasta da run pela mais nova, e as passadas do macOS e do Switch 2 usam o mesmo sufixo mac
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F2
+  - mudanca: jogar_mac, jogar_sim e jogar_com_toques exportam JOGO_DIR, e os 4 ls -t saem.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-344
+  - categoria: Script
+- **M345**, aberta: A analise depois da run esta copiada 3 vezes, e duas copias nao rodam o hang_scan.py
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F3
+  - mudanca: Uma funcao resume_log LOG DIR (scan, travamento, hang_scan, classify --morte) nos 3 lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-345
+  - categoria: Script
+- **M346**, aberta: O simulador escreve press= no ini, mas o runtime le press_len=, e a linha cresce a cada run
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#3
+  - mudanca: Um ini_com_roteiro ROT INI que escreve script, press_len e swkbd_text no topo e tira os antigos, no jogar_sim e no ios_roteiro.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-346
+  - categoria: Simulador
+- **M347**, aberta: Uma probe que entrou com -C1 nao sai da wt-test, porque a volta e um apply -R sem -C1
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#5
+  - mudanca: Um tira_lab TREE PATCH ao lado do aplica_lab, com -R e -R -C1 e aviso, em todos os lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-347
+  - categoria: Script
+- **M348**, aberta: sistema_ios.py so le linhas de scarletnx e perde as do LiveContainer, e o MetricKit de antes da run entra no bloco
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: sistema_ios.py, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#2
+  - mudanca: SNX_PROC_NOME do jogar_com_toques no filtro. Filtrar o MetricKit pelo timeStampBegin.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-348
+  - categoria: iOS
+- **M349**, aberta: A espera de memoria sempre amostra 300 s antes de decidir, e modelo() fica fora do try
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: memoria_mac.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F7
+  - mudanca: Conferir usada() primeiro e rodar logo quando sobra memoria. try em volta de modelo(name) na linha 199.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-349
+  - categoria: Script
+- **M350**, aberta: O backup do ini do iPhone sobrescreve o outro do mesmo segundo, e a mensagem diz 'Library Library Documents'
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#7
+  - mudanca: O caminho remoto com / trocado por _ no nome do backup e na mensagem.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-350
+  - categoria: iOS
+- **M351**, aberta: classify.py descarta evidencia certa que tem aspas ou barra invertida
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#9
+  - mudanca: strings() no nivel do modulo e a busca no texto juntado, nao no json.dumps.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-351
+  - categoria: Script
+- **M352**, aberta: investigate.py diz que a falha e do runtime quando o disasm.py falha
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#1
+  - mudanca: Conferir llvm-objdump e SNX_SCARLETNX no inicio, guardar o rc e o stderr de cada disasm, sair com erro quando nenhum texto veio e uma chamada falhou.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-352
+  - categoria: Script
+- **M353**, aberta: validate_step.py conta como OK toda resposta sem PROBLEM, e review_patch.py acha APROVA ou RECUSA em qualquer lugar do texto
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: validate_step.py, review_patch.py, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#2
+  - mudanca: Aceitar so ^(OK|PROBLEM|UNPROVEN) e ^(APROVA|RECUSA) no inicio da linha. O resto e sem resposta (exit 2). auto.sh trata o vazio e o 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-353
+  - categoria: Script
+- **M354**, aberta: Um replanejamento ou uma investigacao que falha volta com 0, e a rodada usa o arquivo de antes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/analista-plano.sh, etapas/investigar.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#2
+  - mudanca: return 1 nos ramos de falha. PAROU em auto.sh:488,499,436,457,480.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-354
+  - categoria: Script
+- **M355**, aberta: plan.py e investigate.py morrem com traceback quando nenhum modelo responde, e o LOCAL nunca roda
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, write_test.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#3
+  - mudanca: Pegar (RuntimeError, ValueError, OSError) em cada tentativa, ir para o LOCAL, e uma mensagem clara com exit 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-355
+  - categoria: Script
+- **M356**, aberta: As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, gen_patch.py, write_probe.py, write_test.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4
+  - mudanca: Uma checagem no inicio de cada script. write_probe.py confere a worktree SNX_GENCHECK. Diff vazio sai com 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-356
+  - categoria: Script
+- **M357**, aberta: plan.py grava um plano sem passos ou sem hipotese e sai com 0
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, etapas/analista-plano.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#6
+  - mudanca: sys.exit(3) sem steps ou com a hipotese vazia. auto.sh trata o 3 como 0 lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-357
+  - categoria: Script
+- **M358**, aberta: Os limites de tempo das etapas com modelo estao espalhados e se contradizem, e oc.ask pode passar pelos 57 modelos sem teto
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, gen_patch.py, plan.py, critic.py, investigate.py, write_test.py, write_probe.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8
+  - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e um limite de etapa (SIGALRM) em plan.py e investigate.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-358
+  - categoria: Script
+- **M359**, aberta: jsonfix.loads pega texto fora do objeto e devolve listas e textos
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: jsonfix.py, plan.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#1
+  - mudanca: Primeiro o bloco ```json, depois raw_decode em cada {. ValueError quando nao e dict. Apagar os m = re.search sem uso.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-359
+  - categoria: Script
+- **M360**, aberta: A lista de prefixos dos modelos online esta copiada 9 vezes e nao tem 8 provedores do oc.FREE
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, gen_patch.py, write_test.py, oc.py, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#9
+  - mudanca: Um oc.remoto(model) feito do FREE e claude/, usado em todos os lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-360
+  - categoria: Script
+- **M361**, aberta: Os enderecos do investigador viram gancho de recompilacao sem checagem
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: pcs_needed.py, investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F7
+  - mudanca: investigate.py tira as condicoes e os values_needed com endereco fora do known.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-361
+  - categoria: Script
+- **M362**, aberta: As citacoes que os prompts pedem aos revisores nao sao conferidas, e uma RECUSA sem prova veta um patch provado no jogo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: review_patch.py, validate_step.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F8
+  - mudanca: Um veredito so conta com uma citacao que e trecho do diff, do log ou do codigo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-362
+  - categoria: Script
+- **M363**, aberta: Os comentarios dizem que os dois criticos tem de achar a contradicao, e o codigo aceita um critico so
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, critic.py, README.md
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#6
+  - mudanca: Exigir len(each) == len(models), ou corrigir os comentarios e o README.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-363
+  - categoria: Script
+- **M364**, aberta: aplica_melhoria.py escreve o patch do modelo nos scripts vivos, e uma excecao deixa a mudanca la sem teste
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#1
+  - mudanca: try/finally que desfaz os arquivos e o testes-pipeline e conta a tentativa. TimeoutExpired em checks(). A escrita final com arquivo temporario e os.replace. Melhor ainda: aplicar e testar numa worktree.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-364
+  - categoria: Script
+- **M365**, aberta: aplica_melhoria.py pode mudar os arquivos que decidem um commit, e o testa-pipeline.sh nao cobre esses arquivos
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#2
+  - mudanca: Uma lista de arquivos que so uma pessoa muda: commit_patch.py, regras.py, review_patch.py, veredito.py, etapas/patch-teste.sh, testa-pipeline.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-365
+  - categoria: Script
+- **M366**, aberta: O commit do aplica_melhoria.py leva o que outra sessao deixou no index
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#2
+  - mudanca: git commit -- com os arquivos tocados, nos 3 commits.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-366
+  - categoria: Script
+- **M367**, aberta: aplica_melhoria.py faz git checkout -- testes-pipeline e perde trabalho sem commit
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#6
+  - mudanca: Conferir tambem testes-pipeline/ no inicio, ou voltar so os caminhos que ele mudou.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-367
+  - categoria: Script
+- **M368**, aberta: Um patch do pipeline pode reescrever o teste que o julga
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#3
+  - mudanca: Recusar um patch que muda testa-pipeline.sh junto com outro arquivo. Tirar a regra new_section.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-368
+  - categoria: Script
+- **M369**, aberta: A checagem 'fixa' perdoa falhas novas do ctest por qualquer nome de 3 letras do patch, e o modo automatico roda so parte dos testes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh, commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#4
+  - mudanca: PENDENTE quando o teste.txt diz experimento ou ha falhas novas. Um ctest inteiro so para o patch que vai para o commit.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-369
+  - categoria: Script
+- **M370**, aberta: A arvore do commit nao e a arvore testada: apply_base devolve 0 numa falha, e o checkout nao e conferido
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/config.sh, etapas/patch-teste.sh, commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#3
+  - mudanca: apply_base devolve o rc do git. patch-teste.sh para com FALHOU (a base nao montou). commit_patch.py roda check_compile.py depois do apply.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-370
+  - categoria: Script
+- **M371**, aberta: Um candidato de outra falha pode ganhar o commit com a assinatura da falha de agora
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#6
+  - mudanca: Tirar a volta para todos os candidatos, ou so MELHOROU e nunca commit em MUDOU. A mensagem vem do .assin do candidato.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-371
+  - categoria: Script
+- **M372**, aberta: O passo do teste novo tira e poe o patch sem conferir o git apply
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#2
+  - mudanca: Numa falha, FALHA COM O PATCH no teste-novo.txt (a linha 254 ja vira FALHOU).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-372
+  - categoria: Script
+- **M373**, aberta: base_confere apaga os arquivos novos do gerador e diz que eles estao no base-mudou.diff
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#4
+  - mudanca: add -N e diff HEAD antes do clean. Contar com git status --porcelain. O caso do testa-pipeline confere o y.c.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-373
+  - categoria: Script
+- **M374**, aberta: ajusta_contexto perde os arquivos que o patch cria
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#5
+  - mudanca: apply --index e diff --cached no repo temporario.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-374
+  - categoria: Script
+- **M375**, aberta: A mensagem do commit do patch diz 'the warning went away' em qualquer MELHOROU e diz que um modelo local escreveu o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#7
+  - mudanca: O texto pelo objetivo (aviso ou falha) e pelo modelo de verdade.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-375
+  - categoria: Script
+- **M376**, aberta: Um commit que falha pode deixar a worktree suja para sempre, e o reset --hard apaga mudancas de uma pessoa
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#4
+  - mudanca: Desfazer com apply -R --index e conferir. PENDENTE com a causa e o comando.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-376
+  - categoria: Script
+- **M377**, aberta: Sem o build da main, toda falha do ctest conta como falha que ja existia
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#7
+  - mudanca: ctest -N -R ^teste$ no $SRC tem de listar 1 teste. Senao a falha e nova.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-377
+  - categoria: Script
+- **M378**, aberta: Depois de um kill -9 numa teoria save novo, o save do laboratorio fica escondido
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/teoria.sh, lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#8
+  - mudanca: teo_save_sv no topo do arquivo, ao lado das marcas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-378
+  - categoria: MacOS
+- **M379**, aberta: melhorias.py segura a trava do MELHORIAS.md durante a chamada do modelo, ate uns 45 min
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: melhorias.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#10
+  - mudanca: Chamar o modelo antes da trava. Com a trava, ler de novo, tirar repetidas e escrever.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-379
+  - categoria: Script
+- **M380**, aberta: O testa-pipeline.sh nao testa o commit, o etapa_teste e a volta do aplica_melhoria, e pula casos sem avisar
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#12
+  - mudanca: 3 casos novos: commit_patch.py com gpg que falha, aplica_melhoria.py com SNX_MELHORIA_PATCH que quebra o bash -n, etapa_teste com stubs sem $SRC/build. PULADO e a contagem de casos.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-380
+  - categoria: Script
+- **M391**, aberta: Logica copiada nos scripts de shell: pasta mais nova, resume_log, abi_de, conta_testes, pr_pula, o bloco por jogo dos testar-*.sh e o disco
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh, etapas/patch-teste.sh, testar-*.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11
+  - mudanca: Um helper para cada um (ultima_run, resume_log, abi_de, conta_testes com $TESTE, pr_pula, lib/passada.sh com roda_jogo e disco_ok).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-391
+  - categoria: Script
+- **M392**, aberta: Logica copiada nos scripts de Python: a cascata online, local e Opus com JSON (6 vezes), o leitor de arquivo, SNX_DICAS, SNX_REVISAO e o filtro do jogo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, plan.py, investigate.py, critic.py, write_test.py, gen_patch.py, review_patch.py, validate_step.py, write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10
+  - mudanca: oc.em_cascata com think, format, num_predict e keep_alive, jsonfix.shape, e ler, objetivo, dicas, revisao e para_fora em oc.py. O SNX_REVISAO entra duas vezes no gen_patch.py com SNX_FILTRA_JOGO=1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-392
+  - categoria: Script
+- **M393**, aberta: Comentarios e mensagens que nao batem com o codigo (passos, modelos, fps, opcao do menu, trava pesada)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh, commit_patch.py, aplica_melhoria.py, lib/config.sh, testar-iphone.sh, testar-teorias.sh, etapas/auto.sh, gen_patch.py, validate_step.py, critic.py, etapas/analista-plano.sh, README.md, hang_scan.py, sistema_ios.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7
+  - mudanca: Corrigir cada um no lugar (a lista esta nos relatorios A, B, C e D de codebase).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-393
+  - categoria: Script
+- **M394**, aberta: Codigo morto: variaveis e imports sem uso, um laco que nunca repete, paradas global
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, classify.py, lib/experimentos.sh, etapas/medir.sh, lib/menu.sh, etapas/auto.sh, critic.py, review_patch.py, write_test.py, plan.py, validate_step.py, gen_patch.py, issues.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12
+  - mudanca: Apagar (a lista esta nos relatorios B e C de codebase e no A, item 12). paradas vira local.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-394
+  - categoria: Script
