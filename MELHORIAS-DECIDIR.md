@@ -451,6 +451,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - chave: sessao:repo-opencode-evals
   - categoria: Script
   - leitura (2026-11-07): o opencode instalado e o v2.2.0, e o opencode-evals pede 2.2.3 a 2.2.5. So roda depois de `opencode upgrade` (precisa de OK do Fernando). Sem upgrade, a entrada fica parada.
+  - leitura (2026-11-07, depois): o opencode foi para o v2.2.6, e o opencode-evals testa so 2.2.3 a 2.2.5. Pode funcionar, mas fora da faixa que ele confere.
 - **M552**, aberta: decidir: ler o ocsr e comparar com o oc.py
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -466,6 +467,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
     3. Telemetria por modelo. O ocsr grava cada chamada (dispatch-log) e so muda o modelo padrao com 5 amostras ou mais. O oc.py so escreve no stderr. Proposta: uma linha por chamada (modelo, segundos, rc, resposta usada ou nao) e a ordem do FREE pela taxa de sucesso.
     4. Retrabalho na mesma sessao. O ocsr usa --session para pedir a correcao ao mesmo worker sem mandar o prompt de novo. A revisao do pipeline (SNX_REVISAO) manda o prompt inteiro. Ganho pequeno, porque o prompt e grande so uma vez.
     O item 1 e o mais urgente. A revisao com contexto novo do ocsr ja esta na M384.
+  - feito (2026-11-07, logcls ef9ed36): os itens 1, 2 e 3 (agente sem-tools no opencode.json e no oc.py, modelo sumido pulado no dia, oc-chamadas.tsv com ordena()). O item 4 ficou de fora: o ganho e pequeno e pede guardar o ID da sessao entre processos.
 - **M553**, aberta: decidir: usar o downshift para compactar a saida longa de build e de teste
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
