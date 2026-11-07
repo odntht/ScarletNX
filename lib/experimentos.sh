@@ -320,7 +320,17 @@ rodada_feature() {
                 ok_passo=1; break
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
-            rel "4f. passo $n, $m: $(head -1 "$RUN/teste.txt")"
+            # um build que falha: o primeiro erro do compilador (arquivo e linha) e o log do build do passo, no lugar do
+            # texto fixo "o build falhou" (rodadas-ios/2026-11-05_054914/relatorio.md:13). O build.txt muda no gerador
+            # seguinte, e por isso a copia por passo e modelo
+            if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
+                local berr
+                cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
+                berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
+                rel "4f. passo $n, $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt)"
+            else
+                rel "4f. passo $n, $m: $(head -1 "$RUN/teste.txt")"
+            fi
             if [ -z "$de_novo" ] && grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
                 { printf 'Your last answer for this step did not compile. The diff of that answer:\n'
                   cat "$RUN/feature-passo-$n-$m.diff"
