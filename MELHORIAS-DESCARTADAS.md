@@ -822,3 +822,84 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugare
   - categoria: Script
+- **M197**, descartada (revisao de 2026-11-07: duplicada da M145; etapas/medir.sh:150-156 ja tem o caminho do macOS): Checar no começo da rodada se a medição funciona na plataforma da run, antes do planejador de 984 s, porque a run é do Mac e a medição parou 7 s depois de começar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:12
+  - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
+  - categoria: Script
+- **M200**, descartada (revisao de 2026-11-07: obsoleta, a run sem falha com objetivo falha termina em etapas/auto.sh:340-342 antes do 3i; o caso do aviso e a M218): Não buscar issues parecidas quando o resumo é 'no failure logged', porque as dicas de descriptor pools e do renderer Metal não têm ligação com uma run sem falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:13
+  - mudanca: Se o resumo da falha é 'no failure logged' ou a classe do analista é NO_FAILURE, não fazer a busca e gravar no relatório que a busca foi pulada por falta de falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:não buscar issues parecidas quando o resumo é 'no failure logged', por
+  - categoria: Script
+- **M228**, descartada (revisao de 2026-11-07: duplicada da M117): Checar os nomes do patch (8n) logo depois do 7, antes do revisor 7v e do 7c, para não gastar revisão e reescrita num patch que não compila.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:29
+  - mudanca: Mover a chamada da checagem de nomes para antes do 7v. Se ela acha nomes que não existem, mandar ao gerador a reescrita direto e só chamar o 7v com o patch que passa na checagem.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar os nomes do patch (Nn) logo depois do N, antes do revisor Nv e 
+  - categoria: Script
+- **M243**, descartada (revisao de 2026-11-07: duplicada da M312; plan.py:131 e :154-217 ja fazem git grep do texto do aviso): Antes do planejador, procurar no código do runtime o texto do aviso e mandar ao plan.py o arquivo, a função e a linha que emitem o aviso, para o plano ter pelo menos um lugar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, fazer um grep da parte fixa do texto do aviso (sem os números) em src/ e pôr no prompt do planejador cada ocorrência com o arquivo, a linha e a função. Pôr também o trecho de código em volta, para o plano citar esses lugares.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:antes do planejador, procurar no código do runtime o texto do aviso e 
+  - categoria: Script
+- **M295**, descartada (revisao de 2026-11-07: duplicada da M231): Quando o plano tem problemas na checagem e nenhum gerador devolve patch, a linha PROXIMA deve pedir um plano novo e não subir para o nível 2, porque a causa provável é o plano e não a força dos geradores.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:19
+  - mudanca: Antes de decidir subir de nível, checar se a checagem do plano da rodada teve problemas maiores que zero e se nenhum patch chegou ao teste. Nesse caso, gravar em PROXIMA 'refazer o plano no mesmo nível', com o número de problemas da checagem, e não incrementar o nível.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano tem problemas na checagem e nenhum gerador devolve patc
+  - categoria: Script
+- **M309**, descartada (revisao de 2026-11-07: duplicada da M209): Quando a rodada para depois do primeiro gerador, o relatório deve dizer por que os outros geradores do nível não foram chamados.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:12
+  - mudanca: No laço dos geradores, ao sair antes do último modelo do nível, gravar no relatorio.md uma linha com os modelos que não rodaram e a condição que encerrou o laço. Exemplos de condição: limite de tempo, regra de desistência ou erro. Se o laço não tem saída antecipada, chamar os geradores que faltam.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a rodada para depois do primeiro gerador, o relatório deve dize
+  - categoria: Script
+- **M345**, descartada (revisao de 2026-11-07: duplicada da M391, em MELHORIAS-DECIDIR.md): A analise depois da run esta copiada 3 vezes, e duas copias nao rodam o hang_scan.py
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F3
+  - mudanca: Uma funcao resume_log LOG DIR (scan, travamento, hang_scan, classify --morte) nos 3 lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-345
+  - categoria: Script
+- **M433**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No Mac, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+  - data: 2026-11-07
+  - rodada: 2026-11-07_004228 (macos, Switch 2)
+  - arquivo: travamento.py, classify.py, etapas/auto.sh
+  - evidencia: iphone/runs/2026-11-07_004125-title-id-C-mac/game.log: a ultima linha "RomFS: reading" e aos 5.70 s de 60 s. De 10 s ate o fim, a linha "threads:" da 4.6 a 5.0 s de CPU em cada 5 s para uma thread do jogo. Depois de 5.70 s, so 10928 hid 214 (20 por segundo, sem mudar) e 3280 hid 3112. O jogo desenha a 15 fps, sem draw pulado. O scanner deu "no failure logged", e a rodada foi atras do aviso do ssl:s, que nao tem relacao com o loading.
+  - mudanca: Dar o veredito "travado no loading" quando, nos ultimos 30 s da execucao, nao ha linha "RomFS: reading" e uma thread do jogo tem mais de 90% de CPU em cada linha "threads:". Este veredito vem antes dos avisos e do fps. O objetivo da rodada passa a ser o travamento, e o planejador recebe o tempo da ultima leitura, a thread que gira e os comandos de HLE que repetem.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:sw2-loading-stall-433
+  - categoria: MacOS
+- **M434**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No iPhone, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+  - data: 2026-11-07
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: travamento.py, classify.py, sistema_ios.py, etapas/auto.sh
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009: o loading aparece a 10 fps, as leituras de RomFS param aos 147 s, e depois o jogo manda hid 3112 cerca de 42 vezes por segundo ate o fim. O MetricKit deu uma excecao de CPU: 90 s de CPU em 94 s (teorias/sw2-cpu-loop.txt, sw2-jcms-start.txt). No Mac, a M433 tem o mesmo quadro.
+  - mudanca: A mesma regra da M433 para o log do iPhone: nos ultimos 30 s, nenhuma linha "RomFS: reading" e uma thread do jogo com mais de 90% de CPU em cada linha "threads:" (ou a excecao de CPU do MetricKit) da "travado no loading". Um intervalo sem linhas resources: e o app suspenso (M431), e nao conta. A execucao de 240 s tem de passar do tempo da ultima leitura para o veredito valer.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:sw2-loading-stall-434
+  - categoria: iOS

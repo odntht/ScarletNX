@@ -838,3 +838,67 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code
   - chave: sessao:log2-maximo-ios-macos
   - categoria: MacOS
+- **M199**, feita (revisao de 2026-11-07: 22acc14, o alvo_aviso pula o aviso vazio, lib/jogar.sh:260; FIM em etapas/auto.sh:263-271): Terminar a rodada como sem falha quando o analista dá NO_FAILURE por unanimidade e não sobra aviso com texto, em vez de chamar o planejador e 9 geradores.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:12
+  - mudanca: Depois da etapa 3, se a classe é NO_FAILURE com 3 de 3 modelos e a lista de avisos do objetivo está vazia ou só tem texto vazio, gravar no relatório uma linha de rodada sem falha e sair sem rodar as etapas 4 a 9 e sem gravar PROXIMA de subida de nível.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:terminar a rodada como sem falha quando o analista dá no_failure por u
+  - categoria: Script
+- **M208**, feita (revisao de 2026-11-07: 22acc14; uma run sem falha com objetivo falha faz FIM antes do analista, etapas/auto.sh:340-342): A rodada noturna deve parar de rodar um jogo depois de 3 rodadas seguidas em que o analista dá NO_FAILURE, em vez de subir de nível e chamar mais geradores para o mesmo jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:11
+  - mudanca: Contar no estado da noite as rodadas seguidas do mesmo jogo com NO_FAILURE unânime. Na terceira, marcar o jogo como sem falha no relatório e passar para o jogo seguinte da fila, sem rodar a etapa de nível 3.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve parar de rodar um jogo depois de N rodadas segui
+  - categoria: Script
+- **M277**, feita (revisao de 2026-11-07: d0684be, check_compile.py:11-13 usa o $SRC com compile_commands.json; falta so dizer qual build deu os headers): o check_compile.py le os headers gerados da wt-main, e nao os da base da rodada, e recusa um patch certo
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: check_compile.py
+  - evidencia: singapore 2026-11-06: os headers gerados da wt-main (98173761) nao tem O_JMX, e um patch no emit_flow.c falhou a checagem sem ter erro
+  - mudanca: usar o compile_commands.json e o build/ da base da rodada (SRC, ou SNX_SRC) quando eles existem, e so cair na wt-main quando a base nao tem build. Dizer na saida qual build deu os headers
+  - origem: sessao Claude Code
+  - chave: sessao:check-compile-headers-da-base
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: check_compile.py:13 lê `SNX_SRC`, mas nenhum script desta pasta define essa variável. O fallback novo nunca roda. 1. **Onde procurei.** Busquei `SNX_SRC` em todos os `.sh` e `.py` de `logcls/`. Só aparece em `check_compile.py:11` e `check_compile.py:13`, e no texto da M277 em `MELHORIAS.md`)
+- **M292**, feita (revisao de 2026-11-07: ae8bff0, gen_patch.py:103 e :258 passam os problemas do plano ao gerador): Mandar aos geradores os 2 problemas que a checagem achou no plano, para eles saberem que parte do plano está errada e não voltarem sem patch por um passo que não conseguem seguir.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:8
+  - mudanca: Ler o resultado da checagem do plano da rodada (a lista de problemas) e incluir no prompt de cada gerador uma seção 'problemas conhecidos do plano', com cada problema e o lugar a que ele se refere. Se a checagem não grava a lista num arquivo, gravá-la ao lado do plano.json para o gen_patch.py ler.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar aos geradores os N problemas que a checagem achou no plano, par
+  - categoria: Script
+- **M422**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py zera as esperas e os no-frame quando os frames voltam): O resumo da etapa 2 diz 'hang: no frame' para uma run que apresentou 1082 frames a 10 fps depois do loading
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: hang_scan.py, classify.py, scan da base (--scan-log)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Os 'No new frame' de 24, 47 e 139 s, todos do loading, viraram hang. De 150 s ao fim (254 s) o jogo apresentou a 10 fps. Ligada a entrada do hang_scan com um so relatorio no fim.
+  - mudanca: Hang so quando nao ha frame depois do ultimo 'No new frame' ate o fim do log. Com frames depois, o resultado e 'loading parado' ou nenhum.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-422
+  - categoria: Script
+- **M424**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py da o resultado 'loading stuck', e classify.py a categoria LOADING_STUCK sem modelo): Nenhuma etapa reconhece um loading parado: as leituras de arquivo param e um comando de IPC se repete dezenas de vezes por segundo
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: --scan-log (scan da base), hang_scan.py, classify.py
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: A ultima leitura de RomFS e aos 147 s. Depois, ate 254 s, hid 3112 (StartJcms) vem uns 42 por segundo e hid 214 uns 210 por segundo. O resumo nao cita nenhum dos dois.
+  - mudanca: Uma categoria LOADING_LOOP: sem leitura de arquivo nos ultimos 60 s, e um comando de IPC acima de 10 por segundo. Ela da o comando e a taxa aos fatos do planejador.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-424
+  - categoria: Script
+- **M405**, feita (revisao de 2026-11-07: a main ja desenha da contagem guardada desde e3f50158b, 2026-11-05: nvn_cmd.c:1890 grava OP_TF_STATE what=4, nvn_draw.c:1269-1275 passa xfb_control, e render.c:2977 faz o draw indireto com vk_xfb_indirect. So a #719 segue aberta: o MoltenVK nao captura transform feedback, e a contagem fica vazia la): decidir: DrawTransformFeedback a partir de uma contagem guardada
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/nvn/nvn_draw.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#10 (nxnative)
+  - mudanca: Ligar ao trabalho da #1306 e da #719.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-405
+  - categoria: MacOS

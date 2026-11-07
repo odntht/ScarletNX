@@ -25,6 +25,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
   - arquivo: issues.py
+  - revisao de 2026-11-07: issues.py:83-86 ja usa a classe do analista, e issues.py:115 pede 2 palavras e nota 8 (26e2798). Falta so o termo modulo+offset.
   - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:8
   - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
   - origem: modelo claude/claude-opus-5-5
@@ -55,6 +56,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
   - arquivo: plan.py
+  - revisao de 2026-11-07: a objecao do 4v ja vai ao 4c pelo SNX_REVISAO (etapas/auto.sh:516, plan.py:529). Falta so recusar um 4c com os mesmos lugares.
   - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:23
   - mudanca: Na chamada 4c, colocar no prompt o texto da objeção do 4v e o plano anterior, e pedir um campo 'resposta_objecao' que cite as linhas do código mostradas pelo revisor. Se os lugares e a hipótese do 4c são iguais aos do 4b e o campo não refuta a objeção, marcar o plano como recusado em vez de seguir para os geradores.
   - origem: modelo claude/claude-opus-5-5
@@ -124,7 +126,8 @@ sai na proxima vez que ele marca uma.
 - **M171**, aberta: Um teste que passou depois de um passo da feature e volta a falhar no passo seguinte deve contar como regressão desse passo, e não como falha que já existe no main.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
-  - arquivo: feature.py
+  - arquivo: etapas/patch-teste.sh, lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: a regra "a falha ja existe no main" esta em etapas/patch-teste.sh:212-243, e a linha do passo em lib/experimentos.sh:324. Nao no feature.py.
   - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
   - mudanca: Gravar em features/estado/<n>.md a lista de testes que passam depois de cada passo. Antes de aplicar a regra das falhas do main, checar se o teste passou no passo anterior. Se passou, marcar o passo atual como FALHOU (regressão).
   - origem: modelo claude/claude-opus-5-5
@@ -133,7 +136,8 @@ sai na proxima vez que ele marca uma.
 - **M172**, aberta: Quando o teste que já falha no main é da mesma área da feature, a linha do passo deve dizer que o passo não tem verificação por esse teste.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
-  - arquivo: feature.py
+  - arquivo: etapas/patch-teste.sh, lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M171: etapas/patch-teste.sh:212-243 e lib/experimentos.sh:324.
   - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:12
   - mudanca: Comparar o nome dos testes que falham no main com os arquivos e as palavras do desenho da feature (por exemplo pipeline e cache). Se um deles bate, escrever na linha do passo 'PASSOU sem verificação: pipeline_file já falha no main' e pôr esse teste no estado da feature.
   - origem: modelo claude/claude-opus-5-5
@@ -142,7 +146,8 @@ sai na proxima vez que ele marca uma.
 - **M173**, aberta: A linha de um passo que falha deve ter o mesmo formato das linhas dos passos que passam, com o número total de passos e o número da feature.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: as linhas 4f do passo estao em lib/experimentos.sh: PASSOU em :324, FALHOU em :335 e :337, o build em :311-335.
   - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:16
   - mudanca: Usar uma só função para escrever a linha do passo nos dois casos, PASSOU e FALHOU. A linha deve sempre ter 'passo N de M da feature #X'.
   - origem: modelo claude/claude-opus-5-5
@@ -151,7 +156,8 @@ sai na proxima vez que ele marca uma.
 - **M174**, aberta: A linha de cada passo da feature deve gravar o tempo do build e se o build foi completo ou incremental, porque o passo 4 levou 14 min e os passos 1 a 3 levaram menos de 1 min.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
   - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
   - mudanca: Medir o tempo do build e do ctest de cada passo e contar os arquivos que o build compilou. Escrever os dois tempos e a contagem na linha do relatório, para mostrar quando um passo força um build completo.
   - origem: modelo claude/claude-opus-5-5
@@ -160,7 +166,8 @@ sai na proxima vez que ele marca uma.
 - **M175**, aberta: Numa rodada de feature em que nenhum passo novo passou desde a rodada anterior, pular o jogo da etapa 1, porque o app é o mesmo e o log não traz dado novo para o passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a etapa 1 e a escolha da rodada de feature estao em etapas/auto.sh:215 e :378-381.
   - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:3
   - mudanca: Antes da etapa 1, ler features/estado/<n>.md e comparar o número de passos feitos com o da rodada anterior. Se o número não mudou, reusar o game.log da rodada anterior e não rodar o jogo no iPhone.
   - origem: modelo claude/claude-opus-5-5
@@ -169,7 +176,8 @@ sai na proxima vez que ele marca uma.
 - **M176**, aberta: Quando o build do passo da feature falha com um modelo, tentar o mesmo passo com um segundo modelo na mesma rodada, em vez de terminar a rodada com um único modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: o laco do passo ja tenta cada gerador do nivel (lib/experimentos.sh:266). So o nivel 3 tem um modelo, o 14 (:205).
   - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
   - mudanca: Ter uma lista de modelos para o passo da feature. Se o build falha com o primeiro modelo, chamar o modelo seguinte da lista com o mesmo passo e o erro do compilador, até um limite de 2 modelos por rodada.
   - origem: modelo claude/claude-opus-5-5
@@ -178,7 +186,8 @@ sai na proxima vez que ele marca uma.
 - **M177**, aberta: A linha do passo da feature deve citar o título do passo e os arquivos que ele muda, porque a linha diz só o número do passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
   - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
   - mudanca: Ler o título e os arquivos do passo em features/estado/<n>.md. Escrever os dois na linha do relatório, depois do número do passo.
   - origem: modelo claude/claude-opus-5-5
@@ -187,7 +196,8 @@ sai na proxima vez que ele marca uma.
 - **M178**, aberta: Tirar o prefixo repetido do título da feature na linha do relatório.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: o titulo duplicado sai de lib/experimentos.sh:253 (cut -c3- do "# Feature #N:" de feature.py:269).
   - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:12
   - mudanca: Antes de escrever a linha, remover do título da issue o prefixo 'Feature #<n>:' quando ele existe, porque a linha já escreve 'feature #<n>:'.
   - origem: modelo claude/claude-opus-5-5
@@ -196,7 +206,8 @@ sai na proxima vez que ele marca uma.
 - **M179**, aberta: Juntar numa linha só as duas linhas do histórico que dão o mesmo número de tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh, lib/experimentos.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o crash_history.py e uma probe. As tentativas estao em lib/historico.sh:175, e a feature escreve em tentativas.txt em lib/experimentos.sh:359.
   - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:7
   - mudanca: Escrever uma linha só com o número de tentativas, a data da primeira tentativa e o nome do diário da falha, em vez de uma linha para as tentativas e outra para o diário.
   - origem: modelo claude/claude-opus-5-5
@@ -205,7 +216,8 @@ sai na proxima vez que ele marca uma.
 - **M180**, aberta: Separar no passo da feature uma falha de build no código que o passo muda de uma falha de build em outro arquivo, porque a segunda é da base e não do modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
   - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:13
   - mudanca: Ler o primeiro erro do log do build e comparar o caminho do arquivo com a lista de arquivos do diff do passo. Se o arquivo não está no diff, gravar PAROU com a causa 'a base com os passos feitos não compila' e não contar a falha contra o modelo.
   - origem: modelo claude/claude-opus-5-5
@@ -214,7 +226,8 @@ sai na proxima vez que ele marca uma.
 - **M181**, aberta: A linha PROXIMA deve dizer que o passo 4 falhou e que a rodada seguinte tenta o mesmo passo de novo, porque a linha agora diz só que a feature não tem todos os passos.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
-  - arquivo: feature.py
+  - arquivo: etapas/auto.sh (antes: feature.py)
+  - revisao de 2026-11-07: a linha PROXIMA da feature esta em etapas/auto.sh:384.
   - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:14
   - mudanca: Quando o último passo da rodada tem FALHOU, escrever na linha PROXIMA o número do passo, a causa curta e quantas vezes esse passo já falhou. Usar o texto atual só quando o passo da rodada passou.
   - origem: modelo claude/claude-opus-5-5
@@ -223,7 +236,8 @@ sai na proxima vez que ele marca uma.
 - **M182**, aberta: O histórico não deve contar uma rodada de feature como mais uma tentativa da mesma falha, porque o passo da feature não tenta corrigir a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario esta em lib/historico.sh:246, e a juncao em diario_junta (:249).
   - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:6
   - mudanca: Marcar no diário as runs que vêm de uma rodada de feature e tirar essas runs da contagem de tentativas. Mostrar as runs de feature numa contagem à parte na mesma linha.
   - origem: modelo claude/claude-opus-5-5
@@ -232,7 +246,8 @@ sai na proxima vez que ele marca uma.
 - **M183**, aberta: Gravar no relatório quais passos da feature estão no app que rodou na etapa 1, para saber se o log da run já tem os passos 1 a 3.
   - data: 2026-11-05
   - rodada: 2026-11-05_070015 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: a linha 4f do resumo da feature esta em lib/experimentos.sh:253.
   - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:12
   - mudanca: Ler os commits dos passos feitos no estado da feature e comparar com o commit do app da run da etapa 1. Escrever na linha 4f os passos que o app contém e os que faltam no app.
   - origem: modelo claude/claude-opus-5-5
@@ -241,7 +256,8 @@ sai na proxima vez que ele marca uma.
 - **M184**, aberta: Checar no começo da rodada se o workspace está na branch iphone, em vez de descobrir isso só na etapa 10, depois de 53 min de trabalho.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
-  - arquivo: commit_patch.py
+  - arquivo: etapas/auto.sh, commit_patch.py, lib/config.sh (antes: commit_patch.py)
+  - revisao de 2026-11-07: commit_patch.py:54 confere a branch so no commit. O comeco da rodada e etapa_auto (etapas/auto.sh). A branch vem de branch-alvo-<alvo>.conf (lib/config.sh:65-68), e nao e fixa em "iphone".
   - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:33
   - mudanca: Expor uma função que confere a branch do workspace e chamar essa função no início da rodada pelo snx-etapas.sh. Se a branch não for iphone, parar com PAROU e a causa, ou criar uma worktree na branch iphone para o commit.
   - origem: modelo claude/claude-opus-5-5
@@ -259,7 +275,8 @@ sai na proxima vez que ele marca uma.
 - **M186**, aberta: Mandar ao revisor do patch (7v) a objeção do revisor do plano (4v), para ele não aprovar um patch que trata só a parte da memória que o 4v disse que não explica o jetsam.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
-  - arquivo: review_patch.py
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py patch (etapas/auto.sh:649). O review_patch.py e o 9b.
   - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:26
   - mudanca: Ler o texto do PROBLEMA do 4v da rodada e pôr esse texto no prompt do 7v e do 9b. Pedir ao revisor que diga se o diff responde a cada objeção ou se a objeção continua aberta.
   - origem: modelo claude/claude-opus-5-5
@@ -304,7 +321,8 @@ sai na proxima vez que ele marca uma.
 - **M191**, aberta: Gravar no diário da falha a objeção do 4v que o patch não resolveu, para a rodada seguinte, que parte do patch, procurar os outros ~1200 MiB e não voltar ao ring.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
-  - arquivo: memoria.py
+  - arquivo: lib/historico.sh (antes: memoria.py)
+  - revisao de 2026-11-07: o diario da falha esta em lib/historico.sh:249 (diario_junta), nao no memoria.py.
   - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:35
   - mudanca: No fim da rodada, adicionar ao diário uma entrada com o lugar do patch aplicado e o texto da objeção do 4v. Pôr essa entrada nos fatos do planejador da rodada seguinte como hipótese aberta.
   - origem: modelo claude/claude-opus-5-5
@@ -349,43 +367,18 @@ sai na proxima vez que ele marca uma.
 - **M196**, aberta: Depois de um PAROU, a rodada seguinte deve abrir um relatório novo com cabeçalho próprio, porque um segundo PAROU apareceu no mesmo relatório 7 h 26 min depois do primeiro.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
-  - arquivo: noite.sh
+  - arquivo: etapas/auto.sh, lib/historico.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o noite.sh so roda o testar-iphone.sh em laco. O relatorio nasce em etapas/auto.sh:247, e o rel esta em lib/historico.sh:59.
   - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:15
   - mudanca: Quando uma etapa escreve PAROU, fechar o relatório da rodada e não escrever mais nele. A próxima tentativa da etapa 1 deve criar um relatório novo com a hora de início e o jogo.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de um parou, a rodada seguinte deve abrir um relatório novo com
   - categoria: Script
-- **M197**, aberta: Checar no começo da rodada se a medição funciona na plataforma da run, antes do planejador de 984 s, porque a run é do Mac e a medição parou 7 s depois de começar.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_000707 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:12
-  - mudanca: Logo depois da etapa 1, rodar um teste curto da medição contra o processo da plataforma da run. Se o teste falha, parar a rodada antes da etapa 4 ou marcar que a rodada não tem etapa 6 e pular a investigação 5.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:checar no começo da rodada se a medição funciona na plataforma da run,
-  - categoria: Script
-- **M199**, aberta: Terminar a rodada como sem falha quando o analista dá NO_FAILURE por unanimidade e não sobra aviso com texto, em vez de chamar o planejador e 9 geradores.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_080332 (ios)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:12
-  - mudanca: Depois da etapa 3, se a classe é NO_FAILURE com 3 de 3 modelos e a lista de avisos do objetivo está vazia ou só tem texto vazio, gravar no relatório uma linha de rodada sem falha e sair sem rodar as etapas 4 a 9 e sem gravar PROXIMA de subida de nível.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:terminar a rodada como sem falha quando o analista dá no_failure por u
-  - categoria: Script
-- **M200**, aberta: Não buscar issues parecidas quando o resumo é 'no failure logged', porque as dicas de descriptor pools e do renderer Metal não têm ligação com uma run sem falha.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_080332 (ios)
-  - arquivo: issues.py
-  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:13
-  - mudanca: Se o resumo da falha é 'no failure logged' ou a classe do analista é NO_FAILURE, não fazer a busca e gravar no relatório que a busca foi pulada por falta de falha.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:não buscar issues parecidas quando o resumo é 'no failure logged', por
-  - categoria: Script
 - **M201**, aberta: Mostrar no relatório qual foi o problema da checagem do plano e não mandar aos geradores um plano com problema sem tentar rever.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha que mostra so a contagem de problemas esta em etapas/auto.sh:392.
   - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:17
   - mudanca: Escrever na linha do relatório o texto de cada problema da checagem. Quando há problema, pedir uma revisão ao planejador com o problema, ou marcar o plano como fraco para que a rodada não gaste os geradores nele.
   - origem: modelo claude/claude-opus-5-5
@@ -403,7 +396,8 @@ sai na proxima vez que ele marca uma.
 - **M203**, aberta: A linha PROXIMA deve separar 'nenhum gerador devolveu patch' de 'o patch não tirou o aviso', e não subir para o nível 2 quando o aviso é vazio ou nenhum patch foi testado.
   - data: 2026-11-05
   - rodada: 2026-11-05_080332 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a parte do aviso vazio esta feita (22acc14, etapas/auto.sh:308-311). Falta separar "nenhum patch" em etapas/auto.sh:815-827. Se sobrepoe a M259 e a M231.
   - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:28
   - mudanca: Contar quantos geradores devolveram patch antes de escrever PROXIMA. Se nenhum devolveu, escrever que nenhum patch foi testado. Se além disso o aviso do objetivo é vazio, não subir de nível e escrever que a rodada não tem o que corrigir.
   - origem: modelo claude/claude-opus-5-5
@@ -412,7 +406,8 @@ sai na proxima vez que ele marca uma.
 - **M204**, aberta: A etapa 1 deve rodar o jogo com o app da base, e não reaproveitar o jogo-com-patch.log de outra rodada, porque o log desta rodada veio de 2026-11-05_070708 e a etapa 1 terminou no mesmo segundo em que a rodada começou.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a reutilizacao do log e o PROX_LOG, em etapas/auto.sh:215-216 e :913.
   - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:3
   - mudanca: Na etapa 1, recusar um caminho de log que esteja fora do diretório da rodada atual ou que tenha o nome jogo-com-patch.log. Nesse caso, rodar o jogo com o app da base e gravar o log novo no diretório da rodada. Gravar no relatório o tempo de duração da run, para mostrar que o jogo rodou.
   - origem: modelo claude/claude-opus-5-5
@@ -421,7 +416,8 @@ sai na proxima vez que ele marca uma.
 - **M206**, aberta: Não pôr nos fatos a memória antes da falha nem as linhas do iOS quando o analista dá NO_FAILURE, porque esses dados descrevem uma morte que não aconteceu e levam o plano a mexer na memória.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
-  - arquivo: memoria.py
+  - arquivo: lib/experimentos.sh, etapas/analista-plano.sh (antes: memoria.py)
+  - revisao de 2026-11-07: os fatos de memoria entram por memoria_nos_fatos (lib/experimentos.sh:14-37, chamada em etapas/analista-plano.sh:123). Com objetivo falha, uma run sem falha ja faz FIM (etapas/auto.sh:340-342). Sobra so o objetivo aviso.
   - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:14
   - mudanca: Receber a classe do analista e, quando ela for NO_FAILURE, não escrever memoria.txt nem as linhas [system] em fatos.txt. Gravar no relatório uma linha que diz que esses fatos ficaram de fora porque a run não teve falha.
   - origem: modelo claude/claude-opus-5-5
@@ -430,25 +426,18 @@ sai na proxima vez que ele marca uma.
 - **M207**, aberta: A linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia, resposta sem diff, recusa do modelo ou erro da chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_082855 (ios)
-  - arquivo: gen_patch.py
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: a causa "tempo esgotado" ja existe (M217, etapas/auto.sh:591-597). A linha "sem patch" esta em etapas/auto.sh:612.
   - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:19
   - mudanca: Depois de cada chamada, classificar a resposta em vazia, sem bloco diff, recusa (o texto diz que não há o que mudar) ou erro/timeout da API. Gravar essa causa e o tempo da chamada na linha do relatório, junto com 'sem patch'.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia
   - categoria: Script
-- **M208**, aberta: A rodada noturna deve parar de rodar um jogo depois de 3 rodadas seguidas em que o analista dá NO_FAILURE, em vez de subir de nível e chamar mais geradores para o mesmo jogo.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_082855 (ios)
-  - arquivo: noite.sh
-  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:11
-  - mudanca: Contar no estado da noite as rodadas seguidas do mesmo jogo com NO_FAILURE unânime. Na terceira, marcar o jogo como sem falha no relatório e passar para o jogo seguinte da fila, sem rodar a etapa de nível 3.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a rodada noturna deve parar de rodar um jogo depois de N rodadas segui
-  - categoria: Script
 - **M209**, aberta: A linha PROXIMA deve contar os geradores que de fato rodaram na rodada, e não os geradores do nível configurado, porque a rodada chamou só o claude-opus-5-5 e a linha diz que nenhum dos 3 geradores tirou o aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o texto fixo "3 geradores" esta em etapas/auto.sh:816, :820, :823 e :827. O nivel 3 tem 1 gerador (lib/experimentos.sh:205).
   - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:18
   - mudanca: Contar as linhas da etapa 7 gravadas nesta rodada (uma por gerador chamado) e usar esse número na mensagem da PROXIMA. Quando o número for menor que o do nível, a linha deve dizer quais geradores não rodaram e por quê.
   - origem: modelo claude/claude-opus-5-5
@@ -457,7 +446,8 @@ sai na proxima vez que ele marca uma.
 - **M211**, aberta: Quando o motivo do resumo da falha não existe, o resumo deve omitir o campo ou escrever 'sem motivo', em vez de mostrar o texto 'None' do Python.
   - data: 2026-11-05
   - rodada: 2026-11-05_083819 (ios)
-  - arquivo: classify.py
+  - arquivo: etapas/auto.sh (antes: classify.py)
+  - revisao de 2026-11-07: o "None" sai da linha "2. resumo" em etapas/auto.sh:257. A chave do historico ja usa or '' (lib/historico.sh:131 e :232).
   - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:4
   - mudanca: Na montagem da linha do resumo, trocar o valor None do segundo campo por uma string vazia e não escrever o separador ' | '. A mesma regra vale para a chave do histórico e do diário que usa esse resumo, para que 'None' não vire parte da chave da falha.
   - origem: modelo claude/claude-opus-5-5
@@ -466,7 +456,8 @@ sai na proxima vez que ele marca uma.
 - **M212**, aberta: Antes de declarar FIM por falta de aviso, rodar o jogo com o app da base que tem os 27 patches aceitos, porque a decisão saiu de um log de outra rodada (070708) e não de uma run desta base.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o FIM esta em etapas/auto.sh:263-271, o historico e o diario_herda em :259-260, e o log da etapa 1 e o PROX_LOG (:215).
   - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
   - mudanca: No ramo que escreve 'FIM: nenhum aviso para tentar', checar se o log da etapa 1 é de uma run do app da base atual; se não for, rodar o jogo com a base e refazer o resumo antes de gravar o FIM. Gravar na linha FIM o caminho e a data do log em que a decisão se baseou.
   - origem: modelo claude/claude-opus-5-5
@@ -475,7 +466,8 @@ sai na proxima vez que ele marca uma.
 - **M213**, aberta: Depois de um FIM sem aviso para tentar, a rodada noturna deve marcar o jogo como concluído na plataforma e passar ao próximo jogo, em vez de começar outra rodada igual no mesmo jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
-  - arquivo: noite.sh
+  - arquivo: noite.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o noite.sh roda um jogo so (noite.sh:8), entao nao ha "proximo jogo". A mudanca e parar o laco depois do FIM.
   - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
   - mudanca: Ler a linha FIM do relatório da rodada; se ela diz 'nenhum aviso para tentar' e o fps da plataforma não é objetivo, gravar o jogo numa lista de concluídos da passada e pular esse jogo nas rodadas seguintes da noite.
   - origem: modelo claude/claude-opus-5-5
@@ -484,7 +476,8 @@ sai na proxima vez que ele marca uma.
 - **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
-  - arquivo: regras.py
+  - arquivo: lib/jogar.sh, etapas/auto.sh (antes: regras.py)
+  - revisao de 2026-11-07: o regras.py confere as regras do diff (7r). A decisao do objetivo fps esta em lib/jogar.sh:248-260 e etapas/auto.sh:262-271.
   - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
   - mudanca: Na regra que decide se o fps da plataforma é objetivo, tratar como objetivo o fps de ios quando a lista de avisos do jogo está vazia e a base tem patches aceitos, e devolver isso ao snx-etapas.sh antes do FIM.
   - origem: modelo claude/claude-opus-5-5
@@ -493,7 +486,8 @@ sai na proxima vez que ele marca uma.
 - **M215**, aberta: A linha FIM deve mostrar o texto de cada aviso em desistidos, para quem lê saber se o jogo acabou de verdade ou se o único desistido é o aviso vazio.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: como a M212. O FIM ja da a contagem dos desistidos, e o M210 ja tira as linhas vazias.
   - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
   - mudanca: Ao montar a linha FIM, ler desistidos/<jogo>-<plataforma>.txt e acrescentar entre aspas o texto de cada aviso, escrevendo '(aviso vazio)' quando a linha estiver em branco.
   - origem: modelo claude/claude-opus-5-5
@@ -502,7 +496,8 @@ sai na proxima vez que ele marca uma.
 - **M216**, aberta: Checar se sobra aviso para tentar logo depois do resumo, antes de ler o histórico e o diário da falha, porque a rodada carrega fatos e tentativas que não usa quando termina em FIM.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: como a M212: etapas/auto.sh:215 e :259-271.
   - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:5
   - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
   - origem: modelo claude/claude-opus-5-5
@@ -511,7 +506,8 @@ sai na proxima vez que ele marca uma.
 - **M218**, aberta: Quando o objetivo é um aviso, a busca de issues parecidas deve usar o texto do aviso (FP64 float controls, shader not translated), e não o resumo 'no failure logged'.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
-  - arquivo: issues.py
+  - arquivo: issues.py (antes: issues.py)
+  - revisao de 2026-11-07: o texto do aviso (alvo.txt) ja entra na consulta (issues.py:80-82, 26e2798). Falta tirar o resumo "no failure logged" e descartar dicas sem palavra em comum com o aviso.
   - evidencia: rodadas/2026-11-05_130035/relatorio.md:9
   - mudanca: Se a rodada tem um objetivo de aviso, montar a consulta das issues com as palavras do texto do aviso (sem o hash do shader) em vez do resumo da falha. Descartar as dicas que não têm nenhuma palavra em comum com o aviso.
   - origem: modelo claude/claude-opus-5-5
@@ -520,7 +516,8 @@ sai na proxima vez que ele marca uma.
 - **M219**, aberta: O nível dos geradores deve sair do número de tentativas do mesmo aviso no histórico, para um aviso com 16 tentativas não gastar mais uma rodada inteira no nível 1.
   - data: 2026-11-05
   - rodada: 2026-11-05_130035 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o nivel sai de NIVEL=$((falhas % 3 + 1)) em etapas/auto.sh:186 e :876. O contador volta a zero a cada passada.
   - evidencia: rodadas/2026-11-05_130035/relatorio.md:5
   - mudanca: Antes da etapa 7, ler o número de tentativas do histórico para o aviso e escolher o nível inicial a partir dele (por exemplo, nível 2 a partir de 3 tentativas sem sucesso no nível 1). Gravar no relatório o nível escolhido e o motivo.
   - origem: modelo claude/claude-opus-5-5
@@ -556,7 +553,8 @@ sai na proxima vez que ele marca uma.
 - **M224**, aberta: O revisor do patch deve saber que a saída gerada do swipc sai do build, para não exigir no diff o dispatcher regenerado.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: review_patch.py
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py patch (etapas/auto.sh:649). O review_patch.py e o 9b.
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:26
   - mudanca: Acrescentar ao prompt do revisor 7v a lista dos arquivos gerados no build (saída de *.swipc) com a regra de que não entram no diff. Tirar do plano mandado ao revisor os passos de regenerar saída gerada.
   - origem: modelo claude/claude-opus-5-5
@@ -583,25 +581,18 @@ sai na proxima vez que ele marca uma.
 - **M227**, aberta: Um SEM PROVA do revisor do plano sobre a existência de um objeto do runtime deve levar a uma busca no código e a uma revisão do plano antes dos geradores.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: critic.py
+  - arquivo: validate_step.py, etapas/auto.sh (antes: critic.py)
+  - revisao de 2026-11-07: o SEM PROVA vem do validate_step.py (linhas 11 e 275), nao do critic.py. O 4v e o 4c estao em etapas/auto.sh:508-519.
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:18
   - mudanca: Quando o veredito é SEM PROVA e a objeção cita um objeto ou serviço do runtime, extrair o nome, fazer grep em src/ e devolver o resultado para uma revisão 4c. Se não existe nada, parar o plano em vez de mandar aos geradores.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um sem prova do revisor do plano sobre a existência de um objeto do ru
   - categoria: Script
-- **M228**, aberta: Checar os nomes do patch (8n) logo depois do 7, antes do revisor 7v e do 7c, para não gastar revisão e reescrita num patch que não compila.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:29
-  - mudanca: Mover a chamada da checagem de nomes para antes do 7v. Se ela acha nomes que não existem, mandar ao gerador a reescrita direto e só chamar o 7v com o patch que passa na checagem.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:checar os nomes do patch (Nn) logo depois do N, antes do revisor Nv e 
-  - categoria: Script
 - **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: check_compile.py
+  - arquivo: etapas/auto.sh (antes: check_compile.py)
+  - revisao de 2026-11-07: check_compile.py ja compila os .c mudados e roda na etapa 8 (patch-teste.sh:167). A chamada nova vai em etapas/auto.sh, antes do 7v (~649).
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
   - mudanca: Expor uma função que aplica o patch numa cópia e compila só os .c tocados com os flags do compile_commands.json. Chamar essa função antes do 7v e mandar o primeiro erro do compilador ao gerador.
   - origem: modelo claude/claude-opus-5-5
@@ -610,7 +601,8 @@ sai na proxima vez que ele marca uma.
 - **M230**, aberta: Quando o 7c volta sem patch revisto, testar o patch original, porque a única objeção era o crédito e o patch do gpt-oss saiu da rodada sem build nem jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: gen_patch.py
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o "7c sem patch revisto, continue" esta em etapas/auto.sh:665.
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:39
   - mudanca: Se a revisão 7c não devolve diff, seguir para a etapa 8 com o patch do 7. Gravar na linha que o patch vai sem a correção pedida pelo revisor.
   - origem: modelo claude/claude-opus-5-5
@@ -619,7 +611,8 @@ sai na proxima vez que ele marca uma.
 - **M231**, aberta: A linha PROXIMA deve ver que nenhum patch compilou pela mesma causa do plano e pedir um plano novo, em vez de subir de nível como se os patches tivessem rodado no jogo sem mudar a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: veredito.py
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: PROXIMA esta em etapas/auto.sh:810-829, e o 8n em :730. Nao e o veredito.py.
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:52
   - mudanca: Contar quantos patches chegaram ao jogo. Se foram zero e os 8n repetem o mesmo nome, escrever PROXIMA: plano novo, com os nomes inexistentes no diário da falha, sem trocar o nível dos geradores.
   - origem: modelo claude/claude-opus-5-5
@@ -646,7 +639,8 @@ sai na proxima vez que ele marca uma.
 - **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
-  - arquivo: pcs_facts.py
+  - arquivo: pcs_facts.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
   - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
   - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
   - origem: modelo claude/claude-opus-5-5
@@ -665,6 +659,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-05
   - rodada: 2026-11-05_132427 (macos)
   - arquivo: silences.py
+  - revisao de 2026-11-07: o filtro por capacidade existe (lib/jogar.sh:300-320, 446f45e) e le "probe: vkcaps" do jogo.log. O log da rodada 2026-11-05_132427 nao tem essa linha. A mudanca e no log do macOS, nao no silences.py.
   - evidencia: rodadas/2026-11-05_132427/relatorio.md:7
   - mudanca: Na escolha do aviso objetivo, procurar nos fatos de capacidades Vulkan da run a feature citada no texto do aviso (FP64, float controls). Se a capacidade não existe no dispositivo, gravar o aviso com a marca 'limite da plataforma' e passar ao aviso seguinte. Gravar uma linha no relatório com o motivo.
   - origem: modelo claude/claude-opus-5-5
@@ -673,7 +668,8 @@ sai na proxima vez que ele marca uma.
 - **M237**, aberta: Desistir de um aviso e gravá-lo em desistidos depois de N rodadas seguidas em que nenhum gerador devolveu patch, em vez de subir de nível sem fim.
   - data: 2026-11-05
   - rodada: 2026-11-05_132427 (macos)
-  - arquivo: veredito.py
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: a regra ja existe: o aviso vai para desistidos depois do nivel 3 (etapas/auto.sh:813-820).
   - evidencia: rodadas/2026-11-05_132427/relatorio.md:5
   - mudanca: Na decisão da linha PROXIMA, contar no diário da falha as rodadas do mesmo aviso que terminaram com zero patches testados. Se forem 3 ou mais e o nível já for o último, gravar o aviso em desistidos e escrever FIM para esse aviso, em vez de pedir o nível seguinte.
   - origem: modelo claude/claude-opus-5-5
@@ -691,7 +687,8 @@ sai na proxima vez que ele marca uma.
 - **M239**, aberta: Só gravar o aviso em desistidos depois que todos os geradores do nível rodaram, porque nesta rodada só o claude-opus-5-5 foi chamado e o aviso já saiu do objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a escrita em desistidos esta em etapas/auto.sh:401-403 e :818-820.
   - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
   - mudanca: Antes de escrever a linha em desistidos, contar os geradores do nível que de fato devolveram resultado. Se faltar algum, chamar os que faltam na mesma rodada. Só depois disso gravar o aviso em desistidos.
   - origem: modelo claude/claude-opus-5-5
@@ -700,7 +697,8 @@ sai na proxima vez que ele marca uma.
 - **M240**, aberta: Gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos geradores rodaram, para quem lê decidir se apaga a linha e tenta de novo.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a escrita em desistidos esta em etapas/auto.sh:401-403 e :818-820.
   - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
   - mudanca: Escrever em desistidos um comentário junto da linha do aviso, por exemplo '# 2026-11-05 13:40, sem patch, 1 de 3 geradores', ou gravar esses dados num arquivo ao lado. A leitura de desistidos deve ignorar as linhas de comentário.
   - origem: modelo claude/claude-opus-5-5
@@ -709,7 +707,8 @@ sai na proxima vez que ele marca uma.
 - **M241**, aberta: A linha do plano deve citar o arquivo e a linha de cada lugar, para saber onde o plano manda mexer quando o gerador volta sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-05_134056 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392.
   - evidencia: rodadas/2026-11-05_134056/relatorio.md:11
   - mudanca: Na linha do relatório da etapa 4, listar depois do número os lugares do plano.json no formato arquivo:linha (por exemplo src/nx/gpu/shader/spirv_translate.c:NNN), com no máximo 3 lugares.
   - origem: modelo claude/claude-opus-5-5
@@ -723,15 +722,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Quando o objetivo é um aviso, calcular a chave do cache do plano com o hash do texto do aviso e da base. Se já existir um plano com essa chave, usá-lo e pular a chamada ao modelo. Se não existir, gravar o plano novo com essa chave.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
-  - categoria: Script
-- **M243**, aberta: Antes do planejador, procurar no código do runtime o texto do aviso e mandar ao plan.py o arquivo, a função e a linha que emitem o aviso, para o plano ter pelo menos um lugar.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_134856 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
-  - mudanca: Quando o objetivo é um aviso, fazer um grep da parte fixa do texto do aviso (sem os números) em src/ e pôr no prompt do planejador cada ocorrência com o arquivo, a linha e a função. Pôr também o trecho de código em volta, para o plano citar esses lugares.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:antes do planejador, procurar no código do runtime o texto do aviso e 
   - categoria: Script
 - **M244**, aberta: A checagem do plano deve contar um plano com 0 lugares como problema, em vez de dizer que o plano tem 0 problemas.
   - data: 2026-11-05
@@ -754,7 +744,8 @@ sai na proxima vez que ele marca uma.
 - **M246**, aberta: A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a mensagem e a decisao da parada no plano estao em etapas/auto.sh:396-408.
   - evidencia: rodadas/2026-11-05_134856/relatorio.md:11
   - mudanca: Ao montar o motivo da parada, ver se a lista de lugares está vazia. Se estiver, escrever 'o plano voltou sem lugares'. Se não estiver, escrever 'o plano tem N lugares fora do código enviado' e listar esses lugares.
   - origem: modelo claude/claude-opus-5-5
@@ -772,7 +763,8 @@ sai na proxima vez que ele marca uma.
 - **M248**, aberta: Quando a rodada para no plano, a rodada seguinte deve trocar o modelo do planejador, e não subir o nível dos geradores, porque nenhum gerador rodou e subir para o nível 3 não muda o plano.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a mensagem e a decisao da parada no plano estao em etapas/auto.sh:396-408.
   - evidencia: rodadas/2026-11-05_135521/relatorio.md:11
   - mudanca: Na decisão da linha PROXIMA, quando a parada vem da etapa 4, guardar no estado do jogo um contador próprio de planos falhos e usá-lo para escolher o próximo modelo do planejador. O nível dos geradores fica como está. A linha deve dizer que o planejador é que muda.
   - origem: modelo claude/claude-opus-5-5
@@ -781,7 +773,8 @@ sai na proxima vez que ele marca uma.
 - **M249**, aberta: A linha do plano deve dizer qual modelo planejou e quanto tempo levou, para saber qual planejador volta com 0 lugares para este aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392. plan.py:631 ja grava model no plano.json, e analista-plano.sh:150 grava o modelo e os segundos no tempo-plano.txt.
   - evidencia: rodadas/2026-11-05_135521/relatorio.md:10
   - mudanca: Ao gravar a linha '4. plano' no relatório, incluir o nome do modelo usado e a duração da chamada em segundos, por exemplo '4. plano (modelo X, 95 s): 0 lugares, ...'. Gravar os mesmos dois campos no plano.json.
   - origem: modelo claude/claude-opus-5-5
@@ -799,7 +792,8 @@ sai na proxima vez que ele marca uma.
 - **M251**, aberta: A busca de issues deve ter uma nota mínima e não mandar como dica as issues de nota baixa, porque as três dicas têm notas de 10 a 13 e não falam do formato de textura.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
-  - arquivo: issues.py
+  - arquivo: issues.py (antes: issues.py)
+  - revisao de 2026-11-07: a nota minima ja existe (issues.py:115, s >= 8.0 e 2 palavras, 26e2798). A mudanca e subir o limite ou pedir uma palavra rara do aviso.
   - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
   - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
   - origem: modelo claude/claude-opus-5-5
@@ -808,7 +802,8 @@ sai na proxima vez que ele marca uma.
 - **M252**, aberta: A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o texto fixo "nos 3 niveis" esta em etapas/auto.sh:403.
   - evidencia: rodadas/2026-11-05_140034/relatorio.md:12
   - mudanca: Antes de escrever a linha PROXIMA, contar no histórico quantas rodadas deste aviso pararam no plano e com quais modelos. Escrever esse número na linha no lugar do texto fixo 'nos 3 niveis'. Só gravar em desistidos quando cada nível teve a sua tentativa de plano.
   - origem: modelo claude/claude-opus-5-5
@@ -817,7 +812,8 @@ sai na proxima vez que ele marca uma.
 - **M253**, aberta: O diário da falha deve ter como chave o objetivo da rodada (o texto do aviso), e não só o jogo e a plataforma, para as tentativas de outros avisos do mesmo jogo não entrarem na conta deste aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
   - evidencia: rodadas/2026-11-05_140034/relatorio.md:6
   - mudanca: Quando o objetivo é um aviso, montar a chave do diário com o jogo, a plataforma e um hash do texto do aviso. Na leitura, filtrar as tentativas por essa chave. Manter a chave atual só para as falhas com crash.
   - origem: modelo claude/claude-opus-5-5
@@ -835,7 +831,8 @@ sai na proxima vez que ele marca uma.
 - **M255**, aberta: Quando o plano volta com 0 lugares, gravar no relatório a hipótese e o resumo que o modelo escreveu, para saber se o planejador não achou o código ou se achou que não há nada a mudar.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392.
   - evidencia: rodadas/2026-11-05_140034/relatorio.md:11
   - mudanca: Na linha '4. plano' do relatório, acrescentar as primeiras 200 letras do campo de hipótese do plano.json quando a lista de lugares está vazia. Se o campo de hipótese também estiver vazio, escrever 'sem hipotese'.
   - origem: modelo claude/claude-opus-5-5
@@ -844,7 +841,8 @@ sai na proxima vez que ele marca uma.
 - **M256**, aberta: Quando o objetivo é fps, as etapas 5 e 6 devem fazer um perfil do tempo de cada quadro (CPU do guest, tradução de shader, submit do Vulkan, espera da GPU) em vez de serem puladas, para o planejador e os geradores saberem onde o tempo é gasto.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o ramo fps esta em etapas/auto.sh:314-340, e a base e uma run so (:333-334, fps_do). PROXIMA em :822-827.
   - evidencia: rodadas/2026-11-05_140607/relatorio.md:12
   - mudanca: No ramo do objetivo fps, em vez de pular 5 e 6, chamar uma medição de perfil (amostras de pc por módulo e tempo por fase do quadro) durante uma run de 60 s. Gravar o resultado em perfil.json e passá-lo ao plan.py como fato obrigatório.
   - origem: modelo claude/claude-opus-5-5
@@ -853,7 +851,8 @@ sai na proxima vez que ele marca uma.
 - **M257**, aberta: O valor de fps da base deve vir da média de mais de uma run, com o desvio entre as runs, para a rodada saber que ganho de fps é sinal e que ganho é ruído.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
-  - arquivo: eval.py
+  - arquivo: etapas/auto.sh (antes: eval.py)
+  - revisao de 2026-11-07: como a M256. As etapas 5 e 6 so rodam com falha (etapas/auto.sh:410).
   - evidencia: rodadas/2026-11-05_140607/relatorio.md:7
   - mudanca: Rodar o app da base pelo menos 3 vezes quando o objetivo é fps e gravar a média e o desvio padrão. A linha do objetivo deve mostrar os dois valores, e o veredito só aceita um ganho de fps maior que duas vezes o desvio.
   - origem: modelo claude/claude-opus-5-5
@@ -862,7 +861,8 @@ sai na proxima vez que ele marca uma.
 - **M258**, aberta: O objetivo fps deve ter uma meta numérica e uma regra de parada, porque o modo até corrigir não tem fim quando não existe falha para corrigir.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
-  - arquivo: noite.sh
+  - arquivo: etapas/auto.sh (antes: noite.sh)
+  - revisao de 2026-11-07: a meta ja existe: SNX_FPS_ALVO, com FIM em etapas/auto.sh:337-338 (446f45e). O laco das rodadas esta em etapas/auto.sh:18-40. O noite.sh e so do iPhone.
   - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
   - mudanca: Ler uma meta de fps por jogo e plataforma (por exemplo 30 ou 60) e encerrar o objetivo quando a média da base passar da meta. Depois de N rodadas de fps seguidas sem patch aceito, passar ao próximo jogo em vez de começar outra rodada igual.
   - origem: modelo claude/claude-opus-5-5
@@ -871,7 +871,8 @@ sai na proxima vez que ele marca uma.
 - **M259**, aberta: A linha PROXIMA de uma rodada de fps deve falar do fps, e não de 'mudar a falha', e dizer quantos patches foram de fato testados no jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
-  - arquivo: veredito.py
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: como a M256: etapas/auto.sh:314-340 e :822-827.
   - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
   - mudanca: Quando o objetivo é fps, montar a linha PROXIMA com o fps da base, o melhor fps de um patch e o número de patches testados. Se nenhum patch foi testado, escrever 'nenhum patch para testar' em vez de 'não mudou a falha'.
   - origem: modelo claude/claude-opus-5-5
@@ -898,7 +899,8 @@ sai na proxima vez que ele marca uma.
 - **M265**, aberta: Quando o 6b responde NONE porque o relatório do crash só vê os registradores no lugar do crash, a rodada deve pôr uma probe na entrada da função pedida (9076070) em vez de seguir sem o valor.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: write_probe.py
+  - arquivo: pcs_needed.py (antes: write_probe.py)
+  - revisao de 2026-11-07: a medicao de entrada e a 6d. pcs_needed.py:13 nao aceita "at function <addr> entry". A mudanca e nessa regex.
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:13
   - mudanca: Quando a condição de 'faltam' tem a forma 'registrador at function <endereço> entry', gerar uma probe de entrada nesse endereço que grava x0..x7 e o lr. Usar essa probe no lugar do 6b, que só lê o estado no crash.
   - origem: modelo claude/claude-opus-5-5
@@ -925,7 +927,8 @@ sai na proxima vez que ele marca uma.
 - **M268**, aberta: O plano revisto 4c deve passar de novo pela checagem e pelo revisor 4v antes dos geradores, porque ele troca todos os lugares do 4b.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: critic.py
+  - arquivo: etapas/auto.sh (antes: critic.py)
+  - revisao de 2026-11-07: o 4c roda o plan.py de novo, entao a checagem ja roda. Falta so o 4v depois do 4c (etapas/auto.sh:510-520).
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:17
   - mudanca: Depois do 4c, rodar a checagem do plano e o 4v sobre o plano novo e gravar no relatório uma linha 4v2 com o resultado. Se o 4v2 der PROBLEMA, parar o plano em vez de mandar aos geradores um plano que ninguém revisou.
   - origem: modelo claude/claude-opus-5-5
@@ -934,7 +937,8 @@ sai na proxima vez que ele marca uma.
 - **M269**, aberta: O patch revisto pelo 7c deve voltar ao revisor 7v antes do teste da etapa 8, que leva 16 min.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: review_patch.py
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py (etapas/auto.sh:649-667), nao o review_patch.py.
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:20
   - mudanca: Depois do 7c, chamar o 7v de novo com o patch revisto e com a objeção anterior, e perguntar se a objeção foi atendida: as três funções e os tamanhos medidos. Só seguir para a etapa 8 se o 7v responder OK.
   - origem: modelo claude/claude-opus-5-5
@@ -943,7 +947,8 @@ sai na proxima vez que ele marca uma.
 - **M270**, aberta: Os geradores seguintes da rodada devem receber a objeção do 7v e o IGUAL do patch do qwen3.8, para não escrever o mesmo patch parcial nem desistir sem patch.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: gen_patch.py
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o tentativas.txt ja leva o diff e o resultado de cada gerador (etapas/auto.sh:701, 751, 784, 796). Falta so a objecao do 7v.
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:19
   - mudanca: Acrescentar ao prompt de cada gerador uma seção 'tentativas desta rodada' com o diff de cada gerador anterior, a objeção do 7v e o veredito da etapa 9. Pedir que o patch novo trate o que a objeção diz que faltou.
   - origem: modelo claude/claude-opus-5-5
@@ -952,7 +957,8 @@ sai na proxima vez que ele marca uma.
 - **M271**, aberta: Mandar ao planejador e ao revisor 4v a desmontagem da função do jogo em volta do lr do fatal, porque o 4v pede essa desmontagem e nenhuma etapa a fornece.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: pcs_facts.py
+  - arquivo: plan.py, validate_step.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: investigate.py ja grava RUN/disasm.txt na etapa 5. A mudanca e passar esse arquivo ao plan.py e ao validate_step.py.
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:15
   - mudanca: Para o lr do fatal e para a entrada da função que o contém (aqui 9076070 e 90760ac), gravar nos fatos a desmontagem de cerca de 40 instruções do binário do jogo. Incluir os loads que leem os campos +0xe8 e +0xf0, e mandar esses fatos ao plan.py e ao critic.py.
   - origem: modelo claude/claude-opus-5-5
@@ -961,26 +967,18 @@ sai na proxima vez que ele marca uma.
 - **M272**, aberta: A linha de etapa lenta deve dizer qual chamada do planejador foi lenta (4, 4b ou 4c), porque ela sai junto com o 4c e fala da etapa 4.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/analista-plano.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a linha "etapa lenta" esta em etapas/analista-plano.sh:150-154. O tempo-plano.txt existe, mas cada chamada o sobrescreve.
   - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:16
   - mudanca: Gravar o tempo de cada chamada do plan.py com o rótulo da subetapa (4, 4b, 4c) em tempo-plano.txt. Fazer a linha de etapa lenta citar o rótulo, por exemplo '4c. etapa lenta, 152 s', e usar a mediana da mesma subetapa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
   - categoria: Script
-- **M277**, aberta: o check_compile.py le os headers gerados da wt-main, e nao os da base da rodada, e recusa um patch certo
-  - data: 2026-11-06
-  - rodada: nenhuma (sessao Claude Code, nukualofa)
-  - arquivo: check_compile.py
-  - evidencia: singapore 2026-11-06: os headers gerados da wt-main (98173761) nao tem O_JMX, e um patch no emit_flow.c falhou a checagem sem ter erro
-  - mudanca: usar o compile_commands.json e o build/ da base da rodada (SRC, ou SNX_SRC) quando eles existem, e so cair na wt-main quando a base nao tem build. Dizer na saida qual build deu os headers
-  - origem: sessao Claude Code
-  - chave: sessao:check-compile-headers-da-base
-  - categoria: Script
-  - tentativas: 2 (a ultima: revisao: PROBLEM: check_compile.py:13 lê `SNX_SRC`, mas nenhum script desta pasta define essa variável. O fallback novo nunca roda. 1. **Onde procurei.** Busquei `SNX_SRC` em todos os `.sh` e `.py` de `logcls/`. Só aparece em `check_compile.py:11` e `check_compile.py:13`, e no texto da M277 em `MELHORIAS.md`)
 - **M281**, aberta: o melhorias.py e uma sessao podem dar o mesmo numero a duas entradas, e o MELHORIAS.md teve dois M265
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, nukualofa)
   - arquivo: melhorias.py
+  - revisao de 2026-11-07: melhorias.py:379-391 ja le o maior numero com a trava (dc2681e). Falta so a regra para a sessao, no topo do MELHORIAS.md.
   - evidencia: 2026-11-06: duas entradas M265 com textos diferentes (uma do modelo, uma da sessao). A sessao renumerou a segunda para M274 (a5307c0)
   - mudanca: ler o maior numero e escrever as entradas novas com o arquivo travado (o mesmo MELHORIAS.md.lock do aplica_melhoria.py), e dizer no topo do MELHORIAS.md que uma sessao usa a mesma trava ou o proximo numero depois de ler o arquivo
   - origem: sessao Claude Code
@@ -1024,19 +1022,11 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M292**, aberta: Mandar aos geradores os 2 problemas que a checagem achou no plano, para eles saberem que parte do plano está errada e não voltarem sem patch por um passo que não conseguem seguir.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_202140 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:8
-  - mudanca: Ler o resultado da checagem do plano da rodada (a lista de problemas) e incluir no prompt de cada gerador uma seção 'problemas conhecidos do plano', com cada problema e o lugar a que ele se refere. Se a checagem não grava a lista num arquivo, gravá-la ao lado do plano.json para o gen_patch.py ler.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:mandar aos geradores os N problemas que a checagem achou no plano, par
-  - categoria: Script
 - **M293**, aberta: Parar os geradores do nível quando o primeiro modelo de cada família (qwen3.8, gpt-oss, qwen3.6) volta sem patch para o mesmo plano, e pedir um plano revisto em vez de gastar os 12 min das 9 chamadas.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o laco dos geradores esta em etapas/auto.sh (~555-800). O gen_patch.py faz uma chamada so.
   - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:18
   - mudanca: No laço da etapa 7, contar quantos modelos distintos voltaram sem patch. Quando esse número chega a 3, sem nenhum patch na rodada, sair do laço e chamar de novo o plan.py com a nota 'nenhum gerador conseguiu seguir este plano', em vez de seguir para as variantes restantes.
   - origem: modelo claude/claude-opus-5-5
@@ -1045,25 +1035,18 @@ sai na proxima vez que ele marca uma.
 - **M294**, aberta: O cabeçalho do relatório deve gravar a plataforma, o commit da base e o nível dos geradores da rodada, para comparar rodadas do mesmo jogo sem abrir outros arquivos.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o cabecalho esta em etapas/auto.sh:246.
   - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:1
   - mudanca: Na escrita do cabeçalho do relatorio.md, acrescentar depois do id do jogo a plataforma (macos/ios), o hash curto do commit da base (git rev-parse --short HEAD do workspace da base) e o nível dos geradores que a rodada vai usar.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o cabeçalho do relatório deve gravar a plataforma, o commit da base e 
   - categoria: Script
-- **M295**, aberta: Quando o plano tem problemas na checagem e nenhum gerador devolve patch, a linha PROXIMA deve pedir um plano novo e não subir para o nível 2, porque a causa provável é o plano e não a força dos geradores.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_202140 (macos)
-  - arquivo: veredito.py
-  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:19
-  - mudanca: Antes de decidir subir de nível, checar se a checagem do plano da rodada teve problemas maiores que zero e se nenhum patch chegou ao teste. Nesse caso, gravar em PROXIMA 'refazer o plano no mesmo nível', com o número de problemas da checagem, e não incrementar o nível.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando o plano tem problemas na checagem e nenhum gerador devolve patc
-  - categoria: Script
 - **M296**, aberta: Pular o jogo da etapa 1 numa rodada de aviso quando o commit da base e o app são os mesmos da rodada anterior e nenhum patch foi aceito, e reusar o log da base dessa rodada.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a etapa 1 esta em etapas/auto.sh:215-246.
   - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:3
   - mudanca: Antes da etapa 1, comparar o commit da base e o hash do app com os da última rodada do mesmo jogo e plataforma. Se forem iguais e a rodada anterior não aceitou patch, reusar o game.log da base dessa rodada. Gravar no relatório que o log foi reusado e de qual run ele veio.
   - origem: modelo claude/claude-opus-5-5
@@ -1072,7 +1055,8 @@ sai na proxima vez que ele marca uma.
 - **M297**, aberta: Mandar aos geradores do nível novo o que os geradores do nível anterior responderam para o mesmo aviso, para o nível 2 não repetir o mesmo caminho sem patch.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
-  - arquivo: memoria.py
+  - arquivo: lib/historico.sh (antes: memoria.py)
+  - revisao de 2026-11-07: o diario esta em lib/historico.sh. A analise de um gerador sem diff ja vai para o tentativas.txt (etapas/auto.sh:599-601). Falta so a instrucao de nao repetir o motivo.
   - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:6
   - mudanca: No diário da falha, guardar por aviso um resumo curto da resposta de cada gerador sem patch: o motivo e o lugar do plano em que ele parou. Na rodada seguinte, o gen_patch.py deve incluir esse resumo no prompt, com a instrução de não voltar sem patch pelo mesmo motivo.
   - origem: modelo claude/claude-opus-5-5
@@ -1090,7 +1074,8 @@ sai na proxima vez que ele marca uma.
 - **M299**, aberta: Parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativas aconteceram em poucos minutos sem nenhum patch testado, porque o loop noturno gastou 15 tentativas em cerca de 19 min.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
-  - arquivo: noite.sh
+  - arquivo: etapas/auto.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o laco das rodadas do macOS e do Switch 2 esta em etapas/auto.sh:18-40, nao no noite.sh.
   - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:5
   - mudanca: No loop noturno, ler do diário da falha quantas rodadas do mesmo aviso terminaram sem nenhum patch testado. Se esse número passar de um limite, por exemplo 5, passar ao próximo jogo e gravar no relatório o motivo, em vez de começar outra rodada igual.
   - origem: modelo claude/claude-opus-5-5
@@ -1117,7 +1102,8 @@ sai na proxima vez que ele marca uma.
 - **M302**, aberta: Achar no histórico o primeiro commit da base em que o aviso aparece no log, e mandar ao planejador o intervalo de commits entre a última base sem o aviso e a primeira base com ele, para o plano partir de uma regressão conhecida.
   - data: 2026-11-06
   - rodada: 2026-11-06_204540 (macos)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
   - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:5
   - mudanca: Para um objetivo de aviso, percorrer as runs antigas da mesma plataforma e do mesmo jogo, e registrar o commit da base de cada run e se o texto do aviso está no game.log. Gravar no scan a última base sem o aviso e a primeira base com ele, com o git log curto entre as duas, para o plan.py pôr isso no prompt.
   - origem: modelo claude/claude-opus-5-5
@@ -1135,7 +1121,8 @@ sai na proxima vez que ele marca uma.
 - **M304**, aberta: O cabeçalho do relatório deve mostrar o nome do jogo ao lado do title id, para quem lê saber de que jogo é a rodada sem procurar o id.
   - data: 2026-11-06
   - rodada: 2026-11-06_205056 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o cabecalho esta em etapas/auto.sh:246.
   - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:1
   - mudanca: Ao escrever o cabeçalho, buscar o nome do jogo pelo title id na lista de jogos do lab e escrevê-lo depois do id. O formato fica 'Rodada automatica <data>, <id> (<nome>)'. Se o nome não existir, escrever 'sem nome'.
   - origem: modelo claude/claude-opus-5-5
@@ -1144,7 +1131,8 @@ sai na proxima vez que ele marca uma.
 - **M305**, aberta: O histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo em outras plataformas, para o planejador saber se o 'gpu texture format 0' é do caminho do Mac (MoltenVK) ou do runtime comum.
   - data: 2026-11-06
   - rodada: 2026-11-06_205056 (macos)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
   - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:7
   - mudanca: Ao montar o histórico de um aviso, procurar o mesmo texto nos logs das runs do mesmo jogo em todas as plataformas (iphone, simulador, mac). Gravar uma linha com as plataformas onde o aviso aparece e onde não aparece, e passar essa linha aos fatos do plan.py.
   - origem: modelo claude/claude-opus-5-5
@@ -1154,6 +1142,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-06
   - rodada: 2026-11-06_210720 (macos)
   - arquivo: noite.sh
+  - revisao de 2026-11-07: ja ha uma trava por plataforma (testes/.lock e .lock-sw2, testar-macos.sh:13-30, lib/trava.sh, 03fccfd). Sobra a falha da M331 (o menu sem trava).
   - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:5
   - mudanca: No começo de cada rodada, criar um arquivo de trava com o title id e a plataforma (por exemplo com mkdir atômico ou flock) e sair com uma mensagem se a trava já existe. Apagar a trava no fim da rodada e num trap de saída. Se a trava tem mais de 2 h, tratá-la como velha e escrever isso no relatório.
   - origem: modelo claude/claude-opus-5-5
@@ -1162,7 +1151,8 @@ sai na proxima vez que ele marca uma.
 - **M307**, aberta: Chamar em paralelo os geradores remotos do nível, porque são três modelos de API que esperam um depois do outro e não usam a máquina do lab.
   - data: 2026-11-06
   - rodada: 2026-11-06_210720 (macos)
-  - arquivo: gen_patch.py
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o laco dos geradores esta em etapas/auto.sh (~555-800). O gen_patch.py faz uma chamada so.
   - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:13
   - mudanca: Quando os modelos do nível são remotos, disparar as chamadas ao mesmo tempo, por exemplo com um ThreadPoolExecutor, e esperar todas. Gravar cada resposta num arquivo próprio e escrever as linhas do relatório na ordem fixa dos modelos. Manter a execução em série para os modelos locais, que dividem a memória.
   - origem: modelo claude/claude-opus-5-5
@@ -1176,15 +1166,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar uma função que, quando o diário do aviso passa de um limite (por exemplo 20 tentativas sem patch testado), escreve um arquivo local issue-rascunho.md com o texto do aviso, o jogo, a plataforma, os lugares do último plano, os problemas da checagem e as causas de sem patch. Escrever no relatório o caminho desse arquivo e marcar o aviso como 'decidir:'. Não publicar nada no tracker sem confirmação de uma pessoa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
-  - categoria: Script
-- **M309**, aberta: Quando a rodada para depois do primeiro gerador, o relatório deve dizer por que os outros geradores do nível não foram chamados.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_211252 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:12
-  - mudanca: No laço dos geradores, ao sair antes do último modelo do nível, gravar no relatorio.md uma linha com os modelos que não rodaram e a condição que encerrou o laço. Exemplos de condição: limite de tempo, regra de desistência ou erro. Se o laço não tem saída antecipada, chamar os geradores que faltam.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando a rodada para depois do primeiro gerador, o relatório deve dize
   - categoria: Script
 - **M310**, aberta: Guardar o resultado da busca de issues parecidas com a chave do objetivo e reusá-lo nas rodadas seguintes com o mesmo aviso, em vez de buscar de novo e mandar as mesmas dicas fracas em cada uma das 31 tentativas.
   - data: 2026-11-06
@@ -1467,15 +1448,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-344
   - categoria: Script
-- **M345**, aberta: A analise depois da run esta copiada 3 vezes, e duas copias nao rodam o hang_scan.py
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F3
-  - mudanca: Uma funcao resume_log LOG DIR (scan, travamento, hang_scan, classify --morte) nos 3 lugares.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-345
-  - categoria: Script
 - **M346**, aberta: O simulador escreve press= no ini, mas o runtime le press_len=, e a linha cresce a cada run
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -1638,37 +1610,21 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-421
   - categoria: Script
-- **M422**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py zera as esperas e os no-frame quando os frames voltam): O resumo da etapa 2 diz 'hang: no frame' para uma run que apresentou 1082 frames a 10 fps depois do loading
-  - data: 2026-11-06
-  - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: hang_scan.py, classify.py, scan da base (--scan-log)
-  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Os 'No new frame' de 24, 47 e 139 s, todos do loading, viraram hang. De 150 s ao fim (254 s) o jogo apresentou a 10 fps. Ligada a entrada do hang_scan com um so relatorio no fim.
-  - mudanca: Hang so quando nao ha frame depois do ultimo 'No new frame' ate o fim do log. Com frames depois, o resultado e 'loading parado' ou nenhum.
-  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
-  - chave: sessao:sw2-ios-422
-  - categoria: Script
 - **M423**, aberta: Os 3 analistas deram GPU_OOM nas duas rodadas do Switch 2 no iOS, e a falha e um loop de hid no loading
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
   - arquivo: etapas/analista-plano.sh, classify.py
+  - revisao de 2026-11-07: o caso do loading agora da LOADING_STUCK antes dos modelos (rule_loading, 334c3cb). Tirar esse caso da evidencia. A regra geral vale: classify.py:56 so forca GPU_OOM com a linha de falha de alocacao.
   - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Rodadas 2026-11-06_231149 e 2026-11-06_235009: GPU_OOM 3 de 3. O footprint e alto (3,6 GB), mas a Metal tem 733 de 4096 MiB e nao ha erro de alocacao. A etapa 3e gastou 240 s por chave de memoria. Ligada a entrada decidir do analista.
   - mudanca: Uma regra antes dos modelos: GPU_OOM so com uma linha de falha de alocacao da Vulkan ou da Metal no log.
   - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
   - chave: sessao:sw2-ios-423
   - categoria: SW2
-- **M424**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py da o resultado 'loading stuck', e classify.py a categoria LOADING_STUCK sem modelo): Nenhuma etapa reconhece um loading parado: as leituras de arquivo param e um comando de IPC se repete dezenas de vezes por segundo
-  - data: 2026-11-06
-  - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: --scan-log (scan da base), hang_scan.py, classify.py
-  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: A ultima leitura de RomFS e aos 147 s. Depois, ate 254 s, hid 3112 (StartJcms) vem uns 42 por segundo e hid 214 uns 210 por segundo. O resumo nao cita nenhum dos dois.
-  - mudanca: Uma categoria LOADING_LOOP: sem leitura de arquivo nos ultimos 60 s, e um comando de IPC acima de 10 por segundo. Ela da o comando e a taxa aos fatos do planejador.
-  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
-  - chave: sessao:sw2-ios-424
-  - categoria: Script
 - **M425**, aberta: Com log=2, o log tem cada chamada de IPC, mas nao o resultado dela
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: probes/hle-results.patch, lib/config.sh (probes_sempre)
+  - arquivo: etapas/medir.sh (antes: probes/hle-results.patch, lib/config.sh (probes_sempre))
+  - revisao de 2026-11-07: probes_sempre esta em etapas/medir.sh:10, nao em lib/config.sh.
   - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Nenhuma linha diz o que hid 3112 e hid 214 responderam ao jogo, e o investigador precisa disso para o loop de StartJcms.
   - mudanca: A probe hle-results sempre ligada nas passadas do Switch 2, ou o resultado de cada comando com log=2 no runtime.
   - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
@@ -1727,30 +1683,4 @@ sai na proxima vez que ele marca uma.
   - mudanca: Quando as linhas resources param por mais de 5 s e voltam, o relatorio diz 'app suspenso por N s' e nao conta o travamento. O dump de 'No new frame' dentro desse intervalo nao vira dica.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:xfb1306-431
-  - categoria: iOS
-- **M432**, aberta: decidir: procurar "transform-feedback" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
-  - data: 2026-11-07
-  - rodada: nenhuma (aviso da sessao worcester)
-  - arquivo: ScarletNX sw2 (nukualofa), nao um script do logcls
-  - evidencia: worcester/.context/za60/RELATORIO.md (game-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
-  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
-  - origem: sessao nukualofa (Claude Code), pedido do Fernando
-  - categoria: SW2
-- **M433**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No Mac, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
-  - data: 2026-11-07
-  - rodada: 2026-11-07_004228 (macos, Switch 2)
-  - arquivo: travamento.py, classify.py, etapas/auto.sh
-  - evidencia: iphone/runs/2026-11-07_004125-title-id-C-mac/game.log: a ultima linha "RomFS: reading" e aos 5.70 s de 60 s. De 10 s ate o fim, a linha "threads:" da 4.6 a 5.0 s de CPU em cada 5 s para uma thread do jogo. Depois de 5.70 s, so 10928 hid 214 (20 por segundo, sem mudar) e 3280 hid 3112. O jogo desenha a 15 fps, sem draw pulado. O scanner deu "no failure logged", e a rodada foi atras do aviso do ssl:s, que nao tem relacao com o loading.
-  - mudanca: Dar o veredito "travado no loading" quando, nos ultimos 30 s da execucao, nao ha linha "RomFS: reading" e uma thread do jogo tem mais de 90% de CPU em cada linha "threads:". Este veredito vem antes dos avisos e do fps. O objetivo da rodada passa a ser o travamento, e o planejador recebe o tempo da ultima leitura, a thread que gira e os comandos de HLE que repetem.
-  - origem: sessao nukualofa (Claude Code), pedido do Fernando
-  - chave: sessao:sw2-loading-stall-433
-  - categoria: MacOS
-- **M434**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No iPhone, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
-  - data: 2026-11-07
-  - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: travamento.py, classify.py, sistema_ios.py, etapas/auto.sh
-  - evidencia: rodadas-ios-switch2/2026-11-06_235009: o loading aparece a 10 fps, as leituras de RomFS param aos 147 s, e depois o jogo manda hid 3112 cerca de 42 vezes por segundo ate o fim. O MetricKit deu uma excecao de CPU: 90 s de CPU em 94 s (teorias/sw2-cpu-loop.txt, sw2-jcms-start.txt). No Mac, a M433 tem o mesmo quadro.
-  - mudanca: A mesma regra da M433 para o log do iPhone: nos ultimos 30 s, nenhuma linha "RomFS: reading" e uma thread do jogo com mais de 90% de CPU em cada linha "threads:" (ou a excecao de CPU do MetricKit) da "travado no loading". Um intervalo sem linhas resources: e o app suspenso (M431), e nao conta. A execucao de 240 s tem de passar do tempo da ultima leitura para o veredito valer.
-  - origem: sessao nukualofa (Claude Code), pedido do Fernando
-  - chave: sessao:sw2-loading-stall-434
   - categoria: iOS

@@ -410,15 +410,6 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-404
   - categoria: iOS
-- **M405**, feita (revisao de 2026-11-07: a main ja desenha da contagem guardada desde e3f50158b, 2026-11-05: nvn_cmd.c:1890 grava OP_TF_STATE what=4, nvn_draw.c:1269-1275 passa xfb_control, e render.c:2977 faz o draw indireto com vk_xfb_indirect. So a #719 segue aberta: o MoltenVK nao captura transform feedback, e a contagem fica vazia la): decidir: DrawTransformFeedback a partir de uma contagem guardada
-  - data: 2026-11-06
-  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
-  - arquivo: src/nx/gpu/nvn/nvn_draw.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#10 (nxnative)
-  - mudanca: Ligar ao trabalho da #1306 e da #719.
-  - origem: sessao Claude Code (levantamento 2026-11-06)
-  - chave: sessao:levantamento-1106-405
-  - categoria: MacOS
 - **M406**, aberta: decidir: um store simples antes de LDAR pode passar a frente dele em hosts ARM e x86
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -563,3 +554,12 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code
   - chave: sessao:issues-objetivo-aviso
   - categoria: Script
+- **M432**, aberta: decidir: procurar "transform-feedback" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
+  - data: 2026-11-07
+  - rodada: nenhuma (aviso da sessao worcester)
+  - arquivo: ScarletNX sw2 (nukualofa), nao um script do logcls
+  - revisao de 2026-11-07: a branch sw2 agora se chama sw2-macos. O aviso procurado existe em nvn_draw.c:1405 da sw2-macos. 48211ca44 ainda esta so na macos.
+  - evidencia: worcester/.context/za60/RELATORIO.md (game-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
+  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - categoria: SW2
