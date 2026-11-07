@@ -61,6 +61,11 @@ def files_of(e):
     return gate_ok(e, valid_files(e.get("arquivo", "")))
 
 
+def too_big(e):
+    """2026-11-07: M360 has 6 files and the cut to 3 failed both tries (a block for the 5th is "not a file of the entry")."""
+    return len(gate_ok(e, valid_files(e.get("arquivo", ""), None))) > 3
+
+
 LIMPA = []   # the files of this try. They had no change before it (main checks it), so a failure sets them back
 
 
@@ -75,7 +80,7 @@ def gate_ok(e, files):
     return files if e.get("decisao") else [f for f in files if f not in GATE]
 
 
-def valid_files(text):
+def valid_files(text, cap=3):
     out = []
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
         p = os.path.normpath(os.path.join(HERE, f))
@@ -83,7 +88,7 @@ def valid_files(text):
                 and not p.endswith(".md")   # the pipeline never edits a doc (Fernando, 2026-11-07): DOC lines, below
                 and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "aplica_melhoria.py")):
             out.append(os.path.relpath(p, HERE))
-    return list(dict.fromkeys(out))[:3]
+    return list(dict.fromkeys(out))[:cap]
 
 
 def pick(entries):
@@ -102,6 +107,9 @@ def pick(entries):
             continue
         tries = int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
+            if too_big(e):
+                print("aplica_melhoria: M%03d pulada: mais de 3 arquivos, divida a entrada" % e["id"], file=sys.stderr)
+                continue
             return e, tries
     return None, 0
 
