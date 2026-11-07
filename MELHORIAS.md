@@ -1638,3 +1638,12 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-379
   - categoria: Script
+- **M421**, aberta: uma passada de shaders que roda cada shader no proprio processo, para um crash do tradutor nao parar a passada
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: testar-*.sh, tools do lab
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Tools and test methods)
+  - mudanca: Ler o metodo do Eglantine e do Lichii e fazer igual no lab.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-421
+  - categoria: Script

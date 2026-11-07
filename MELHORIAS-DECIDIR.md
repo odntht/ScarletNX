@@ -320,3 +320,237 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-394
   - categoria: Script
+- **M395**, aberta: decidir: no macOS, LSSupportsGameMode false no Info.plist: com o Game Mode, o macOS segurou a GPU a 338 MHz (924 MHz sem ele)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: dist/apple/Info-macOS.plist (ScarletNX)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#3, recomps.md#1 (nxnative cb59a67)
+  - mudanca: Uma chave no plist. A/B na cutscene do game-A com o app (o teste do lab roda o binario fora do .app, entao a teoria nao mede isso).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-395
+  - categoria: MacOS
+- **M396**, aberta: decidir: no iOS, memoria do guest em arquivos MAP_SHARED sem link, de 1 GB, fora do phys_footprint (12 GB para 6,87 GB no nxnative), issue #852
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/platform/plat_posix.c (plat_alias_init), src/nx/memory/mem.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#1, recomps.md#2 (nxnative 865cc35, MIT)
+  - mudanca: Ligar so quando o pool passa de os_proc_available_memory(). Portar o codigo com credito. Plano EGM antes (3 a 5 dias). Conferir com as traps do own.c e o VK_EXT_external_memory_host.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-396
+  - categoria: iOS
+- **M397**, aberta: decidir: no iOS, orcamento de memoria ao vivo com os_proc_available_memory e liberacao com 250 MiB livres
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/memory/memory.c:671 (hoje so Android)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#3 (MacNativeGames nvn_mtl.m:6577, MIT)
+  - mudanca: Usar o caminho do Android no iOS com a leitura do os_proc_available_memory. 3 a 6 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-397
+  - categoria: iOS
+- **M398**, aberta: decidir: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:878, src/nx/gpu/vk/pipeline.c:223
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#4 (totk-pc-recomp 19c9b64), nxnative-nx2apple.md#4 (nx2android gfx_vk_core.c:916), eden-forks.md#1
+  - mudanca: A teoria game-A-ios-desc-pool-64 mede so o tamanho do pool. Esta entrada e a mudanca inteira, com plano EGM (3 a 5 dias).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-398
+  - categoria: iOS
+- **M399**, aberta: decidir: timestamps de report pelo tempo de GPU de cada segmento, para o jogo de resolucao dinamica baixar a resolucao (p50 50,2 para 33,3 ms num M1), #388
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/nvn/nvn_replay.c:256
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#2 (nxnative 12915a3)
+  - mudanca: So a ideia. Hoje o replay escreve guest_ticks(). 2 a 3 dias.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-399
+  - categoria: iOS
+- **M400**, aberta: decidir: um clear espera o proximo passe e vira o load action dele, sem stores de alvo na GPU de tiles
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:682, :120
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#5 (MacNativeGames 2be215ae, MIT)
+  - mudanca: 1 a 2 dias. Medir com os contadores de quebra de render pass.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-400
+  - categoria: MacOS
+- **M401**, aberta: decidir: menos quebras de render pass no MoltenVK: sem barreira depois de upload em buffer mapeado (35 para 29,5 ms de GPU num M3)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:87 (g_pass_ends), src/nx/gpu/vk/buffer.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (macOS), eden-forks.md#4 (Eglantine f500990)
+  - mudanca: Contar antes as quebras e as causas em render.c e buffer.c.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-401
+  - categoria: MacOS
+- **M402**, aberta: decidir: em GPU UMA, orcamento no quinhao da GPU na memoria
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:232, src/nx/gpu/vk/device.c:926
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md#5 (Eglantine 39b9892)
+  - mudanca: Meio dia. A teoria game-A-ios-vma-block-64 mede a outra metade (blocos de 64 MiB).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-402
+  - categoria: iOS
+- **M403**, aberta: decidir: menos decoracoes NoContraction no MoltenVK (o SPIRV-Cross faz de cada uma um helper safe math)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/shader/emit_float.c:385 e mais 17 chamadas
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#2 (Citron 7c5e3a8, GPL-2.0-or-later, so a ideia)
+  - mudanca: Risco na profundidade (#519). A/B no corpus e na cutscene antes. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-403
+  - categoria: MacOS
+- **M404**, aberta: decidir: iOS sem JIT: um app com um framework por jogo aberto com dlopen (RFC #854)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: dist/apple/, src/gui/apple.m
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#5 (NX2Apple patches 0014, 0046-0051, 0077)
+  - mudanca: Comentar na RFC #854 com esta fonte.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-404
+  - categoria: iOS
+- **M405**, aberta: decidir: DrawTransformFeedback a partir de uma contagem guardada
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/nvn/nvn_draw.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#10 (nxnative)
+  - mudanca: Ligar ao trabalho da #1306 e da #719.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-405
+  - categoria: MacOS
+- **M406**, aberta: decidir: um store simples antes de LDAR pode passar a frente dele em hosts ARM e x86
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/common/cpu/recompiler/llvm/ir_ldst.c:195
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI do codigo do jogo (recompile).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-406
+  - categoria: MacOS
+- **M407**, aberta: decidir: submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:735, src/nx/gpu/nvn/nvn_queue.c:184 (nvn_QueueFlush vazio)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#1 (Citron 7298f3d, so a ideia)
+  - mudanca: Todas as plataformas, mais nas GPUs de tiles. Nao ajuda a cutscene do game-A no MoltenVK, que esta presa na GPU. 1 a 2 dias.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-407
+  - categoria: MacOS
+- **M408**, aberta: decidir: alarm(3) de seguranca no crash handler: dladdr, backtrace e o save do relatorio podem esperar um lock
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/crash.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#3 (d2r-mobile e50a753 e 6c17080, MIT)
+  - mudanca: Copiar o codigo com credito. 2 h. Todas as plataformas, mais o iOS.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-408
+  - categoria: iOS
+- **M409**, aberta: decidir: uniform blocks ligados a partir de uma copia feita no submit
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S1 (totk-pc-recomp 3af201b, MIT)
+  - mudanca: Todas as plataformas. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-409
+  - categoria: MacOS
+- **M410**, aberta: decidir: hash de textura mais rapido, que pesa mais no Apple sem traps de escrita (#778)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/texture.c:588
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S2 (LASRecomp 9ba196d, MIT)
+  - mudanca: Todas as plataformas. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-410
+  - categoria: MacOS
+- **M411**, aberta: decidir: estabilidade de sincronizacao e audio do nxnative: wakeup perdido (store de release e depois load da outra flag), buffers de audio soltos durante o inicio do dispositivo, blocos PCM estaticos de dois renderers, servico bt para InitializeBle
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/kernel/sync.c, src/nx/hle/services/audio.c, audren.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance, 5 itens)
+  - mudanca: Todas as plataformas. Um item por vez, cada um com um teste que falha sem a mudanca.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-411
+  - categoria: MacOS
+- **M412**, aberta: decidir: estabilidade do Eglantine e do Lichii: wakes perdidos, draw depois de pipeline com falha, race na coleta de paginas sujas, flush sem lock
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/, src/nx/memory/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir cada um no origin/main antes.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-412
+  - categoria: MacOS
+- **M413**, aberta: decidir: offsets de texel buffer alinhados para baixo e o resto somado no shader (alinhamento do MoltenVK)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/buffer.c, src/nx/gpu/shader/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#4 (Kenji-NX 7d952e3, MIT)
+  - mudanca: Contar antes os binds abaixo do alinhamento.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-413
+  - categoria: MacOS
+- **M414**, aberta: decidir: no Windows, threads de CPU, GPU e audio nos nucleos de desempenho com SetThreadSelectedCpuSets
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/platform/plat_win32.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Lichii 9fa4a71, GPL-3.0)
+  - mudanca: So Windows. O Lichii nao mediu ganho claro. 3 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-414
+  - categoria: Script
+- **M415**, aberta: decidir: Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/driver/extract.c (--update)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#2 (Eglantine c7cd69c, 12f0e1a)
+  - mudanca: Achar a origem do RomFS de 6,1 GiB. Comparar o tamanho do main nos dois ExeFS. 30 min.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-415
+  - categoria: SW2
+- **M416**, aberta: decidir: Switch 2, auddmg:u e audsmx:u, as saidas de audio dos videos
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/services/audio.c (nao existe)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#3, eden-forks.md S2-3 (Eglantine 140489e5)
+  - mudanca: So se um log com log=2 mostrar o pedido. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-416
+  - categoria: SW2
+- **M417**, aberta: decidir: Switch 2, gsv 906 abre o contexto do decoder de video (u8, u64 versao da biblioteca)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: gsv.swipc, gsv.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md S2-4 (eden-nx2 92f0d805)
+  - mudanca: So se o log mostrar o comando. 1 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-417
+  - categoria: SW2
+- **M418**, aberta: decidir: Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e dar um frame de fim de stream por imagem
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: native_video.c:522, :300-306
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#4 (Lichii add7922, 3b1d6eb)
+  - mudanca: Ligar a pista da thread VideoPlay. 2 a 4 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-418
+  - categoria: SW2
+- **M419**, aberta: decidir: Switch 2, achar quem segura o core 2 (92% held por 60 s, nenhuma thread passa de 1%)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/kernel/thread.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md (nota do log de 2026-11-06 21:17)
+  - mudanca: Uma probe por thread no core 2. 1 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-419
+  - categoria: SW2
+- **M420**, aberta: decidir: Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/video/, src/nx/hle/services/nvdrv.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (problema 5)
+  - mudanca: Comparar com o feat/ounce antes.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-420
+  - categoria: SW2
