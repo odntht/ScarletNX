@@ -933,3 +933,21 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
   - categoria: SW2
   - resultado: 2026-11-07 10:20, nenhum dos 6 logs do game-B de 09:05 a 10:17 (rodadas-switch2 e rodadas-ios-switch2) tem 'transform-feedback'. A condicao nao acontece: sem cherry-pick.
+- **M504**, descartada (duplicada da M497, que o Fernando decidiu em 2026-11-07: parar depois de 5 rodadas da mesma falha): Quando o histórico tem 71 tentativas com a mesma falha e classe, o pipeline deve parar ou exigir mudança de estratégia antes de chamar o planejador.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_064349 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_064349/relatorio.md:5
+  - mudanca: Adicionar uma checagem no início da rodada que lê o histórico e conta tentativas com a mesma falha e classe. Se o contador ultrapassar um limite (ex: 50), a rodada deve parar com uma mensagem 'PAROU: 71 tentativas com a mesma falha e classe; exigir mudança de estratégia humana' e não chamar o planejador.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o histórico tem N tentativas com a mesma falha e classe, o pipe
+  - categoria: Script
+- **M527**, descartada (duplicada da M497, que o Fernando decidiu em 2026-11-07: parar depois de 5 rodadas da mesma falha): Abortar a rodada imediatamente quando o histórico indica mais de 50 tentativas da mesma falha, marcando a situação como não resolvível.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_090551 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-07_090551/relatorio.md:5
+  - mudanca: Adicionar, no início da rodada, uma verificação que lê o campo de contagem do histórico; se o número ultrapassar 50, registrar no veredito um status "UNRESOLVED" e encerrar a rodada sem executar as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente quando o histórico indica mais de N ten
+  - categoria: Script

@@ -2250,10 +2250,11 @@ sai na proxima vez que ele marca uma.
   - rodada: 2026-11-07_045249 (macos)
   - arquivo: decidir.py
   - evidencia: rodadas-switch2/2026-11-07_045249/relatorio.md:5
-  - mudanca: Implementar limite de tentativas consecutivas da mesma falha (ex: 10) sem patch testado; após o limite, marcar a falha como revisão humana e passar ao próximo jogo.
+  - mudanca: Implementar limite de tentativas consecutivas da mesma falha (5) sem patch testado; após o limite, marcar a falha como revisão humana e passar ao próximo jogo.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:parar a rodada noturna após n tentativas da mesma falha sem patch test
   - categoria: Script
+  - decisao: a passada para depois de 5 rodadas seguidas da mesma falha sem patch testado, e grava uma entrada "decidir:" no MELHORIAS.md com a falha, os lugares dos planos e o que os geradores pediram. A M504 e a M527 sao duplicadas desta (Fernando, 2026-11-07, sessao nukualofa)
 - **M498**, aberta: O revisor 4v citou prior art apontando causa diferente, mas o plano 4c não recebeu essa informação para revisar a hipótese.
   - data: 2026-11-07
   - rodada: 2026-11-07_045249 (macos)
@@ -2307,15 +2308,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Modificar o histórico para agrupar tentativas por commit da base e plano usado, mostrando quantas rodadas distintas houve e quais planos já foram testados, em vez de apenas contar tentativas totais.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o histórico deve consolidar as N tentativas por commit da base ou por 
-  - categoria: Script
-- **M504**, aberta: Quando o histórico tem 71 tentativas com a mesma falha e classe, o pipeline deve parar ou exigir mudança de estratégia antes de chamar o planejador.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_064349 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-07_064349/relatorio.md:5
-  - mudanca: Adicionar uma checagem no início da rodada que lê o histórico e conta tentativas com a mesma falha e classe. Se o contador ultrapassar um limite (ex: 50), a rodada deve parar com uma mensagem 'PAROU: 71 tentativas com a mesma falha e classe; exigir mudança de estratégia humana' e não chamar o planejador.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:quando o histórico tem N tentativas com a mesma falha e classe, o pipe
   - categoria: Script
 - **M505**, aberta: O pipeline deve checar se o plano 4c passou pela checagem de problemas depois de revisado, porque o relatório não mostra essa checagem.
   - data: 2026-11-07
@@ -2514,15 +2506,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Antes de chamar o replanejamento 4b, verificar se a investigação 5b retornou 'faltam: nada'. Se sim, pular o 4b e usar o plano original ou pedir revisão direta, evitando gastar 89s (03:02:47 a 03:04:16) num replanejamento sem dado novo.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o replanejamento Nb deve ser pulado quando a investigação N retorna N 
-  - categoria: Script
-- **M527**, aberta: Abortar a rodada imediatamente quando o histórico indica mais de 50 tentativas da mesma falha, marcando a situação como não resolvível.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_090551 (macos)
-  - arquivo: veredito.py
-  - evidencia: rodadas-switch2/2026-11-07_090551/relatorio.md:5
-  - mudanca: Adicionar, no início da rodada, uma verificação que lê o campo de contagem do histórico; se o número ultrapassar 50, registrar no veredito um status "UNRESOLVED" e encerrar a rodada sem executar as etapas subsequentes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:abortar a rodada imediatamente quando o histórico indica mais de N ten
   - categoria: Script
 - **M528**, aberta: Para classificações reconhecidas como falhas de laboratório (ex.: LOADING_STUCK), encerrar a rodada sem gerar plano ou patches, pois não há correção aplicável ao runtime.
   - data: 2026-11-07
