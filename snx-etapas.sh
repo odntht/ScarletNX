@@ -102,14 +102,17 @@ plataforma() {
         titulo_zera
         titulo "ScarletNX Etapas"
         # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
-        menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
-            "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
-            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima, ate 5 min por execucao)" \
-            "Switch 2 no iOS  -  automatico (testar-iphone.sh, 10 fps, qualidade minima, 240 s por execucao, ate 5 min)" \
-            "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
-            "Issues abertas  -  automatico (testar-issues.sh: as issues do GitHub por plataforma, o plano EGM, os passos, o teste e um commit local)" \
-            "Ideias e testes  -  ideias, coisas a fazer e a testar, cada uma com as suas variantes (testar-teorias.sh, so o relatorio)" \
-            "Melhorias e pendencias  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
+        # "evite rodar com": as opcoes sem trava entre si (Fernando, 2026-11-07). A 1 nao pega a .lock-ios, a 10 muda
+        # os scripts que as outras leem, e a 4 e a 5 dividem a GPU do Mac (o fps). As outras esperam na trava sozinhas
+        menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (evite rodar com 2, 6, 7-9 no iPhone, 10)" \
+            "iPhone  -  automatico (evite rodar com 1, 10)" "Simulador de iOS  -  automatico (evite rodar com 10)" \
+            "macOS  -  automatico (evite rodar com 5 se o fps importa, 10)" \
+            "Switch 2 no macOS  -  automatico (15 fps, ate 5 min. Evite rodar com 4 se o fps importa, 10)" \
+            "Switch 2 no iOS  -  automatico (10 fps, 240 s, ate 5 min. Evite rodar com 1, 10)" \
+            "Pull requests abertos  -  automatico (evite rodar com 1 se for no iPhone, 10)" \
+            "Issues abertas  -  automatico (evite rodar com 1 se for no iPhone, 10)" \
+            "Ideias e testes  -  so o relatorio (evite rodar com 1 se for no iPhone, 10)" \
+            "Melhorias e pendencias  -  MELHORIAS.md (evite rodar com qualquer outra opcao)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
         5) titulo_mais SW2 ;; 6) titulo_mais "SW2 iOS" ;; 7) titulo_mais PRs ;; 8) titulo_mais Issues ;; 9) titulo_mais Ideias ;; 10) titulo_mais Melhorias ;; esac
