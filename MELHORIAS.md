@@ -1728,3 +1728,11 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:xfb1306-431
   - categoria: iOS
+- **M432**, aberta: decidir: procurar "transform-feedback" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
+  - data: 2026-11-07
+  - rodada: nenhuma (aviso da sessao worcester)
+  - arquivo: ScarletNX sw2 (nukualofa), nao um script do logcls
+  - evidencia: worcester/.context/za60/RELATORIO.md (game-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
+  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - categoria: SW2
