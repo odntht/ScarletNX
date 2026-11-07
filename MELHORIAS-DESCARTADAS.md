@@ -768,3 +768,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao Claude Code
   - chave: sessao:check-compile-headers
   - categoria: Script
+- **M159**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry is wrong that the feature step does not use the analyst: gen_patch.py:96 reads analysis.json when it writes each feature step, and etapas/auto.sh needs the analyst's category for fcat, for l): Numa rodada de feature em andamento, pular o analista, a busca de issues e os experimentos, porque o passo da feature não usa esses resultados.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054003 (ios)
+  - arquivo: etapas/auto.sh, lib/experimentos.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-ios/2026-11-05_054003/relatorio.md:11
+  - mudanca: Antes da etapa 3, ler features/estado/<id>.md. Se existe uma feature com passos que faltam, ir direto para a etapa 4f e não rodar as etapas 3, 3i e 3e. Gravar no relatório uma linha que diz que essas etapas ficaram de fora por causa da feature.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:numa rodada de feature em andamento, pular o analista, a busca de issu
+  - categoria: Script
