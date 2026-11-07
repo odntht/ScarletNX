@@ -2,15 +2,6 @@
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
 
-- **M381**, aberta: decidir: tirar o aplica_melhoria.py da rodada e rodar so na opcao do menu, sem trava ativa, numa worktree
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/auto.sh, aplica_melhoria.py, melhorias.py
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F6
-  - mudanca: Abordagens: (a) so na opcao do menu, sem passada rodando; (b) numa worktree com uma branch para uma pessoa juntar; (c) so as regras no melhorias.py, sem BODIES, MOVE e new_section.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-381
-  - categoria: Script
 - **M382**, aberta: decidir: a ordem da rodada de falha, medir e investigar antes de planejar uma vez
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -20,6 +11,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-382
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
 - **M383**, aberta: decidir: a revisao 7v depois do build e do ctest, uma vez, no patch final
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -29,33 +21,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-383
   - categoria: Script
-- **M384**, aberta: decidir: a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: oc.py, validate_step.py, critic.py, gen_patch.py, README.md
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
-  - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-384
-  - categoria: Script
-- **M385**, aberta: decidir: os criticos do plano, tirar ou rodar uma vez no plano final
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: plan.py, critic.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F4
-  - mudanca: Eles rodam em cada plan.py, so viram texto no plan.check e repetem o 4v. Os criticos de patch estao desligados e quebrariam em gen_patch.py:613.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-385
-  - categoria: Script
-- **M386**, aberta: decidir: o analista com regras primeiro e um modelo so quando nenhuma regra serve
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
-  - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-386
-  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
 - **M387**, aberta: decidir: um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -65,6 +31,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-387
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
 - **M388**, aberta: decidir: as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -74,6 +41,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-388
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
 - **M389**, aberta: decidir: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -83,15 +51,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-389
   - categoria: iOS
-- **M390**, aberta: decidir: os custos de tempo de cada run (a espera de 90 s, o build do simulador a cada run, as 2 runs sem patch no Mac)
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh, etapas/auto.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F5
-  - mudanca: Abordagens: a espera so quando a ultima leitura nao andou; o build do simulador so com hash novo (probes_hash); a estabilidade da base uma vez por passada.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-390
-  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
 - **M356**, aberta: decidir (toca um portao do commit, Fernando 2026-11-06): As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -146,6 +106,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-391
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
 - **M392**, aberta: decidir (toca um portao do commit, Fernando 2026-11-06): Logica copiada nos scripts de Python: a cascata online, local e Opus com JSON (6 vezes), o leitor de arquivo, SNX_DICAS, SNX_REVISAO e o filtro do jogo
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -155,6 +116,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-392
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
 - **M393**, aberta: decidir (toca um portao do commit, Fernando 2026-11-06): Comentarios e mensagens que nao batem com o codigo (passos, modelos, fps, opcao do menu, trava pesada)
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -164,6 +126,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-393
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
 - **M394**, aberta: decidir (toca um portao do commit, Fernando 2026-11-06): Codigo morto: variaveis e imports sem uso, um laco que nunca repete, paradas global
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -173,6 +136,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-394
   - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
 - **M395**, aberta: decidir: no macOS, LSSupportsGameMode false no Info.plist: com o Game Mode, o macOS segurou a GPU a 338 MHz (924 MHz sem ele)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -182,6 +146,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-395
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M396**, aberta: decidir: no iOS, memoria do guest em arquivos MAP_SHARED sem link, de 1 GB, fora do phys_footprint (12 GB para 6,87 GB no nxnative), issue #852
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -191,6 +156,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-396
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M397**, aberta: decidir: no iOS, orcamento de memoria ao vivo com os_proc_available_memory e liberacao com 250 MiB livres
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -200,6 +166,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-397
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M398**, aberta: decidir: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -209,6 +176,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-398
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M399**, aberta: decidir: timestamps de report pelo tempo de GPU de cada segmento, para o jogo de resolucao dinamica baixar a resolucao (p50 50,2 para 33,3 ms num M1), #388
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -218,6 +186,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-399
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M400**, aberta: decidir: um clear espera o proximo passe e vira o load action dele, sem stores de alvo na GPU de tiles
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -227,6 +196,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-400
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M401**, aberta: decidir: menos quebras de render pass no MoltenVK: sem barreira depois de upload em buffer mapeado (35 para 29,5 ms de GPU num M3)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -236,6 +206,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-401
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M402**, aberta: decidir: em GPU UMA, orcamento no quinhao da GPU na memoria
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -245,6 +216,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-402
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M403**, aberta: decidir: menos decoracoes NoContraction no MoltenVK (o SPIRV-Cross faz de cada uma um helper safe math)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -254,6 +226,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-403
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M404**, aberta: decidir: iOS sem JIT: um app com um framework por jogo aberto com dlopen (RFC #854)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -263,6 +236,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-404
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M406**, aberta: decidir: um store simples antes de LDAR pode passar a frente dele em hosts ARM e x86
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -272,6 +246,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-406
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M407**, aberta: decidir: submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -281,6 +256,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-407
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M408**, aberta: decidir: alarm(3) de seguranca no crash handler: dladdr, backtrace e o save do relatorio podem esperar um lock
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -290,6 +266,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-408
   - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M409**, aberta: decidir: uniform blocks ligados a partir de uma copia feita no submit
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -299,6 +276,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-409
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M410**, aberta: decidir: hash de textura mais rapido, que pesa mais no Apple sem traps de escrita (#778)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -308,6 +286,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-410
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M411**, aberta: decidir: estabilidade de sincronizacao e audio do nxnative: wakeup perdido (store de release e depois load da outra flag), buffers de audio soltos durante o inicio do dispositivo, blocos PCM estaticos de dois renderers, servico bt para InitializeBle
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -317,6 +296,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-411
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M412**, aberta: decidir: estabilidade do Eglantine e do Lichii: wakes perdidos, draw depois de pipeline com falha, race na coleta de paginas sujas, flush sem lock
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -326,6 +306,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-412
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M413**, aberta: decidir: offsets de texel buffer alinhados para baixo e o resto somado no shader (alinhamento do MoltenVK)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -335,6 +316,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-413
   - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M414**, aberta: decidir: no Windows, threads de CPU, GPU e audio nos nucleos de desempenho com SetThreadSelectedCpuSets
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -344,6 +326,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-414
   - categoria: Script
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M415**, aberta: decidir: Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -353,6 +336,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-415
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M416**, aberta: decidir: Switch 2, auddmg:u e audsmx:u, as saidas de audio dos videos
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -362,6 +346,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-416
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M417**, aberta: decidir: Switch 2, gsv 906 abre o contexto do decoder de video (u8, u64 versao da biblioteca)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -371,6 +356,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-417
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M418**, aberta: decidir: Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e dar um frame de fim de stream por imagem
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -380,6 +366,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-418
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M419**, aberta: decidir: Switch 2, achar quem segura o core 2 (92% held por 60 s, nenhuma thread passa de 1%)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -389,6 +376,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-419
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
 - **M420**, aberta: decidir: Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -398,3 +386,4 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-420
   - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante

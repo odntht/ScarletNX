@@ -2769,3 +2769,53 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (seattle), pedido do Fernando
   - chave: sessao:ctrl-c-pergunta
   - categoria: Script
+- **M381**, aberta: tirar o aplica_melhoria.py da rodada e rodar so na opcao do menu, sem trava ativa, numa worktree
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, snx-etapas.sh (antes: etapas/auto.sh, aplica_melhoria.py, melhorias.py)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F6
+  - mudanca: Abordagens: (a) so na opcao do menu, sem passada rodando; (b) numa worktree com uma branch para uma pessoa juntar; (c) so as regras no melhorias.py, sem BODIES, MOVE e new_section.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-381
+  - categoria: Script
+  - decisao: abordagem (a): tirar a chamada do aplica_melhoria.py da rodada (etapas/auto.sh:880-883) e rodar so na opcao 10 do menu, que confere que nenhuma passada roda (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M384**, aberta: a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, validate_step.py, critic.py, gen_patch.py, README.md
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
+  - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-384
+  - categoria: Script
+  - decisao: abordagem (a): validate_step.py e critic.py passam skip= com os modelos de online-usados.txt, como o gen_patch.py:341-351 ja faz (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M385**, aberta: os criticos do plano, tirar ou rodar uma vez no plano final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, critic.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F4
+  - mudanca: Eles rodam em cada plan.py, so viram texto no plan.check e repetem o 4v. Os criticos de patch estao desligados e quebrariam em gen_patch.py:613.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-385
+  - categoria: Script
+  - decisao: os criticos do plano rodam uma vez, so no plano final, e o caminho dos criticos de patch em gen_patch.py:609-613 sai (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M386**, aberta: o analista com regras primeiro e um modelo so quando nenhuma regra serve
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-386
+  - categoria: Script
+  - decisao: um modelo so quando nenhuma regra do classify.py serve, sem next_step no analysis.json, e a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M390**, aberta: os custos de tempo de cada run (a espera de 90 s, o build do simulador a cada run, as 2 runs sem patch no Mac)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F5
+  - mudanca: Abordagens: a espera so quando a ultima leitura nao andou; o build do simulador so com hash novo (probes_hash); a estabilidade da base uma vez por passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-390
+  - categoria: Script
+  - decisao: as 3 abordagens: a espera de 90 s so quando a ultima leitura nao andou, o build do simulador so com probes_hash novo, a estabilidade da base uma vez por passada (Fernando, 2026-11-07, revisao da sessao seattle)
