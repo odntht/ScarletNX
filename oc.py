@@ -373,7 +373,7 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
 
 
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
-               skip=(), settings=None, so_claude=False):
+               skip=(), settings=None, so_claude=False, claude_check=None):
     """so_claude: go to Opus directly (the second try of aplica_melhoria.py, 2026-11-07: the patch of a model with
     no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
     the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
@@ -381,6 +381,8 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     (with tools, it can read the folder). The answer of Opus goes through check too, and a failed check is no answer.
     skip: the online models that already answered (the goldfish reviewers of an issue, each one another model).
     settings: the --settings file of Claude Code (seguro.settings()).
+    claude_check: the check of the answer of Opus, when it is not check (aplica_melhoria.py: a SKIP or a MOVE counts
+    only from Opus. With check alone, a SKIP of Opus was "no answer" 3 times on 2026-11-07, and no log had its text).
     -> (text, "provider/model"), or (None, None) when no answer passes check."""
     import json, urllib.request, memoria_mac
     global _ONLINE_FALHOU
@@ -411,9 +413,10 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if not text:
         return None, None
     try:
-        check(text)
+        (claude_check or check)(text)
     except Exception as e:
-        print("# %s: resposta sem uso (%s)" % (OPUS, str(e)[:100]), file=sys.stderr)
+        print("# %s: resposta sem uso (%s): %s" % (OPUS, str(e)[:100], " ".join(text.split())[:300]),
+              file=sys.stderr)
         return None, None
     return text, "claude/" + OPUS
 
@@ -490,6 +493,8 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert em_cascata("big", "s", "u", lambda t: None, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
     # the check runs on the answer of Opus too
     assert em_cascata("big", "s", "u", _no, claude_user="cu") == (None, None)
+    # claude_check replaces check for the answer of Opus only
+    assert em_cascata("big", "s", "u", _no, claude_user="cu", claude_check=lambda t: None) == ("s\n\ncu", "claude/" + OPUS)
     # skip goes to online_primeiro, and each call starts with _ONLINE_FALHOU reset
     ask = lambda prompt, models, timeout=300: ("good", models[0])
     _ONLINE_FALHOU = True

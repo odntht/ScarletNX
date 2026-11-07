@@ -213,7 +213,10 @@ def diff_of(e, files, erro=""):
     # the other models get only the files above. Their answer counts only when its blocks apply (no SKIP or MOVE)
     tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
              "helpers and the files that the scripts write before you answer.")
-    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files),
+    def opus_ok(t):   # a SKIP or a MOVE counts only from Opus (it can read the folder)
+        if not t.strip().startswith(("SKIP:", "MOVE:")):
+            blocks_to_diff(t, files)
+    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=opus_ok,
                               claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE, so_claude=bool(antes))
     if not text:
         raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
@@ -249,6 +252,8 @@ def review(e, files):
     that broke the rounds (2026-11-03): M019 read a file that no round writes, and M020 stopped the planner at 120 s,
     before the Opus answers and before the memory gate lets a model run."""
     import oc
+    def diff(*ctx):
+        return git("diff", *ctx, "--", *files).stdout[:60000]
     q = ("You review a change to the scripts of a test pipeline in this folder. The self-test passed. Find a defect "
          "that the self-test does not see. Read the callers and the other files of the folder with your tools.\n"
          "These are defects:\n- The change reads a file, a field or a format that no script writes.\n"
@@ -257,13 +262,16 @@ def review(e, files):
          "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. A doc or a "
          "README that the change makes out of date is OK: the pipeline records it as a new entry. The first line of your answer must be OK or PROBLEM: the "
          "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
-             e["ideia"], e.get("mudanca", ""), git("diff", "--", *files).stdout[:60000]))
+             e["ideia"], e.get("mudanca", ""), "\0DIFF\0"))
     def first_ok(t):
         if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
             raise ValueError("no OK or PROBLEM in the first line")
-    text, who = oc.em_cascata(LOCAL, "", q.replace(" Read the callers and the other files of the folder with your tools.",
-                                                    " The diff is all that you get."), check=first_ok,
-                              claude_user=q, tools="Read,Grep,Glob", cwd=HERE, timeout=1200)
+    # the models with no tools get each changed file whole in the diff: with 3 lines of context, a reviewer said 3 times on
+    # 2026-11-07 that WT of commit_patch.py was not defined (line 13 defines it), and undid a good M370 patch
+    no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
+                         " The diff has each changed file whole, and it is all that you get.")
+    text, who = oc.em_cascata(LOCAL, "", no_tools.replace("\0DIFF\0", diff("-U100000")), check=first_ok,
+                              claude_user=q.replace("\0DIFF\0", diff()), tools="Read,Grep,Glob", cwd=HERE, timeout=1200)
     if not text:
         return "revisao: sem resposta do revisor"
     print("# aplica_melhoria: a revisao veio de %s" % who, file=sys.stderr)
