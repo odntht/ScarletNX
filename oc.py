@@ -44,7 +44,11 @@ MAIS2 = ["groq/openai/gpt-oss-120b", "groq/qwen/qwen3.8-27b", "tokenharbor/deeps
          "requesty-free/nvidia/nemotron-3-ultra-550b-a55b", "requesty-free/google/gemma-4-31b-it",
          "routeway/minimax-m3.1-flash:free", "inception/mercury-3", "ovh-free/Qwen3.8-27B",
          "kilo-free/nvidia/nemotron-3.5-super-vl:free", "moonmath-zro/glm-5.3-flash"]
-FREE = FREE + APINEX + MAIS + MAIS2 + OPENROUTER
+# 2026-11-06: Pollinations with a key (enter.pollinations.ai, "Quest pollen only"). These 5 answered a short probe
+POLLINATIONS = ["pollinations/moonshotai/kimi-k3", "pollinations/z-ai/glm-5.3", "pollinations/deepseek/deepseek-v4.1-flash",
+                "pollinations/community/YoannDev90/nvidia-mistral-large-4-1t-a52b:free", "pollinations/openai/gpt-oss-20b"]
+# apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
+FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS
 
 
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
