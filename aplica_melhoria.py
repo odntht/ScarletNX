@@ -276,6 +276,23 @@ def review(e, files):
         return "revisao: sem resposta do revisor"
     print("# aplica_melhoria: a revisao veio de %s" % who, file=sys.stderr)
     first = text.strip().split("\n")[0].strip()
+    if not first.upper().startswith("OK") and not who.startswith("claude/"):
+        # Opus with tools checks the PROBLEM of a model with no tools before the undo. On 2026-11-07 the free reviewers
+        # undid good patches with defects that were not there: WT of commit_patch.py "not defined" (line 13 defines
+        # it), and "git apply --index is not in older Git" (it is in all of them)
+        again, _ = oc.ask_claude(q.replace("\0DIFF\0", diff()) + "\n\nAnother reviewer, with no tools, found this "
+                                 "defect. Read the files and check it. If the defect is not real, and you find no other "
+                                 "defect, the first line is OK:\n" + " ".join(text.split())[:2000],
+                                 [oc.OPUS], timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
+        again_first = (again or "").strip().split("\n")[0].strip().upper()
+        if again_first.startswith("OK"):
+            print("# aplica_melhoria: o Opus conferiu e nao viu o defeito: %s" % first[:200], file=sys.stderr)
+            return None
+        if again_first.startswith("PROBLEM"):
+            print("# aplica_melhoria: o Opus confirmou o defeito", file=sys.stderr)
+            text = again
+        # no answer from Opus: the PROBLEM of the first reviewer stands
+    first = text.strip().split("\n")[0].strip()
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 
 
