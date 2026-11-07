@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arquiva_melhorias  # noqa: E402
 
-HEAD = re.compile(r"^- \*\*(M\d+)\*\*, aberta: (?:decidir:\s*)?(.*)$", re.I)
+HEAD = re.compile(r"^- \*\*(M\d+)\*\*, aberta: (?:decidir(?: \([^)]*\))?:\s*)?(.*)$", re.I)   # also "decidir (toca um portao ...):"
 SYSTEM = """You help a person decide an open improvement of a lab pipeline. The pipeline runs a game runtime on a Mac
 or a phone, reads the log, plans a fix, asks models for patches and tests them. The entry below waits for a decision.
 Give 2 to 4 different approaches. Each approach is one sentence in Portuguese of at most 30 words: what to do, and its
