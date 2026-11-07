@@ -512,6 +512,12 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log (6,8 s a 100,8 s) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log (22,4 s a 100,5 s)
   - mudanca: Nas duas corridas o log de 1 s ficou mudo por ~78 s, e a CPU do app subiu 0,14 s em 82 s: o processo inteiro parou, com 0 submissoes de GPU. Em 11-06 o JIT nao ligou e o jogo chegou a 10 fps aos 9 s. Hipotese, nao provada: o debugger (brk #0xf00d do JIT em runtime, 4 threads, 52 pcs na fila) para o processo. Medir: uma corrida com jit_threads no minimo ou sem a fila, e o horario de cada pedido ao debugger.
   - origem: sessao Claude Code (amarillo)
+  - revisao de 2026-11-07 11:45 (game-B, runs/2026-11-07_1123-game-B-sw2ios-048dc1e/game-A.log:1717): a pausa tambem
+    acontece no game-B (46,9 s a 137,5 s). O log diz "gpu: it has waited 133739 ms for a graphics submission (b)" e
+    "graphics submissions done 10 of 11": a CPU espera a submissao 11 no vk_finish (cmd.c timeline_wait), e a GPU
+    leva ~134 s para terminar. A hipotese do debugger fica mais fraca. Nova hipotese, nao provada: o Metal compila
+    os shaders de um pipeline grande no primeiro uso dentro dessa submissao. Medir: o conteudo da submissao 11 e o
+    tempo de cada pipeline nela.
   - chave: sessao:ios-jit-pausa-80s
   - categoria: iOS
 - **M561**, aberta: decidir: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, que leva ao jetsam
