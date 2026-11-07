@@ -1638,7 +1638,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-421
   - categoria: Script
-- **M422**, aberta: O resumo da etapa 2 diz 'hang: no frame' para uma run que apresentou 1082 frames a 10 fps depois do loading
+- **M422**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py zera as esperas e os no-frame quando os frames voltam): O resumo da etapa 2 diz 'hang: no frame' para uma run que apresentou 1082 frames a 10 fps depois do loading
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
   - arquivo: hang_scan.py, classify.py, scan da base (--scan-log)
@@ -1656,7 +1656,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
   - chave: sessao:sw2-ios-423
   - categoria: SW2
-- **M424**, aberta: Nenhuma etapa reconhece um loading parado: as leituras de arquivo param e um comando de IPC se repete dezenas de vezes por segundo
+- **M424**, feita (sessao Claude Code amarillo, 2026-11-07: travamento.py da o resultado 'loading stuck', e classify.py a categoria LOADING_STUCK sem modelo): Nenhuma etapa reconhece um loading parado: as leituras de arquivo param e um comando de IPC se repete dezenas de vezes por segundo
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
   - arquivo: --scan-log (scan da base), hang_scan.py, classify.py
