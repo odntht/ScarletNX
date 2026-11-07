@@ -1736,7 +1736,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - categoria: SW2
-- **M433**, aberta: Um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+- **M433**, aberta: No Mac, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
   - data: 2026-11-07
   - rodada: 2026-11-07_004228 (macos, Switch 2)
   - arquivo: travamento.py, classify.py, etapas/auto.sh
@@ -1744,4 +1744,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Dar o veredito "travado no loading" quando, nos ultimos 30 s da execucao, nao ha linha "RomFS: reading" e uma thread do jogo tem mais de 90% de CPU em cada linha "threads:". Este veredito vem antes dos avisos e do fps. O objetivo da rodada passa a ser o travamento, e o planejador recebe o tempo da ultima leitura, a thread que gira e os comandos de HLE que repetem.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - chave: sessao:sw2-loading-stall-433
-  - categoria: Script
+  - categoria: MacOS
+- **M434**, aberta: No iPhone, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+  - data: 2026-11-07
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: travamento.py, classify.py, sistema_ios.py, etapas/auto.sh
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009: o loading aparece a 10 fps, as leituras de RomFS param aos 147 s, e depois o jogo manda hid 3112 cerca de 42 vezes por segundo ate o fim. O MetricKit deu uma excecao de CPU: 90 s de CPU em 94 s (teorias/sw2-cpu-loop.txt, sw2-jcms-start.txt). No Mac, a M433 tem o mesmo quadro.
+  - mudanca: A mesma regra da M433 para o log do iPhone: nos ultimos 30 s, nenhuma linha "RomFS: reading" e uma thread do jogo com mais de 90% de CPU em cada linha "threads:" (ou a excecao de CPU do MetricKit) da "travado no loading". Um intervalo sem linhas resources: e o app suspenso (M431), e nao conta. A execucao de 240 s tem de passar do tempo da ultima leitura para o veredito valer.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:sw2-loading-stall-434
+  - categoria: iOS
