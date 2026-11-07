@@ -1249,3 +1249,13 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
   - categoria: SW2
+
+- **M316**, aberta: no iOS e no macOS, `log=2` (o "modo debug=2") da o maximo de logs: os probes de lab que mais ajudaram entram no runtime, e os `LOG_LIMIT` soltam
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, worcester)
+  - arquivo: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/release.c, src/nx/gpu/vk/query.c, src/nx/runtime/platform/log.h (no codigo do ScarletNX, branch macos do workspace worcester)
+  - evidencia: na investigacao da cutscene do game-A (2026-11-05 e 11-06), cada probe de lab (gpu-waits com quem chamou, os casos de cada render enable, as quebras de render pass por causa) ficou fora do build e foi refeito a mao. Um telefone nao mostra o log. Hoje so 5 arquivos do runtime logam mais em log=2, e 228 linhas de src/nx/gpu e src/nx/hle usam LOG_LIMIT
+  - mudanca: (1) os tres probes entram no runtime atras de `g_settings.log_level >= 2`, sem custo em log=1: as esperas da CPU pela GPU acima de 5 ms com o chamador (timeline_wait), os casos de cada render enable (vk_render_predicate) e as quebras de render pass por causa a cada segundo. (2) Em log=2, o LOG_LIMIT usa um limite bem maior, mas nao infinito. (3) A GUI fica como esta: o log da lista de jogos no iOS sai sempre, porque a GUI nao le o setting log. Passa pelo plano da EGM antes de implementar
+  - origem: sessao Claude Code
+  - chave: sessao:log2-maximo-ios-macos
+  - categoria: MacOS
