@@ -59,8 +59,11 @@ AIHUBMIX = ["aihubmix/coding-glm-5.3-free", "aihubmix/coding-kimi-k3-free", "aih
 # 2026-11-07: ShareLLM (an unofficial relay), on its "Free" route. These 4 answered a short probe. Its free bonus is
 # only $0.015 each 5 hours (about 300 short calls), so it comes last
 SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/step-5", "sharellm/Ling-3.1-flash"]
+# 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
+# but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
+VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM
+FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM + VIREONIX
 
 
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
