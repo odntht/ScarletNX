@@ -10,7 +10,10 @@
 # When the model answers that the change belongs in other files of the folder (MOVE:), the entry gets those files and
 # the model is asked again with them (M124). Before, 7 entries of 2026-11-06 were discarded for that reason.
 # One run at a time: testes/.aplica-melhoria.lock (a round and option 8 can start it together).
-# The patch and the review come only from Opus, with no fallback to another model (Fernando, 2026-11-04: "sempre o Opus").
+# The patch and the review: the order of the other steps (Fernando, 2026-11-06, oc.em_cascata). First the free online
+# models of opencode, then LOCAL, with only the text of the files. Opus is the last one, with its tools in the folder.
+# Before 2026-11-06 only Opus answered (Fernando, 2026-11-04: "sempre o Opus").
+# A SKIP or a MOVE comes only from Opus: from the other models it is no answer, and the next model answers.
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Prints one line, which the caller puts in the round report. It never stops the round.
@@ -18,6 +21,7 @@ import fcntl, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
+LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
 sys.path.insert(0, HERE)
 import arquiva_melhorias  # noqa: E402
 md = os.path.abspath(sys.argv[1])
@@ -145,9 +149,7 @@ def diff_of(e, files, erro=""):
     system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
               "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer only "
               "with blocks in this form, one for each change:\nFILE: path\n<<<<<<< OLD\n(lines copied exactly from the "
-              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nYou can read and search the "
-              "other files of this folder with your tools: read the callers, the helpers and the files that the scripts "
-              "write before you answer. Change only the files below. If the entry is vague, or the change needs a "
+              "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nChange only the files below. If the entry is vague, or the change needs a "
               "format or a behavior that no file of the folder shows, do not guess. Then answer only "
               "with one line: SKIP: the reason. If the change belongs in other files of this folder than the files "
               "below (the entry named the wrong file), answer only with one line: MOVE: path, path (at most 3 "
@@ -167,9 +169,14 @@ def diff_of(e, files, erro=""):
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     # with tools (2026-11-04): with only the text of the named files, Opus gave SKIP to 8 of 10 entries for a
     # helper or a caller that it could not see (M106: oc.py and jsonfix.py)
-    text, _ = oc.ask_claude(system + "\n\n" + user, [OPUS], timeout=1800, tools="Read,Grep,Glob", cwd=HERE)
+    # the other models get only the files above. Their answer counts only when its blocks apply (no SKIP or MOVE)
+    tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
+             "helpers and the files that the scripts write before you answer.")
+    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files),
+                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE)
     if not text:
-        raise RuntimeError("no answer from %s" % OPUS)
+        raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
+    print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):
         raise Skip(" ".join(text.strip()[5:].split())[:200])
@@ -199,9 +206,15 @@ def review(e, files):
          "- The change does nothing for the entry.\nA change that does only a part of the entry is OK. The first line of your answer must be OK or PROBLEM: the "
          "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
              e["ideia"], e.get("mudanca", ""), git("diff", "--", *files).stdout[:60000]))
-    text, _ = oc.ask_claude(q, [OPUS], timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
+    def first_ok(t):
+        if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
+            raise ValueError("no OK or PROBLEM in the first line")
+    text, who = oc.em_cascata(LOCAL, "", q.replace(" Read the callers and the other files of the folder with your tools.",
+                                                    " The diff is all that you get."), check=first_ok,
+                              claude_user=q, tools="Read,Grep,Glob", cwd=HERE, timeout=1200)
     if not text:
         return "revisao: sem resposta do revisor"
+    print("# aplica_melhoria: a revisao veio de %s" % who, file=sys.stderr)
     first = text.strip().split("\n")[0].strip()
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 

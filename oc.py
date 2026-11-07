@@ -295,6 +295,36 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
     return text
 
 
+def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800):
+    """The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
+    the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
+    raises on an answer that the caller cannot use, and the next one answers. Opus gets claude_user in place of user
+    (with tools, it can read the folder) and no check: it is the last one.
+    -> (text, "provider/model"), or (None, None) when Opus gives no answer either."""
+    import json, urllib.request, memoria_mac
+    text, who = online_primeiro(local, system, user, check=check)
+    if text:
+        return text, who
+    if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
+        body = {"model": local, "stream": False, "think": False,
+                "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 4096},
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+        try:
+            req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                         {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                text = json.load(r)["message"]["content"]
+            check(text)
+            print("# %s: respondeu o modelo local" % local, file=sys.stderr)
+            return text, local
+        except Exception as e:
+            print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
+    else:
+        print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+    text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd)
+    return (text, "claude/" + OPUS) if text else (None, None)
+
+
 def chat(model, system, user, timeout=900):
     """The answer of a model with a prefix (claude/, opencode/ or openrouter/) to a system and a user text, for the
     analyst, the planner and the investigator (Fernando, 2026-10-30: each step offers every model). Their prompts have
@@ -321,6 +351,20 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
+    # em_cascata: an online answer that fails check goes to the next one, and with no memory for the local model Opus
+    # answers (with claude_user)
+    def _no(t):
+        if t != "good":
+            raise ValueError(t)
+    _ONLINE_FALHOU = False
+    ask = lambda prompt, models, timeout=300: ("good" if models[0] == FREE[1] else "bad", models[0])
+    assert em_cascata("big", "s", "u", _no) == ("good", FREE[1])
+    _ONLINE_FALHOU = False
+    ask = lambda prompt, models, timeout=300: (None, None)
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
+                                                       espera=lambda m, j: False)
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None: (prompt, models[0])
+    assert em_cascata("big", "s", "u", _no, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
     # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
     for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
                 "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
