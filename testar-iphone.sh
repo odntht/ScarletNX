@@ -13,7 +13,7 @@ if [ "${1:-}" = --after ]; then
     while kill -0 "$2" 2>/dev/null; do sleep 30; done
     shift 2
 fi
-# Switch 2 no iOS (a opcao 6 do menu, Fernando 2026-11-06): so jogos 04..., a base wt-switch2 e as rodadas
+# Switch 2 no iOS (a opcao 6 do menu, Fernando 2026-11-06): so jogos 04..., a base wt-switch2-ios e as rodadas
 # rodadas-ios-switch2 (lib/config.sh). A trava continua a .lock-ios, porque o iPhone e um so
 sw2=0 nsw2=0
 for g in "$@"; do is_sw2 "$(game_id "$g")" && nsw2=$((nsw2 + 1)); done
@@ -55,13 +55,9 @@ echo "passada iOS: $#: $*" | tee "$passada/passada.log"
 # a base da passada e a wt-iphone, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
 if [ "$sw2" = 1 ]; then
-    # a wt-switch2 segue a branch sw2-macos (nukualofa). Com a passada do Switch 2 no Mac rodando (testes/.lock-sw2), a base
-    # fica como esta: atualizar trocaria o SRC e o recompilador no meio daquela passada (revisao EGM, 2026-11-06)
-    if [ -d "$HERE/testes/.lock-sw2" ]; then
-        echo "a passada do Switch 2 no Mac roda ($(cat "$HERE/testes/.lock-sw2/dono" 2>/dev/null)): a wt-switch2 fica em $(git -C "$HOME/snx-lab/wt-switch2" log -1 --format=%h)" | tee -a "$passada/passada.log"
-    else
-        atualiza_sw2 "$passada/passada.log" || exit 1
-    fi
+    # a wt-switch2-ios segue a branch sw2-ios (amarillo, Fernando 2026-11-07). Ela e outra worktree que a wt-switch2 da
+    # passada do Switch 2 no Mac, entao atualizar aqui nao troca o SRC daquela passada
+    atualiza_sw2_ios "$passada/passada.log" || exit 1
 else
     atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone (singapore)
 fi

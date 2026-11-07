@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
 # the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
 SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
-    os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2"))
+    os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2", "wt-switch2-ios"))
 CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save", "base"}
 PATCHES = os.path.join(DIR, "patches")
 ENV = re.compile(r"[A-Z_][A-Z0-9_]*=\S+")

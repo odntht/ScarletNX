@@ -1,7 +1,7 @@
 ios/1 RODADAS=./rodadas-ios-switch2
 ios/1 TESTE=~/snx-lab/wt-test-ios-switch2
 ios/1 ACUM=~/snx-lab/wt-acum-ios-switch2
-ios/1 SRC=~/snx-lab/wt-switch2
+ios/1 SRC=~/snx-lab/wt-switch2-ios
 ios/1 MEU_LOCK=./testes/.lock-ios
 ios/1 ACEITOS_BRANCH=switch2/aceitos-ios
 ios/1 ACEITOS_WT=~/snx-lab/wt-commits-ios-switch2

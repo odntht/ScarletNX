@@ -37,6 +37,9 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # Switch 2 no iOS (a opcao 6, Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
     # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
     if [ "${TARGET:-ios}" = ios ]; then
+        # desde 2026-11-07 a base do iOS e a wt-switch2-ios, que segue a branch sw2-ios do workspace amarillo
+        # (atualiza_sw2_ios de base_main.sh): a sw2-macos mais os commits de iOS
+        export SRC=$HOME/snx-lab/wt-switch2-ios
         RODADAS=$HERE/rodadas-ios-switch2
         TESTE=$HOME/snx-lab/wt-test-ios-switch2
         ACUM=$HOME/snx-lab/wt-acum-ios-switch2
