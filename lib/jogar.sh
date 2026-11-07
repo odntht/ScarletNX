@@ -397,7 +397,7 @@ ios_fps() {
         sw2kv=(Performance.memory_fit_mode=1)
         for kv in ${SW2_ARGS:-}; do
             kv=${kv#--}
-            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution | shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; esac
+            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution | shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; log) sw2kv+=("Debug.$kv") ;; esac
         done
         jogo_ok=""
     fi
