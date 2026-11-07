@@ -90,7 +90,7 @@ index 9302a9c33..a0bfba0dc 100644
          g_vk_wait_ns[kind] += plat_ns() - t0;
          g_vk_waits[kind]++;
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index 1668e6c02..98af7e2a6 100644
+index e7ab19033..7ff70a9b2 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
 @@ -330,6 +330,7 @@ static void cs_submit(void) {
@@ -110,7 +110,7 @@ index 1668e6c02..98af7e2a6 100644
  /* the arena's results that changed, into guest memory, after its batch is done */
  static void cs_write_back(VmaAllocation mem, const u8* ar, const u8* org, const CsOut* out, int nout) {
 diff --git a/src/nx/gpu/vk/owned.c b/src/nx/gpu/vk/owned.c
-index 90b7d817c..7250be63f 100644
+index b19cc0a47..62121f84a 100644
 --- a/src/nx/gpu/vk/owned.c
 +++ b/src/nx/gpu/vk/owned.c
 @@ -192,6 +192,9 @@ static void land_prepare(u64 size) {
@@ -131,5 +131,5 @@ index 90b7d817c..7250be63f 100644
          int ok = VK_OK(vkWaitForFences(g_vk.dev, 1, &g_owned.fence, VK_TRUE, UINT64_MAX));
 +        probe_waits_note(4 /* PROBE_WAITS_OWNED */, probe_ns() - probe_t0, total); /* LAB PROBE, cmd.c */
          gpu_wait_note(NULL, 0);
-         if (!ok || !VK_OK(vmaInvalidateAllocation(g_vk.vma, g_owned.mem, 0, total)))
-             fatal("vulkan: could not complete ownership readback");
+         if (!ok) { /* a GPU fault (Xid 109's CTX SWITCH TIMEOUT, say): name the draw that hung, from its checkpoints */
+             vk_checkpoint_dump("device lost");

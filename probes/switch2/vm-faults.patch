@@ -1,0 +1,128 @@
+diff --git a/src/nx/memory/own.c b/src/nx/memory/own.c
+index de2d8efaf..dd83dfbf9 100644
+--- a/src/nx/memory/own.c
++++ b/src/nx/memory/own.c
+@@ -57,6 +57,66 @@ static u32 g_capown;
+ #define OWN_REGION_SHIFT 22
+ static u32* g_own_region;
+ static u64 g_own_nregion;
++/* LAB PROBE (not a fix, never commit): counts of the traps and landings of GPU-owned memory, and each 5 s a line with
++   them and the page faults of the host process (task_events_info on Apple, getrusage elsewhere). The calls that tick
++   the clock are frequent ones (own_stage, own_acquire), and only each 64th call reads the clock */
++#if defined(__APPLE__)
++#include <mach/mach.h>
++#elif !defined(_WIN32)
++#include <sys/resource.h>
++#endif
++static u64 g_probe_vmf[9]; /* traps, traps on owned pages, landings, land ns, bytes landed, publishes, bytes
++                              published, stages, acquires */
++static u64 g_probe_vmf_next, g_probe_vmf_calls;
++static u32 g_probe_vmf_lines;
++static void probe_vmf_add(int i, u64 n) { __atomic_add_fetch(&g_probe_vmf[i], n, __ATOMIC_RELAXED); }
++static void probe_vmf_tick(void) {
++    static u64 was[9], was_host[3];
++    u64 now, next, host[3] = {0, 0, 0}, d[9];
++    if (__atomic_add_fetch(&g_probe_vmf_calls, 1, __ATOMIC_RELAXED) & 63) return;
++    now = probe_ns();
++    next = __atomic_load_n(&g_probe_vmf_next, __ATOMIC_RELAXED);
++    if (now < next || __atomic_load_n(&g_probe_vmf_lines, __ATOMIC_RELAXED) >= 180) return;
++    if (!__atomic_compare_exchange_n(&g_probe_vmf_next, &next, now + 5000000000ull, 0, __ATOMIC_RELAXED,
++                                     __ATOMIC_RELAXED))
++        return;
++    if (!next) return; /* the first tick starts the clock */
++    __atomic_add_fetch(&g_probe_vmf_lines, 1, __ATOMIC_RELAXED);
++#if defined(__APPLE__)
++    {
++        task_events_info_data_t ev;
++        mach_msg_type_number_t count = TASK_EVENTS_INFO_COUNT;
++        if (task_info(mach_task_self(), TASK_EVENTS_INFO, (task_info_t)&ev, &count) == KERN_SUCCESS) {
++            host[0] = (u64)(u32)ev.faults;
++            host[1] = (u64)(u32)ev.pageins;
++            host[2] = (u64)(u32)ev.cow_faults;
++        }
++    }
++#elif !defined(_WIN32)
++    {
++        struct rusage ru;
++        if (!getrusage(RUSAGE_SELF, &ru)) {
++            host[0] = (u64)ru.ru_minflt + (u64)ru.ru_majflt;
++            host[1] = (u64)ru.ru_majflt;
++        }
++    }
++#endif
++    for (int i = 0; i < 9; i++) {
++        u64 v = __atomic_load_n(&g_probe_vmf[i], __ATOMIC_RELAXED);
++        d[i] = v - was[i];
++        was[i] = v;
++    }
++    LOG("probe: vm faults in 5 s: host faults %llu, page-ins %llu, copy-on-write %llu; GPU-owned memory (traps %s, "
++        "%u entries): %llu traps (%llu on owned pages), %llu landings (%llu ms, %llu KiB), %llu publishes (%llu KiB), "
++        "%llu stages, %llu acquires\n",
++        (unsigned long long)(host[0] - was_host[0]), (unsigned long long)(host[1] - was_host[1]),
++        (unsigned long long)(host[2] - was_host[2]), g_traps ? "on" : "off",
++        __atomic_load_n(&g_nown, __ATOMIC_RELAXED), (unsigned long long)d[0], (unsigned long long)d[1],
++        (unsigned long long)d[2], (unsigned long long)(d[3] / 1000000), (unsigned long long)(d[4] >> 10),
++        (unsigned long long)d[5], (unsigned long long)(d[6] >> 10), (unsigned long long)d[7],
++        (unsigned long long)d[8]);
++    memcpy(was_host, host, sizeof was_host);
++}
+ static void cover_nl(const Own* o, u32 d) {
+     if (!g_own_region || o->hi <= o->lo) return;
+     for (u64 r = o->lo >> OWN_REGION_SHIFT, e = (o->hi - 1) >> OWN_REGION_SHIFT; r <= e && r < g_own_nregion; r++)
+@@ -278,7 +338,13 @@ static void land_pages(u64 lo, u64 hi) {
+             if (o->hi > ehi) ehi = o->hi;
+         }
+         pm_unlock(&g_own_lk);
++        u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
+         g_hooks.land(r, dst, n);
++        { /* LAB PROBE (not a fix, never commit): the landing, its time and its bytes */
++            probe_vmf_add(2, 1);
++            probe_vmf_add(3, probe_ns() - probe_t0);
++            for (u32 probe_i = 0; probe_i < n; probe_i++) probe_vmf_add(4, r[probe_i].size);
++        }
+         __atomic_add_fetch(&g_own_lands, 1, __ATOMIC_RELAXED);
+         /* the landed pages through the mirror, still trapped: no thread can write them before let_go below. An entry is
+            a run of pool pages, so its pages lie in the mirror as they do in guest memory, the edges' CPU bytes too */
+@@ -331,6 +397,7 @@ static void report_owned_fault(u64 a, int write, u32 tid, int fault_state) {
+ static void own_fault(u8* p, int write, u32 tid) {
+     u64 a = (u64)(p - g_mem), page = a & ~(g_page - 1);
+     int owned;
++    probe_vmf_add(0, 1); /* LAB PROBE (not a fix, never commit): a count only, no log on the trap path */
+     if (p < g_mem || a >= AS_SIZE) { /* not the guest's memory: nothing of ours, let it go */
+         plat_trap_continue(p, g_page);
+         return;
+@@ -344,6 +411,7 @@ static void own_fault(u8* p, int write, u32 tid) {
+     if (!owned) plat_trap_continue(p, g_page);
+     pm_unlock(&g_trap_lk);
+     if (!owned) return;
++    probe_vmf_add(1, 1); /* LAB PROBE (not a fix, never commit) */
+     /* An owned page faulted by the producer's lock holder: nothing can land it while that thread waits here. The holder
+        is asked now, not when it faulted: a late message's thread may have taken the lock since, and republished the
+        page, so it ends the process only when that thread is waiting in a fault (or it can't be told); otherwise the
+@@ -412,6 +480,8 @@ int own_begin(u64 addr, u64 size, void* res, u64 res_off) {
+     pm_lock(&g_trap_lk);
+     if (plat_trap_arm(GP(lo), hi - lo)) fatal("Could not trap guest memory at %llx", (unsigned long long)lo);
+     pm_unlock(&g_trap_lk);
++    probe_vmf_add(5, 1); /* LAB PROBE (not a fix, never commit): a publish and its bytes */
++    probe_vmf_add(6, size);
+     return 0;
+ }
+ 
+@@ -455,6 +525,8 @@ u32 own_stage(u64 addr, u64 size, u8* dst, OwnRange* out, u32 max) {
+     u64 lo = addr & ~(g_page - 1), hi = (addr + size + g_page - 1) & ~(g_page - 1), at = addr;
+     u32 n = own_lookup(addr, size, out, max), i;
+     int trapped;
++    probe_vmf_add(7, 1); /* LAB PROBE (not a fix, never commit) */
++    probe_vmf_tick();
+     if (n > max) return n;
+     trapped = region_owned(lo, hi);
+     if (trapped) {
+@@ -500,6 +572,8 @@ int own_hash(u64 addr, u64 size, u64* h) {
+ }
+ 
+ void own_acquire(u64 addr, u64 size) {
++    probe_vmf_add(8, 1); /* LAB PROBE (not a fix, never commit) */
++    probe_vmf_tick();
+     if (!size || !own_any()) return;
+     land_pages(addr & ~(g_page - 1), (addr + size + g_page - 1) & ~(g_page - 1));
+ }
