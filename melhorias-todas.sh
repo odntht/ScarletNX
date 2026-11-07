@@ -16,7 +16,8 @@
 # It does not wait for other sessions (Fernando, 2026-11-07: "nao quero que ele pare por conta de outro"). When the files
 # of an entry have changes that are not in a commit, aplica_melhoria.py leaves the entry, and the loop skips it (--pula)
 # and takes the next one. The commits name their files, so they do not take the work of another session.
-# The lines of each run: melhorias-todas.log. Each line goes to stdout too.
+# The lines of each run: melhorias-todas.log. Each line goes to stdout too. All the output of each try (the model of
+# the patch, of the review, the checks): testes/melhorias/DATE-MNNN.log.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 log=$HERE/melhorias-todas.log
@@ -58,8 +59,12 @@ while :; do
     livre=$(df -k "$HERE" | awk 'NR == 2 {print int($4 / 1048576)}')
     [ "${livre:-0}" -lt 2 ] && { diga "parou: so ${livre:-0} GiB livres no disco"; break; }
     n=$((n + 1))
-    linha=$(caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" ${extra[@]+"${extra[@]}"} 2>&1 | tail -1)
+    det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log   # each step of the try, also stderr
+    mkdir -p "${det%/*}"
+    caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
+    linha=$(tail -1 "$det")
     diga "$n $pega: $linha"
+    diga "   as etapas: $det"
     case $linha in
     *"tem mudancas sem commit, fica para depois"*)
         [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas${pega%% *},"; diga "pulada: ${pega%% *}, os arquivos tem mudancas de outra sessao"; }
