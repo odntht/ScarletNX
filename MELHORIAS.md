@@ -2819,3 +2819,30 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-390
   - categoria: Script
   - decisao: as 3 abordagens: a espera de 90 s so quando a ultima leitura nao andou, o build do simulador so com probes_hash novo, a estabilidade da base uma vez por passada (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M557**, aberta: quando o gerador recusa porque os arquivos nao mostram a causa e nomeia outro caminho, a rodada seguinte deve dar esse caminho ao plano
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: gen_patch.py, plan.py
+  - evidencia: rodadas-switch2/2026-11-07_101455/patch-reply.md e 2026-11-07_065605/patch-reply.md: o Opus pede o fsp-srv (IFile::Read, IStorage::Read), o LightEvent/WaitForAddress do kernel e um hook em 0x9f286c4. _code_it_asks_for (gen_patch.py:430) so acha nomes C com definicao em src/, e nao acha esses
+  - mudanca: guardar no historico os caminhos que o gerador pede (servico, arquivo ou nome) e passar ao plan.py como lugares candidatos na proxima tentativa da mesma falha. Mapear nome de servico para arquivo (fsp-srv -> src/nx/hle/filesystem/fs.c, WaitForAddress -> src/nx/hle/kernel/sync.c)
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:gerador-pede-caminho
+  - categoria: Script
+- **M558**, aberta: quando o primeiro gerador recusa com 'the files do not show the cause', pular os outros geradores da rodada e ir para a medicao
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: etapas/auto.sh, gen_patch.py
+  - evidencia: log da opcao 5 de 2026-11-07: 239 'sem patch' em 25 rodadas, ate 9 geradores por rodada, uns 3 min cada. Com os mesmos arquivos, os outros modelos tambem nao dao patch
+  - mudanca: detectar a recusa por falta de causa (resposta sem diff que pede outros arquivos) e parar os geradores dessa rodada. Registrar o pedido (M557) e seguir para a etapa 6b
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:pula-geradores-apos-recusa
+  - categoria: Script
+- **M559**, aberta: oc.py deve marcar a cota esgotada do pollinations e pular o groq quando o pedido passa do limite de tokens por minuto
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: oc.py, cota-esgotada.tsv
+  - evidencia: log da opcao 5 de 2026-11-07: pollinations responde 'only spends Quest Pollen, and there isn't enough left' e o gen_patch conta como resposta ('no diff in the answer'). groq recusa: 'Limit 8000, Requested 22053' e 'Limit 7000, Requested 23902'. Nenhum dos dois entra em cota-esgotada.tsv
+  - mudanca: tratar o texto 'Quest Pollen' como cota esgotada (nao como resposta) e gravar em cota-esgotada.tsv. Antes de chamar o groq, estimar os tokens do pedido e pular quando passa do limite TPM do modelo
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:cota-pollinations-groq-tpm
+  - categoria: Script
