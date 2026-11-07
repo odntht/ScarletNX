@@ -1204,6 +1204,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:o objetivo de fps no mac deve usar o tempo de frame do fps_limit da ru
   - categoria: MacOS
+  - tentativas: 2 (a ultima: revisao: PROBLEM: reads a field that no script writes — etapas/auto.sh around line +269 (+`fpl_run=$([ "${SNX_SW2:-0}" = 1 ] && echo 15 || echo "${SNX_FPS_LIMIT:-0}")`). The entry requires reading `fps_limit` from the run options (etapa 1), but this change reads `SNX_SW2` and `SNX_FPS_LIMIT` from the environ)
 
 - **M317**, aberta: Ctrl+C no menu de fora limpa a wt-test-ios de uma passada do iPhone que roda em outro Terminal
   - data: 2026-11-06
@@ -1214,15 +1215,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-317
   - categoria: Script
-- **M318**, aberta: snx-etapas.sh --auto sempre sai com 0, e as paradas cedo da etapa_auto nao deixam linha no relatorio
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/pr.sh, etapas/auto.sh, testar-*.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#1
-  - mudanca: exit $? no --auto, como o --teoria. return 1 em cada parada (auto.sh:5,16,76,101,141,893), cada uma com uma linha 'PAROU: causa. proxima acao'.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-318
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: The change does nothing for the entry, in `lib/menu.sh:148-154`. `sair()` now cleans `TESTE` and restores the runtime only when `MEXI_TESTE=1`, but the entry states `plataforma()` never sets that flag and the iPhone pass runs in another Terminal. A Ctrl+C in the outside menu therefore never)
 - **M319**, aberta: O PAROU da etapa 1 vai para o relatorio da rodada anterior, porque a RUN nova nasce so no etapa_log
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)

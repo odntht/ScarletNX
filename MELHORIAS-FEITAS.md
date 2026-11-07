@@ -902,3 +902,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-405
   - categoria: MacOS
+- **M318**, feita (commit c9b573b, pelo pipeline): snx-etapas.sh --auto sempre sai com 0, e as paradas cedo da etapa_auto nao deixam linha no relatorio
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/pr.sh, etapas/auto.sh, testar-*.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#1
+  - mudanca: exit $? no --auto, como o --teoria. return 1 em cada parada (auto.sh:5,16,76,101,141,893), cada uma com uma linha 'PAROU: causa. proxima acao'.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-318
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: The cancel stop at `etapas/auto.sh:13` uses `info "PAROU:..."` while the other early stops use `erro "PAROU:..."`; if the report records only `erro` lines, this stop still leaves no line in the report.)
