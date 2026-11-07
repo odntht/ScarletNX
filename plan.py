@@ -28,6 +28,21 @@ def hang_places(scan, src):
             for name, path, at in handlers(src, list(why))]
 
 
+def iface_handlers(src, iface, most=120):
+    """(file, first, last) of the C handlers of a service interface: the "static int nn_x_IFoo_Command(" definitions
+    (the C code of a .swipc interface), from the first to the end of the last one, at most `most` lines. None when
+    no C file defines one."""
+    prefix = iface.replace("::", "_") + "_"
+    r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^static [A-game-A-z].*[ *]%s[A-game-A-z0-9_]+\(" % re.escape(prefix),
+                        "--", "src/*.c", "src/**/*.c"], capture_output=True, text=True)
+    hits = [h.split(":", 2) for h in r.stdout.splitlines()]
+    if not hits:
+        return None
+    path = hits[0][0]
+    nums = [int(n) for f, n, _ in hits if f == path]
+    return path, nums[0], min(nums[-1] + 15, nums[0] + most - 1)
+
+
 def refuted_lines(tried):
     """The lines that a patch with the verdict IGUAL removed (tentativas.txt), without spaces. A line of 5 characters
     or less ("}", "break;") or a comment is in too many places to rule one out."""
@@ -96,6 +111,11 @@ if sys.argv[1:] == ["--self-test"]:
     assert "svcSignalToAddress" in _hp[0]["why"] and "svcWaitForAddress" in _hp[1]["why"], _hp
     assert all(open(os.path.join(_src, p["file"])).read().split("\n")[p["line"] - 1].startswith("u32 svc_") for p in _hp)
     assert hang_places({}, _src) == []
+    _ih = iface_handlers(_src, "nn::am::service::ISelfController")
+    _ihl = open(os.path.join(_src, _ih[0])).read().split("\n")
+    assert _ih[0] == "src/nx/hle/services/am.c" and "nn_am_service_ISelfController_" in _ihl[_ih[1] - 1], _ih
+    assert _ih[1] < _ih[2] <= _ih[1] + 119, _ih
+    assert iface_handlers(_src, "nn::none::INothing") is None
     print("self-test OK")
     sys.exit(0)
 
@@ -286,17 +306,21 @@ for _iface in list(_und)[::-1][:3]:
     _cmds = ", ".join(dict.fromkeys(_und[_iface]))
     _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^interface %s( |\{)" % re.escape(_iface), "--", "src/*.swipc",
                          "src/**/*.swipc"], capture_output=True, text=True)
+    _swipc = None
     for _hit in _r.stdout.splitlines()[:1]:
         _path, _num, _ = _hit.split(":", 2)
-        places.insert(0, {"file": _path, "line": int(_num), "keep": True,
+        _swipc = {"file": _path, "line": int(_num), "keep": True,
                           "why": "the game sent command(s) %s to %s, which this interface does not declare: the runtime "
-                                 "answered success with zeros (the log's [undeclared] lines)" % (_cmds, _iface)})
-    _c = subprocess.run(["git", "-C", src, "grep", "-n", "%s_new()" % _iface.replace("::", "_"), "--", "src/*.c",
-                         "src/**/*.c"], capture_output=True, text=True)
-    for _hit in _c.stdout.splitlines()[:1]:
-        _path, _num, _ = _hit.split(":", 2)
-        places.insert(1, {"file": _path, "line": int(_num), "keep": True,
-                          "why": "the C code that makes the %s object (its handlers go in this file)" % _iface})
+                                 "answered success with zeros (the log's [undeclared] lines)" % (_cmds, _iface)}
+        places.insert(0, _swipc)
+    # the handlers of the interface, not the call of its _new(): on 2026-11-07 the C place was am.c:208, inside the
+    # handler of another interface, and 14 generators of a Switch 2 pass said "the files do not show the cause"
+    _h = iface_handlers(src, _iface)
+    if _h:
+        places.insert(1 if _swipc else 0, {"file": _h[0], "line": _h[1], "first": _h[1], "last": _h[2], "span": True, "keep": True,
+                          "why": "the C handlers of %s (a new command of the interface gets its handler here)" % _iface})
+        if _swipc:
+            _swipc["pair"] = places[1]
 # alvos.txt: the probe lines of the last 3 s of the log name what grew or waited, and the table names the code behind
 # them. A death by memory has no failure line, and the plan went to lines that only print (2026-11-02, pass 9)
 _alvos = []
@@ -369,7 +393,7 @@ ranked = sorted(range(len(places)), key=lambda k: (not ERR.search(places[k]["why
 with_callees = set(ranked[:2])
 for i, p in enumerate(list(places)):
     lines = open(os.path.join(src, p["file"]), encoding="utf-8", errors="replace").read().split("\n")
-    if p.get("asked"):
+    if p.get("asked") or p.get("span"):   # span: a place with its own lines (iface_handlers)
         first, last = max(1, p["first"]), min(len(lines), p["last"])
     elif p["line"]:
         first, last = max(1, p["line"] - CTX), min(len(lines), p["line"] + CTX)
@@ -740,6 +764,14 @@ if critic != "off":
     except Exception as e:
         problems.append("the critic failed: %s" % str(e)[:100])
 plan["check"] = problems
+# a .swipc place of an undeclared command takes its C handlers with it: on 2026-11-07 the second plan kept only
+# am.swipc:95-122, and a declaration with no handler answers zeros the same as no declaration
+for _p in places:
+    _c = _p.get("pair")
+    if _c and "first" in _c and "first" in _p and any(q.get("file") == _p["file"] and inside_any(q, [_p]) for q in plan.get("places", [])) and \
+            not any(q.get("file") == _c["file"] for q in plan.get("places", [])):
+        plan["places"].append({"place": _c.get("place", ""), "file": _c["file"], "first": _c["first"], "last": _c["last"],
+                               "why": _c["why"]})
 # a place that a search without a model found for the goal stays in the plan: on 2026-10-29 Gemma4 got ssl.swipc and
 # planned only sm.c
 for p in [] if FALLBACK else places:   # after a fallback, the plan is the fact places alone
