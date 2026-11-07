@@ -60,8 +60,38 @@ pr_mini() {
     fi
     python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"
 }
+# base_run RUN_DIR: the game with no change on the base of now, into RUN_DIR (jogo.log, fonte.txt, scan.json and
+# fps-antes.txt). One base run for each base commit, game and platform (prs/<TARGET>/base-<sha>-<gid>), shared by the PRs
+# and the issues (etapas/issue.sh). SNX_SEM_CACHE_BASE=1 runs the base again, into RUN_DIR/base. Returns 0, or 1 with
+# the reason in RUN_DIR/base-falhou.txt. Each caller writes its own report. The mini-server is not supported here
+base_run() {
+    local r=$1 gid sha base d
+    gid=$(game_id "$AUTO_JOGO") || { echo "jogo desconhecido: $AUTO_JOGO" > "$r/base-falhou.txt"; return 1; }
+    sha=$(git -C "$SRC" rev-parse --short=8 HEAD)
+    base=$HERE/prs/$TARGET/base-$sha-$gid
+    [ "${SNX_SEM_CACHE_BASE:-}" = 1 ] && base=$r/base && rm -rf "$base"
+    if [ ! -s "$base/scan.json" ]; then
+        info "A base: o jogo na base $sha, sem a mudanca (uma vez para todos os PRs e issues desta base)..."
+        mkdir -p "$base"
+        if [ "$TARGET" = ios ]; then
+            instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
+                { echo "a base nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+        else
+            jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||
+                { echo "a base nao rodou no $TARGET" > "$r/base-falhou.txt"; return 1; }
+            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+        fi
+        cp "${d%/}/game.log" "$base/jogo.log" && printf '%s\n' "${d%/}/game.log" > "$base/fonte.txt"
+        (RUN=$base; etapa_scan) > "$base/scan.txt" 2>&1
+        [ -s "$base/scan.json" ] || { rm -rf "$base"; echo "a base nao deu log" > "$r/base-falhou.txt"; return 1; }
+    fi
+    cp "$base"/jogo.log "$base"/fonte.txt "$base"/scan.json "$r/"
+    fps_do "$r/jogo.log" > "$r/fps-antes.txt"
+    return 0
+}
 etapa_pr() {
-    local pr=$1 gid sha base d
+    local pr=$1 gid sha
     gid=$(game_id "$AUTO_JOGO") || { erro "Jogo desconhecido: $AUTO_JOGO"; return 1; }
     sha=$(git -C "$SRC" rev-parse --short=8 HEAD)
     RUN=$HERE/prs/$TARGET/$(date +%Y-%m-%d_%H%M%S)-pr$pr-$gid
@@ -73,26 +103,7 @@ etapa_pr() {
         { echo "o gh nao deu o PR ou o diff dele" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
     titulo "PR #$pr: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUN/pr.json")"
     if [ "$TARGET" = mini ]; then pr_mini "$pr" "$(git -C "$SRC" rev-parse HEAD)"; return 0; fi
-    # a base: o jogo sem o PR, uma vez por main
-    base=$HERE/prs/$TARGET/base-$sha-$gid
-    if [ ! -s "$base/scan.json" ]; then
-        info "A base: o jogo na main $sha, sem o PR (uma vez para todos os PRs desta main)..."
-        mkdir -p "$base"
-        if [ "$TARGET" = ios ]; then
-            instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
-                { echo "a base nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
-        else
-            jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||
-                { echo "a base nao rodou no $TARGET" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
-        fi
-        cp "${d%/}/game.log" "$base/jogo.log" && printf '%s\n' "${d%/}/game.log" > "$base/fonte.txt"
-        (RUN=$base; etapa_scan) > "$base/scan.txt" 2>&1
-        [ -s "$base/scan.json" ] || { rm -rf "$base"; echo "a base nao deu log" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
-    fi
-    cp "$base"/jogo.log "$base"/fonte.txt "$base"/scan.json "$RUN/"
-    fps_do "$RUN/jogo.log" > "$RUN/fps-antes.txt"
+    base_run "$RUN" || { cp "$RUN/base-falhou.txt" "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
     # o veredito de um PR: a falha da base, ou nenhuma falha nova (veredito.py com obj falha)
     echo falha > "$RUN/objetivo.txt"
     : > "$RUN/alvo.txt"

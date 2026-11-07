@@ -221,9 +221,12 @@ feature_prepara() {
 # cima dos passos de antes. O estado fica em features/estado/<issue>.md e a soma em <issue>.diff, para a rodada ou a
 # passada seguinte. Retorna 0 com FEAT_DIFF (todos os passos feitos: o jogo roda com a soma), 4 quando um passo falhou
 # em todos os geradores, ou 1 sem feature aberta ou sem desenho
+# rodada_feature ISSUE iN (a opcao "Issues abertas", etapas/issue.sh): a chave iN no lugar da feature seguinte, e o
+# desenho de feature.py desenho-issue, com o texto de $SNX_ISSUE_RUN/issue.md. As saidas 3, 5, 6 e 7 dele dao 1
 rodada_feature() {
-    local cat=$1 issue est passo n file spec check g ok_passo m filtro
-    issue=$(python3 -I "$HERE/feature.py" proxima "$cat" 2>> "$RUN/feature.err")
+    local cat=$1 key=${2:-} issue est passo n file spec check g ok_passo m filtro
+    if [ -n "$key" ]; then issue=$key; else
+    issue=$(python3 -I "$HERE/feature.py" proxima "$cat" 2>> "$RUN/feature.err"); fi
     if [ -z "$issue" ]; then rel "4f. feature: nenhuma feature aberta em features/$cat.txt"; return 1; fi
     FEAT_ISSUE=$issue
     est=$HERE/features/estado/$issue
@@ -241,7 +244,9 @@ rodada_feature() {
     local t_desenho
     t_desenho=$(date +%s)
     rel "4f. feature #$issue: o desenho comeca, com ${SNX_FEATURE_MODELO:-claude/claude-opus-5-5}"
-    if ! python3 -I "$HERE/feature.py" desenho "$issue" "$cat" "$RUN" "$FEATWT" > "$RUN/feature-desenho.txt" 2>&1; then
+    local desenho=(desenho "$issue" "$cat" "$RUN" "$FEATWT")
+    [ "$cat" = ISSUE ] && desenho=(desenho-issue "${issue#i}" "$SNX_ISSUE_RUN/issue.md" "$RUN" "$FEATWT")
+    if ! python3 -I "$HERE/feature.py" "${desenho[@]}" > "$RUN/feature-desenho.txt" 2>&1; then
         rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200)), depois de $(( $(date +%s) - t_desenho )) s"; return 1
     fi
     rel "4f. feature #$issue: o desenho levou $(( $(date +%s) - t_desenho )) s"

@@ -710,6 +710,52 @@ if [ -d "$T/rodada-issue" ]; then
     done > "$OUT/issue-desenho.txt" 2>&1
     compara issue-desenho "$OUT/issue-desenho.txt" "$T/issue-desenho.esperado.txt" || falhas=$((falhas + 1))
 fi
+# o commit de uma issue (issue_commit.sh, fase 3) num repositorio de rascunho: ACEITO no macos e FALHOU no ios dao um
+# commit na branch issue-901-<data>, com " (partial)" no assunto e "Verified on: macOS" no corpo. GIT_CONFIG_GLOBAL=
+# /dev/null: o gpgsign = true global nao pede o 1Password
+casos=$((casos + 1))
+IC=$OUT/ic; rm -rf "$IC"; mkdir -p "$IC/here/features/estado" "$IC/home" "$IC/repo/src/nx" "$IC/ri/macos" "$IC/ri/ios"
+cp "$HERE/issue_commit.sh" "$HERE/commit_patch.py" "$IC/here/"
+printf 'int ring_count(void)\n{\n    return 4;\n}\n' > "$IC/repo/src/nx/ring.c"
+{   export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+    git -C "$IC/repo" init -q -b main && git -C "$IC/repo" add -A && git -C "$IC/repo" commit -q -m base
+    printf '# Issue #901: Make ring_count follow ring_size\n\n- categoria: ISSUE\n\n## desenho\n\nSTEP 1: one slot count\nfile: src/nx/ring.c\n\nSTEP 2: ring_count from ring_size\nfile: src/nx/ring.c\n\n## historico\n' > "$IC/here/features/estado/i901.md"
+    printf '# #901: The ring count does not follow the ring size\n\nbody\n' > "$IC/ri/issue.md"
+    printf -- '--- a/src/nx/ring.c\n+++ b/src/nx/ring.c\n@@ -2,3 +2,3 @@\n {\n-    return 4;\n+    return 2 * 2;\n }\n' > "$IC/ri/macos/patch.diff"
+    echo "ACEITO APROVA: ok (m)" > "$IC/ri/macos/resultado.txt"; echo "$IC/repo" > "$IC/ri/macos/src.txt"
+    echo "FALHOU FALHOU (o build falhou)" > "$IC/ri/ios/resultado.txt"
+    HOME=$IC/home bash "$IC/here/issue_commit.sh" 901 "$IC/ri" | sed -E 's/COMMIT [0-9a-f]+ /COMMIT SHA /'
+    git -C "$IC/repo" branch --list 'issue-901-*' --format='%(refname:short)' | sed -E 's/[0-9]{8}-[0-9]{4}$/DATA/'
+    git -C "$IC/home/snx-lab/wt-issues"/issue-901-* log -1 --format=%B
+    echo "== sem ACEITO"; echo "FALHOU x" > "$IC/ri/macos/resultado.txt"; HOME=$IC/home bash "$IC/here/issue_commit.sh" 901 "$IC/ri"
+    unset GIT_CONFIG_GLOBAL GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+} > "$OUT/issue-commit.txt" 2>&1
+compara issue-commit "$OUT/issue-commit.txt" "$T/issue-commit.esperado.txt" || falhas=$((falhas + 1))
+# o resultado de uma plataforma (issue_resultado de etapas/issue.sh, R5), sem jogo: arquivos falsos de teste.txt,
+# jogo.txt e lab-build-falhou, e um review_patch.py falso que responde pela variavel FAKE
+casos=$((casos + 1))
+IE=$OUT/ie; rm -rf "$IE"; mkdir -p "$IE/here"
+printf '#!/usr/bin/env python3\nimport os, sys\nv, rc = os.environ["FAKE"].split("|")\nprint(v)\nsys.exit(int(rc))\n' > "$IE/here/review_patch.py"
+(   eval "$(awk '/^issue_resultado\(\) *\{/,/^}/' "$HERE/etapas/issue.sh")"
+    HERE=$IE/here SNX_ISSUE_RUN=$IE
+    caso() {   # caso NOME TESTE JOGO FAKE [lab|semlog]
+        local r=$IE/$1; mkdir -p "$r"
+        [ -n "$2" ] && echo "$2" > "$r/teste.txt"; [ -n "$3" ] && echo "$3" > "$r/jogo.txt"
+        [ "${5:-}" = lab ] && : > "$r/lab-build-falhou"; [ "${5:-}" = semlog ] && : > "$r/jogo-sem-log"
+        FAKE=$4 issue_resultado "$r" /nenhum; echo "$1: $(cat "$r/resultado.txt")"
+    }
+    caso lab "FALHOU (o build falhou)" "" "x|0" lab
+    caso sem-log "PASSOU (ctest)" "" "x|0" semlog
+    caso build "FALHOU (o build falhou)" "" "x|0"
+    caso piorou "PASSOU (ctest)" "PIOROU: uma falha nova" "x|0"
+    caso mudou-outra "PASSOU (ctest)" "MUDOU: outra falha" "x|0"
+    caso igual "PASSOU (ctest)" "IGUAL: a mesma falha" "APROVA: ok (m)|0"
+    caso melhorou-recusa "PASSOU (ctest)" "MELHOROU: x" "RECUSA: a linha + x (m; 1 de 1 recusaram)|1"
+    caso mais-tarde "PASSOU (ctest)" "MUDOU: a mesma falha bem mais tarde (1 s contra 2 s): x" "SEM REVISAO: nenhum modelo do opencode respondeu|2"
+    caso sensivel "PASSOU (ctest)" "IGUAL: a mesma falha" "SENSIVEL: a line in the format of a key file|3"
+    caso traceback "PASSOU (ctest)" "IGUAL: a mesma falha" "Traceback|1"
+) > "$OUT/issue-etapa.txt" 2>&1
+compara issue-etapa "$OUT/issue-etapa.txt" "$T/issue-etapa.esperado.txt" || falhas=$((falhas + 1))
 # a opcao "Issues abertas" (plano issues-option.md revisao 4, fase 1): o --teste de cada script, com caches falsos numa
 # pasta temporaria (SNX_ISSUES_DIR), sem gh e sem modelo
 for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.py; do

@@ -5,6 +5,8 @@
 # we open the PR together"). It never pushes. The signing key is in 1Password: when it is locked, the commit fails,
 # and this script does not turn signing off. It undoes the apply and prints PENDENTE; the diff stays in aceitos/.
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
+# SNX_COMMIT_ASSUNTO and SNX_COMMIT_CORPO (files, from issue_commit.sh) replace the text of the subject (the [area] stays
+# in front) and the whole body. The title ID filter runs on both.
 import os, re, subprocess, sys, tempfile
 
 run, repo, model, result, review, target = sys.argv[1:7]
@@ -107,6 +109,10 @@ body = "\n\n".join([
     % (model.split("/")[-1], reviewer.group(1) if reviewer else "(unknown)", clean(review)),
     "This commit came from the logcls pipeline (round %s). Read it again before a PR." % os.path.basename(run),
 ])
+if os.environ.get("SNX_COMMIT_ASSUNTO"):
+    subject = "[%s] %s" % (area, clean(" ".join(open(os.environ["SNX_COMMIT_ASSUNTO"], encoding="utf-8").read().split())))
+if os.environ.get("SNX_COMMIT_CORPO"):
+    body = clean(open(os.environ["SNX_COMMIT_CORPO"], encoding="utf-8").read().strip())
 with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as f:
     f.write(subject + "\n\n" + body + "\n")
 try:
