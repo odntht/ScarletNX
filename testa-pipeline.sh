@@ -384,9 +384,14 @@ rm -rf "$OUT/mv"; mkdir -p "$OUT/mv"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" \
     "- **M901**, aberta: outra ideia" "  - arquivo: veredito.py" > "$OUT/mv/MELHORIAS.md"
 printf 'MOVE: veredito.py, etapas/auto.sh\n' > "$OUT/mv/resposta.txt"
-{   python3 -I "$HERE/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --escolhe --id M901
-    SNX_MELHORIA_RESPOSTA=$OUT/mv/resposta.txt python3 -I "$HERE/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --id 900
+# a clean tree of HEAD with the aplica_melhoria.py of now: the case checks git status of plan.py, veredito.py and
+# etapas/auto.sh, and the patch of an entry on one of them made this case fail (2026-11-06: M141, M146, M147, M312)
+git -C "$HERE" worktree add -q --detach "$OUT/mv/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/mv/wt/"
+{   python3 -I "$OUT/mv/wt/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --escolhe --id M901
+    SNX_MELHORIA_RESPOSTA=$OUT/mv/resposta.txt python3 -I "$OUT/mv/wt/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --id 900
     grep -A3 '^- \*\*M900' "$OUT/mv/MELHORIAS.md"; } > "$OUT/aplica-move.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/mv/wt"
 printf '%s\n' "M901 veredito.py" "aplica_melhoria: M900: o lugar certo e veredito.py etapas/auto.sh, e nao plan.py" \
     "aplica_melhoria: M900: sem patch, o modelo apontou outro lugar duas vezes: veredito.py, etapas/auto.sh" \
     "- **M900**, aberta: a ideia de teste" "  - arquivo: veredito.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
