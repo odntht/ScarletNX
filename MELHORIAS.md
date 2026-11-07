@@ -1736,7 +1736,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - categoria: SW2
-- **M433**, aberta: No Mac, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+- **M433**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No Mac, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
   - data: 2026-11-07
   - rodada: 2026-11-07_004228 (macos, Switch 2)
   - arquivo: travamento.py, classify.py, etapas/auto.sh
@@ -1745,7 +1745,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - chave: sessao:sw2-loading-stall-433
   - categoria: MacOS
-- **M434**, aberta: No iPhone, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
+- **M434**, descartada (duplicada da M424, que a sessao amarillo fez em 334c3cb as 00:57: travamento.py da "loading stuck" no Mac e no iPhone): No iPhone, um jogo que fica na tela de loading e um travamento, e nao "sem falha": as leituras de RomFS param e uma thread do jogo usa um core inteiro
   - data: 2026-11-07
   - rodada: 2026-11-06_235009 (ios, Switch 2)
   - arquivo: travamento.py, classify.py, sistema_ios.py, etapas/auto.sh
