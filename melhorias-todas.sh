@@ -13,9 +13,9 @@
 #     it for a person (Fernando, 2026-11-06: before, 2 tries of one bad entry stopped the whole loop)
 #   - on a run that changes nothing (an entry with changes that are not in a commit, or another application runs)
 #   - when the disk has less than 2 GiB free (testa-pipeline.sh and the model's tools write files)
-# Before each run it waits, for at most 30 min, while another session has changes in a tracked file of logcls. The
-# commits of the loop must not take or break the work of that session. MELHORIAS.md is not counted: a failed try
-# writes its count there with no commit.
+# It does not wait for other sessions (Fernando, 2026-11-07: "nao quero que ele pare por conta de outro"). When the files
+# of an entry have changes that are not in a commit, aplica_melhoria.py leaves the entry, and the loop skips it (--pula)
+# and takes the next one. The commits name their files, so they do not take the work of another session.
 # The lines of each run: melhorias-todas.log. Each line goes to stdout too.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -39,16 +39,7 @@ tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or siste
     *) echo entrada ;;
     esac
 }
-outros() { git -C "$HERE" status --porcelain --untracked-files=no | grep -v ' MELHORIAS.md$'; }
-espera_outros() {
-    local t=0
-    while [ -n "$(outros)" ]; do
-        [ $t -eq 0 ] && diga "esperando: outra sessao tem mudancas sem commit ($(outros | awk '{print $2}' | tr '\n' ' '))"
-        [ $t -ge 1800 ] && { diga "parou: as mudancas de outra sessao continuam depois de 30 min"; return 1; }
-        sleep 60; t=$((t + 60))
-    done
-}
-n=0 k=0 falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
+n=0 k=0 pulas="" falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
 while :; do
     [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }
     if [ ${#ids[@]} -gt 0 ]; then
@@ -56,6 +47,7 @@ while :; do
         extra=(--id "${ids[$k]}"); k=$((k + 1))
     else
         extra=(${cat[@]+"${cat[@]}"})
+        [ -n "$pulas" ] && extra+=(--pula "$pulas")
     fi
     pega=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe ${extra[@]+"${extra[@]}"})
     case $pega in
@@ -65,11 +57,13 @@ while :; do
     esac
     livre=$(df -k "$HERE" | awk 'NR == 2 {print int($4 / 1048576)}')
     [ "${livre:-0}" -lt 2 ] && { diga "parou: so ${livre:-0} GiB livres no disco"; break; }
-    espera_outros || break
     n=$((n + 1))
     linha=$(caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" ${extra[@]+"${extra[@]}"} 2>&1 | tail -1)
     diga "$n $pega: $linha"
     case $linha in
+    *"tem mudancas sem commit, fica para depois"*)
+        [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas${pega%% *},"; diga "pulada: ${pega%% *}, os arquivos tem mudancas de outra sessao"; }
+        continue ;;
     *"fica para depois"*) diga "parou: sem progresso"; break ;;
     esac
     case $(tipo_falha "$linha") in
