@@ -786,3 +786,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:ligar a feature à issue parecida que a etapa Ni acha, para o modelo do
   - categoria: Script
+- **M162**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The pipeline already does this. `feature.py:314-318` counts "falhas do passo" in `features/estado/<id>.md` and resets it on `ok` (line 311). At `MAX_FALHAS = 3` (line 21) it sets the feature to "parad): A rodada noturna deve contar quantas vezes seguidas o mesmo passo da feature volta sem mudança e parar a feature depois de 3 vezes, qualquer que seja a causa.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:14
+  - mudanca: Gravar em features/estado/<id>.md um contador de falhas por passo e zerar o contador quando o passo dá PASSOU. No noite.sh, ler esse contador antes de chamar a rodada seguinte e parar com PAROU quando o mesmo passo falhou 3 vezes seguidas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve contar quantas vezes seguidas o mesmo passo da f
+  - categoria: Script
