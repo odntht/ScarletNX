@@ -90,16 +90,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:rodar o jogo de novo depois de refazer o app da base, porque o log da 
   - categoria: Script
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca (aplica-move))
-- **M158**, aberta: Gravar no relatorio a hora de inicio do desenho da feature e o modelo que desenhou, porque passam 18 min entre os experimentos e a primeira linha da feature sem nada no relatorio.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_050021 (ios)
-  - arquivo: feature.py
-  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:13
-  - mudanca: Escrever uma linha 4f no relatorio quando o desenho da feature comeca, com o modelo chamado. No fim, escrever o tempo que o desenho levou.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
-  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca (aplica-move))
 - **M159**, aberta: Numa rodada de feature em andamento, pular o analista, a busca de issues e os experimentos, porque o passo da feature não usa esses resultados.
   - data: 2026-11-05
   - rodada: 2026-11-05_054003 (ios)

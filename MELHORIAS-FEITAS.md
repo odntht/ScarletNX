@@ -782,3 +782,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code
   - chave: sessao:vk-allocs-main
   - categoria: iOS
+- **M158**, feita (commit ee29150, pelo pipeline): Gravar no relatorio a hora de inicio do desenho da feature e o modelo que desenhou, porque passam 18 min entre os experimentos e a primeira linha da feature sem nada no relatorio.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:13
+  - mudanca: Escrever uma linha 4f no relatorio quando o desenho da feature comeca, com o modelo chamado. No fim, escrever o tempo que o desenho levou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
+  - categoria: Script
