@@ -804,3 +804,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar o erro do build no arquivo de estado da feature, para o modelo 
   - categoria: Script
+- **M169**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the pipeline already does this. etapas/patch-teste.sh:167 runs check_compile.py on the changed .c files before the full build, for macOS and with -DSNX_IOS, and the feature step reaches that check thr): Compilar só os arquivos que o passo muda antes do build completo, para um erro de compilação aparecer em segundos e não depois de 15 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:12
+  - mudanca: Dar ao check_compile.py um modo que recebe a lista de arquivos do diff e compila cada um com as flags do alvo do runtime. O feature.py chama esse modo antes do build completo e passa o erro ao modelo se ele falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
+  - categoria: Script
