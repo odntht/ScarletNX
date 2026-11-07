@@ -660,7 +660,7 @@ aplica_melhoria: M281: sem patch, o modelo apontou outro lugar que nao existe aq
 aplica_melhoria: M275: sem patch, o lugar certo (base_main.sh) tem mudancas sem commit
 aplica_melhoria: M200: sem patch, Command '['claude', '-p']' timed out after 600 seconds
 aplica_melhoria: M201: desfeito, o patch muda arquivos fora da entrada (a.sh)
-aplica_melhoria: M202: o commit falhou (1Password locked), desfeito
+aplica_melhoria: M202: o commit falhou (index.lock exists), desfeito
 LINHAS
 ) > "$OUT/melhorias-trava.txt" 2>&1
 compara melhorias-trava "$OUT/melhorias-trava.txt" "$T/melhorias-trava.esperado.txt" || falhas=$((falhas + 1))

@@ -819,3 +819,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do relatório de um passo que falha no build deve citar o prime
   - categoria: Script
+- **M286**, feita (2026-11-06, Fernando: a wt-main vai para a main atual. Ela foi para 3468cf241, o SNX_ABI continua 17, e a build de macOS passou): a wt-main esta 202 commits atras da main, e as teorias com patch feito na main atual nao aplicam nela
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, worcester)
+  - arquivo: teorias.py, etapas/teoria.sh
+  - evidencia: `teorias.py plano` das 6 teorias game-A-*.txt: na wt-main (981737618) os patches pr1206, xfb-stores, cmpq e frag-noend nao aplicam ("patch failed"); numa arvore na main 57a0e6c69 todos aplicam
+  - mudanca: o Fernando decide entre mover a wt-main para a main (a regra feedback_test_bench_from_updated_main pede o OK dele) ou dar a uma teoria um campo `base:` que escolhe a arvore do build. O `plano` ja aceita uma arvore como segundo argumento
+  - origem: sessao Claude Code
+  - chave: sessao:wt-main-atras-das-teorias
+  - categoria: Script
+  - nota 2026-11-06 (singapore): o campo `base:` existe desde 1cfdd8e (so no tipo runtime, no Mac e no iPhone). Falta decidir se a wt-main vai para a main

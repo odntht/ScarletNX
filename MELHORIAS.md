@@ -114,12 +114,13 @@ sai na proxima vez que ele marca uma.
 - **M170**, aberta: O passo da feature deve comparar a mensagem da falha do teste com a falha do main, e não só o nome do teste, antes de dizer que a falha já existe no main.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
-  - arquivo: feature.py
+  - arquivo: etapas/patch-teste.sh (antes: feature.py)
   - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:13
   - mudanca: Guardar a saída do ctest do main para cada teste que falha. No passo da feature, comparar a linha da asserção que falha com a do main e só aceitar a falha se as duas forem iguais. Se forem diferentes, marcar o passo como FALHOU com as duas linhas no relatório.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o passo da feature deve comparar a mensagem da falha do teste com a fa
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:221-223` compara a linha do assert com o caminho absoluto junto, então nenhuma falha do main volta a ser aceita. 1. A linha do assert começa com o caminho absoluto do arquivo do teste. Na rodada da referência, `rodadas-ios/2026-11-05_061036/ctest.txt:4` traz `/Users/f)
 - **M171**, aberta: Um teste que passou depois de um passo da feature e volta a falhar no passo seguinte deve contar como regressão desse passo, e não como falha que já existe no main.
   - data: 2026-11-05
   - rodada: 2026-11-05_061036 (ios)
@@ -1017,16 +1018,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
 
-- **M286**, aberta: decidir: a wt-main esta 202 commits atras da main, e as teorias com patch feito na main atual nao aplicam nela
-  - data: 2026-11-06
-  - rodada: nenhuma (sessao Claude Code, worcester)
-  - arquivo: teorias.py, etapas/teoria.sh
-  - evidencia: `teorias.py plano` das 6 teorias game-A-*.txt: na wt-main (981737618) os patches pr1206, xfb-stores, cmpq e frag-noend nao aplicam ("patch failed"); numa arvore na main 57a0e6c69 todos aplicam
-  - mudanca: o Fernando decide entre mover a wt-main para a main (a regra feedback_test_bench_from_updated_main pede o OK dele) ou dar a uma teoria um campo `base:` que escolhe a arvore do build. O `plano` ja aceita uma arvore como segundo argumento
-  - origem: sessao Claude Code
-  - chave: sessao:wt-main-atras-das-teorias
-  - categoria: Script
-  - nota 2026-11-06 (singapore): o campo `base:` existe desde 1cfdd8e (so no tipo runtime, no Mac e no iPhone). Falta decidir se a wt-main vai para a main
 
 - **M287**, aberta: o `teorias.py lista` nao confere o tamanho do script do roteiro, so o `plano` confere
   - data: 2026-11-06
@@ -1222,3 +1213,39 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do objetivo deve dizer quantas vezes o aviso aparece no game.l
   - categoria: Script
+- **M312**, aberta: O localizador do planejador deve procurar a linha bruta do game.log que gerou o item `missed` do scan, e não o rótulo do resumo, porque o objetivo 'gpu texture format 0' nunca achou `src/nx/gpu/vk/format.c:361`.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/plano.json (Falta: nenhum lugar imprime 'gpu texture format'); game.log:222 `vulkan: unsupported texture format 0, header word 0 00000000 (not drawn)`
+  - mudanca: Quando o objetivo vem de um item `missed` do scan, achar no game.log a linha que o logscan.c usou para esse item. Depois, procurar no src/ o literal do WARN dessa linha (o texto antes do primeiro %) e pôr esse arquivo:linha como o primeiro lugar do plano. O fallback dos lugares de fatos (IPC) só entra se essa busca não acha nada.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o localizador do planejador deve procurar a linha bruta do game.log qu
+  - categoria: Script
+- **M313**, aberta: Parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugares do plano, termina sem patch em 2 rodadas seguidas, e passar para o próximo objetivo, porque a passada exploratória girou 7 rodadas e ~45 geradores sem nenhum patch.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140 até 2026-11-06_211721 (relatorio.md: PROXIMA nivel 1 -> 2 -> 3 -> 1 de novo)
+  - mudanca: No fim da rodada, gravar no diário a chave aviso+lugares do plano. Se a mesma chave terminou sem patch na rodada anterior, marcar o aviso como 'precisa de humano' no diário e escolher o próximo aviso, ou o fps, como objetivo. No modo exploratório, isso também vale, e a passada só para quando não sobra objetivo.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugare
+  - categoria: Script
+- **M314**, aberta: O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140/scan.md (Frames over 50 ms: 584, a run do modo Switch 2 a 15 fps)
+  - mudanca: Ler o fps_limit da run (as opções da etapa 1) e contar como lento só o frame acima de 1000/fps_limit ms, com uma folga. Se o fps_limit é 15, o limiar é cerca de 80 ms. Não fazer do fps um objetivo quando a contagem vem do limitador.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o objetivo de fps no mac deve usar o tempo de frame do fps_limit da ru
+  - categoria: MacOS
+- **M315**, aberta: decidir: O aviso 'unsupported texture format 0, header word 0 00000000' do game-B vem de um descritor de textura todo zerado, não de um formato que falta mapear. Investigar com o sdk-scout qual chamada NVN liga essa textura, em vez de pedir patch aos geradores.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: src/nx/gpu/vk/format.c, src/nx/gpu/nvn/
+  - evidencia: game.log:222 da run 2026-11-06_202038 (header word 0 00000000, a 1,19 s)
+  - mudanca: Tirar esse aviso dos objetivos automáticos (o M313 faz isso sozinho, mas este caso já está provado). Achar a chamada NVN e o endereço do descritor que dá o header zerado: o jogo pode ligar uma textura vazia de propósito, ou o runtime pode ler o descritor de um lugar errado ou cedo demais. Só depois decidir entre tratar o descritor zerado como 'sem textura' ou corrigir a leitura.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
+  - categoria: SW2

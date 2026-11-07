@@ -7,4 +7,4 @@ entrada | aplica_melhoria: M281: sem patch, o modelo apontou outro lugar que nao
 entrada | aplica_melhoria: M275: sem patch, o lugar certo (base_main.sh) tem mudancas sem commit
 sistema | aplica_melhoria: M200: sem patch, Command '['claude', '-p']' timed out after 600 seconds
 entrada | aplica_melhoria: M201: desfeito, o patch muda arquivos fora da entrada (a.sh)
-sistema | aplica_melhoria: M202: o commit falhou (1Password locked), desfeito
+sistema | aplica_melhoria: M202: o commit falhou (index.lock exists), desfeito
