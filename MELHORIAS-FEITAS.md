@@ -791,3 +791,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatorio a hora de inicio do desenho da feature e o modelo 
   - categoria: Script
+- **M164**, feita (commit 33a622e, pelo pipeline): O passo da feature deve gravar a resposta bruta do modelo num arquivo e citar esse arquivo na linha do relatório, para separar uma resposta vazia de um erro do código.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:13
+  - mudanca: Antes de tentar aplicar a mudança, escrever o texto completo da resposta do modelo em features/estado/<id>-passo<N>-resposta.txt. Pôr o caminho desse arquivo e o número de linhas de diff que ele contém na linha 4f do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o passo da feature deve gravar a resposta bruta do modelo num arquivo 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:279. O nome `resp=$est-passo$n-resposta.txt` não tem o gerador, então cada gerador do mesmo passo grava por cima da resposta do anterior, e a linha 4f dos geradores de antes cita a resposta errada. **Por que acontece:** 1. `geradores_do_nivel` (`lib/experimentos.sh:205`))

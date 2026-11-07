@@ -94,21 +94,13 @@ sai na proxima vez que ele marca uma.
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
-  - arquivo: crash_history.py
+  - arquivo: lib/historico.sh (antes: crash_history.py)
   - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:6
   - mudanca: Contar as tentativas por diretório de run único, sem somar linhas repetidas do diário. Escrever na linha do relatório a data da tentativa mais antiga e da mais nova, em vez de só o id da sessão.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o histórico deve contar só as runs distintas e mostrar a primeira e a 
   - categoria: Script
-- **M164**, aberta: O passo da feature deve gravar a resposta bruta do modelo num arquivo e citar esse arquivo na linha do relatório, para separar uma resposta vazia de um erro do código.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_054416 (ios)
-  - arquivo: feature.py
-  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:13
-  - mudanca: Antes de tentar aplicar a mudança, escrever o texto completo da resposta do modelo em features/estado/<id>-passo<N>-resposta.txt. Pôr o caminho desse arquivo e o número de linhas de diff que ele contém na linha 4f do relatório.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o passo da feature deve gravar a resposta bruta do modelo num arquivo 
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `lib/historico.sh:178` misses the newest run. `velha` is left out of the count and out of the last date. 1. **What the new code reads.** It counts only the `# rodada <id>` headers in `$RUN/tentativas.txt`. That file is a copy of `$velha/tentativas.txt` (`lib/historico.sh:155`). 2. **Who wri)
 - **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1183,4 +1175,58 @@ sai na proxima vez que ele marca uma.
   - mudanca: Para um objetivo de aviso, percorrer as runs antigas da mesma plataforma e do mesmo jogo, e registrar o commit da base de cada run e se o texto do aviso está no game.log. Gravar no scan a última base sem o aviso e a primeira base com ele, com o git log curto entre as duas, para o plan.py pôr isso no prompt.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:achar no histórico o primeiro commit da base em que o aviso aparece no
+  - categoria: Script
+- **M303**, aberta: A linha das issues parecidas deve mostrar o título inteiro de cada issue, e não cortá-lo num número fixo de letras, porque o corte tira as palavras que dizem se a dica serve ao aviso.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:9
+  - mudanca: Tirar o corte do título na montagem da linha de dicas. Se for preciso limitar o tamanho, cortar no fim de uma palavra e marcar o corte com '…'. O título completo deve ir também no texto da dica que vai ao planejador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha das issues parecidas deve mostrar o título inteiro de cada iss
+  - categoria: Script
+- **M304**, aberta: O cabeçalho do relatório deve mostrar o nome do jogo ao lado do title id, para quem lê saber de que jogo é a rodada sem procurar o id.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:1
+  - mudanca: Ao escrever o cabeçalho, buscar o nome do jogo pelo title id na lista de jogos do lab e escrevê-lo depois do id. O formato fica 'Rodada automatica <data>, <id> (<nome>)'. Se o nome não existir, escrever 'sem nome'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o cabeçalho do relatório deve mostrar o nome do jogo ao lado do title 
+  - categoria: Script
+- **M305**, aberta: O histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo em outras plataformas, para o planejador saber se o 'gpu texture format 0' é do caminho do Mac (MoltenVK) ou do runtime comum.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:7
+  - mudanca: Ao montar o histórico de um aviso, procurar o mesmo texto nos logs das runs do mesmo jogo em todas as plataformas (iphone, simulador, mac). Gravar uma linha com as plataformas onde o aviso aparece e onde não aparece, e passar essa linha aos fatos do plan.py.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo
+  - categoria: Script
+- **M306**, aberta: A rodada noturna deve usar uma trava por jogo e plataforma, para dois loops não rodarem ao mesmo tempo o mesmo aviso, porque o histórico mostra 28 tentativas em cerca de 16 min e uma rodada leva uns 3 min.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: noite.sh
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:5
+  - mudanca: No começo de cada rodada, criar um arquivo de trava com o title id e a plataforma (por exemplo com mkdir atômico ou flock) e sair com uma mensagem se a trava já existe. Apagar a trava no fim da rodada e num trap de saída. Se a trava tem mais de 2 h, tratá-la como velha e escrever isso no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve usar uma trava por jogo e plataforma, para dois 
+  - categoria: Script
+- **M307**, aberta: Chamar em paralelo os geradores remotos do nível, porque são três modelos de API que esperam um depois do outro e não usam a máquina do lab.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:13
+  - mudanca: Quando os modelos do nível são remotos, disparar as chamadas ao mesmo tempo, por exemplo com um ThreadPoolExecutor, e esperar todas. Gravar cada resposta num arquivo próprio e escrever as linhas do relatório na ordem fixa dos modelos. Manter a execução em série para os modelos locais, que dividem a memória.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:chamar em paralelo os geradores remotos do nível, porque são três mode
+  - categoria: Script
+- **M308**, aberta: Depois de muitas tentativas do mesmo aviso sem nenhum patch testado, gravar um rascunho local de issue com o aviso, os planos e as respostas dos geradores, para uma pessoa decidir o caso, em vez de só subir de nível.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:15
+  - mudanca: Adicionar uma função que, quando o diário do aviso passa de um limite (por exemplo 20 tentativas sem patch testado), escreve um arquivo local issue-rascunho.md com o texto do aviso, o jogo, a plataforma, os lugares do último plano, os problemas da checagem e as causas de sem patch. Escrever no relatório o caminho desse arquivo e marcar o aviso como 'decidir:'. Não publicar nada no tracker sem confirmação de uma pessoa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
   - categoria: Script
