@@ -238,7 +238,7 @@ etapa_auto() {
             fi
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
-            jogar_com_toques "$gid" 60 ||
+            jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" ||
                 { rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             AUTO_PICK=2 etapa_log
         fi
@@ -464,6 +464,12 @@ PY
         # pcs-at.patch poe um gancho antes de cada endereco, e o jogo e recompilado com ele (Fernando, 2026-10-30)
         local pcs
         pcs=$(python3 -I "$HERE/pcs_needed.py" "$RUN/investigacao.json" 2>> "$RUN/pcs-at.err")
+        # o Switch 2 no iOS nao recompila o jogo: o codigo de iOS tem 434 MB, e a passada do Switch 2 no Mac mede o
+        # mesmo codigo do jogo (revisao EGM, 2026-11-06)
+        if [ -n "$pcs" ] && [ "$TARGET" = ios ] && [ "${SNX_SW2:-0}" = 1 ]; then
+            rel "6d. pulada no Switch 2 no iOS: os enderecos $pcs ficam para a passada do Switch 2 no Mac (opcao 5)"
+            pcs=""
+        fi
         if [ -n "$pcs" ] && [ ! -e "$RUN/pcs-at.txt" ]; then
             printf '%s\n' "$pcs" > "$RUN/pcs-at.txt"
             painel 6 "os registradores do jogo antes de $(printf '%s' "$pcs" | tr ',' '\n' | wc -l | tr -d ' ') enderecos (o jogo recompilado com o gancho)"

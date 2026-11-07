@@ -81,11 +81,13 @@ escolhe_loop() {
 }
 # escolhe_senha: no iPhone, como o script abre o jogo -> SEM_SENHA (Fernando, 2026-10-31). O driver de UI pede o codigo
 # do iPhone a cada sessao, 3 vezes por execucao do jogo: sem ele, a passada roda a noite toda sozinha
+# escolhe_senha sem-jit-nao: sem o item 3. O Switch 2 no iOS (opcao 6) roda so com JIT (Fernando, 2026-11-06)
 escolhe_senha() {
-    menu "Como abrir o jogo no iPhone?" \
-        "Digitando a senha: o driver de UI confere a VPN, toca no JIT e no jogo (pede o codigo do iPhone a cada sessao)" \
-        "Sem senha: o link do JIT e o autorun.txt, sem driver de UI (a VPN tem de estar ligada; roda a noite toda)" \
-        "Sem JIT: o codigo do jogo dentro do app (sem StikDebug, sem VPN, sem senha; o app e refeito a cada patch)"
+    local itens=("Digitando a senha: o driver de UI confere a VPN, toca no JIT e no jogo (pede o codigo do iPhone a cada sessao)"
+        "Sem senha: o link do JIT e o autorun.txt, sem driver de UI (a VPN tem de estar ligada; roda a noite toda)")
+    [ "${1:-}" = sem-jit-nao ] ||
+        itens+=("Sem JIT: o codigo do jogo dentro do app (sem StikDebug, sem VPN, sem senha; o app e refeito a cada patch)")
+    menu "Como abrir o jogo no iPhone?" "${itens[@]}"
     SEM_SENHA="" SEM_JIT=""
     [ "$ESCOLHA" = 2 ] && SEM_SENHA=1
     [ "$ESCOLHA" = 3 ] && SEM_SENHA=1 SEM_JIT=1
@@ -102,15 +104,16 @@ plataforma() {
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
             "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
+            "Switch 2 no iOS  -  automatico (testar-iphone.sh, 10 fps, qualidade minima, 240 s por execucao)" \
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
             "Ideias e testes  -  ideias, coisas a fazer e a testar, cada uma com as suas variantes (testar-teorias.sh, so o relatorio)" \
             "Melhorias do pipeline  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
-        5) titulo_mais SW2 ;; 6) titulo_mais PRs ;; 7) titulo_mais Ideias ;; 8) titulo_mais Melhorias ;; esac
-        case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
+        5) titulo_mais SW2 ;; 6) titulo_mais "SW2 iOS" ;; 7) titulo_mais PRs ;; 8) titulo_mais Ideias ;; 9) titulo_mais Melhorias ;; esac
+        case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5 | 6) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
-        if [ "$onde" = 6 ]; then
+        if [ "$onde" = 7 ]; then
             menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "mini-server (Debian, HD 520, so o game-A)" "Voltar"
             local alvo
             case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; 4) alvo=mini ;; *) continue ;; esac
@@ -133,7 +136,7 @@ plataforma() {
         fi
         # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py, so o Opus), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
-        if [ "$onde" = 8 ]; then
+        if [ "$onde" = 9 ]; then
             local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
             info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local, depois o Opus), mais uns 2 min do teste."
@@ -159,7 +162,7 @@ plataforma() {
             pausa; continue
         fi
         # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
-        if [ "$onde" = 7 ]; then
+        if [ "$onde" = 8 ]; then
             local nomes=() titulos=() n t teo alvo
             while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
             if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
@@ -209,20 +212,20 @@ plataforma() {
         fi
         case $onde in
         1) return ;;
-        2) script=testar-iphone.sh ;;
+        2 | 6) script=testar-iphone.sh ;;
         3) script=testar-simulador.sh ;;
         4 | 5) script=testar-macos.sh ;;
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
         SEM_SENHA=""
-        [ "$script" = testar-iphone.sh ] && escolhe_senha
+        [ "$script" = testar-iphone.sh ] && escolhe_senha "$([ "$onde" = 6 ] && echo sem-jit-nao)"
         SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
         # a pasta mais nova desta plataforma: as passadas rodam juntas desde 2026-11-05, e a mais nova de todas pode
         # ser a de outra (os nomes: <data>-ios, <data>-sim, <data>-sw2, e <data> do macOS)
         local ultima suf=""
-        case $onde in 2) suf=-ios ;; 3) suf=-sim ;; 5) suf=-sw2 ;; esac
+        case $onde in 2) suf=-ios ;; 3) suf=-sim ;; 5) suf=-sw2 ;; 6) suf=-ios-sw2 ;; esac
         ultima=$(ls -1td "$HERE"/testes/20*_[0-9][0-9][0-9][0-9]$suf/ 2>/dev/null | head -1)
         if [ -z "$LOOP" ] && grep -q 'nenhum dos 3 geradores mudou a falha' "${ultima}passada.log" 2>/dev/null &&
             sim "Nenhum gerador corrigiu a falha. Rodar em loop ate corrigir (no maximo ${SNX_MAX_RODADAS:-50} rodadas)?"; then

@@ -75,7 +75,7 @@ etapa_medir() {
     local g
     pergunta_jogo
     g=$JOGO
-    pergunta "Segundos de jogo" 60
+    pergunta "Segundos de jogo" "$([ "$TARGET" = ios ] && echo "${SNX_IOS_SECS:-60}" || echo 60)"
     local secs=$REPLY
     case $TARGET in
     ios) info "Isto aplica $probe na $TESTE, instala no iPhone (cerca de 15 minutos) e roda o jogo por $secs s."

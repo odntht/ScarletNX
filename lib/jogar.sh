@@ -390,7 +390,17 @@ ios_fps() {
     # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
     # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
     # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
-    local lim=$1 id=$2 remoto tmp ok=""
+    local lim=$1 id=$2 remoto tmp ok="" kv k v sec sw2kv=() jogo_ok=1
+    # um jogo de Switch 2 (Fernando, 2026-11-06): memory_fit_mode=1 (com 0 o jogo sai aos 3 s) e a qualidade minima do
+    # SW2_ARGS (common.sh), com a secao de cada chave. O settings.ini global so troca uma chave que ele ja tem
+    if is_sw2 "$id"; then
+        sw2kv=(Performance.memory_fit_mode=1)
+        for kv in ${SW2_ARGS:-}; do
+            kv=${kv#--}
+            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution | shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; esac
+        done
+        jogo_ok=""
+    fi
     tmp=$(mktemp -d)
     mkdir -p "$HOME/snx-lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
@@ -402,10 +412,23 @@ ios_fps() {
         else
             printf '\n[Performance]\nfps_limit=%s\n' "$lim" >> "$tmp/ini"
         fi
-        phone_put "$tmp/ini" "$remoto" && ok="$ok ${remoto%%/*}"
+        for kv in ${sw2kv[@]+"${sw2kv[@]}"}; do
+            sec=${kv%%.*} kv=${kv#*.} k=${kv%%=*} v=${kv#*=}
+            if grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini"; then
+                sed -i '' -E "s/^[[:space:]]*$k[[:space:]]*=.*/$k=$v/" "$tmp/ini"
+            elif [ "$remoto" != Library/scarletnx/config/settings.ini ]; then
+                printf '\n[%s]\n%s=%s\n' "$sec" "$k" "$v" >> "$tmp/ini"
+            fi
+        done
+        if phone_put "$tmp/ini" "$remoto"; then
+            ok="$ok ${remoto%%/*}"
+            [ "$remoto" = "Library/scarletnx/config/recompiled/$id/$id.ini" ] && jogo_ok=1
+        fi
     done
-    [ -n "$ok" ] && info "iPhone: fps_limit=$lim no ini de $id ($ok)"
+    [ -n "$ok" ] && info "iPhone: fps_limit=$lim${sw2kv[*]:+ e ${sw2kv[*]}} no ini de $id ($ok)"
     rm -rf "$tmp"
+    # sem o ini do jogo com memory_fit_mode=1, a run de um jogo de Switch 2 nao vale: o jogo sai aos 3 s
+    [ -n "$jogo_ok" ]
 }
 
 # ios_vpn: o LocalDevVPN ligado, antes do StikDebug (pedido do Fernando, 2026-10-30). Sem a VPN, o StikDebug da
@@ -530,7 +553,10 @@ jogar_com_toques() {
     ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
-    ios_fps "${SNX_IOS_FPS:-10}" "$gid"
+    ios_fps "${SNX_IOS_FPS:-10}" "$gid" || {
+        printf '%s\n' "o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/$gid/$gid.ini)" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    }
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
     if [ -z "$AUTO" ]; then
         menu "Como abrir o jogo no iPhone?" "Sozinho, digitando a senha: o driver de UI toca no StikDebug e no jogo" \
@@ -656,7 +682,8 @@ jogar_com_toques() {
         u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
         if [ -n "$u" ] && [ "$u" = "${u_antes:-}" ]; then parado=$((${parado:-0} + 1)); else parado=0; fi
         u_antes=$u
-        if [ "$parado" -ge 2 ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
+        # o Switch 2 no iPhone fica 54,6 s sem linha no loading (2026-11-06): 9 leituras (uns 90 s), e nao 2
+        if [ "$parado" -ge "$([ "${SNX_SW2:-0}" = 1 ] && echo 9 || echo 2)" ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
     # a log that stops is not yet a dead app: on 2026-11-03 the log stopped at 87.8 s, and iOS killed the app 30 s later
     # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most

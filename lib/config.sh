@@ -34,6 +34,15 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     TESTE=$HOME/snx-lab/wt-test-switch2
     ACUM=$HOME/snx-lab/wt-acum-switch2
     STATUS=$HERE/testes/status-switch2.txt
+    # Switch 2 no iOS (a opcao 6, Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
+    # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
+    if [ "${TARGET:-ios}" = ios ]; then
+        RODADAS=$HERE/rodadas-ios-switch2
+        TESTE=$HOME/snx-lab/wt-test-ios-switch2
+        ACUM=$HOME/snx-lab/wt-acum-ios-switch2
+        STATUS=$HERE/testes/status-ios-switch2.txt
+        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos-ios} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-ios-switch2}
+    fi
     export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
     # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
     # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
@@ -78,10 +87,20 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     MEU_LOCK=$HERE/testes/.lock-sw2
     export LAB_HOME=$L/home-sw2 SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-switch2
     DATA=$SW2_DATA   # common.sh
+    # no iPhone: a trava do iPhone, que e um so, e 240 s por execucao (o primeiro conteudo vem aos 162 s, 2026-11-06)
+    if [ "${TARGET:-ios}" = ios ]; then
+        MEU_LOCK=$HERE/testes/.lock-ios
+        export SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-ios-switch2 SNX_IOS_SECS=${SNX_IOS_SECS:-240}
+    fi
 fi
 # a worktree do write_probe.py nasce aqui na primeira passada de um alvo novo
 if [ -n "${SNX_GENCHECK:-}" ] && [ ! -e "$SNX_GENCHECK/.git" ]; then
     git -C "$SRC" worktree add --detach "$SNX_GENCHECK" HEAD >/dev/null 2>&1 || :
+fi
+# a wt-test do Switch 2 no iOS nasce aqui: instala_base_ios a usa antes de qualquer etapa que crie a TESTE (revisao EGM,
+# 2026-11-06). O primeiro build de iOS dela e um build inteiro
+if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && [ ! -e "$TESTE/.git" ]; then
+    git -C "$SRC" worktree add --detach "$TESTE" HEAD >/dev/null 2>&1 || :
 fi
 # a passada de macOS de um jogo de Switch 1 usa a wt-macos, que segue a branch macos do workspace worcester
 # (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
@@ -91,7 +110,7 @@ fi
 # a passada do iPhone usa a wt-iphone, que segue a branch iphone do workspace singapore (atualiza_iphone de base_main.sh,
 # Fernando 2026-11-06), com as probes portadas para ela em probes/ios/ (as outras vem de probes/). Sem a build de macOS
 # da wt-iphone, a wt-main como antes
-if [ "${TARGET:-ios}" = ios ] && [ -x "$HOME/snx-lab/wt-iphone/build/macos/scarletnx" ]; then
+if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-iphone/build/macos/scarletnx" ]; then
     export SRC=$HOME/snx-lab/wt-iphone
     PROBES_BASE=$HERE/probes/ios
 fi
@@ -107,6 +126,7 @@ mkdir -p "$RODADAS"
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
 # alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
 alvo_nome() { case ${TARGET:-ios} in ios) echo iPhone ;; sim) echo 'simulador de iOS' ;; *) [ "${SNX_SW2:-0}" = 1 ] && echo 'Mac (Switch 2)' || echo Mac ;; esac; }
+[ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && alvo_nome() { echo 'iPhone (Switch 2)'; }
 # o titulo da janela do Terminal (Fernando, 2026-11-05): o caminho dos menus (SNX_TITULO, que os scripts de dentro
 # herdam), a rodada e a etapa. Vai direto ao tty, porque a saida passa pelo lib/hora.pl
 TITULO_JANELA=${SNX_TITULO:-} TITULO_RODADA=""

@@ -669,6 +669,27 @@ aplica_melhoria: M202: o commit falhou (index.lock exists), desfeito
 LINHAS
 ) > "$OUT/melhorias-trava.txt" 2>&1
 compara melhorias-trava "$OUT/melhorias-trava.txt" "$T/melhorias-trava.esperado.txt" || falhas=$((falhas + 1))
+# o alvo de cada passada (Switch 2 no iOS, revisao EGM 2026-11-06): lib/config.sh num HOME e num HERE de mentira, com o
+# common.sh de verdade. Confere as pastas, a trava, a base, a branch e os 240 s do Switch 2 no iOS, que o iPhone do
+# Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB
+FH=$OUT/home FHERE=$OUT/logcls
+mkdir -p "$FH/snx-lab/wt-iphone/build/macos" "$FHERE/testes"
+ln -s "$HOME/snx-lab/iphone" "$FH/snx-lab/iphone"
+: > "$FH/snx-lab/wt-iphone/build/macos/scarletnx"; chmod +x "$FH/snx-lab/wt-iphone/build/macos/scarletnx"
+ln -s "$HERE/lib" "$FHERE/lib"; ln -s "$HERE/pesado.sh" "$FHERE/pesado.sh"
+alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
+    ( export HOME=$FH TARGET=$1 SNX_SW2=$2; unset SNX_COMMIT_BRANCH SNX_COMMIT_WT SNX_IOS_SECS SRC PACKS
+      HERE=$FHERE; . "$FHERE/lib/config.sh" > /dev/null 2>&1
+      for v in RODADAS TESTE ACUM SRC MEU_LOCK ACEITOS_BRANCH ACEITOS_WT PROBES_BASE SNX_GENCHECK LAB_HOME; do
+          printf '%s %s=%s\n' "$1/$2" "$v" "$(eval "printf '%s' \"\${$v:-}\"" | sed "s#$FH#~#; s#$FHERE#.#")"
+      done
+      printf '%s secs=%s alvo=%s\n' "$1/$2" "$(secs_do_teste /nenhum)" "$(alvo_nome)" )
+}
+{ alvo ios 1; alvo ios 0; alvo macos 1
+  n=454557696   # 434 MB
+  echo "phone_put limite para 434 MB: $((30 + n / 2097152)) s ($(grep -c 't=$((30 + n / 2097152))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
+} > "$OUT/alvos.txt" 2>&1
+compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

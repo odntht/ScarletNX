@@ -13,6 +13,16 @@ if [ "${1:-}" = --after ]; then
     while kill -0 "$2" 2>/dev/null; do sleep 30; done
     shift 2
 fi
+# Switch 2 no iOS (a opcao 6 do menu, Fernando 2026-11-06): so jogos 04..., a base wt-switch2 e as rodadas
+# rodadas-ios-switch2 (lib/config.sh). A trava continua a .lock-ios, porque o iPhone e um so
+sw2=0 nsw2=0
+for g in "$@"; do is_sw2 "$(game_id "$g")" && nsw2=$((nsw2 + 1)); done
+if [ "$nsw2" -gt 0 ]; then
+    [ "$nsw2" -eq $# ] || { echo "testar-iphone.sh: nao misture jogos de Switch 1 e de Switch 2 na mesma passada"; exit 2; }
+    [ -z "${SNX_IOS_SEM_JIT:-}" ] || { echo "testar-iphone.sh: o Switch 2 no iOS roda so com JIT (sem SNX_IOS_SEM_JIT)"; exit 2; }
+    sw2=1
+fi
+export SNX_SW2=$sw2
 mkdir -p "$HERE/testes"
 espera_lock() {
     # mostra quem esta com o lock e ha quanto tempo, a cada 5 min (o app do Dock ficava em silencio, 2026-10-30)
@@ -38,13 +48,23 @@ espera_lock() {
 }
 espera_lock "$@"
 trap 'rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null' EXIT
-passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios
+passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios$([ "$sw2" = 1 ] && echo -sw2)
 mkdir -p "$passada"
 [ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 echo "passada iOS: $#: $*" | tee "$passada/passada.log"
 # a base da passada e a wt-iphone, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
-atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone (singapore)
+if [ "$sw2" = 1 ]; then
+    # a wt-switch2 segue a branch sw2 (nukualofa). Com a passada do Switch 2 no Mac rodando (testes/.lock-sw2), a base
+    # fica como esta: atualizar trocaria o SRC e o recompilador no meio daquela passada (revisao EGM, 2026-11-06)
+    if [ -d "$HERE/testes/.lock-sw2" ]; then
+        echo "a passada do Switch 2 no Mac roda ($(cat "$HERE/testes/.lock-sw2/dono" 2>/dev/null)): a wt-switch2 fica em $(git -C "$HOME/snx-lab/wt-switch2" log -1 --format=%h)" | tee -a "$passada/passada.log"
+    else
+        atualiza_sw2 "$passada/passada.log" || exit 1
+    fi
+else
+    atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone (singapore)
+fi
 "$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
 # status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa
@@ -65,7 +85,8 @@ for g in "$@"; do
     TARGET=ios "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
     rc=${PIPESTATUS[0]}
     # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
-    run=$(ls -1dt "$HERE"/rodadas-ios/*/ | head -1)
+    rod=rodadas-ios; [ "$sw2" = 1 ] && rod=rodadas-ios-switch2
+    run=$(ls -1dt "$HERE/$rod"/*/ 2>/dev/null | head -1)
     # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
     # o PAROU das 22:09 numa passada das 22:26
     [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }

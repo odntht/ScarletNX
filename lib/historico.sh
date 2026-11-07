@@ -73,7 +73,7 @@ painel_padrao() {   # segundos de uma etapa sem medida
 }
 painel_tempo() {   # painel_tempo ETAPA: os segundos previstos
     local t
-    t=$(awk -F'\t' -v p="$TARGET" -v e="$1" '$1 == p && $2 == e {print $3}' "$HERE/tempos.tsv" 2>/dev/null | tail -10 |
+    t=$(awk -F'\t' -v p="$TARGET${SNX_SW2:+$([ "$SNX_SW2" = 1 ] && echo -sw2)}" -v e="$1" '$1 == p && $2 == e {print $3}' "$HERE/tempos.tsv" 2>/dev/null | tail -10 |
         sort -n | awk '{v[NR] = $1} END {if (NR) print v[int((NR + 1) / 2)]}')
     printf '%s' "${t:-$(painel_padrao "$1")}"
 }
@@ -85,7 +85,7 @@ painel() {
     local e=$1 o_que=${2:-} depois=${3:-} agora fim s f falta="" n i nome
     agora=$(date +%s)
     if [ -n "$PAINEL_ETAPA" ] && [ -n "$PAINEL_T" ]; then
-        printf '%s\t%s\t%s\n' "$TARGET" "$PAINEL_ETAPA" $((agora - PAINEL_T)) >> "$HERE/tempos.tsv"
+        printf '%s\t%s\t%s\n' "$TARGET${SNX_SW2:+$([ "$SNX_SW2" = 1 ] && echo -sw2)}" "$PAINEL_ETAPA" $((agora - PAINEL_T)) >> "$HERE/tempos.tsv"
     fi
     PAINEL_ETAPA=$e PAINEL_T=$agora
     [ "$e" = fim ] && return 0
@@ -378,6 +378,11 @@ pendentes_na_base() {
 # codigo do jogo dentro (ios_sem_jit.sh), que roda sem JIT, sem StikDebug e sem VPN. O jogo em Mach-O vem da base
 # (recompilado so na base e na medida com o gancho pcs-at, que mudam o codigo do jogo)
 instala_app_ios() {
+    # o iPhone e um so: o app novo tira o da outra passada do iPhone (Switch 1 em rodadas-ios, Switch 2 em
+    # rodadas-ios-switch2). Ela le "desconhecido" e instala a base dela de novo (revisao EGM, 2026-11-06)
+    local outra=$HERE/rodadas-ios-switch2
+    [ "${SNX_SW2:-0}" = 1 ] && outra=$HERE/rodadas-ios
+    [ "$outra" != "$RODADAS" ] && [ -d "$outra" ] && echo desconhecido > "$outra/.app-ios"
     if [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
         SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull
         return
@@ -460,7 +465,7 @@ t_falha() {
 # secs_do_teste LOG: o tempo do jogo na etapa 10 do iPhone, pelo menos o dobro do tempo da falha de LOG (60 a 600 s). Em
 # 2026-11-02 dois patches deram MELHOROU em 71 e 77 s de jogo, e a base caia aos 70 s
 secs_do_teste() {
-    local tb s=60
+    local tb s=${SNX_IOS_SECS:-60}   # 240 no Switch 2 no iOS (lib/config.sh)
     tb=$(t_falha "$1")
     [ -n "$tb" ] && [ $((tb * 2)) -gt $s ] && s=$((tb * 2))
     [ $s -gt 600 ] && s=600
