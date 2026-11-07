@@ -104,21 +104,13 @@ sai na proxima vez que ele marca uma.
 - **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
-  - arquivo: feature.py
+  - arquivo: lib/experimentos.sh, feature.py (antes: feature.py)
   - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:12
   - mudanca: Guardar em features/estado/<id>.md o tempo de jogo e o footprint da morte da run de antes do passo 1. Em cada rodada, escrever na linha 4f esses dois valores ao lado dos valores da run da etapa 1 desta rodada.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
   - categoria: Script
-- **M166**, aberta: Quando o build do passo da feature falha, mandar o erro do compilador ao mesmo modelo e tentar o passo de novo uma vez na mesma rodada, em vez de terminar a rodada e esperar a seguinte.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_054914 (ios)
-  - arquivo: feature.py
-  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:13
-  - mudanca: No ramo em que o build do passo falha, ler as primeiras linhas de erro do log do build. Chamar o modelo de novo com o diff anterior e esses erros, e só gravar FALHOU se a segunda tentativa também não compila.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando o build do passo da feature falha, mandar o erro do compilador 
-  - categoria: Script
+  - tentativas: 2 (a ultima: feature.py: SyntaxError: invalid syntax)
 - **M167**, aberta: Gravar o erro do build no arquivo de estado da feature, para o modelo da rodada seguinte receber a causa da falha do mesmo passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_054914 (ios)
@@ -1229,4 +1221,31 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar uma função que, quando o diário do aviso passa de um limite (por exemplo 20 tentativas sem patch testado), escreve um arquivo local issue-rascunho.md com o texto do aviso, o jogo, a plataforma, os lugares do último plano, os problemas da checagem e as causas de sem patch. Escrever no relatório o caminho desse arquivo e marcar o aviso como 'decidir:'. Não publicar nada no tracker sem confirmação de uma pessoa.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
+  - categoria: Script
+- **M309**, aberta: Quando a rodada para depois do primeiro gerador, o relatório deve dizer por que os outros geradores do nível não foram chamados.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:12
+  - mudanca: No laço dos geradores, ao sair antes do último modelo do nível, gravar no relatorio.md uma linha com os modelos que não rodaram e a condição que encerrou o laço. Exemplos de condição: limite de tempo, regra de desistência ou erro. Se o laço não tem saída antecipada, chamar os geradores que faltam.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a rodada para depois do primeiro gerador, o relatório deve dize
+  - categoria: Script
+- **M310**, aberta: Guardar o resultado da busca de issues parecidas com a chave do objetivo e reusá-lo nas rodadas seguintes com o mesmo aviso, em vez de buscar de novo e mandar as mesmas dicas fracas em cada uma das 31 tentativas.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:9
+  - mudanca: Gravar em cache as issues achadas, com a chave jogo+plataforma+texto do aviso e a data da última atualização das issues. Na rodada seguinte com a mesma chave, ler do cache e marcar na linha 3i que as dicas são repetidas, para o planejador saber que elas já falharam em rodadas anteriores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o resultado da busca de issues parecidas com a chave do objeti
+  - categoria: Script
+- **M311**, aberta: A linha do objetivo deve dizer quantas vezes o aviso aparece no game.log desta run, e a rodada deve terminar como resolvida se o aviso não aparece.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:7
+  - mudanca: Antes de fixar o objetivo, contar as ocorrências do texto do aviso no game.log da etapa 1 e escrever esse número na linha do objetivo. Se o número for 0, encerrar a rodada com a mensagem 'aviso sumiu' em vez de chamar o planejador e os geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do objetivo deve dizer quantas vezes o aviso aparece no game.l
   - categoria: Script

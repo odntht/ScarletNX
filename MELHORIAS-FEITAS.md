@@ -801,3 +801,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o passo da feature deve gravar a resposta bruta do modelo num arquivo 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:279. O nome `resp=$est-passo$n-resposta.txt` não tem o gerador, então cada gerador do mesmo passo grava por cima da resposta do anterior, e a linha 4f dos geradores de antes cita a resposta errada. **Por que acontece:** 1. `geradores_do_nivel` (`lib/experimentos.sh:205`))
+- **M166**, feita (commit cce522e, pelo pipeline): Quando o build do passo da feature falha, mandar o erro do compilador ao mesmo modelo e tentar o passo de novo uma vez na mesma rodada, em vez de terminar a rodada e esperar a seguinte.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:13
+  - mudanca: No ramo em que o build do passo falha, ler as primeiras linhas de erro do log do build. Chamar o modelo de novo com o diff anterior e esses erros, e só gravar FALHOU se a segunda tentativa também não compila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o build do passo da feature falha, mandar o erro do compilador 
+  - categoria: Script
