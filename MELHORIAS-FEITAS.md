@@ -810,3 +810,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o build do passo da feature falha, mandar o erro do compilador 
   - categoria: Script
+- **M168**, feita (commit 9f52bf4, pelo pipeline): A linha do relatório de um passo que falha no build deve citar o primeiro erro do compilador e o caminho do log do build.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054914 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-ios/2026-11-05_054914/relatorio.md:13
+  - mudanca: Trocar o texto fixo 'o build falhou' pela primeira linha 'error:' do log do build, com arquivo e linha. Acrescentar o caminho do arquivo de log do build no fim da linha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do relatório de um passo que falha no build deve citar o prime
+  - categoria: Script
