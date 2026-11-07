@@ -813,3 +813,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
   - categoria: Script
+- **M313**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The give-up path exists but never runs for this game. Game ID title-id-C does not match '01[0-9A-F]{11}000' in historico(), lib/historico.sh:132, so idnow is empty. With idnow empty, level 3 ski): Parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugares do plano, termina sem patch em 2 rodadas seguidas, e passar para o próximo objetivo, porque a passada exploratória girou 7 rodadas e ~45 geradores sem nenhum patch.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140 até 2026-11-06_211721 (relatorio.md: PROXIMA nivel 1 -> 2 -> 3 -> 1 de novo)
+  - mudanca: No fim da rodada, gravar no diário a chave aviso+lugares do plano. Se a mesma chave terminou sem patch na rodada anterior, marcar o aviso como 'precisa de humano' no diário e escolher o próximo aviso, ou o fps, como objetivo. No modo exploratório, isso também vale, e a passada só para quando não sobra objetivo.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugare
+  - categoria: Script
