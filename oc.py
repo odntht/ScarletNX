@@ -52,11 +52,15 @@ MAIS2 = ["groq/openai/gpt-oss-120b", "groq/qwen/qwen3.8-27b", "tokenharbor/deeps
 # 2026-11-06: Pollinations with a key (enter.pollinations.ai, "Quest pollen only"). These 5 answered a short probe
 POLLINATIONS = ["pollinations/moonshotai/kimi-k3", "pollinations/z-ai/glm-5.3", "pollinations/deepseek/deepseek-v4.1-flash",
                 "pollinations/community/YoannDev90/nvidia-mistral-large-4-1t-a52b:free", "pollinations/openai/gpt-oss-20b"]
+# 2026-11-07: AIHubMix (aihubmix.com), free models with no top-up. 5 RPM, 100 to 500 requests a day for each model.
+# These 5 answered a short probe. kimi-for-coding-free refuses an account with no top-up
+AIHUBMIX = ["aihubmix/coding-glm-5.3-free", "aihubmix/coding-kimi-k3-free", "aihubmix/coding-minimax-m3-free",
+            "aihubmix/coding-glm-5.3-flash-free", "aihubmix/nemotron-3-ultra-550b-a55b-free"]
 # 2026-11-07: ShareLLM (an unofficial relay), on its "Free" route. These 4 answered a short probe. Its free bonus is
 # only $0.015 each 5 hours (about 300 short calls), so it comes last
 SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/step-5", "sharellm/Ling-3.1-flash"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + SHARELLM
+FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM
 
 
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
