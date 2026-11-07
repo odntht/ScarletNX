@@ -195,6 +195,9 @@ def diff_of(e, files, erro=""):
     # the round that made the entry: the end of its report and of its .err files. Without them the model gave SKIP to
     # entries on the time of a step ("the files do not show what step 7 waited for", M084, 2026-11-04)
     user += round_context(e.get("rodada", ""))
+    antes = falha_antes(e)
+    if antes:  # 2026-11-07: without the reason, the second try made the same defect again
+        user += "\n\nA try before was undone for this reason. Do not make the same defect:\n%s" % antes
     if erro:  # the second try: the blocks before did not apply
         user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
     # with tools (2026-11-04): with only the text of the named files, Opus gave SKIP to 8 of 10 entries for a
@@ -203,7 +206,7 @@ def diff_of(e, files, erro=""):
     tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
              "helpers and the files that the scripts write before you answer.")
     text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files),
-                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE)
+                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE, so_claude=bool(antes))
     if not text:
         raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
     print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
@@ -213,6 +216,16 @@ def diff_of(e, files, erro=""):
     if text.strip().startswith("MOVE:"):
         raise Move(text.strip()[5:].split("\n")[0])
     return blocks_to_diff(text, files)
+
+
+def falha_antes(e):
+    """The reason of the last failed try of entry e (its "tentativas:" field), or ""."""
+    t = e.get("tentativas", "")
+    return t.split("a ultima:", 1)[1].strip().rstrip(")") if "a ultima:" in t else ""
+
+
+assert falha_antes({"tentativas": "1 (a ultima: revisao: PROBLEM: x)"}) == "revisao: PROBLEM: x"
+assert falha_antes({}) == "" and falha_antes({"tentativas": "0"}) == ""
 
 
 class Skip(Exception):

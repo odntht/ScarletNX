@@ -373,8 +373,9 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
 
 
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
-               skip=(), settings=None):
-    """The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
+               skip=(), settings=None, so_claude=False):
+    """so_claude: go to Opus directly (the second try of aplica_melhoria.py, 2026-11-07: the patch of a model with
+    no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
     the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
     raises on an answer that the caller cannot use, and the next one answers. Opus gets claude_user in place of user
     (with tools, it can read the folder). The answer of Opus goes through check too, and a failed check is no answer.
@@ -384,10 +385,12 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     import json, urllib.request, memoria_mac
     global _ONLINE_FALHOU
     _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
-    text, who = online_primeiro(local, system, user, check=check, skip=skip)
+    text, who = (None, None) if so_claude else online_primeiro(local, system, user, check=check, skip=skip)
     if text:
         return text, who
-    if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
+    if so_claude:
+        print("# a tentativa antes falhou: pergunta o Opus direto", file=sys.stderr)
+    elif memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
         body = {"model": local, "stream": False, "think": False,
                 "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 4096},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
