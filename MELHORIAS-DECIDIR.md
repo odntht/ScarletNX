@@ -504,3 +504,22 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-lista2-outros
   - categoria: Script
+
+- **M560**, aberta: decidir: investigar a pausa de ~80 s do processo inteiro no iPhone com o JIT (StikDebug) ligado, logo depois do primeiro quadro
+  - data: 2026-11-07
+  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e)
+  - arquivo: nenhum do pipeline (ScarletNX: src/common/cpu/recompiler/llvm/code_loader.c ios_arena, src/nx/runtime/guest_jit.c)
+  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log (6,8 s a 100,8 s) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log (22,4 s a 100,5 s)
+  - mudanca: Nas duas corridas o log de 1 s ficou mudo por ~78 s, e a CPU do app subiu 0,14 s em 82 s: o processo inteiro parou, com 0 submissoes de GPU. Em 11-06 o JIT nao ligou e o jogo chegou a 10 fps aos 9 s. Hipotese, nao provada: o debugger (brk #0xf00d do JIT em runtime, 4 threads, 52 pcs na fila) para o processo. Medir: uma corrida com jit_threads no minimo ou sem a fila, e o horario de cada pedido ao debugger.
+  - origem: sessao Claude Code (amarillo)
+  - chave: sessao:ios-jit-pausa-80s
+  - categoria: iOS
+- **M561**, aberta: decidir: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, que leva ao jetsam
+  - data: 2026-11-07
+  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e, com a main de 11-07 e os PRs #1267 e #1268)
+  - arquivo: nenhum do pipeline (ScarletNX: src/nx/gpu/vk/, staging e VMA)
+  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log:72704 (3737 para 4077 MiB) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log:71590 (3590 para 4020 MiB)
+  - mudanca: Nas duas corridas o footprint subiu de ~3,7 para ~4,05 GiB em 1 a 2 s (Metal +300 MiB, VMA de 755 para 1025 MiB) e o iOS matou o app. Achar quem pede os blocos novos do VMA nesse segundo (staging, render targets ou texturas) com os logs de log=2, e comparar com as corridas de 11-06 (3,6 a 4,2 GiB, morte de 50 a 58 s).
+  - origem: sessao Claude Code (amarillo)
+  - chave: sessao:ios-game-A-pico-ready
+  - categoria: iOS
