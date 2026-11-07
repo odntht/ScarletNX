@@ -46,7 +46,7 @@ jogos=("$@")
 if [ ${#jogos[@]} -eq 0 ]; then
     # cada jogo base (v0) dos NSPs de $GAMES. Os que ja tem codigo de macOS vao primeiro: comecam sem recompilar
     prontos=() novos=()
-    for id in $(ls "$GAMES" | sed -nE 's/.*\[(01[0-9A-Fa-f]{11}000)\]\[v0\].*/\1/p' | tr a-f A-F | sort -u); do
+    for id in $(ls "$GAMES" | sed -nE 's/.*\[(0[14][0-9A-Fa-f]{11}000)\]\[v0\].*/\1/p' | tr a-f A-F | sort -u); do
         if [ -f "$DATA/recompiled/$id/${id}_code.so" ]; then prontos+=("$id"); else novos+=("$id"); fi
     done
     jogos=(${prontos[@]+"${prontos[@]}"} ${novos[@]+"${novos[@]}"})

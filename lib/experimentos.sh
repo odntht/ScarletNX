@@ -72,7 +72,7 @@ experimentos_da_falha() {
     for v in "$RODADAS"/*/; do
         [ "${v%/}" = "$RUN" ] && continue
         [ -s "${v}tentativas.txt" ] && mesma_plat "${v%/}" &&
-            [ "$(grep -m1 -oE '01[0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "${idnow:-$gid}" ] &&
+            [ "$(grep -m1 -oE '0[14][0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "${idnow:-$gid}" ] &&
             velhas="$velhas ${v}tentativas.txt"
     done
     exec 3< "$f"

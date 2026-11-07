@@ -76,7 +76,7 @@ goal = read("objetivo.txt") or "falha"
 platform = "macOS" if target == "macos" else "iOS"
 # a title ID is no better than a name in a commit (CLAUDE.md, Git)
 def clean(t):
-    return re.sub(r"\b01[0-9A-Fa-f]{14}\b", "the game", t)
+    return re.sub(r"\b0[14][0-9A-Fa-f]{14}\b", "the game", t)
 line = clean(read("alvo-linha.txt") or read("alvo.txt"))
 short = re.sub(r"\b[0-9a-f]{8,}\b", "", line.split("] ", 1)[-1] if line.startswith("[") else line)
 short = re.sub(r"\s+", " ", re.sub(r"\(\s*\)", "", short)).strip()

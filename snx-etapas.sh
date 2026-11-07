@@ -136,7 +136,7 @@ plataforma() {
         if [ "$onde" = 8 ]; then
             local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
-            info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do Opus, mais uns 2 min do teste."
+            info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local, depois o Opus), mais uns 2 min do teste."
             # a categoria de cada entrada (categoria.py, Fernando 2026-11-06): o script em si ou uma plataforma
             for c in "${cats[@]}"; do
                 contas+=("$c ($(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md") abertas)")

@@ -696,7 +696,7 @@ if FALLBACK:
 # no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
 # Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
 # title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
-SPECIAL = re.compile(r"specific game|this game|this title|for the game only|\b01[0-9A-Fa-f]{14}\b", re.I)
+SPECIAL = re.compile(r"specific game|this game|this title|for the game only|\b0[14][0-9A-Fa-f]{14}\b", re.I)
 for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps", []))]:
     m = SPECIAL.search(str(text))
     if m:

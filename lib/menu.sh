@@ -44,7 +44,7 @@ pausa() { [ -n "$AUTO" ] && return 0; read -r -p "${D}Enter pra voltar ao menu${
 escolhe_jogo() {
     local nomes=() ids=() f n id
     while IFS= read -r f; do
-        id=$(basename "$f" | sed -nE 's/.*\[(01[0-9A-Fa-f]{14})\].*/\1/p' | tr a-f A-F)
+        id=$(basename "$f" | sed -nE 's/.*\[(0[14][0-9A-Fa-f]{14})\].*/\1/p' | tr a-f A-F)
         case $id in *000) ;; *) continue ;; esac
         case " ${ids[*]:-} " in *" $id "*) continue ;; esac
         n=$(basename "$f" | sed -E 's/ *\[.*//')
