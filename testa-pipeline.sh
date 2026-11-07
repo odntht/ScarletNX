@@ -690,6 +690,26 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
   echo "phone_put limite para 434 MB: $((30 + n / 2097152)) s ($(grep -c 't=$((30 + n / 2097152))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
+# o desenho de uma issue (feature.py desenho-issue, plano issues-option.md revisao 4, fase 2), sem modelo: as respostas
+# vem de uma pasta (1.txt, 2.txt, ...). NENHUM sai com 3, o JSON decisao com 5, uma linha de chave com 6, e o caso ok
+# faz o desenho de 2 passos, as 3 revisoes e o desenho de novo
+if [ -d "$T/rodada-issue" ]; then
+    casos=$((casos + 1))
+    for c in nenhum decisao ok chave; do
+        I=$OUT/id-$c; rm -rf "$I"; mkdir -p "$I/run"
+        cp "$HERE/feature.py" "$HERE/oc.py" "$HERE/seguro.py" "$HERE/regras.py" "$HERE/memoria.py" "$I/"
+        md=$T/rodada-issue/issue.md; [ -f "$T/rodada-issue/$c/issue.md" ] && md=$T/rodada-issue/$c/issue.md
+        echo "== $c"
+        SNX_FEATURE_RESPOSTA=$T/rodada-issue/$c python3 -I -B "$I/feature.py" desenho-issue 901 "$md" "$I/run" "$T/rodada-blocos" 2> /dev/null
+        echo "saida: $?"
+        [ -f "$I/run/feature-fim.txt" ] && echo "fim: $(cat "$I/run/feature-fim.txt")"
+        if [ -f "$I/features/estado/i901.md" ]; then
+            sed -E 's/^- [0-9-]+ [0-9:]+ /- DATA /' "$I/features/estado/i901.md"
+            grep '^## ' "$I/features/estado/i901-revisao.md"
+        fi
+    done > "$OUT/issue-desenho.txt" 2>&1
+    compara issue-desenho "$OUT/issue-desenho.txt" "$T/issue-desenho.esperado.txt" || falhas=$((falhas + 1))
+fi
 # a opcao "Issues abertas" (plano issues-option.md revisao 4, fase 1): o --teste de cada script, com caches falsos numa
 # pasta temporaria (SNX_ISSUES_DIR), sem gh e sem modelo
 for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.py; do
