@@ -85,6 +85,18 @@ HANG = _scan.get("outcome") == "hang" and bool(_scan.get("hang"))
 CHECK = os.path.expanduser(os.environ.get("SNX_GENCHECK") or "~/snx-lab/wt-gencheck")
 inv = json.load(open(os.path.join(run, "investigacao.json")))
 needed = inv.get("values_needed") or []
+# 2026-11-07: in 29 rounds of a load stall the investigator gave no value, and the plan said in "missing" which measure
+# confirms it. 6b never ran, and 8 generators a round wrote fixes for a guess that each reviewer refused. Now the plan's
+# missing text and its places are the values to measure
+_pp = os.path.join(run, "plano.json")
+plan = json.load(open(_pp)) if os.path.exists(_pp) else {}
+places = [p for p in plan.get("places") or [] if isinstance(p, dict) and p.get("file")]
+FROM_PLAN = not needed and bool(str(plan.get("missing") or "").strip())
+if FROM_PLAN:
+    needed = ["what the plan says that it does not know: " + " ".join(str(plan["missing"]).split())[:1500]] + [
+        "whether %s (%s, lines %s to %s) runs, and when: before the failure and after the game stops progressing, "
+        "with its arguments" % (p.get("signature") or p.get("place"), p["file"], p.get("first"), p.get("last"))
+        for p in places[:4]]
 if not needed:
     sys.exit("no values needed")
 
@@ -113,6 +125,14 @@ if HANG:
         _lines = read(os.path.join(src, _path)).split("\n")
         _parts.append("%s, lines %d to %d (the handler of %s):\n%s" % (
             _path, max(1, _at - 5), min(len(_lines), _at + 60), _name, "\n".join(_lines[max(0, _at - 6):_at + 60])))
+    source = "\n\n".join(_parts + ["src/nx/memory/mem.h:\n" + read(os.path.join(src, "src/nx/memory/mem.h"), 5000)])
+if FROM_PLAN and not HANG:
+    # the code of the plan's places: a probe for "does this place run" goes there, not in crash.c
+    _parts = []
+    for p in places[:4]:
+        _lines = read(os.path.join(src, p["file"])).split("\n")
+        _a, _b = max(1, int(p.get("first") or 1) - 30), min(len(_lines), int(p.get("last") or 1) + 30)
+        _parts.append("%s, lines %d to %d:\n%s" % (p["file"], _a, _b, "\n".join(_lines[_a - 1:_b])))
     source = "\n\n".join(_parts + ["src/nx/memory/mem.h:\n" + read(os.path.join(src, "src/nx/memory/mem.h"), 5000)])
 
 # the log lines near the crash (Fernando, 2026-11-05): the crash report and the probes that ran tell the model what is
@@ -157,6 +177,10 @@ logs nothing. Each 15 s with no new frame, the thread report (kernel_dump_thread
 guest thread. The SVC handlers below run on the guest thread that calls the SVC, with its KThread t. Put the probe in
 the thread report or in these handlers. GP(addr) gives the host pointer of a game address, and mem_query(addr, &block)
 tells if that memory is mapped and readable.""" if HANG else
+    """The game does not crash. It keeps running, but it stops progressing (for example a load that does not end), so
+no crash report runs, and a probe in crash.c logs nothing. Put the probe in the code of the places below. The log
+gives the time of each line. A place can run hundreds of times a second, so log a count and the last arguments at most
+one time each second, and log the first call. A probe that never prints shows that the place does not run.""" if FROM_PLAN else
     """The crash report (crash_report in crash.c) runs on the crashing game thread. It has the thread t, and t->cpu.x[0..30]
 holds the game's registers at the crash. GP(addr) gives the host pointer of a game address, and mem_query(addr, &block)
 tells if that memory is mapped and readable. The recompiled game code calls no runtime function at the entry of a game

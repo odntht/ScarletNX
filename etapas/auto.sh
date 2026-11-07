@@ -439,7 +439,9 @@ PY
         rel "5b. investigacao com os valores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
         # 6b: o que a investigacao ainda pede vira uma probe nova, escrita por um modelo gratis do opencode
         # (write_probe.py, opcao C do Fernando, 2026-10-30). Uma probe nova por rodada, e a medicao roda de novo com ela
-        if [ ! -e "$RUN/probe-auto.txt" ] && python3 -I -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('values_needed') else 1)" "$RUN/investigacao.json"; then
+        # 2026-11-07: tambem quando o investigador nao pede nada, mas o "missing" do plano pede uma medicao. Em 29
+        # rodadas de um loading stuck a 6b nunca rodou, e os geradores escreveram fixes para um palpite
+        if [ ! -e "$RUN/probe-auto.txt" ] && python3 -I -c "import json,os,sys;p=os.path.join(sys.argv[2],'plano.json');sys.exit(0 if json.load(open(sys.argv[1])).get('values_needed') or (os.path.exists(p) and str(json.load(open(p)).get('missing') or '').strip()) else 1)" "$RUN/investigacao.json" "$RUN"; then
             local nova rc
             nova=$(python3 -I "$HERE/write_probe.py" "$RUN" "$SRC" "$cat" 2>> "$RUN/probe-auto.err"); rc=$?
             printf '%s\n' "$nova" > "$RUN/probe-auto.txt"
@@ -840,19 +842,23 @@ PY
     )
     status=$?
     # no teste exploratorio, um PAROU (a VPN, um modelo que nao respondeu, o iPhone bloqueado) tenta de novo, ate 3
-    # seguidos: a passada roda a noite inteira. A 3a parada seguida encerra, porque a causa e fixa
+    # seguidos: a passada roda a noite inteira. A 4a parada seguida encerra, porque a causa e fixa
     if [ -n "${SNX_EXPLORA:-}" ] && [ $status -eq 1 ]; then
         paradas=$((${paradas:-0} + 1))
-        if [ $paradas -lt 3 ]; then
-            aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em 2 min."
-            sleep 120
+        # 2026-11-07: uma queda do Wi-Fi as 03:16 deu 3 paradas em 20 min, e a passada acabou ate as 09:35. A espera
+        # cresce (2, 10 e 30 min), e so a 4a parada seguida encerra
+        if [ $paradas -lt 4 ]; then
+            local espera
+            espera=$(case $paradas in 1) echo 2 ;; 2) echo 10 ;; *) echo 30 ;; esac)
+            aviso "Teste exploratorio: a rodada parou ($paradas seguida(s)). Tento de novo em $espera min."
+            sleep $((espera * 60))
             # o app do iPhone pode ser o da etapa 9 de antes (sem o autorun, 2026-11-01 00:46): o da base vai de novo
             if [ "$TARGET" = ios ]; then
                 instala_base_ios "$SRC" "$acum" || aviso "O app da base nao instalou de novo ($RODADAS/base-instalada.txt)."
             fi
             status=3
         else
-            erro "Teste exploratorio: 3 paradas seguidas. Encerro a passada (veja o relatorio.md da ultima rodada)."
+            erro "Teste exploratorio: 4 paradas seguidas. Encerro a passada (veja o relatorio.md da ultima rodada)."
         fi
     else
         paradas=0
