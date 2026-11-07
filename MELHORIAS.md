@@ -1701,3 +1701,39 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
   - chave: sessao:sw2-ios-427
   - categoria: iOS
+- **M428**, aberta: Um probe de lab com LOG_LIMIT(3000) enche nos primeiros segundos e nao cobre o momento do bug
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: probes/ (os .patch), write_probe.py
+  - evidencia: worcester/.context/za60/xfb-bad/probe-xfb.txt: 6000 linhas ate a linha 59593 de 61912, antes da primeira linha de stats. A explosao veio perto de 138 s.
+  - mudanca: Um probe de lab loga sempre os eventos raros (falha, limite 0, os casos que a hipotese pede) e 1 em N do resto, com o contador ao lado. O write_probe.py gera esse formato, e o README de probes/ diz a regra.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-428
+  - categoria: MacOS
+- **M429**, aberta: O relatorio da opcao 7 nao ve modelos quebrados (triangulos gigantes): so fps, footprint e o sinal
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: etapas/teoria.sh, teorias.py
+  - evidencia: teorias/game-A-xfb-stores-cpu-writes.txt: o bug do #1306 so aparece nas screenshots. As capturas da janela mostraram so a tela de shaders (worcester, 2026-11-06), e --shot_every=300 deu as do jogo.
+  - mudanca: Com o campo novo 'screenshots: 300', cada corrida roda com --shot_every e o relatorio junta um grid.png por corrida. Uma comparacao simples com a base (fracao de pixels de cor chapada) marca as corridas suspeitas.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-429
+  - categoria: MacOS
+- **M430**, aberta: O roteiro game-A-explore deriva entre corridas e muda o caminho da caminhada
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: roteiros/game-A-explore.ini, lib/jogar.sh
+  - evidencia: worcester, 2026-11-06: em xfb-bad3 o jogo escolheu outra aparencia do personagem nos primeiros menus, e a rota nao foi a mesma de xfb-bad2.
+  - mudanca: Esperar um marco da tela (os .marcos) antes de cada toque do menu de personagem, em vez de um tempo fixo. Ou comecar de um save ja pronto na cidade.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-430
+  - categoria: MacOS
+- **M431**, aberta: Um intervalo sem a linha resources: no log do iPhone e o app suspenso, e nao um travamento do jogo
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: sistema_ios.py, travamento.py
+  - evidencia: singapore .context/za60/2026-11-06_2237-game-A-xfb-good-ios.log: nenhuma linha de 29 s a 103 s (as linhas resources saem a cada 1 s). Antes disso, 'No new frame for 15 seconds' e o dump das threads. O jogo voltou sozinho a 10 fps. Foi a primeira corrida com o StikDebug.
+  - mudanca: Quando as linhas resources param por mais de 5 s e voltam, o relatorio diz 'app suspenso por N s' e nao conta o travamento. O dump de 'No new frame' dentro desse intervalo nao vira dica.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-431
+  - categoria: iOS

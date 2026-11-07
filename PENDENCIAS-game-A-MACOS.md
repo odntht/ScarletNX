@@ -35,10 +35,27 @@ A lista abaixo fica como registro de cada ideia.
    calibrados) antes de usar ele para achar as quedas que sobram.
 4. A barreira de fragmento do jogo (method_barrier kind 0, `renderer.c`) encerra de 36 a 54% dos render passes, até
    num menu parado (cerca de 53 por frame). Ordenar dentro do pass em vez de encerrar.
-5. As PRs do Aogo no iPhone: medir a memória da cutscene com #1267 e #1268 (handoff para a singapore em
-   `worcester/.context/za60/HANDOFF-singapore-iphone.md`, ainda não enviado: a sessão não estava aberta).
+5. FEITO em 2026-11-06 (singapore, branch iphone): nenhuma variante de #1267 e #1268 passa da primeira cutscene no
+   iPhone (kill a 50-58 s, 3,6 a 4,2 GiB). Resultado em `worcester/.context/za60/RESULTADO-singapore-iphone.md`.
 6. Um driver por cena no macOS: o KosmicKrisp ganha na cutscene (55 contra 2 fps), o MoltenVK ganha na estação
    (48-52 contra 27). Ver se dá para escolher por jogo.
+
+
+## PR #1306 (singapore, branch iphone, 2026-11-07)
+
+7. Push do `ccdbc204a` no #1306 (fork `vk-xfb-stores`, sem force), depois do build e do ctest do `~/snx-lab/wt-pr-xfb`.
+   Atualizar o corpo do PR: o fix da memória de controle saiu e é um limite conhecido. Rascunho de comentário com os
+   resultados do Mac e do iPhone, para o Fernando aprovar.
+8. O `d9f38d258` quebra os modelos em 3 de 4 caminhadas no MoltenVK. Sem as gravações da CPU na memória de controle
+   (`xfb_control_stores`), 2 de 2 inteiras. Mais corridas: `teorias/game-A-xfb-stores-cpu-writes.txt` (opção 7). Depois,
+   achar por que a gravação quebra (página da GPU? o jogo lê os contadores?) e trazer de volta A3 a A6 do review
+   (`singapore/.context/egm/review-1306-1307.md`).
+9. iPhone com o `ccdbc204a` + probes: kill aos 146,6 s, pico 3723 MiB, só Begin e End. Falta o Fernando dizer se os
+   personagens apareceram inteiros na cutscene.
+10. O processo ficou parado 74 s no boot no iPhone com o StikDebug (de 29 a 103 s do log). Ver se repete sem o
+   StikDebug. M431 no MELHORIAS.md.
+11. Perguntas abertas do #1307: a troca de `.item` por `.data` no `Frontend.swift:56`, e se as linhas de lifecycle
+   voltam a mostrar o estado do menu.
 
 ## Regras que esta tarde ensinou
 
