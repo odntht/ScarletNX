@@ -17,7 +17,7 @@ TITULOS = {"feita": "# Melhorias feitas\n\nAs entradas feitas do MELHORIAS.md, q
            "descartada": "# Melhorias descartadas\n\nAs entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move "
                          "para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.\n\n",
            "decidir": "# Melhorias a decidir\n\nAs entradas abertas que comecam com \"decidir\". Elas esperam o Fernando: a "
-                      "opcao 9 do menu, \"Decidir melhorias\" (decidir.py), da as abordagens e volta a escolhida para o "
+                      "opcao 10 do menu, \"Decidir melhorias\" (decidir.py), da as abordagens e volta a escolhida para o "
                       "MELHORIAS.md.\n\n"}
 
 

@@ -107,11 +107,12 @@ plataforma() {
             "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
             "Switch 2 no iOS  -  automatico (testar-iphone.sh, 10 fps, qualidade minima, 240 s por execucao)" \
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
+            "Issues abertas  -  automatico (testar-issues.sh: as issues do GitHub por plataforma, o plano EGM, os passos, o teste e um commit local)" \
             "Ideias e testes  -  ideias, coisas a fazer e a testar, cada uma com as suas variantes (testar-teorias.sh, so o relatorio)" \
-            "Melhorias do pipeline  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
+            "Melhorias e pendencias  -  aplicar as entradas abertas do MELHORIAS.md (melhorias-todas.sh)" "Sair"
         local onde=$ESCOLHA script
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
-        5) titulo_mais SW2 ;; 6) titulo_mais "SW2 iOS" ;; 7) titulo_mais PRs ;; 8) titulo_mais Ideias ;; 9) titulo_mais Melhorias ;; esac
+        5) titulo_mais SW2 ;; 6) titulo_mais "SW2 iOS" ;; 7) titulo_mais PRs ;; 8) titulo_mais Issues ;; 9) titulo_mais Ideias ;; 10) titulo_mais Melhorias ;; esac
         case $onde in 2 | 3 | 4) escolhe_jogo || continue; escolhe_loop ;; 5 | 6) escolhe_jogo_sw2 || continue; escolhe_loop ;; esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 7 ]; then
@@ -135,9 +136,65 @@ plataforma() {
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-prs.sh" "$alvo" "$JOGO" $lista
             pausa; continue
         fi
+        # Fernando, 2026-11-06: as issues abertas do GitHub, por categoria de plataforma (plano issues-option.md
+        # revisao 4). O menu le so o cache (issues_plataforma.py lista), e testar-issues.sh classifica as novas
+        if [ "$onde" = 8 ]; then
+            local icats=() iconts=() irodas=() inums=() ic ik ir ins ilinhas=() i
+            while IFS=$'\t' read -r ic ik ir ins; do icats+=("$ic"); iconts+=("$ik"); irodas+=("$ir"); inums+=("$ins"); done \
+                < <(python3 -I "$HERE/issues_plataforma.py" lista)
+            [ ${#icats[@]} -gt 0 ] || { aviso "Nenhuma issue com categoria (issues/categorias.json)."; pausa; continue; }
+            for i in "${!icats[@]}"; do
+                ilinhas+=("${icats[$i]} (${iconts[$i]} issues)$([ "${irodas[$i]}" = nao ] && printf ' (nao roda aqui)')")
+            done
+            menu "Qual categoria?" "${ilinhas[@]}" "Voltar"
+            [ "$ESCOLHA" -le ${#icats[@]} ] || continue
+            i=$((ESCOLHA - 1))
+            [ "${irodas[$i]}" = sim ] || { aviso "${icats[$i]}: uma plataforma desta categoria nao roda neste lab."; pausa; continue; }
+            local icat=${icats[$i]} ilista=${inums[$i]} iplats=() p
+            menu "Quais issues?" "Uma (escolho da lista)" "Todas da categoria (da mais nova para a mais velha)" "Voltar"
+            case $ESCOLHA in
+            1) local ins2=() its=() itit n iab
+               iab=$(python3 -I "$HERE/issues.py" abertas 2>/dev/null)
+               for n in $ilista; do
+                   itit=$(printf '%s\n' "$iab" | awk -F'\t' -v n="$n" '$1 == n {print $4}')
+                   ins2+=("$n"); its+=("#$n ${itit:-?}")
+               done
+               menu "Qual issue?" "${its[@]}" "Voltar"
+               [ "$ESCOLHA" -le ${#ins2[@]} ] || continue
+               ilista=${ins2[$((ESCOLHA - 1))]} ;;
+            2) ;;
+            *) continue ;;
+            esac
+            menu "Como rodar?" "Automatico (todas em seguida)" "Confirmar cada uma (rodar, pular ou parar)" "Voltar"
+            local imodo
+            case $ESCOLHA in 1) imodo=auto ;; 2) imodo=confirma ;; *) continue ;; esac
+            if [ "$icat" = Qualquer ]; then
+                menu "Onde testar?" "macOS" "Switch 2 (no Mac)" "Simulador de iOS" "iPhone" "Voltar"
+                case $ESCOLHA in 1) iplats=(macos) ;; 2) iplats=(sw2) ;; 3) iplats=(sim) ;; 4) iplats=(ios) ;; *) continue ;; esac
+            else
+                local inome
+                for p in macos sw2 sim ios; do
+                    case $p in macos) inome=macOS ;; sw2) inome=SW2 ;; sim) inome=Simulador ;; ios) inome=iOS ;; esac
+                    case " + $icat + " in *" + $inome + "*) iplats+=("$p") ;; esac
+                done
+            fi
+            local iargs=() ok_jogos=1
+            SEM_SENHA="" SEM_JIT=""
+            for p in "${iplats[@]}"; do
+                info "O jogo para $p:"
+                if [ "$p" = sw2 ]; then escolhe_jogo_sw2 || { ok_jogos=""; break; }; else escolhe_jogo || { ok_jogos=""; break; }; fi
+                iargs+=("$p=$JOGO")
+                [ "$p" = ios ] && escolhe_senha
+            done
+            [ -n "$ok_jogos" ] || continue
+            info "Cada issue leva de 1 a 3 h por plataforma (o desenho EGM, os passos nos 3 niveis, o build e o jogo). Limite: ${SNX_ISSUES_MAX:-10} issues ou ${SNX_ISSUES_HORAS:-8} h."
+            # shellcheck disable=SC2086
+            SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-issues.sh" "$imodo" "${iargs[@]}" -- $ilista
+            pausa; continue
+        fi
         # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py: opencode, o local, depois o Opus), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
-        if [ "$onde" = 9 ]; then
+        if [ "$onde" = 10 ]; then
             local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
             info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local, depois o Opus), mais uns 2 min do teste."
@@ -182,7 +239,7 @@ plataforma() {
             pausa; continue
         fi
         # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
-        if [ "$onde" = 8 ]; then
+        if [ "$onde" = 9 ]; then
             local nomes=() titulos=() n t teo alvo
             while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
             if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
