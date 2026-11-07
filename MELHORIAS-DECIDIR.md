@@ -19,7 +19,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - rodada: 2026-11-06_202140 (macos)
   - arquivo: src/nx/gpu/vk/format.c, src/nx/gpu/nvn/
   - evidencia: game.log:222 da run 2026-11-06_202038 (header word 0 00000000, a 1,19 s)
-  - mudanca: Tirar esse aviso dos objetivos automáticos (o M313 faz isso sozinho, mas este caso já está provado). Achar a chamada NVN e o endereço do descritor que dá o header zerado: o jogo pode ligar uma textura vazia de propósito, ou o runtime pode ler o descritor de um lugar errado ou cedo demais. Só depois decidir entre tratar o descritor zerado como 'sem textura' ou corrigir a leitura.
+  - mudanca: Tirar esse aviso dos objetivos automáticos. A M313 foi descartada (MELHORIAS-DESCARTADAS.md:816), entao nada o tira sozinho hoje (revisao de 2026-11-07). Achar a chamada NVN e o endereço do descritor que dá o header zerado: o jogo pode ligar uma textura vazia de propósito, ou o runtime pode ler o descritor de um lugar errado ou cedo demais. Só depois decidir entre tratar o descritor zerado como 'sem textura' ou corrigir a leitura.
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
   - categoria: SW2
@@ -82,7 +82,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
   - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
-  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, e testar-macos.sh e testar-teorias.sh movem a wt-switch2 sob uma passada do iOS.
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-387
   - categoria: Script
@@ -341,9 +341,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
 - **M397**, aberta: decidir: no iOS, orcamento de memoria ao vivo com os_proc_available_memory e liberacao com 250 MiB livres
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
-  - arquivo: src/nx/memory/memory.c:671 (hoje so Android)
+  - arquivo: src/nx/gpu/vk/memory.c:596, 622 e 671 (o #if defined(__ANDROID__), g_uma_budget e vk_uma_budget; revisao de 2026-11-07: src/nx/memory/memory.c nao existe)
   - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#3 (MacNativeGames nvn_mtl.m:6577, MIT)
-  - mudanca: Usar o caminho do Android no iOS com a leitura do os_proc_available_memory. 3 a 6 h.
+  - mudanca: Abrir esse #if para o iOS. O snx_memory_available ja le o os_proc_available_memory no iOS (common.c:1844), e hoje so alimenta os pisos de memoria de main.c:657, que so dao log. Talvez menos de 3 h.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-397
   - categoria: iOS
@@ -410,7 +410,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-404
   - categoria: iOS
-- **M405**, aberta: decidir: DrawTransformFeedback a partir de uma contagem guardada
+- **M405**, feita (revisao de 2026-11-07: a main ja desenha da contagem guardada desde e3f50158b, 2026-11-05: nvn_cmd.c:1890 grava OP_TF_STATE what=4, nvn_draw.c:1269-1275 passa xfb_control, e render.c:2977 faz o draw indireto com vk_xfb_indirect. So a #719 segue aberta: o MoltenVK nao captura transform feedback, e a contagem fica vazia la): decidir: DrawTransformFeedback a partir de uma contagem guardada
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/nvn/nvn_draw.c
@@ -558,7 +558,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, seattle)
   - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
-  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:324), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
+  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
   - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
   - origem: sessao Claude Code
   - chave: sessao:issues-objetivo-aviso
