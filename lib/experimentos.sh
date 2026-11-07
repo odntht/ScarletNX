@@ -236,9 +236,15 @@ rodada_feature() {
     feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao ficou pronta ($FEATWT)"; return 1; }
     # um desenho novo: 3 revisores do EGM (o Opus, sem a conversa) o leem, e o Opus o escreve de novo uma vez (2026-11-03)
     painel 4 "o Opus escreve o desenho da feature #$issue, em passos pequenos (num desenho novo, 3 revisores o leem e ele o escreve de novo)"
+    # a hora de inicio do desenho e o modelo: entre os experimentos e a primeira linha da feature passavam 18 min sem
+    # nada no relatorio (rodadas-ios/2026-11-05_050021/relatorio.md:13). O modelo e o de feature.py (SNX_FEATURE_MODELO)
+    local t_desenho
+    t_desenho=$(date +%s)
+    rel "4f. feature #$issue: o desenho comeca, com ${SNX_FEATURE_MODELO:-claude/claude-opus-5-5}"
     if ! python3 -I "$HERE/feature.py" desenho "$issue" "$cat" "$RUN" "$FEATWT" > "$RUN/feature-desenho.txt" 2>&1; then
-        rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200))"; return 1
+        rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200)), depois de $(( $(date +%s) - t_desenho )) s"; return 1
     fi
+    rel "4f. feature #$issue: o desenho levou $(( $(date +%s) - t_desenho )) s"
     rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3-), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
     while passo=$(python3 -I "$HERE/feature.py" passo "$issue" "$FEATWT" 2>> "$RUN/feature.err") && [ -n "$passo" ]; do
         IFS='|' read -r n file spec check <<< "$passo"   # | e nao tab: o read junta tabs seguidos, e SPEC pode ser vazio
