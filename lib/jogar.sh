@@ -194,6 +194,8 @@ jogar_mac() {
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
+    # Switch 2 no macOS: no maximo 5 min por execucao (Fernando, 2026-11-07)
+    is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300
     # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
     # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
     # nao ha o que medir (Fernando, 2026-11-01)
@@ -549,6 +551,8 @@ para_apps_ios() {
 }
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
+    # Switch 2 no iOS: no maximo 5 min por execucao, com os 15 s de folga do laco de leitura (Fernando, 2026-11-07)
+    is_sw2 "$gid" && [ "$secs" -gt 285 ] && secs=285
     local t_ini
     t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
     # o processo do jogo e o nome dele no log do sistema: o do LiveContainer quando o jogo roda nele (SNX_IOS_LC, as

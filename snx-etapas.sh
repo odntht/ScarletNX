@@ -104,8 +104,8 @@ plataforma() {
         # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (voce escolhe a etapa e o modelo)" \
             "iPhone  -  automatico (testar-iphone.sh)" "Simulador de iOS  -  automatico (testar-simulador.sh)" \
-            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima)" \
-            "Switch 2 no iOS  -  automatico (testar-iphone.sh, 10 fps, qualidade minima, 240 s por execucao)" \
+            "macOS  -  automatico (testar-macos.sh)" "Switch 2 no macOS  -  automatico (testar-macos.sh, 15 fps, qualidade minima, ate 5 min por execucao)" \
+            "Switch 2 no iOS  -  automatico (testar-iphone.sh, 10 fps, qualidade minima, 240 s por execucao, ate 5 min)" \
             "Pull requests abertos  -  automatico (testar-prs.sh: o build, os testes e o jogo com cada PR, e um rascunho de comentario)" \
             "Issues abertas  -  automatico (testar-issues.sh: as issues do GitHub por plataforma, o plano EGM, os passos, o teste e um commit local)" \
             "Ideias e testes  -  ideias, coisas a fazer e a testar, cada uma com as suas variantes (testar-teorias.sh, so o relatorio)" \
