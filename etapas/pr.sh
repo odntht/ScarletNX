@@ -132,5 +132,5 @@ fi
 if [ "${1:-}" = --auto ]; then
     AUTO=1 AUTO_JOGO=${2:-game-A}
     etapa_auto
-    exit 0
+    exit $?
 fi

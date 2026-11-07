@@ -2,7 +2,7 @@
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 10, no $(alvo_nome))"
-    pergunta_jogo || return
+    pergunta_jogo || { rel "PAROU: sem jogo escolhido. escolha o jogo e tente de novo."; return 1; }
     local g=$JOGO gid
     gid=$(game_id "$g")
     case $TARGET in
@@ -10,10 +10,10 @@ etapa_auto() {
     sim) info "Precisa: o simulador do lab (~/snx-lab/sims). Nenhum aparelho." ;;
     *) info "O jogo roda neste Mac$([ "${SNX_SW2:-0}" = 1 ] && printf ', a %s fps e na qualidade minima' 15)." ;;
     esac
-    sim "Comecar?" || return
+    sim "Comecar?" || { rel "PAROU: o usuario nao confirmou o inicio. responda sim para comecar."; return 1; }
     pendencias
     base_suja_no_inicio "$SRC"
-    precisa_ollama || { pausa; return; }
+    precisa_ollama || { rel "PAROU: o Ollama nao esta pronto. inicie o Ollama e tente de novo."; pausa; return 1; }
     # SNX_ATE_CORRIGIR=1 (Fernando, 2026-10-30): quando os 3 geradores nao mudam a falha, a rodada seguinte tenta de
     # novo com o historico das tentativas (status 4), ate o jogo passar da falha. Teto: SNX_MAX_RODADAS, 50 nesse modo
     local maxv=${SNX_MAX_RODADAS:-$([ -n "${SNX_ATE_CORRIGIR:-}" ] && echo 50 || echo 10)}
@@ -73,7 +73,8 @@ etapa_auto() {
                     if ! rebase_alvo "$src0" "$ACEITOS_BRANCH" "$ACEITOS_WT" "$acum" "$RODADAS/rebase-alvo.txt" ||
                         ! git -C "$acu" apply --recount "$acum"; then
                         erro "O rebase de $ACEITOS_BRANCH parou: ${REBASE_PAROU:-o diff do rebase nao aplica na $acu} ($RODADAS/rebase-alvo.txt). A passada nao monta uma base sem esse commit."
-                        pausa; return
+                        rel "PAROU: o rebase de $ACEITOS_BRANCH nao aplicou na base. corrija o rebase ($RODADAS/rebase-alvo.txt) e tente de novo."
+                        pausa; return 1
                     fi
                     mkdir -p "${cache%/*}" && cp "$acum" "$cache"
                     ok "Rebase: os commits de $ACEITOS_BRANCH aplicam na main, com check_compile.py e build OK ($RODADAS/rebase-alvo.txt)."
@@ -98,7 +99,7 @@ etapa_auto() {
     # no iPhone, a etapa 1 roda o app que esta la: o da base vai antes (o AUTO_FROM=7 comeca na etapa 7 e nao precisa)
     if [ "$TARGET" = ios ] && [ "${AUTO_FROM:-1}" -lt 7 ]; then
         info "Instalando no iPhone o app da base (uns 15 min depois de uma main nova)..."
-        instala_base_ios "$SRC" "$acum" || { erro "O app da base nao instalou ($RODADAS/base-instalada.txt)."; pausa; return; }
+        instala_base_ios "$SRC" "$acum" || { erro "O app da base nao instalou ($RODADAS/base-instalada.txt)."; rel "PAROU: o app da base nao instalou no iPhone. confira $RODADAS/base-instalada.txt e tente de novo."; pausa; return 1; }
         # pre-voo: o jogo abre e da um log em 25 s? Uma falha de ambiente (a VPN, o JIT, o app sem o autorun) para aqui,
         # com o motivo, e nao 30 min depois na etapa 1 (14 paradas assim de 10-31 a 11-01)
         info "Pre-voo: o jogo abre no iPhone e da um log? (uns 2 min)"
@@ -138,7 +139,8 @@ etapa_auto() {
         if [ ! -s "${pv}game.log" ]; then
             erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
             info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
-            pausa; return
+            rel "PAROU: o pre-voo nao obteve log do jogo no iPhone. confira o iPhone, a VPN e o JIT, e tente de novo."
+            pausa; return 1
         fi
         ok "Pre-voo: o jogo abriu e deu log ($(wc -l < "${pv}game.log" | tr -d ' ') linhas)."
         # sem JIT, o codigo que o AOT perdeu para o jogo: o ciclo dos hints (ios_sem_jit_hints.sh) o junta antes da rodada 1,
