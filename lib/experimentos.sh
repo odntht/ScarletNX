@@ -255,7 +255,13 @@ rodada_feature() {
         # o erro da ultima tentativa deste passo, de uma rodada de antes: sem ele, o Opus deu 3 rodadas seguidas a mesma
         # resposta sem o #include <errno.h> (#836, passo 4, 2026-11-05). So vale para o mesmo passo
         [ -s "$est-erro-$n.txt" ] && cp "$est-erro-$n.txt" "$RUN/feature-erro.txt"
-        for g in $(geradores_do_nivel); do
+        # cada gerador tem uma volta a mais ("14r"), que so roda quando o build da volta dele falhou: o mesmo modelo recebe
+        # o diff dele e o erro do compilador na mesma rodada (rodadas-ios/2026-11-05_054914/relatorio.md:13)
+        local refaz="" de_novo
+        for g in $(geradores_do_nivel | sed -E 's/([0-9]+)/\1 \1r/g'); do
+            de_novo=""
+            case $g in *r) [ "$refaz" = "${g%r}" ] || continue; g=${g%r}; de_novo=1 ;; esac
+            refaz=""
             m=$(printf '%s' "${MODELOS[$((g - 1))]}" | sed -E 's|.*/||; s|:.*||')
             painel 7 "o $m escreve o passo $n da feature #$issue ($file)"
             local volta pend
@@ -315,6 +321,14 @@ rodada_feature() {
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
             rel "4f. passo $n, $m: $(head -1 "$RUN/teste.txt")"
+            if [ -z "$de_novo" ] && grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
+                { printf 'Your last answer for this step did not compile. The diff of that answer:\n'
+                  cat "$RUN/feature-passo-$n-$m.diff"
+                  printf 'The errors of the compiler:\n'
+                  grep -h -m8 'error:' "$RUN/build.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
+                refaz=$g
+                rel "4f. passo $n, $m: o build falhou, o modelo escreve o passo de novo com o erro do compilador"
+            fi
             feature_prepara "$est" || { rel "4f. feature #$issue: a worktree da feature nao voltou aos passos feitos"; return 1; }
         done
         if [ -z "$ok_passo" ]; then
