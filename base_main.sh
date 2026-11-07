@@ -72,9 +72,10 @@ atualiza_branch() {
     fi
 }
 
-# atualiza_sw2 LOG: wt-switch2 follows the branch sw2 of the workspace nukualofa (Fernando, 2026-11-06: main,
-# feat/ounce, ounce/game-B and the other Switch 2 branches)
-atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" sw2; }
+# atualiza_sw2 LOG: wt-switch2 follows the branch sw2-macos of the workspace nukualofa (Fernando, 2026-11-06: main,
+# feat/ounce, ounce/game-B and the other Switch 2 branches). The name was sw2 until 2026-11-07. The iOS work of
+# Switch 2 is now the branch sw2-ios of the workspace amarillo
+atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" sw2-macos; }
 
 # atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows the branch simulador of the workspace seattle
 # (Fernando, 2026-11-06). wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles

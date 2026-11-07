@@ -55,7 +55,7 @@ echo "passada iOS: $#: $*" | tee "$passada/passada.log"
 # a base da passada e a wt-iphone, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
 if [ "$sw2" = 1 ]; then
-    # a wt-switch2 segue a branch sw2 (nukualofa). Com a passada do Switch 2 no Mac rodando (testes/.lock-sw2), a base
+    # a wt-switch2 segue a branch sw2-macos (nukualofa). Com a passada do Switch 2 no Mac rodando (testes/.lock-sw2), a base
     # fica como esta: atualizar trocaria o SRC e o recompilador no meio daquela passada (revisao EGM, 2026-11-06)
     if [ -d "$HERE/testes/.lock-sw2" ]; then
         echo "a passada do Switch 2 no Mac roda ($(cat "$HERE/testes/.lock-sw2/dono" 2>/dev/null)): a wt-switch2 fica em $(git -C "$HOME/snx-lab/wt-switch2" log -1 --format=%h)" | tee -a "$passada/passada.log"

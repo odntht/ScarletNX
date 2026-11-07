@@ -55,7 +55,7 @@ echo "passada: ${#jogos[@]} jogos: ${jogos[*]}" | tee "$passada/passada.log"
 # cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
 . "$HERE/base_main.sh"
 atualiza_main "$passada/passada.log"
-# a passada com um jogo de Switch 2 (a opcao 5): a wt-switch2 segue a branch sw2 (Fernando, 2026-11-06)
+# a passada com um jogo de Switch 2 (a opcao 5): a wt-switch2 segue a branch sw2-macos (Fernando, 2026-11-06, o nome era sw2 ate 11-07)
 for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" && { atualiza_sw2 "$passada/passada.log" || exit 1; break; }; done
 # a passada com um jogo de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)
 for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" || { atualiza_macos "$passada/passada.log" || exit 1; break; }; done

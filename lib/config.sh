@@ -23,7 +23,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # desde 2026-11-05 a base e a branch feat/ounce do fuddlesworth (origin, em wt-switch2), mais avancada que a
     # nossa switch2/game-B-boot, que fica guardada. Antes: a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
     # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 30 (Fernando, 2026-11-01)
-    # desde 2026-11-06 a wt-switch2 segue a branch sw2 do workspace nukualofa (atualiza_sw2 de base_main.sh): a main, a
+    # desde 2026-11-06 a wt-switch2 segue a branch sw2-macos do workspace nukualofa (atualiza_sw2 de base_main.sh): a main, a
     # feat/ounce, a ounce/game-B e as outras branches do Switch 2 juntas
     export SRC=$HOME/snx-lab/wt-switch2
     # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
