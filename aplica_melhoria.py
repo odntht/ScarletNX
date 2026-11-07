@@ -161,7 +161,10 @@ def diff_of(e, files, erro=""):
     except Exception:
         tags = []
     user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
-        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", ""), ", ".join(tags) or "?", code)
+        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", "") +
+        # the approach that Fernando chose in the menu "Decidir melhorias" (decidir.py)
+        ("\nThe approach that the owner chose (do it this way): " + e["decisao"] if e.get("decisao") else ""),
+        ", ".join(tags) or "?", code)
     # the round that made the entry: the end of its report and of its .err files. Without them the model gave SKIP to
     # entries on the time of a step ("the files do not show what step 7 waited for", M084, 2026-11-04)
     user += round_context(e.get("rodada", ""))

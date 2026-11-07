@@ -134,7 +134,7 @@ plataforma() {
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-prs.sh" "$alvo" "$JOGO" $lista
             pausa; continue
         fi
-        # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py, so o Opus), uma
+        # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py: opencode, o local, depois o Opus), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
         if [ "$onde" = 9 ]; then
             local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=()
@@ -144,7 +144,26 @@ plataforma() {
             for c in "${cats[@]}"; do
                 contas+=("$c ($(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md") abertas)")
             done
-            menu "Qual categoria?" "Todas" "${contas[@]}" "Voltar"
+            # as entradas "decidir" esperam o Fernando (MELHORIAS-DECIDIR.md, decidir.py, 2026-11-06)
+            local decs=() dn dt
+            while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md")
+            menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" "Voltar"
+            if [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
+                [ ${#decs[@]} -gt 0 ] || { info "Nenhuma melhoria a decidir."; pausa; continue; }
+                menu "Qual decidir?" "${decs[@]}" "Voltar"
+                [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#decs[@]} ] || continue
+                local mid=${decs[$((ESCOLHA - 1))]%%:*} ops=() op
+                info "$mid: as abordagens (a primeira vez, um modelo as escreve: uns 1 a 5 min)..."
+                while IFS= read -r op; do [ -n "$op" ] && ops+=("$op"); done < <(python3 -I "$HERE/decidir.py" opcoes "$HERE/MELHORIAS.md" "$mid")
+                [ ${#ops[@]} -gt 0 ] || { aviso "Nenhum modelo deu abordagens para $mid."; pausa; continue; }
+                menu "Qual abordagem para $mid? (a primeira e a recomendada)" "${ops[@]}" "Descartar a $mid" "Decidir depois"
+                if [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#ops[@]} ]; then
+                    info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" "$ESCOLHA")"
+                elif [ "$ESCOLHA" = $(( ${#ops[@]} + 1 )) ]; then
+                    info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" descartar)"
+                fi
+                pausa; continue
+            fi
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ] || continue
             [ "$ESCOLHA" -gt 1 ] && args=(--categoria "${cats[$((ESCOLHA - 2))]}")
             menu "Quais aplicar?" "5, na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" \

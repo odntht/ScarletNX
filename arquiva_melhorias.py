@@ -2,18 +2,23 @@
 # arquiva_melhorias.py MELHORIAS_MD | --teste: move each entry that is feita to MELHORIAS-FEITAS.md and each entry that
 # is descartada to MELHORIAS-DESCARTADAS.md, beside MELHORIAS_MD (Fernando, 2026-11-06: the open entries alone in
 # MELHORIAS.md, so that a reader gets less text). The entries keep their text and their order. aplica_melhoria.py calls
-# arquiva() after it marks an entry. melhorias.py reads the two files too, for the next number and for the duplicates.
+# arquiva() after it marks an entry. melhorias.py reads the files too, for the next number and for the duplicates.
+# An open entry whose idea starts with "decidir" goes to MELHORIAS-DECIDIR.md (Fernando, 2026-11-06): it waits for his
+# choice in option 9 of the menu (decidir.py), and decidir.py moves it back to MELHORIAS.md with the chosen approach.
 import fcntl
 import os
 import re
 import sys
 import tempfile
 
-ENTRY = re.compile(r"^- \*\*M\d+\*\*, (aberta|feita|descartada)\b")
-ARQUIVOS = {"feita": "MELHORIAS-FEITAS.md", "descartada": "MELHORIAS-DESCARTADAS.md"}
+ENTRY = re.compile(r"^- \*\*M\d+\*\*, (aberta|feita|descartada)\b(?:[^:]*: (decidir))?", re.I)
+ARQUIVOS = {"feita": "MELHORIAS-FEITAS.md", "descartada": "MELHORIAS-DESCARTADAS.md", "decidir": "MELHORIAS-DECIDIR.md"}
 TITULOS = {"feita": "# Melhorias feitas\n\nAs entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.\n\n",
            "descartada": "# Melhorias descartadas\n\nAs entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move "
-                         "para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.\n\n"}
+                         "para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.\n\n",
+           "decidir": "# Melhorias a decidir\n\nAs entradas abertas que comecam com \"decidir\". Elas esperam o Fernando: a "
+                      "opcao 9 do menu, \"Decidir melhorias\" (decidir.py), da as abordagens e volta a escolhida para o "
+                      "MELHORIAS.md.\n\n"}
 
 
 def caminhos(md):
@@ -40,7 +45,7 @@ def arquiva(md, travado=False):
         for l in open(md, encoding="utf-8").read().split("\n"):
             m = ENTRY.match(l)
             if m:
-                estado = m.group(1)
+                estado = "decidir" if m.group(1) == "aberta" and m.group(2) else m.group(1)
             elif not l.startswith("  "):
                 estado = None   # a line out of an entry (the header, a blank line) stays
             (sai[estado] if estado in sai else fica).append(l)
@@ -76,6 +81,10 @@ def teste():
     open(md, "a").write("- **M005**, feita: cinco\n")
     assert arquiva(md) == 1 and arquiva(md) == 0
     assert open(os.path.join(d, ARQUIVOS["feita"])).read().endswith("  - arquivo: a.sh\n- **M005**, feita: cinco\n")
+    open(md, "a").write("- **M006**, aberta: decidir: seis\n  - arquivo: c.sh\n- **M007**, aberta: sete, decidir depois\n")
+    assert arquiva(md) == 1
+    assert "- **M006**, aberta: decidir: seis\n  - arquivo: c.sh\n" in open(os.path.join(d, ARQUIVOS["decidir"])).read()
+    assert "M006" not in open(md).read() and "M007" in open(md).read()
     print("arquiva_melhorias: ok")
 
 

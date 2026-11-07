@@ -402,6 +402,7 @@ def main():
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
         os.replace(tmp, md)
+        arquiva_melhorias.arquiva(md, travado=True)   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
     for c in added:
         print("M%03d (%s): %s" % (c["id"], c["origem"], c["ideia"][:140]))
     if errors:
