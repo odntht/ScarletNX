@@ -1051,3 +1051,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos:8
   - categoria: Script
+- **M384**, feita (commit f45a75f, pelo pipeline): a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: validate_step.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
+  - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-384
+  - categoria: Script
+  - decisao: abordagem (a): validate_step.py e critic.py passam skip= com os modelos de online-usados.txt, como o gen_patch.py:341-351 ja faz (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:21` and `critic.py:81` look for `online-usados.txt` in the script folder, but `gen_patch.py:369` writes it to the run folder (`os.path.join(run, "online-usados.txt")`). The new code never finds the file, so `skip=` is always empty and the change does nothing for the entry.)
