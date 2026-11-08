@@ -1837,15 +1837,7 @@ sai na proxima vez que ele marca uma.
   - origem: regra revisor
   - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B
   - categoria: Script
-- **M454**, aberta: a etapa 4 levou 162 s, mais que o dobro do tempo de sempre (67 s, a mediana das ultimas 3)
-  - data: 2026-11-07
-  - rodada: 2026-11-07_021751 (ios)
-  - arquivo: etapas/auto.sh
-  - evidencia: tempos.tsv:1946
-  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
-  - origem: regra etapa lenta
-  - chave: etapa-lenta:ios-sw2:4
-  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
 - **M455**, aberta: Pular a etapa de investigação quando não há condições faltantes.
   - data: 2026-11-07
   - rodada: 2026-11-07_021751 (ios)

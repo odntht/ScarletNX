@@ -990,3 +990,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: plano-repetido:loading stuck: nn::hid::ihidserver cmd N
   - categoria: Script
   - tentativas: 1 (a ultima: plan.py: SyntaxError: invalid syntax)
+- **M454**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a etapa 4 já tem as duas coisas que a entrada pede. O relatório da rodada (`rodadas-ios-switch2/2026-11-07_021751/relatorio.md:13`) mostra no que ela esperou: "161 s: 1 s antes do planejador, 160 s no): a etapa 4 levou 162 s, mais que o dobro do tempo de sempre (67 s, a mediana das ultimas 3)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021751 (ios)
+  - arquivo: etapas/auto.sh
+  - evidencia: tempos.tsv:1946
+  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:ios-sw2:4
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
