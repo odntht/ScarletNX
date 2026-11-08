@@ -1001,3 +1001,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-381
   - categoria: Script
   - decisao: abordagem (a): tirar a chamada do aplica_melhoria.py da rodada (etapas/auto.sh:880-883) e rodar so na opcao 10 do menu, que confere que nenhuma passada roda (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M385**, feita (commit 80ddbcb, pelo pipeline): os criticos do plano, tirar ou rodar uma vez no plano final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, critic.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F4
+  - mudanca: Eles rodam em cada plan.py, so viram texto no plan.check e repetem o 4v. Os criticos de patch estao desligados e quebrariam em gen_patch.py:613.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-385
+  - categoria: Script
+  - decisao: os criticos do plano rodam uma vez, so no plano final, e o caminho dos criticos de patch em gen_patch.py:609-613 sai (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:756. The change does nothing for the entry. It adds only a comment ("runs only on the final plan") above the plan critic, and the code below it does not change. 1. **The plan critics still run on every call of plan.py.** At `plan.py:757-768` the critic runs whenever `SNX_CRITIC` is)

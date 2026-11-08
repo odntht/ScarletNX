@@ -2764,16 +2764,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-384
   - categoria: Script
   - decisao: abordagem (a): validate_step.py e critic.py passam skip= com os modelos de online-usados.txt, como o gen_patch.py:341-351 ja faz (Fernando, 2026-11-07, revisao da sessao seattle)
-- **M385**, aberta: os criticos do plano, tirar ou rodar uma vez no plano final
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: plan.py, critic.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F4
-  - mudanca: Eles rodam em cada plan.py, so viram texto no plan.check e repetem o 4v. Os criticos de patch estao desligados e quebrariam em gen_patch.py:613.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-385
-  - categoria: Script
-  - decisao: os criticos do plano rodam uma vez, so no plano final, e o caminho dos criticos de patch em gen_patch.py:609-613 sai (Fernando, 2026-11-07, revisao da sessao seattle)
 - **M386**, aberta: o analista com regras primeiro e um modelo so quando nenhuma regra serve
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3351,4 +3341,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar, no início da função que inicia a rodada, uma verificação do contador de tentativas para a combinação (classe, resumo). Se o valor exceder 100, definir o veredito como FIM e gravar no relatório a razão. Inserir a contagem no registro de histórico para que a condição seja avaliada antes de qualquer passo posterior.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abort a rodada se o histórico já contém mais de N tentativas da mesma 
+  - categoria: Script
+- **M629**, aberta: a documentacao ficou desatualizada: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - data: 2026-11-07
+  - rodada: nenhuma (aplica_melhoria.py, depois da M385)
+  - arquivo: README.md
+  - evidencia: commit 80ddbcb, da M385
+  - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M385:README.md
   - categoria: Script
