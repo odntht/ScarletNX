@@ -221,6 +221,11 @@ if goal == "aviso" and re.search(r"sm: \S+ is not implemented", goal_line):
     SYSTEM += ("\n- How sm finds a service: in a .swipc file, \"interface nn::x::IFoo is a, b:c {\" registers IFoo under "
                "each name of the list. The build generates nn_x_IFoo_register(ctor), which calls "
                "svc_register(\"a\", ctor) and svc_register(\"b:c\", ctor), and services.c calls it.")
+# the result macros of src/nx/hle/result.h are statements that return, not values: on 2026-11-07 two generators of a
+# Switch 2 round wrote "rc = R_SUCCEED();" in am.c, and the build failed both times ("expected expression")
+SYSTEM += ("\n- R_SUCCEED(), R_THROW(rc), R_UNLESS(cond, rc) and R_TRY(expr) (src/nx/hle/result.h) are statements: "
+           "each is a do { ... return ...; } while (0). They have no value. To log the result before the return, "
+           "write the LOG line before R_SUCCEED(); or before R_THROW(rc);.")
 # facts that earlier measures and tests proved (fatos.txt): a plan can still point at a place they rule out. On
 # 2026-10-30 the re-plan of the Mac's game-A pointed at the budget check that a test had ruled out
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
