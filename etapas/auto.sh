@@ -328,7 +328,13 @@ PY
             fi
             rel "objetivo ($TARGET): o aviso \"$( { [ -s "$RUN/alvo-linha.txt" ] && cat "$RUN/alvo-linha.txt"; } || cat "$RUN/alvo.txt")\" tem de sumir"
         elif [ "$obj" = fps ]; then
+            # tempos.tsv:2259: a etapa 2 levou 67 s, e a mediana das ultimas 20 e 2 s. O painel 3 so abre depois desta
+            # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
+            local tfps
+            tfps=$(date +%s)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
+            tfps=$(( $(date +%s) - tfps ))
+            rel "2f. a medicao do fps sem patch levou $tfps s (uma execucao do jogo de 60 s): o tempo conta na etapa 2"
             fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log" > "$RUN/fps-antes.txt"
             rel "objetivo ($TARGET): subir o fps ($(cat "$RUN/fps-antes.txt") fps sem o patch, sem limite de fps)"
             # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba
