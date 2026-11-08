@@ -529,3 +529,79 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (amarillo)
   - chave: sessao:ios-game-A-pico-ready
   - categoria: iOS
+- **M570**, aberta: decidir: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: vk/render.c (xfb_control_stores), teorias/game-A-xfb-stores-cpu-writes.txt
+  - evidencia: worcester/.context/za60/xfb-bad2, xfb-bad3, xfb-bad4a, xfb-bad4b, xfb-nowrite-a, xfb-nowrite-b: a versao com as gravacoes quebrou os modelos em 3 de 4 caminhadas, sem elas 2 de 2 inteiras.
+  - mudanca: Rodar a teoria game-A-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-570
+  - categoria: MacOS
+- **M571**, aberta: decidir: o push do ccdbc204a no PR #1306 e o comentario com os resultados do Mac e do iPhone
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-xfb (fork vk-xfb-stores)
+  - evidencia: worcester/.context/za60/RESULTADO-pr1306-mac.md: o ccdbc204a passa no KosmicKrisp (59,3 fps) e no MoltenVK (modelos inteiros). iPhone: kill aos 146,6 s, pico 3723 MiB, so Begin e End (singapore/.context/za60/2026-11-06_2237-game-A-xfb-good-ios.log).
+  - mudanca: Build e ctest do wt-pr-xfb, push sem force, corpo do PR com o limite conhecido (as gravacoes da memoria de controle saem). O comentario espera o OK do Fernando.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-571
+  - categoria: MacOS
+- **M572**, aberta: decidir: o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-ioslogs (fork gui-apple-launcher-logs)
+  - evidencia: singapore/.context/egm/review-1306-1307.md: B9 (a linha host: no LiveContainer) precisa do aparelho. O app da branch iphone 33f9d6d2e no iPhone ja tem o codigo.
+  - mudanca: Rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Perguntas: a troca de .item por .data no Frontend.swift:56, e se as linhas de lifecycle voltam a mostrar o estado do menu.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-572
+  - categoria: iOS
+- **M573**, aberta: decidir: o game-B no app da branch iphone aborta no nnosInitialize (svcGetInfo 0x1d)
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: app do iPhone (branch iphone), branch sw2-ios do amarillo
+  - evidencia: singapore/.context/game-B/2026-11-07_0041-game-B-ios.log: svcGetInfo 1d (sub-id 0): unknown, InvalidEnumValue, depois nn::diag abort 0xf001 (2001-0120) aos 3,54 s.
+  - mudanca: Nada a mudar na branch iphone: o suporte a Switch 2 fica na sw2-ios do amarillo. Rodar o game-B no iPhone so com o app da opcao 6.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-573
+  - categoria: SW2
+
+- **M625**, aberta: decidir: o game-B talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
+  - data: 2026-11-07
+  - rodada: rodadas-switch2/2026-11-07_222856 (game-B, Switch 2 no macOS, rodada 2)
+  - arquivo: src/nx/hle/services/fs.c (o caminho que cria os saves), lido pelo plan.py
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
+  - mudanca: Dois geradores diferentes, fora do plano, apontaram o mesmo lugar: o recurso 0xcd2c353f fica com o bit "loading" e talvez dependa de /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN e /S00/SYDAT.BIN, que o jogo cria no primeiro inicio. As leituras de arquivo param aos 5,7 s. Medir antes de corrigir: um LOG em cada create, open e commit de save do fs.c, e ver no log se o jogo pede esses arquivos e qual resultado recebe. O PopLaunchParameter ja foi descartado (rodada 2026-11-07_210005: o jogo pega o usuario padrao aos 0,57 s).
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - chave: sessao:raleigh-625
+  - categoria: SW2
+
+- **M626**, aberta: decidir: um patch que so adiciona LOG (uma medida) vai direto pro jogo, sem o teste novo
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: rodadas-switch2/2026-11-07_210005 (game-B, rodada 1)
+  - arquivo: etapas/patch-teste.sh, write_test.py
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_210005/teste-novo-ctest.txt
+  - mudanca: O patch do gpt-oss so pos 3 LOG no PopLaunchParameter, e o teste novo que le o log falhou (am_service.c:83). A causa nao foi confirmada: talvez um stub de logf_ (tests/ldr_service.c:150). Um patch so de LOG mede no log do jogo, e o teste novo nao prova nada nele. Ver tambem a causa do stub antes de decidir.
+  - chave: sessao:raleigh-626
+  - categoria: Script
+
+- **M627**, aberta: decidir: o caso base-confere do testa-pipeline.sh usa GIT_CONFIG_GLOBAL=/dev/null, como o issue-commit
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: nenhuma (autoteste de 2026-11-07 22:25)
+  - arquivo: testa-pipeline.sh
+  - evidencia: testa-pipeline.sh:493 (base-confere) e :749 (issue-commit)
+  - mudanca: O commit de rascunho do base-confere usa o gpgsign global. Com o 1Password travado (depois de um sono), o caso falha, e o aplica_melhoria.py desfaz toda melhoria por 1 caso com diferenca. A mudanca so vale no repo temporario do teste. Mexe em assinatura, entao espera o OK do Fernando.
+  - chave: sessao:raleigh-627
+  - categoria: Script
+
+- **M628**, aberta: decidir: rodar de novo M370, M374 e M376 com o revisor novo
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: nenhuma (melhorias de 2026-11-07, 18:00 a 19:28)
+  - arquivo: MELHORIAS.md (M370, M374, M376)
+  - evidencia: ~/snx-lab/logcls/melhorias-todas.log
+  - mudanca: As 3 foram desfeitas por PROBLEM de revisor sem tools que pareciam falsos (WT de commit_patch.py nao definido, git apply --index em Git antigo). Desde cb95449 o Opus com tools confere esse PROBLEM. Rodar: menu 10, 2, 3, M370 M374 M376.
+  - chave: sessao:raleigh-628
+  - categoria: Script

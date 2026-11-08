@@ -962,3 +962,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-368
   - categoria: Script
   - decisao: feita a mao na sessao seattle, commit 06a92ab (Fernando, 2026-11-07)
+- **M377**, feita (commit bc2b1af, pelo pipeline): Sem o build da main, toda falha do ctest conta como falha que ja existia
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#7
+  - mudanca: ctest -N -R ^teste$ no $SRC tem de listar 1 teste. Senao a falha e nova.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-377
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
