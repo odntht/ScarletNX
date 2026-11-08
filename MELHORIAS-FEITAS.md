@@ -972,3 +972,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-377
   - categoria: Script
   - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+- **M379**, feita (commit 61df292, pelo pipeline): melhorias.py segura a trava do MELHORIAS.md durante a chamada do modelo, ate uns 45 min
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: melhorias.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#10
+  - mudanca: Chamar o modelo antes da trava. Com a trava, ler de novo, tirar repetidas e escrever.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-379
+  - categoria: Script
