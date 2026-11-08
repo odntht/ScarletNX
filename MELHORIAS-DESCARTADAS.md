@@ -1060,3 +1060,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:pula-geradores-apos-recusa
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M386**, descartada (2026-11-08, sessao Claude Code: dividida em M630, M631 e M632, porque mudava 4 arquivos): o analista com regras primeiro e um modelo so quando nenhuma regra serve
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-386
+  - categoria: Script
+  - decisao: um modelo so quando nenhuma regra do classify.py serve, sem next_step no analysis.json, e a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)

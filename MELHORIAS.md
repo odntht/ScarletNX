@@ -2678,23 +2678,43 @@ sai na proxima vez que ele marca uma.
 - **M384**, aberta: a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: oc.py, validate_step.py, critic.py, gen_patch.py, README.md
+  - arquivo: validate_step.py, critic.py (antes: oc.py, validate_step.py, critic.py, gen_patch.py, README.md, a decisao (a) so muda estes 2)
   - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
   - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-384
   - categoria: Script
   - decisao: abordagem (a): validate_step.py e critic.py passam skip= com os modelos de online-usados.txt, como o gen_patch.py:341-351 ja faz (Fernando, 2026-11-07, revisao da sessao seattle)
-- **M386**, aberta: o analista com regras primeiro e um modelo so quando nenhuma regra serve
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
+- **M630**, aberta: o analista usa as regras do classify.py primeiro, e um modelo so quando nenhuma regra serve
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: classify.py, etapas/analista-plano.sh
   - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
-  - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-386
+  - mudanca: Hoje 3 modelos dao a categoria. Com a mudanca, as regras do classify.py dao a categoria, e um modelo so roda quando nenhuma regra serve.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-630
   - categoria: Script
-  - decisao: um modelo so quando nenhuma regra do classify.py serve, sem next_step no analysis.json, e a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
+  - decisao: um modelo so quando nenhuma regra do classify.py serve (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M631**, aberta: o analysis.json nao leva mais o next_step, que hoje vai cru para o plano e o gerador
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: classify.py, plan.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Tirar o next_step do analysis.json, e tirar a leitura dele no plan.py e no gen_patch.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-631
+  - categoria: Script
+  - decisao: sem next_step no analysis.json (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M632**, aberta: a rodada para quando os modelos do analista nao concordam (agree < 2)
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje um empate de 3 segue com 1 de 3. Com a mudanca, a rodada para quando agree < 2, com uma linha que diz isso.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-632
+  - categoria: Script
+  - decisao: a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
 - **M563**, aberta: A linha da etapa 4 deve mostrar o texto do problema da checagem do plano, não apenas a contagem.
   - data: 2026-11-07
   - rodada: 2026-11-07_114755 (macos)
@@ -3184,12 +3204,13 @@ sai na proxima vez que ele marca uma.
 - **M622**, aberta: a etapa 8 levou 1063 s, mais que o dobro do tempo de sempre (327 s, a mediana das ultimas 3)
   - data: 2026-11-07
   - rodada: 2026-11-07_210005 (macos)
-  - arquivo: etapas/auto.sh
+  - arquivo: write_test.py (antes: etapas/auto.sh)
   - evidencia: tempos.tsv:2488
   - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos-sw2:8
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:713` wraps a shell function in `timeout`, so etapa 8 no longer runs the build or the ctest. 1. `etapa_teste` is a bash function, defined at `etapas/patch-teste.sh:138`. It is not a file on the PATH. 2. `timeout` is an external program, and it can only exec a binary or a scri)
 - **M623**, aberta: Quando um teste novo falha com o patch, gravar isso como regressão do patch e não como IGUAL, porque o patch introduziu uma falha no teste.
   - data: 2026-11-07
   - rodada: 2026-11-07_210005 (macos)
