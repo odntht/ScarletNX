@@ -73,7 +73,7 @@ ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgot
 # Only a limit of the day marks the provider. On 2026-11-05 and 11-06 the old pattern ("limit", "429") marked groq for
 # a 413 of its tokens per minute, kilo-free for one 429 in 116 calls, and requesty-free for a 429 of one upstream model
 COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
-                  r"sign.?in|payment|billing|isn.?t enough left|complete a quest", re.I)
+                  r"sign.?in|payment|billing|isn.?t enough left|complete a quest|quest pollen", re.I)
 # a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
 PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
                         r"not available on the .*plan", re.I)
@@ -194,6 +194,14 @@ def ask(prompt, models=None, timeout=300):
         if _pulado(model):
             continue
         t0 = time.time()
+        # For groq models, skip the request if the estimated token count exceeds the per‑minute limit.
+        if model.startswith("groq/"):
+            # Rough token estimate: count whitespace‑separated words in the prompt.
+            est = len(prompt.split())
+            if est > 8000:  # assumed TPM limit for groq models
+                print(f"# {model}: request exceeds token limit per minute ({est} > 8000), skipping", file=sys.stderr)
+                registra(model, t0, "cota")
+                continue
         try:
             r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model, prompt], cwd=work,
                      timeout=timeout, env=oc_env())
