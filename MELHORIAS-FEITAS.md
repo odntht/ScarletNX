@@ -1042,3 +1042,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: etapa-lenta:macos:2
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:273`. O aviso manda olhar `${RUN}/scan.err`, mas nenhum script escreve esse arquivo. O `etapa_scan` joga o stderr de cada comando da etapa 2 em `/dev/null` (`etapas/log-scan.sh:54`, `:57`, `:61`, `:65`, `:77`). O defeito que o outro revisor achou é real. Conferi assim: 1. **)
+- **M588**, feita (commit 4cfc213, pelo pipeline): a etapa 8 levou 362 s, mais que o dobro do tempo de sempre (15 s, a mediana das ultimas 20)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_140453 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: tempos.tsv:2356
+  - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos:8
+  - categoria: Script
