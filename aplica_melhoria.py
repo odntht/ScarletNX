@@ -427,6 +427,9 @@ def main():
                 diff = diff_of(e, files)
             except Move as mv:   # M124: the right files, then the model again with them
                 novos = gate_ok(e, valid_files(str(mv)))
+                if not novos and any(g in str(mv) for g in GATE):   # 2026-11-08: M622 named patch-teste.sh
+                    raise RuntimeError("o modelo apontou um arquivo da trava (%s), que so muda com uma linha decisao:"
+                                       % str(mv)[:120])
                 if not novos or novos == files:
                     raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
                 if git("status", "--porcelain", "--", *novos).stdout.strip():

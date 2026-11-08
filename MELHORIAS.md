@@ -2678,13 +2678,14 @@ sai na proxima vez que ele marca uma.
 - **M631**, aberta: o analysis.json nao leva mais o next_step, que hoje vai cru para o plano e o gerador
   - data: 2026-11-08
   - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
-  - arquivo: classify.py, plan.py, gen_patch.py
+  - arquivo: classify.py, etapas/analista-plano.sh
   - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
-  - mudanca: Tirar o next_step do analysis.json, e tirar a leitura dele no plan.py e no gen_patch.py.
+  - mudanca: Tirar o next_step do schema e das regras do classify.py, e tirar a leitura dele em etapas/analista-plano.sh:95. O plan.py e o gen_patch.py nao leem o next_step. O lib/menu.sh le com a.get e continua certo.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
   - chave: sessao:egm-386-631
   - categoria: Script
   - decisao: sem next_step no analysis.json (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/analista-plano.sh:95 still reads `a["next_step"]`, but after this change no analyst answer contains that field. The step crashes with a KeyError before it writes analysis.json at line 105. - **The other reviewer's defect is not real.** In the working tree, plan.py and gen_patch.py ha)
 - **M632**, aberta: a rodada para quando os modelos do analista nao concordam (agree < 2)
   - data: 2026-11-08
   - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
