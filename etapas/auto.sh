@@ -708,8 +708,12 @@ PY
                 continue
             fi
             painel 8 "o build e o ctest com o patch do $modelo" "$nger"
+            local t8
+            t8=$(date +%s)
             AUTO_REPLY=$(filtro_do_patch "$RUN/patch.diff") etapa_teste
-            rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null)"
+            t8=$(( $(date +%s) - t8 ))
+            rel "8. $modelo: teste $(head -1 "$RUN/teste.txt" 2>/dev/null) (${t8}s)"
+            [ $t8 -gt 60 ] && aviso "etapa 8 levou ${t8}s (mediana ~15s): build ou ctest lento; veja $RUN/build.txt e $RUN/teste.txt"
             [ -s "$RUN/teste-novo.txt" ] && rel "8t. $modelo: $(head -1 "$RUN/teste-novo.txt" | cut -c1-140)"
             # 8t (M080): o teste novo falha com o patch. O mesmo gerador recebe a saida e o teste, uma vez, e o mesmo
             # teste roda de novo (SNX_TESTADOR_REUSA)
