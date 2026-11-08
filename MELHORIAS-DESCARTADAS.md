@@ -980,3 +980,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M449**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py already does what the entry asks. The `earlier` list and its prompt line give the planner the earlier plans of the same signature with an IGUAL verdict, and `_refuted()` asks again when a plan): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_020408 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_020408/plano.json:1 (places[0] e [1] nas rodadas 2026-11-07_011753, 2026-11-07_015033, 2026-11-07_020408)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:loading stuck: nn::hid::ihidserver cmd N
+  - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: SyntaxError: invalid syntax)
