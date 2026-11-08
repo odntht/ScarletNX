@@ -981,3 +981,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-379
   - categoria: Script
+- **M380**, feita (commit 58d48eb, pelo pipeline): O testa-pipeline.sh nao testa o commit, o etapa_teste e a volta do aplica_melhoria, e pula casos sem avisar
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#12
+  - mudanca: 3 casos novos: commit_patch.py com gpg que falha, aplica_melhoria.py com SNX_MELHORIA_PATCH que quebra o bash -n, etapa_teste com stubs sem $SRC/build. PULADO e a contagem de casos.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-380
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
