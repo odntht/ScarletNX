@@ -145,11 +145,11 @@ def ordena(models, dias=7, minimo=5, taxa=0.2):
     return [m for m in models if m not in ruim] + [m for m in models if m in ruim]
 
 
-def _run(cmd, timeout, input=None, cwd=None):
+def _run(cmd, timeout, input=None, cwd=None, env=None):
     """subprocess.run(capture_output=True, text=True) in a new session. On the timeout, or on the generator limit of
     gen_patch.py (a BaseException), SIGTERM goes to the whole process group before the exception goes on: on
     2026-11-06 a sleep of a fake opencode stayed alive after the limit, because subprocess.run kills only its child."""
-    with subprocess.Popen(cmd, cwd=cwd, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
+    with subprocess.Popen(cmd, cwd=cwd, env=env, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
         try:
             out, err = p.communicate(input, timeout=timeout)
@@ -164,6 +164,27 @@ def _run(cmd, timeout, input=None, cwd=None):
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
+# The config of opencode for the pipeline: ~/.config/opencode with no AGENTS.md (Fernando's own rules: Portuguese, the
+# ADHD rules). On 2026-11-07 kimi-k3 answered a generator in Portuguese with "Proximo passo (menos de 2 minutos)" and
+# no blocks. A run attaches to the background service (opencode serve --service), which reads ~/.config/opencode, so
+# only --standalone with XDG_CONFIG_HOME reads this folder. OPENCODE_DISABLE_CLAUDE_CODE: no ~/.claude/CLAUDE.md
+OC_CONFIG = os.path.expanduser("~/.cache/snx-oc-config")
+
+
+def oc_env():
+    """The environment of an opencode run: a config folder with a link to each file of ~/.config/opencode except
+    AGENTS.md, made again on each call (a new provider or key goes in at once)."""
+    real, d = os.path.expanduser("~/.config/opencode"), os.path.join(OC_CONFIG, "opencode")
+    os.makedirs(d, exist_ok=True)
+    names = set(os.listdir(real)) - {"AGENTS.md"} if os.path.isdir(real) else set()
+    for n in set(os.listdir(d)) - names:
+        os.remove(os.path.join(d, n))
+    for n in names:
+        if not os.path.islink(os.path.join(d, n)):
+            os.symlink(os.path.join(real, n), os.path.join(d, n))
+    return dict(os.environ, XDG_CONFIG_HOME=OC_CONFIG, OPENCODE_DISABLE_CLAUDE_CODE="1")
+
+
 def ask(prompt, models=None, timeout=300):
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
     prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
@@ -174,7 +195,8 @@ def ask(prompt, models=None, timeout=300):
             continue
         t0 = time.time()
         try:
-            r = _run(["opencode", "run", "--agent", agente, "-m", model, prompt], cwd=work, timeout=timeout)
+            r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model, prompt], cwd=work,
+                     timeout=timeout, env=oc_env())
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
             registra(model, t0, "timeout")
@@ -463,11 +485,17 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # ask: the agent sem-tools always, a gone model skips only itself, a missing agent stops at once
     _calls = []
     def _fake(out, err, rc=1):
-        return lambda cmd, timeout, input=None, cwd=None: (_calls.append(cmd) or subprocess.CompletedProcess(cmd, rc, out, err))
+        return lambda cmd, timeout, input=None, cwd=None, env=None: (_calls.append(cmd) or subprocess.CompletedProcess(cmd, rc, out, err))
     _run_real = _run
-    _run = lambda cmd, timeout, input=None, cwd=None: (_calls.append(cmd) or subprocess.CompletedProcess(
-        cmd, 1, "", "Error: Model unavailable: groq/x" if cmd[-2] == "groq/x" else "Provider returned error"))
-    assert ask("p", ["groq/x", "groq/y"]) == (None, None) and _calls[0][2:4] == ["--agent", "sem-tools"]
+    _envs = []
+    _run = lambda cmd, timeout, input=None, cwd=None, env=None: (_calls.append(cmd) or _envs.append(env) or
+        subprocess.CompletedProcess(cmd, 1, "", "Error: Model unavailable: groq/x" if cmd[-2] == "groq/x" else
+                                    "Provider returned error"))
+    assert ask("p", ["groq/x", "groq/y"]) == (None, None) and _calls[0][2:5] == ["--standalone", "--agent", "sem-tools"]
+    # the config of the run: the folder of links, with no AGENTS.md, and no ~/.claude/CLAUDE.md
+    assert _envs[0]["XDG_CONFIG_HOME"] == OC_CONFIG and _envs[0]["OPENCODE_DISABLE_CLAUDE_CODE"] == "1"
+    assert not os.path.exists(os.path.join(OC_CONFIG, "opencode", "AGENTS.md"))
+    assert os.path.exists(os.path.join(OC_CONFIG, "opencode", "opencode.json"))
     assert _pulado("groq/x") and not _pulado("groq/y") and len(_calls) == 2
     _calls.clear()
     _run = _fake("", "Error: Agent not found: \"sem-tools\"")
