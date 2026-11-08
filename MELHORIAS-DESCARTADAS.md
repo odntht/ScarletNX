@@ -960,3 +960,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - chave: sessao:melhorias-progresso
   - categoria: Script
+- **M436**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Step 7 at tempos.tsv:1912 is one generator, qwen3.6-t0.8 (01:41:16 to 01:47:08). It used its 352 s on its own two calls: the first answer took about 5 min with no diff (tentativas.txt 01:46), and the ): a etapa 7 levou 352 s, mais que o dobro do tempo de sempre (158 s, a mediana das ultimas 5)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011753 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: tempos.tsv:1912
+  - mudanca: achar o que a etapa 7 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos-sw2:7
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:589`, o `t7_max=120` mata em 120 s todo gerador da etapa 7. A etapa leva 158 s numa rodada normal (a mediana). Uma chamada do Opus leva minutos. Um modelo local acima de 9B espera 300 s ou mais no `memoria_mac.py`. Então a maioria das chamadas boas morre antes de terminar. O)
