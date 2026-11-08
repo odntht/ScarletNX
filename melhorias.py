@@ -376,6 +376,15 @@ def main():
             cands += f()
         except Exception as ex:  # one rule never stops the others
             errors.append("regra %s: %s" % (name, str(ex)[:120]))
+    # call the model before the lock: it can take up to 45 min (Fernando, 2026-11-07)
+    text_pre = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
+    existing_pre = parse(text_pre)
+    antigas_pre = [e for p in arquiva_melhorias.caminhos(md) if os.path.exists(p)
+                   for e in parse(open(p, encoding="utf-8").read())]
+    try:
+        cands += model_ideas(existing_pre + antigas_pre + cands)
+    except Exception as ex:
+        errors.append("modelo: %s" % str(ex)[:160])
     lock = open(md + ".lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
     text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
@@ -384,10 +393,6 @@ def main():
     # and the ideas that must not come again
     antigas = [e for p in arquiva_melhorias.caminhos(md) if os.path.exists(p)
                for e in parse(open(p, encoding="utf-8").read())]
-    try:
-        cands += model_ideas(existing + antigas + cands)
-    except Exception as ex:
-        errors.append("modelo: %s" % str(ex)[:160])
     nxt = max([e["id"] for e in existing + antigas] or [0]) + 1
     added = []
     for c in cands:
