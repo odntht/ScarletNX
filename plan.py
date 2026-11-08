@@ -319,8 +319,8 @@ for _iface in list(_und)[::-1][:3]:
     if _h:
         places.insert(1 if _swipc else 0, {"file": _h[0], "line": _h[1], "first": _h[1], "last": _h[2], "span": True, "keep": True,
                           "why": "the C handlers of %s (a new command of the interface gets its handler here)" % _iface})
-        if _swipc:
-            _swipc["pair"] = places[1]
+        if _swipc:   # each one takes the other: a handler needs its declaration, and a declaration its handler
+            _swipc["pair"], places[1]["pair"] = places[1], _swipc
 # alvos.txt: the probe lines of the last 3 s of the log name what grew or waited, and the table names the code behind
 # them. A death by memory has no failure line, and the plan went to lines that only print (2026-11-02, pass 9)
 _alvos = []
@@ -359,7 +359,8 @@ places[:] = [p for p in places if p["file"] not in _out]
 # row went to layout_for, which never runs on the Mac
 _ruled_fn = set(re.findall(r"(\w+)\(\) is not the place", _facts0))
 places[:] = [p for p in places if not any(f + "()" in p["why"] for f in _ruled_fn)]
-json.dump(places, open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
+json.dump([{k: v for k, v in x.items() if k != "pair"} for x in places],   # pair: a cycle
+          open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
 
 C_WORDS = {"if", "for", "while", "switch", "return", "sizeof", "LOG", "case", "do"}
 
@@ -416,7 +417,8 @@ for i, p in enumerate(list(places)):
         body = "\n".join("%d: %s" % (n, lines[n - 1]) for n in range(a, b + 1))
         blocks.append("Place %s: %s, lines %d to %d. Reason: %s\n%s" % (q["place"], q["file"], a, b, q["why"], body))
 places[:] = [p for p in places if p["file"] not in _out and not any(f + "()" in p["why"] for f in _ruled_fn)]
-json.dump(places, open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
+json.dump([{k: v for k, v in x.items() if k != "pair"} for x in places],   # pair: a cycle
+          open(os.path.join(run, "locais.json"), "w"), ensure_ascii=False, indent=1)
 print("%d places found, %d code lines sent" % (len(blocks), total), flush=True)
 
 # the log lines that the model can cite, with an id each: a model cites ids, and this script puts back the exact
@@ -764,8 +766,9 @@ if critic != "off":
     except Exception as e:
         problems.append("the critic failed: %s" % str(e)[:100])
 plan["check"] = problems
-# a .swipc place of an undeclared command takes its C handlers with it: on 2026-11-07 the second plan kept only
-# am.swipc:95-122, and a declaration with no handler answers zeros the same as no declaration
+# a .swipc place of an undeclared command takes its C handlers with it, and the C handlers take the .swipc place: on
+# 2026-11-07 a second plan kept only am.swipc:95-122, and another only am.c:675-704. A declaration with no handler
+# answers zeros the same as no declaration, and a handler with no declaration never runs
 for _p in places:
     _c = _p.get("pair")
     if _c and "first" in _c and "first" in _p and any(q.get("file") == _p["file"] and inside_any(q, [_p]) for q in plan.get("places", [])) and \
