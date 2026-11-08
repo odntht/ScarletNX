@@ -1020,3 +1020,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:titulo-janela-todas
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M543**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry leaves the matching rule open ("escolher a regra"), and no file in this folder matches the text an issue cites (issue.md) to a scan warning. The rule would be a guess. It would also change i): o objetivo aviso para a opcao Issues abertas (versao 2): uma linha de log que a issue cita deve sumir com a mudanca
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, seattle)
+  - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
+  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
+  - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
+  - origem: sessao Claude Code
+  - chave: sessao:issues-objetivo-aviso
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))

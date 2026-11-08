@@ -2586,6 +2586,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (seattle), pedido do Fernando
   - chave: sessao:titulo-janela-issue-prevoo
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
 - **M336**, aberta: O veredito da MELHOROU para uma run que nao chegou ate a hora da falha da base
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -2652,16 +2653,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
   - tentativas: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 117: The `git("status", ...)` call in the undo check does not pass `cwd=WT`, so it runs in the current directory instead of the worktree. The status check will be wrong if the session is not already in WT, and the script may falsely report that the undo failed or succee)
-- **M543**, aberta: o objetivo aviso para a opcao Issues abertas (versao 2): uma linha de log que a issue cita deve sumir com a mudanca
-  - data: 2026-11-07
-  - rodada: nenhuma (sessao Claude Code, seattle)
-  - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
-  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
-  - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
-  - origem: sessao Claude Code
-  - chave: sessao:issues-objetivo-aviso
-  - categoria: Script
-  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
 - **M371**, aberta: Um candidato de outra falha pode ganhar o commit com a assinatura da falha de agora
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
