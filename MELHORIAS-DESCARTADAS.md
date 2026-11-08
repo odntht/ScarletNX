@@ -1050,3 +1050,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:gerador-pede-caminho
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M558**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 6b step runs before the generators, once per round (`probe-auto.txt`), and `write_probe.py` reads only `investigacao.json` and `plano.json`. A jump back to 6b with the generator's request needs a ): quando o primeiro gerador recusa com 'the files do not show the cause', pular os outros geradores da rodada e ir para a medicao
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: etapas/auto.sh, gen_patch.py
+  - evidencia: log da opcao 5 de 2026-11-07: 239 'sem patch' em 25 rodadas, ate 9 geradores por rodada, uns 3 min cada. Com os mesmos arquivos, os outros modelos tambem nao dao patch
+  - mudanca: detectar a recusa por falta de causa (resposta sem diff que pede outros arquivos) e parar os geradores dessa rodada. Registrar o pedido (M557) e seguir para a etapa 6b
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:pula-geradores-apos-recusa
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
