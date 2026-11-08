@@ -1012,3 +1012,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: os criticos do plano rodam uma vez, so no plano final, e o caminho dos criticos de patch em gen_patch.py:609-613 sai (Fernando, 2026-11-07, revisao da sessao seattle)
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:756. The change does nothing for the entry. It adds only a comment ("runs only on the final plan") above the plan critic, and the code below it does not change. 1. **The plan critics still run on every call of plan.py.** At `plan.py:757-768` the critic runs whenever `SNX_CRITIC` is)
+- **M390**, feita (commit 68b9152, pelo pipeline): os custos de tempo de cada run (a espera de 90 s, o build do simulador a cada run, as 2 runs sem patch no Mac)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F5
+  - mudanca: Abordagens: a espera so quando a ultima leitura nao andou; o build do simulador so com hash novo (probes_hash); a estabilidade da base uma vez por passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-390
+  - categoria: Script
+  - decisao: as 3 abordagens: a espera de 90 s so quando a ultima leitura nao andou, o build do simulador so com probes_hash novo, a estabilidade da base uma vez por passada (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:165` stops the base reinstall from round 2 on. The change turns `[ $volta -gt 1 ]` into `[ $volta -eq 1 ]`, and that removes a fix that was already in place. 1. **The other reviewer's defect is not real.** `lib/historico.sh:449` writes `$RODADAS/.probes-base` after `instala_)
