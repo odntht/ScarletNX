@@ -535,6 +535,9 @@ try:
     main()
 except BaseException as ex:   # also a timeout of checks() and a Ctrl+C (M364)
     desfaz()
+    if isinstance(ex, KeyboardInterrupt):   # a Ctrl+C: one line, not a traceback (2026-11-08)
+        print("aplica_melhoria: parado com Ctrl+C, o patch foi desfeito")
+        sys.exit(130)
     if not isinstance(ex, Exception):
         raise
     print("aplica_melhoria: erro: %s" % str(ex)[:200])
