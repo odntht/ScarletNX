@@ -46,6 +46,14 @@ jogar_sim() {
     git -C "$WTSIM" checkout -q -- . && git -C "$WTSIM" checkout -q --detach "$head" ||
         { erro "Nao consegui por a $WTSIM no commit $head."; return 1; }
     git -C "$raiz" diff HEAD > "$RODADAS/.sim.diff"
+    # o build do simulador so com uma chave nova (Fernando, 2026-11-07): o commit, o diff da raiz e o probes_hash. Com a
+    # mesma chave, o app do build de antes serve
+    local chave
+    chave="$head $(shasum -a 256 < "$RODADAS/.sim.diff" | cut -c1-16) $(probes_hash)"
+    if [ -d "$WTSIM/build/stage-sim/scarletnx.app" ] && [ "$(cat "$WTSIM/build/.sim-chave" 2>/dev/null)" = "$chave" ]; then
+        info "O app do simulador ja e do commit ${head:0:8}, do mesmo diff e das mesmas probes: sem build."
+    else
+    rm -f "$WTSIM/build/.sim-chave"
     if [ -s "$RODADAS/.sim.diff" ] && ! git -C "$WTSIM" apply --recount "$RODADAS/.sim.diff"; then
         erro "O diff de $raiz nao aplica na $WTSIM."; return 1
     fi
@@ -72,6 +80,8 @@ jogar_sim() {
         erro "O build do simulador falhou ($RODADAS/build-sim.txt)."; return 1
     fi
     git -C "$WTSIM" checkout -q -- .
+    printf '%s\n' "$chave" > "$WTSIM/build/.sim-chave"
+    fi
     app=$WTSIM/build/stage-sim/scarletnx.app
     # o MoltenVK do simulador (lab/mvk-sim-framework, do build-mvk-sim.sh): o do pacote e o do aparelho
     mkdir -p "$app/Frameworks" && rm -rf "$app/Frameworks/MoltenVK.framework" &&
@@ -702,7 +712,8 @@ jogar_com_toques() {
     # each run that did not crash waits until the app is gone, 90 s at most, with the capture still on: the kill comes
     # after the log stops, and the log can stop after the run's time (2026-11-04 03:27: the app died after the time of
     # the run, and the capture had stopped). An app gone in the wait is an app that died
-    if [ "$fim" != crash ]; then
+    # the wait only when the last read did not move (Fernando, 2026-11-07): a log that still moved is an app that ran
+    if [ "$fim" != crash ] && [ "${parado:-0}" -ge 1 ]; then
         local lista vivo=""
         while [ $espera_fim -lt 90 ]; do
             lista=$(limite 30 xcrun devicectl device info processes --device "$UDID" 2>/dev/null)

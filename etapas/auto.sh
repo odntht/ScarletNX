@@ -219,16 +219,27 @@ etapa_auto() {
         elif [ "$TARGET" != ios ]; then
             # duas vezes: no Mac o crash do game-A mudou de lugar entre duas execucoes sem patch (2026-10-29). Com a
             # assinatura instavel, a comparacao da etapa 9 usa so o tipo e o modulo (estavel.txt)
+            # a estabilidade da base uma vez por passada (Fernando, 2026-11-07): as rodadas seguintes rodam uma vez, com
+            # o resultado das 2 execucoes da primeira (<acumulado>.estavel)
+            local est=${BASE_DIFF%.diff}.estavel
+            if [ -s "$est" ]; then
+            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            AUTO_PICK=2 etapa_log
+            if [ "$(cat "$est")" = 1 ]; then
+                printf '1\n' > "$RUN/instavel.txt"
+                rel "a falha muda de lugar sem patch (as 2 execucoes da 1a rodada desta passada, $est): a etapa 9 compara so o tipo e o modulo"
+            fi
+            else
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
             primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
-            local segundo
+            local segundo unico=""
             segundo=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
             if [ "$segundo" != "$primeiro" ] && [ ! -s "${segundo}game.log" ] && [ -s "${primeiro}game.log" ]; then
                 aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
-                rm -rf "$segundo"
+                rm -rf "$segundo"; unico=1
             fi
             AUTO_PICK=2 etapa_log
             local s1 s2
@@ -237,6 +248,9 @@ etapa_auto() {
             if [ "$s1" != "$s2" ]; then
                 printf '1\n' > "$RUN/instavel.txt"
                 rel "a falha muda de lugar sem patch ($s1 / $s2): a etapa 9 compara so o tipo e o modulo"
+            fi
+            # so com as 2 execucoes com log: sem a 2a, a rodada seguinte mede de novo
+            [ -z "$unico" ] && { [ -s "$RUN/instavel.txt" ] && echo 1 || echo 0; } > "$est"
             fi
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
