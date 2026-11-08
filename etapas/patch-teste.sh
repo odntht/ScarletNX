@@ -214,7 +214,12 @@ etapa_teste() {
             local falhos novos="" antigos="" t
             falhos=$(sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$RUN/ctest.txt")  # o ctest poe um tab antes
             for t in $falhos; do
-                if ctest --test-dir "$SRC/build/macos" -R "^${t}\$" > /dev/null 2>&1; then novos="$novos $t"; else antigos="$antigos $t"; fi
+                # ctest -N -R ^teste$ no $SRC tem de listar 1 teste. Senao a falha e nova.
+                if [ "$(ctest --test-dir "$SRC/build/macos" -N -R "^${t}\$" 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')" = "1" ]; then
+                    if ctest --test-dir "$SRC/build/macos" -R "^${t}\$" > /dev/null 2>&1; then novos="$novos $t"; else antigos="$antigos $t"; fi
+                else
+                    novos="$novos $t"
+                fi
             done
             printf 'falhas novas com o patch:%s\nfalhas que ja existem no main:%s\n' "${novos:- nenhuma}" "${antigos:- nenhuma}" > "$RUN/ctest-falhas.txt"
             # uma falha nova que so confere o valor que o patch mudou (o assert cita um nome das linhas "+" do
