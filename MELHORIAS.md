@@ -2675,16 +2675,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: Após renovar, adicione em lib/jogar.sh um aviso de dias restantes no início da passada do iPhone. Custo: alteração simples; risco: leitura da expiração pode falhar.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
-- **M630**, aberta: o analista usa as regras do classify.py primeiro, e um modelo so quando nenhuma regra serve
-  - data: 2026-11-08
-  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
-  - arquivo: classify.py, etapas/analista-plano.sh
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
-  - mudanca: Hoje 3 modelos dao a categoria. Com a mudanca, as regras do classify.py dao a categoria, e um modelo so roda quando nenhuma regra serve.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
-  - chave: sessao:egm-386-630
-  - categoria: Script
-  - decisao: um modelo so quando nenhuma regra do classify.py serve (Fernando, 2026-11-07, revisao da sessao seattle)
 - **M631**, aberta: o analysis.json nao leva mais o next_step, que hoje vai cru para o plano e o gerador
   - data: 2026-11-08
   - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
@@ -3200,7 +3190,7 @@ sai na proxima vez que ele marca uma.
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos-sw2:8
   - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:713` wraps a shell function in `timeout`, so etapa 8 no longer runs the build or the ctest. 1. `etapa_teste` is a bash function, defined at `etapas/patch-teste.sh:138`. It is not a file on the PATH. 2. `timeout` is an external program, and it can only exec a binary or a scri)
+  - tentativas: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: etapas/patch-teste.sh)
 - **M623**, aberta: Quando um teste novo falha com o patch, gravar isso como regressão do patch e não como IGUAL, porque o patch introduziu uma falha no teste.
   - data: 2026-11-07
   - rodada: 2026-11-07_210005 (macos)

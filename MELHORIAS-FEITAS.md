@@ -1062,3 +1062,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: abordagem (a): validate_step.py e critic.py passam skip= com os modelos de online-usados.txt, como o gen_patch.py:341-351 ja faz (Fernando, 2026-11-07, revisao da sessao seattle)
   - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:21` and `critic.py:81` look for `online-usados.txt` in the script folder, but `gen_patch.py:369` writes it to the run folder (`os.path.join(run, "online-usados.txt")`). The new code never finds the file, so `skip=` is always empty and the change does nothing for the entry.)
+- **M630**, feita (commit e4e262a, pelo pipeline): o analista usa as regras do classify.py primeiro, e um modelo so quando nenhuma regra serve
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: classify.py, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje 3 modelos dao a categoria. Com a mudanca, as regras do classify.py dao a categoria, e um modelo so roda quando nenhuma regra serve.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-630
+  - categoria: Script
+  - decisao: um modelo so quando nenhuma regra do classify.py serve (Fernando, 2026-11-07, revisao da sessao seattle)
