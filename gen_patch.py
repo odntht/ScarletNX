@@ -97,8 +97,29 @@ analysis = json.load(open(os.path.join(run, "analysis.json")))
 # the planner's plan (etapa 4), when there is one: until 2026-10-29 the generator never read it, and only the code
 # ranges of the plan reached it
 plan = {}
+# the plan's critics (SNX_CRITIC=off turns them off, SNX_CRITIC=a,b sets them), chosen by their test on 10 plans: each
+# one had 7 of 9 right and no missed contradiction. They read the final plan one time: the first generator that reads
+# plano.json runs them and writes their problems into its check, and the next generators find "critic" in it. Until
+# 2026-11-07 plan.py ran them in each plan (4, 4b, 4c), and they repeated the 4v
+CRITIC = "qwen3.6:35b-a3b-coding,hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M"
 if os.path.exists(os.path.join(run, "plano.json")):
     p = json.load(open(os.path.join(run, "plano.json")))
+    _critic = os.environ.get("SNX_CRITIC", CRITIC)
+    if _critic != "off" and "critic" not in p and not os.environ.get("SNX_PASSO") and not os.environ.get("SNX_GEN_RESPOSTA"):
+        from critic import critique_all  # noqa: E402
+        print("the critics (%s) read the final plan" % _critic, flush=True)
+        _left = signal.alarm(0)   # the time of the critics is not the time of the generator (SNX_GERADOR_LIMITE)
+        p["critic"] = _critic
+        try:
+            kept, p["critics"] = critique_all(_critic.split(","), p, p.get("lines") or {})
+            for c in kept:
+                p.setdefault("check", []).append("contradicts %s (%s, by %s): %s" % (
+                    c["line"], c["item"], "+".join(c["by"]), c["why"][:160]))
+        except Exception as e:
+            p.setdefault("check", []).append("the critic failed: %s" % str(e)[:100])
+        if _left:
+            signal.alarm(_left)
+        json.dump(p, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
     plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases", "verify", "missing")}
     plan["problems found in the plan"] = p.get("check", [])
 
@@ -605,31 +626,6 @@ elif raw:
                                                "silences.py"), run, path]).returncode:
         os.rename(path, os.path.join(run, "patch.diff.silences"))
         print("SILENCES: the diff hides the goal warning (patch.diff.silences)")
-    # the patch's critics: do the values agree with the log, and does the changed code run with them?
-    m2 = re.search(r"Values in this run:?\**\s*(.*?)(?:\n\s*\n|```)", text, re.S | re.I)
-    values = m2.group(1).strip() if m2 else ""
-    plan_lines = json.load(open(os.path.join(run, "plano.json"))).get("lines", {}) if plan else {}
-    # off by default: on 2026-10-29 the two critics got 1 of 9 old patches right (Gemma4 said "runs" for all 9).
-    # Following if/else and ?: with the run's values is past these models. SNX_PATCH_CRITIC=a,b turns them on
-    critics = os.environ.get("SNX_PATCH_CRITIC", "off")
-    if critics != "off":
-        from critic import critique_patch  # noqa: E402
-        print("the critics read the patch", flush=True)
-        votes = critique_patch(critics.split(","), values, open(path).read(), "\n\n".join(parts), plan_lines)
-        ok = [v for v in votes.values() if "error" not in v]
-        flags = []
-        if not values:
-            flags.append("the answer has no \"Values in this run\"")
-        if ok and all(v.get("values_agree_with_log") is False for v in ok):
-            flags.append("the values do not agree with the log: " + ok[0].get("values_reason", "")[:160])
-        if ok and all(v.get("changed_code_runs") is False for v in ok):
-            flags.append("the changed code does not run with these values: " + ok[0].get("runs_reason", "")[:160])
-        json.dump({"values": values, "critics": votes, "flags": flags}, open(os.path.join(run, "patch-check.json"), "w"),
-                  ensure_ascii=False, indent=1)
-        for f in flags:
-            print("CHECK: " + f)
-        if not flags:
-            print("CHECK: the critics found no problem")
 else:
     if os.path.exists(os.path.join(run, "patch.diff")):
         os.rename(os.path.join(run, "patch.diff"), os.path.join(run, "patch.diff.old"))

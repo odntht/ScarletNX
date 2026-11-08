@@ -121,9 +121,6 @@ if sys.argv[1:] == ["--self-test"]:
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 
-# the critics (SNX_CRITIC=off turns them off, SNX_CRITIC=a,b sets them), chosen by their test on 10 plans: each one
-# had 7 of 9 right and no missed contradiction. The plan is flagged only if both find a contradiction
-CRITIC = "qwen3.6:35b-a3b-coding,hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M"
 CTX = 30            # lines of code before and after each place
 MAX_PLACES = 14     # places sent to the model
 MAX_LINES = 1400    # code lines sent to the model, in total
@@ -751,20 +748,8 @@ if plan.get("steps") and all(MEASURE.search(str(s)) and not CHANGE.search(str(s)
         problems.append("the plan has only measures, and this run already measured the probes: give at least one "
                         "step that changes the behavior")
 plan["lines"] = ids  # the lines that the planner saw, for the critic (and to test a critic later)
-
-# the critic: another model looks for a step or a verification that contradicts a log line
-critic = os.environ.get("SNX_CRITIC", CRITIC)
-if critic != "off":
-    from critic import critique_all  # noqa: E402
-    print("the critics (%s) read the plan" % critic, flush=True)
-    try:
-        plan["critic"] = critic
-        kept, each = critique_all(critic.split(","), plan, ids)
-        plan["critics"] = each
-        for c in kept:
-            problems.append("contradicts %s (%s, by %s): %s" % (c["line"], c["item"], "+".join(c["by"]), c["why"][:160]))
-    except Exception as e:
-        problems.append("the critic failed: %s" % str(e)[:100])
+# the critics read only the final plan, in gen_patch.py: on 2026-11-07 they ran in each plan.py (4, 4b, 4c), became
+# only text in the check, and repeated the 4v
 plan["check"] = problems
 # a .swipc place of an undeclared command takes its C handlers with it, and the C handlers take the .swipc place: on
 # 2026-11-07 a second plan kept only am.swipc:95-122, and another only am.c:675-704. A declaration with no handler
