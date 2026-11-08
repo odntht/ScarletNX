@@ -81,8 +81,8 @@ falhas=0 casos=0
 for c in "$T"/*/; do
     c=${c%/}; n=$(basename "$c")
     case $n in rodada-*) continue ;; esac   # uma rodada sintetica, para o caso das melhorias abaixo
-    [ -s "$(log_do_caso "$c")" ] || { echo "FALHOU $n: sem $n/jogo.log (o trecho do log fica fora do git)"; falhas=$((falhas + 1)); continue; }
     casos=$((casos + 1))
+    [ -s "$(log_do_caso "$c")" ] || { echo "FALHOU $n: sem $n/jogo.log (o trecho do log fica fora do git)"; falhas=$((falhas + 1)); continue; }
     RUN=$OUT/$n
     prepara "$c" "$RUN"
     {   echo "== resumo"; resumo "$RUN/scan.json"
