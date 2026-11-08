@@ -1,8 +1,8 @@
 # etapas/analista-plano.sh: steps 3 and 4: the analyst and the planner, and the lists of models. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 
-# ---- etapa 3: analista (todos os modelos leves classificam, e o script compara)
-# Pra adicionar um modelo: ponha o nome do Ollama nesta lista, do mais confiavel pro menos (o empate vai pro primeiro).
+# ---- etapa 3: analista (as regras do classify.py classificam; se nenhuma serve, um modelo leve roda)
+# Pra adicionar um modelo de reserva: ponha o nome do Ollama nesta lista, do mais confiavel pro menos.
 # granite4:1b in place of qwen3.5-abliterated:4B (2026-11-03, eval.py on the 24 labeled logs): 22/24 in 1.1 s against
 # 20/24 in 4.4 s. Its two errors gave GUEST_CRASH for GPU_DRIVER_CRASH
 ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b)
@@ -55,8 +55,8 @@ etapa_analista() {
     tem scan.json || { aviso "Faca a etapa 2 antes."; pausa; return; }
     # Fernando, 2026-10-30: cada etapa com IA mostra os modelos locais e o Claude Code Opus 5.5. O opencode fica fora
     # das etapas cujo prompt tem linhas do log ou disassembly (o analista, o planejador e o investigador)
-    local lista=("${ANALISTAS[@]}")
-    escolhe_modelo "Modelo do analista:" 0 "Os ${#ANALISTAS[@]} leves juntos (${ANALISTAS[*]})  -  padrao" || return
+    local lista=("${ANALISTAS[0]}")
+    escolhe_modelo "Modelo do analista:" 0 "Regras do classify.py; se nenhuma serve, ${ANALISTAS[0]}  -  padrao" || return
     [ -n "$MODELO" ] && lista=("$MODELO")
     remoto "${lista[0]}" || precisa_ollama || { pausa; return; }
     mkdir -p "$RUN/analistas"
