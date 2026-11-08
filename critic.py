@@ -80,6 +80,17 @@ def local_falhou(model, e, system, user, example):
 _USADOS = set()
 
 
+def usados_da_rodada():
+    """online-usados.txt of the run folder, when gen_patch.py MODEL RUN_DIR imports this module: the online models that
+    wrote a patch in this round. The critics skip them too. In the program mode, sys.argv[2] is a plan, so none."""
+    if len(sys.argv) > 2 and os.path.isdir(sys.argv[2]):
+        try:
+            return set(open(os.path.join(sys.argv[2], "online-usados.txt")).read().split())
+        except OSError:
+            pass
+    return set()
+
+
 def online(model, system, user, example):
     """The free online models before a large local critic (oc.online_primeiro, Fernando 2026-11-05). None: the local
     critic answers."""
@@ -87,7 +98,7 @@ def online(model, system, user, example):
     import oc
     from jsonfix import loads
     text, who = oc.online_primeiro(model, system + "\nAnswer with one JSON object and nothing else, in this shape:\n" + example, user,
-                                   check=loads, skip=_USADOS)
+                                   check=loads, skip=_USADOS | usados_da_rodada())
     if text:
         _USADOS.add(who)
     return loads(text) if text else None

@@ -95,9 +95,17 @@ else:
                                                                                   code or "none", follow, UNPROVEN))
 
 
+# online-usados.txt: the online models that wrote a plan or a patch in this round (gen_patch.py writes it to the run
+# folder). The reviewer skips them, so that the reviewer is not the author of the patch (oc.online_primeiro, skip)
+try:
+    USADOS = set(open(os.path.join(run, "online-usados.txt")).read().split())
+except OSError:
+    USADOS = set()
+
+
 def ask_local(prompt, model, timeout=900):
     # the free online models before a large local reviewer (oc.online_primeiro, Fernando 2026-11-05)
-    text, who = oc.online_primeiro(model, "", prompt)
+    text, who = oc.online_primeiro(model, "", prompt, skip=USADOS)
     if text:
         return text.strip(), who
     body = {"model": model, "stream": False, "think": False,
