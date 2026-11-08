@@ -884,12 +884,7 @@ PY
             rel "melhorias: $(grep -m1 '^melhorias: erro' "$RUN/melhorias.txt" || tail -1 "$RUN/melhorias.txt" | cut -c1-200)"
         [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
             rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
-        # o pipeline implementa uma entrada aberta por rodada (Fernando, 2026-11-02): o patch do modelo, a sintaxe e o
-        # testa-pipeline.sh, e o commit so quando tudo passa. SNX_APLICA_MELHORIAS=0 desliga
-        if [ "${SNX_APLICA_MELHORIAS:-1}" != 0 ]; then
-            python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" > "$RUN/aplica-melhoria.txt" 2>&1
-            rel "$(tail -1 "$RUN/aplica-melhoria.txt" | cut -c1-220)"
-        fi
+
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
     if [ $status -eq 2 ]; then
