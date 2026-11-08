@@ -2678,7 +2678,7 @@ sai na proxima vez que ele marca uma.
 - **M384**, aberta: a rota online troca os modelos locais acima de 9B, e o revisor sai muitas vezes igual ao autor do patch
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: validate_step.py, critic.py (antes: oc.py, validate_step.py, critic.py, gen_patch.py, README.md, a decisao (a) so muda estes 2)
+  - arquivo: validate_step.py, critic.py
   - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F1
   - mudanca: Abordagens: (a) skip= os modelos de online-usados.txt no validate_step e nos criticos; (b) outro modelo no nivel 3; (c) a lista de modelos online por papel, e o README sem os locais que nunca rodam.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
