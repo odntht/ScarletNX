@@ -1000,3 +1000,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: etapa-lenta:ios-sw2:4
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M472**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change is already in the files. `confere_iphone` in `lib/jogar.sh:479` checks whether the iPhone answers (locked, screen off or off Wi-Fi), whether the app is there and whether it is the base app.): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/title-id-C/0400A3A01EE4C00
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:26
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: o jogo nao rodou no iphone: o ini do jogo de switch N nao receb
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
