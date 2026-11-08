@@ -73,7 +73,7 @@ ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgot
 # Only a limit of the day marks the provider. On 2026-11-05 and 11-06 the old pattern ("limit", "429") marked groq for
 # a 413 of its tokens per minute, kilo-free for one 429 in 116 calls, and requesty-free for a 429 of one upstream model
 COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
-                  r"sign.?in|payment|billing", re.I)
+                  r"sign.?in|payment|billing|isn.?t enough left|complete a quest", re.I)
 # a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
 PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
                         r"not available on the .*plan", re.I)
@@ -197,6 +197,12 @@ def ask(prompt, models=None, timeout=300):
                 _esgota(model, err.replace("\n", " "))
                 res = "cota"
             registra(model, t0, res)
+            continue
+        # a provider can give its quota message as the answer, with rc 0: on 2026-11-07 pollinations answered "The API key
+        # ... only spends Quest Pollen, and there isn't enough left", and a generator counted it as "no patch"
+        if len(text) < 800 and cota_do_dia(text):
+            _esgota(model, text.replace("\n", " "))
+            registra(model, t0, "cota")
             continue
         registra(model, t0, "ok")
         return text.replace("＠", "@"), model
@@ -515,7 +521,9 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                 "Daily check-in required to use free models. Please visit https://apinex.bond/overview to check in.",
                 "You've used today's Free usage. It resets in 46m.",
                 "Insufficient credits. Your balance is $0.00.",
-                "Insufficient balance or no resource package. Please recharge."]:
+                "Insufficient balance or no resource package. Please recharge.",
+                "The API key used for this request only spends Quest Pollen, and there isn't enough left. Please "
+                "[complete a quest](<https://enter.pollinations.ai/quests>), then try again."]:
         assert cota_do_dia(err), err
     for err in ["Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested "
                 "10794. Need more tokens? Upgrade at https://console.groq.com/settings/billing",
