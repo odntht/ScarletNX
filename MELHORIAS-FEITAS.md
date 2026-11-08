@@ -991,3 +991,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-380
   - categoria: Script
   - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+- **M381**, feita (commit c15c294, pelo pipeline): tirar o aplica_melhoria.py da rodada e rodar so na opcao do menu, sem trava ativa, numa worktree
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, snx-etapas.sh (antes: etapas/auto.sh, aplica_melhoria.py, melhorias.py)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F6
+  - mudanca: Abordagens: (a) so na opcao do menu, sem passada rodando; (b) numa worktree com uma branch para uma pessoa juntar; (c) so as regras no melhorias.py, sem BODIES, MOVE e new_section.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-381
+  - categoria: Script
+  - decisao: abordagem (a): tirar a chamada do aplica_melhoria.py da rodada (etapas/auto.sh:880-883) e rodar so na opcao 10 do menu, que confere que nenhuma passada roda (Fernando, 2026-11-07, revisao da sessao seattle)
