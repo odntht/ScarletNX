@@ -1040,3 +1040,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao Claude Code (seattle), pedido do Fernando
   - chave: sessao:ctrl-c-pergunta
   - categoria: Script
+- **M557**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The next round already gets the asked-for paths: auto.sh:600-601 writes each no-diff answer into tentativas.txt, and the failure diary carries that file to the next round (181 hits for WaitForAddress,): quando o gerador recusa porque os arquivos nao mostram a causa e nomeia outro caminho, a rodada seguinte deve dar esse caminho ao plano
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: gen_patch.py, plan.py
+  - evidencia: rodadas-switch2/2026-11-07_101455/patch-reply.md e 2026-11-07_065605/patch-reply.md: o Opus pede o fsp-srv (IFile::Read, IStorage::Read), o LightEvent/WaitForAddress do kernel e um hook em 0x9f286c4. _code_it_asks_for (gen_patch.py:430) so acha nomes C com definicao em src/, e nao acha esses
+  - mudanca: guardar no historico os caminhos que o gerador pede (servico, arquivo ou nome) e passar ao plan.py como lugares candidatos na proxima tentativa da mesma falha. Mapear nome de servico para arquivo (fsp-srv -> src/nx/hle/filesystem/fs.c, WaitForAddress -> src/nx/hle/kernel/sync.c)
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:gerador-pede-caminho
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
