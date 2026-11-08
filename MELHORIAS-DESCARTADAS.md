@@ -970,3 +970,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: etapa-lenta:macos-sw2:7
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:589`, o `t7_max=120` mata em 120 s todo gerador da etapa 7. A etapa leva 158 s numa rodada normal (a mediana). Uma chamada do Opus leva minutos. Um modelo local acima de 9B espera 300 s ou mais no `memoria_mac.py`. Então a maioria das chamadas boas morre antes de terminar. O)
+- **M444**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: validate_step.py already does this. `record_refusal` writes each refusal to RECUSAS, `refused_approved` compares those refusals with the diffs the game approved in `fila/aceitos`, and when a reviewer ): o revisor recusou todos os 2 patches da rodada (Qwen3.5-397B-A17B, free)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011137 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:25
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))

@@ -1746,6 +1746,7 @@ sai na proxima vez que ele marca uma.
   - origem: regra etapa lenta
   - chave: etapa-lenta:macos-sw2:4
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
 - **M442**, aberta: Um plano com 4 problemas na checagem não deve ir para os geradores antes de resolver os problemas.
   - data: 2026-11-07
   - rodada: 2026-11-07_015033 (macos)
@@ -1763,15 +1764,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar um contador de rodadas consecutivas sem patch por falha. Após 3 rodadas seguidas com 'nenhum gerador mudou a falha', marcar a falha como desistida e passar ao próximo jogo.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o pipeline deve parar a rodada depois de N rodadas seguidas com o mesm
-  - categoria: Script
-- **M444**, aberta: o revisor recusou todos os 2 patches da rodada (Qwen3.5-397B-A17B, free)
-  - data: 2026-11-07
-  - rodada: 2026-11-07_011137 (ios)
-  - arquivo: validate_step.py
-  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:25
-  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
-  - origem: regra revisor
-  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
   - categoria: Script
 - **M445**, aberta: Limitar o tempo de espera antes de iniciar o jogo a 60 segundos e abortar se exceder.
   - data: 2026-11-07
