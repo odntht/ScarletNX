@@ -492,6 +492,7 @@ fi
 casos=$((casos + 1))
 bc=$OUT/base-confere; rm -rf "$bc"; mkdir -p "$bc/src" "$bc/run"
 {   git -C "$bc" init -q && git -C "$bc" config user.email lab@localhost && git -C "$bc" config user.name lab
+    git -C "$bc" config commit.gpgsign false   # a assinatura global (1Password) falha com o Mac travado
     echo a > "$bc/src/x.c"; git -C "$bc" add -A && git -C "$bc" commit -qm base
     bash -c '. "$1/lib/historico.sh" 2>/dev/null; B= N= RUN=$2/run
         e0=$(base_estado "$2"); echo b > "$2/src/x.c"; echo novo > "$2/src/y.c"
