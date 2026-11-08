@@ -1023,3 +1023,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: as 3 abordagens: a espera de 90 s so quando a ultima leitura nao andou, o build do simulador so com probes_hash novo, a estabilidade da base uma vez por passada (Fernando, 2026-11-07, revisao da sessao seattle)
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:165` stops the base reinstall from round 2 on. The change turns `[ $volta -gt 1 ]` into `[ $volta -eq 1 ]`, and that removes a fix that was already in place. 1. **The other reviewer's defect is not real.** `lib/historico.sh:449` writes `$RODADAS/.probes-base` after `instala_)
+- **M559**, feita (commit 8107b64, pelo pipeline): oc.py deve marcar a cota esgotada do pollinations e pular o groq quando o pedido passa do limite de tokens por minuto
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: oc.py, cota-esgotada.tsv
+  - evidencia: log da opcao 5 de 2026-11-07: pollinations responde 'only spends Quest Pollen, and there isn't enough left' e o gen_patch conta como resposta ('no diff in the answer'). groq recusa: 'Limit 8000, Requested 22053' e 'Limit 7000, Requested 23902'. Nenhum dos dois entra em cota-esgotada.tsv
+  - mudanca: tratar o texto 'Quest Pollen' como cota esgotada (nao como resposta) e gravar em cota-esgotada.tsv. Antes de chamar o groq, estimar os tokens do pedido e pular quando passa do limite TPM do modelo
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:cota-pollinations-groq-tpm
+  - categoria: Script
