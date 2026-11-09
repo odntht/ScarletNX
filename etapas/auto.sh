@@ -471,16 +471,36 @@ PY
         if [ "$obj" != falha ] &&
             [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # 2026-11-03: um plano sem lugar e uma resposta ruim do planejador, nao uma falha do lab. A rodada seguinte
-            # sobe de nivel, como num aviso que os geradores nao tiram. No nivel 3, o aviso vai para desistidos
-            if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -ge 3 ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
+            # sobe de nivel, como num aviso que os geradores nao tiram. O aviso vai para desistidos so quando o historico
+            # tem uma tentativa de plano em cada nivel (rodadas/2026-11-05_140034/relatorio.md:12: uma so chamada do
+            # plan.py, com um so modelo, e a linha dizia "nos 3 niveis"). O nivel desta tentativa fica em nivel-plano.txt
+            local ptxt="" pniv="" pmod="" pn=0 pvr pm nv todos=""
+            if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
+                printf '%s\n' "${NIVEL:-1}" > "$RUN/nivel-plano.txt"
+                for pvr in "$RODADAS"/*/; do
+                    pvr=${pvr%/}
+                    [ -s "$pvr/nivel-plano.txt" ] && mesma_plat "$pvr" || continue
+                    [ "$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$pvr/jogo.log" 2>/dev/null | head -1)" = "$idnow" ] || continue
+                    [ "$(cat "$pvr/alvo.txt" 2>/dev/null)" = "$(cat "$RUN/alvo.txt")" ] || continue
+                    pn=$((pn + 1))
+                    pniv="$pniv $(cat "$pvr/nivel-plano.txt")"
+                    pm=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('model') or '?')" "$pvr/plano.json" 2>/dev/null)
+                    case ", $pmod, " in *", ${pm:-?}, "*) ;; *) pmod="${pmod:+$pmod, }${pm:-?}" ;; esac
+                done
+                todos=1
+                for nv in 1 2 3; do case " $pniv " in *" $nv "*) ;; *) todos="" ;; esac; done
+                ptxt=" em $pn tentativa(s) de plano deste aviso (niveis$pniv, modelos: $pmod)"
+            fi
+            if [ -n "$todos" ]; then
                 mkdir -p "$HERE/desistidos"
                 printf '# %s, sem lugar no plano, 0 de %s geradores\n' "$(date '+%Y-%m-%d %H:%M')" \
                     "$(set -- $(geradores_do_nivel); echo $#)" >> "$DESISTIDOS"
                 cat "$RUN/alvo.txt" >> "$DESISTIDOS"
-                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora) nos 3 niveis. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)$ptxt. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
-            if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
-                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora). A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+            # um aviso sem uma tentativa de plano em cada nivel tenta de novo, tambem no nivel 3
+            if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ] || [ -n "$ptxt" ]; then
+                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)$ptxt. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
             fi
             rel "PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
         fi
