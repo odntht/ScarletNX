@@ -87,12 +87,19 @@ else:
     follow = ("The plan has only measures: do not ask the patch to follow it, and do not ask for logs or measures. "
               "Does the patch change the runtime's behavior toward the goal, with" if plan.get("so_medicoes")
               else "Does it do what the plan says, with")
+    # the 4v plan reviewer's objection, so 7v does not approve a patch that leaves it open (e.g. fixes only the part
+    # of the memory that 4v said does not explain the jetsam)
+    plan_obj = read(os.path.join(run, "valida-plan.txt"))
+    obj = ("\n\nThe plan reviewer (4v) raised this objection to the plan. The patch must answer it:\n%s\n\n"
+           "Say if the diff responds to each objection, or if an objection remains open." % plan_obj
+           ) if plan_obj.startswith("PROBLEMA") else ""
     question = ("Another model wrote this patch for ScarletNX, a C99 runtime for Switch games, from the plan below.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe patch:\n%s\n\nThe runtime code "
                 "around the places:\n%s\n\nCheck the patch. %s a change that real "
                 "hardware would also make? Does it break other callers? Answer OK, or PROBLEM: and one to three sentences "
-                "that say what is wrong and what the patch must do instead.%s" % (goal, facts or "none", plan_text, diff,
-                                                                                  code or "none", follow, UNPROVEN))
+                "that say what is wrong and what the patch must do instead.%s%s" % (goal, facts or "none", plan_text,
+                                                                                    diff, code or "none", follow, obj,
+                                                                                    UNPROVEN))
 
 
 # online-usados.txt: the online models that wrote a plan or a patch in this round (gen_patch.py writes it to the run
