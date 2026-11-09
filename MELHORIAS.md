@@ -133,16 +133,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature em que nenhum passo novo passou desde a rodada 
   - categoria: Script
-- **M176**, aberta: Quando o build do passo da feature falha com um modelo, tentar o mesmo passo com um segundo modelo na mesma rodada, em vez de terminar a rodada com um único modelo.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_063921 (ios)
-  - arquivo: lib/experimentos.sh (antes: feature.py)
-  - revisao de 2026-11-07: o laco do passo ja tenta cada gerador do nivel (lib/experimentos.sh:266). So o nivel 3 tem um modelo, o 14 (:205).
-  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
-  - mudanca: Ter uma lista de modelos para o passo da feature. Se o build falha com o primeiro modelo, chamar o modelo seguinte da lista com o mesmo passo e o erro do compilador, até um limite de 2 modelos por rodada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando o build do passo da feature falha com um modelo, tentar o mesmo
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:264` sets `freusa=$RUN/jogo.log`, so the reused log loses the death detection of `classify.py --morte`. A round that reuses a log of a game the iOS killed (jetsam) sees "no failure logged". O defeito que o outro revisor apontou não existe. - `$RUN` passa a ser a pasta da rod)
 - **M177**, aberta: A linha do passo da feature deve citar o título do passo e os arquivos que ele muda, porque a linha diz só o número do passo.
   - data: 2026-11-05
   - rodada: 2026-11-05_063921 (ios)

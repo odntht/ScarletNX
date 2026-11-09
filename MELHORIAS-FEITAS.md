@@ -1114,3 +1114,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha de cada passo da feature deve gravar o tempo do build e se o b
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:312-316`. A mudança calcula `t_build` e `compiled_files`, mas nenhuma linha depois usa essas variáveis. Então a mudança não faz nada pela entrada. 1. **O que está errado:** as linhas que gravam o resultado do passo ficam iguais. São a `feature.py marca` em `lib/experime)
+- **M176**, feita (commit 6bcf372, pelo pipeline): Quando o build do passo da feature falha com um modelo, tentar o mesmo passo com um segundo modelo na mesma rodada, em vez de terminar a rodada com um único modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: o laco do passo ja tenta cada gerador do nivel (lib/experimentos.sh:266). So o nivel 3 tem um modelo, o 14 (:205).
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
+  - mudanca: Ter uma lista de modelos para o passo da feature. Se o build falha com o primeiro modelo, chamar o modelo seguinte da lista com o mesmo passo e o erro do compilador, até um limite de 2 modelos por rodada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o build do passo da feature falha com um modelo, tentar o mesmo
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:266` remove dois comportamentos antigos. O primeiro modelo perde a segunda volta com o erro do compilador. E o limite de 2 corta o terceiro gerador do nível. O defeito do outro revisor é real. Li a função `rodada_feature` inteira (`lib/experimentos.sh:226-399`) e também)
