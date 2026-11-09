@@ -318,6 +318,22 @@ if _crash:
     _recusa += ("\n\nEarlier patches of this round gave a new crash in the game. Each one shows the verdict line with "
                 "the crash, then the diff that the game ran. Before your blocks, under \"Why not the same crash:\", "
                 "explain why your patch does not cause this crash:\n" + "\n\n".join(_crash[-3:]))
+# the names that do not exist, found by the 8n of an earlier generator of this round (auto.sh gives its nomes.txt
+# of build_names.py as SNX_REVISAO), kept in nomes-inexistentes.txt: auto.sh writes nomes.txt again after each build.
+# On 2026-11-05 the 6 patches of a round called the same made-up nn_nvdrv_detail_INvDrvServices_new
+_inex = [l for l in _read("nomes-inexistentes.txt").split("\n") if l.strip()]
+_rev = os.environ.get("SNX_REVISAO", "")
+if os.path.basename(_rev) == "nomes.txt" and os.path.exists(_rev):
+    _new = [l for l in open(_rev, encoding="utf-8", errors="replace").read().split("\n")
+            if re.match(r"- \S+ does not exist in the tree\.", l) and l not in _inex]
+    if _new:
+        with open(os.path.join(run, "nomes-inexistentes.txt"), "a", encoding="utf-8") as _f:
+            _f.write("".join(l + "\n" for l in _new))
+        _inex += _new
+if _inex:
+    _recusa += ("\n\nThese names do not exist in the runtime: %s. Earlier patches of this round used them, and the "
+                "build failed. Do not use them. For each one, the names in the tree that look like it:\n%s"
+                % (", ".join(dict.fromkeys(l.split()[1] for l in _inex)), "\n".join(_inex)))
 user += _recusa
 
 if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
