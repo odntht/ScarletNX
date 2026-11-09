@@ -232,16 +232,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
   - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it as an ordinary command word. The other reviewer's defect is not real. `motivo_sem_lugar` is defined in the same diff, at `e)
-- **M252**, aberta: A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_140034 (macos)
-  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
-  - revisao de 2026-11-07: o texto fixo "nos 3 niveis" esta em etapas/auto.sh:403.
-  - evidencia: rodadas/2026-11-05_140034/relatorio.md:12
-  - mudanca: Antes de escrever a linha PROXIMA, contar no histórico quantas rodadas deste aviso pararam no plano e com quais modelos. Escrever esse número na linha no lugar do texto fixo 'nos 3 niveis'. Só gravar em desistidos quando cada nível teve a sua tentativa de plano.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a linha proxima só deve dizer que o plano falhou 'nos N niveis' e mand
-  - categoria: Script
 - **M253**, aberta: O diário da falha deve ter como chave o objetivo da rodada (o texto do aviso), e não só o jogo e a plataforma, para as tentativas de outros avisos do mesmo jogo não entrarem na conta deste aviso.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2639,6 +2629,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:uma chamada do opencode deve morrer com a etapa que a pediu
   - categoria: Script
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
 - **M638**, aberta: A checagem do limite por minuto do Groq deve contar tokens, e nao palavras, porque gpt-oss-120b e qwen3.8-27b receberam prompts de 8576 e 8992 tokens e recusaram.
   - data: 2026-11-09
   - rodada: 2026-11-09_094029 (macos)
@@ -2647,4 +2638,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Estimar os tokens com len(prompt) / 3.5 em vez de len(prompt.split()). Usar o limite de cada modelo (7000 para qwen/qwen3.8-27b, 8000 para openai/gpt-oss-120b), e nao 8000 para todos.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:a checagem do limite por minuto do groq deve contar tokens
+  - categoria: Script
+- **M639**, aberta: A etapa 6b (write_probe.py) deve ter um limite de tempo total e nao repetir um modelo que ja deu timeout, porque ficou mais de 25 min sem saida.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: write_probe.py:238-256
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err (4 modelos com "no answer in 300 s" na 1a tentativa, e a 2a tentativa pergunta a lista inteira de novo). O terminal deu "sem saida ha 25 min" as 10:06.
+  - mudanca: Tirar de "left" cada modelo que deu timeout, cota ou plano pago, antes da tentativa seguinte. So refazer a pergunta ao modelo que respondeu com um diff que falhou numa checagem. Dar um limite total (por exemplo 15 min) as 3 tentativas, como o oc.py faz com "left" em outros lugares.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 6b deve ter um limite de tempo total
   - categoria: Script

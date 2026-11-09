@@ -1590,3 +1590,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:183` now writes "nenhuma issue parecida\n" to OUT when no issue passes the gate. The caller, `etapas/auto.sh:402`, uses `[ -s "$RUN/issues.md" ]` (the file is not empty) to decide if issues were found, so this text goes to the planner as a hint and the "no issue" branch never run)
+- **M252**, feita (commit 78ec5e9, pelo pipeline): A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o texto fixo "nos 3 niveis" esta em etapas/auto.sh:403.
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:12
+  - mudanca: Antes de escrever a linha PROXIMA, contar no histórico quantas rodadas deste aviso pararam no plano e com quais modelos. Escrever esse número na linha no lugar do texto fixo 'nos 3 niveis'. Só gravar em desistidos quando cada nível teve a sua tentativa de plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima só deve dizer que o plano falhou 'nos N niveis' e mand
+  - categoria: Script
