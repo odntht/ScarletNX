@@ -18,7 +18,7 @@
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import fcntl, os, re, subprocess, sys, tempfile, time
+import fcntl, os, re, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
@@ -534,6 +534,14 @@ def main():
           "".join(", doc desatualizada: M%03d" % i for i in docs)))
 
 
+# 2026-11-08: a closed Terminal window (SIGHUP) killed a try with no undo, and left the patch of M174 in
+# lib/experimentos.sh. As an exception, the signal goes through desfaz() below
+def _sinal(n, _frame):
+    raise SystemExit(128 + n)
+
+
+for _s in (signal.SIGHUP, signal.SIGTERM):
+    signal.signal(_s, _sinal)
 try:
     main()
 except BaseException as ex:   # also a timeout of checks() and a Ctrl+C (M364)
