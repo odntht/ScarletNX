@@ -40,6 +40,18 @@ tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or siste
     *) echo entrada ;;
     esac
 }
+# Ollama up before the first entry, like precisa_ollama of lib/menu.sh (this script does not source it). From the menu,
+# option 10 already started it. If it is not up in 30 s, the loop continues: the online models and the Opus still work.
+# This script stops the ollama serve that it started when it exits
+ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
+if ! ollama_no_ar; then
+    diga "subindo ollama serve"
+    OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 &
+    subi_ollama=$!
+    trap 'kill "$subi_ollama" 2>/dev/null' EXIT
+    for _ in $(seq 1 30); do ollama_no_ar && break; sleep 1; done
+    ollama_no_ar || diga "aviso: o ollama serve nao subiu em 30 s (~/lab-ollama/serve.log), sigo sem o modelo local"
+fi
 n=0 k=0 pulas="" falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
 while :; do
     [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }

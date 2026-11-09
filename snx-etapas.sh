@@ -247,6 +247,9 @@ plataforma() {
                args=($REPLY); [ ${#args[@]} -gt 0 ] || continue ;;
             *) continue ;;
             esac
+            # o Ollama no ar antes da primeira entrada, como a etapa 3 e o modo automatico (etapas/auto.sh:16). Sem ele, a
+            # rodada segue: os modelos online e o Opus ainda servem. O sair() para o ollama serve que este script ligou
+            precisa_ollama || aviso "Sigo sem o modelo local: os modelos online e o Opus ainda servem."
             bash "$HERE/melhorias-todas.sh" ${args[@]+"${args[@]}"}
             info "O registro de cada uma: $HERE/melhorias-todas.log"
             pausa; continue
