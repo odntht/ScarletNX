@@ -1499,3 +1499,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de cada gerador deve mostrar quanto tempo a chamada levou, par
   - categoria: Script
+- **M240**, feita (commit adc21da, pelo pipeline): Gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos geradores rodaram, para quem lê decidir se apaga a linha e tenta de novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a escrita em desistidos esta em etapas/auto.sh:401-403 e :818-820.
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
+  - mudanca: Escrever em desistidos um comentário junto da linha do aviso, por exemplo '# 2026-11-05 13:40, sem patch, 1 de 3 geradores', ou gravar esses dados num arquivo ao lado. A leitura de desistidos deve ignorar as linhas de comentário.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos g
+  - categoria: Script
