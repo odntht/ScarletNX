@@ -1135,3 +1135,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do passo da feature deve citar o título do passo e os arquivos
   - categoria: Script
+- **M178**, feita (commit 62c6edb, pelo pipeline): Tirar o prefixo repetido do título da feature na linha do relatório.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: o titulo duplicado sai de lib/experimentos.sh:253 (cut -c3- do "# Feature #N:" de feature.py:269).
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:12
+  - mudanca: Antes de escrever a linha, remover do título da issue o prefixo 'Feature #<n>:' quando ele existe, porque a linha já escreve 'feature #<n>:'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar o prefixo repetido do título da feature na linha do relatório.
+  - categoria: Script
