@@ -10,7 +10,7 @@
 # disassembly. Level 1 sends the same prompt to Ollama on this machine.
 # Prints "OK", "PROBLEMA: why" or "SEM PROVA: step", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA,
 # 2 when no model answered, 3 for SEM PROVA (a step of the prior art that only the game can prove, with SNX_DICAS).
-import hashlib, json, os, re, sys, urllib.error, urllib.request
+import hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oc
@@ -311,4 +311,49 @@ if problems:
     finish("PROBLEMA " + " | ".join(problems)[:1500], 1)
 if not verdict:
     finish("SEM RESPOSTA: nenhum revisor do nivel %s respondeu" % level, 2)
+
+
+# M227 (rodadas-switch2/2026-11-05_120131/relatorio.md:18): a SEM PROVA of the plan that doubts that a runtime object
+# exists ("no measure proves that ScarletNX already has ... `session_new`") is a question that a search in src/ answers.
+# Only the names in backquotes or with nn:: in a sentence that asks if something exists, and only with the form of a C
+# name (an "_", a "::" or a capital after a small letter). RUN_DIR/valida-plan-busca.txt gets one line for each name,
+# and etapas/auto.sh sends it to a revision 4c, or stops the plan when no name is in src/. A SEM PROVA with no such
+# name, or a search that failed, keeps the old path (no file)
+def runtime_names(text):
+    names = []
+    for s in re.split(r"(?<=[.;])\s+", text):
+        if not re.search(r"\bexist\w*|\balready ha(?:s|ve)\b|\b(?:is|are) (?:defined|declared)\b|\bno such\b", s, re.I):
+            continue
+        for a, b in re.findall(r"`([A-game-A-z_][\w:]*)(?:\(\))?`|\b(nn(?:::\w+)+)", s):
+            n = a or b
+            if ("_" in n or "::" in n or re.search(r"[a-z][A-Z]", n)) and n not in names:
+                names.append(n)
+    return names[:6]
+
+
+def in_src(name):
+    root = os.path.join(src, "src") if os.path.isdir(os.path.join(src, "src")) else src
+    try:
+        r = subprocess.run(["grep", "-rlIF", "--", name.split("::")[-1], root], capture_output=True, text=True,
+                           timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if r.returncode > 1:
+        return None
+    return [os.path.relpath(p, src) for p in r.stdout.split("\n") if p][:3]
+
+
+if step == "plan":
+    busca = os.path.join(run, "valida-plan-busca.txt")
+    if os.path.exists(busca):
+        os.remove(busca)
+    if code == 3:
+        hits = [(n, in_src(n)) for n in runtime_names(verdict)]
+        if hits and all(h is not None for _, h in hits):
+            open(busca, "w").write(
+                "The plan reviewer could not prove a step: %s\n\nA search of the runtime source (src/) for the names "
+                "in that objection:\n%s\n\nUse only names that are in src/. Name the file and the function of each "
+                "object that a step uses, or change the step that uses a name that does not exist.\n"
+                % (verdict, "\n".join("- `%s`: in src/ (%s)" % (n, ", ".join(h)) if h else
+                                      "- `%s`: no file of src/ has this name" % n for n, h in hits)))
 finish(verdict, code)

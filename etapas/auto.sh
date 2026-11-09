@@ -587,6 +587,23 @@ PY
                 unset SNX_REVISAO
                 rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")" ;;
             esac
+            # M227: um SEM PROVA que duvida que um objeto do runtime exista. validate_step.py procurou os nomes em src/
+            # (valida-plan-busca.txt). Um nome que existe: o planejador revisa com a busca (4c). Nenhum existe: os
+            # geradores ficam de fora. Sem o arquivo, o SEM PROVA segue como antes
+            case $v in SEM\ PROVA*) if [ -s "$RUN/valida-plan-busca.txt" ]; then
+                local nomes4c
+                nomes4c=$(sed -n 's/^- `\([^`]*\)`.*/\1/p' "$RUN/valida-plan-busca.txt" | tr '\n' ' ')
+                if grep -q '`: in src/ (' "$RUN/valida-plan-busca.txt"; then
+                    export SNX_REVISAO=$RUN/valida-plan-busca.txt
+                    AUTO_PICK=1 etapa_plano
+                    unset SNX_REVISAO
+                    rel "4c. plano revisto com a busca em src/ ($nomes4c): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+                elif [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                    rel "PROXIMA: o revisor do plano duvida que $nomes4c exista(m), e nenhum arquivo de src/ tem esse nome (valida-plan-busca.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                else
+                    rel "PAROU: o revisor do plano duvida que $nomes4c exista(m), e nenhum arquivo de src/ tem esse nome (valida-plan-busca.txt)"; exit 1
+                fi
+            fi ;; esac
         fi
         if [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # no modo ate corrigir, um plano sem lugar e uma tentativa que falhou, nao o fim
