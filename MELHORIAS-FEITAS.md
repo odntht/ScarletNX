@@ -1490,3 +1490,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação Nd deve receber cada valor do Nd ligado à condição que 
   - categoria: Script
+- **M238**, feita (commit 79374d1, pelo pipeline): A linha de cada gerador deve mostrar quanto tempo a chamada levou, para separar uma recusa rápida de uma chamada longa que não terminou com diff.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:15
+  - mudanca: Medir o tempo de cada chamada ao gerador e acrescentar à linha do relatório o número de segundos e o tamanho da resposta em bytes, por exemplo 'sem patch, 435 s, 0 bytes'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de cada gerador deve mostrar quanto tempo a chamada levou, par
+  - categoria: Script
