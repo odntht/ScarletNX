@@ -5,7 +5,8 @@
 # 2026-11-04: "ver se ja tem uma issue relacionada a esse problema e ver se tem dicas de como corrigir".
 # The list comes from `gh issue list` (issues only, no pull requests) into issues/cache.json, again after 6 h. The match
 # is local, by the words of the failure weighted by how rare they are in the issues: no part of the log leaves the
-# machine. The comments of the 3 best issues come from `gh issue view`, also into the cache.
+# machine. The comments of the 3 best issues come from `gh issue view`, also into the cache. Before the sort, fora()
+# drops an issue of another platform than TARGET and a [game] issue of another game than the one in scan.json.
 # Prints one line, the issues taken ("#12 title (score)"), or nothing. Exit 0 also without gh or network: the round goes on.
 # The commands of the option "Issues abertas" (2026-11-06, plan issues-option.md revision 4). They exit 1 on an error:
 #   abertas          N<tab>updatedAt<tab>labels<tab>title of each open issue, newest first
@@ -13,7 +14,7 @@
 #   prs-abertos      each issue number that the title or the body of an open PR names as #N
 #   --teste          the self-test, with fake caches in a temporary SNX_ISSUES_DIR
 # SNX_ISSUES_DIR is the cache folder (default issues/ beside this file).
-import json, math, os, re, subprocess, sys, time
+import json, math, os, re, subprocess, sys, time, unicodedata
 
 REPO = "scarletnx/ScarletNX"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -107,6 +108,35 @@ def cited(i, cs):
 
 # the platform only adds to a match of the failure: alone, "moltenvk" matched each issue of the Mac
 PLAT = {"ios": {"ios", "iphone"}, "sim": {"ios", "simulator"}, "macos": {"macos", "moltenvk"}}
+# the platform words of an issue title and of its "platform: x" labels. An issue that names only other platforms is out
+# (2026-11-05: a Mac round got #963, a RADV issue). "apple" is both Apple platforms
+PLATW = {"android": "android", "3ds": "3ds", "windows": "windows", "linux": "linux", "radv": "linux", "ios": "ios",
+         "iphone": "ios", "macos": "macos", "moltenvk": "macos", "apple": "apple"}
+MINE = {"ios": {"ios", "apple"}, "sim": {"ios", "apple"}, "macos": {"macos", "apple"}}
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s or "")
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in s if not unicodedata.combining(c)).lower())
+
+
+def fora(i, target, jogo):
+    """True for an issue of another platform than target, or for a [game] issue whose title and body do not name the
+    game (jogo: the title and the title id of scan.json). With no known target, or no game, that test keeps the issue."""
+    mine = MINE.get(target)
+    if mine:
+        ps = {PLATW[w] for w in re.findall(r"[a-z0-9]+", i["title"].lower()) if w in PLATW}
+        for l in i.get("labels") or []:
+            name = l.get("name", "").lower()
+            if name.startswith("platform:"):
+                ps.add(PLATW.get(name[9:].strip(), name[9:].strip()))
+        if ps and not ps & mine:
+            return True
+    names = [x for x in map(norm, jogo) if x]
+    if names and i["title"].lower().startswith("[game]"):
+        text = norm(i["title"] + " " + (i.get("body") or ""))
+        return not any(x in text for x in names)
+    return False
 
 
 def main():
@@ -119,6 +149,11 @@ def main():
     issues = issue_list()
     if not issues:
         return
+    jogo = []
+    p = os.path.join(run, "scan.json")
+    if os.path.exists(p):
+        d = json.load(open(p))
+        jogo = [str(d.get(k) or "") for k in ("title", "title_id")]
     docs = [(i, set(words(i["title"])), set(words(i.get("body") or ""))) for i in issues]
     df = {}
     for _, t, b in docs:
@@ -128,6 +163,8 @@ def main():
     idf = {w: math.log(n / df[w]) for w in q | plat if w in df}
     scored = []
     for i, t, b in docs:
+        if fora(i, target, jogo):
+            continue
         s = sum(2 * idf[w] for w in q & t if w in idf) + sum(idf[w] for w in q & b if w in idf)
         if len(q & (t | b)) >= 2 and s >= 8.0:   # one common word is no match
             scored.append((s + sum(idf[w] for w in plat & (t | b) if w in idf), i))
@@ -222,6 +259,15 @@ def teste():
         raise AssertionError("no error for #99")
     except RuntimeError:
         pass
+    j = ["Pokémon Legends: game-A", "title-id-A"]
+    assert fora({"title": "[vk] A depth texture copy refused on RADV", "labels": []}, "macos", j)
+    assert fora({"title": "[vk] x", "labels": lab("platform: android")}, "macos", j)
+    assert not fora({"title": "[macos, ios] x", "labels": lab("platform: ios")}, "macos", j)
+    assert not fora({"title": "[gpu] x", "labels": []}, "macos", j)
+    assert fora({"title": "[game] Echos of Wisdom has incorrect color values", "body": ""}, "macos", j)
+    assert not fora({"title": "[game] game-A crash", "body": ""}, "macos", j)
+    assert not fora({"title": "[game] x", "body": "title id title-id-A"}, "macos", j)
+    assert not fora({"title": "[game] x", "body": ""}, "macos", ["", ""])
     print("issues.py: teste OK")
 
 
