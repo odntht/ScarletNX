@@ -1080,3 +1080,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: etapa-lenta:macos-sw2:8
   - categoria: Script
   - tentativas: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: etapas/patch-teste.sh)
+- **M632**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the analyst now asks only one model (`etapas/analista-plano.sh:58-60`), so `agree` is always 1 and a tie of 3 cannot occur. A stop at `agree < 2` either stops every round (the defect of the first try)): a rodada para quando os modelos do analista nao concordam (agree < 2)
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Hoje um empate de 3 segue com 1 de 3. Com a mudanca, a rodada para quando agree < 2, com uma linha que diz isso.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-632
+  - categoria: Script
+  - decisao: a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/analista-plano.sh:102`. The new `if top < 2` stops every round, because the analyst now asks only one model, so `top` is always 1. **The defect** - `etapas/analista-plano.sh:58` sets `lista=("${ANALISTAS[0]}")`, a list of one model. - `etapas/analista-plano.sh:60` replaces that list)
