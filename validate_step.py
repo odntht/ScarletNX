@@ -63,7 +63,14 @@ dicas = read(_dp, 6000) if _dp else ""
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 places = plan.get("places") or []
 code = "\n\n".join(code_at(p["file"], p.get("first", 1), p.get("last", p.get("first", 1) + 20)) for p in places[:4])
-plan_text = no_log(json.dumps({k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases")}, ensure_ascii=False))
+# the 7v reviewer gets the plan without its steps that regenerate the generated output: the build runs the swipc
+# generator. On 2026-11-05 7v refused 7 patches because they did not "regenerate the swipc output"
+# (rodadas-switch2/2026-11-05_120131/relatorio.md:26)
+_shown = dict(plan)
+if step == "patch":
+    _shown["steps"] = [s for s in plan.get("steps") or []
+                       if not re.search(r"\bregenerat\w*\b.*\b(swipc|generated)\b", str(s), re.I)]
+plan_text = no_log(json.dumps({k: _shown.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases")}, ensure_ascii=False))
 
 # Fernando, 2026-11-01: a step that follows the prior art can only be proved in the game. When the one problem is that
 # no measure of this run proves it, the reviewer answers UNPROVEN, and the patch goes to the game test with a warning
@@ -93,6 +100,12 @@ else:
     obj = ("\n\nThe plan reviewer (4v) raised this objection to the plan. The patch must answer it:\n%s\n\n"
            "Say if the diff responds to each objection, or if an objection remains open." % plan_obj
            ) if plan_obj.startswith("PROBLEMA") else ""
+    # the .swipc files are the inputs, and a patch changes them. The build makes the output from them: the .swipc
+    # files are not output
+    obj += ("\n\nGenerated files: the build runs the swipc generator (tools/swipc) on each .swipc file. The generator "
+            "writes the C dispatcher and the <Interface>_register macro of each interface. These generated files are not "
+            "in the tree. Do not ask the patch to include them or to regenerate them. The .swipc files are the inputs of "
+            "the generator. A patch can change a .swipc file, and that change belongs in the diff.")
     question = ("Another model wrote this patch for ScarletNX, a C99 runtime for Switch games, from the plan below.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe patch:\n%s\n\nThe runtime code "
                 "around the places:\n%s\n\nCheck the patch. %s a change that real "
