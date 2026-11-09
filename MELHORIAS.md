@@ -210,6 +210,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
   - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:377 e :380. Com `TARGET=ios`, o novo ramo cai no `elif [ "$obj" = fps ]`, que mede o fps "antes" no Mac e não no iPhone. Depois, etapas/jogo.sh:96 mede o "depois" no iPhone, limitado a 10 fps. A comparação mistura duas plataformas, e o fps do iOS não vira objetivo de verdade.)
 - **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -3168,4 +3169,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-cutscene-fps
+  - categoria: iOS
+- **M649**, aberta: decidir: testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollStore, SideStore, AltStore, LiveContainer), para ver se o toque no NSP volta para o app
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - arquivo: dist/apple/Frontend.swift (snx_apple_pick, o delegate Picker)
+  - evidencia: um jogador (main fe895b0, iPhone12,1, iOS 18.1) toca no NSP em dumps/ e o picker nao carrega nada. O banner do log diz "no embedded.mobileprovision in the bundle", com bundle e program em /var/containers/Bundle (sem host). O log estava abaixo do nivel 2, entao nao tem linhas picker:. Em 11-03 o mesmo sintoma era LiveContainer sem "Fix File Picker"
+  - mudanca: com Log level 2, instalar a mesma IPA por cada forma, abrir o picker de arquivo (Menu, Load) e o de pasta (Settings > App > Folders > Add Folder), e anotar para cada uma se o log da "picker: picked" ou "cancelled" ou nada. So o Fernando decide quando rodar (ele instala as ferramentas)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-picker-instaladores
   - categoria: iOS
