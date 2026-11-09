@@ -1111,3 +1111,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no relatório quais passos da feature estão no app que rodou na 
   - categoria: Script
+- **M221**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: no file in this folder shows a shader dump format or a shader cache that lists a shader's FP64 opcodes by hash. The device's float controls are already in fatos.txt through the probes/_vkcaps.patch li): Para um aviso de shader não traduzido, mandar ao planejador e aos geradores o hash, o estágio e as instruções do shader que pedem FP64, para os modelos saberem que caminho do tradutor devem mudar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:7
+  - mudanca: Quando o texto do aviso casa com 'shader <hash> ... not translated', procurar no log ou no cache de shaders o dump desse hash. Anexar aos fatos do plano a lista de instruções/opcodes FP64 e a capacidade de float controls que o dispositivo informa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:para um aviso de shader não traduzido, mandar ao planejador e aos gera
+  - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: SyntaxError: closing parenthesis ']' does not match opening parenthesis '(')
