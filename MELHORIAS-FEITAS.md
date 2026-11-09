@@ -1410,3 +1410,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o nível dos geradores deve sair do número de tentativas do mesmo aviso
   - categoria: Script
+- **M220**, feita (commit 4fc465d, pelo pipeline): Pular o analista de 3 modelos quando o objetivo da rodada é um aviso, porque as etapas 5 e 6 já ignoram a classe e o NO_FAILURE não muda nada no resto da rodada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: etapas/auto.sh, etapas/analista-plano.sh (antes: classify.py)
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:8
+  - mudanca: Quando o resumo é 'no failure logged' e já existe um objetivo de aviso, devolver NO_FAILURE sem chamar os modelos e gravar no relatório 'analista pulado (objetivo é aviso)'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pular o analista de N modelos quando o objetivo da rodada é um aviso, 
+  - categoria: Script
