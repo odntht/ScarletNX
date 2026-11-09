@@ -1167,3 +1167,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:separar no passo da feature uma falha de build no código que o passo m
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:375-376`. The new check takes an absolute path from the error and looks for it in a diff that has only relative paths. Every build failure, in the step's own file too, now ends the run as "a base com os passos feitos não compila". 1. **Cause.** The compiler gets absolut)
+- **M181**, feita (commit b03c8cb, pelo pipeline): A linha PROXIMA deve dizer que o passo 4 falhou e que a rodada seguinte tenta o mesmo passo de novo, porque a linha agora diz só que a feature não tem todos os passos.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: etapas/auto.sh (antes: feature.py)
+  - revisao de 2026-11-07: a linha PROXIMA da feature esta em etapas/auto.sh:384.
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:14
+  - mudanca: Quando o último passo da rodada tem FALHOU, escrever na linha PROXIMA o número do passo, a causa curta e quantas vezes esse passo já falhou. Usar o texto atual só quando o passo da rodada passou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve dizer que o passo N falhou e que a rodada seguint
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:388`. The new PROXIMA line is fixed text. It always says "passo 4" and "o build falhou", and it counts with `$((falhas+1))`. None of those values come from the step that failed. So the line reports the wrong step, cause and count whenever the failing step is not step 4 or di)
