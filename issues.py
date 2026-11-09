@@ -7,6 +7,9 @@
 # is local, by the words of the failure weighted by how rare they are in the issues: no part of the log leaves the
 # machine. The comments of the 3 best issues come from `gh issue view`, also into the cache. Before the sort, fora()
 # drops an issue of another platform than TARGET and a [game] issue of another game than the one in scan.json.
+# An issue goes to OUT only with a score of SNX_ISSUES_NOTA (8) or more and with at least one rare word of the query, a
+# word in at most 5% of the issues (idf SNX_ISSUES_RARA, 3.0). 2026-11-05: three hints of score 10 to 13 shared only
+# "gpu" and "texture" with the warning "gpu texture format 0". With no issue left, OUT is empty.
 # Prints one line, the issues taken ("#12 title (score)"), or nothing. Exit 0 also without gh or network: the round goes on.
 # The commands of the option "Issues abertas" (2026-11-06, plan issues-option.md revision 4). They exit 1 on an error:
 #   abertas          N<tab>updatedAt<tab>labels<tab>title of each open issue, newest first
@@ -161,12 +164,14 @@ def main():
             df[w] = df.get(w, 0) + 1
     n = len(docs)
     idf = {w: math.log(n / df[w]) for w in q | plat if w in df}
+    nota = float(os.environ.get("SNX_ISSUES_NOTA") or 8.0)
+    rara = {w for w in q if idf.get(w, 0) >= float(os.environ.get("SNX_ISSUES_RARA") or 3.0)}
     scored = []
     for i, t, b in docs:
         if fora(i, target, jogo):
             continue
         s = sum(2 * idf[w] for w in q & t if w in idf) + sum(idf[w] for w in q & b if w in idf)
-        if len(q & (t | b)) >= 2 and s >= 8.0:   # one common word is no match
+        if len(q & (t | b)) >= 2 and s >= nota and rara & (t | b):   # one common word is no match
             scored.append((s + sum(idf[w] for w in plat & (t | b) if w in idf), i))
     scored.sort(key=lambda x: -x[0])
     best = scored[:3]
