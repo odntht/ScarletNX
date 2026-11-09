@@ -255,10 +255,10 @@ etapa_auto() {
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" ||
-                { rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             AUTO_PICK=2 etapa_log
         fi
-        novo jogo.log || { rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+        novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
         # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre

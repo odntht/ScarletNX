@@ -57,6 +57,14 @@ registra_patch() {
 # 2026-10-29, e para sozinho numa trava (sem diagnostico para a categoria, valores que faltam, patch que nao aplica
 # ou nao compila, teste que falha). Cada passo vai para relatorio.md da rodada.
 rel() { printf -- '- %s %s\n' "$(date +%H:%M:%S)" "$*" >> "$RUN/relatorio.md"; printf '%s== auto: %s ==%s\n' "$B" "$*" "$N"; }
+# rodada_nova_sem_log JOGO: a etapa 1 nao pegou um log novo, e RUN ainda e a rodada de antes, que ja terminou. O PAROU
+# entrava no relatorio dela (rodadas-switch2/2026-11-05_000707/relatorio.md:15, 7 h 26 min depois do primeiro PAROU).
+# Uma rodada nova, com o cabecalho dela (a hora de inicio e o jogo), recebe o PAROU
+rodada_nova_sem_log() {
+    novo jogo.log && return 0
+    nova_rodada
+    printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$1" > "$RUN/relatorio.md"
+}
 novo() { [ -s "$RUN/$1" ] && [ "$(stat -f %m "$RUN/$1")" -ge "$T0" ]; }
 # ---- o painel do modo automatico (Fernando, 2026-10-30): antes de cada etapa, a etapa, o que ela verifica, o que
 # falta e a hora prevista do fim da rodada. A previsao e a mediana das ultimas 10 vezes de cada etapa nesta plataforma
