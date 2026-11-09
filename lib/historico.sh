@@ -246,13 +246,23 @@ PY
 assin_de() {
     python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$1" 2>/dev/null
 }
-# o diario de uma falha: progresso/<jogo>-<plataforma>/<assinatura>.md. Cada rodada com essa falha junta nele as suas
-# tentativas (o que cada gerador tentou e o que o build, o ctest e o jogo disseram). Ele nunca e sobrescrito, nem
-# quando a main muda, e a rodada seguinte o le inteiro como o tentativas.txt (o gen_patch.py manda as ultimas 8)
+# o diario de uma falha: progresso/<jogo>-<plataforma>/<assinatura>.md (e aviso-<hash> quando o objetivo e um aviso).
+# Cada rodada com essa falha junta nele as suas tentativas (o que cada gerador tentou e o que o build, o ctest e o
+# jogo disseram). Ele nunca e sobrescrito, nem quando a main muda, e a rodada seguinte o le inteiro como o
+# tentativas.txt (o gen_patch.py manda as ultimas 8)
 diario_de() {
-    local slug
-    slug=$(printf '%s' "$(assin_de "$RUN/scan.json")" | tr -c 'A-game-A-z0-9._-' '_' | cut -c1-80)
-    printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
+    local slug alvo
+    alvo=""
+    [ "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('outcome'))" "$RUN/scan.json" 2>/dev/null)" = "no failure logged" ] && alvo=$(alvo_aviso "$RUN/scan.json")
+    if [ -n "$alvo" ]; then
+        # o objetivo e um aviso: a chave leva um hash do texto do aviso, para as tentativas de outros avisos do mesmo
+        # jogo nao entrarem na conta deste (2026-11-09). A assinatura fica so para as falhas com crash
+        slug=$(printf '%s' "$alvo" | shasum | cut -c1-16)
+        printf '%s/progresso/%s-%s/aviso-%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-aviso}"
+    else
+        slug=$(printf '%s' "$(assin_de "$RUN/scan.json")" | tr -c 'A-game-A-z0-9._-' '_' | cut -c1-80)
+        printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
+    fi
 }
 diario_herda() {
     local d nd nf="" primeira
