@@ -447,7 +447,7 @@ PY
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
         novo plano.json || { rel "PAROU: o planejador nao respondeu"; exit 1; }
-        rel "4. plano: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));c=d.get('check') or [];print(len(d.get('places',[])),'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else ''))" "$RUN/plano.json")"
+        rel "4. plano: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));p=d.get('places',[]);c=d.get('check') or [];s=', '.join('%s:%d'%(x['file'],x['first']) for x in p[:3]);print(len(p),('lugares: '+s) if s else 'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else ''))" "$RUN/plano.json")"
         # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
         # prompt (rodadas-ios/2026-11-05_080332: "evidence that is not an id of the list: S1", and 9 generators on that
         # plan). Before the guard of the plan with no place, so the guard sees the revised plan. In a failure the plan
