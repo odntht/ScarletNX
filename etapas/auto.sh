@@ -382,11 +382,17 @@ PY
             rel "FIM: o log nao tem falha. Nada a corrigir."; exit 0
         fi
         painel 3 "3 modelos leves classificam o que o log mostra"
-        etapa_analista
-        novo analysis.json || { rel "PAROU: o analista nao respondeu"; exit 1; }
         local cat
-        cat=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['category'])" "$RUN/analysis.json")
-        rel "3. analista: $cat ($(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('%s de %s modelos' % (d.get('agree','?'), d.get('answered','?')))" "$RUN/analysis.json"))"
+        if [ "$obj" = aviso ] && python3 -I -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('outcome')=='no failure logged' else 1)" "$RUN/scan.json"; then
+            python3 -I -c "import json,sys;json.dump({'category':'NO_FAILURE','model':'skip','seconds':0,'votes':{'NO_FAILURE':0},'agree':0,'answered':0},open(sys.argv[1],'w'),ensure_ascii=False,indent=1)" "$RUN/analysis.json"
+            rel "3. analista pulado (objetivo é aviso)"
+            cat=NO_FAILURE
+        else
+            etapa_analista
+            novo analysis.json || { rel "PAROU: o analista nao respondeu"; exit 1; }
+            cat=$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['category'])" "$RUN/analysis.json")
+            rel "3. analista: $cat ($(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print('%s de %s modelos' % (d.get('agree','?'), d.get('answered','?')))" "$RUN/analysis.json"))"
+        fi
         # 3i (Fernando, 2026-11-04): as issues do GitHub parecidas com a falha (issues.py, a busca e local) vao como
         # dica para o planejador e o gerador desta rodada, depois das dicas de antes (SNX_DICAS). SNX_ISSUES=0 desliga
         if [ "${SNX_ISSUES:-1}" != 0 ]; then
