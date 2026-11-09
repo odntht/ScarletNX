@@ -1083,3 +1083,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: sem next_step no analysis.json (Fernando, 2026-11-07, revisao da sessao seattle)
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/analista-plano.sh:95 still reads `a["next_step"]`, but after this change no analyst answer contains that field. The step crashes with a KeyError before it writes analysis.json at line 105. - **The other reviewer's defect is not real.** In the working tree, plan.py and gen_patch.py ha)
+- **M172**, feita (commit 75aeab9, pelo pipeline): Quando o teste que já falha no main é da mesma área da feature, a linha do passo deve dizer que o passo não tem verificação por esse teste.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: etapas/patch-teste.sh, lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M171: etapas/patch-teste.sh:212-243 e lib/experimentos.sh:324.
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:12
+  - mudanca: Comparar o nome dos testes que falham no main com os arquivos e as palavras do desenho da feature (por exemplo pipeline e cache). Se um deles bate, escrever na linha do passo 'PASSOU sem verificação: pipeline_file já falha no main' e pôr esse teste no estado da feature.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o teste que já falha no main é da mesma área da feature, a linh
+  - categoria: Script
