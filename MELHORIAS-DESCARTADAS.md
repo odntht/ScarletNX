@@ -1161,3 +1161,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o analista deve receber os quadros da pilha no break, para não dar gue
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `classify.py:29` tells the analyst that the input has the frames-at-break probe lines, but no script puts them in the input. The change only edits the prompt, so it does nothing for the entry. I checked this against the code. The other reviewer is right. 1. **What the analyst receives.** `a)
+- **M236**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: lib/jogar.sh:299-335 already does this. alvo_aviso drops "FP64 float controls unavailable" when the vkcaps line shows infnan64 0, and drops "shaderFloat64 is unavailable" when it shows shaderFloat64 0): Antes de pôr um aviso de shader como objetivo, checar nas capacidades Vulkan da plataforma se o recurso pedido existe (shaderFloat64 e VK_KHR_shader_float_controls no Mac); se não existir, marcar o aviso como limite da plataforma e não como falha do runtime.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: silences.py
+  - revisao de 2026-11-07: o filtro por capacidade existe (lib/jogar.sh:300-320, 446f45e) e le "probe: vkcaps" do jogo.log. O log da rodada 2026-11-05_132427 nao tem essa linha. A mudanca e no log do macOS, nao no silences.py.
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:7
+  - mudanca: Na escolha do aviso objetivo, procurar nos fatos de capacidades Vulkan da run a feature citada no texto do aviso (FP64, float controls). Se a capacidade não existe no dispositivo, gravar o aviso com a marca 'limite da plataforma' e passar ao aviso seguinte. Gravar uma linha no relatório com o motivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:antes de pôr um aviso de shader como objetivo, checar nas capacidades 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: em `silences.py:50-54`, o diff procura no `fatos.txt` um texto que nenhum script grava, e o `sys.exit(0)` da linha 66 pula a checagem ESCONDE que já existia. **O defeito que o outro revisor achou é real em parte.** O `sys.exit(0)` não encerra a rodada. O `silences.py` é só a checagem que o)
