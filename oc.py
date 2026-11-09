@@ -260,15 +260,20 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
     flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
              "--setting-sources", "project"] + (["--settings", settings] if settings else [])
     for model in models or CLAUDE:
+        # each call goes in oc-chamadas.tsv as claude/<model>, so a count of the night has the Opus too (2026-11-09)
+        t0 = time.time()
         try:
             r = _run(["claude"] + flags + ["--model", model], input=prompt, cwd=work, timeout=timeout)
         except (OSError, subprocess.TimeoutExpired) as e:
+            registra("claude/" + model, t0, "timeout" if isinstance(e, subprocess.TimeoutExpired) else "erro")
             print("# %s: %s" % (model, e), file=sys.stderr)
             continue
         text = r.stdout.strip()
         if r.returncode or not text:
+            registra("claude/" + model, t0, "erro")
             print("# %s: rc %d, %s" % (model, r.returncode, r.stderr.strip()[-200:].replace("\n", " ")), file=sys.stderr)
             continue
+        registra("claude/" + model, t0, "ok")
         return text.replace("\uff20", "@"), model
     return None, None
 
@@ -551,6 +556,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     ask_claude = globals()["_ask_claude_real"]
     assert ask_claude("p", ["m"], settings="/s.json") == ("ok", "m") and seen[-1][-4:-2] == ["--settings", "/s.json"]
     assert ask_claude("p", ["m"]) == ("ok", "m") and "--settings" not in seen[-1]
+    assert open(CHAMADAS).read().split("\n")[-2].split("\t")[2:5:2] == ["claude/m", "ok"], open(CHAMADAS).read()
     # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
     for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
                 "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
