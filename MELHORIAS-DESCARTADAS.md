@@ -1121,3 +1121,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:para um aviso de shader não traduzido, mandar ao planejador e aos gera
   - categoria: Script
   - tentativas: 1 (a ultima: plan.py: SyntaxError: closing parenthesis ']' does not match opening parenthesis '(')
+- **M223**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The pipeline has to write the credit entry into the accepted patch, but no file in this folder shows the format of docs/CREDITS.md or any code that edits an accepted patch. Doing only the "lab" mark a): O planejador deve separar os passos de documentação, como o crédito em docs/CREDITS.md, dos passos de código que vão aos geradores, para o revisor não recusar todos os patches por um passo que nenhum gerador faz.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: plan.py, gen_patch.py, validate_step.py (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:38
+  - mudanca: No plano.json, marcar os passos que só tocam docs/ ou créditos com um campo como "lab": true e não incluí-los no prompt do gerador. O próprio pipeline acrescenta a entrada de crédito ao patch aceito a partir desse passo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o planejador deve separar os passos de documentação, como o crédito em
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:812 writes `plan["lab"]`, but no script reads that field. The change does nothing for the entry. The other reviewer's finding is correct. I checked it against the callers: 1. **The generator prompt keeps every step.** `gen_patch.py:123` and `gen_patch.py:335` take `"steps"` from the)
