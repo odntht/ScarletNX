@@ -208,3 +208,15 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   create the resource of its largest file. Next: find why 0x9f27390 fails for it. Look first at an allocation of about
   903 MiB (the heap size, memory_fit_mode) and at the reply of the file read.
 - The probe code is in logcls/experimentos/bit27/probe-bit27.diff (on top of pcs-at.patch, codegen half).
+
+## The root cause and a test that ends the stop (2026-11-09, sw2-macos bde536dcf)
+
+- The type 0x0d34474d ("TSRS" data, the sound bank 0x272c6efb.file) has a handler object with a null +0x38. Its init
+  0x9f03738 (main thread, 6.33 s) calls 0x908b270, and that call gives -51 (0xffffffcd). So +0x38 stays null.
+- In those 70 ms the game opens aud:u and the AudioOut, then calls hwopus GetWorkBufferSizeForMultiStreamExEx (cmd 9)
+  two times: 48 kHz, 2 channels, streams 2 + stereo 0, and streams 1 + stereo 1.
+- The runtime gave 0x8000 + 0x8000 for each stream (0x18000 and 0x10000). That is too large for the sound init.
+- TEST (wt-test-switch2, not committed): sizes near Eden's (0x7f7c for each stereo stream, 0x55bc for each mono
+  stream). The init gives 0, the threads KTSL2* run, the file reads go on, and the game shows its language menu at
+  15 fps (90 s run). This confirms the theory sw2-hwopus-size (Eglantine adae763, bb5be44).
+- The fix needs the formula of the console, not these constants.
