@@ -1198,3 +1198,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a resposta do testador não tem as duas seções, pedir de novo ao
   - categoria: Script
+- **M186**, feita (commit c1aec6c, pelo pipeline): Mandar ao revisor do patch (7v) a objeção do revisor do plano (4v), para ele não aprovar um patch que trata só a parte da memória que o 4v disse que não explica o jetsam.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py patch (etapas/auto.sh:649). O review_patch.py e o 9b.
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:26
+  - mudanca: Ler o texto do PROBLEMA do 4v da rodada e pôr esse texto no prompt do 7v e do 9b. Pedir ao revisor que diga se o diff responde a cada objeção ou se a objeção continua aberta.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao revisor do patch (Nv) a objeção do revisor do plano (Nv), pa
+  - categoria: Script
