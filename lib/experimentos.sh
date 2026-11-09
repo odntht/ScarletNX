@@ -320,8 +320,27 @@ rodada_feature() {
                 # so aplicou (rodadas-ios/2026-11-05_050021/relatorio.md:14). O filtro e o de teste.txt (etapa_teste)
                 local checou
                 checou="aplica, compila, ctest $(sed -n '2s/.*, filtro //p' "$RUN/teste.txt"), $(grep -c '^[-+][^-+]' "$RUN/feature-passo-$n-$m.diff") linhas no diff do passo"
-                python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $(head -1 "$RUN/teste.txt") [checou: $checou]"
-                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $(head -1 "$RUN/teste.txt") [checou: $checou]"
+                # um teste que ja falha no main e e da area da feature (uma palavra do nome dele no titulo ou nos arquivos
+                # do desenho, como pipeline e cache) nao verificou o passo: o PASSOU dizia so "ja existem no main", e o
+                # pipeline_file falhava nos passos do shader cache (rodadas-ios/2026-11-05_061036/relatorio.md:12)
+                local res_passo semver="" t w desw
+                res_passo=$(head -1 "$RUN/teste.txt")
+                desw=$({ grep -m1 '^# ' "$est.md"; grep -iE '^[[:space:]]*file:' "$est.md"; } 2>/dev/null | tr -cs 'A-game-A-z0-9' '\n' | tr 'A-Z' 'a-z')
+                for t in $(printf '%s\n' "$res_passo" | sed -n 's/.*so falhas que ja existem no main: *\([^)]*\).*/\1/p'); do
+                    for w in $(printf '%s\n' "$t" | tr -cs 'A-game-A-z0-9' '\n' | tr 'A-Z' 'a-z'); do
+                        if [ ${#w} -ge 4 ] && [ "$w" != test ] && [ "$w" != tests ] && grep -qxF "$w" <<< "$desw"; then
+                            semver="$semver $t"; break
+                        fi
+                    done
+                done
+                semver=${semver# }
+                case $semver in
+                    '') ;;
+                    *' '*) res_passo="PASSOU sem verificacao: $semver ja falham no main" ;;
+                    *) res_passo="PASSOU sem verificacao: $semver ja falha no main" ;;
+                esac
+                python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $res_passo [checou: $checou]"
+                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $res_passo [checou: $checou]"
                 ok_passo=1; break
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
