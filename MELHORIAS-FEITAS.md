@@ -1610,3 +1610,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o diário da falha deve ter como chave o objetivo da rodada (o texto do
   - categoria: Script
+- **M254**, feita (commit a8a816f, pelo pipeline): O prompt do planejador deve aceitar uma resposta explícita de 'aviso esperado ou vindo do dado do jogo', separada de um plano sem lugares, porque um 'format 0' pode ser uma textura nula do jogo e não um erro do runtime.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: plan.py, etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:11
+  - mudanca: Pôr no esquema do plano.json um campo opcional 'veredito_aviso' com os valores 'runtime', 'dado_do_jogo' ou 'limite_da_plataforma', e um campo com o motivo. Quando o modelo dá 'dado_do_jogo' ou 'limite_da_plataforma', a rodada grava o aviso como esperado, com esse motivo, em vez de tratar os 0 lugares como falha do plano.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt do planejador deve aceitar uma resposta explícita de 'aviso e
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:717` (plus the kept-place loop at `plan.py:825`). The fallback sets `FALLBACK = [] if plan["places"] else fact_places(...)` and never reads `veredito_aviso`. So when the model answers `dado_do_jogo` or `limite_da_plataforma` with 0 places, the verdict is lost and the new `elif` at)
