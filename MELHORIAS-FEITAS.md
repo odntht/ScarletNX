@@ -1072,3 +1072,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-386-630
   - categoria: Script
   - decisao: um modelo so quando nenhuma regra do classify.py serve (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M631**, feita (commit dba79d6, pelo pipeline): o analysis.json nao leva mais o next_step, que hoje vai cru para o plano e o gerador
+  - data: 2026-11-08
+  - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
+  - arquivo: classify.py, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - mudanca: Tirar o next_step do schema e das regras do classify.py, e tirar a leitura dele em etapas/analista-plano.sh:95. O plan.py e o gen_patch.py nao leem o next_step. O lib/menu.sh le com a.get e continua certo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
+  - chave: sessao:egm-386-631
+  - categoria: Script
+  - decisao: sem next_step no analysis.json (Fernando, 2026-11-07, revisao da sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/analista-plano.sh:95 still reads `a["next_step"]`, but after this change no analyst answer contains that field. The step crashes with a KeyError before it writes analysis.json at line 105. - **The other reviewer's defect is not real.** In the working tree, plan.py and gen_patch.py ha)
