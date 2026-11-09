@@ -1189,3 +1189,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o histórico não deve contar uma rodada de feature como mais uma tentat
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh: the change reads the `feature #` marker from `tentativas.txt` (line ~198: `grep -c 'feature #' "$RUN/tentativas.txt"`), but no script in the diff writes that format, so feature runs are never marked and the separate count will always be 0.)
+- **M185**, feita (commit 076c7b3, pelo pipeline): Quando a resposta do testador não tem as duas seções, pedir de novo ao mesmo modelo uma vez com o erro de formato, em vez de seguir sem teste novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: write_test.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:28
+  - mudanca: No ponto que detecta a falta das duas seções, montar uma segunda chamada com a resposta anterior e a regra do formato. Gravar a resposta bruta das duas chamadas num arquivo e citar o arquivo na linha do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a resposta do testador não tem as duas seções, pedir de novo ao
+  - categoria: Script
