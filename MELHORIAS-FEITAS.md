@@ -1529,3 +1529,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a checagem do plano deve contar um plano com N lugares como problema, 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: in `plan.py:790`, the new `if not plan["places"]` check runs before two blocks that still add places to `plan["places"]`. So a plan can be written with places while `check` still says "plano sem lugares". I checked the other reviewer's claim against the code, and it holds: 1. **FALLBACK can)
+- **M245**, feita (commit 65bcd2b, pelo pipeline): Quando o plano volta sem lugares, pedir de novo ao mesmo planejador uma vez na mesma rodada, com o erro e os lugares do grep do aviso, em vez de terminar a rodada depois de 180 s de plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:11
+  - mudanca: Depois da checagem, se o plano tem 0 lugares, chamar o plan.py de novo uma única vez. O prompt deve dizer que o plano anterior não tinha lugar e trazer a lista de arquivos candidatos. Só depois dessa segunda tentativa gravar o PROXIMA de parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano volta sem lugares, pedir de novo ao mesmo planejador um
+  - categoria: Script
