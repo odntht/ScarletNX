@@ -192,3 +192,19 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
 - CORRECTION: 0x9f286c4 is not the end of a load. It is the shared return of 0x9f28580 and 0x9f28684 (retab).
 - Next measurement: a write watch on inner+0x2c0 (thread, pc, lr, old and new value), and the two bit words of
   resource 0xcd2c353f. Then find which code must clear bit 27, and what it waits for.
+
+## The cause of the load stop, measured with probes (2026-11-09, sw2-macos bde536dcf)
+
+- CORRECTION to the section above: the table at 0xabb524c has 7 masks, and the 7th is bit 27. Index 6 of the pump
+  clears bit 27 and scans the resource words (0x9f2100c). The re-set comes from the retry, not from a producer.
+- The probes at the 14 places that set bit 27 stop at about 6.5 s. The scan at 0x9f2100c runs 8.4 million times.
+- The scan calls CreateResource 0x9f27390 at 0x9f213e8 (w3 = nResFileID). It returns false for nResFileID 0x2dd1.
+- On false, 0x9f215c4 sets bit 31 of +0x2c0, logs "CResourceDatabase::DeqCreate CreateResource failed.
+  [nResFileID:%d]" (0xa6b132e, through the no-op 0x9f0f79c), calls 0xa677fb0(1000000) and tries again without end.
+  0xa677fb0 does no SVC: the thread stays out of an SVC.
+- Inside 0x9f27390, the failure log at 0x9f2792c is "can't create resource Name[%s] Hash[0x%08x]". The probe read
+  Name "Unknown" and Hash 0x272c6efb at 10.54 s, on thread 132.
+- Hash 0x272c6efb is the RomFS file 0x272c6efb.file of 924420.8 KB that the game reads at 7.56 s. So the game cannot
+  create the resource of its largest file. Next: find why 0x9f27390 fails for it. Look first at an allocation of about
+  903 MiB (the heap size, memory_fit_mode) and at the reply of the file read.
+- The probe code is in logcls/experimentos/bit27/probe-bit27.diff (on top of pcs-at.patch, codegen half).
