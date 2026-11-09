@@ -1266,3 +1266,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:depois de um parou, a rodada seguinte deve abrir um relatório novo com
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:218-221` renomeia o `relatorio.md` de uma rodada que já terminou. Depois disso, `melhorias.py:49` e `melhorias.py:312` não leem mais esse relatório, porque só abrem `relatorio.md`. As linhas com PAROU somem das regras de melhoria. **O defeito do outro revisor não existe.** O)
+- **M201**, feita (commit 2012f98, pelo pipeline): Mostrar no relatório qual foi o problema da checagem do plano e não mandar aos geradores um plano com problema sem tentar rever.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha que mostra so a contagem de problemas esta em etapas/auto.sh:392.
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:17
+  - mudanca: Escrever na linha do relatório o texto de cada problema da checagem. Quando há problema, pedir uma revisão ao planejador com o problema, ou marcar o plano como fraco para que a rodada não gaste os geradores nele.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mostrar no relatório qual foi o problema da checagem do plano e não ma
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:554-558. In the aviso/fps branch, the new 4c revision can write a `plano.json` with 0 `places`, and the round still goes on to the generators. The guard at etapas/auto.sh:412-424 does not see the revised plan. The other reviewer's defect is real. The code shows why: 1. **The)
