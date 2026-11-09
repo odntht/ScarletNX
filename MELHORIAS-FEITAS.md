@@ -1568,3 +1568,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a busca de issues parecidas deve filtrar pela plataforma da run e pelo
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: issues.py:132 e issues.py:149-150. O id de 16 hex sai do caminho da rodada, mas o caminho de uma rodada automática não tem esse id. Com `_game_id = None`, o filtro descarta toda issue `[game]`, até as do jogo da própria rodada. O defeito do outro revisor é real. Conferi nos arquivos: 1. **D)
+- **M636**, feita (commit b4bae8e, pelo pipeline): a opcao 10 (Melhorias) liga o Ollama sozinha quando ele esta desligado
+  - data: 2026-11-09
+  - rodada: nenhuma (a noite de 2026-11-08 para 2026-11-09, sessao Claude Code, raleigh)
+  - arquivo: snx-etapas.sh, melhorias-todas.sh
+  - evidencia: testes/melhorias/2026-11-08_2300* a 2026-11-09_0751*: 11 vezes "Connection refused" no qwen3.8:27b, e o local nao rodou nenhuma vez em 92 tentativas
+  - mudanca: Antes da primeira entrada, a opcao 10 chama o precisa_ollama de lib/menu.sh, como a etapa 3 e o modo automatico ja fazem (etapas/auto.sh:16). O melhorias-todas.sh rodado fora do menu faz o mesmo. Se o Ollama nao subir em 30 s, a rodada segue com uma linha de aviso, porque os modelos online e o Opus ainda servem. O sair() ja para o ollama serve que o script ligou.
+  - origem: sessao Claude Code (pedido do Fernando, 2026-11-09)
+  - chave: sessao:ollama-auto-melhorias
+  - categoria: Script
+  - prioridade: alta
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `melhorias-todas.sh:23` now sources `lib/menu.sh`, but it does not source `lib/config.sh` first. At source time, `lib/menu.sh:182` runs `RUN=$(ls -1d "$RODADAS"/*/ ...)`. `RODADAS` is set only in `lib/config.sh:6` and is not exported. The script runs with `set -uo pipefail` (line 21), so it)
