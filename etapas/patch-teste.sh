@@ -113,11 +113,20 @@ testador_novo() {
     fi
     : > "$RUN/teste-novo-build.txt"; : > "$RUN/teste-novo-ctest.txt"
     # sem o patch primeiro: no fim o build fica com o patch, como a etapa 9 espera
-    git -C "$TESTE" apply -R --recount "$RUN/patch.diff"
-    sem=$(teste_novo_roda "$alvo")
-    git -C "$TESTE" apply --recount "$RUN/patch.diff"
-    com=$(teste_novo_roda "$alvo")
-    git -C "$TESTE" apply -R --recount "$RUN/teste-novo.diff"
+    # cada git apply e conferido: um apply que falha da FALHA COM O PATCH, e o teste novo sai da $TESTE mesmo assim
+    local apl=
+    if git -C "$TESTE" apply -R --recount "$RUN/patch.diff" 2>> "$RUN/teste-novo-build.txt"; then
+        sem=$(teste_novo_roda "$alvo")
+        git -C "$TESTE" apply --recount "$RUN/patch.diff" 2>> "$RUN/teste-novo-build.txt" || apl="o patch nao voltou depois do teste sem ele"
+    else
+        apl="o patch nao saiu para o teste sem ele"
+    fi
+    [ -z "$apl" ] && com=$(teste_novo_roda "$alvo")
+    git -C "$TESTE" apply -R --recount "$RUN/teste-novo.diff" 2>> "$RUN/teste-novo-build.txt" || apl=${apl:-"o teste novo nao saiu da $TESTE"}
+    if [ -n "$apl" ]; then
+        rm -f "$RUN/teste-novo-revisao.txt"
+        echo "FALHA COM O PATCH: um git apply falhou ($apl, teste-novo-build.txt)"
+    else
     case "$com/$sem" in
         PASSA/FALHA) echo "o teste novo prova o patch (falha sem ele, passa com ele)" ;;
         PASSA/PASSA) echo "nota: o teste novo passa tambem sem o patch, entao nao prova nada" ;;
@@ -125,8 +134,9 @@ testador_novo() {
         NAO_COMPILA/*) echo "nota: o teste novo nao compila (teste-novo-build.txt)" ;;
         FALHA/*) if [ -n "${SNX_TESTADOR_REUSA:-}" ]; then echo "nota: o teste novo ainda falha com o patch novo (o jogo decide)"
                  else echo "FALHA COM O PATCH: o teste novo falha com o patch (sem o patch: $sem)"; fi ;;
-    esac > "$RUN/teste-novo.txt"
-    if grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt"; then
+    esac
+    fi > "$RUN/teste-novo.txt"
+    if [ -z "$apl" ] && grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt"; then
         { printf 'A new test, tests/lab_novo.c, checks the mechanism of the plan. It fails with your patch. Its output:\n'
           grep -v '^[[:space:]]*$' "$RUN/teste-novo-ctest.txt" | tail -30
           printf '\nThe test:\n'; sed -n 's/^+//p' "$RUN/teste-novo.diff" | sed '/^++ b\//d' | head -200
