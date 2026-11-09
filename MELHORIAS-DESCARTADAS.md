@@ -1070,3 +1070,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:egm-386
   - categoria: Script
   - decisao: um modelo so quando nenhuma regra do classify.py serve, sem next_step no analysis.json, e a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
+- **M622**, descartada (o Fernando decidiu em 2026-11-08: uma etapa 8 lenta numa rodada so nao justifica mudar o etapas/patch-teste.sh, que faz parte da trava): a etapa 8 levou 1063 s, mais que o dobro do tempo de sempre (327 s, a mediana das ultimas 3)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_210005 (macos)
+  - arquivo: write_test.py (antes: etapas/auto.sh)
+  - evidencia: tempos.tsv:2488
+  - mudanca: achar o que a etapa 8 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos-sw2:8
+  - categoria: Script
+  - tentativas: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: etapas/patch-teste.sh)
