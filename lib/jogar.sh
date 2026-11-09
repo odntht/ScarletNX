@@ -457,9 +457,11 @@ LDV=com.jkcoxson.LocalDevVPN
 ios_vpn() {
     local out t="$HOME/snx-lab/lab/ios-ui/device-test.sh" log="$HOME/snx-lab/lab/ios-ui/device/last.log"
     out=$(UDID=$UDID "$t" "has|$LDV|Connected to|5" 2>&1)
-    if grep -qiE 'Unable to Install|profile has expired' "$log" 2>/dev/null; then
+    if grep -qiE 'Unable to Install|profile has expired|Missing test product' "$log" 2>/dev/null; then
         if grep -q 'profile has expired' "$log"; then
             IOS_PAROU="o runner de UI nao instala no iPhone: o perfil de provisionamento expirou (assine o runner de novo)"
+        elif grep -q 'Missing test product' "$log"; then
+            IOS_PAROU="o runner de UI nao esta no Mac (falta o Driver-Runner.app em lab/ios-ui/device/build-out): refaca o build-for-testing, ou use o modo 2 (sem senha)"
         else
             IOS_PAROU="o runner de UI nao instala no iPhone (veja $log)"
         fi
