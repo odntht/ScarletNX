@@ -3016,13 +3016,15 @@ sai na proxima vez que ele marca uma.
 - **M570**, aberta: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
-  - arquivo: vk/render.c (xfb_control_stores), teorias/game-A-xfb-stores-cpu-writes.txt
+  - arquivo: src/nx/gpu/vk/render.c (xfb_control_stores, no ScarletNX)
+  - nota (2026-11-09): e um teste, nao um patch. Roda pela opcao 9 (Ideias e testes), teoria game-A-xfb-stores-cpu-writes. O aplica_melhoria.py so a pula
   - evidencia: worcester/.context/za60/xfb-bad2, xfb-bad3, xfb-bad4a, xfb-bad4b, xfb-nowrite-a, xfb-nowrite-b: a versao com as gravacoes quebrou os modelos em 3 de 4 caminhadas, sem elas 2 de 2 inteiras.
   - mudanca: Rodar a teoria game-A-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:singapore-570
   - categoria: MacOS
   - decisao: Rodar a teoria game-A-xfb-stores-cpu-writes pela opcao 7 (6 corridas de cada, 300 s) e decidir pelo grid.png.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/game-A-xfb-stores-cpu-writes.txt:13` adds `opcao: 7`, but `opcao` is not one of the fields in `CAMPOS` (`teorias.py:32`). `le()` stops with an error on any field that is not in that set (`teorias.py:81-82`: `campo desconhecido 'opcao'`). The other reviewer's claim is real, but the effe)
 - **M572**, aberta: o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
@@ -3095,3 +3097,75 @@ sai na proxima vez que ele marca uma.
   - teste de 2026-11-09: com --shadows=0, a imagem continua escura. A causa não é a opção shadows.
   - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
   - categoria: SW2
+- **M641**, aberta: Tentar reconectar o LocalDevVPN automaticamente, via comando no aparelho, repetindo algumas vezes antes de declarar PAROU, em vez de dar um único toque em Connect que não liga.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: ios_sem_jit.sh
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:3
+  - mudanca: No pré-voo do iPhone, além de verificar o estado da VPN, acionar a conexão por comando, aguardar e reverificar, repetindo até 3 tentativas; só emitir PAROU se continuar desligado.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:tentar reconectar o localdevvpn automaticamente, via comando no aparel
+  - categoria: iOS
+- **M642**, aberta: Quando uma rodada para por causa do lab no primeiro minuto, sem jogo e sem plano, o loop noturno deve pausar e esperar a condição (VPN) voltar com limite de tempo, em vez de começar logo outra rodada que vai parar do mesmo jeito.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:3
+  - mudanca: No loop noturno, detectar PAROU por lab logo no início da rodada (rodada terminada em menos de um limite sem etapa produtiva) e aguardar com backoff, checando o pré-requisito, antes de lançar a próxima rodada.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando uma rodada para por causa do lab no primeiro minuto, sem jogo e
+  - categoria: Script
+- **M643**, aberta: Fazer a checagem do LocalDevVPN antes de criar o diretório e o cabeçalho da rodada, para não abrir um relatório nem consumir um slot de rodada quando a condição de lab já falta de antemão.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:1
+  - mudanca: Mover o pré-flight da VPN para antes da inicialização da rodada, abortando sem criar arquivos de run quando o VPN estiver fora.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:fazer a checagem do localdevvpn antes de criar o diretório e o cabeçal
+  - categoria: Script
+- **M644**, aberta: Quando a rodada para na etapa 1 no mesmo segundo em que nasce, sem nenhum jogo rodado, o loop noturno não deve contar essa rodada como tentativa nem começar outra igual, mas pausar até a condição do log ser resolvida.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:3
+  - mudanca: No loop noturno, detectar PAROU da etapa 1 logo no início (mesmo segundo) e, em vez de seguir para a próxima rodada, pausar a fila daquele jogo/plataforma até a origem do log voltar, registrando o motivo no relatório.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando a rodada para na etapa N no mesmo segundo em que nasce, sem nen
+  - categoria: Script
+- **M645**, aberta: A etapa 1 deve dar uma margem curta de espera e conferir se o autorun realmente rodou antes de declarar PAROU, para distinguir 'log ainda não chegou' de 'dispositivo/sessão fora do ar'.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:3
+  - mudanca: Na etapa 1, após marcar o ponto de partida do log, aguardar alguns segundos re-checando o arquivo antes de julgar 'sem log novo', e gravar no PAROU se o processo do jogo chegou a iniciar.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a etapa N deve dar uma margem curta de espera e conferir se o autorun 
+  - categoria: Script
+- **M646**, aberta: O PAROU da etapa 1 deve dizer qual arquivo de log foi esperado e sua última modificação em relação ao horário de início da rodada, para o operador saber se é log velho, ausente ou de outro dispositivo.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:3
+  - mudanca: Incluir na mensagem de PAROU o caminho do log procurado e suas datas (última modificação vs. início da rodada), em vez de só dizer que não pegou log novo.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o parou da etapa N deve dizer qual arquivo de log foi esperado e sua ú
+  - categoria: iOS
+- **M647**, aberta: Antes de criar o diretório e o cabeçalho da rodada, validar que a etapa 1 consegue obter um log novo (dispositivo alcançável, pasta gravável), para não abrir um relatório vazio que parou no primeiro segundo.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:1
+  - mudanca: No início de base_main.sh, checar os pré-requisitos do log (pasta existe, dispositivo conectado) antes de instanciar a rodada; se faltarem, abortar sem consumir um slot nem escrever cabeçalho.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:antes de criar o diretório e o cabeçalho da rodada, validar que a etap
+  - categoria: Script
+- **M648**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - arquivo: etapas/auto.sh (a decisao do objetivo, linhas ~288-322), lib/jogar.sh (o fps do iPhone), roteiros/ (um roteiro que chega na cutscene)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-cutscene-fps
+  - categoria: iOS
