@@ -1093,3 +1093,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o teste que já falha no main é da mesma área da feature, a linh
   - categoria: Script
+- **M173**, feita (commit 048b475, pelo pipeline): A linha de um passo que falha deve ter o mesmo formato das linhas dos passos que passam, com o número total de passos e o número da feature.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: as linhas 4f do passo estao em lib/experimentos.sh: PASSOU em :324, FALHOU em :335 e :337, o build em :311-335.
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:16
+  - mudanca: Usar uma só função para escrever a linha do passo nos dois casos, PASSOU e FALHOU. A linha deve sempre ter 'passo N de M da feature #X'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de um passo que falha deve ter o mesmo formato das linhas dos 
+  - categoria: Script
