@@ -1103,3 +1103,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de um passo que falha deve ter o mesmo formato das linhas dos 
   - categoria: Script
+- **M174**, feita (commit 424b1da, pelo pipeline): A linha de cada passo da feature deve gravar o tempo do build e se o build foi completo ou incremental, porque o passo 4 levou 14 min e os passos 1 a 3 levaram menos de 1 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
+  - mudanca: Medir o tempo do build e do ctest de cada passo e contar os arquivos que o build compilou. Escrever os dois tempos e a contagem na linha do relatório, para mostrar quando um passo força um build completo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de cada passo da feature deve gravar o tempo do build e se o b
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:312-316`. A mudança calcula `t_build` e `compiled_files`, mas nenhuma linha depois usa essas variáveis. Então a mudança não faz nada pela entrada. 1. **O que está errado:** as linhas que gravam o resultado do passo ficam iguais. São a `feature.py marca` em `lib/experime)
