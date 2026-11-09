@@ -175,3 +175,20 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
 - Leads not tested yet: the 'VideoPlay' thread waits on a condition variable (a boot movie?), and the AudioOut gets 4
   appends and a RegisterBufferEvent but no Start and no GetReleasedAudioOutBuffers in the whole run. The renderer
   manager of aud:u gets only command 4 (GetAudioDeviceServiceWithRevisionInfo), never OpenAudioRenderer.
+
+## A thread that spins with no SVC (measured 2026-11-09, sw2-macos bde536dcf)
+
+- Thread 131 'KIDSTaskScheduler3' (prio 44, core 2) is out of an SVC for 53.7 s of a 60 s run. It uses 36.9 s of host
+  CPU in 42 s. Source: threads.txt at second 60 (log=2), the "cpu: ... the busiest" line of game.log.
+- Its pc is 0x9f20e08, in the load pump at 0x9f20cc0. x25 = [x0+0x88] is the inner manager with +0x1e8 and +0x2c0.
+- The pump takes bit 23 of +0x2c0 as a try-lock (0x9f20d04). Its outer loop at 0x9f20dc0 runs while
+  +0x2c0 & 0x187c0000 is not zero (bits 18 to 22, 27 and 28).
+- The 6-step table at 0xabb524c has bits 22, 21, 20, 19, 18 and 28. Each match clears the bit and does a stage.
+- Bit 27 is not in the table. With +0x2c0 = 0x0a000002, only bit 27 keeps the loop alive, so the thread spins.
+- Writers that set bit 27 of +0x2c0: 0x9f23e04 (in 0x9f23680) and 0x9f28664 (in 0x9f28580). They set it after a read
+  of the two bit words of a resource. No clear of bit 27 of +0x2c0 is in 0x9e00000..0x9fa0000 as an immediate
+  (0xf7ffffff). The clear can use a mask in a register. Find it with a write watch on +0x2c0.
+- While thread 131 holds bit 23, each other call of 0x9f20cc0 returns 0 at once.
+- CORRECTION: 0x9f286c4 is not the end of a load. It is the shared return of 0x9f28580 and 0x9f28684 (retab).
+- Next measurement: a write watch on inner+0x2c0 (thread, pc, lr, old and new value), and the two bit words of
+  resource 0xcd2c353f. Then find which code must clear bit 27, and what it waits for.
