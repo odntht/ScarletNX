@@ -1151,3 +1151,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `pcs_facts.py:19` reads an `lr=` field that no script writes. The other reviewer is right. 1. **The probe never writes `lr=`.** `probes/pcs-at.patch:74-82` writes ` x%d=` for x0 to x30, then one more line with only `sp=` and `nzcv=`. `probes/switch2/pcs-at.patch:81` has the same format. On)
+- **M235**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the analyst (step 3, 12:01:57) runs before the frames-at-break probe runs (step 6, 12:07:40), and those probe lines hold only addresses and memory words, with no function names. The function names com): O analista deve receber os quadros da pilha no break, para não dar GUEST_HEAP_INIT_FAILED por unanimidade quando a investigação e o plano tratam do nvsrv e do comando 1402 do IUserSession.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:7
+  - mudanca: Pôr no prompt do analista as linhas da probe frames-at-break com os nomes das funções (por exemplo nn::nvsrv::BootWithRemoteMemory). Pedir que a classe cite a função da pilha que a justifica.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o analista deve receber os quadros da pilha no break, para não dar gue
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `classify.py:29` tells the analyst that the input has the frames-at-break probe lines, but no script puts them in the input. The change only edits the prompt, so it does nothing for the entry. I checked this against the code. The other reviewer is right. 1. **What the analyst receives.** `a)
