@@ -200,16 +200,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:não pôr nos fatos a memória antes da falha nem as linhas do ios quando
   - categoria: iOS
-- **M213**, aberta: Depois de um FIM sem aviso para tentar, a rodada noturna deve marcar o jogo como concluído na plataforma e passar ao próximo jogo, em vez de começar outra rodada igual no mesmo jogo.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_084049 (ios)
-  - arquivo: noite.sh (antes: noite.sh)
-  - revisao de 2026-11-07: o noite.sh roda um jogo so (noite.sh:8), entao nao ha "proximo jogo". A mudanca e parar o laco depois do FIM.
-  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
-  - mudanca: Ler a linha FIM do relatório da rodada; se ela diz 'nenhum aviso para tentar' e o fps da plataforma não é objetivo, gravar o jogo numa lista de concluídos da passada e pular esse jogo nas rodadas seguintes da noite.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:depois de um fim sem aviso para tentar, a rodada noturna deve marcar o
-  - categoria: Script
 - **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
@@ -2924,4 +2914,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M385:README.md
+  - categoria: Script
+- **M634**, aberta: a documentacao ficou desatualizada: 2: the header comment says that the loop runs until HH:MM. It now also stops after a FIM with no warning left to try.
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M213)
+  - arquivo: noite.sh
+  - evidencia: commit a8fbb8b, da M213
+  - mudanca: 2: the header comment says that the loop runs until HH:MM. It now also stops after a FIM with no warning left to try.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M213:noite.sh
   - categoria: Script

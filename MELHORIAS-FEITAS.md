@@ -1349,3 +1349,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:antes de declarar fim por falta de aviso, rodar o jogo com o app da ba
   - categoria: Script
+- **M213**, feita (commit a8fbb8b, pelo pipeline): Depois de um FIM sem aviso para tentar, a rodada noturna deve marcar o jogo como concluído na plataforma e passar ao próximo jogo, em vez de começar outra rodada igual no mesmo jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: noite.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o noite.sh roda um jogo so (noite.sh:8), entao nao ha "proximo jogo". A mudanca e parar o laco depois do FIM.
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: Ler a linha FIM do relatório da rodada; se ela diz 'nenhum aviso para tentar' e o fps da plataforma não é objetivo, gravar o jogo numa lista de concluídos da passada e pular esse jogo nas rodadas seguintes da noite.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de um fim sem aviso para tentar, a rodada noturna deve marcar o
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:35` looks for a line that starts with `FIM:`, but no script writes one. So the new check never matches. 1. **The new check never fires.** The two formats that reach `passada-$n.out` are: - `rel` in `lib/historico.sh:59` prints `\e[1m== auto: FIM: nenhum aviso para tentar (ios)...)
