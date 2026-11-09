@@ -32,6 +32,13 @@ while [ "$(date +%s)" -lt "$fim" ]; do
     (cd "$HERE" && SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 SNX_IOS_SEM_SENHA=1 SNX_IOS_SEM_JIT=1 \
         caffeinate -dims ./testar-iphone.sh "$jogo") > "$dir/passada-$n.out" 2>&1
     say "passada $n acabou (rc=$?): $(grep -a '== auto:' "$dir/passada-$n.out" | tail -1 | cut -c1-160)"
+    # a FIM with no warning left to try and no fps goal for ios: the same pass again finds the same thing (rodadas-ios/
+    # 2026-11-05_084049/relatorio.md:8). The game goes to concluidos.txt and the loop stops: noite.sh has only one game.
+    # The text comes in the middle of the line (rel prints "\e[1m== auto: FIM: ...", testar-iphone.sh prints "- HH:MM:SS FIM: ...")
+    if grep -aq 'FIM: nenhum aviso para tentar .*ainda nao e objetivo' "$dir/passada-$n.out"; then
+        printf '%s\n' "$jogo" >> "$dir/concluidos.txt"
+        say "$jogo concluido no ios (FIM sem aviso para tentar, concluidos.txt): sem outra passada"; break
+    fi
     [ "$(date +%s)" -lt "$fim" ] && sleep 60
 done
 say "fim: $n passada(s)"
