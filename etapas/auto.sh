@@ -788,9 +788,14 @@ PY
                     mv "$RUN/patch.diff" "$RUN/patch-antes-da-revisao-$modelo.diff"   # sem diff novo, nada fica de antes
                     AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
                     unset SNX_REVISAO
-                    if ! novo patch.diff; then rel "7c. $modelo: sem patch revisto"; continue; fi
-                    cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
-                    rel "7c. $modelo: patch revisto de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas" ;;
+                    if ! novo patch.diff; then
+                        # sem patch revisto, o patch original (so a recusa pelo credito) segue para o teste
+                        mv "$RUN/patch-antes-da-revisao-$modelo.diff" "$RUN/patch.diff"
+                        rel "7c. $modelo: sem patch revisto, o patch original vai para o teste sem a correção pedida pelo revisor"
+                    else
+                        cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+                        rel "7c. $modelo: patch revisto de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
+                    fi ;;
                 esac
             fi
             : > "$RUN/teste.txt"   # o resultado de um modelo antes nao vale para este
