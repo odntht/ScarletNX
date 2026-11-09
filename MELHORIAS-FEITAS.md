@@ -1255,3 +1255,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda a
   - categoria: Script
+- **M196**, feita (commit 05da823, pelo pipeline): Depois de um PAROU, a rodada seguinte deve abrir um relatório novo com cabeçalho próprio, porque um segundo PAROU apareceu no mesmo relatório 7 h 26 min depois do primeiro.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o noite.sh so roda o testar-iphone.sh em laco. O relatorio nasce em etapas/auto.sh:247, e o rel esta em lib/historico.sh:59.
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:15
+  - mudanca: Quando uma etapa escreve PAROU, fechar o relatório da rodada e não escrever mais nele. A próxima tentativa da etapa 1 deve criar um relatório novo com a hora de início e o jogo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de um parou, a rodada seguinte deve abrir um relatório novo com
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:218-221` renomeia o `relatorio.md` de uma rodada que já terminou. Depois disso, `melhorias.py:49` e `melhorias.py:312` não leem mais esse relatório, porque só abrem `relatorio.md`. As linhas com PAROU somem das regras de melhoria. **O defeito do outro revisor não existe.** O)
