@@ -123,6 +123,8 @@ painel() {
 # (fatos.txt). Fernando, 2026-10-30: tambem no modo semi-automatico, antes do planejador, do investigador e do
 # gerador, e so com os fatos medidos no commit desta rodada (base8). Precisa de jogo.log e scan.json na rodada
 historico() {
+    # a linha das tentativas da rodada antiga: diario_herda a escreve, junto com a do diario quando o numero e o mesmo
+    HIST_N="" HIST_RODADA="" HIST_QUAL=""
     [ -s "$RUN/jogo.log" ] && [ -s "$RUN/scan.json" ] || return 0
     local base8
     base8=$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)
@@ -172,7 +174,8 @@ historico() {
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
                 mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
             [ -s "$RUN/fatos.txt" ] && rel "historico: $(wc -l < "$RUN/fatos.txt" | tr -d ' ') fatos medidos antes (fatos.txt)"
-            rel "historico: $(grep -c '^## ' "$RUN/tentativas.txt") tentativas de $(basename "$velha"), com $([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")"
+            HIST_N=$(grep -c '^## ' "$RUN/tentativas.txt") HIST_RODADA=$(basename "$velha")
+            HIST_QUAL=$([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")
             break
         fi
     done
@@ -240,10 +243,20 @@ diario_de() {
     printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
 }
 diario_herda() {
-    local d
+    local d nd primeira
     d=$(diario_de)
     printf '%s\n' "$d" > "$RUN/.diario"
-    [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($(grep -c '^## ' "$d") tentativas, $(basename "$(dirname "$d")"))"
+    # a rodada antiga e o diario com o mesmo numero de tentativas: uma linha so, com a data da primeira tentativa (o
+    # primeiro "# rodada" do diario). Sem diario, ou com outro numero, a linha da rodada antiga fica como antes
+    nd=""; [ -s "$d" ] && nd=$(grep -c '^## ' "$d")
+    if [ -n "${HIST_N:-}" ] && [ "$nd" = "$HIST_N" ]; then
+        primeira=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | head -1)
+        cp "$d" "$RUN/tentativas.txt" &&
+            rel "historico: $nd tentativas, a primeira em ${primeira:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
+    else
+        [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas de $HIST_RODADA, com $HIST_QUAL"
+        [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas, $(basename "$(dirname "$d")"))"
+    fi
     stat -f %z "$RUN/tentativas.txt" 2>/dev/null > "$RUN/.herdado" || echo 0 > "$RUN/.herdado"
 }
 diario_junta() {
