@@ -1277,3 +1277,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:mostrar no relatório qual foi o problema da checagem do plano e não ma
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:554-558. In the aviso/fps branch, the new 4c revision can write a `plano.json` with 0 `places`, and the round still goes on to the generators. The guard at etapas/auto.sh:412-424 does not see the revised plan. The other reviewer's defect is real. The code shows why: 1. **The)
+- **M202**, feita (commit 02bcbc5, pelo pipeline): Gravar a resposta de cada gerador num arquivo próprio, porque as 9 linhas citam o mesmo patch-reply.md e cada resposta apaga a anterior.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:27
+  - mudanca: Usar no nome do arquivo da resposta o nome do modelo e a temperatura (por exemplo patch-reply-qwen3.6-t0.8.md) e citar esse nome na linha do relatório, para ver depois por que cada gerador voltou sem patch.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar a resposta de cada gerador num arquivo próprio, porque as N lin
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (limite-gerador))
