@@ -284,9 +284,6 @@ etapa_auto() {
         etapa_scan
         novo scan.json || { rel "PAROU: a etapa 2 nao fez o resumo"; exit 1; }
         rel "2. resumo: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));o=d.get('outcome') or '';s=d.get('signature') or '';print(o + (' | ' + s if s else ''))" "$RUN/scan.json")"
-        # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
-        historico
-        diario_herda
         local obj=falha
         # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
         { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
@@ -322,6 +319,9 @@ etapa_auto() {
                 rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt${dav:+: $dav}, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
             fi
         fi
+        # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
+        historico
+        diario_herda
         printf '%s\n' "$obj" > "$RUN/objetivo.txt"
         # as capacidades do device (probe _vkcaps) vao para os fatos: em 2026-10-31 o Opus disse que o fix do
         # "derivative convergence" dependia de supportedStages, que ninguem tinha medido. O log de agora, ou o mais novo
