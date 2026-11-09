@@ -1558,3 +1558,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano deve dizer qual modelo planejou e quanto tempo levou,
   - categoria: Script
+- **M250**, feita (commit 7f89d98, pelo pipeline): A busca de issues parecidas deve filtrar pela plataforma da run e pelo jogo, porque numa run do Mac vieram uma issue do RADV e uma issue [game] de outro jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
+  - mudanca: Antes de ordenar, descartar as issues com etiqueta de outra plataforma (como RADV, Windows ou android quando a run é macos) e as issues [game] cujo título ou corpo não citam o título ou o id do jogo da rodada. Manter as issues [vk] e [gpu] genéricas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues parecidas deve filtrar pela plataforma da run e pelo
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: issues.py:132 e issues.py:149-150. O id de 16 hex sai do caminho da rodada, mas o caminho de uma rodada automática não tem esse id. Com `_game_id = None`, o filtro descarta toda issue `[game]`, até as do jogo da própria rodada. O defeito do outro revisor é real. Conferi nos arquivos: 1. **D)
