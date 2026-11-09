@@ -1145,3 +1145,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tirar o prefixo repetido do título da feature na linha do relatório.
   - categoria: Script
+- **M179**, feita (commit 6da9e6d, pelo pipeline): Juntar numa linha só as duas linhas do histórico que dão o mesmo número de tentativas.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: lib/historico.sh, lib/experimentos.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o crash_history.py e uma probe. As tentativas estao em lib/historico.sh:175, e a feature escreve em tentativas.txt em lib/experimentos.sh:359.
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:7
+  - mudanca: Escrever uma linha só com o número de tentativas, a data da primeira tentativa e o nome do diário da falha, em vez de uma linha para as tentativas e outra para o diário.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:juntar numa linha só as duas linhas do histórico que dão o mesmo númer
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:174`. The change removes the attempts line from `historico()`. The new line in `diario_herda()` (`lib/historico.sh:245-250`) prints only when the failure's diary exists. So when an old round matches but there is no diary yet, the history line is lost and nothing replaces i)
