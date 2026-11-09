@@ -1509,3 +1509,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar em desistidos, ao lado do aviso, o motivo, a rodada e quantos g
   - categoria: Script
+- **M241**, feita (commit 6f44791, pelo pipeline): A linha do plano deve citar o arquivo e a linha de cada lugar, para saber onde o plano manda mexer quando o gerador volta sem patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392.
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:11
+  - mudanca: Na linha do relatório da etapa 4, listar depois do número os lugares do plano.json no formato arquivo:linha (por exemplo src/nx/gpu/shader/spirv_translate.c:NNN), com no máximo 3 lugares.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano deve citar o arquivo e a linha de cada lugar, para sa
+  - categoria: Script
