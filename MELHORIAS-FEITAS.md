@@ -1600,3 +1600,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima só deve dizer que o plano falhou 'nos N niveis' e mand
   - categoria: Script
+- **M253**, feita (commit bc5cdc8, pelo pipeline): O diário da falha deve ter como chave o objetivo da rodada (o texto do aviso), e não só o jogo e a plataforma, para as tentativas de outros avisos do mesmo jogo não entrarem na conta deste aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, montar a chave do diário com o jogo, a plataforma e um hash do texto do aviso. Na leitura, filtrar as tentativas por essa chave. Manter a chave atual só para as falhas com crash.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o diário da falha deve ter como chave o objetivo da rodada (o texto do
+  - categoria: Script
