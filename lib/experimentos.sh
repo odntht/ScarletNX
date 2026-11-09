@@ -257,6 +257,8 @@ rodada_feature() {
     rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3-), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
     while passo=$(python3 -I "$HERE/feature.py" passo "$issue" "$FEATWT" 2>> "$RUN/feature.err") && [ -n "$passo" ]; do
         IFS='|' read -r n file spec check <<< "$passo"   # | e nao tab: o read junta tabs seguidos, e SPEC pode ser vazio
+        local titulo_passo
+        titulo_passo=$(sed -n "s/^STEP $n[[:space:]]*//p" "$est.md" | head -1)
         filtro=memory   # o filtro do ctest do modo automatico, quando o passo so tem de compilar
         case $check in ctest\ *) filtro=${check#ctest }; filtro=${filtro%% *} ;; esac
         ok_passo=""
@@ -356,23 +358,23 @@ rodada_feature() {
                     *) res_passo="PASSOU sem verificacao: $semver ja falha no main" ;;
                 esac
                 python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $res_passo [checou: $checou]"
-                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue, $m: $res_passo [checou: $checou]"
+                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue ($titulo_passo, $file), $m: $res_passo [checou: $checou]"
                 ok_passo=1; break
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
             # um build que falha: o primeiro erro do compilador (arquivo e linha) e o log do build do passo, no lugar do
             # texto fixo "o build falhou" (rodadas-ios/2026-11-05_054914/relatorio.md:13). O build.txt muda no gerador
             # seguinte, e por isso a copia por passo e modelo
-            local total_passos
-            total_passos=$(grep -c '^STEP ' "$est.md")
-            if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
-                local berr
-                cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
-                berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
-                rel "4f. passo $n de $total_passos da feature #$issue, $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
-            else
-                rel "4f. passo $n de $total_passos da feature #$issue, $m: $(head -1 "$RUN/teste.txt") [$tempos]"
-            fi
+                            local total_passos
+                total_passos=$(grep -c '^STEP ' "$est.md")
+                if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
+                    local berr
+                    cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
+                    berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
+                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
+                else
+                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: $(head -1 "$RUN/teste.txt") [$tempos]"
+                fi
             if [ -z "$de_novo" ] && grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
                 { printf 'Your last answer for this step did not compile. The diff of that answer:\n'
                   cat "$RUN/feature-passo-$n-$m.diff"
