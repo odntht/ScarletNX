@@ -1208,3 +1208,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao revisor do patch (Nv) a objeção do revisor do plano (Nv), pa
   - categoria: Script
+- **M188**, feita (commit b88b845, pelo pipeline): A checagem do plano deve achar um passo que pede um código que já existe na linha citada, como o passo 4 que o 4v achou em cmd.c:430.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:21
+  - mudanca: Para cada passo com trecho novo, ler as linhas citadas do arquivo e comparar com o trecho que o passo pede. Se o trecho já está no código, marcar o passo como problema na checagem e mandar ao planejador antes do 4v.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve achar um passo que pede um código que já exis
+  - categoria: Script

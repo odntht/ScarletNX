@@ -153,15 +153,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o planejador deve dizer quantos mib cada passo do plano economiza e co
   - categoria: Script
-- **M188**, aberta: A checagem do plano deve achar um passo que pede um código que já existe na linha citada, como o passo 4 que o 4v achou em cmd.c:430.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_070708 (ios)
-  - arquivo: plan.py
-  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:21
-  - mudanca: Para cada passo com trecho novo, ler as linhas citadas do arquivo e comparar com o trecho que o passo pede. Se o trecho já está no código, marcar o passo como problema na checagem e mandar ao planejador antes do 4v.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a checagem do plano deve achar um passo que pede um código que já exis
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: plan.py:527 and plan.py:738-743. The check runs on every run that has a memoria.txt, not only on a death by memory. So a correct plan for a crash gets a false problem. The other reviewer's defect is not real. `lib/experimentos.sh:28` writes `$RUN/memoria.txt` from the memoria.py output. `me)
 - **M189**, aberta: O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
