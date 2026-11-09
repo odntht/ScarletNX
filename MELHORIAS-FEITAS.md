@@ -1538,3 +1538,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano volta sem lugares, pedir de novo ao mesmo planejador um
   - categoria: Script
+- **M247**, feita (commit 98ee5cf, pelo pipeline): Mandar ao planejador as linhas do log com o aviso: quantas vezes ele aparece, o tempo da primeira vez e as linhas logo antes dele, para o modelo saber de onde vem o formato 0.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
+  - mudanca: Quando o objetivo é um aviso, ler o game.log da etapa 1 e contar as ocorrências do aviso. Pôr nos fatos do planejador a primeira ocorrência, com as 10 linhas anteriores, e o número total de ocorrências.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:514. The new count matches lines on only the first word of the warning (`goal_line.split()[0]`). That word is the area prefix, such as `vulkan:`, so the count, the time of the first one and the 10 lines before it can all belong to other warnings. The other reviewer's reason is wrong)

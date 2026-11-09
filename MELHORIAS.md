@@ -231,15 +231,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
-- **M247**, aberta: Mandar ao planejador as linhas do log com o aviso: quantas vezes ele aparece, o tempo da primeira vez e as linhas logo antes dele, para o modelo saber de onde vem o formato 0.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_134856 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-05_134856/relatorio.md:6
-  - mudanca: Quando o objetivo é um aviso, ler o game.log da etapa 1 e contar as ocorrências do aviso. Pôr nos fatos do planejador a primeira ocorrência, com as 10 linhas anteriores, e o número total de ocorrências.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it as an ordinary command word. The other reviewer's defect is not real. `motivo_sem_lugar` is defined in the same diff, at `e)
 - **M248**, aberta: Quando a rodada para no plano, a rodada seguinte deve trocar o modelo do planejador, e não subir o nível dos geradores, porque nenhum gerador rodou e subir para o nível 3 não muda o plano.
   - data: 2026-11-05
   - rodada: 2026-11-05_135521 (macos)
