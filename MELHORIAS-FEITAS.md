@@ -1471,3 +1471,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve ver que nenhum patch compilou pela mesma causa do
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:984` ends with `exit 3`, and the loop at `etapas/auto.sh:1046` turns any status other than 4 into `falhas=0`. That changes the generator level, which the entry says must not change, and it drops two older behaviors. The other reviewer's claim is not real. The diff uses both)
+- **M232**, feita (commit 5730370, pelo pipeline): Quando o que falta é o retorno de uma chamada passada, pular o 6b, que só lê a memória no crash, e ir direto aos registradores em endereços (6d).
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:14
+  - mudanca: Antes de chamar o modelo, olhar a lista faltam. Se todas as condições são 'return value' ou 'at entry' com endereço, devolver NONE sem modelo e marcar a lista para o 6d.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o que falta é o retorno de uma chamada passada, pular o Nb, que
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py line 106–108: o teste de endereço do 6b aceita mais valores do que o `pcs_needed.py:11-13` consegue ler. Quando um valor passa no teste do 6b mas não no do 6d, a probe é pulada e o 6d também não lê esse valor. O valor fica sem medição nenhuma. **O defeito real (diferente do q)
