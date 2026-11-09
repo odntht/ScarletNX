@@ -1439,3 +1439,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:os nomes que não existem, achados no Nn de um gerador, devem ir no pro
   - categoria: Script
+- **M227**, feita (commit 60eb943, pelo pipeline): Um SEM PROVA do revisor do plano sobre a existência de um objeto do runtime deve levar a uma busca no código e a uma revisão do plano antes dos geradores.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: validate_step.py, etapas/auto.sh (antes: critic.py)
+  - revisao de 2026-11-07: o SEM PROVA vem do validate_step.py (linhas 11 e 275), nao do critic.py. O 4v e o 4c estao em etapas/auto.sh:508-519.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:18
+  - mudanca: Quando o veredito é SEM PROVA e a objeção cita um objeto ou serviço do runtime, extrair o nome, fazer grep em src/ e devolver o resultado para uma revisão 4c. Se não existe nada, parar o plano em vez de mandar aos geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um sem prova do revisor do plano sobre a existência de um objeto do ru
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:599-601 encerra a rodada (`exit 1`) com qualquer SEM PROVA de plano em que nenhum token não minúsculo da objeção aparece em `src/`. Isso remove o comportamento antigo do SEM PROVA. A causa é o filtro de tokens em validate_step.py:308-309, que não confere se a objeção cita mes)
