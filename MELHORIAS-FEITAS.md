@@ -1369,3 +1369,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M213:noite.sh
   - categoria: Script
+- **M215**, feita (commit c895e81, pelo pipeline): A linha FIM deve mostrar o texto de cada aviso em desistidos, para quem lê saber se o jogo acabou de verdade ou se o único desistido é o aviso vazio.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: como a M212. O FIM ja da a contagem dos desistidos, e o M210 ja tira as linhas vazias.
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: Ao montar a linha FIM, ler desistidos/<jogo>-<plataforma>.txt e acrescentar entre aspas o texto de cada aviso, escrevendo '(aviso vazio)' quando a linha estiver em branco.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha fim deve mostrar o texto de cada aviso em desistidos, para que
+  - categoria: Script
