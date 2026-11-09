@@ -1481,3 +1481,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o que falta é o retorno de uma chamada passada, pular o Nb, que
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py line 106–108: o teste de endereço do 6b aceita mais valores do que o `pcs_needed.py:11-13` consegue ler. Quando um valor passa no teste do 6b mas não no do 6d, a probe é pulada e o 6d também não lê esse valor. O valor fica sem medição nenhuma. **O defeito real (diferente do q)
+- **M233**, feita (commit 09c1791, pelo pipeline): A investigação 5d deve receber cada valor do 6d ligado à condição que ele responde, porque o 6d mediu c277e74, logo depois da chamada em c277e70, e o 5d ainda pede o w0 dessa chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:15
+  - mudanca: Ao montar o prompt do 5d, para cada endereço medido que segue um bl, escrever o fato como 'retorno da chamada em <bl>: w0/x0 = ...'. Tirar de faltam as condições assim respondidas antes de chamar o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação Nd deve receber cada valor do Nd ligado à condição que 
+  - categoria: Script
