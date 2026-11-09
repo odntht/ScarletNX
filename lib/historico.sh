@@ -119,12 +119,15 @@ painel() {
     { printf '%s %s rodada %s: etapa %s (%s): %s. Fim previsto %s\n' "$(date +%H:%M)" "$TARGET" "${volta:-?}" "$e" "$nome" \
         "$o_que" "$fim"; } > "$STATUS" 2>/dev/null || :
 }
+# conta_feature ARQ: as entradas de uma rodada de feature ("## HH:MM, feature #N:" de lib/experimentos.sh, "## HH:MM,
+# feature-N:" de etapas/auto.sh). O passo da feature nao tenta corrigir a falha: elas nao contam como tentativas
+conta_feature() { grep -cE '^## [0-9:]+, feature( #|-)[0-9]' "$1" 2>/dev/null || :; }
 # historico: as tentativas de uma rodada antiga com a mesma falha, e os fatos que as medicoes de antes provaram
 # (fatos.txt). Fernando, 2026-10-30: tambem no modo semi-automatico, antes do planejador, do investigador e do
 # gerador, e so com os fatos medidos no commit desta rodada (base8). Precisa de jogo.log e scan.json na rodada
 historico() {
     # a linha das tentativas da rodada antiga: diario_herda a escreve, junto com a do diario quando o numero e o mesmo
-    HIST_N="" HIST_RODADA="" HIST_QUAL=""
+    HIST_N="" HIST_RODADA="" HIST_QUAL="" HIST_F=""
     [ -s "$RUN/jogo.log" ] && [ -s "$RUN/scan.json" ] || return 0
     local base8
     base8=$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)
@@ -174,7 +177,8 @@ historico() {
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
                 mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
             [ -s "$RUN/fatos.txt" ] && rel "historico: $(wc -l < "$RUN/fatos.txt" | tr -d ' ') fatos medidos antes (fatos.txt)"
-            HIST_N=$(grep -c '^## ' "$RUN/tentativas.txt") HIST_RODADA=$(basename "$velha")
+            HIST_F=$(conta_feature "$RUN/tentativas.txt")
+            HIST_N=$(( $(grep -c '^## ' "$RUN/tentativas.txt") - HIST_F )) HIST_RODADA=$(basename "$velha")
             HIST_QUAL=$([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")
             break
         fi
@@ -243,19 +247,19 @@ diario_de() {
     printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
 }
 diario_herda() {
-    local d nd primeira
+    local d nd nf="" primeira
     d=$(diario_de)
     printf '%s\n' "$d" > "$RUN/.diario"
     # a rodada antiga e o diario com o mesmo numero de tentativas: uma linha so, com a data da primeira tentativa (o
     # primeiro "# rodada" do diario). Sem diario, ou com outro numero, a linha da rodada antiga fica como antes
-    nd=""; [ -s "$d" ] && nd=$(grep -c '^## ' "$d")
+    nd=""; [ -s "$d" ] && nf=$(conta_feature "$d") && nd=$(( $(grep -c '^## ' "$d") - nf ))
     if [ -n "${HIST_N:-}" ] && [ "$nd" = "$HIST_N" ]; then
         primeira=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | head -1)
         cp "$d" "$RUN/tentativas.txt" &&
-            rel "historico: $nd tentativas, a primeira em ${primeira:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
+            rel "historico: $nd tentativas (e $nf de feature), a primeira em ${primeira:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
     else
-        [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas de $HIST_RODADA, com $HIST_QUAL"
-        [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas, $(basename "$(dirname "$d")"))"
+        [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL"
+        [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas e $nf de feature, $(basename "$(dirname "$d")"))"
     fi
     stat -f %z "$RUN/tentativas.txt" 2>/dev/null > "$RUN/.herdado" || echo 0 > "$RUN/.herdado"
 }
@@ -265,7 +269,9 @@ diario_junta() {
     d=$(cat "$RUN/.diario"); h=$(cat "$RUN/.herdado" 2>/dev/null || echo 0)
     mkdir -p "$(dirname "$d")"
     [ "$(stat -f %z "$RUN/tentativas.txt")" -gt "${h:-0}" ] || return 0
-    { printf '\n# rodada %s (%s, base %s)\n' "$(basename "$RUN")" "$TARGET" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)"
+    # a rodada de feature (o "4f. feature #" no relatorio) fica marcada no cabecalho dela no diario
+    { printf '\n# rodada %s (%s, base %s%s)\n' "$(basename "$RUN")" "$TARGET" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" \
+        "$(grep -q '4f\. feature #' "$RUN/relatorio.md" 2>/dev/null && echo ', rodada de feature')"
       tail -c +$((h + 1)) "$RUN/tentativas.txt"; } >> "$d"
 }
 # a fila de candidatos: um patch que passou no ctest e ainda nao teve veredito do jogo (o pipeline parou entre a etapa
