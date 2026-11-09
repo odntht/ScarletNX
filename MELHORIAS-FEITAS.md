@@ -1548,3 +1548,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:mandar ao planejador as linhas do log com o aviso: quantas vezes ele a
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:514. The new count matches lines on only the first word of the warning (`goal_line.split()[0]`). That word is the area prefix, such as `vulkan:`, so the count, the time of the first one and the 10 lines before it can all belong to other warnings. The other reviewer's reason is wrong)
+- **M249**, feita (commit 6ad7239, pelo pipeline): A linha do plano deve dizer qual modelo planejou e quanto tempo levou, para saber qual planejador volta com 0 lugares para este aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392. plan.py:631 ja grava model no plano.json, e analista-plano.sh:150 grava o modelo e os segundos no tempo-plano.txt.
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:10
+  - mudanca: Ao gravar a linha '4. plano' no relatório, incluir o nome do modelo usado e a duração da chamada em segundos, por exemplo '4. plano (modelo X, 95 s): 0 lugares, ...'. Gravar os mesmos dois campos no plano.json.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano deve dizer qual modelo planejou e quanto tempo levou,
+  - categoria: Script
