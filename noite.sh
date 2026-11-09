@@ -1,5 +1,5 @@
 #!/bin/bash
-# noite.sh [HH:MM|sempre] [JOGO]: the exploratory iPhone pass in a loop until HH:MM (default 08:00 of the next morning), with
+# noite.sh [HH:MM|sempre] [JOGO]: the exploratory iPhone pass in a loop until HH:MM (default 08:00 of the next morning) or until a FIM with no warning left to try, with
 # no person (Fernando, 2026-11-02: "rodando a exploratoria ate, pelo menos, as 8 horas"). When a pass ends before
 # that time, the loop waits 1 min, removes a lock whose owner is gone, and starts the next pass. caffeinate keeps the
 # Mac awake while it runs. The log of each pass: noites/<data>/passada-N.out, and the loop's own lines: noite.log.
