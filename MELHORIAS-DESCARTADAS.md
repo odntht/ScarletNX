@@ -1091,3 +1091,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - decisao: a rodada para quando agree < 2 (Fernando, 2026-11-07, revisao da sessao seattle)
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/analista-plano.sh:102`. The new `if top < 2` stops every round, because the analyst now asks only one model, so `top` is always 1. **The defect** - `etapas/analista-plano.sh:58` sets `lista=("${ANALISTAS[0]}")`, a list of one model. - `etapas/analista-plano.sh:60` replaces that list)
+- **M171**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The evidence does not show a regression. Step 2 ran ctest with the filter memory, so pipeline_file did not run in step 2 (feature-teste-2-claude-opus-5-5.txt:8). pipeline_file failed in step 1 and fai): Um teste que passou depois de um passo da feature e volta a falhar no passo seguinte deve contar como regressão desse passo, e não como falha que já existe no main.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: etapas/patch-teste.sh, lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: a regra "a falha ja existe no main" esta em etapas/patch-teste.sh:212-243, e a linha do passo em lib/experimentos.sh:324. Nao no feature.py.
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:15
+  - mudanca: Gravar em features/estado/<n>.md a lista de testes que passam depois de cada passo. Antes de aplicar a regra das falhas do main, checar se o teste passou no passo anterior. Se passou, marcar o passo atual como FALHOU (regressão).
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um teste que passou depois de um passo da feature e volta a falhar no 
+  - categoria: Script
