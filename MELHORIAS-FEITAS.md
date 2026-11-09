@@ -1246,3 +1246,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M192:issues.py
   - categoria: Script
+- **M193**, feita (commit d8c04bd, pelo pipeline): Incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda ao modelo, porque a melhoria M114 foi descartada: o lugar certo da mudança fica nesse arquivo e não no plan.py.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: melhorias.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
+  - mudanca: Gerar a lista de arquivos do prompt a partir dos arquivos reais do pipeline, com os scripts de etapas/*.sh. Assim o modelo das melhorias pode apontar o arquivo que faz a chamada do 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda a
+  - categoria: Script
