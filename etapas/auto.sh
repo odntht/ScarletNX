@@ -136,7 +136,8 @@ etapa_auto() {
             if sink_copy "$pvlog" "${pv}game.log"; then ok "Pre-voo: o log veio pela copia HTTP."; break; fi
             aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
         done
-        if [ ! -s "${pv}game.log" ]; then
+        # so a marca da limpeza (1 linha, sem "[ hora") nao e log: o jogo nao abriu (2026-11-09, o JIT nao veio)
+        if ! grep -a -q '^\[ *[0-9]' "${pv}game.log" 2>/dev/null; then
             erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
             info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
             rel "PAROU: o pre-voo nao obteve log do jogo no iPhone. confira o iPhone, a VPN e o JIT, e tente de novo."
