@@ -308,10 +308,22 @@ rodada_feature() {
             # o teste da soma dos passos na base, como o de um patch: o build e o ctest com o filtro do passo
             git -C "$FEATWT" diff > "$RUN/patch.diff"
             : > "$RUN/teste.txt"
+            rm -f "$RUN/.build-inicio"   # etapa_teste so o escreve quando o build roda (nao no check_compile.py)
             painel 8 "o build e o ctest ($filtro) com os passos 1 a $n da feature #$issue"
             SNX_TESTADOR=off AUTO_REPLY=$filtro etapa_teste > "$RUN/feature-teste-$n-$m.txt" 2>&1
             if [ -e "$RUN/lab-build-falhou" ]; then
                 rel "PAROU: o build do lab falhou numa biblioteca de fora, sem relacao com o passo ($RUN/build.txt)"; exit 1
+            fi
+            # o tempo do build e do ctest do passo e os arquivos que o build compilou: o passo 4 da #836 levou 14 min, e os
+            # passos 1 a 3 menos de 1 min (rodadas-ios/2026-11-05_061036/relatorio.md:15). Muitos arquivos sao um build
+            # completo. O build vai do .build-inicio de etapa_teste a ultima escrita de build.txt, e o ctest dai a de ctest.txt
+            local tempos="build nao rodou (check_compile.py ou o patch nao aplicou)" bi bf cf
+            if [ -s "$RUN/.build-inicio" ]; then
+                bi=$(cat "$RUN/.build-inicio")
+                bf=$(stat -f %m "$RUN/build.txt" 2>/dev/null || echo "$bi")
+                tempos="build $((bf - bi)) s, $(grep -cE '^\[[0-9]+/[0-9]+\] Building' "$RUN/build.txt" 2>/dev/null) arquivos compilados"
+                cf=$(stat -f %m "$RUN/ctest.txt" 2>/dev/null || echo 0)
+                [ "$cf" -ge "$bf" ] && tempos="$tempos, ctest $((cf - bf)) s"
             fi
             if grep -q '^PASSOU' "$RUN/teste.txt"; then
                 cp "$RUN/patch.diff" "$est.diff"
@@ -319,7 +331,7 @@ rodada_feature() {
                 # o que o passo checou para dar PASSOU: a linha "PASSOU " nao dizia se o passo compilou, passou no ctest ou
                 # so aplicou (rodadas-ios/2026-11-05_050021/relatorio.md:14). O filtro e o de teste.txt (etapa_teste)
                 local checou
-                checou="aplica, compila, ctest $(sed -n '2s/.*, filtro //p' "$RUN/teste.txt"), $(grep -c '^[-+][^-+]' "$RUN/feature-passo-$n-$m.diff") linhas no diff do passo"
+                checou="aplica, compila, ctest $(sed -n '2s/.*, filtro //p' "$RUN/teste.txt"), $(grep -c '^[-+][^-+]' "$RUN/feature-passo-$n-$m.diff") linhas no diff do passo, $tempos"
                 # um teste que ja falha no main e e da area da feature (uma palavra do nome dele no titulo ou nos arquivos
                 # do desenho, como pipeline e cache) nao verificou o passo: o PASSOU dizia so "ja existem no main", e o
                 # pipeline_file falhava nos passos do shader cache (rodadas-ios/2026-11-05_061036/relatorio.md:12)
@@ -353,9 +365,9 @@ rodada_feature() {
                 local berr
                 cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
                 berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
-                rel "4f. passo $n de $total_passos da feature #$issue, $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt)"
+                rel "4f. passo $n de $total_passos da feature #$issue, $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
             else
-                rel "4f. passo $n de $total_passos da feature #$issue, $m: $(head -1 "$RUN/teste.txt")"
+                rel "4f. passo $n de $total_passos da feature #$issue, $m: $(head -1 "$RUN/teste.txt") [$tempos]"
             fi
             if [ -z "$de_novo" ] && grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
                 { printf 'Your last answer for this step did not compile. The diff of that answer:\n'
