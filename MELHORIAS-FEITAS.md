@@ -1620,3 +1620,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o prompt do planejador deve aceitar uma resposta explícita de 'aviso e
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:717` (plus the kept-place loop at `plan.py:825`). The fallback sets `FALLBACK = [] if plan["places"] else fact_places(...)` and never reads `veredito_aviso`. So when the model answers `dado_do_jogo` or `limite_da_plataforma` with 0 places, the verdict is lost and the new `elif` at)
+- **M255**, feita (commit 07ede63, pelo pipeline): Quando o plano volta com 0 lugares, gravar no relatório a hipótese e o resumo que o modelo escreveu, para saber se o planejador não achou o código ou se achou que não há nada a mudar.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140034 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a linha "4. plano" esta em etapas/auto.sh:392.
+  - evidencia: rodadas/2026-11-05_140034/relatorio.md:11
+  - mudanca: Na linha '4. plano' do relatório, acrescentar as primeiras 200 letras do campo de hipótese do plano.json quando a lista de lugares está vazia. Se o campo de hipótese também estiver vazio, escrever 'sem hipotese'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano volta com N lugares, gravar no relatório a hipótese e o
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:456` reads the field `hipotese` / `hipótese` from `plano.json`, but no script writes a field with that name. `plan.py` writes the field as `hypothesis`. - The schema at `plan.py:451` names the field `hypothesis`, and `plan.py:462` makes it required. - `plan.py:684` always se)
