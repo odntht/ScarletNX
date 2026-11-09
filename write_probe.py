@@ -13,7 +13,8 @@
 #   3. it applies with the probes of CATEGORY, before them and after them (the measure applies them in name order),
 #   4. each changed .c file compiles for macOS and for iOS (check_compile.py).
 # Writes probes/auto-<date>-<time>.patch and its .txt, prints the name and exits 0. Exit 3: the model says that no
-# probe can read the values. Exit 1: no probe passed the checks.
+# probe can read the values, or each value is a return value or a value at entry at a game address, which step 6d
+# reads (no model). Exit 1: no probe passed the checks.
 import datetime, glob, json, os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -99,6 +100,15 @@ if FROM_PLAN:
         for p in places[:4]]
 if not needed:
     sys.exit("no values needed")
+# 2026-11-05 12:15: the values were return values of past calls at game addresses, and the model of 6b answered NONE
+# after 5 minutes (a crash_report probe reads only the memory at the crash). Step 6d reads the registers at those
+# addresses. The test is the one of pcs_needed.py, so that each value skipped here is a value that 6d reads
+if not HANG and not FROM_PLAN and all(
+        re.search(r"\b[wx]([0-9]|[12][0-9]|30)\b|\bsp\b|return value", str(v))
+        and re.search(r"\bat (?:0x)?([0-9a-f]{6,12})\b", str(v))
+        and re.search(r"return value|at entry", str(v), re.I) for v in needed):
+    print("NONE: each value is a return value or a value at entry at a game address, for step 6d (no model)")
+    sys.exit(3)
 
 
 def read(path, limit=None):
