@@ -1287,3 +1287,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:gravar a resposta de cada gerador num arquivo próprio, porque as N lin
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (limite-gerador))
+- **M203**, feita (commit d4198c6, pelo pipeline): A linha PROXIMA deve separar 'nenhum gerador devolveu patch' de 'o patch não tirou o aviso', e não subir para o nível 2 quando o aviso é vazio ou nenhum patch foi testado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_080332 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a parte do aviso vazio esta feita (22acc14, etapas/auto.sh:308-311). Falta separar "nenhum patch" em etapas/auto.sh:815-827. Se sobrepoe a M259 e a M231.
+  - evidencia: rodadas-ios/2026-11-05_080332/relatorio.md:28
+  - mudanca: Contar quantos geradores devolveram patch antes de escrever PROXIMA. Se nenhum devolveu, escrever que nenhum patch foi testado. Se além disso o aviso do objetivo é vazio, não subir de nível e escrever que a rodada não tem o que corrigir.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve separar 'nenhum gerador devolveu patch' de 'o pat
+  - categoria: Script
