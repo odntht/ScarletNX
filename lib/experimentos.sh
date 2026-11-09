@@ -372,6 +372,18 @@ rodada_feature() {
                     cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
                     berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
                     rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
+                    # o primeiro erro num arquivo fora do diff do passo e da base com os passos feitos, nao do modelo
+                    # (rodadas-ios/2026-11-05_070015/relatorio.md:13). O caminho do erro e absoluto (a worktree do teste) e
+                    # o do diff e relativo (+++ b/...), por isso a comparacao pelo fim do caminho. Sem caminho no erro (o
+                    # linker) ou sem arquivo no diff, a falha fica do modelo como antes
+                    local efile p fora=1
+                    efile=$(printf '%s\n' "$berr" | sed -nE 's/^([^: ]+):[0-9]+(:[0-9]+)?: (fatal )?error:.*/\1/p')
+                    for p in $(sed -n 's|^+++ b/||p' "$RUN/feature-passo-$n-$m.diff"); do
+                        case $efile in "$p" | */"$p") fora="" ;; esac
+                    done
+                    if [ -n "$efile" ] && [ -n "$fora" ] && grep -q '^+++ b/' "$RUN/feature-passo-$n-$m.diff"; then
+                        rel "PAROU: a base com os passos feitos nao compila ($efile, fora do diff do passo $n da feature #$issue) ($RUN/feature-build-$n-$m.txt)"; exit 1
+                    fi
                 else
                     rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: $(head -1 "$RUN/teste.txt") [$tempos]"
                 fi
