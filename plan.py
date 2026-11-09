@@ -808,5 +808,32 @@ for p in [] if FALLBACK else places:   # after a fallback, the plan is the fact 
 # checagem". After the pair and the kept places, the last ones that add places
 if not plan.get("places"):
     problems.append("plano sem lugares")
+    # the same planner, one more time, with the problem and the places that the search found (2026-11-05, round 134856:
+    # 180 s of plan and a stop with no place)
+    _cand = [p for p in places if "first" in p]
+    print("plano sem lugares: asking one more time", flush=True)
+    user += ("\n\nYour last answer gave no place inside the code that you received. The problems of the check: %s. "
+             "Plan again, inside these places only: %s. Each place of your answer must be inside one of them, and the "
+             "hypothesis must be about their code." % ("; ".join(problems), ", ".join(
+                 "%s (%s, lines %d to %d)" % (p["place"], p["file"], p["first"], p["last"]) for p in _cand)))
+    try:
+        _again = ask(0)
+    except Exception as e:  # no second answer: the first plan stays, with the problem above
+        print("no answer after a plan with no place (%s)" % str(e)[:80], flush=True)
+        _again = {}
+    _in = [x for x in (_again.get("places") if isinstance(_again, dict) and isinstance(_again.get("places"), list) else [])
+           if isinstance(x, dict) and inside_any(x, _cand)]
+    if _in:
+        for x in _in:
+            x["file"] = inside_any(x, _cand)["file"]
+            x.setdefault("place", ""), x.setdefault("why", "")
+        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing") if k in _again})
+        plan["places"], plan["fora"] = _in, []
+        _ev = [str(e).strip() for e in _again.get("evidence") or []]
+        plan["evidence_ids"], plan["evidence"] = _ev, [ids[e] for e in _ev if e in ids]
+        problems.remove("plano sem lugares")
+        problems.append("the second plan, with the problem and the places, gave %d place(s)" % len(_in))
+    else:
+        problems.append("the second plan gave no place inside the places")
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
