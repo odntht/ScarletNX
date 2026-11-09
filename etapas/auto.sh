@@ -310,10 +310,16 @@ etapa_auto() {
             fi
             if [ "$obj" = fps ]; then
                 # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
-                local nd=0 nb=0
+                local nd=0 nb=0 dav=""
                 [ -s "$DESISTIDOS" ] && nd=$(grep -c . "$DESISTIDOS")
                 [ -s "${BASE_DIFF:-}" ] && nb=$(grep -c '^diff --git' "$BASE_DIFF")
-                rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
+                if [ -s "$DESISTIDOS" ]; then
+                    while IFS= read -r l || [ -n "$l" ]; do
+                        if [ -z "$(printf '%s' "$l" | tr -d '[:space:]')" ]; then dav="${dav:+$dav, }\"(aviso vazio)\""
+                        else dav="${dav:+$dav, }\"$l\""; fi
+                    done < "$DESISTIDOS"
+                fi
+                rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt${dav:+: $dav}, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
             fi
         fi
         printf '%s\n' "$obj" > "$RUN/objetivo.txt"
