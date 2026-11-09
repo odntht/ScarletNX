@@ -724,6 +724,37 @@ for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps",
     m = SPECIAL.search(str(text))
     if m:
         problems.append("special case for one game in %s: \"%s\"" % (k, m.group(0)))
+# a step that asks for code that the cited line already has: on 2026-11-05 step 4 of the iOS plan changed cmd.c:430 to
+# "f->outgrown += r->cap;", which the line already does (the 4v found it). The check marks the step, before the 4v
+for j, text in enumerate(plan.get("steps", [])):
+    text = str(text)
+    # the code of a step is between backticks: the last one is the code that the step asks for ("replace X with Y")
+    snips = [re.sub(r"\s+", "", s).rstrip(";") for s in re.findall(r"`([^`\n]+)`", text)]
+    snips = [s for s in snips if len(s) > 5 and not re.match(r"^[\w./-]+:\d+(-\d+)?$", s)
+             and not re.match(r"^[\w./-]+\.(?:c|h|cc|cpp|swipc)$", s)]
+    if not snips:
+        continue
+    snip = snips[-1]
+    for m in re.finditer(r"([\w./-]+\.(?:c|h|cc|cpp|swipc)):(\d+)(?:-(\d+))?", text):
+        ref, a, b = m.group(1), int(m.group(2)), int(m.group(3) or m.group(2))
+        if a < 1:
+            continue
+        # a model can write "cmd.c" for "src/nx/gpu/vk/cmd.c"
+        full = [f for f, _, _ in sent if f == ref or f.endswith("/" + ref.lstrip("/"))]
+        if not full and os.path.isfile(os.path.join(src, ref)):
+            full = [ref]
+        if not full:
+            continue
+        try:
+            lines = open(os.path.join(src, full[0]), encoding="utf-8", errors="replace").read().split("\n")
+        except OSError:
+            continue
+        hit = next((l.strip() for l in lines[max(0, a - 1):min(len(lines), b)]
+                    if re.sub(r"\s+", "", l).rstrip(";") == snip), None)
+        if hit:
+            problems.append("step %d asks for code that the line already has: %s:%d is already \"%s\"" % (
+                j + 1, full[0], a, hit[:100]))
+            break
 if len(plan.get("hypothesis", "")) > 1200:
     problems.append("the hypothesis has %d characters: the model put the whole plan in it" % len(plan["hypothesis"]))
 # a place of a refuted plan, again, with no new fact: the evidence must have a line that the refuted plan did not cite
