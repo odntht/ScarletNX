@@ -88,6 +88,15 @@ def query(run, target):
     return set(q)
 
 
+def cited(i, cs):
+    """The files and the functions that the body and the comments cs of issue i name ("src/nx/gpu/vk/cmd.c",
+    "stage_alloc()"), at most 4 of each. plan.py asks the planner why its plan uses or does not use them."""
+    text = (i.get("body") or "") + "\n" + "\n".join(c["body"] for c in cs)
+    files = re.findall(r"\b(?:src/)?[\w/-]+\.(?:c|h|swipc)\b", text)
+    fns = re.findall(r"\b([A-game-A-z_]\w{2,})\(\)", text)
+    return list(dict.fromkeys(files))[:4], list(dict.fromkeys(fns))[:4]
+
+
 # the platform only adds to a match of the failure: alone, "moltenvk" matched each issue of the Mac
 PLAT = {"ios": {"ios", "iphone"}, "sim": {"ios", "simulator"}, "macos": {"macos", "moltenvk"}}
 
@@ -123,8 +132,12 @@ def main():
              "or about another game. Use them only as hints: check each claim against the code and the log.\n"]
     for s, i in best:
         body = re.sub(r"```.*?```", "[code block]", i.get("body") or "", flags=re.S).strip()
-        parts.append("## #%d (%s): %s\n%s\n" % (i["number"], i["state"].lower(), i["title"], body[:900]))
-        for c in comments(i["number"], i.get("updatedAt"))[-3:]:
+        cs = comments(i["number"], i.get("updatedAt"))
+        files, fns = cited(i, cs)
+        where = ("Cited code: files %s. Functions: %s.\n" % (", ".join(files) or "none", ", ".join("%s()" % f for f in fns) or "none")
+                 if files or fns else "")
+        parts.append("## #%d (%s): %s\n%s%s\n" % (i["number"], i["state"].lower(), i["title"], where, body[:900]))
+        for c in cs[-3:]:
             cb = re.sub(r"```.*?```", "[code block]", c["body"], flags=re.S).strip()
             parts.append("- comment by %s: %s\n" % (c["author"], cb[:400]))
     open(out, "w").write("\n".join(parts)[:3500])

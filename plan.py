@@ -456,7 +456,7 @@ SCHEMA = {"type": "object", "properties": {
     "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "edge_cases": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "verify": {"type": "string"},
-    "missing": {"type": "string"}},
+    "missing": {"type": "string"}, "issue_place": {"type": "string"}},
     "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
 # the patches already tried, with the game's answer (tentativas.txt): a place whose change gave the same failure is not
 # the cause. On 2026-10-29 the re-plan pointed again at the memory limit that 3 patches had already ruled out
@@ -511,6 +511,12 @@ facts = _read("fatos.txt")
 if dicas:
     SYSTEM += ("\n- Notes from other emulators are given as PRIOR ART. They are hints, not facts. Use one only when the "
                "game's code or this run's log agrees with it, and cite it.")
+# the issue's place (issues.py, "Cited code:"): on 2026-11-05 the iPhone round 070708 got #832 (descriptor pools,
+# ~470 MiB) as a hint, and no place of the plan went there, while the reviewer looked for ~1200 MiB more
+if "\nCited code: " in dicas:
+    SYSTEM += ("\n- A GitHub issue of the PRIOR ART can have a \"Cited code:\" line: the files and functions that it "
+               "names. The issues come with the highest score first. In \"issue_place\", say for the first issue with "
+               "that line whether the plan uses its cited code, and why.")
 if facts:
     SYSTEM += ("\n- Facts measured in earlier runs of this game are given (each with the number of runs that showed "
                "it). Do not plan a cause that they rule out.")
@@ -569,7 +575,7 @@ def ask_once(temperature, schema):
             "\nAnswer with one JSON object and nothing else, in this shape:\n"
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
             '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
-            '"missing": "text"}')
+            '"missing": "text", "issue_place": "text or empty"}')
     if schema:
         body["format"] = SCHEMA
     else:
