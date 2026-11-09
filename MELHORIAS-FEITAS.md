@@ -1379,3 +1379,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha fim deve mostrar o texto de cada aviso em desistidos, para que
   - categoria: Script
+- **M216**, feita (commit 0343500, pelo pipeline): Checar se sobra aviso para tentar logo depois do resumo, antes de ler o histórico e o diário da falha, porque a rodada carrega fatos e tentativas que não usa quando termina em FIM.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: como a M212: etapas/auto.sh:215 e :259-271.
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:5
+  - mudanca: Mover a checagem da lista de avisos (a que gera 'FIM: nenhum aviso para tentar') para logo após a etapa 2, e só chamar a leitura do histórico e do diário quando houver aviso para tentar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
+  - categoria: Script
