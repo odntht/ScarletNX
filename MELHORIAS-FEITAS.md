@@ -1156,3 +1156,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:juntar numa linha só as duas linhas do histórico que dão o mesmo númer
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:174`. The change removes the attempts line from `historico()`. The new line in `diario_herda()` (`lib/historico.sh:245-250`) prints only when the failure's diary exists. So when an old round matches but there is no diary yet, the history line is lost and nothing replaces i)
+- **M180**, feita (commit d5a6554, pelo pipeline): Separar no passo da feature uma falha de build no código que o passo muda de uma falha de build em outro arquivo, porque a segunda é da base e não do modelo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:13
+  - mudanca: Ler o primeiro erro do log do build e comparar o caminho do arquivo com a lista de arquivos do diff do passo. Se o arquivo não está no diff, gravar PAROU com a causa 'a base com os passos feitos não compila' e não contar a falha contra o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:separar no passo da feature uma falha de build no código que o passo m
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:375-376`. The new check takes an absolute path from the error and looks for it in a diff that has only relative paths. Every build failure, in the step's own file too, now ends the run as "a base com os passos feitos não compila". 1. **Cause.** The compiler gets absolut)
