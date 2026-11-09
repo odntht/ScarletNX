@@ -283,7 +283,7 @@ etapa_auto() {
         painel 2 "o resumo do log (--scan-log): se o jogo falhou, os avisos e o fps"
         etapa_scan
         novo scan.json || { rel "PAROU: a etapa 2 nao fez o resumo"; exit 1; }
-        rel "2. resumo: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get('outcome'),'|',d.get('signature'))" "$RUN/scan.json")"
+        rel "2. resumo: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));o=d.get('outcome') or '';s=d.get('signature') or '';print(o + (' | ' + s if s else ''))" "$RUN/scan.json")"
         # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
         historico
         diario_herda
