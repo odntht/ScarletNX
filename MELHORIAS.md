@@ -2682,6 +2682,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-373
   - categoria: Script
   - decisao: Rodar git status --porcelain e diff HEAD antes do clean para preservar arquivos novos no base-mudou.diff, custo baixo.
+  - tentativas: 1 (a ultima: o patch muda o testa-pipeline.sh junto com outro arquivo (lib/historico.sh testa-pipeline.sh))
 - **M375**, aberta: A mensagem do commit do patch diz 'the warning went away' em qualquer MELHOROU e diz que um modelo local escreveu o patch
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3083,3 +3084,13 @@ sai na proxima vez que ele marca uma.
   - categoria: MacOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar antes, com log=2, os binds de texel buffer abaixo do alinhamento do MoltenVK. So mudar o shader se houver binds assim.
+- **M640**, aberta: Switch 2: depois do fix do hwopus, a imagem do jogo sai muito escura numa janela com as opções padrão, e a causa ainda não está provada.
+  - data: 2026-11-09
+  - rodada: nenhuma (teste do Fernando, janela no Mac, sw2-macos bf77edaa3)
+  - arquivo: experimentos/bit27/tela-escura-2026-11-09.png, experimentos/bit27/janela-2026-11-09.log
+  - evidencia: na captura, a cena e o aparelho aparecem, mas quase pretos. O log dá 465147 draws, 0 pulados, 60 fps e swapchain sRGB. Então nenhum draw falta.
+  - diferenca: os testes do pipeline usam --resolution=0.25 --shadows=0 --anisotropy=0 --docked=0 --fps_limit=15, e neles o Ditto e o menu de idioma saem com a cor certa. A janela usou as opções padrão.
+  - mudanca: rodar o jogo com uma opção padrão de cada vez (resolution, shadows, anisotropy, docked) e achar a opção que escurece a imagem. Depois comparar o caminho dessa opção no renderer (por exemplo, o shadow map ou a escala de resolução) com o que o jogo espera.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
+  - categoria: SW2
