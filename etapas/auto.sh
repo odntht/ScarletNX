@@ -561,6 +561,7 @@ PY
         # 7 a 9: ate 3 geradores. O teste e o jogo no iPhone julgam cada patch: uma falha igual passa para o proximo
         local tentativa modelo resultado=""
         local nger=3   # os geradores que faltam, para o painel
+        local patches=0   # quantos devolveram patch (para a linha PROXIMA)
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
         local geradores
@@ -671,6 +672,7 @@ PY
                 fi
             fi
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
+            patches=$((patches + 1))
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
@@ -848,6 +850,12 @@ PY
             # Fernando, 2026-10-31: um aviso passa pelos 3 niveis antes de ir para desistidos. Antes ia no nivel 1, o
             # status 3 zerava a contagem, e o opencode e o Claude Code nunca entravam (10 rodadas no nivel 1, 2026-10-31)
             if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -lt 3 ]; then
+                if [ "${patches:-0}" -eq 0 ]; then
+                    if ! grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
+                        rel "FIM: nenhum gerador devolveu patch, e o aviso do objetivo e vazio. A rodada nao tem o que corrigir."; exit 1
+                    fi
+                    rel "PROXIMA: nenhum gerador devolveu patch no nivel ${NIVEL:-1}. Nenhum patch foi testado. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                fi
                 rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} tirou o aviso. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
