@@ -634,6 +634,7 @@ PY
         local tentativa modelo resultado=""
         local nger=3   # os geradores que faltam, para o painel
         local patches=0   # quantos devolveram patch (para a linha PROXIMA)
+        local nojogo_n=0 nomes8n=""   # quantos chegaram ao jogo, e os nomes de cada 8n (para a linha PROXIMA: plano novo)
         local rodaram=""   # os numeros dos geradores chamados, uma vez cada (para a linha PROXIMA)
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
@@ -863,6 +864,7 @@ PY
             if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt" && [ ! -e "$RUN/lab-build-falhou" ] &&
                 python3 -I "$HERE/build_names.py" "$RUN/build.txt" "$SRC" > "$RUN/nomes.txt" 2>> "$RUN/nomes.err"; then
                 rel "8n. $modelo: nome que nao existe ($(grep -E '^- ' "$RUN/nomes.txt" | cut -d' ' -f2 | tr '\n' ' ')): o gerador escreve de novo"
+                nomes8n="$nomes8n$(grep -E '^- ' "$RUN/nomes.txt" | cut -d' ' -f2 | sort -u)"$'\n'
                 mv "$RUN/patch.diff" "$RUN/patch-nome-errado-$modelo.diff"
                 export SNX_REVISAO=$RUN/nomes.txt
                 AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
@@ -891,6 +893,7 @@ PY
             [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
             painel 9 "o jogo no $(alvo_nome) com o patch do $modelo: o objetivo mudou?" "$nger"
             rm -f "$RUN/jogo.txt" "$RUN/jogo-sem-log"   # o veredito de um patch de antes nao vale para este
+            nojogo_n=$((nojogo_n + 1))
             AUTO_PROBES=$(lista_probes "$cat") etapa_jogo
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
             [ -n "$feat_file" ] && feat_res=$resultado
@@ -971,6 +974,17 @@ PY
                 mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
                 rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao tiraram o aviso.$gfora Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
+            # nenhum patch chegou ao jogo, e os 8n repetem o mesmo nome (rodadas-switch2/2026-11-05_120131/relatorio.md:52):
+            # a causa e o plano, nao os geradores. Os nomes vao para o diario da falha (tentativas.txt), e o nivel fica
+            # (plano-novo.txt, lido depois da rodada)
+            local repetidos
+            repetidos=$(printf '%s' "$nomes8n" | grep . | sort | uniq -d | tr '\n' ' ')
+            if [ "$obj" = falha ] && [ "$nojogo_n" -eq 0 ] && [ -n "$repetidos" ] &&
+                { [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; }; then
+                printf -- '- nomes que nao existem na arvore, que o plano desta rodada pediu (o build de mais de um patch falhou neles): %s\n\n' "$repetidos" >> "$RUN/tentativas.txt"
+                printf '%s\n' "$repetidos" > "$RUN/plano-novo.txt"
+                rel "PROXIMA: plano novo. Nenhum patch chegou ao jogo, e o build de mais de um patch falhou no(s) mesmo(s) nome(s) que nao existe(m) ($repetidos), pela mesma causa do plano. Os nomes vao para o diario da falha, e a rodada seguinte fica no nivel ${NIVEL:-1}."; exit 4
+            fi
             if [ -n "${SNX_ATE_CORRIGIR:-}" ]; then
                 rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
             fi
@@ -1033,6 +1047,8 @@ PY
     fi
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
+    # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
+    [ $status -eq 4 ] && [ -n "$RUN" ] && [ -s "$RUN/plano-novo.txt" ] && falhas=$((falhas - 1))
     # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
     # melhorias"): os geradores dos niveis 1 e 2 escrevem patches pequenos, nomes que nao existem e codigo que nao compila,
     # e o jogo precisa de centenas de MiB a menos. Antes era so depois de uma rodada, e a pasta simbolos em RODADAS fazia
