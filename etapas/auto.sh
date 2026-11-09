@@ -616,6 +616,8 @@ PY
             rm -f "$RUN/patch.diff"
             nger=$((nger - 1))
             painel 7 "o $modelo escreve um patch para o objetivo" "$nger"
+            local tger
+            tger=$(date +%s)   # the time of the call, for the 'sem patch' line
             if [ -n "$feat_file" ]; then
                 cp "$feat_file" "$RUN/patch.diff"; touch "$RUN/patch.diff"; : > "$RUN/patch-reply.md"
                 rel "7. $modelo: a soma dos passos da feature #$FEAT_ISSUE, sem gerador"
@@ -651,7 +653,23 @@ PY
             # the answer of each generator in its own file: the next generator writes patch-reply.md again
             if ! novo patch.diff; then
                 cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md" 2>/dev/null
-                rel "7. $modelo: sem patch (patch-reply-$modelo.md)"; continue
+                # the cause of 'sem patch' (rodadas-ios/2026-11-05_082855/relatorio.md:19): gen_patch.py writes "no answer ..."
+                # when the API fails or the time ends (gen_patch.py:20, 356, 404). A reply older than the call is an error
+                # too: gen_patch.py stopped before it wrote one. A refusal has no block and says so (the SYSTEM rules)
+                local causa
+                if [ "$(stat -f %m "$RUN/patch-reply.md" 2>/dev/null || echo 0)" -lt "$tger" ]; then
+                    causa="erro da chamada: o gerador nao gravou resposta"
+                elif grep -q '^no answer' "$RUN/patch-reply.md"; then
+                    causa="erro da chamada: $(head -1 "$RUN/patch-reply.md" | cut -c1-100)"
+                elif ! grep -q '[^[:space:]]' "$RUN/patch-reply.md"; then
+                    causa="resposta vazia"
+                elif ! grep -q '^<<<<<<< OLD' "$RUN/patch-reply.md" &&
+                    grep -qiE 'give no (diff|change)|no (diff|change) (is|can be) (given|needed)|do not show the cause|nothing to change' "$RUN/patch-reply.md"; then
+                    causa="recusa do modelo"
+                else
+                    causa="resposta sem diff"
+                fi
+                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, patch-reply-$modelo.md)"; continue
             fi
             # um caminho que nao existe na arvore (src/nx/hle/kernel/svc_mem.c, 2 vezes): o certo vai ao mesmo gerador
             local faltam
