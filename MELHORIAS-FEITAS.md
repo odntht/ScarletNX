@@ -1329,3 +1329,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve contar os geradores que de fato rodaram na rodada
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:633. `chamados` counts each call to `etapa_patch`, not each generator. Level 1 has three local generators, and each one has 2 more samples (`g@0.5`, `g@0.8`, line 593). In a level-1 round where no answer gets to the game, `chamados` can be 9, and the line says "nenhum dos 9 g)
+- **M211**, feita (commit d0a2716, pelo pipeline): Quando o motivo do resumo da falha não existe, o resumo deve omitir o campo ou escrever 'sem motivo', em vez de mostrar o texto 'None' do Python.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_083819 (ios)
+  - arquivo: etapas/auto.sh (antes: classify.py)
+  - revisao de 2026-11-07: o "None" sai da linha "2. resumo" em etapas/auto.sh:257. A chave do historico ja usa or '' (lib/historico.sh:131 e :232).
+  - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:4
+  - mudanca: Na montagem da linha do resumo, trocar o valor None do segundo campo por uma string vazia e não escrever o separador ' | '. A mesma regra vale para a chave do histórico e do diário que usa esse resumo, para que 'None' não vire parte da chave da falha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o motivo do resumo da falha não existe, o resumo deve omitir o 
+  - categoria: Script
