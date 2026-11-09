@@ -594,6 +594,19 @@ PY
         fi
         fi   # fim das etapas 4 a 6 (sem feature)
         fi   # fim das etapas 1 a 6 (AUTO_FROM)
+        # o nivel dos geradores sai do numero de tentativas do historico para o mesmo aviso (2026-11-09)
+        if [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = aviso ]; then
+            local tent nivel_hist
+            tent=$(grep -oE '[0-9]+ tentativas' "$RUN/relatorio.md" 2>/dev/null | head -1 | grep -oE '[0-9]+')
+            tent=${tent:-0}
+            nivel_hist=1
+            [ "$tent" -ge 3 ] && nivel_hist=2
+            [ "$tent" -ge 6 ] && nivel_hist=3
+            if [ "$nivel_hist" -gt "${NIVEL:-1}" ]; then
+                NIVEL=$nivel_hist
+                rel "nivel dos geradores: $NIVEL, pelo historico do aviso ($tent tentativas, sem sucesso no nivel anterior)"
+            fi
+        fi
         # 7 a 9: ate 3 geradores. O teste e o jogo no iPhone julgam cada patch: uma falha igual passa para o proximo
         local tentativa modelo resultado=""
         local nger=3   # os geradores que faltam, para o painel
