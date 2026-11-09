@@ -293,11 +293,28 @@ etapa_auto() {
         # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps ainda nao e
         # objetivo (o jogar_local do fps roda no Mac)
         if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
-            # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
-            local nd=0 nb=0
-            [ -s "$DESISTIDOS" ] && nd=$(grep -c . "$DESISTIDOS")
-            [ -s "${BASE_DIFF:-}" ] && nb=$(grep -c '^diff --git' "$BASE_DIFF")
-            rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo."; exit 0
+            # a decisao tem de vir de uma run do app da base desta rodada, nao de um log de outra rodada (2026-11-05: 070708)
+            local _fonte
+            _fonte=$(cat "$RUN/fonte.txt" 2>/dev/null)
+            if [ "${_fonte##*/}" = jogo-com-patch.log ] || { [ -n "$_fonte" ] && case $_fonte in "$RODADAS"/*) [ "$(printf '%s' "$_fonte" | sed "s|$RODADAS/||; s|/.*||")" != "$(basename "$RUN")" ] ;; *) false ;; esac; }; then
+                rel "1b. o log da etapa 1 ($_fonte) nao e de uma run do app da base desta rodada: o jogo roda com a base e o resumo e refeita"
+                if [ "$TARGET" = ios ]; then
+                    jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null))"; exit 1; }
+                else
+                    jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
+                fi
+                AUTO_PICK=2 etapa_log
+                etapa_scan
+                obj=$(objetivo)
+                printf '%s\n' "$obj" > "$RUN/objetivo.txt"
+            fi
+            if [ "$obj" = fps ]; then
+                # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
+                local nd=0 nb=0
+                [ -s "$DESISTIDOS" ] && nd=$(grep -c . "$DESISTIDOS")
+                [ -s "${BASE_DIFF:-}" ] && nb=$(grep -c '^diff --git' "$BASE_DIFF")
+                rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
+            fi
         fi
         printf '%s\n' "$obj" > "$RUN/objetivo.txt"
         # as capacidades do device (probe _vkcaps) vao para os fatos: em 2026-10-31 o Opus disse que o fix do
