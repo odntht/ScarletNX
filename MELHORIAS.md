@@ -232,16 +232,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
   - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it as an ordinary command word. The other reviewer's defect is not real. `motivo_sem_lugar` is defined in the same diff, at `e)
-- **M251**, aberta: A busca de issues deve ter uma nota mínima e não mandar como dica as issues de nota baixa, porque as três dicas têm notas de 10 a 13 e não falam do formato de textura.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_135521 (macos)
-  - arquivo: issues.py (antes: issues.py)
-  - revisao de 2026-11-07: a nota minima ja existe (issues.py:115, s >= 8.0 e 2 palavras, 26e2798). A mudanca e subir o limite ou pedir uma palavra rara do aviso.
-  - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
-  - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
-  - categoria: Script
 - **M252**, aberta: A linha PROXIMA só deve dizer que o plano falhou 'nos 3 niveis' e mandar o aviso para desistidos quando o histórico mostra uma tentativa de plano em cada nível, porque nesta rodada houve uma só chamada do plan.py, com um só modelo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140034 (macos)
@@ -2639,4 +2629,22 @@ sai na proxima vez que ele marca uma.
   - mudanca: M224 is still marked "aberta"
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M224:MELHORIAS.md
+  - categoria: Script
+- **M637**, aberta: Uma chamada do opencode deve morrer com a etapa que a pediu, porque 10 chamadas a tokenharbor/deepseek-v4.1-flash ficaram vivas por ate 3 h com o PPID 1.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: oc.py (_run), e os scripts que matam o Python de uma etapa
+  - evidencia: ps em 2026-11-09 09:47: 10 processos "opencode run --standalone ... deepseek-v4.1-flash:free" com PPID 1 e PGID igual ao PID, de 3 min a 3 h. Uma sessao do Claude Code os matou.
+  - mudanca: _run inicia o opencode com start_new_session=True, entao um sinal para o Python nao chega nele. Se a etapa mata o Python (kill ou timeout do shell), o killpg do except nao roda. Gravar o PGID de cada chamada num arquivo da rodada, e matar esses grupos no trap EXIT da etapa. Ou, no _run, tratar SIGTERM no Python e matar o grupo antes de sair.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:uma chamada do opencode deve morrer com a etapa que a pediu
+  - categoria: Script
+- **M638**, aberta: A checagem do limite por minuto do Groq deve contar tokens, e nao palavras, porque gpt-oss-120b e qwen3.8-27b receberam prompts de 8576 e 8992 tokens e recusaram.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: oc.py:197-204
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err:1-2 (TPM limit 8000, requested 8576. ITPM limit 7000, requested 8992)
+  - mudanca: Estimar os tokens com len(prompt) / 3.5 em vez de len(prompt.split()). Usar o limite de cada modelo (7000 para qwen/qwen3.8-27b, 8000 para openai/gpt-oss-120b), e nao 8000 para todos.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a checagem do limite por minuto do groq deve contar tokens
   - categoria: Script

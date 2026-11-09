@@ -1579,3 +1579,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: alta
   - tentativas: 1 (a ultima: revisao: PROBLEM: `melhorias-todas.sh:23` now sources `lib/menu.sh`, but it does not source `lib/config.sh` first. At source time, `lib/menu.sh:182` runs `RUN=$(ls -1d "$RODADAS"/*/ ...)`. `RODADAS` is set only in `lib/config.sh:6` and is not exported. The script runs with `set -uo pipefail` (line 21), so it)
+- **M251**, feita (commit 1743b8b, pelo pipeline): A busca de issues deve ter uma nota mínima e não mandar como dica as issues de nota baixa, porque as três dicas têm notas de 10 a 13 e não falam do formato de textura.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: issues.py (antes: issues.py)
+  - revisao de 2026-11-07: a nota minima ja existe (issues.py:115, s >= 8.0 e 2 palavras, 26e2798). A mudanca e subir o limite ou pedir uma palavra rara do aviso.
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:9
+  - mudanca: Criar um limite configurável de nota (por exemplo, exigir que a issue case com pelo menos uma palavra rara do aviso, como 'format') e só mandar ao planejador as issues acima dele. Se nenhuma passar, gravar 'nenhuma issue parecida' no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues deve ter uma nota mínima e não mandar como dica as i
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:183` now writes "nenhuma issue parecida\n" to OUT when no issue passes the gate. The caller, `etapas/auto.sh:402`, uses `[ -s "$RUN/issues.md" ]` (the file is not empty) to decide if issues were found, so this text goes to the planner as a hint and the "no issue" branch never run)
