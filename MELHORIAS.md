@@ -220,16 +220,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
   - categoria: Script
-- **M230**, aberta: Quando o 7c volta sem patch revisto, testar o patch original, porque a única objeção era o crédito e o patch do gpt-oss saiu da rodada sem build nem jogo.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: etapas/auto.sh (antes: gen_patch.py)
-  - revisao de 2026-11-07: o "7c sem patch revisto, continue" esta em etapas/auto.sh:665.
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:39
-  - mudanca: Se a revisão 7c não devolve diff, seguir para a etapa 8 com o patch do 7. Gravar na linha que o patch vai sem a correção pedida pelo revisor.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando o Nc volta sem patch revisto, testar o patch original, porque a
-  - categoria: Script
+  - tentativas: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls/etapas/auto.sh: line 822: ` printf 'Write the change again from these lines, as blocks of old and new te)
 - **M231**, aberta: A linha PROXIMA deve ver que nenhum patch compilou pela mesma causa do plano e pedir um plano novo, em vez de subir de nível como se os patches tivessem rodado no jogo sem mudar a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)

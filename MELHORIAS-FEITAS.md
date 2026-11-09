@@ -1450,3 +1450,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:um sem prova do revisor do plano sobre a existência de um objeto do ru
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:599-601 encerra a rodada (`exit 1`) com qualquer SEM PROVA de plano em que nenhum token não minúsculo da objeção aparece em `src/`. Isso remove o comportamento antigo do SEM PROVA. A causa é o filtro de tokens em validate_step.py:308-309, que não confere se a objeção cita mes)
+- **M230**, feita (commit 82e6a7e, pelo pipeline): Quando o 7c volta sem patch revisto, testar o patch original, porque a única objeção era o crédito e o patch do gpt-oss saiu da rodada sem build nem jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o "7c sem patch revisto, continue" esta em etapas/auto.sh:665.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:39
+  - mudanca: Se a revisão 7c não devolve diff, seguir para a etapa 8 com o patch do 7. Gravar na linha que o patch vai sem a correção pedida pelo revisor.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o Nc volta sem patch revisto, testar o patch original, porque a
+  - categoria: Script
