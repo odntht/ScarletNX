@@ -1172,3 +1172,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:antes de pôr um aviso de shader como objetivo, checar nas capacidades 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: em `silences.py:50-54`, o diff procura no `fatos.txt` um texto que nenhum script grava, e o `sys.exit(0)` da linha 66 pula a checagem ESCONDE que já existia. **O defeito que o outro revisor achou é real em parte.** O `sys.exit(0)` não encerra a rodada. O `silences.py` é só a checagem que o)
+- **M237**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: `etapas/auto.sh` already does this. At the last level (`NIVEL` 3), an aviso that no generator removes goes to desistidos (`etapas/auto.sh:973-976`, exit 3), even after one round with zero patches, and): Desistir de um aviso e gravá-lo em desistidos depois de N rodadas seguidas em que nenhum gerador devolveu patch, em vez de subir de nível sem fim.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_132427 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: a regra ja existe: o aviso vai para desistidos depois do nivel 3 (etapas/auto.sh:813-820).
+  - evidencia: rodadas/2026-11-05_132427/relatorio.md:5
+  - mudanca: Na decisão da linha PROXIMA, contar no diário da falha as rodadas do mesmo aviso que terminaram com zero patches testados. Se forem 3 ou mais e o nível já for o último, gravar o aviso em desistidos e escrever FIM para esse aviso, em vez de pedir o nível seguinte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:desistir de um aviso e gravá-lo em desistidos depois de n rodadas segu
+  - categoria: Script
