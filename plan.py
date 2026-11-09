@@ -456,7 +456,9 @@ SCHEMA = {"type": "object", "properties": {
     "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "edge_cases": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "verify": {"type": "string"},
-    "missing": {"type": "string"}, "issue_place": {"type": "string"}},
+    "missing": {"type": "string"}, "issue_place": {"type": "string"},
+    "veredito_aviso": {"type": "string", "enum": ["runtime", "dado_do_jogo", "limite_da_plataforma"]},
+    "veredito_motivo": {"type": "string"}},
     "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
 # the patches already tried, with the game's answer (tentativas.txt): a place whose change gave the same failure is not
 # the cause. On 2026-10-29 the re-plan pointed again at the memory limit that 3 patches had already ruled out
@@ -499,6 +501,12 @@ if goal == "aviso" and goal_line:
     SYSTEM += ("\n- The goal of this run is one warning, given below as THE GOAL. The game does not fail. Plan only "
                "for the code that prints that warning and the condition that makes it print. Ignore the other "
                "warnings of the log.")
+    # a warning can be expected: "gpu texture format 0" can be a null texture of the game, not a runtime error
+    # (rodadas/2026-11-05_140034/relatorio.md:11). That answer is not a plan with no place
+    SYSTEM += ("\n- In \"veredito_aviso\", say where the warning comes from: \"runtime\" (the runtime is wrong), "
+               "\"dado_do_jogo\" (the game's own data, such as a null texture) or \"limite_da_plataforma\" (a limit "
+               "of this platform). Give the reason in \"veredito_motivo\". For \"dado_do_jogo\" or "
+               "\"limite_da_plataforma\", give no places.")
 elif goal == "fps":
     SYSTEM += "\n- The goal of this run is a higher frame rate. The game does not fail. Plan for the time of a frame."
 # facts that the measures of earlier runs of this game proved (fatos.txt, with the count of runs): on 2026-10-30 the
@@ -595,7 +603,8 @@ def ask_once(temperature, schema):
             "\nAnswer with one JSON object and nothing else, in this shape:\n"
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
             '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
-            '"missing": "text", "issue_place": "text or empty"}')
+            '"missing": "text", "issue_place": "text or empty", "veredito_aviso": "runtime", '
+            '"veredito_motivo": "text or empty"}')
     if schema:
         body["format"] = SCHEMA
     else:
@@ -711,7 +720,13 @@ for x in [x for x in plan["places"] if holds_refuted(x, src, REFUTED)]:
     plan["places"].remove(x)
 # no place from the model: the first 2 places of proven facts (2026-10-30, loop mode: a plan with a hypothesis and no
 # place, and the round counted as a failed attempt)
-FALLBACK = [] if plan["places"] else fact_places(places, src, REFUTED)
+# a warning that the model calls expected (veredito_aviso dado_do_jogo or limite_da_plataforma), with no place: no fact
+# places, no kept places and no second question. The round records the warning as expected (etapas/auto.sh)
+EXPECTED = goal == "aviso" and not plan["places"] and \
+    str(plan.get("veredito_aviso") or "").strip() in ("dado_do_jogo", "limite_da_plataforma")
+if EXPECTED:
+    print("the planner says the warning is expected (%s): no place" % plan["veredito_aviso"], flush=True)
+FALLBACK = [] if plan["places"] or EXPECTED else fact_places(places, src, REFUTED)
 if FALLBACK:
     plan["places"] = [{"place": p["place"], "file": p["file"], "first": p["first"], "last": p["last"], "why": p["why"]}
                       for p in FALLBACK]
@@ -819,14 +834,14 @@ for _p in places:
                                "why": _c["why"]})
 # a place that a search without a model found for the goal stays in the plan: on 2026-10-29 Gemma4 got ssl.swipc and
 # planned only sm.c
-for p in [] if FALLBACK else places:   # after a fallback, the plan is the fact places alone
+for p in [] if FALLBACK or EXPECTED else places:   # after a fallback, the plan is the fact places alone
     if p.get("keep") and not holds_refuted(p, src, REFUTED) and \
             not any(q.get("file") == p["file"] for q in plan.get("places", [])):
         plan.setdefault("places", []).append({"place": "interface", "file": p["file"], "first": p["line"],
                                               "last": p["line"] + 10, "why": p["why"]})
 # a plan with no place is a problem of the check: on 2026-11-05 the round 134856 wrote "0 lugares, 0 problemas na
 # checagem". After the pair and the kept places, the last ones that add places
-if not plan.get("places"):
+if not plan.get("places") and not EXPECTED:
     problems.append("plano sem lugares")
     # the same planner, one more time, with the problem and the places that the search found (2026-11-05, round 134856:
     # 180 s of plan and a stop with no place)

@@ -474,6 +474,19 @@ PY
             # sobe de nivel, como num aviso que os geradores nao tiram. O aviso vai para desistidos so quando o historico
             # tem uma tentativa de plano em cada nivel (rodadas/2026-11-05_140034/relatorio.md:12: uma so chamada do
             # plan.py, com um so modelo, e a linha dizia "nos 3 niveis"). O nivel desta tentativa fica em nivel-plano.txt
+            # o planejador diz que o aviso e esperado (veredito_aviso de plan.py: dado_do_jogo ou limite_da_plataforma):
+            # um "format 0" pode ser uma textura nula do jogo (rodadas/2026-11-05_140034/relatorio.md:11). O aviso vai
+            # para desistidos como esperado, com o motivo, e nao conta como falha do plano
+            local vav vmot
+            vav=$(python3 -I -c "import json,sys;print(str(json.load(open(sys.argv[1])).get('veredito_aviso') or '').strip())" "$RUN/plano.json" 2>/dev/null)
+            if [ "$obj" = aviso ] && [ -n "$idnow" ] && { [ "$vav" = dado_do_jogo ] || [ "$vav" = limite_da_plataforma ]; } &&
+                grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
+                vmot=$(python3 -I -c "import json,sys;print(' '.join(str(json.load(open(sys.argv[1])).get('veredito_motivo') or 'sem motivo').split())[:200])" "$RUN/plano.json" 2>/dev/null)
+                mkdir -p "$HERE/desistidos"
+                printf '# %s, aviso esperado (%s): %s\n' "$(date '+%Y-%m-%d %H:%M')" "$vav" "${vmot:-sem motivo}" >> "$DESISTIDOS"
+                cat "$RUN/alvo.txt" >> "$DESISTIDOS"
+                rel "PROXIMA: o planejador diz que o aviso e esperado ($vav: ${vmot:-sem motivo}), sem lugar no codigo. O aviso vai para desistidos/$idnow-$TARGET.txt como esperado, e a rodada seguinte parte do aviso seguinte."; exit 3
+            fi
             local ptxt="" pniv="" pmod="" pn=0 pvr pm nv todos=""
             if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
                 printf '%s\n' "${NIVEL:-1}" > "$RUN/nivel-plano.txt"
