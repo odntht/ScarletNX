@@ -1297,3 +1297,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve separar 'nenhum gerador devolveu patch' de 'o pat
   - categoria: Script
+- **M204**, feita (commit 9065b58, pelo pipeline): A etapa 1 deve rodar o jogo com o app da base, e não reaproveitar o jogo-com-patch.log de outra rodada, porque o log desta rodada veio de 2026-11-05_070708 e a etapa 1 terminou no mesmo segundo em que a rodada começou.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a reutilizacao do log e o PROX_LOG, em etapas/auto.sh:215-216 e :913.
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:3
+  - mudanca: Na etapa 1, recusar um caminho de log que esteja fora do diretório da rodada atual ou que tenha o nome jogo-com-patch.log. Nesse caso, rodar o jogo com o app da base e gravar o log novo no diretório da rodada. Gravar no relatório o tempo de duração da run, para mostrar que o jogo rodou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a etapa N deve rodar o jogo com o app da base, e não reaproveitar o jo
+  - categoria: Script
