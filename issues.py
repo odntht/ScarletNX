@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # issues.py RUN OUT [TARGET]: the GitHub issues of ScarletNX that look like the failure or the warning of RUN (scan.json,
-# analysis.json, alvo.txt), with their last comments, into OUT. OUT is prior art (hints, not facts): plan.py and
-# gen_patch.py read it through SNX_DICAS. Fernando, 2026-11-04: "ver se ja tem uma issue relacionada a esse problema e
-# ver se tem dicas de como corrigir".
+# analysis.json, alvo.txt), with their last comments, into OUT. Each issue in OUT has a "Cited code:" line with its files
+# and functions. OUT is prior art (hints, not facts): plan.py and gen_patch.py read it through SNX_DICAS. Fernando,
+# 2026-11-04: "ver se ja tem uma issue relacionada a esse problema e ver se tem dicas de como corrigir".
 # The list comes from `gh issue list` (issues only, no pull requests) into issues/cache.json, again after 6 h. The match
 # is local, by the words of the failure weighted by how rare they are in the issues: no part of the log leaves the
 # machine. The comments of the 3 best issues come from `gh issue view`, also into the cache.
