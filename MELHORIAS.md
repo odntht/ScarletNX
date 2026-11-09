@@ -2619,3 +2619,467 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:a etapa 6b deve ter um limite de tempo total
   - categoria: Script
+- **M382**, aberta: a ordem da rodada de falha, medir e investigar antes de planejar uma vez
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F2
+  - mudanca: Hoje: plano, investigar, medir, investigar, ..., plano, revisao, plano. Proposta: medir, investigar (de novo so com valores novos), planejar uma vez, revisar. Tira o 1o plano, a investigacao 5 e ate 4 chamadas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-382
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Automatizar no script a ordem nova: medir e investigar antes de planejar uma única vez, com custo baixo e risco moderado.
+- **M383**, aberta: a revisao 7v depois do build e do ctest, uma vez, no patch final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F3
+  - mudanca: Hoje o 7v roda antes do apply --check, e os patches refeitos em 8a, 8t e 8n pulam a revisao. Proposta: checagens sem modelo primeiro, depois build e ctest, depois o 7v, sem a lente causa (o conselho ja pergunta isso).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-383
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Reordenar o pipeline para executar o 7v após build e ctest, uma vez no patch final; baixo custo e baixo risco.
+- **M387**, aberta: um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-387
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Criar testar.sh por alvo e travas por recurso, isolando aparelho, worktree e pasta; custo: refatorar o lib/config.sh e scripts existentes.
+- **M356**, aberta: As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, gen_patch.py, write_probe.py, write_test.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4
+  - mudanca: Uma checagem no inicio de cada script. write_probe.py confere a worktree SNX_GENCHECK. Diff vazio sai com 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-356
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M358**, aberta: Os limites de tempo das etapas com modelo estao espalhados e se contradizem, e oc.ask pode passar pelos 57 modelos sem teto
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, gen_patch.py, plan.py, critic.py, investigate.py, write_test.py, write_probe.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8
+  - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e um limite de etapa (SIGALRM) em plan.py e investigate.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-358
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M373**, aberta: base_confere apaga os arquivos novos do gerador e diz que eles estao no base-mudou.diff
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#4
+  - mudanca: add -N e diff HEAD antes do clean. Contar com git status --porcelain. O caso do testa-pipeline confere o y.c.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-373
+  - categoria: Script
+  - decisao: Rodar git status --porcelain e diff HEAD antes do clean para preservar arquivos novos no base-mudou.diff, custo baixo.
+- **M375**, aberta: A mensagem do commit do patch diz 'the warning went away' em qualquer MELHOROU e diz que um modelo local escreveu o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#7
+  - mudanca: O texto pelo objetivo (aviso ou falha) e pelo modelo de verdade.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-375
+  - categoria: Script
+  - decisao: Refatorar commit_patch.py para separar objetivo (aviso vs falha) e modelo, com testes de regressao; risco medio e custo de 1-2 dias.
+- **M388**, aberta: as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, etapas/auto.sh, etapas/pr.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F4
+  - mudanca: O modo automatico escolhe itens de menu pela posicao e pelo texto da pergunta. Reordenar o menu muda o que ele faz.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-388
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Implementar despachante no fim do snx-etapas.sh com argumentos explícitos para cada etapa, eliminando dependência da posição no menu; custo moderado.
+- **M389**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/medir.sh, etapas/jogo.sh, ios_sem_jit.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - mudanca: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-389
+  - categoria: iOS
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
+- **M391**, aberta: Logica copiada nos scripts de shell: pasta mais nova, resume_log, abi_de, conta_testes, pr_pula, o bloco por jogo dos testar-*.sh e o disco
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh, etapas/patch-teste.sh, testar-*.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11
+  - mudanca: Um helper para cada um (ultima_run, resume_log, abi_de, conta_testes com $TESTE, pr_pula, lib/passada.sh com roda_jogo e disco_ok).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-391
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M392**, aberta: Logica copiada nos scripts de Python: a cascata online, local e Opus com JSON (6 vezes), o leitor de arquivo, SNX_DICAS, SNX_REVISAO e o filtro do jogo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, plan.py, investigate.py, critic.py, write_test.py, gen_patch.py, review_patch.py, validate_step.py, write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10
+  - mudanca: oc.em_cascata com think, format, num_predict e keep_alive, jsonfix.shape, e ler, objetivo, dicas, revisao e para_fora em oc.py. O SNX_REVISAO entra duas vezes no gen_patch.py com SNX_FILTRA_JOGO=1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-392
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M393**, aberta: Comentarios e mensagens que nao batem com o codigo (passos, modelos, fps, opcao do menu, trava pesada)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh, commit_patch.py, aplica_melhoria.py, lib/config.sh, testar-iphone.sh, testar-teorias.sh, etapas/auto.sh, gen_patch.py, validate_step.py, critic.py, etapas/analista-plano.sh, README.md, hang_scan.py, sistema_ios.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7
+  - mudanca: Corrigir cada um no lugar (a lista esta nos relatorios A, B, C e D de codebase).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-393
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M394**, aberta: Codigo morto: variaveis e imports sem uso, um laco que nunca repete, paradas global
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, classify.py, lib/experimentos.sh, etapas/medir.sh, lib/menu.sh, etapas/auto.sh, critic.py, review_patch.py, write_test.py, plan.py, validate_step.py, gen_patch.py, issues.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12
+  - mudanca: Apagar (a lista esta nos relatorios B e C de codebase e no A, item 12). paradas vira local.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-394
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M395**, aberta: no macOS, LSSupportsGameMode false no Info.plist: com o Game Mode, o macOS segurou a GPU a 338 MHz (924 MHz sem ele)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: dist/apple/Info-macOS.plist (ScarletNX)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#3, recomps.md#1 (nxnative cb59a67)
+  - mudanca: Uma chave no plist. A/B na cutscene do game-A com o app (o teste do lab roda o binario fora do .app, entao a teoria nao mede isso).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-395
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: Aplicar a chave no plist e validar em teste manual no app, com risco baixo e retorno rapido
+- **M396**, aberta: no iOS, memoria do guest em arquivos MAP_SHARED sem link, de 1 GB, fora do phys_footprint (12 GB para 6,87 GB no nxnative), issue #852
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/platform/plat_posix.c (plat_alias_init), src/nx/memory/mem.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#1, recomps.md#2 (nxnative 865cc35, MIT)
+  - mudanca: Ligar so quando o pool passa de os_proc_available_memory(). Portar o codigo com credito. Plano EGM antes (3 a 5 dias). Conferir com as traps do own.c e o VK_EXT_external_memory_host.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-396
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM antes do patch, porque o OOM do game-A no iPhone e o foco. Ligar so acima de os_proc_available_memory, conferir com own.c.
+- **M397**, aberta: no iOS, orcamento de memoria ao vivo com os_proc_available_memory e liberacao com 250 MiB livres
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/memory.c:596, 622 e 671 (o #if defined(__ANDROID__), g_uma_budget e vk_uma_budget; revisao de 2026-11-07: src/nx/memory/memory.c nao existe)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#3 (MacNativeGames nvn_mtl.m:6577, MIT)
+  - mudanca: Abrir esse #if para o iOS. O snx_memory_available ja le o os_proc_available_memory no iOS (common.c:1844), e hoje so alimenta os pisos de memoria de main.c:657, que so dao log. Talvez menos de 3 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-397
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: abrir o #if do orcamento UMA para o iOS com snx_memory_available. E pequeno (menos de 3 h) e ataca o jetsam. Fazer antes da M396.
+- **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:878, src/nx/gpu/vk/pipeline.c:223
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#4 (totk-pc-recomp 19c9b64), nxnative-nx2apple.md#4 (nx2android gfx_vk_core.c:916), eden-forks.md#1
+  - mudanca: A teoria game-A-ios-desc-pool-64 mede so o tamanho do pool. Esta entrada e a mudanca inteira, com plano EGM (3 a 5 dias).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-398
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM primeiro. Rodar antes a teoria game-A-ios-desc-pool-64 e so seguir se o pool pesar na memoria.
+- **M399**, aberta: timestamps de report pelo tempo de GPU de cada segmento, para o jogo de resolucao dinamica baixar a resolucao (p50 50,2 para 33,3 ms num M1), #388
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/nvn/nvn_replay.c:256
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#2 (nxnative 12915a3)
+  - mudanca: So a ideia. Hoje o replay escreve guest_ticks(). 2 a 3 dias.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-399
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: so depois das fixes de memoria do iOS. Medir o p50 do M1 antes e depois, com o snx-perf-expert.
+- **M400**, aberta: um clear espera o proximo passe e vira o load action dele, sem stores de alvo na GPU de tiles
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:682, :120
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#5 (MacNativeGames 2be215ae, MIT)
+  - mudanca: 1 a 2 dias. Medir com os contadores de quebra de render pass.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-400
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar antes as quebras de render pass que um clear causa. So implementar se for uma parte grande das quebras.
+- **M401**, aberta: menos quebras de render pass no MoltenVK: sem barreira depois de upload em buffer mapeado (35 para 29,5 ms de GPU num M3)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:87 (g_pass_ends), src/nx/gpu/vk/buffer.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (macOS), eden-forks.md#4 (Eglantine f500990)
+  - mudanca: Contar antes as quebras e as causas em render.c e buffer.c.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-401
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar as quebras e as causas em render.c e buffer.c primeiro. Junto com a M400, numa so medida.
+- **M402**, aberta: em GPU UMA, orcamento no quinhao da GPU na memoria
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:232, src/nx/gpu/vk/device.c:926
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md#5 (Eglantine 39b9892)
+  - mudanca: Meio dia. A teoria game-A-ios-vma-block-64 mede a outra metade (blocos de 64 MiB).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-402
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: meio dia, junto com a M397 (o mesmo orcamento UMA). Ver o resultado da teoria game-A-ios-vma-block-64 antes.
+- **M403**, aberta: menos decoracoes NoContraction no MoltenVK (o SPIRV-Cross faz de cada uma um helper safe math)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/shader/emit_float.c:385 e mais 17 chamadas
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#2 (Citron 7c5e3a8, GPL-2.0-or-later, so a ideia)
+  - mudanca: Risco na profundidade (#519). A/B no corpus e na cutscene antes. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-403
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: A/B no corpus de shaders e na cutscene, com a #519 aberta. Sem diferenca de profundidade, menos decoracoes.
+- **M404**, aberta: iOS sem JIT: um app com um framework por jogo aberto com dlopen (RFC #854)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: dist/apple/, src/gui/apple.m
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#5 (NX2Apple patches 0014, 0046-0051, 0077)
+  - mudanca: Comentar na RFC #854 com esta fonte.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-404
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: Redigir um comentario na RFC #854 em ingles STE com a fonte. Postar so com o OK do Fernando.
+- **M406**, aberta: um store simples antes de LDAR pode passar a frente dele em hosts ARM e x86
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/common/cpu/recompiler/llvm/ir_ldst.c:195
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI do codigo do jogo (recompile).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-406
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI, entao juntar com a proxima mudanca que ja recompila.
+- **M407**, aberta: submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:735, src/nx/gpu/nvn/nvn_queue.c:184 (nvn_QueueFlush vazio)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#1 (Citron 7298f3d, so a ideia)
+  - mudanca: Todas as plataformas, mais nas GPUs de tiles. Nao ajuda a cutscene do game-A no MoltenVK, que esta presa na GPU. 1 a 2 dias.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-407
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: depois da M400 e M401 (as mesmas medidas de render pass). 1 a 2 dias.
+- **M408**, aberta: alarm(3) de seguranca no crash handler: dladdr, backtrace e o save do relatorio podem esperar um lock
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/crash.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#3 (d2r-mobile e50a753 e 6c17080, MIT)
+  - mudanca: Copiar o codigo com credito. 2 h. Todas as plataformas, mais o iOS.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-408
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: copiar o alarm(3) com credito no crash.c. 2 h, ajuda o iOS a gravar o relatorio do crash.
+- **M409**, aberta: uniform blocks ligados a partir de uma copia feita no submit
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S1 (totk-pc-recomp 3af201b, MIT)
+  - mudanca: Todas as plataformas. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-409
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: medir antes quanto o bind dos uniform blocks pesa num frame no Mac. So seguir com ganho claro.
+- **M411**, aberta: estabilidade de sincronizacao e audio do nxnative: wakeup perdido (store de release e depois load da outra flag), buffers de audio soltos durante o inicio do dispositivo, blocos PCM estaticos de dois renderers, servico bt para InitializeBle
+  - analise (2026-11-09): S2 espera o TSan (#637); S3 e S5 descartados: o bug nao existe (audio.c:97-120, audren.c:38); fica S4 (servico bt), so quando um jogo abortar por ele
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/kernel/sync.c, src/nx/hle/services/audio.c, audren.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance, 5 itens)
+  - mudanca: Todas as plataformas. Um item por vez, cada um com um teste que falha sem a mudanca.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-411
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: um item por vez, cada um com um teste que falha sem a mudanca. Comecar pelo wakeup perdido do sync.c.
+- **M412**, aberta: estabilidade do Eglantine e do Lichii: wakes perdidos, draw depois de pipeline com falha, race na coleta de paginas sujas, flush sem lock
+  - analise (2026-11-09): P2 e P4 descartados: o bug nao existe; P5 ja feito na main (5c008ffeb); fica P3 (draw depois de bind com falha no caminho direto, record.c:416-446)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/, src/nx/memory/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir cada um no origin/main antes.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-412
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: conferir cada item no origin/main antes. Abrir uma entrada para cada um que ainda falta.
+- **M415**, aberta: Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/driver/extract.c (--update)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#2 (Eglantine c7cd69c, 12f0e1a)
+  - mudanca: Achar a origem do RomFS de 6,1 GiB. Comparar o tamanho do main nos dois ExeFS. 30 min.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-415
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: 30 min no nukualofa: achar a origem do RomFS de 6,1 GiB e comparar o main dos dois ExeFS.
+- **M418**, aberta: Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e dar um frame de fim de stream por imagem
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: native_video.c:522, :300-306
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#4 (Lichii add7922, 3b1d6eb)
+  - mudanca: Ligar a pista da thread VideoPlay. 2 a 4 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-418
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, ligar a pista da thread VideoPlay antes de mudar o native_video.c.
+- **M420**, aberta: Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/video/, src/nx/hle/services/nvdrv.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (problema 5)
+  - mudanca: Comparar com o feat/ounce antes.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-420
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, comparar com o feat/ounce antes de escrever codigo.
+- **M552**, aberta: ler o ocsr e comparar com o oc.py
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: oc.py
+  - evidencia: github.com/cenglin123/ocsr. Usa o `opencode run` headless como backend de subagente, com allowlist de modelos e revisao com contexto novo. Docs em chines, scripts em PowerShell. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: So leitura: SKILL.md e refs/hierarchical-command.md. Anotar o que o oc.py ainda nao tem (allowlist, recolha de artefatos, papeis).
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-ocsr
+  - categoria: Script
+  - leitura (2026-11-07): li SKILL.md, AGENTS.md e refs/hierarchical-command.md. O repo nao tem licenca, entao so as ideias servem, nenhum codigo. 4 coisas que o oc.py nao tem:
+    1. Regra de tools so no prompt. O ocsr diz que proibicao no prompt nao e sandbox. O ask() poe 'Do not use any tool' no prompt e roda o `opencode run` sem --agent (SNX_OC_AGENT nao aparece em nenhum script). O opencode.json nao tem agente nem permission de tools, so de skill. Provavelmente as tools de leitura ficam liberadas, e um modelo gratis pode ler um arquivo fora da pasta temporaria (o opencode.json tem as chaves dos provedores) e mandar o conteudo para o provedor. Nao conferi as permissoes padrao do v2.2.0. Proposta: um agente 'sem-tools' com permission '*': deny no opencode.json, e o oc.py passa --agent sem-tools sempre.
+    2. Lista de modelos sem checagem. O ocsr confere a allowlist contra `opencode models --verbose` e para se um ID nao existe. O FREE do oc.py e fixo, e so a cota do dia vai para o cota-esgotada.tsv. Um modelo que saiu do provedor custa um timeout (ate 120 s) em cada chamada. Proposta: gravar tambem 'model not found' no cota-esgotada.tsv, ou conferir o FREE contra `opencode models` uma vez por rodada.
+    3. Telemetria por modelo. O ocsr grava cada chamada (dispatch-log) e so muda o modelo padrao com 5 amostras ou mais. O oc.py so escreve no stderr. Proposta: uma linha por chamada (modelo, segundos, rc, resposta usada ou nao) e a ordem do FREE pela taxa de sucesso.
+    4. Retrabalho na mesma sessao. O ocsr usa --session para pedir a correcao ao mesmo worker sem mandar o prompt de novo. A revisao do pipeline (SNX_REVISAO) manda o prompt inteiro. Ganho pequeno, porque o prompt e grande so uma vez.
+    O item 1 e o mais urgente. A revisao com contexto novo do ocsr ja esta na M384.
+  - feito (2026-11-07, logcls ef9ed36): os itens 1, 2 e 3 (agente sem-tools no opencode.json e no oc.py, modelo sumido pulado no dia, oc-chamadas.tsv com ordena()). O item 4 ficou de fora: o ganho e pequeno e pede guardar o ID da sessao entre processos.
+  - decisao: So leitura do ocsr. Anotar em MELHORIAS.md o que o oc.py nao tem (allowlist, artefatos, papeis), uma entrada por item.
+- **M560**, aberta: investigar a pausa de ~80 s do processo inteiro no iPhone com o JIT (StikDebug) ligado, logo depois do primeiro quadro
+  - data: 2026-11-07
+  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e)
+  - arquivo: nenhum do pipeline (ScarletNX: src/common/cpu/recompiler/llvm/code_loader.c ios_arena, src/nx/runtime/guest_jit.c)
+  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log (6,8 s a 100,8 s) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log (22,4 s a 100,5 s)
+  - mudanca: Nas duas corridas o log de 1 s ficou mudo por ~78 s, e a CPU do app subiu 0,14 s em 82 s: o processo inteiro parou, com 0 submissoes de GPU. Em 11-06 o JIT nao ligou e o jogo chegou a 10 fps aos 9 s. Hipotese, nao provada: o debugger (brk #0xf00d do JIT em runtime, 4 threads, 52 pcs na fila) para o processo. Medir: uma corrida com jit_threads no minimo ou sem a fila, e o horario de cada pedido ao debugger.
+  - origem: sessao Claude Code (amarillo)
+  - revisao de 2026-11-07 11:45 (game-B, runs/2026-11-07_1123-game-B-sw2ios-048dc1e/game-A.log:1717): a pausa tambem
+    acontece no game-B (46,9 s a 137,5 s). O log diz "gpu: it has waited 133739 ms for a graphics submission (b)" e
+    "graphics submissions done 10 of 11": a CPU espera a submissao 11 no vk_finish (cmd.c timeline_wait), e a GPU
+    leva ~134 s para terminar. A hipotese do debugger fica mais fraca. Nova hipotese, nao provada: o Metal compila
+    os shaders de um pipeline grande no primeiro uso dentro dessa submissao. Medir: o conteudo da submissao 11 e o
+    tempo de cada pipeline nela.
+  - chave: sessao:ios-jit-pausa-80s
+  - categoria: iOS
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, amostrar o processo no iPhone durante a pausa (sample ou spindump) para achar onde para. Sem patch antes do mecanismo.
+- **M561**, aberta: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, que leva ao jetsam
+  - data: 2026-11-07
+  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e, com a main de 11-07 e os PRs #1267 e #1268)
+  - arquivo: nenhum do pipeline (ScarletNX: src/nx/gpu/vk/, staging e VMA)
+  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log:72704 (3737 para 4077 MiB) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log:71590 (3590 para 4020 MiB)
+  - mudanca: Nas duas corridas o footprint subiu de ~3,7 para ~4,05 GiB em 1 a 2 s (Metal +300 MiB, VMA de 755 para 1025 MiB) e o iOS matou o app. Achar quem pede os blocos novos do VMA nesse segundo (staging, render targets ou texturas) com os logs de log=2, e comparar com as corridas de 11-06 (3,6 a 4,2 GiB, morte de 50 a 58 s).
+  - origem: sessao Claude Code (amarillo)
+  - chave: sessao:ios-game-A-pico-ready
+  - categoria: iOS
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, logar com log=2 os blocos novos do VMA por chamador no segundo depois do Ready!. Achar o mecanismo antes do patch.
+- **M570**, aberta: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: vk/render.c (xfb_control_stores), teorias/game-A-xfb-stores-cpu-writes.txt
+  - evidencia: worcester/.context/za60/xfb-bad2, xfb-bad3, xfb-bad4a, xfb-bad4b, xfb-nowrite-a, xfb-nowrite-b: a versao com as gravacoes quebrou os modelos em 3 de 4 caminhadas, sem elas 2 de 2 inteiras.
+  - mudanca: Rodar a teoria game-A-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-570
+  - categoria: MacOS
+  - decisao: Rodar a teoria game-A-xfb-stores-cpu-writes pela opcao 7 (6 corridas de cada, 300 s) e decidir pelo grid.png.
+- **M572**, aberta: o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-ioslogs (fork gui-apple-launcher-logs)
+  - evidencia: singapore/.context/egm/review-1306-1307.md: B9 (a linha host: no LiveContainer) precisa do aparelho. O app da branch iphone 33f9d6d2e no iPhone ja tem o codigo.
+  - mudanca: Rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Perguntas: a troca de .item por .data no Frontend.swift:56, e se as linhas de lifecycle voltam a mostrar o estado do menu.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-572
+  - categoria: iOS
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
+- **M625**, aberta: o game-B talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
+  - data: 2026-11-07
+  - rodada: rodadas-switch2/2026-11-07_222856 (game-B, Switch 2 no macOS, rodada 2)
+  - arquivo: src/nx/hle/services/fs.c (o caminho que cria os saves), lido pelo plan.py
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
+  - mudanca: Dois geradores diferentes, fora do plano, apontaram o mesmo lugar: o recurso 0xcd2c353f fica com o bit "loading" e talvez dependa de /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN e /S00/SYDAT.BIN, que o jogo cria no primeiro inicio. As leituras de arquivo param aos 5,7 s. Medir antes de corrigir: um LOG em cada create, open e commit de save do fs.c, e ver no log se o jogo pede esses arquivos e qual resultado recebe. O PopLaunchParameter ja foi descartado (rodada 2026-11-07_210005: o jogo pega o usuario padrao aos 0,57 s).
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - chave: sessao:raleigh-625
+  - categoria: SW2
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, o sdk-scout acha quem cria os saves no primeiro inicio e o que o fs.c responde. Corrigir o fs.c so com o mecanismo.
+- **M626**, aberta: um patch que so adiciona LOG (uma medida) vai direto pro jogo, sem o teste novo
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: rodadas-switch2/2026-11-07_210005 (game-B, rodada 1)
+  - arquivo: etapas/patch-teste.sh, write_test.py
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_210005/teste-novo-ctest.txt
+  - mudanca: O patch do gpt-oss so pos 3 LOG no PopLaunchParameter, e o teste novo que le o log falhou (am_service.c:83). A causa nao foi confirmada: talvez um stub de logf_ (tests/ldr_service.c:150). Um patch so de LOG mede no log do jogo, e o teste novo nao prova nada nele. Ver tambem a causa do stub antes de decidir.
+  - chave: sessao:raleigh-626
+  - categoria: Script
+  - decisao: No patch-teste.sh, um patch que so adiciona linhas de LOG pula o teste novo e vai direto para o jogo.
+- **M627**, aberta: o caso base-confere do testa-pipeline.sh usa GIT_CONFIG_GLOBAL=/dev/null, como o issue-commit
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: nenhuma (autoteste de 2026-11-07 22:25)
+  - arquivo: testa-pipeline.sh
+  - evidencia: testa-pipeline.sh:493 (base-confere) e :749 (issue-commit)
+  - mudanca: O commit de rascunho do base-confere usa o gpgsign global. Com o 1Password travado (depois de um sono), o caso falha, e o aplica_melhoria.py desfaz toda melhoria por 1 caso com diferenca. A mudanca so vale no repo temporario do teste. Mexe em assinatura, entao espera o OK do Fernando.
+  - chave: sessao:raleigh-627
+  - categoria: Script
+  - decisao: No caso base-confere do testa-pipeline.sh, usar GIT_CONFIG_GLOBAL=/dev/null, como o caso issue-commit.
+- **M628**, aberta: rodar de novo M370, M374 e M376 com o revisor novo
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: nenhuma (melhorias de 2026-11-07, 18:00 a 19:28)
+  - arquivo: MELHORIAS.md (M370, M374, M376)
+  - evidencia: ~/snx-lab/logcls/melhorias-todas.log
+  - mudanca: As 3 foram desfeitas por PROBLEM de revisor sem tools que pareciam falsos (WT de commit_patch.py nao definido, git apply --index em Git antigo). Desde cb95449 o Opus com tools confere esse PROBLEM. Rodar: menu 10, 2, 3, M370 M374 M376.
+  - chave: sessao:raleigh-628
+  - categoria: Script
+  - decisao: Zerar as tentativas de M370, M374 e M376 no MELHORIAS.md, para o aplica_melhoria.py as pegar de novo com o revisor com tools.
+- **M413**, aberta: offsets de texel buffer alinhados para baixo e o resto somado no shader (alinhamento do MoltenVK)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/buffer.c, src/nx/gpu/shader/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#4 (Kenji-NX 7d952e3, MIT)
+  - mudanca: Contar antes os binds abaixo do alinhamento.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-413
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar antes, com log=2, os binds de texel buffer abaixo do alinhamento do MoltenVK. So mudar o shader se houver binds assim.

@@ -1212,3 +1212,94 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a rodada para no plano, a rodada seguinte deve trocar o modelo 
   - categoria: Script
+- **M414**, descartada (pelo Fernando, no menu Decidir melhorias): no Windows, threads de CPU, GPU e audio nos nucleos de desempenho com SetThreadSelectedCpuSets
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/platform/plat_win32.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Lichii 9fa4a71, GPL-3.0)
+  - mudanca: So Windows. O Lichii nao mediu ganho claro. 3 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-414
+  - categoria: Script
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+- **M555**, descartada (pelo Fernando, no menu Decidir melhorias): olhar depois os outros 8 repos relevantes da lista 1 (best match)
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: oh-my-opencode-slim (multiagente enxuto), opencode-mem e opencode-agent-memory (memoria), opencode-pty (processos em segundo plano), opencode-plugin-otel (OpenTelemetry), opencode-notifier e opencode-notify (notificacoes), opencode-worktree, awesome-opencode (o indice). Links e motivos em <workspace>/.context/opencode-repos/opencode-repos-analysis.md Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Olhar com o Fernando e abrir uma entrada para cada um que ele quiser.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-lista1-outros
+  - categoria: Script
+- **M556**, descartada (pelo Fernando, no menu Decidir melhorias): olhar depois os outros 4 repos relevantes da lista 2 (mais atualizados)
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: getpaseo/paseo e stablyai/orca (orquestracao, o Conductor ja faz), agent-herder (MCP que controla o opencode), hol-guard (bloqueia tools de risco e prompt injection), Liiesl/models (fork do models.dev). Links e motivos em <workspace>/.context/opencode-repos/opencode-repos-analysis.md Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Olhar com o Fernando e abrir uma entrada para cada um que ele quiser.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-lista2-outros
+  - categoria: Script
+- **M573**, descartada (pelo Fernando, no menu Decidir melhorias): o game-B no app da branch iphone aborta no nnosInitialize (svcGetInfo 0x1d)
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: app do iPhone (branch iphone), branch sw2-ios do amarillo
+  - evidencia: singapore/.context/game-B/2026-11-07_0041-game-B-ios.log: svcGetInfo 1d (sub-id 0): unknown, InvalidEnumValue, depois nn::diag abort 0xf001 (2001-0120) aos 3,54 s.
+  - mudanca: Nada a mudar na branch iphone: o suporte a Switch 2 fica na sw2-ios do amarillo. Rodar o game-B no iPhone so com o app da opcao 6.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-573
+  - categoria: SW2
+- **M410**, descartada (Claude, com OK do Fernando, 2026-11-09: o hash ja e XXH3 (texture.c:588, cmd.c:138); o custo esta no vk_guest_peek e em quantas vezes ele roda): hash de textura mais rapido, que pesa mais no Apple sem traps de escrita (#778)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/texture.c:588
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S2 (LASRecomp 9ba196d, MIT)
+  - mudanca: Todas as plataformas. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-410
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: medir antes o tempo do hash em texture.c:588 num frame no Mac. Trocar o hash so com ganho claro.
+- **M416**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do game-B (shots/hwopus-1) nao pede auddmg:u nem audsmx:u, a condicao da propria entrada): Switch 2, auddmg:u e audsmx:u, as saidas de audio dos videos
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/services/audio.c (nao existe)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#3, eden-forks.md S2-3 (Eglantine 140489e5)
+  - mudanca: So se um log com log=2 mostrar o pedido. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-416
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: Procurar auddmg:u e audsmx:u no proximo log do game-B com log=2. So implementar se o pedido aparecer.
+- **M417**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do game-B nao tem gsv 9xx, a condicao da propria entrada): Switch 2, gsv 906 abre o contexto do decoder de video (u8, u64 versao da biblioteca)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: gsv.swipc, gsv.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md S2-4 (eden-nx2 92f0d805)
+  - mudanca: So se o log mostrar o comando. 1 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-417
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: Procurar o gsv 906 no proximo log do game-B. So implementar se o comando aparecer (1 h).
+- **M419**, descartada (Claude, com OK do Fernando, 2026-11-09: o core 2 esta a 18-30% nos logs novos (hwopus-1, fix-3), e debug.c ja loga o held por thread): Switch 2, achar quem segura o core 2 (92% held por 60 s, nenhuma thread passa de 1%)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/hle/kernel/thread.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md (nota do log de 2026-11-06 21:17)
+  - mudanca: Uma probe por thread no core 2. 1 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-419
+  - categoria: SW2
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, uma probe por thread no core 2 numa corrida do game-B (1 h).
+- **M571**, descartada (Claude, com OK do Fernando, 2026-11-09: o PR #1306 foi mergeado em 2026-11-07 (ce2ec7134); uma correcao vira um PR novo depois da M570): o push do ccdbc204a no PR #1306 e o comentario com os resultados do Mac e do iPhone
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-xfb (fork vk-xfb-stores)
+  - evidencia: worcester/.context/za60/RESULTADO-pr1306-mac.md: o ccdbc204a passa no KosmicKrisp (59,3 fps) e no MoltenVK (modelos inteiros). iPhone: kill aos 146,6 s, pico 3723 MiB, so Begin e End (singapore/.context/za60/2026-11-06_2237-game-A-xfb-good-ios.log).
+  - mudanca: Build e ctest do wt-pr-xfb, push sem force, corpo do PR com o limite conhecido (as gravacoes da memoria de controle saem). O comentario espera o OK do Fernando.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-571
+  - categoria: MacOS
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: build e ctest do wt-pr-xfb. O push sem force e o comentario no PR #1306 so com o OK do Fernando.

@@ -1631,3 +1631,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o plano volta com N lugares, gravar no relatório a hipótese e o
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:456` reads the field `hipotese` / `hipótese` from `plano.json`, but no script writes a field with that name. `plan.py` writes the field as `hypothesis`. - The schema at `plan.py:451` names the field `hypothesis`, and `plan.py:462` makes it required. - `plan.py:684` always se)
+- **M372**, feita (commit 6ce2aea, pelo pipeline): O passo do teste novo tira e poe o patch sem conferir o git apply
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#2
+  - mudanca: Numa falha, FALHA COM O PATCH no teste-novo.txt (a linha 254 ja vira FALHOU).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-372
+  - categoria: Script
+  - decisao: Adicionar checagem de git apply antes de testar, com rollback seguro; custo baixo, baixo risco.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:117 and :122. When `git apply` fails, the new branches write `sem teste novo (...)` to `teste-novo.txt`. The entry asks for `FALHA COM O PATCH`. Line 265 changes `res` to FALHOU only when it finds `^FALHA COM O PATCH`, so with this change `etapa_teste` still reports PA)
