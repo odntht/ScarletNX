@@ -732,7 +732,7 @@ PY
                 else
                     causa="resposta sem diff"
                 fi
-                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, patch-reply-$modelo.md)"; continue
+                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md)"; continue
             fi
             # um caminho que nao existe na arvore (src/nx/hle/kernel/svc_mem.c, 2 vezes): o certo vai ao mesmo gerador
             local faltam
