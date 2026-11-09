@@ -3092,5 +3092,6 @@ sai na proxima vez que ele marca uma.
   - diferenca: os testes do pipeline usam --resolution=0.25 --shadows=0 --anisotropy=0 --docked=0 --fps_limit=15, e neles o Ditto e o menu de idioma saem com a cor certa. A janela usou as opções padrão.
   - mudanca: rodar o jogo com uma opção padrão de cada vez (resolution, shadows, anisotropy, docked) e achar a opção que escurece a imagem. Depois comparar o caminho dessa opção no renderer (por exemplo, o shadow map ou a escala de resolução) com o que o jogo espera.
   - origem: sessao do Claude Code (nukualofa)
+  - teste de 2026-11-09: com --shadows=0, a imagem continua escura. A causa não é a opção shadows.
   - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
   - categoria: SW2
