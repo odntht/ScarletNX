@@ -92,7 +92,6 @@ for m, d in got:
     a = d["answer"]; c = a["category"]
     cor = G if c == winner else Y
     print("%s%-24s%s %s%-30s%s %s%5.1f s%s" % (B, name, N, cor, c, N, D, d["s"], N))
-    print("   %s" % a["next_step"][:150])
     if a["evidence"]: print("   %sevidencia: %s%s" % (D, a["evidence"][0][:140], N))
 n = len(ok)
 falhou = "" if n == len(got) else " (%d de %d responderam)" % (n, len(got))

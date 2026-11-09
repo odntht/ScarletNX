@@ -29,8 +29,7 @@ IPC lines with "not served" are normal. They alone are not a failure.
 Copy the evidence as exact strings from the input. Do not invent file names, line numbers or fixes."""
 SCHEMA = {"type": "object", "properties": {
     "category": {"type": "string", "enum": CATS},
-    "evidence": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
-    "next_step": {"type": "string"}}, "required": ["category", "evidence", "next_step"]}
+    "evidence": {"type": "array", "items": {"type": "string"}, "maxItems": 3}}, "required": ["category", "evidence"]}
 
 
 # the second analyst (2026-11-02): a round stopped because the analyst did not answer, a fault of the lab and not of the
@@ -93,8 +92,6 @@ def rule_gpu_oom(scan, scan_path):
         if k not in seen:
             seen.add(k); ev.append(k[:300])
     return {"category": "GPU_OOM", "evidence": ev[:3],
-            "next_step": "Read the memory timeline before the failure (memoria.py) and run the ini experiments of "
-                         "experimentos/GPU_OOM.txt before a patch.",
             "rule": "an out-of-memory line of Vulkan or of the probe vma-heaps, with no model"}
 
 
@@ -212,8 +209,6 @@ def rule_killed(scan, scan_path):
         return None
     k = scan.get("killed") or {}
     return {"category": "KILLED_BY_SYSTEM", "evidence": killed_text(k) if k else [(scan.get("failure") or {}).get("fatal") or ""],
-            "next_step": "Read the memory before the end of the log (memoria.py: the footprint and the free memory), "
-                         "and run the ini experiments of experimentos/KILLED_BY_SYSTEM.txt before a patch.",
             "rule": "the log stops before the end of the run with no failure line, with no model",
             "killed": k}
 
@@ -223,10 +218,7 @@ def rule_killed(scan, scan_path):
 def rule_hang(scan, scan_path):
     if scan.get("outcome") != "hang" or not scan.get("hang"):
         return None
-    h = scan["hang"]
     return {"category": "GUEST_HANG", "evidence": [(scan.get("failure") or {}).get("fatal") or "", scan.get("signature") or ""],
-            "next_step": "Read the handlers of the SVCs that the waiting threads use, and the SVC that must end the "
-                         "wait of thread %s." % h.get("thread"),
             "rule": "the thread report of a game with no frame (hang_scan.py), with no model"}
 
 
@@ -235,11 +227,7 @@ def rule_hang(scan, scan_path):
 def rule_loading(scan, scan_path):
     if scan.get("outcome") != "loading stuck" or not scan.get("loading"):
         return None
-    l = scan["loading"]
     return {"category": "LOADING_STUCK", "evidence": [(scan.get("failure") or {}).get("fatal") or "", scan.get("signature") or ""],
-            "next_step": "Find the guest thread that sends %s, and the state that it waits for. Then find the "
-                         "service answer or the event that must change that state (the last file read was at %s s)."
-                         % (l.get("poll"), l.get("last_read_s")),
             "rule": "a load screen with frames, no file read and a poll at the end (travamento.py), with no model"}
 
 
