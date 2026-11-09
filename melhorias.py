@@ -312,6 +312,7 @@ def model_ideas(existing):
     rp = os.path.join(run, "relatorio.md")
     text = "\n".join(read_lines(rp))[-12000:]
     files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "*.sh")))
+    files += sorted("etapas/" + os.path.basename(p) for p in glob.glob(os.path.join(HERE, "etapas", "*.sh")))
     user = "Files of the pipeline: %s\n\nExisting ideas:\n%s\n\nThe report of the round:\n%s" % (
         ", ".join(files), "\n".join("- " + e["ideia"] for e in existing) or "none", text)
     if model.startswith("claude/"):
@@ -330,12 +331,13 @@ def model_ideas(existing):
     out = []
     for x in ideas:
         ev = (x.get("evidence") or "").strip().strip('"')
-        f = os.path.basename((x.get("file") or "").strip())
+        f = (x.get("file") or "").strip().replace("\\", "/")
+        fb = os.path.basename(f)
         # the evidence must be a line of the report, and the file a file of the pipeline: a model invents both
         n = next((i for i, l in enumerate(rep_lines, 1) if ev and ev in l), None)
-        if n is None or f not in files or not x.get("idea") or not x.get("change"):
+        if n is None or (f not in files and fb not in files) or not x.get("idea") or not x.get("change"):
             continue
-        out.append(entry("modelo:" + norm(x["idea"])[:70], x["idea"].strip(), f, "%s:%d" % (rel(rp), n),
+        out.append(entry("modelo:" + norm(x["idea"])[:70], x["idea"].strip(), f if f in files else fb, "%s:%d" % (rel(rp), n),
                          x["change"].strip(), "modelo %s" % model))
     return out
 
