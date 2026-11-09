@@ -1131,3 +1131,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o planejador deve separar os passos de documentação, como o crédito em
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:812 writes `plan["lab"]`, but no script reads that field. The change does nothing for the entry. The other reviewer's finding is correct. I checked it against the callers: 1. **The generator prompt keeps every step.** `gen_patch.py:123` and `gen_patch.py:335` take `"steps"` from the)
+- **M225**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: build_names.py only reads the errors of a failed build (BUILD_TXT) and has no prefix search to call, plan.py cannot know the plan's service (nvdrv came from the PRIOR ART hint, not from a place) befor): O planejador deve receber a lista dos construtores e nomes que existem no runtime para o serviço citado, para o plano dizer o nome real em vez de 'o objeto que já existe'.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:23
+  - mudanca: Antes de chamar o modelo, usar build_names.py para buscar os símbolos com o prefixo do serviço do plano (por exemplo nn_nvdrv_*) e as macros de resultado (R_*). Pôr a lista no prompt e pedir que cada passo cite só nomes da lista.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o planejador deve receber a lista dos construtores e nomes que existem
+  - categoria: Script
