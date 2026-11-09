@@ -575,6 +575,7 @@ PY
         local tentativa modelo resultado=""
         local nger=3   # os geradores que faltam, para o painel
         local patches=0   # quantos devolveram patch (para a linha PROXIMA)
+        local rodaram=""   # os numeros dos geradores chamados, uma vez cada (para a linha PROXIMA)
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
         local geradores
@@ -629,6 +630,8 @@ PY
                 rel "7. $modelo: o patch de AUTO_PATCH ($AUTO_PATCH), sem gerador"
             else
                 AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
+                # um gerador conta uma vez: as respostas dele em outras temperaturas sao o mesmo gerador
+                case " $rodaram " in *" $tentativa "*) ;; *) rodaram="$rodaram $tentativa" ;; esac
             fi
             # Fernando, 2026-10-31: 106 respostas sem diff, muitas com o mecanismo em texto. O mesmo gerador recebe a
             # resposta dele e escreve so o diff, uma vez. O texto vai para tentativas.txt, para o gerador seguinte
@@ -878,6 +881,17 @@ PY
             rel "feature #$FEAT_ISSUE: $(grep -m1 '^- estado:' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null)"
         fi
         if [ -z "$resultado" ]; then
+            # a linha PROXIMA conta os geradores que rodaram, e nao os 3 de antes: o nivel 3 tem so o Opus
+            # (rodadas-ios/2026-11-05_083819/relatorio.md:18). Os geradores do nivel que nao rodaram vao na linha, com o motivo
+            local nrod gfora="" gn2 porque
+            nrod=$(set -- $rodaram; echo $#)
+            if [ -n "${AUTO_PATCH:-}" ]; then porque="o patch de AUTO_PATCH tomou o lugar dos geradores"
+            elif [ -n "${FEAT_DIFF:-}" ]; then porque="a rodada de feature nao chama geradores"
+            else porque="a etapa 7 nao os chamou"; fi
+            for gn2 in $(geradores_do_nivel); do
+                case " $rodaram " in *" $gn2 "*) ;; *) gfora="${gfora:+$gfora, }${MODELOS_NOME[$((gn2 - 1))]}" ;; esac
+            done
+            [ -n "$gfora" ] && gfora=" Nao rodaram: $gfora ($porque)."
             # Fernando, 2026-10-31: um aviso passa pelos 3 niveis antes de ir para desistidos. Antes ia no nivel 1, o
             # status 3 zerava a contagem, e o opencode e o Claude Code nunca entravam (10 rodadas no nivel 1, 2026-10-31)
             if [ "$obj" = aviso ] && [ "${NIVEL:-1}" -lt 3 ]; then
@@ -887,18 +901,18 @@ PY
                     fi
                     rel "PROXIMA: nenhum gerador devolveu patch no nivel ${NIVEL:-1}. Nenhum patch foi testado. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
                 fi
-                rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} tirou o aviso. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram nao tiraram o aviso.$gfora A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
                 mkdir -p "$HERE/desistidos"; cat "$RUN/alvo.txt" >> "$DESISTIDOS"
-                rel "PROXIMA: nenhum dos 3 geradores tirou o aviso. Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
+                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao tiraram o aviso.$gfora Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
             if [ -n "${SNX_ATE_CORRIGIR:-}" ]; then
-                rel "PROXIMA: nenhum dos 3 geradores mudou a falha. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
             fi
             # a escala vale tambem fora do modo ate corrigir: os niveis 2 e 3 rodam so quando o de antes falhou
             if [ "${NIVEL:-1}" -lt 3 ]; then
-                rel "PROXIMA: nenhum dos 3 geradores do nivel ${NIVEL:-1} mudou a falha. A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram nao mudaram a falha.$gfora A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             rel "FIM: nenhum dos 3 geradores mudou a falha. A investigacao e os valores ficam para uma pessoa."; exit 1
         fi
