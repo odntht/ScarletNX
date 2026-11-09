@@ -261,6 +261,12 @@ diario_herda() {
         [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL"
         [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas e $nf de feature, $(basename "$(dirname "$d")"))"
     fi
+    # a objecao do 4v que o patch da rodada de antes nao resolveu (diario_junta) entra nos fatos do planejador como
+    # hipotese aberta: em 2026-11-05 o patch do ring partiu de um plano com "Look for the other ~1200 MiB first"
+    local obj
+    [ -s "$d" ] && obj=$(awk '/^# rodada /{o=""} /^- objecao aberta do 4v/{o=$0} END{print o}' "$d")
+    [ -n "${obj:-}" ] && printf 'hipotese aberta, nao medida: %s\n' "${obj#- }" >> "$RUN/fatos.txt" &&
+        rel "historico: a objecao do 4v que o patch de antes nao resolveu entra nos fatos (hipotese aberta)"
     stat -f %z "$RUN/tentativas.txt" 2>/dev/null > "$RUN/.herdado" || echo 0 > "$RUN/.herdado"
 }
 diario_junta() {
@@ -272,7 +278,15 @@ diario_junta() {
     # a rodada de feature (o "4f. feature #" no relatorio) fica marcada no cabecalho dela no diario
     { printf '\n# rodada %s (%s, base %s%s)\n' "$(basename "$RUN")" "$TARGET" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" \
         "$(grep -q '4f\. feature #' "$RUN/relatorio.md" 2>/dev/null && echo ', rodada de feature')"
-      tail -c +$((h + 1)) "$RUN/tentativas.txt"; } >> "$d"
+      tail -c +$((h + 1)) "$RUN/tentativas.txt"
+      # a rodada seguinte parte do patch desta: a objecao do 4v ao plano fica no diario, com o lugar do patch, para a
+      # rodada seguinte nao voltar ao mesmo lugar (2026-11-05_070708: o ring explicava 190 de 1390 MiB)
+      if grep -q 'A rodada seguinte parte deste patch' "$RUN/relatorio.md" 2>/dev/null && [ -s "$RUN/patch.diff" ] &&
+          grep -q '^PROBLEMA' "$RUN/valida-plan.txt" 2>/dev/null; then
+          printf -- '- objecao aberta do 4v ao plano da rodada %s, que o patch em %s nao resolveu: %s\n' "$(basename "$RUN")" \
+              "$(awk '/^\+\+\+ b\//{f=substr($0,7)} /^@@/{split($3,a,",");printf "%s:%s ",f,substr(a[1],2)}' "$RUN/patch.diff")" \
+              "$(tr '\n' ' ' < "$RUN/valida-plan.txt")"
+      fi; } >> "$d"
 }
 # a fila de candidatos: um patch que passou no ctest e ainda nao teve veredito do jogo (o pipeline parou entre a etapa
 # 8 e a 9, ou o jogo nao abriu). A rodada seguinte com a mesma falha testa a fila no jogo antes de gerar patch novo.
