@@ -529,6 +529,26 @@ if measured:
 # the conclusions of this run's measure: a "0 GPU-owned" or "never mapped" line has no failed result, but it rules out
 facts += "\n" + "\n".join(l.strip() for l in open(vpath, encoding="utf-8", errors="replace")
                            if re.search(r"probe: (the crash address|page [0-9a-f]+:)", l))[:2000] if os.path.exists(vpath) else ""
+# the goal warning in the log of etapa 1 (jogo.log): how many times it shows, the time of the first one and the 10 lines
+# before it, so the model sees where its value comes from (2026-11-05, round 134856: "gpu texture format 0"). The match
+# is the one of etapas/auto.sh on the whole warning (alvo.txt): the first word alone is the area prefix ("vulkan:")
+if goal == "aviso" and goal_line:
+    _alvo = _read("alvo.txt")
+    _aparts = _alvo.split()
+
+    def _is_goal(l):
+        if not _alvo:
+            return goal_line in l
+        if len(_aparts) != 3 or len(_aparts[2]) >= 6:
+            return _alvo in l
+        return bool(re.search(r"\b%s\b.*\b%s\b" % (re.escape(_aparts[1]), re.escape(_aparts[2])), l))
+    _ghits = [k for k, l in enumerate(log) if _is_goal(l)]
+    if _ghits:
+        _k = _ghits[0]
+        _gt = next((_m.group(1) for _l in log[_k::-1] if (_m := re.match(r"\[\s*([\d.]+)\]", _l))), None)
+        facts += ("\nThe goal warning shows %d time(s) in this run's log. The first one, at %s, with the 10 lines "
+                  "before it:\n%s" % (len(_ghits), ("%s s" % _gt) if _gt else "an unknown time",
+                                      "\n".join(l.rstrip()[:300] for l in log[max(0, _k - 10):_k + 1])))
 user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
        ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
                                 "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
