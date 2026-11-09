@@ -1307,3 +1307,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a etapa N deve rodar o jogo com o app da base, e não reaproveitar o jo
   - categoria: Script
+- **M207**, feita (commit 37a8230, pelo pipeline): A linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia, resposta sem diff, recusa do modelo ou erro da chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: a causa "tempo esgotado" ja existe (M217, etapas/auto.sh:591-597). A linha "sem patch" esta em etapas/auto.sh:612.
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:19
+  - mudanca: Depois de cada chamada, classificar a resposta em vazia, sem bloco diff, recusa (o texto diz que não há o que mudar) ou erro/timeout da API. Gravar essa causa e o tempo da chamada na linha do relatório, junto com 'sem patch'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:660-663` chama de "erro da chamada" uma resposta que tem blocos `FILE:`/`<<<<<<< OLD`. Só que, quando a API falha, `gen_patch.py` grava outra coisa: `no answer from %s` (`gen_patch.py:356`) ou `no answer from opencode or Opus` (`gen_patch.py:404`). Esse texto não tem bloco,)
