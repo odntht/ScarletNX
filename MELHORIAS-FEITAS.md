@@ -1419,3 +1419,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pular o analista de N modelos quando o objetivo da rodada é um aviso, 
   - categoria: Script
+- **M224**, feita (commit 81892e8, pelo pipeline): O revisor do patch deve saber que a saída gerada do swipc sai do build, para não exigir no diff o dispatcher regenerado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py patch (etapas/auto.sh:649). O review_patch.py e o 9b.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:26
+  - mudanca: Acrescentar ao prompt do revisor 7v a lista dos arquivos gerados no build (saída de *.swipc) com a regra de que não entram no diff. Tirar do plano mandado ao revisor os passos de regenerar saída gerada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor do patch deve saber que a saída gerada do swipc sai do build
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:96-105`. The change lists every `*.swipc` source file as "generated build output" and tells the 7v reviewer that the patch must not include them in the diff. But `.swipc` files are the inputs that the generator reads. They are not its output. So 7v will now reject correct)

@@ -210,16 +210,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
   - categoria: iOS
-- **M224**, aberta: O revisor do patch deve saber que a saída gerada do swipc sai do build, para não exigir no diff o dispatcher regenerado.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
-  - revisao de 2026-11-07: o 7v e o validate_step.py patch (etapas/auto.sh:649). O review_patch.py e o 9b.
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:26
-  - mudanca: Acrescentar ao prompt do revisor 7v a lista dos arquivos gerados no build (saída de *.swipc) com a regra de que não entram no diff. Tirar do plano mandado ao revisor os passos de regenerar saída gerada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o revisor do patch deve saber que a saída gerada do swipc sai do build
-  - categoria: Script
 - **M225**, aberta: O planejador deve receber a lista dos construtores e nomes que existem no runtime para o serviço citado, para o plano dizer o nome real em vez de 'o objeto que já existe'.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -2847,4 +2837,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M385:README.md
+  - categoria: Script
+- **M635**, aberta: a documentacao ficou desatualizada: M224 is still marked "aberta"
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M224)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit 81892e8, da M224
+  - mudanca: M224 is still marked "aberta"
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M224:MELHORIAS.md
   - categoria: Script
