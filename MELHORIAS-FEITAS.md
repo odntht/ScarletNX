@@ -1125,3 +1125,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o build do passo da feature falha com um modelo, tentar o mesmo
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:266` remove dois comportamentos antigos. O primeiro modelo perde a segunda volta com o erro do compilador. E o limite de 2 corta o terceiro gerador do nível. O defeito do outro revisor é real. Li a função `rodada_feature` inteira (`lib/experimentos.sh:226-399`) e também)
+- **M177**, feita (commit 92ee6c8, pelo pipeline): A linha do passo da feature deve citar o título do passo e os arquivos que ele muda, porque a linha diz só o número do passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: como a M173: lib/experimentos.sh:311-337.
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:13
+  - mudanca: Ler o título e os arquivos do passo em features/estado/<n>.md. Escrever os dois na linha do relatório, depois do número do passo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do passo da feature deve citar o título do passo e os arquivos
+  - categoria: Script
