@@ -404,7 +404,17 @@ PY
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
         novo plano.json || { rel "PAROU: o planejador nao respondeu"; exit 1; }
-        rel "4. plano: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('places',[])),'lugares,',len(d.get('check',[])),'problemas na checagem')" "$RUN/plano.json")"
+        rel "4. plano: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));c=d.get('check') or [];print(len(d.get('places',[])),'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else ''))" "$RUN/plano.json")"
+        # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
+        # prompt (rodadas-ios/2026-11-05_080332: "evidence that is not an id of the list: S1", and 9 generators on that
+        # plan). Before the guard of the plan with no place, so the guard sees the revised plan. In a failure the plan
+        # 4b, with the values, and the 4v come later
+        if [ "$obj" != falha ] && python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
+            export SNX_REVISAO=$RUN/checagem-plano.txt
+            AUTO_PICK=1 etapa_plano
+            unset SNX_REVISAO
+            rel "4r. plano revisto com os problemas da checagem: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));c=d.get('check') or [];print(len(d.get('places',[])),'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else ''))" "$RUN/plano.json")"
+        fi
         # um plano sem lugar no codigo que recebeu nao da patch: em 2026-10-30 os 3 geradores do game-A gastaram 20 min
         # num lugar que um fato tinha tirado
         # so sem medicao (aviso, fps): numa falha o plano 4b, com os valores, decide. Em 2026-10-30 esta parada cortou
