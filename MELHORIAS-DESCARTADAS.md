@@ -1202,3 +1202,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
   - categoria: Script
+- **M248**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: nenhum arquivo da pasta define uma lista ou uma ordem de modelos do planejador. O `etapa_plano` sempre usa o padrão 14, o Opus (`etapas/analista-plano.sh:118`), e nenhum arquivo mostra um estado por j): Quando a rodada para no plano, a rodada seguinte deve trocar o modelo do planejador, e não subir o nível dos geradores, porque nenhum gerador rodou e subir para o nível 3 não muda o plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_135521 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a mensagem e a decisao da parada no plano estao em etapas/auto.sh:396-408.
+  - evidencia: rodadas/2026-11-05_135521/relatorio.md:11
+  - mudanca: Na decisão da linha PROXIMA, quando a parada vem da etapa 4, guardar no estado do jogo um contador próprio de planos falhos e usá-lo para escolher o próximo modelo do planejador. O nível dos geradores fica como está. A linha deve dizer que o planejador é que muda.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a rodada para no plano, a rodada seguinte deve trocar o modelo 
+  - categoria: Script
