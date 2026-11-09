@@ -1237,3 +1237,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:34` defines `cited_locations()`, but no code calls it. The change has no effect on the entry. 1. **How I checked.** I searched all `*.py` files in the folder for `cited_locations`, `FILE_LINE_RE` and `FUNC_RE`. The only matches are the definitions in `issues.py:29-39`. Nothing in)
+- **M633**, feita (commit 615c4f3, pelo pipeline): a documentacao ficou desatualizada: the header comment does not say that each issue in OUT now has a "Cited code:" line with its files and functions
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M192)
+  - arquivo: issues.py
+  - evidencia: commit 4aa68de, da M192
+  - mudanca: the header comment does not say that each issue in OUT now has a "Cited code:" line with its files and functions
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M192:issues.py
+  - categoria: Script
