@@ -804,5 +804,9 @@ for p in [] if FALLBACK else places:   # after a fallback, the plan is the fact 
             not any(q.get("file") == p["file"] for q in plan.get("places", [])):
         plan.setdefault("places", []).append({"place": "interface", "file": p["file"], "first": p["line"],
                                               "last": p["line"] + 10, "why": p["why"]})
+# a plan with no place is a problem of the check: on 2026-11-05 the round 134856 wrote "0 lugares, 0 problemas na
+# checagem". After the pair and the kept places, the last ones that add places
+if not plan.get("places"):
+    problems.append("plano sem lugares")
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
