@@ -1227,3 +1227,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:gravar no diário da falha a objeção do Nv que o patch não resolveu, pa
   - categoria: Script
+- **M192**, feita (commit 4aa68de, pelo pipeline): Ligar a issue #832 dos descriptor pools ao plano quando a memória que falta explicar é parecida com a da issue, porque a dica não entrou nos lugares do plano.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: issues.py, plan.py (antes: issues.py)
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:10
+  - mudanca: Devolver com cada issue o arquivo e a função que ela cita. O plan.py deve pedir ao planejador que diga, para a issue de nota mais alta, por que o plano usa ou não usa esse lugar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:34` defines `cited_locations()`, but no code calls it. The change has no effect on the entry. 1. **How I checked.** I searched all `*.py` files in the folder for `cited_locations`, `FILE_LINE_RE` and `FUNC_RE`. The only matches are the definitions in `issues.py:29-39`. Nothing in)

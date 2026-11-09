@@ -172,15 +172,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o veredito deve comparar o tempo até a morte com e sem o patch, porque
   - categoria: Script
-- **M192**, aberta: Ligar a issue #832 dos descriptor pools ao plano quando a memória que falta explicar é parecida com a da issue, porque a dica não entrou nos lugares do plano.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_070708 (ios)
-  - arquivo: issues.py
-  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:10
-  - mudanca: Devolver com cada issue o arquivo e a função que ela cita. O plan.py deve pedir ao planejador que diga, para a issue de nota mais alta, por que o plano usa ou não usa esse lugar.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:ligar a issue #N dos descriptor pools ao plano quando a memória que fa
-  - categoria: Script
 - **M193**, aberta: Incluir etapas/auto.sh na lista de arquivos que o melhorias.py manda ao modelo, porque a melhoria M114 foi descartada: o lugar certo da mudança fica nesse arquivo e não no plan.py.
   - data: 2026-11-05
   - rodada: 2026-11-05_000707 (macos)
@@ -3031,4 +3022,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M385:README.md
+  - categoria: Script
+- **M633**, aberta: a documentacao ficou desatualizada: the header comment does not say that each issue in OUT now has a "Cited code:" line with its files and functions
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M192)
+  - arquivo: issues.py
+  - evidencia: commit 4aa68de, da M192
+  - mudanca: the header comment does not say that each issue in OUT now has a "Cited code:" line with its files and functions
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M192:issues.py
   - categoria: Script
