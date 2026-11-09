@@ -254,7 +254,7 @@ rodada_feature() {
         rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200)), depois de $(( $(date +%s) - t_desenho )) s"; return 1
     fi
     rel "4f. feature #$issue: o desenho levou $(( $(date +%s) - t_desenho )) s"
-    rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3-), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
+    rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3- | sed -E "s/^Feature #$issue: *//"), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
     while passo=$(python3 -I "$HERE/feature.py" passo "$issue" "$FEATWT" 2>> "$RUN/feature.err") && [ -n "$passo" ]; do
         IFS='|' read -r n file spec check <<< "$passo"   # | e nao tab: o read junta tabs seguidos, e SPEC pode ser vazio
         local titulo_passo
