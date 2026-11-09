@@ -1400,3 +1400,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o objetivo é um aviso, a busca de issues parecidas deve usar o 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: em `issues.py:80`, o teste `re.search(r"\baviso\b", alvo)` nunca dá verdadeiro, porque nenhum script grava a palavra "aviso" no `alvo.txt`. Com isso `aviso` fica sempre `""` e a mudança não faz nada pela entrada. **Por quê:** 1. Só `etapas/auto.sh:343` grava `alvo.txt` com conteúdo: `alvo_a)
+- **M219**, feita (commit 0fac796, pelo pipeline): O nível dos geradores deve sair do número de tentativas do mesmo aviso no histórico, para um aviso com 16 tentativas não gastar mais uma rodada inteira no nível 1.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o nivel sai de NIVEL=$((falhas % 3 + 1)) em etapas/auto.sh:186 e :876. O contador volta a zero a cada passada.
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:5
+  - mudanca: Antes da etapa 7, ler o número de tentativas do histórico para o aviso e escolher o nível inicial a partir dele (por exemplo, nível 2 a partir de 3 tentativas sem sucesso no nível 1). Gravar no relatório o nível escolhido e o motivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o nível dos geradores deve sair do número de tentativas do mesmo aviso
+  - categoria: Script
