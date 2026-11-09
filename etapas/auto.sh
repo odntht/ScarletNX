@@ -214,6 +214,12 @@ etapa_auto() {
             rel "recomeco na etapa 7 (AUTO_FROM=7), com os valores e a investigacao desta rodada"
             cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['category'])" "$RUN/analysis.json")
         else
+        # um log de outra rodada ou com nome de patch nao vale como base desta (2026-11-05): a etapa 1 roda o jogo
+        if [ -n "${PROX_LOG:-}" ]; then
+            case $PROX_LOG in "$RUN"/*) ;; *) PROX_LOG="" ;; esac
+            [ "${PROX_LOG##*/}" = jogo-com-patch.log ] && PROX_LOG=""
+        fi
+        local trun=""
         if [ -n "${PROX_LOG:-}" ]; then
             AUTO_PICK=3 AUTO_REPLY=$PROX_LOG etapa_log   # o log do jogo com o patch da rodada anterior
         elif [ "$TARGET" != ios ]; then
@@ -223,17 +229,21 @@ etapa_auto() {
             # o resultado das 2 execucoes da primeira (<acumulado>.estavel)
             local est=${BASE_DIFF%.diff}.estavel
             if [ -s "$est" ]; then
+            trun=$(date +%s)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            trun=$(( $(date +%s) - trun ))
             AUTO_PICK=2 etapa_log
             if [ "$(cat "$est")" = 1 ]; then
                 printf '1\n' > "$RUN/instavel.txt"
                 rel "a falha muda de lugar sem patch (as 2 execucoes da 1a rodada desta passada, $est): a etapa 9 compara so o tipo e o modulo"
             fi
             else
+            trun=$(date +%s)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
             primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
             jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
             segundo=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
@@ -254,13 +264,16 @@ etapa_auto() {
             fi
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
+            trun=$(date +%s)
             jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" ||
                 { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+            trun=$(( $(date +%s) - trun ))
             AUTO_PICK=2 etapa_log
         fi
         novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
+        [ -n "$trun" ] && rel "1. o jogo rodou ${trun}s nesta rodada (o app da base)"
         # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre
         local esp1
         esp1=$(cat "$(dirname "$(cat "$RUN/fonte.txt")")/espera.txt" 2>/dev/null)
