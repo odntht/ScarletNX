@@ -203,6 +203,10 @@ PY
 # nemotron-3-ultra (OpenRouter, o que achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o
 # Claude Code Opus 5.5
 geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "11 15 16" ;; 3) echo 14 ;; *) echo "5 6 4" ;; esac; }
+# geradores_da_feature: os geradores do nivel para um passo da feature. O nivel 3 tem so o Opus (14), e um build que
+# falhava nele terminava a rodada com um unico modelo (rodadas-ios/2026-11-05_063921/relatorio.md:13). Ali o 11
+# (nemotron-3-ultra) e o segundo modelo, com o mesmo passo e o erro do compilador. Os niveis 1 e 2 ficam como estao
+geradores_da_feature() { case ${NIVEL:-1} in 3) echo "14 11" ;; *) geradores_do_nivel ;; esac; }
 # feature_prepara ESTADO: a worktree da feature ($FEATWT) com a base desta rodada no indice (o HEAD do SRC e os patches
 # aceitos) e os passos feitos (ESTADO.diff) por cima, sem build. git diff nela da so a feature
 feature_prepara() {
@@ -263,7 +267,7 @@ rodada_feature() {
         # cada gerador tem uma volta a mais ("14r"), que so roda quando o build da volta dele falhou: o mesmo modelo recebe
         # o diff dele e o erro do compilador na mesma rodada (rodadas-ios/2026-11-05_054914/relatorio.md:13)
         local refaz="" de_novo
-        for g in $(geradores_do_nivel | sed -E 's/([0-9]+)/\1 \1r/g'); do
+        for g in $(geradores_da_feature | sed -E 's/([0-9]+)/\1 \1r/g'); do
             de_novo=""
             case $g in *r) [ "$refaz" = "${g%r}" ] || continue; g=${g%r}; de_novo=1 ;; esac
             refaz=""
