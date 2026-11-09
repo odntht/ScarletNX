@@ -634,7 +634,11 @@ PY
                 unset SNX_REVISAO
                 novo patch.diff && rel "7d. $modelo: sem diff na 1a resposta, diff na 2a"
             fi
-            if ! novo patch.diff; then rel "7. $modelo: sem patch (patch-reply.md)"; continue; fi
+            # the answer of each generator in its own file: the next generator writes patch-reply.md again
+            if ! novo patch.diff; then
+                cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md" 2>/dev/null
+                rel "7. $modelo: sem patch (patch-reply-$modelo.md)"; continue
+            fi
             # um caminho que nao existe na arvore (src/nx/hle/kernel/svc_mem.c, 2 vezes): o certo vai ao mesmo gerador
             local faltam
             faltam=$(grep -E '^--- a/' "$RUN/patch.diff" | sed -E 's|^--- a/||; s|[[:space:]].*||' | sort -u |
