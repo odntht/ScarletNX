@@ -385,7 +385,18 @@ PY
             rodada_feature "$fcat"
             case $? in
             0) ;;
-            4) rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."; exit 4 ;;
+            4)  # o passo que falhou e o seguinte aos feitos, a causa e a 1a linha do erro dele (rodada_feature) e a
+                # contagem e a "falhas do passo" de feature.py marca falhou (rodadas-ios/2026-11-05_070015/relatorio.md:14)
+                local fe=$HERE/features/estado/$FEAT_ISSUE fn ff fc
+                fn=$(sed -n 's/^- passos feitos: *//p' "$fe.md" 2>/dev/null | head -1); fn=$(( ${fn:-0} + 1 ))
+                ff=$(sed -n 's/^- falhas do passo: *//p' "$fe.md" 2>/dev/null | head -1)
+                fc=$(head -1 "$fe-erro-$fn.txt" 2>/dev/null | cut -c1-120)
+                if [ -n "$fc" ]; then
+                    rel "PROXIMA: o passo $fn da feature #$FEAT_ISSUE FALHOU ($fc), ${ff:-?} vez(es) ate agora (features/estado/$FEAT_ISSUE.md). A rodada seguinte tenta o passo $fn de novo."
+                else
+                    rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."
+                fi
+                exit 4 ;;
             *) FEAT_DIFF="" FEAT_ISSUE="" ;;
             esac
         fi
