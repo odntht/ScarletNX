@@ -1140,3 +1140,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o planejador deve receber a lista dos construtores e nomes que existem
   - categoria: Script
+- **M234**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a function entry or which one is the caller. The x0=cc03050 at the entry of BootWithRemoteMemory came fro): A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: pcs_facts.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
+  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `pcs_facts.py:19` reads an `lr=` field that no script writes. The other reviewer is right. 1. **The probe never writes `lr=`.** `probes/pcs-at.patch:74-82` writes ` x%d=` for x0 to x30, then one more line with only `sp=` and `nzcv=`. `probes/switch2/pcs-at.patch:81` has the same format. On)
