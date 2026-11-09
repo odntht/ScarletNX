@@ -1101,3 +1101,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:um teste que passou depois de um passo da feature e volta a falhar no 
   - categoria: Script
+- **M183**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the feature state stores no commits for the steps. `features/estado/836.md` has only the "passo N feito" history lines, and every done step lives in the one combined diff `836.diff`, which `feature_pr): Gravar no relatório quais passos da feature estão no app que rodou na etapa 1, para saber se o log da run já tem os passos 1 a 3.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - revisao de 2026-11-07: a linha 4f do resumo da feature esta em lib/experimentos.sh:253.
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:12
+  - mudanca: Ler os commits dos passos feitos no estado da feature e comparar com o commit do app da run da etapa 1. Escrever na linha 4f os passos que o app contém e os que faltam no app.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar no relatório quais passos da feature estão no app que rodou na 
+  - categoria: Script
