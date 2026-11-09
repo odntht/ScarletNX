@@ -1193,3 +1193,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:só gravar o aviso em desistidos depois que todos os geradores do nível
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. In `etapas/auto.sh:976`, the new check `[ -n "$gfora" ]` is always empty in the case the entry describes, so the warning still goes to desistidos at line 979. **Why it is always empty:** 1. The desistidos branch (lines 973-981) runs only at level 3. At)
+- **M242**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: No file in this folder keeps a plan cache, so the entry needs a cache format the folder does not show. It does not say where the cache lives or what "the base" is. In this round the warning went to de): Guardar o plano de um aviso com a chave do texto do aviso e reusá-lo na rodada seguinte com o mesmo aviso, porque o resumo 'no failure logged' é o mesmo em todas as rodadas de aviso e não serve de chave.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:10
+  - mudanca: Quando o objetivo é um aviso, calcular a chave do cache do plano com o hash do texto do aviso e da base. Se já existir um plano com essa chave, usá-lo e pular a chamada ao modelo. Se não existir, gravar o plano novo com essa chave.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o plano de um aviso com a chave do texto do aviso e reusá-lo n
+  - categoria: Script
