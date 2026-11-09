@@ -80,35 +80,58 @@ user = "The plan:\n%s\n\nThe patch:\n%s\n\nThe neighbor test, tests/%s:\n%s\n\nI
     json.dumps(plan, ensure_ascii=False)[:3000], patch[:8000], neighbor, nbody[:12000], block)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-if os.environ.get("SNX_TESTADOR_RESPOSTA"):
-    text = read(os.environ["SNX_TESTADOR_RESPOSTA"])
-elif model.startswith("claude/"):
-    import oc
-    _c = model[len("claude/"):]
-    text, _ = oc.ask_claude(SYSTEM + "\n\n" + user, [_c] + [m for m in oc.CLAUDE if m != _c])
-elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
-    import oc
-    text, _ = oc.ask(SYSTEM + "\n\n" + user, [model] + [m for m in oc.FREE if m != model], timeout=900)
-else:
+_sections = r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH)
+
+
+def _ask(user_msg):
+    if os.environ.get("SNX_TESTADOR_RESPOSTA"):
+        return read(os.environ["SNX_TESTADOR_RESPOSTA"])
+    if model.startswith("claude/"):
+        import oc
+        _c = model[len("claude/"):]
+        t, _ = oc.ask_claude(SYSTEM + "\n\n" + user_msg, [_c] + [m for m in oc.CLAUDE if m != _c])
+        return t
+    if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+        import oc
+        t, _ = oc.ask(SYSTEM + "\n\n" + user_msg, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        return t
     # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
     import oc
-    _sections = r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH)
-    text, _ = oc.online_primeiro(model, SYSTEM, user, check=lambda s: re.search(_sections, s, re.M | re.S).group(0))
-    if not text:
+    t, _ = oc.online_primeiro(model, SYSTEM, user_msg, check=lambda s: re.search(_sections, s, re.M | re.S).group(0))
+    if not t:
         body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
                 "options": {"temperature": 0.2, "num_ctx": 32768, "num_predict": 6144},
-                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
-        text = oc.local_ou_claude(body)   # then Claude Code when the local model fails (Fernando, 2026-11-05)
-open(os.path.join(run, "teste-novo-reply.md"), "w", encoding="utf-8").write(text or "")
-# each reply kept too: a later call wrote over the replies that the checks refused (2026-11-04, M080)
-_n = 1
-while os.path.exists(os.path.join(run, "teste-novo-reply-%d.md" % _n)):
-    _n += 1
-open(os.path.join(run, "teste-novo-reply-%d.md" % _n), "w", encoding="utf-8").write(text or "")
+                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_msg}]}
+        t = oc.local_ou_claude(body)   # then Claude Code when the local model fails (Fernando, 2026-11-05)
+    return t
 
-m = re.search(r"^=== %s\s*\n(.*?)^=== CMAKE\s*\n(.*)\Z" % re.escape(PATH), text or "", re.M | re.S)
+
+def _save_reply(t):
+    open(os.path.join(run, "teste-novo-reply.md"), "w", encoding="utf-8").write(t or "")
+    # each reply kept too: a later call wrote over the replies that the checks refused (2026-11-04, M080)
+    _n = 1
+    while os.path.exists(os.path.join(run, "teste-novo-reply-%d.md" % _n)):
+        _n += 1
+    open(os.path.join(run, "teste-novo-reply-%d.md" % _n), "w", encoding="utf-8").write(t or "")
+
+
+text = _ask(user)
+_save_reply(text)
+
+m = re.search(_sections, text or "", re.M | re.S)
 if not m:
-    sys.exit("write_test.py: the answer has not the two sections")
+    # one retry with the same model, the previous answer and the format rule (2026-11-05)
+    retry = (user + "\n\nYour previous answer did not have the two sections. Reply with exactly two sections "
+             "and nothing else:\n=== %s\n(the whole C file)\n=== CMAKE\n(the CMake lines)\n\n"
+             "Your previous answer:\n%s") % (PATH, (text or "")[:12000])
+    text2 = _ask(retry)
+    _save_reply(text2)
+    open(os.path.join(run, "teste-novo-respostas.txt"), "w", encoding="utf-8").write(
+        "=== CHAMADA 1 ===\n%s\n\n=== CHAMADA 2 ===\n%s\n" % (text or "", text2 or ""))
+    m = re.search(_sections, text2 or "", re.M | re.S)
+    if not m:
+        sys.exit("write_test.py: the answer has not the two sections (2 chamadas, ver teste-novo-respostas.txt)")
+    text = text2
 strip = lambda s: re.sub(r"^```[a-z]*\n|\n```\s*$", "", s.strip()).strip("\n")   # noqa: E731
 csrc, cm_new = strip(m.group(1)), strip(m.group(2))
 target = re.search(r"add_executable\(\s*([A-game-A-z0-9_.-]+)\s+%s\.c" % NAME, cm_new)
