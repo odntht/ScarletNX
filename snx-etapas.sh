@@ -208,22 +208,29 @@ plataforma() {
             done
             # as entradas "decidir" esperam o Fernando (MELHORIAS-DECIDIR.md, decidir.py, 2026-11-06)
             local decs=() dn dt
-            while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md")
+            while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)
             menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" "Voltar"
             if [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
                 [ ${#decs[@]} -gt 0 ] || { info "Nenhuma melhoria a decidir."; pausa; continue; }
-                menu "Qual decidir?" "${decs[@]}" "Voltar"
-                [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#decs[@]} ] || continue
-                local mid=${decs[$((ESCOLHA - 1))]%%:*} ops=() op
-                info "$mid: as abordagens (a primeira vez, um modelo as escreve: uns 1 a 5 min)..."
-                while IFS= read -r op; do [ -n "$op" ] && ops+=("$op"); done < <(python3 -I "$HERE/decidir.py" opcoes "$HERE/MELHORIAS.md" "$mid")
-                [ ${#ops[@]} -gt 0 ] || { aviso "Nenhum modelo deu abordagens para $mid."; pausa; continue; }
-                menu "Qual abordagem para $mid? (a primeira e a recomendada)" "${ops[@]}" "Descartar a $mid" "Decidir depois"
-                if [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#ops[@]} ]; then
-                    info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" "$ESCOLHA")"
-                elif [ "$ESCOLHA" = $(( ${#ops[@]} + 1 )) ]; then
-                    info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" descartar)"
-                fi
+                # Fernando, 2026-11-09: por ordem numerica, uma depois da outra, ate ele cancelar
+                local d mid ops=() op i=0
+                for d in "${decs[@]}"; do
+                    i=$((i + 1)); mid=${d%%:*}; ops=()
+                    info "[$i de ${#decs[@]}] $d"
+                    info "$mid: as abordagens (a primeira vez, um modelo as escreve: uns 1 a 5 min)..."
+                    while IFS= read -r op; do [ -n "$op" ] && ops+=("$op"); done < <(python3 -I "$HERE/decidir.py" opcoes "$HERE/MELHORIAS.md" "$mid")
+                    [ ${#ops[@]} -gt 0 ] || { aviso "Nenhum modelo deu abordagens para $mid. Passo para a proxima."; continue; }
+                    menu "Qual abordagem para $mid? (a primeira e a recomendada)" "${ops[@]}" "Descartar a $mid" "Decidir depois (passa para a proxima)" "Cancelar"
+                    if [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#ops[@]} ]; then
+                        info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" "$ESCOLHA")"
+                    elif [ "$ESCOLHA" = $(( ${#ops[@]} + 1 )) ]; then
+                        info "$(python3 -I "$HERE/decidir.py" escolhe "$HERE/MELHORIAS.md" "$mid" descartar)"
+                    elif [ "$ESCOLHA" = $(( ${#ops[@]} + 2 )) ]; then
+                        :
+                    else
+                        break
+                    fi
+                done
                 pausa; continue
             fi
             [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ] || continue
