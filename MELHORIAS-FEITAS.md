@@ -1360,3 +1360,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:depois de um fim sem aviso para tentar, a rodada noturna deve marcar o
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:35` looks for a line that starts with `FIM:`, but no script writes one. So the new check never matches. 1. **The new check never fires.** The two formats that reach `passada-$n.out` are: - `rel` in `lib/historico.sh:59` prints `\e[1m== auto: FIM: nenhum aviso para tentar (ios)...)
+- **M634**, feita (commit 9853f0e, pelo pipeline): a documentacao ficou desatualizada: 2: the header comment says that the loop runs until HH:MM. It now also stops after a FIM with no warning left to try.
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M213)
+  - arquivo: noite.sh
+  - evidencia: commit a8fbb8b, da M213
+  - mudanca: 2: the header comment says that the loop runs until HH:MM. It now also stops after a FIM with no warning left to try.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M213:noite.sh
+  - categoria: Script
