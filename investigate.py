@@ -174,11 +174,22 @@ measured = open(vpath).read().strip() if os.path.exists(vpath) else ""
 if measured:
     SYSTEM += ("\n- Values measured in this run are given. Use them to tell which conditions were true or false. "
                "List in values_needed only what is still unknown.")
+# the registers that step 6d read just after a call (pcs_facts.py, "registers before"): the return value of that call.
+# On 2026-11-05 the 6d measured c277e74, just after the call at c277e70, and the 5d still asked for w0 of that call
+code_at = {int(a, 16): t for a, t in re.findall(r"^\s*([0-9a-f]+):\s+(.*)$", disasm, re.M)}
+returns = []
+for a, regs_text in re.findall(r"^- registers before ([0-9a-f]+): (.*)$", measured, re.M):
+    call = int(a, 16) - 4
+    x0 = re.search(r"\bx0=([0-9a-f]+)", regs_text)
+    if x0 and re.search(r"\bblr?\s", code_at.get(call, "")):
+        returns.append(("%x" % call, "- the return value of the call at %x: w0/x0 = %x/%s"
+                        % (call, int(x0.group(1), 16) & 0xffffffff, x0.group(1))))
 user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
         "The arguments of each function at its entry, by the AArch64 calling convention (use these names):\n%s\n\n"
         "Values measured in this run:\n%s\n\n"
         "Disassembly:\n%s" % (scan.get("signature"), plan.get("missing") or "what the game checks", abi_lines,
-                                "\n".join(l for l in measured.split("\n") if "probe:" in l and "probe: frame " not in l)[:6000] or "none",
+                                ("\n".join(l for l in measured.split("\n") if "probe:" in l and "probe: frame " not in l)[:6000]
+                                 + "".join("\n" + r for _, r in returns)).strip() or "none",
                                 disasm))
 
 
@@ -230,6 +241,9 @@ def ask_any():
 
 
 out = ask_any()
+# a return value that the 6d measured is not still unknown
+out["values_needed"] = [v for v in out.get("values_needed", [])
+                        if not any(c in str(v).lower() and "return" in str(v).lower() for c, _ in returns)]
 known = set(re.findall(r"^\s*([0-9a-f]+):", disasm, re.M))
 problems = []
 for c in out.get("conditions", []):
