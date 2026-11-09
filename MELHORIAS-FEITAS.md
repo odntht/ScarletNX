@@ -1430,3 +1430,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o revisor do patch deve saber que a saída gerada do swipc sai do build
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:96-105`. The change lists every `*.swipc` source file as "generated build output" and tells the 7v reviewer that the patch must not include them in the diff. But `.swipc` files are the inputs that the generator reads. They are not its output. So 7v will now reject correct)
+- **M226**, feita (commit 5a5a7e0, pelo pipeline): Os nomes que não existem, achados no 8n de um gerador, devem ir no prompt dos geradores seguintes da mesma rodada, porque os 6 patches usaram o mesmo construtor inventado.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:35
+  - mudanca: Guardar num arquivo da rodada os nomes do 8n. Acrescentar ao prompt de cada gerador seguinte a linha 'estes nomes não existem no runtime: ...', junto com os nomes parecidos que existem.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:os nomes que não existem, achados no Nn de um gerador, devem ir no pro
+  - categoria: Script
