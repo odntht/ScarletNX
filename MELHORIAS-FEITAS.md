@@ -1460,3 +1460,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o Nc volta sem patch revisto, testar o patch original, porque a
   - categoria: Script
+- **M231**, feita (commit ccf6180, pelo pipeline): A linha PROXIMA deve ver que nenhum patch compilou pela mesma causa do plano e pedir um plano novo, em vez de subir de nível como se os patches tivessem rodado no jogo sem mudar a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: PROXIMA esta em etapas/auto.sh:810-829, e o 8n em :730. Nao e o veredito.py.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:52
+  - mudanca: Contar quantos patches chegaram ao jogo. Se foram zero e os 8n repetem o mesmo nome, escrever PROXIMA: plano novo, com os nomes inexistentes no diário da falha, sem trocar o nível dos geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve ver que nenhum patch compilou pela mesma causa do
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:984` ends with `exit 3`, and the loop at `etapas/auto.sh:1046` turns any status other than 4 into `falhas=0`. That changes the generator level, which the entry says must not change, and it drops two older behaviors. The other reviewer's claim is not real. The diff uses both)
