@@ -1519,3 +1519,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano deve citar o arquivo e a linha de cada lugar, para sa
   - categoria: Script
+- **M244**, feita (commit 9c46e6d, pelo pipeline): A checagem do plano deve contar um plano com 0 lugares como problema, em vez de dizer que o plano tem 0 problemas.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:10
+  - mudanca: Na checagem do plano.json, acrescentar um problema 'plano sem lugares' quando a lista de lugares está vazia. Gravar esse problema na linha do relatório, para que a contagem de problemas não fique 0.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve contar um plano com N lugares como problema, 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: in `plan.py:790`, the new `if not plan["places"]` check runs before two blocks that still add places to `plan["places"]`. So a plan can be written with places while `check` still says "plano sem lugares". I checked the other reviewer's claim against the code, and it holds: 1. **FALLBACK can)
