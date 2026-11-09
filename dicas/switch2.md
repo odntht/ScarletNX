@@ -220,6 +220,6 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   stream). The init gives 0, the threads KTSL2* run, the file reads go on, and the game shows its language menu at
   15 fps (90 s run). This confirms the theory sw2-hwopus-size (Eglantine adae763, bb5be44).
 - The fix needs the formula of the console, not these constants.
-- FIXED (2026-11-09): nukualofa sw2-macos e2ea6bab7 "[audio] Give hwopus the console's work buffer sizes" (Ryujinx's
+- FIXED (2026-11-09): nukualofa sw2-macos 8862644ad "[audio] Give hwopus the console's work buffer sizes" (Ryujinx's
   formula, ExEx with no decoder state: 0x1ac0 and 0x1500 for this game). 3 runs of 90 s reach the language menu.
   main and feat/ounce still have the old 0x8000 sizes.
