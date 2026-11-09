@@ -7,6 +7,7 @@
 #                                        local model, then Opus: oc.em_cascata) and keeps them in the entry ("  - opcao:")
 #   decidir.py escolhe MD MNNN K         approach K: the entry goes back to MELHORIAS.md
 #   decidir.py escolhe MD MNNN descartar the entry goes to MELHORIAS-DESCARTADAS.md
+#   decidir.py sugeridas MD              each entry that already has approaches gets the first (recommended) one
 #   decidir.py --teste
 # MD is MELHORIAS.md. The lock is MD.lock, as in melhorias.py and arquiva_melhorias.py.
 import fcntl, os, re, sys, tempfile
@@ -119,6 +120,11 @@ def escolhe(md, mid, k):
         lock.close()
 
 
+def sugeridas(md):
+    """Fernando, 2026-11-09: an entry with approaches already gets the first one, with no question. -> the lines."""
+    return [escolhe(md, i, 1) for i, b in le(md)[1] if any(l.startswith("  - opcao: ") for l in b)]
+
+
 def teste():
     d = tempfile.mkdtemp()
     md = os.path.join(d, "MELHORIAS.md")
@@ -132,6 +138,10 @@ def teste():
     t = open(md).read()
     assert "- **M002**, aberta: dois\n  - arquivo: a.sh\n  - decisao: fazer B\n" in t, t
     assert arquiva_melhorias.arquiva(md) == 0   # the chosen entry stays open in MELHORIAS.md
+    opcoes(md, "M003", ask=lambda u: ["x", "y"])
+    assert sugeridas(md) == ["M003 volta para o MELHORIAS.md com a abordagem: x"] and sugeridas(md) == []
+    assert "- **M003**, aberta: tres\n  - decisao: x\n" in open(md).read()
+    open(arquivo(md), "a").write("- **M003**, aberta: decidir: tres\n")
     opcoes(md, "M003", ask=lambda u: ["x", "y"])
     assert escolhe(md, "M003", "descartar") == "M003 descartada"
     assert "M003**, descartada" in open(os.path.join(d, "MELHORIAS-DESCARTADAS.md")).read()
@@ -147,7 +157,9 @@ if __name__ == "__main__":
         lista(a[1])
     elif len(a) == 3 and a[0] == "opcoes":
         print("\n".join(opcoes(a[1], a[2])))
+    elif len(a) == 2 and a[0] == "sugeridas":
+        print("\n".join(sugeridas(a[1])))
     elif len(a) == 4 and a[0] == "escolhe":
         print(escolhe(a[1], a[2], a[3]))
     else:
-        sys.exit("uso: decidir.py lista MD | opcoes MD MNNN | escolhe MD MNNN K|descartar | --teste")
+        sys.exit("uso: decidir.py lista MD | opcoes MD MNNN | escolhe MD MNNN K|descartar | sugeridas MD | --teste")

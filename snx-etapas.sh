@@ -207,7 +207,10 @@ plataforma() {
                 nums+=("$nc"); contas+=("$c ($nc abertas)")
             done
             # as entradas "decidir" esperam o Fernando (MELHORIAS-DECIDIR.md, decidir.py, 2026-11-06)
-            local decs=() dn dt
+            local decs=() dn dt sug
+            # Fernando, 2026-11-09: as que ja tem abordagens recebem a primeira (a recomendada), sem pergunta
+            sug=$(python3 -I "$HERE/decidir.py" sugeridas "$HERE/MELHORIAS.md")
+            [ -n "$sug" ] && info "$sug"
             while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)
             menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" "Voltar"
             if [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
