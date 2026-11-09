@@ -1389,3 +1389,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:checar se sobra aviso para tentar logo depois do resumo, antes de ler 
   - categoria: Script
+- **M218**, feita (commit db4ceac, pelo pipeline): Quando o objetivo é um aviso, a busca de issues parecidas deve usar o texto do aviso (FP64 float controls, shader not translated), e não o resumo 'no failure logged'.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_130035 (macos)
+  - arquivo: issues.py (antes: issues.py)
+  - revisao de 2026-11-07: o texto do aviso (alvo.txt) ja entra na consulta (issues.py:80-82, 26e2798). Falta tirar o resumo "no failure logged" e descartar dicas sem palavra em comum com o aviso.
+  - evidencia: rodadas/2026-11-05_130035/relatorio.md:9
+  - mudanca: Se a rodada tem um objetivo de aviso, montar a consulta das issues com as palavras do texto do aviso (sem o hash do shader) em vez do resumo da falha. Descartar as dicas que não têm nenhuma palavra em comum com o aviso.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é um aviso, a busca de issues parecidas deve usar o 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: em `issues.py:80`, o teste `re.search(r"\baviso\b", alvo)` nunca dá verdadeiro, porque nenhum script grava a palavra "aviso" no `alvo.txt`. Com isso `aviso` fica sempre `""` e a mudança não faz nada pela entrada. **Por quê:** 1. Só `etapas/auto.sh:343` grava `alvo.txt` com conteúdo: `alvo_a)
