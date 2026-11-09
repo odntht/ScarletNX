@@ -1318,3 +1318,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha 'sem patch' de cada gerador deve dizer a causa: resposta vazia
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:660-663` chama de "erro da chamada" uma resposta que tem blocos `FILE:`/`<<<<<<< OLD`. Só que, quando a API falha, `gen_patch.py` grava outra coisa: `no answer from %s` (`gen_patch.py:356`) ou `no answer from opencode or Opus` (`gen_patch.py:404`). Esse texto não tem bloco,)
+- **M209**, feita (commit f952ad3, pelo pipeline): A linha PROXIMA deve contar os geradores que de fato rodaram na rodada, e não os geradores do nível configurado, porque a rodada chamou só o claude-opus-5-5 e a linha diz que nenhum dos 3 geradores tirou o aviso.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_083819 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o texto fixo "3 geradores" esta em etapas/auto.sh:816, :820, :823 e :827. O nivel 3 tem 1 gerador (lib/experimentos.sh:205).
+  - evidencia: rodadas-ios/2026-11-05_083819/relatorio.md:18
+  - mudanca: Contar as linhas da etapa 7 gravadas nesta rodada (uma por gerador chamado) e usar esse número na mensagem da PROXIMA. Quando o número for menor que o do nível, a linha deve dizer quais geradores não rodaram e por quê.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve contar os geradores que de fato rodaram na rodada
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:633. `chamados` counts each call to `etapa_patch`, not each generator. Level 1 has three local generators, and each one has 2 more samples (`g@0.5`, `g@0.8`, line 593). In a level-1 round where no answer gets to the game, `chamados` can be 9, and the line says "nenhum dos 9 g)
