@@ -1178,3 +1178,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve dizer que o passo N falhou e que a rodada seguint
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:388`. The new PROXIMA line is fixed text. It always says "passo 4" and "o build falhou", and it counts with `$((falhas+1))`. None of those values come from the step that failed. So the line reports the wrong step, cause and count whenever the failing step is not step 4 or di)
+- **M182**, feita (commit 70be1f6, pelo pipeline): O histórico não deve contar uma rodada de feature como mais uma tentativa da mesma falha, porque o passo da feature não tenta corrigir a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070015 (ios)
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario esta em lib/historico.sh:246, e a juncao em diario_junta (:249).
+  - evidencia: rodadas-ios/2026-11-05_070015/relatorio.md:6
+  - mudanca: Marcar no diário as runs que vêm de uma rodada de feature e tirar essas runs da contagem de tentativas. Mostrar as runs de feature numa contagem à parte na mesma linha.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico não deve contar uma rodada de feature como mais uma tentat
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh: the change reads the `feature #` marker from `tentativas.txt` (line ~198: `grep -c 'feature #' "$RUN/tentativas.txt"`), but no script in the diff writes that format, so feature runs are never marked and the separate count will always be 0.)
