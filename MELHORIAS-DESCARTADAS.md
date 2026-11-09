@@ -1182,3 +1182,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:desistir de um aviso e gravá-lo em desistidos depois de n rodadas segu
   - categoria: Script
+- **M239**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: level 3 has only one generator, the Opus (`geradores_do_nivel` at lib/experimentos.sh:205 gives `14` for level 3), and this round called it, so no generator of the level is missing to call again. The ): Só gravar o aviso em desistidos depois que todos os geradores do nível rodaram, porque nesta rodada só o claude-opus-5-5 foi chamado e o aviso já saiu do objetivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134056 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a escrita em desistidos esta em etapas/auto.sh:401-403 e :818-820.
+  - evidencia: rodadas/2026-11-05_134056/relatorio.md:14
+  - mudanca: Antes de escrever a linha em desistidos, contar os geradores do nível que de fato devolveram resultado. Se faltar algum, chamar os que faltam na mesma rodada. Só depois disso gravar o aviso em desistidos.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:só gravar o aviso em desistidos depois que todos os geradores do nível
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. In `etapas/auto.sh:976`, the new check `[ -n "$gfora" ]` is always empty in the case the entry describes, so the warning still goes to desistidos at line 979. **Why it is always empty:** 1. The desistidos branch (lines 973-981) runs only at level 3. At)
