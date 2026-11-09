@@ -72,6 +72,14 @@ def comments(n, updated):
 
 def query(run, target):
     q = []
+    # a warning goal (objetivo.txt "aviso", etapas/auto.sh): only the words of the warning (alvo.txt, words() drops the
+    # shader hash), not the summary "no failure logged". The match needs 2 of these words, so each hint has some
+    p = os.path.join(run, "alvo.txt")
+    o = os.path.join(run, "objetivo.txt")
+    if os.path.exists(o) and open(o, errors="replace").read().strip() == "aviso" and os.path.exists(p):
+        q = words(open(p, errors="replace").read())
+        if q:
+            return set(q)
     scan = os.path.join(run, "scan.json")
     if os.path.exists(scan):
         d = json.load(open(scan))
