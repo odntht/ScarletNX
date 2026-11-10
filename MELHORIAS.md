@@ -1839,3 +1839,13 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
   - prioridade: alta
   - categoria: Script
+- **M698**, aberta: Portar para a sw2-macos nova (origin/main e 5 commits, 99fc15a1e) as 6 probes de probes/switch2/quebradas-2026-11-10/, porque elas não aplicam mais na wt-switch2.
+  - data: 2026-11-10
+  - rodada: nenhuma (sessão do Claude Code, depois da troca de base da sw2-macos)
+  - arquivo: probes/switch2/quebradas-2026-11-10/frame-time.patch, fs-reads.patch, gpu-waits.patch, shaders.patch, vk-allocs.patch, vm-faults.patch
+  - evidencia: a sw2-macos passou a ser origin/main e 5 commits. git apply -3 dessas 6 probes na 99fc15a1e dá conflito (gpu.c, renderer.c, fs.c, compute.c, owned.c, device.c, memory.c, own.c). O caso probes-switch2 do testa-pipeline falhava e desfazia cada melhoria (M423, M426).
+  - mudanca: para cada probe, aplicar na wt-switch2, resolver os conflitos no código novo da main, gerar o patch com git diff e pôr de volta em probes/switch2/. O caso probes-switch2 do testa-pipeline confere que cada uma aplica.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:portar para a sw2-macos nova as 6 probes quebradas
+  - prioridade: alta
+  - categoria: SW2

@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/pipeline.c b/src/nx/gpu/vk/pipeline.c
-index 2f010705d..fecf9f7f8 100644
+index fa8288d53..d70dff290 100644
 --- a/src/nx/gpu/vk/pipeline.c
 +++ b/src/nx/gpu/vk/pipeline.c
-@@ -533,6 +533,42 @@ static int code_same(const ShA* ca, u64 gva, u32 len, u64 qh) {
+@@ -649,6 +649,42 @@ static int code_same(const ShA* ca, u64 gva, u32 len, u64 qh) {
      return code_hash(gva, len, &hash) && hash == qh;
  }
  
@@ -45,7 +45,7 @@ index 2f010705d..fecf9f7f8 100644
  /* for the stats line: pipelines made, the GPU thread's time waiting for new ones, shaders translated and the time
     their translation and modules took (all on the GPU thread) */
  static u64 g_pipes_new, g_sh_new, g_sh_ns;
-@@ -659,7 +695,10 @@ static VkSh* sh_make(const u8* code, u32 mlen, u64 h, int stage, const u32 mask[
+@@ -783,7 +819,10 @@ static VkSh* sh_make(const u8* code, u32 mlen, u64 h, int stage, const u32 mask[
      if (spv) {
          VkShaderModuleCreateInfo mi = {
              .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO, .codeSize = nw * 4, .pCode = spv};
@@ -57,9 +57,9 @@ index 2f010705d..fecf9f7f8 100644
              s->failed = 1;
              snprintf(s->si.first_unsupported, sizeof s->si.first_unsupported, "vkCreateShaderModule failed");
          } else {
-@@ -1238,8 +1277,10 @@ static VkPipeline pipe_create(const Pipe* e, int* hit) {
-                                        .pDynamicState = &dy,
-                                        .layout = e->layout};
+@@ -1428,8 +1467,10 @@ static VkPipeline pipe_create(const Pipe* e, int* hit) {
+         gi.layout = VK_NULL_HANDLE;
+     }
      VkPipeline p = VK_NULL_HANDLE;
 +    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit): pipelines-metal */
      VK_OK(vkCreateGraphicsPipelines(g_vk.dev, g_pcache, 1, &gi, NULL, &p));
@@ -68,7 +68,7 @@ index 2f010705d..fecf9f7f8 100644
      if (*hit) __atomic_add_fetch(e->prewarm ? &g_pf.hits : &g_pipe_hits, 1, __ATOMIC_RELAXED);
      return p;
  }
-@@ -1445,8 +1486,10 @@ static VkPipeline lib_create(const PipeLib* l, int* hit) {
+@@ -1640,8 +1681,10 @@ static VkPipeline lib_create(const PipeLib* l, int* hit) {
          break;
      }
      VkPipeline p = VK_NULL_HANDLE;
@@ -79,7 +79,7 @@ index 2f010705d..fecf9f7f8 100644
      return p;
  }
  /* l's library, made here unless a thread makes it already, then waited for: VK_NULL_HANDLE when it can't be made */
-@@ -1511,8 +1554,10 @@ static VkPipeline gpl_link(const Pipe* e, int lto, int* hit) {
+@@ -1710,8 +1753,10 @@ static VkPipeline gpl_link(const Pipe* e, int lto, int* hit) {
                   (lto ? VK_PIPELINE_CREATE_LINK_TIME_OPTIMIZATION_BIT_EXT : 0),
          .layout = e->layout};
      VkPipeline p = VK_NULL_HANDLE;
@@ -90,7 +90,7 @@ index 2f010705d..fecf9f7f8 100644
      return p;
  }
  /* e's parts, made or waited for, and their fast link: VK_NULL_HANDLE when one can't be made */
-@@ -1750,6 +1795,7 @@ static VkPipeline pipe_wait_here(Pipe* p) {
+@@ -2028,6 +2073,7 @@ static VkPipeline pipe_wait_here(Pipe* p) {
      VkPipeline got = pipe_wait(p, -1);
      gpu_wait_note(NULL, 0);
      __atomic_add_fetch(&g_pipe_wait_ns, plat_ns() - t0, __ATOMIC_RELAXED);
@@ -98,7 +98,7 @@ index 2f010705d..fecf9f7f8 100644
      return got;
  }
  /* k's entry, found or added (NULL with no memory): *found says whether it was there */
-@@ -1850,6 +1896,7 @@ VkPipeline vk_pipeline_resolve(VkPipeline h) {
+@@ -2139,6 +2185,7 @@ VkPipeline vk_pipeline_resolve(VkPipeline h) {
      u64 t0 = plat_ns();
      VkPipeline got = pipe_wait(p, -1);
      __atomic_add_fetch(&g_pipe_wait_ns, plat_ns() - t0, __ATOMIC_RELAXED);
