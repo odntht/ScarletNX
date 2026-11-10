@@ -1610,3 +1610,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando o mesmo erro de configuração do ini aparece N vezes na mesma se
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:271-276. The "validation" only calls `ios_fps` again. `jogar_com_toques` calls the same `ios_fps` at lib/jogar.sh:579, so the round ends the same way and the change does nothing for the entry. **The other reviewer's defect is not real.** - lib/jogar.sh:581-582 writes `$RODADA)
+- **M483**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapas/auto.sh:496 already writes the text of each check problem on the "4. plano" line (`' | '.join(str(x)[:160] for x in c)`), and line 515 does the same for 4r. The report at rodadas-ios-switch2/20): Gravar no relatório o texto completo dos problemas da checagem do plano na linha da etapa 4, para diagnóstico imediato.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:14
+  - mudanca: Incluir na linha do relatório da etapa 4 o texto de cada problema da checagem, não apenas a contagem.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatório o texto completo dos problemas da checagem do plan
+  - categoria: Script
