@@ -1356,3 +1356,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
     O item 1 e o mais urgente. A revisao com contexto novo do ocsr ja esta na M384.
   - feito (2026-11-07, logcls ef9ed36): os itens 1, 2 e 3 (agente sem-tools no opencode.json e no oc.py, modelo sumido pulado no dia, oc-chamadas.tsv com ordena()). O item 4 ficou de fora: o ganho e pequeno e pede guardar o ID da sessao entre processos.
   - decisao: So leitura do ocsr. Anotar em MELHORIAS.md o que o oc.py nao tem (allowlist, artefatos, papeis), uma entrada por item.
+- **M627**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The base-confere case already turns off signing for its draft repo with `git -C "$bc" config commit.gpgsign false` (testa-pipeline.sh:496). The local repo config overrides the global gpgsign, so the c): o caso base-confere do testa-pipeline.sh usa GIT_CONFIG_GLOBAL=/dev/null, como o issue-commit
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: nenhuma (autoteste de 2026-11-07 22:25)
+  - arquivo: testa-pipeline.sh
+  - evidencia: testa-pipeline.sh:493 (base-confere) e :749 (issue-commit)
+  - mudanca: O commit de rascunho do base-confere usa o gpgsign global. Com o 1Password travado (depois de um sono), o caso falha, e o aplica_melhoria.py desfaz toda melhoria por 1 caso com diferenca. A mudanca so vale no repo temporario do teste. Mexe em assinatura, entao espera o OK do Fernando.
+  - chave: sessao:raleigh-627
+  - categoria: Script
+  - decisao: No caso base-confere do testa-pipeline.sh, usar GIT_CONFIG_GLOBAL=/dev/null, como o caso issue-commit.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: em `testa-pipeline.sh:494`, a mudança não resolve nada da entrada. E o `export` vaza para o resto do script. 1. **Não resolve nada da entrada.** - A linha `testa-pipeline.sh:496` já existia antes do diff: `git -C "$bc" config commit.gpgsign false`. - A config local do repo vence a global. E)

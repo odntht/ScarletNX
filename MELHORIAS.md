@@ -2986,16 +2986,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:raleigh-626
   - categoria: Script
   - decisao: No patch-teste.sh, um patch que so adiciona linhas de LOG pula o teste novo e vai direto para o jogo.
-- **M627**, aberta: o caso base-confere do testa-pipeline.sh usa GIT_CONFIG_GLOBAL=/dev/null, como o issue-commit
-  - data: 2026-11-07
-  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
-  - rodada: nenhuma (autoteste de 2026-11-07 22:25)
-  - arquivo: testa-pipeline.sh
-  - evidencia: testa-pipeline.sh:493 (base-confere) e :749 (issue-commit)
-  - mudanca: O commit de rascunho do base-confere usa o gpgsign global. Com o 1Password travado (depois de um sono), o caso falha, e o aplica_melhoria.py desfaz toda melhoria por 1 caso com diferenca. A mudanca so vale no repo temporario do teste. Mexe em assinatura, entao espera o OK do Fernando.
-  - chave: sessao:raleigh-627
-  - categoria: Script
-  - decisao: No caso base-confere do testa-pipeline.sh, usar GIT_CONFIG_GLOBAL=/dev/null, como o caso issue-commit.
+  - tentativas: 2 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:107. `patch_so_log` can call a patch that changes code "LOG only", so `testador_novo` (line 116) skips the new test for that patch. That skip removes an older behavior. I read the awk code and confirm the other reviewer's defect. 1. Line 107 sets `cont = 1` for an adde)
 - **M628**, aberta: rodar de novo M370, M374 e M376 com o revisor novo
   - data: 2026-11-07
   - origem: sessao Claude Code (raleigh, branch ci/cross-path)
