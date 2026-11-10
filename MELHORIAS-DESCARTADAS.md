@@ -2457,3 +2457,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M640**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for an investigation, not a script change: test runs with one option at a time, then a reading of the renderer code. The two named files are a screenshot (PNG) and a log, so nothing in ): Switch 2: depois do fix do hwopus, a imagem do jogo sai muito escura numa janela com as opções padrão, e a causa ainda não está provada.
+  - data: 2026-11-09
+  - rodada: nenhuma (teste do Fernando, janela no Mac, sw2-macos bf77edaa3)
+  - arquivo: experimentos/bit27/tela-escura-2026-11-09.png, experimentos/bit27/janela-2026-11-09.log
+  - evidencia: na captura, a cena e o aparelho aparecem, mas quase pretos. O log dá 465147 draws, 0 pulados, 60 fps e swapchain sRGB. Então nenhum draw falta.
+  - diferenca: os testes do pipeline usam --resolution=0.25 --shadows=0 --anisotropy=0 --docked=0 --fps_limit=15, e neles o Ditto e o menu de idioma saem com a cor certa. A janela usou as opções padrão.
+  - mudanca: rodar o jogo com uma opção padrão de cada vez (resolution, shadows, anisotropy, docked) e achar a opção que escurece a imagem. Depois comparar o caminho dessa opção no renderer (por exemplo, o shadow map ou a escala de resolução) com o que o jogo espera.
+  - origem: sessao do Claude Code (nukualofa)
+  - teste de 2026-11-09: com --shadows=0, a imagem continua escura. A causa não é a opção shadows.
+  - teste de 2026-11-10 (janela, 15 fps, resolution 0.25, shadows 0): uma cena depois do menu de idioma sai quase toda branca (experimentos/bit27/tela-branca-2026-11-10.png). Escura numa cena e branca em outra sugere uma exposição automática errada (o brilho médio da cena, calculado na GPU). Não provado: a cena branca pode ser uma transição.
+  - teste de 2026-11-10: o PR #1524 (mp/oot-fixes-1) sobre a sw2-macos 99fc15a1e dá as mesmas capturas, frame a frame, com o roteiro. Não é a causa. Os commits 214f86443 e 6f6ae9f78 da mp/ounce2 já estão na main ou só filtram mensagens das layers. A pista que falta testar: o log diz 64 texturas num estágio, e o MoltenVK aceita 16.
+  - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
+  - categoria: SW2
+  - prioridade: alta
+  - auditoria: 2026-11-10, resultado errado (imagem escura) em janela com as opcoes padrao; a causa nao esta provada e shadows=0 ja foi excluida (a propria entrada).
+  - tentativas: 1 (a ultima: embedded null byte)
