@@ -1947,6 +1947,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:pular o replanejamento Nb quando a investigação etapa N retorna N cond
   - categoria: Script
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
 - **M499**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A 6b ja so roda quando faltam ou o missing do plano pedem medida (etapas/auto.sh:638, commit 98f59fc) e a 6d so com pcs_needed.py nao vazio (auto.sh:662-665); investigate.py nem decide isso.): A etapa 6b e 6d não devem medir quando a investigação 5 retorna 0 condições e faltam vazio, porque não há dado novo para recolher.
   - data: 2026-11-07
   - rodada: 2026-11-07_053819 (macos)
@@ -2402,6 +2403,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - mudanca: No início de base_main.sh, checar os pré-requisitos do log (pasta existe, dispositivo conectado) antes de instanciar a rodada; se faltarem, abortar sem consumir um slot nem escrever cabeçalho.
   - origem: modelo inception/mercury-3
   - chave: modelo:antes de criar o diretório e o cabeçalho da rodada, validar que a etap
+  - categoria: Script
+- **M655**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - 'PAROU - Ctrl+Esc' e o pedido do proprio usuario (lib/historico.sh:102, etapas/auto.sh:164, 254d74d), nao falha do lab; a regra lab o classificou mal e a mudanca nao diz o que corrigir.): uma etapa falhou por causa do lab, nao do jogo: PAROU: Ctrl+Esc, no fim da etapa 4. A etapa 7 (Gerador) nao comecou.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_133304 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-10_133304/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: ctrl+esc, no fim da etapa N. a etapa N (gerador) nao comecou.
   - categoria: Script
 - **M670**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/patch-teste.sh:185,186,196 contam os testes (ctest -N) em $TOOLS/build/macos antes do build; no $TESTE essa arvore ainda nao tem o teste do patch e um filtro com 0 testes rodaria todos, entao a mudanca nao melhora e a funcao conta_testes nao existe.): conta_testes conta os testes na mesma arvore em que roda ($TESTE)
   - data: 2026-11-10

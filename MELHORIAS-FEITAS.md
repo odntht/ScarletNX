@@ -2505,3 +2505,24 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo inception/mercury-3
   - chave: modelo:quando a rodada para na etapa N no mesmo segundo em que nasce, sem nen
   - categoria: Script
+- **M657**, feita (auditoria de 2026-11-10, sessao Claude Code raleigh, sem commit novo - etapas/auto.sh:692-697 para a rodada com 'os geradores ficam de fora' quando o 4c ainda tem problema na checagem (commit b5126d0, M482); o nivel nao sobe porque o exit e 1, nao 4; plan.py nao deriva o nivel.): Não subir o nível dos geradores nem avançar aos geradores enquanto o plano (mesmo revisto) ainda tiver problema na checagem, porque aqui o nível foi para 2 pelo histórico mas o 4r seguia com 1 problema não resolvido.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_133304 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_133304/relatorio.md:17
+  - mudanca: Antes de derivar o nível pelo histórico e chamar os geradores, conferir se o plano revisto passou na checagem; se não passou, manter o nível atual ou parar a rodada e pedir um plano novo, em vez de escalar o nível com um plano quebrado.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:não subir o nível dos geradores nem avançar aos geradores enquanto o p
+  - categoria: Script
+- **M325**, feita (commit 00e9bf9, pelo pipeline): O recomeco AUTO_FROM=7 morre no set -u porque obj e idnow ficam sem valor
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#4
+  - mudanca: No ramo AUTO_FROM>=7 de etapas/auto.sh (linha ~223-226, depois do cat=...), declarar e dar valor as variaveis que so o ramo else define: local obj; obj=$(cat "$RUN/objetivo.txt" 2>/dev/null || echo falha); idnow=$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" | head -1). Sao lidas sem default em etapas/auto.sh:1129,1138,1144,1151,1158,1166,1173 sob set -u (snx-etapas.sh:5).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-325
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: o recomeço com AUTO_FROM=7 ainda morre no `set -u`. A causa é `DESISTIDOS` sem valor em `etapas/auto.sh:1144` e `etapas/auto.sh:1145`. 1. **Origem.** No ramo normal, `idnow` e `DESISTIDOS` só ganham valor dentro de `historico` (`lib/historico.sh:157` e `lib/historico.sh:162`). O ramo AUTO_F)
+  - prioridade: alta
+  - auditoria: 2026-11-10, etapas/auto.sh:303 declara local obj so no ramo else (linhas 1-6), e idnow vem do diario (lib/historico.sh:157), entao o recomeco AUTO_FROM=7 le obj/idnow vazios em auto.sh:1138; as 2 tentativas falharam por 1 caso do testa-pipeline (base-c
