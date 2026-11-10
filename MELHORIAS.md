@@ -1329,6 +1329,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (nukualofa)
   - teste de 2026-11-09: com --shadows=0, a imagem continua escura. A causa não é a opção shadows.
   - teste de 2026-11-10 (janela, 15 fps, resolution 0.25, shadows 0): uma cena depois do menu de idioma sai quase toda branca (experimentos/bit27/tela-branca-2026-11-10.png). Escura numa cena e branca em outra sugere uma exposição automática errada (o brilho médio da cena, calculado na GPU). Não provado: a cena branca pode ser uma transição.
+  - teste de 2026-11-10: o PR #1524 (mp/oot-fixes-1) sobre a sw2-macos 99fc15a1e dá as mesmas capturas, frame a frame, com o roteiro. Não é a causa. Os commits 214f86443 e 6f6ae9f78 da mp/ounce2 já estão na main ou só filtram mensagens das layers. A pista que falta testar: o log diz 64 texturas num estágio, e o MoltenVK aceita 16.
   - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
   - categoria: SW2
   - prioridade: alta
