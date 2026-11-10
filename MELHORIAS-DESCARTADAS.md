@@ -1620,3 +1620,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando o analista dá unanimidade (N de N modelos) na mesma classe, rea
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `classify.py:334` reads `historico.json`, and no script in the pipeline writes it. 1. **The other reviewer's defect is real.** I searched the repo for `historico.json` and for the `unanimous` key, outside the `.md` files. The only hits are inside the new `check_unanimity` (`classify.py:330-)
+- **M546**, descartada (por Fernando, opcao 3: a sessao Claude Code geneva leu o README em 2026-11-10. O plugin cobre 2 dos 18 provedores de oc.FREE, openrouter e opencode. Os outros 16 nao tem tabela nele, e as perdas de tempo de 2026-11-10 foram timeouts, que nenhuma cota mostra): instalar o plugin opencode-quota no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, oc.py, cota-esgotada.tsv
+  - evidencia: github.com/slkiser/opencode-quota (1.1k, MIT). Mostra a cota e os tokens de cada provedor, sem texto no contexto. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se ele cobre os provedores gratis de oc.FREE. Se cobrir, o oc.py pode ler a cota antes de chamar, e o cota-esgotada.tsv fica so para os que ele nao cobre.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-quota
+  - categoria: Script

@@ -2,18 +2,6 @@
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
 
-- **M546**, aberta: decidir: instalar o plugin opencode-quota no opencode
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: ~/.config/opencode/opencode.json, oc.py, cota-esgotada.tsv
-  - evidencia: github.com/slkiser/opencode-quota (1.1k, MIT). Mostra a cota e os tokens de cada provedor, sem texto no contexto. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Ver se ele cobre os provedores gratis de oc.FREE. Se cobrir, o oc.py pode ler a cota antes de chamar, e o cota-esgotada.tsv fica so para os que ele nao cobre.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-opencode-quota
-  - categoria: Script
-  - opcao: Instale o plugin e integre ao oc.py para ler cota antes de chamar, reduzindo risco de estouro, mas exige validação de compatibilidade com provedores gratuitos.
-  - opcao: Mantenha o cota-esgotada.tsv manual para provedores não cobertos, evitando complexidade, mas perde a automação de alertas proativos.
-  - opcao: Faça a integração manualmente em sessão Claude Code, garantindo ajuste fino, porém consome tempo de desenvolvimento e atenção humana.
 - **M547**, aberta: decidir: instalar o plugin opencode-skillful no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
