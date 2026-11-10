@@ -755,7 +755,6 @@ EOF
         # os geradores locais distintos que voltaram sem patch: com 3 e nenhum patch na rodada, o planejador revisa o
         # plano, e os geradores rodam de novo com o plano revisto, uma vez (rodadas-switch2/2026-11-06_202140/relatorio.md:18)
         local sem_patch="" replano=""
-=======
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
         local geradores

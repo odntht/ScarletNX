@@ -347,6 +347,12 @@ def checks(files):
              if f.endswith(".py") else None)
         if r and r.returncode:
             return "%s: %s" % (f, (r.stderr.strip().split("\n") or ["?"])[-1][:160])
+    # 2026-11-10: the M293 commit (560ac3b) left a "=======" line of a change block in etapas/auto.sh, and bash -n
+    # passes on it. A new line that is only a block marker is a part of the answer, not of the change
+    added = git("diff", "-U0", "--", *files).stdout
+    m = re.search(r"^\+(=======|<<<<<<< ?\w*|>>>>>>> ?\w*)\s*$", added, re.M)
+    if m:
+        return "o patch deixa uma linha de marcador de bloco (%s)" % m.group(1)
     r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
     if r.returncode == 0:
         return None
