@@ -290,15 +290,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M298**, aberta: Gravar na linha de cada gerador o tamanho do prompt e os arquivos de código que ele recebeu, porque três modelos grandes voltaram sem patch em 13 a 37 s e talvez não tenham recebido o código dos 2 lugares do plano.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_204008 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:12
-  - mudanca: Ao montar o prompt, contar os tokens e listar os arquivos e intervalos de linhas enviados. Escrever isso na linha do relatório de cada gerador. Se um lugar do plano não estiver no prompt, avisar na linha antes de chamar o modelo.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:gravar na linha de cada gerador o tamanho do prompt e os arquivos de c
-  - categoria: Script
 - **M299**, aberta: Parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativas aconteceram em poucos minutos sem nenhum patch testado, porque o loop noturno gastou 15 tentativas em cerca de 19 min.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)

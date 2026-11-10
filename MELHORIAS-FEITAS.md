@@ -1821,3 +1821,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar aos geradores do nível novo o que os geradores do nível anterio
   - categoria: Script
+- **M298**, feita (commit ae38933, pelo pipeline): Gravar na linha de cada gerador o tamanho do prompt e os arquivos de código que ele recebeu, porque três modelos grandes voltaram sem patch em 13 a 37 s e talvez não tenham recebido o código dos 2 lugares do plano.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: gen_patch.py, etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:12
+  - mudanca: Ao montar o prompt, contar os tokens e listar os arquivos e intervalos de linhas enviados. Escrever isso na linha do relatório de cada gerador. Se um lugar do plano não estiver no prompt, avisar na linha antes de chamar o modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar na linha de cada gerador o tamanho do prompt e os arquivos de c
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: gen_patch.py:313-326. The `SNX_PASSO` and `SNX_REVISAO` blocks now have 4 spaces of indent, so they sit inside the `else:` of `if goal == "fps":` (line 296). An fps run no longer gets the step prompt or the reviewer's feedback. Also, gen_patch.py:590-594 moved the `patch-reply.md` write ins)
