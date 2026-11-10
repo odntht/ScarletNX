@@ -863,7 +863,12 @@ EOF
                         [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
                         v=$(SNX_NIVEL=$NIVEL SNX_REVISAO_ANTERIOR=$RUN/valida-patch.txt python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
                         rel "7v. revisor nivel $NIVEL, patch revisto do $modelo: $v"
-                        case $v in PROBLEMA*) rel "7v. $modelo: o revisor recusou o patch revisto"; continue ;; esac
+                        case $v in PROBLEMA*)
+                            { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s\n' "$(date '+%H:%M')" "$modelo" "${v#PROBLEMA*: }"
+                              printf 'O patch novo tem de tratar o que a objeção diz que faltou.\n'
+                              python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
+                            rel "7v. $modelo: o revisor recusou o patch revisto"; continue ;;
+                        esac
                     fi ;;
                 esac
             fi
