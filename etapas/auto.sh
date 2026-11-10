@@ -273,7 +273,7 @@ etapa_auto() {
             AUTO_PICK=2 etapa_log
         fi
         novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
-        printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" > "$RUN/relatorio.md"
+        printf '# Rodada automatica %s, %s, %s, base %s, nivel %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$g" "$TARGET" "$(git -C "$SRC" rev-parse --short HEAD)" "$((falhas % 3 + 1))" > "$RUN/relatorio.md"
         rel "1. log da execucao de agora: $(cat "$RUN/fonte.txt")"
         [ -n "$trun" ] && rel "1. o jogo rodou ${trun}s nesta rodada (o app da base)"
         # a espera da etapa 1 (tempos.tsv:762): o iPhone antes do jogo (espera.txt), e o lock e a memoria livre
