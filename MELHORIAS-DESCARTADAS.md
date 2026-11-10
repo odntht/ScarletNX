@@ -1419,3 +1419,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:chamar em paralelo os geradores remotos do nível, porque são três mode
   - categoria: Script
+- **M440**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: already done in etapas/auto.sh:495 and :505, where the lines 4 and 4r now list the text of each check problem (up to 160 characters each), and etapas/auto.sh:501 writes the full list to checagem-plano): A linha do plano (etapa 4) deve incluir os problemas encontrados na checagem com texto suficiente para diagnóstico, em vez de apenas a contagem.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011753 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-07_011753/relatorio.md:7
+  - mudanca: Ao registrar a etapa 4 no relatório, anexar um resumo curto de cada problema de checagem (arquivo ou campo e motivo) ou citar o arquivo onde o detalhe completo foi gravado. Isso permite entender, sem abrir outros arquivos, por que o plano seguiu para revisão.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:a linha do plano (etapa N) deve incluir os problemas encontrados na ch
+  - categoria: Script
