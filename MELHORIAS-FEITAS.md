@@ -1831,3 +1831,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:gravar na linha de cada gerador o tamanho do prompt e os arquivos de c
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: gen_patch.py:313-326. The `SNX_PASSO` and `SNX_REVISAO` blocks now have 4 spaces of indent, so they sit inside the `else:` of `if goal == "fps":` (line 296). An fps run no longer gets the step prompt or the reviewer's feedback. Also, gen_patch.py:590-594 moved the `patch-reply.md` write ins)
+- **M301**, feita (commit 150653d, pelo pipeline): Deixar o gerador responder de forma explícita que o aviso não tem correção no runtime, com o motivo, e gravar essa resposta no diário do aviso, para não contar a volta sem patch do modelo mais forte como uma tentativa que falhou por falta de força.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:12
+  - mudanca: Acrescentar ao prompt do gerador uma resposta válida 'SEM_CORRECAO: <motivo>' para o caso em que o aviso é esperado ou vem do dado do jogo. Quando a resposta começa com esse marcador, gravar o motivo na linha do relatório e no diário da falha com o tipo 'sem correcao', separado de 'sem patch'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:deixar o gerador responder de forma explícita que o aviso não tem corr
+  - categoria: Script
