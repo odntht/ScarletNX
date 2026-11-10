@@ -1495,3 +1495,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:evitar re‑executar o planejador se o plano revisado não introduzir nov
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:421-431. O bloco novo sai com `sys.exit(0)` sempre que já existe um `plano.json` no RUN com os mesmos lugares. Isso pula a nova rodada do planejador que o `etapas/auto.sh` pede com `SNX_REVISAO`, e esse é um comportamento antigo. O defeito apontado pelo outro revisor é real. Conferi)
+- **M457**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The always-on probes go into the step 1 build (etapas/medir.sh:10 `probes_sempre`, etapas/jogo.sh:50) before the plan exists, and etapas/auto.sh:576-583 reads them from that log with no rebuild. Ferna): Capturar apenas as probes necessárias ao plano em vez de todas as probes sempre ligadas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021751 (ios)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_021751/relatorio.md:16
+  - mudanca: Alterar write_probe.py para receber da etapa de planejamento a lista de lugares a investigar e gerar probes somente para esses pontos, descartando as demais linhas de log para reduzir I/O e tempo de coleta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:capturar apenas as probes necessárias ao plano em vez de todas as prob
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py:127-129 removes check 3 of the header (line 13). That check confirmed that the new probe applies and compiles together with each probe of CATEGORY. Now `mine` holds only the probes that touch a plan file. But step 6c (etapas/auto.sh:619) still measures with `AUTO_PROBES="$pro)
