@@ -1950,3 +1950,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:pular a etapa de investigação quando não há condições faltantes.
   - categoria: Script
+- **M462**, feita (commit 3572cec, pelo pipeline): O pipeline deve mandar ao planejador os comandos reais que o jogo enviou (320, 321, 2400, 5) quando o revisor 4v aponta que o plano trata de um comando diferente (cmd 20).
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021428 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_021428/relatorio.md:15
+  - mudanca: Modificar o prompt do planejador para incluir, quando disponível, a objeção do revisor 4v com a lista de comandos não declarados que o log mostra. Adicionar um campo no JSON de entrada do plan.py com os comandos medidos no log da etapa 1.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve mandar ao planejador os comandos reais que o jogo envi
+  - categoria: Script
