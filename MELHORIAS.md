@@ -233,15 +233,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
   - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it as an ordinary command word. The other reviewer's defect is not real. `motivo_sem_lugar` is defined in the same diff, at `e)
-- **M266**, aberta: O analista deve separar uma chamada para o endereço 0 (ponteiro de função nulo) de um código que o recompilador não pegou.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_173625 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:7
-  - mudanca: Antes de chamar os modelos, ler o endereço do fatal. Se o endereço do guest for 0 ou estiver abaixo de uma página, classificar como NULL_CALLBACK_CALL e gravar o lr, em vez de CODE_MISSED_BY_RECOMPILER. Assim o planejador não procura código que falta no pacote AOT.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o analista deve separar uma chamada para o endereço N (ponteiro de fun
-  - categoria: Script
 - **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -3031,4 +3022,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX_FPS_RODADAS (default 3).
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M258:README.md
+  - categoria: Script
+- **M651**, aberta: a documentacao ficou desatualizada: the category list in the system prompt does not include NULL_CALLBACK_CALL
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M266)
+  - arquivo: SYSTEM constant in classify.py
+  - evidencia: commit 2dcd3fe, da M266
+  - mudanca: the category list in the system prompt does not include NULL_CALLBACK_CALL
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M266:SYSTEM constant in classify.py
   - categoria: Script

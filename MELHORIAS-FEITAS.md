@@ -1722,3 +1722,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o Nb responde none porque o relatório do crash só vê os registr
   - categoria: Script
+- **M266**, feita (commit 2dcd3fe, pelo pipeline): O analista deve separar uma chamada para o endereço 0 (ponteiro de função nulo) de um código que o recompilador não pegou.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:7
+  - mudanca: Antes de chamar os modelos, ler o endereço do fatal. Se o endereço do guest for 0 ou estiver abaixo de uma página, classificar como NULL_CALLBACK_CALL e gravar o lr, em vez de CODE_MISSED_BY_RECOMPILER. Assim o planejador não procura código que falta no pacote AOT.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o analista deve separar uma chamada para o endereço N (ponteiro de fun
+  - categoria: Script
