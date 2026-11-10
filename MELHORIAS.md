@@ -898,7 +898,7 @@ sai na proxima vez que ele marca uma.
 - **M487**, aberta: Gravar no diário da falha o resumo de cada uma das 15 tentativas do mesmo dia, para evitar repetição de experimentos.
   - data: 2026-11-07
   - rodada: 2026-11-07_030037 (ios)
-  - arquivo: memoria.py
+  - arquivo: lib/historico.sh, etapas/auto.sh, etapas/jogo.sh (antes: memoria.py)
   - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:7
   - mudanca: Para cada tentativa, gravar no diário: hora, plano usado, geradores chamados, resultado. Agrupar por commit da base.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
@@ -2483,3 +2483,25 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M258:README.md
   - categoria: Script
+- **M652**, aberta: o nivel 2 do gerador usa o kilo-free e os dois modelos do ovh-free, e nao mais o nemotron-3-ultra, o kimi-k3 e o qwen-3.8-max
+  - data: 2026-11-10
+  - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/ranking-modelos-2026-11-10.txt (o gerador do jogo: nemotron-3-ultra 0,8%, kimi-k3 1,0%, qwen-3.8-max 0,8% de MUDOU ou MELHOROU em 366 a 391 tentativas cada. Nas chamadas online: kilo-free 72%, ovh-free/Qwen3.5-397B 86%, ovh-free/gpt-oss-120b 87% de respostas usadas)
+  - mudanca: Em geradores_do_nivel (lib/experimentos.sh:205), o nivel 2 passa de "11 15 16" para "22 23 24" (os numeros da lista MODELOS de etapas/analista-plano.sh: 22 kilo-free/kilo-auto/free, 23 ovh-free/Qwen3.5-397B-A17B, 24 ovh-free/gpt-oss-120b). Em geradores_da_feature, o nivel 3 passa de "14 11" para "14 22". Os comentarios que dao os nomes do nivel 2 (lib/experimentos.sh:202 e etapas/auto.sh, perto da linha 744) mudam junto.
+  - origem: sessao Claude Code (pedido do Fernando, 2026-11-10)
+  - chave: sessao:gerador-nivel2-kilo-ovh
+  - categoria: Script
+  - prioridade: alta
+  - decisao: trocar o nivel 2 pelos modelos online que mais respondem certo (Fernando, 2026-11-10)
+- **M653**, aberta: o gerador local nao roda mais a variante de temperatura 0,8
+  - data: 2026-11-10
+  - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/ranking-modelos-2026-11-10.txt (o gerador do jogo: as variantes a 0,8 de qwen3.8, qwen3.6 e gpt-oss deram 0 MUDOU ou MELHOROU em 778 tentativas, e 98 a 100% sem diff. A 0,5, o qwen3.6 deu 11,9%)
+  - mudanca: Em etapas/auto.sh (perto da linha 765), o padrao de SNX_AMOSTRAS passa de "0.5 0.8" para "0.5". O comentario das 3 respostas de cada gerador local (perto da linha 758) passa a dizer 2 respostas. SNX_AMOSTRAS continua a mudar o padrao.
+  - origem: sessao Claude Code (pedido do Fernando, 2026-11-10)
+  - chave: sessao:gerador-sem-t08
+  - categoria: Script
+  - prioridade: alta
+  - decisao: tirar a temperatura 0,8 (Fernando, 2026-11-10)
