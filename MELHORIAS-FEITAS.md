@@ -1851,3 +1851,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:achar no histórico o primeiro commit da base em que o aviso aparece no
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:214` keeps only old runs whose `alvo.txt` starts with the current warning, so every run it checks already had the warning. The code never finds a "last base without the warning", and it never writes the commit interval. **Why** 1. `etapas/auto.sh:346` writes `alvo.txt` fro)
+- **M303**, feita (commit 60d7e89, pelo pipeline): A linha das issues parecidas deve mostrar o título inteiro de cada issue, e não cortá-lo num número fixo de letras, porque o corte tira as palavras que dizem se a dica serve ao aviso.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:9
+  - mudanca: Tirar o corte do título na montagem da linha de dicas. Se for preciso limitar o tamanho, cortar no fim de uma palavra e marcar o corte com '…'. O título completo deve ir também no texto da dica que vai ao planejador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha das issues parecidas deve mostrar o título inteiro de cada iss
+  - categoria: Script
