@@ -1703,3 +1703,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o prompt dos geradores para o objetivo fps deve dizer que não há falha
   - categoria: Script
+- **M261**, feita (commit f83a627, pelo pipeline): Quando o objetivo é fps, a busca de issues deve procurar por desempenho do jogo e da plataforma, e não pelo resumo da falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:9
+  - mudanca: No objetivo fps, montar a consulta com o id do jogo, a plataforma e termos como fps, lento, stutter, performance. Pular a busca por falha parecida, que com 'no failure logged' não acha nada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é fps, a busca de issues deve procurar por desempenh
+  - categoria: Script
