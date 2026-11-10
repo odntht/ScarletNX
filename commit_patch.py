@@ -97,7 +97,8 @@ else:
     seen = "The game ran with the patch, and the failure changed or went away."
 if len(subject) > 72:
     subject = subject[:69].rstrip() + '..."' if goal == "aviso" else subject[:72]
-verdict = "the warning went away" if result.startswith("MELHOROU") else "the failure changed"
+verdict = ("the warning went away" if goal == "aviso" else "the failure changed") \
+    if result.startswith("MELHOROU") else "the failure changed"
 if "pico do footprint" in result:   # the measure of veredito.py (2026-11-03): the game can still die
     verdict = "the peak footprint before the death of the base fell by 100 MiB or more"
 reviewer = re.search(r"\(([^()]*)\)\s*$", review)
