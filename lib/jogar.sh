@@ -96,7 +96,7 @@ jogar_sim() {
     fi
     # 3. o simulador: ligado, com o app novo e o jogo
     simlab boot "$SIMDEV" >/dev/null 2>&1 || :
-    simlab bootstatus "$SIMDEV" -b >/dev/null 2>&1 || { erro "O simulador $SIMDEV nao ligou."; return 1; }
+    limite 180 simlab bootstatus "$SIMDEV" -b >/dev/null 2>&1 || { erro "O simulador $SIMDEV nao ligou."; printf '%s\n' "o simulador $SIMDEV nao ligou em 180 s" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
     simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
     simlab install "$SIMDEV" "$app" > "$RODADAS/sim-install.txt" 2>&1 ||
         { erro "Nao consegui instalar o app no simulador ($RODADAS/sim-install.txt)."; return 1; }
@@ -245,8 +245,11 @@ jogar_mac() {
     antes_de_pesar "o jogo"
     info "Rodando $gid no Mac por $secs s com $rt..."
     ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
-        nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
-            ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 )
+        limite $((secs + 120)) nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
+            ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 ) || {
+        erro "O jogo estourou o limite de $((secs + 120)) s no Mac"
+        printf '%s\n' "o jogo estourou o limite de $((secs + 120)) s no Mac" > "$HOME/snx-lab/iphone/runs/.parou"
+    }
     cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
@@ -456,7 +459,7 @@ ios_fps() {
 LDV=com.jkcoxson.LocalDevVPN
 ios_vpn() {
     local out t="$HOME/snx-lab/lab/ios-ui/device-test.sh" log="$HOME/snx-lab/lab/ios-ui/device/last.log"
-    out=$(UDID=$UDID "$t" "has|$LDV|Connected to|5" 2>&1)
+    out=$(UDID=$UDID limite 180 "$t" "has|$LDV|Connected to|5" 2>&1)
     if grep -qiE 'Unable to Install|profile has expired|Missing test product' "$log" 2>/dev/null; then
         if grep -q 'profile has expired' "$log"; then
             IOS_PAROU="o runner de UI nao instala no iPhone: o perfil de provisionamento expirou (assine o runner de novo)"
@@ -469,7 +472,7 @@ ios_vpn() {
     fi
     case $out in *"has Connected to yes"*) return 0 ;; esac
     # o pior Connect das 5 medicoes de 2026-10-30 levou 12 s: 6 s de espera e ate 10 s de checagem
-    out=$(UDID=$UDID "$t" "tapif|$LDV|Connect|3;wait|6;has|$LDV|Connected to|10" 2>&1)
+    out=$(UDID=$UDID limite 180 "$t" "tapif|$LDV|Connect|3;wait|6;has|$LDV|Connected to|10" 2>&1)
     case $out in *"has Connected to yes"*) info "iPhone: o LocalDevVPN estava desligado, e o pipeline o ligou"; return 0 ;; esac
     IOS_PAROU="o LocalDevVPN esta desligado no iPhone, e o toque em Connect nao o ligou. Ligue o LocalDevVPN e rode de novo"
     return 1
@@ -654,7 +657,7 @@ jogar_com_toques() {
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
     # levou 4 s numa vez e quase 60 s em outra, e os toques de 10 s depois cairam no StikDebug
-    UDID=$UDID "$HOME/snx-lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX" \
+    UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX" \
         > "$dir/ui.log" 2>&1
     # Fernando, 2026-10-30: os piores tempos das 5 medicoes como piso. O menu levou de 4 a 6 s depois do toque no JIT:
     # o script espera 6 s antes da primeira captura, e depois o menu (2 capturas seguidas), por ate 120 s
@@ -664,7 +667,7 @@ jogar_com_toques() {
         printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$HOME/snx-lab/iphone/runs/.parou"
         return 1
     fi
-    UDID=$UDID "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
+    UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
         "at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
     fi
     t0=$(date +%s)
@@ -763,7 +766,7 @@ jogar_com_toques() {
     if [ -n "$morre" ] && command -v idevicecrashreport >/dev/null; then
         local jt; jt=$(mktemp -d)
         sleep 5   # iOS writes the report some seconds after the kill
-        idevicecrashreport $(rede) -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
+        limite 60 idevicecrashreport $(rede) -u "$UDID" -k -f JetsamEvent "$jt" >/dev/null 2>&1 || :
         find "$jt" -type f -name 'JetsamEvent-*.ips' -newer "$dir/.inicio" -exec grep -l -a -i "$nome" {} + 2>/dev/null |
             while read -r f; do mkdir -p "$dir/jetsam"; cp "$f" "$dir/jetsam/"; done
         rm -rf "$jt"
