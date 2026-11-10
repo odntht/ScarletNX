@@ -668,7 +668,9 @@ EOF
         AUTO_PICK=1 etapa_plano
         rel "4b. plano com os valores: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
         # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
-        local v
+        # plano_obj: o 4v deu PROBLEMA e o 4v2 nao deu OK (sem resposta, SEM PROVA): a linha PROXIMA culpa o plano, e nao
+        # os geradores (rodadas-switch2/2026-11-07_030020/relatorio.md:20)
+        local v plano_obj=""
         if [ -n "${VALIDA_OC:-}" ]; then
             painel 4 "o revisor (nivel $NIVEL) confere o plano"
             [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
@@ -682,6 +684,7 @@ EOF
                 python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt" || :
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
                 rel "4v2. revisor nivel $NIVEL, plano: $v"
+                case $v in OK*) ;; *) plano_obj=$(printf '%s' "${v:-sem resposta do revisor}" | cut -c1-120) ;; esac
                 case $v in PROBLEMA*) rel "PAROU: o revisor recusou o plano revisto (4v2)"; exit 1 ;; esac ;;
             esac
             # M227: um SEM PROVA que duvida que um objeto do runtime exista. validate_step.py procurou os nomes em src/
@@ -1146,10 +1149,16 @@ EOF
                     fi
                     rel "PROXIMA: fps da base ${fpsb:-?} fps, $nojogo_n patch(es) testado(s) no jogo. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
                 fi
+                if [ "$obj" = falha ] && [ -n "${plano_obj:-}" ]; then
+                    rel "PROXIMA: o plano tem objecoes nao resolvidas (4v deu PROBLEMA, 4v2: $plano_obj, valida-plan.txt). A falha nao mudou com este plano. Modo ate corrigir: a rodada seguinte pede um plano novo, com estas tentativas no historico."; exit 4
+                fi
                 rel "PROXIMA: o(s) $nrod gerador(es) que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
             fi
             # a escala vale tambem fora do modo ate corrigir: os niveis 2 e 3 rodam so quando o de antes falhou
             if [ "${NIVEL:-1}" -lt 3 ]; then
+                if [ "$obj" = falha ] && [ -n "${plano_obj:-}" ]; then
+                    rel "PROXIMA: o plano tem objecoes nao resolvidas (4v deu PROBLEMA, 4v2: $plano_obj, valida-plan.txt). A falha nao mudou com este plano. A rodada seguinte pede um plano novo, no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                fi
                 rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao mudaram a falha.$gfora A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             rel "FIM: nenhum dos 3 geradores mudou a falha. A investigacao e os valores ficam para uma pessoa."; exit 1
