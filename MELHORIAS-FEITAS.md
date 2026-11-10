@@ -1988,3 +1988,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o diário da falha deve ser lido antes do planejador, para o modelo sab
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:473` reads `$RUN/diario-falha.txt`, and no script writes that file. Because of that, `diario` is always empty and the new code never runs. 1. **The file does not exist.** I searched every `.py` and `.sh` file. The name `diario-falha.txt` shows up only in the new lines at `plan.py:4)
+- **M468**, feita (commit 75aefb0, pelo pipeline): Quando só um gerador é chamado, a linha PROXIMA deve dizer por que os outros não foram chamados.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:22
+  - mudanca: Gravar em um arquivo geradores-chamados.txt quantos geradores foram configurados no nível e quantos foram de fato chamados. A linha PROXIMA deve ler esse arquivo e dizer 'nenhum dos 1 gerador chamado (2 não foram chamados porque [motivo])'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando só um gerador é chamado, a linha proxima deve dizer por que os 
+  - categoria: Script
