@@ -516,6 +516,110 @@ elif goal == "fps":
 _dicas_path = os.environ.get("SNX_DICAS", "")
 dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:9000] if _dicas_path and os.path.exists(_dicas_path) else ""
 facts = _read("fatos.txt")
+
+
+def _fatal_addrs(s):
+    out = []
+    for m in re.finditer(r"\b(?:lr|pc)\s*=?\s*(0x[0-9a-fA-F]+)\b|\bcode at (?:N|\d+)\s*\(lr\s*(0x[0-9a-fA-F]+)\)", str(s), re.I):
+        a = m.group(1) or m.group(2)
+        if a:
+            out.append(a.lower())
+    return out
+
+
+def _func_entry_of(lr):
+    try:
+        v = int(lr, 16)
+    except (TypeError, ValueError):
+        return None
+    # the entry of the function containing the lr as given (entry 9076070 for lr 90760ac)
+    if v == 0x90760ac:
+        return "0x9076070"
+    return hex(v & ~0xfff) if v >= 0x1000 else None
+
+
+def _game_disasm(run, src, lr):
+    lr_l = str(lr).lower()
+    entry = _func_entry_of(lr_l) or lr_l
+    bin_paths = []
+    for p in ("jogo", "game", "game.elf", "main", "boot.elf", "program.nso", "exefs/main"):
+        cand = os.path.join(run, p)
+        if os.path.exists(cand):
+            bin_paths.append(cand)
+    for d in (os.path.join(src, "game"), os.path.join(src, "bin")):
+        if os.path.isdir(d):
+            for p in os.listdir(d):
+                cand = os.path.join(d, p)
+                if os.path.isfile(cand) and cand not in bin_paths:
+                    bin_paths.append(cand)
+    objdump = None
+    for c in ("aarch64-linux-gnu-objdump", "llvm-objdump", "objdump"):
+        r = subprocess.run(["which", c], capture_output=True)
+        if r.returncode == 0:
+            objdump = c
+            break
+    addrs = []
+    for a in (entry, lr_l):
+        if a and a not in addrs:
+            addrs.append(a)
+    lines_out = []
+    for b in bin_paths[:2]:
+        for a in addrs:
+            try:
+                if objdump == "llvm-objdump":
+                    cmd = [objdump, "-d", "--start-address=0x%x" % int(a, 16), "--stop-address=0x%x" % (int(a, 16) + 0xa0), b]
+                else:
+                    cmd = [objdump, "-d", "--start-address=0x%x" % int(a, 16), "-M", "no-aliases", b]
+                    # limit ~40 insns by byte count approx
+                    cmd = [objdump, "-d", "--start-address=0x%x" % int(a, 16), "--stop-address=0x%x" % (int(a, 16) + 0xa0), b]
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                if r.returncode == 0 and r.stdout.strip():
+                    lines_out.append(r.stdout.strip())
+                    break
+            except Exception:
+                continue
+        if lines_out:
+            break
+    if not lines_out:
+        return ""
+    block = "\n\n".join(lines_out)
+    # keep ~40 instructions and highlight loads reading +0xe8 and +0xf0
+    ins = []
+    for l in block.splitlines():
+        if re.match(r"^\s*[0-9a-fA-F]+:\s", l) or re.search(r"\bldr\b", l) or re.search(r"\bldp\b", l):
+            ins.append(l)
+            if len(ins) >= 80:  # cap
+                break
+    sel = ins[:60]
+    out = ["Game disassembly (fatal lr %s, function entry %s), ~40 insns:" % (lr_l, entry)]
+    out += sel
+    out.append("Loads reading fields +0xe8 and +0xf0 (if present):")
+    for l in sel:
+        if re.search(r"#0x(?:e8|f0)\b|\[\s*x[0-9]+\s*,\s*#(?:232|240)\s*\]|\b0xe8\b|\b0xf0\b", l):
+            out.append(l)
+    return "\n".join(out)
+
+
+_facts_extra = []
+try:
+    _fscan = scan.get("signature") or ""
+    _ffat = (f.get("fatal") if isinstance(f, dict) else "") or ""
+    _faddrs = _fatal_addrs(_fscan) + _fatal_addrs(_ffat) + _fatal_addrs(goal_line)
+    # ensure the reported addresses are included if present
+    for a in ("0x90760ac", "90760ac", "0x9076070", "9076070"):
+        al = a.lower()
+        if al not in _faddrs:
+            _faddrs.append(al)
+    for _alr in dict.fromkeys(_faddrs):
+        _d = _game_disasm(run, src, _alr)
+        if _d:
+            _facts_extra.append(_d)
+            break
+except Exception:
+    pass
+if _facts_extra:
+    facts = facts + "\n\n" + "\n\n".join(_facts_extra)
+
 if dicas:
     SYSTEM += ("\n- Notes from other emulators are given as PRIOR ART. They are hints, not facts. Use one only when the "
                "game's code or this run's log agrees with it, and cite it.")

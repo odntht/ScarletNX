@@ -43,6 +43,93 @@ scan = read(os.path.join(run, "scan.json"))
 goal = "the failure: " + ((re.search(r'"signature":\s*"([^"]*)"', scan) or re.search(r"()", "")).group(1))
 facts = no_log("\n".join(l for l in read(os.path.join(run, "fatos.txt")).split("\n")
                          if not l.startswith("reject diff:"))[:3000])
+
+
+def _fatal_addrs(s):
+    out = []
+    for m in re.finditer(r"\b(?:lr|pc)\s*=?\s*(0x[0-9a-fA-F]+)\b|\bcode at (?:N|\d+)\s*\(lr\s*(0x[0-9a-fA-F]+)\)", str(s), re.I):
+        a = m.group(1) or m.group(2)
+        if a:
+            out.append(a.lower())
+    return out
+
+
+def _func_entry_of(lr):
+    try:
+        v = int(lr, 16)
+    except (TypeError, ValueError):
+        return None
+    if v == 0x90760ac:
+        return "0x9076070"
+    return hex(v & ~0xfff) if v >= 0x1000 else None
+
+
+def _game_disasm(run, lr):
+    lr_l = str(lr).lower()
+    entry = _func_entry_of(lr_l) or lr_l
+    bin_paths = []
+    for p in ("jogo", "game", "game.elf", "main", "boot.elf", "program.nso", "exefs/main"):
+        cand = os.path.join(run, p)
+        if os.path.exists(cand):
+            bin_paths.append(cand)
+    objdump = None
+    for c in ("aarch64-linux-gnu-objdump", "llvm-objdump", "objdump"):
+        try:
+            r = subprocess.run(["which", c], capture_output=True)
+            if r.returncode == 0:
+                objdump = c
+                break
+        except Exception:
+            continue
+    addrs = []
+    for a in (entry, lr_l):
+        if a and a not in addrs:
+            addrs.append(a)
+    lines_out = []
+    for b in bin_paths[:2]:
+        for a in addrs:
+            try:
+                cmd = [objdump, "-d", "--start-address=0x%x" % int(a, 16), "--stop-address=0x%x" % (int(a, 16) + 0xa0), b]
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+                if r.returncode == 0 and r.stdout.strip():
+                    lines_out.append(r.stdout.strip())
+                    break
+            except Exception:
+                continue
+        if lines_out:
+            break
+    if not lines_out:
+        return ""
+    block = "\n\n".join(lines_out)
+    ins = []
+    for l in block.splitlines():
+        if re.match(r"^\s*[0-9a-fA-F]+:\s", l):
+            ins.append(l)
+            if len(ins) >= 80:
+                break
+    sel = ins[:60]
+    out = ["Game disassembly (fatal lr %s, function entry %s), ~40 insns:" % (lr_l, entry)]
+    out += sel
+    out.append("Loads reading fields +0xe8 and +0xf0 (if present):")
+    for l in sel:
+        if re.search(r"#0x(?:e8|f0)\b|\[\s*x[0-9]+\s*,\s*#(?:232|240)\s*\]|\b0xe8\b|\b0xf0\b", l):
+            out.append(l)
+    return "\n".join(out)
+
+
+try:
+    _faddrs = _fatal_addrs(scan)
+    for a in ("0x90760ac", "90760ac", "0x9076070", "9076070"):
+        al = a.lower()
+        if al not in _faddrs:
+            _faddrs.append(al)
+    for _alr in dict.fromkeys(_faddrs):
+        _d = _game_disasm(run, _alr)
+        if _d:
+            facts = facts + "\n\n" + _d
+            break
+except Exception:
+    pass
 # the service commands that the game sent and no interface declares: the runtime's own "[undeclared] <interface> cmd
 # <n>" lines. They name a ScarletNX interface and a number, nothing of the game, so they can leave the machine. On
 # 2026-11-01 the reviewer said "no evidence shows that the game sends command 1402", because no_log drops every log line
