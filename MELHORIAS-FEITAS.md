@@ -1663,3 +1663,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:egm-375
   - categoria: Script
   - decisao: Refatorar commit_patch.py para separar objetivo (aviso vs falha) e modelo, com testes de regressao; risco medio e custo de 1-2 dias.
+- **M257**, feita (commit 06a8704, pelo pipeline): O valor de fps da base deve vir da média de mais de uma run, com o desvio entre as runs, para a rodada saber que ganho de fps é sinal e que ganho é ruído.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: etapas/auto.sh (antes: eval.py)
+  - revisao de 2026-11-07: como a M256. As etapas 5 e 6 so rodam com falha (etapas/auto.sh:410).
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:7
+  - mudanca: Rodar o app da base pelo menos 3 vezes quando o objetivo é fps e gravar a média e o desvio padrão. A linha do objetivo deve mostrar os dois valores, e o veredito só aceita um ganho de fps maior que duas vezes o desvio.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o valor de fps da base deve vir da média de mais de uma run, com o des
+  - categoria: Script
