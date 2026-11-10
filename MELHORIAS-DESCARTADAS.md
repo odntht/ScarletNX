@@ -1515,3 +1515,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:interromper a geração de patches quando o plano tem problemas de checa
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:989-990. The change only sets `plan["invalido"] = True`, and no script reads the `invalido` field, so nothing stops investigation or patch generation. The change does nothing for the entry. 1. **The other reviewer's defect is not real.** plan.py ends at line 992, so there is no line)
+- **M459**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change already exists in etapas/auto.sh:668-676, not in decidir.py: after 4v PROBLEMA, the planner runs again (4c), the plan gets the check and the reviewer again (4v2), and a PROBLEMA in 4v2 stop): Quando o revisor 4v aponta PROBLEMA no plano, a rodada deve bloquear os geradores até que um plano revisado passe pela checagem, porque 9 geradores rodaram com um plano que o 4v rejeitou.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021428 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_021428/relatorio.md:15
+  - mudanca: Adicionar uma checagem que impede a chamada dos geradores (etapa 7) quando o status do revisor 4v for PROBLEMA. O fluxo deve voltar para o planejador (4c) até que o plano receba APROVA ou que um limite de tentativas seja atingido.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o revisor Nv aponta problema no plano, a rodada deve bloquear o
+  - categoria: Script
