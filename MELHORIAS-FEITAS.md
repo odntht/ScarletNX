@@ -1922,3 +1922,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando a checagem do plano inicial (etapa N) encontra problemas, a rod
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. It writes `$RUN/check.txt` at `plan.py:988`, but no script reads that file. - **Nothing reads `check.txt`.** I searched all `.py` and `.sh` files. The only reference to `check.txt` is the new write at `plan.py:988`. `auto.sh`, `analista-plano.sh` and `)
+- **M443**, feita (commit f26777c, pelo pipeline): O pipeline deve parar a rodada depois de 3 rodadas seguidas com o mesmo resultado (nenhum gerador devolve patch) para o mesmo aviso/falha.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_015033 (macos)
+  - arquivo: etapas/auto.sh (antes: noite.sh)
+  - evidencia: rodadas-switch2/2026-11-07_015033/relatorio.md:20
+  - mudanca: Adicionar um contador de rodadas consecutivas sem patch por falha. Após 3 rodadas seguidas com 'nenhum gerador mudou a falha', marcar a falha como desistida e passar ao próximo jogo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve parar a rodada depois de N rodadas seguidas com o mesm
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: em `noite.sh:45` o grep procura `'nenhum gerador mudou a falha'`, e nenhum script imprime esse texto. A condição nunca é verdadeira, então o contador nunca sobe e a mudança não faz nada pela entrada. **O que conferi** 1. Procurei `gerador mudou` em todos os arquivos que não são `.md`. O úni)
