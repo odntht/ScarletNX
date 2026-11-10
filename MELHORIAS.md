@@ -1981,26 +1981,6 @@ sai na proxima vez que ele marca uma.
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Reordenar o pipeline para executar o 7v após build e ctest, uma vez no patch final; baixo custo e baixo risco.
   - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:936-953`. The 7v-revised patch no longer gets the 8a, 8t and 8n recovery that it got before. A revised patch that those steps could fix is now dropped. **The other reviewer's claim is not real.** The new 7v block exports `SNX_REVISAO=$RUN/valida-patch.txt` at line 925, and `)
-- **M356**, aberta: As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: plan.py, investigate.py, gen_patch.py, write_probe.py, write_test.py, review_patch.py, validate_step.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4
-  - mudanca: Uma checagem no inicio de cada script. write_probe.py confere a worktree SNX_GENCHECK. Diff vazio sai com 2.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-356
-  - categoria: Script
-  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
-- **M358**, aberta: Os limites de tempo das etapas com modelo estao espalhados e se contradizem, e oc.ask pode passar pelos 57 modelos sem teto
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: oc.py, gen_patch.py, plan.py, critic.py, investigate.py, write_test.py, write_probe.py, review_patch.py, validate_step.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8
-  - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e um limite de etapa (SIGALRM) em plan.py e investigate.py.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-358
-  - categoria: Script
-  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
 - **M389**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -2012,50 +1992,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
-- **M391**, aberta: Logica copiada nos scripts de shell: pasta mais nova, resume_log, abi_de, conta_testes, pr_pula, o bloco por jogo dos testar-*.sh e o disco
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh, etapas/patch-teste.sh, testar-*.sh
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11
-  - mudanca: Um helper para cada um (ultima_run, resume_log, abi_de, conta_testes com $TESTE, pr_pula, lib/passada.sh com roda_jogo e disco_ok).
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-391
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
-- **M392**, aberta: Logica copiada nos scripts de Python: a cascata online, local e Opus com JSON (6 vezes), o leitor de arquivo, SNX_DICAS, SNX_REVISAO e o filtro do jogo
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: oc.py, plan.py, investigate.py, critic.py, write_test.py, gen_patch.py, review_patch.py, validate_step.py, write_probe.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10
-  - mudanca: oc.em_cascata com think, format, num_predict e keep_alive, jsonfix.shape, e ler, objetivo, dicas, revisao e para_fora em oc.py. O SNX_REVISAO entra duas vezes no gen_patch.py com SNX_FILTRA_JOGO=1.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-392
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
-- **M393**, aberta: Comentarios e mensagens que nao batem com o codigo (passos, modelos, fps, opcao do menu, trava pesada)
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/patch-teste.sh, commit_patch.py, aplica_melhoria.py, lib/config.sh, testar-iphone.sh, testar-teorias.sh, etapas/auto.sh, gen_patch.py, validate_step.py, critic.py, etapas/analista-plano.sh, README.md, hang_scan.py, sistema_ios.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7
-  - mudanca: Corrigir cada um no lugar (a lista esta nos relatorios A, B, C e D de codebase).
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-393
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
-- **M394**, aberta: Codigo morto: variaveis e imports sem uso, um laco que nunca repete, paradas global
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh, classify.py, lib/experimentos.sh, etapas/medir.sh, lib/menu.sh, etapas/auto.sh, critic.py, review_patch.py, write_test.py, plan.py, validate_step.py, gen_patch.py, issues.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12
-  - mudanca: Apagar (a lista esta nos relatorios B e C de codebase e no A, item 12). paradas vira local.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-394
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
 - **M395**, aberta: no macOS, LSSupportsGameMode false no Info.plist: com o Game Mode, o macOS segurou a GPU a 338 MHz (924 MHz sem ele)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -2483,3 +2419,378 @@ sai na proxima vez que ele marca uma.
   - chave: doc:M487:lib/historico.sh
   - categoria: Script
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
+- **M658**, aberta: plan.py e investigate.py conferem os arquivos de entrada no inicio
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Hoje plan.py:118-120,371 e investigate.py:16 abrem as entradas sem conferir. Com a mudanca, um arquivo que falta sai com 2 e uma linha que diz qual.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-658
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M659**, aberta: gen_patch.py e write_test.py conferem os arquivos de entrada no inicio
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: gen_patch.py, write_test.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Hoje gen_patch.py:95-96,109 e write_test.py:39 abrem as entradas sem conferir. Com a mudanca, um arquivo que falta sai com 2 e uma linha que diz qual.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-659
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M660**, aberta: write_probe.py confere as entradas e a worktree SNX_GENCHECK
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Hoje write_probe.py:86 abre as entradas sem conferir, e :85 nunca confere a worktree SNX_GENCHECK (3 tentativas perdidas). Com a mudanca, os dois saem com 2 no inicio.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-660
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M661**, aberta: review_patch.py e validate_step.py saem com 2 num diff vazio
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Hoje review_patch.py:24 e validate_step.py:77 revisam um diff vazio. Com a mudanca, um diff vazio sai com 2 antes de chamar um modelo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-661
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M662**, aberta: um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e o tempo que resta passa ao ask_fora. Hoje gen_patch.py:19 (900 s) dispara antes do Opus e :364 usa 1800. Primeira parte: as outras entradas da M358 usam estas constantes.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-662
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M663**, aberta: plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Hoje plan.py nao tem limite total (plan.py:575,578,588,619,678). Com a mudanca, um SIGALRM com a constante de oc.py limita cada etapa. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-663
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M664**, aberta: critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: critic.py, memoria_mac.py, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Hoje critic.py:139-145, memoria_mac.py:18,21 (2x300) e analista-plano.sh:143 tem limites proprios. Com a mudanca, eles usam as constantes de oc.py. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-664
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M665**, aberta: write_test.py e write_probe.py usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: write_test.py, write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Trocar um limite de tempo proprio pelas constantes de oc.py. O relatorio nao da a linha: se nao houver limite proprio, nada muda. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-665
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M666**, aberta: review_patch.py e validate_step.py usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Trocar um limite de tempo proprio pelas constantes de oc.py. O relatorio nao da a linha: se nao houver limite proprio, nada muda. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-666
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M667**, aberta: ultima_run e resume_log ficam uma vez so em lib/historico.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje ultima_run esta em historico.sh:491,493, teoria.sh:446,475 e pr.sh:84,88, e resume_log em historico.sh:498-500, teoria.sh:487-489 e pr.sh:37-40. Com a mudanca, as duas funcoes ficam em historico.sh e os outros chamam.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-667
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M668**, aberta: testa-pipeline.sh usa o resume_log de lib/historico.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje testa-pipeline.sh:58-61 tem uma copia do resume_log. Depende da entrada de ultima_run e resume_log da M391.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-668
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M669**, aberta: abi_de, teo_guarda_base_mac e pr_pula viram uma funcao cada
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/teoria.sh, etapas/pr.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje abi_de se repete em teoria.sh:188,206,214,313, teo_guarda_base_mac em teoria.sh:265-269,334-338 e pr_pula 6 vezes em pr.sh. Com a mudanca, uma funcao local para cada um.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-669
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M670**, aberta: conta_testes conta os testes na mesma arvore em que roda ($TESTE)
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje conta_testes (patch-teste.sh:175,176,186) conta em TOOLS e roda em TESTE. Com a mudanca, conta com $TESTE.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-670
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M671**, aberta: roda_jogo e disco_ok ficam em base_main.sh, para o macOS e o simulador
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: base_main.sh, testar-macos.sh, testar-simulador.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
+  - mudanca: Hoje o bloco por jogo esta em testar-macos.sh:82-93 e testar-simulador.sh:68-79, e o disco em testar-macos.sh:68-76 e testar-simulador.sh:59-65. Com a mudanca, roda_jogo e disco_ok ficam em base_main.sh, que os testar-*.sh ja carregam (no lugar do lib/passada.sh da M391, que o pipeline nao cria). testar-macos.sh:17 usa LAB_HOME no lugar do caminho fixo do SW2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-671
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M672**, aberta: testar-iphone.sh usa o roda_jogo de base_main.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: testar-iphone.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
+  - mudanca: Hoje testar-iphone.sh:84-96 tem uma copia do bloco por jogo, com diferencas. Depende da entrada de roda_jogo e disco_ok da M391.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-672
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M673**, aberta: oc.em_cascata aceita think, format, num_predict e keep_alive, e o plan.py usa ela
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, jsonfix.py, plan.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: oc.em_cascata ganha think, format (com nova tentativa no 501), num_predict e keep_alive, e jsonfix.shape. plan.py:537-570 troca a sua cascata por ela. Primeira parte: as outras cascatas da M392 dependem desta.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-673
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M674**, aberta: investigate.py e critic.py usam oc.em_cascata
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: investigate.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Hoje investigate.py:185-209 e critic.py:96-125,214-243 montam a cascata com JSON. Depende da entrada de oc.em_cascata da M392.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-674
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M675**, aberta: write_test.py e gen_patch.py usam oc.em_cascata
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: write_test.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Hoje write_test.py:93-101 e gen_patch.py:333-382,399-414 montam a cascata com JSON. Depende da entrada de oc.em_cascata da M392.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-675
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M676**, aberta: ler, objetivo, dicas, revisao e para_fora ficam em oc.py, e o gen_patch.py le o SNX_REVISAO uma vez
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Os helpers ler, objetivo, dicas, revisao e para_fora vao para oc.py. gen_patch.py passa a usar eles, e o SNX_REVISAO nao entra mais duas vezes com SNX_FILTRA_JOGO=1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-676
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M677**, aberta: plan.py e validate_step.py leem SNX_DICAS e SNX_REVISAO pelos helpers de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Trocar a leitura propria de SNX_DICAS e SNX_REVISAO pelos helpers de oc.py. Depende da entrada de ler, objetivo, dicas, revisao e para_fora da M392.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-677
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M678**, aberta: write_probe.py e review_patch.py usam o filtro do jogo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: write_probe.py, review_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Trocar o filtro proprio do SNX_FILTRA_JOGO pelo para_fora de oc.py. Depende da entrada de ler, objetivo, dicas, revisao e para_fora da M392.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-678
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M679**, aberta: os comentarios da trava pesada e do TOOLS batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/config.sh, lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir os comentarios da trava pesada (config.sh:69-70, menu.sh:111-112) e o TOOLS "sempre wt-main" (config.sh:119).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-679
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M680**, aberta: os comentarios do fps do iPhone e da opcao do menu batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: testar-iphone.sh, testar-teorias.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: testar-iphone.sh:3-4 diz fps 15, e o padrao real e 10. testar-teorias.sh:2 diz opcao 7, e a opcao e 8.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-680
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M681**, aberta: os comentarios da escada de modelos batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/auto.sh, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir a escada de modelos nos comentarios de auto.sh:25,177-178,181, e conferir a mesma descricao no analista-plano.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-681
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M682**, aberta: comentarios velhos no gen_patch.py, validate_step.py e critic.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: gen_patch.py, validate_step.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7 (linhas do commit f46b1ee)
+  - mudanca: Corrigir gen_patch.py:13-18 (grupos de processo), validate_step.py:133 (as lentes rodam juntas) e critic.py:235.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-682
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M683**, aberta: as mensagens do commit e do patch-teste.sh dizem o que aconteceu
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: commit_patch.py, etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/D-patch-readiness.md#7, #9 (linhas do commit f46b1ee)
+  - mudanca: commit_patch.py:98,106-107 diz "o aviso sumiu" para qualquer MELHOROU, e "o modelo local escreveu / o opencode revisou" nos niveis 2-3: veredito pelo objetivo, texto neutro. patch-teste.sh:75 diz "etapa 4" para o passo 7.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-683
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M684**, aberta: comentarios velhos no hang_scan.py, sistema_ios.py e ios_sem_jit.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: hang_scan.py, sistema_ios.py, ios_sem_jit.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir hang_scan.py:5,47, sistema_ios.py:10 e ios_sem_jit.sh:31.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-684
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M685**, aberta: comentarios velhos no jogar.sh, jogo.sh e medir.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, etapas/jogo.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir jogar.sh:4,872-874, jogo.sh:151 (o README:26 diz outra coisa) e medir.sh:216.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-685
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M686**, aberta: decidir: os comentarios velhos que o pipeline nao edita: README.md, aplica_melhoria.py e ~/snx-lab/iphone/common.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10, B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: O pipeline nao edita .md, o aplica_melhoria.py nem arquivo fora do logcls. README:44 (trava pesada), README:26-27 (jogo.sh, "both critics"), os comentarios do aplica_melhoria.py e common.sh:134. Fazer a mao numa sessao Claude Code.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-686
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M687**, aberta: codigo morto no jogar.sh e no classify.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar ui="" (jogar.sh:585,788-791), local mo (jogar.sh:31,232) e os imports locais de os no classify.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-687
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M688**, aberta: codigo morto no experimentos.sh e no medir.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/experimentos.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar experimentos.sh:71 (v), :55 (cat) e medir.sh:162,178.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-688
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M689**, aberta: o laco do pergunta_jogo que nunca repete, e paradas vira local
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/menu.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: O laco do pergunta_jogo (menu.sh:71-81) nunca repete. paradas (auto.sh:843) vira local.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-689
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M690**, aberta: codigo morto no plan.py, critic.py e gen_patch.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, critic.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar m = re.search (plan.py:567, critic.py:122,240), critic.OPUS, plan.LOCAL, o import sem uso de plan.py:9, o oc_user que vai fora (gen_patch.py:309-322) e o segundo import oc (gen_patch.py:338,375).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-690
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M691**, aberta: imports sem uso no review_patch.py, write_test.py e validate_step.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: review_patch.py, write_test.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar os imports sem uso de review_patch.py:11, write_test.py:10 e validate_step.py:13.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-691
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M692**, aberta: issues.py: o target sem uso do query
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: issues.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/D-patch-codebase.md#1 (linhas do commit f46b1ee)
+  - mudanca: query(run, target) em issues.py:67 nao usa target. Tirar o parametro e conferir quem chama.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-692
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.

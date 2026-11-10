@@ -1658,3 +1658,67 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o histórico deve consolidar as tentativas do mesmo dia antes do planej
   - categoria: Script
+- **M356**, descartada (2026-11-10, sessao Claude Code: dividida em M658, M659, M660 e M661, porque mudava 7 arquivos): As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, gen_patch.py, write_probe.py, write_test.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4
+  - mudanca: Uma checagem no inicio de cada script. write_probe.py confere a worktree SNX_GENCHECK. Diff vazio sai com 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-356
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+- **M358**, descartada (2026-11-10, sessao Claude Code: dividida em M662, M663, M664, M665 e M666, porque mudava 9 arquivos): Os limites de tempo das etapas com modelo estao espalhados e se contradizem, e oc.ask pode passar pelos 57 modelos sem teto
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, gen_patch.py, plan.py, critic.py, investigate.py, write_test.py, write_probe.py, review_patch.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8
+  - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e um limite de etapa (SIGALRM) em plan.py e investigate.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-358
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+- **M391**, descartada (2026-11-10, sessao Claude Code: dividida em M667, M668, M669, M670, M671 e M672, porque mudava 5 arquivos): Logica copiada nos scripts de shell: pasta mais nova, resume_log, abi_de, conta_testes, pr_pula, o bloco por jogo dos testar-*.sh e o disco
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh, etapas/patch-teste.sh, testar-*.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11
+  - mudanca: Um helper para cada um (ultima_run, resume_log, abi_de, conta_testes com $TESTE, pr_pula, lib/passada.sh com roda_jogo e disco_ok).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-391
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M392**, descartada (2026-11-10, sessao Claude Code: dividida em M673, M674, M675, M676, M677 e M678, porque mudava 9 arquivos): Logica copiada nos scripts de Python: a cascata online, local e Opus com JSON (6 vezes), o leitor de arquivo, SNX_DICAS, SNX_REVISAO e o filtro do jogo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, plan.py, investigate.py, critic.py, write_test.py, gen_patch.py, review_patch.py, validate_step.py, write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10
+  - mudanca: oc.em_cascata com think, format, num_predict e keep_alive, jsonfix.shape, e ler, objetivo, dicas, revisao e para_fora em oc.py. O SNX_REVISAO entra duas vezes no gen_patch.py com SNX_FILTRA_JOGO=1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-392
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M393**, descartada (2026-11-10, sessao Claude Code: dividida em M679, M680, M681, M682, M683, M684, M685 e M686, porque mudava 14 arquivos): Comentarios e mensagens que nao batem com o codigo (passos, modelos, fps, opcao do menu, trava pesada)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh, commit_patch.py, aplica_melhoria.py, lib/config.sh, testar-iphone.sh, testar-teorias.sh, etapas/auto.sh, gen_patch.py, validate_step.py, critic.py, etapas/analista-plano.sh, README.md, hang_scan.py, sistema_ios.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7
+  - mudanca: Corrigir cada um no lugar (a lista esta nos relatorios A, B, C e D de codebase).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-393
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M394**, descartada (2026-11-10, sessao Claude Code: dividida em M687, M688, M689, M690, M691 e M692, porque mudava 13 arquivos): Codigo morto: variaveis e imports sem uso, um laco que nunca repete, paradas global
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, classify.py, lib/experimentos.sh, etapas/medir.sh, lib/menu.sh, etapas/auto.sh, critic.py, review_patch.py, write_test.py, plan.py, validate_step.py, gen_patch.py, issues.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12
+  - mudanca: Apagar (a lista esta nos relatorios B e C de codebase e no A, item 12). paradas vira local.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-394
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
