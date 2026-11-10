@@ -458,7 +458,7 @@ SCHEMA = {"type": "object", "properties": {
     "verify": {"type": "string"},
     "missing": {"type": "string"}, "issue_place": {"type": "string"},
     "veredito_aviso": {"type": "string", "enum": ["runtime", "dado_do_jogo", "limite_da_plataforma"]},
-    "veredito_motivo": {"type": "string"}},
+    "veredito_motivo": {"type": "string"}, "objecoes": {"type": "array", "items": {"type": "string"}, "maxItems": 8}},
     "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
 # the patches already tried, with the game's answer (tentativas.txt): a place whose change gave the same failure is not
 # the cause. On 2026-10-29 the re-plan pointed again at the memory limit that 3 patches had already ruled out
@@ -696,11 +696,19 @@ def ask(temperature):
 
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
+OBJ4V = []
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     _rev = open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip()
     user += ("\n\nA reviewer read the last answer of this step and found this problem (the full objection). Your answer must "
              "explain how the objection was resolved:\n" + _rev +
              "\nIf you keep the same places, give an explicit justification of why the objection does not invalidate the plan.")
+    # 4c (etapas/auto.sh): the objections of the plan reviewer 4v (valida-plan.txt or valida-plan-busca.txt, one per
+    # lens, joined by " | "). The plan answers each one in "objecoes", and plano-4c-objecoes.md (below) gives the
+    # answers to the 4v2 reviewer (2026-11-07, round 030037: the 4v2 could not see which objection the 4c resolved)
+    if os.path.basename(os.environ["SNX_REVISAO"]).startswith("valida-plan"):
+        OBJ4V = [o.strip() for o in re.split(r" \| ", re.sub(r"^PROBLEMA\s*", "", _rev.split("\n")[0])) if o.strip()]
+        user += ("\nIn \"objecoes\", give one item for each of these objections, in this order: how this plan resolves it.\n" +
+                 "\n".join("%d. %s" % (k + 1, o) for k, o in enumerate(OBJ4V)))
 # the commands that the game sent and no interface declares ([undeclared] lines of the log of etapa 1): on
 # 2026-11-07 the reviewer of round 2026-11-07_021428 said the plan targeted another command (cmd 20) while the game
 # sent 320, 321, 2400 and 5. They go to the prompt so the planner plans the real commands
@@ -995,3 +1003,16 @@ if not plan.get("places") and not EXPECTED:
         problems.append("the second plan gave no place inside the places")
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
+# plano-4c-objecoes.md: each objection of 4v and the answer of this plan, for the 4v2 reviewer (validate_step.py). A
+# plan that is not a 4c removes an old file, so that the reviewer never reads the answers of another plan
+_op = os.path.join(run, "plano-4c-objecoes.md")
+if OBJ4V:
+    _res = plan.get("objecoes") if isinstance(plan.get("objecoes"), list) else []
+    open(_op, "w", encoding="utf-8").write(
+        "# The objections of the plan reviewer (4v), and how the revised plan (4c) resolves them\n\n" + "\n".join(
+            "%d. %s\n   - resolved: %s" % (k + 1, o, str(_res[k]).strip() if k < len(_res) and str(_res[k]).strip()
+                                           else "(the planner gave no answer for this objection)")
+            for k, o in enumerate(OBJ4V)) + "\n")
+    print("plano-4c-objecoes.md written: %d objection(s), %d answer(s)" % (len(OBJ4V), min(len(_res), len(OBJ4V))))
+elif os.path.exists(_op):
+    os.remove(_op)

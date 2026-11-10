@@ -158,6 +158,13 @@ if step == "patch":
     _shown["steps"] = [s for s in plan.get("steps") or []
                        if not re.search(r"\bregenerat\w*\b.*\b(swipc|generated)\b", str(s), re.I)]
 plan_text = no_log(json.dumps({k: _shown.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases")}, ensure_ascii=False))
+# the revised plan (4c) lists how it resolves each objection of 4v (plano-4c-objecoes.md, written by plan.py). The plan
+# reviewer reads it before an OK for the generators (2026-11-07, rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19)
+resolved = no_log(read(os.path.join(run, "plano-4c-objecoes.md"), 3000)) if step == "plan" else ""
+if resolved:
+    resolved = ("\n\nThe planner revised this plan after objections of a plan reviewer. For each objection, the planner "
+                "wrote how the plan resolves it:\n%s\n\nCheck each answer against the plan and the code. Answer OK only "
+                "when the plan resolves each objection." % resolved)
 
 # Fernando, 2026-11-01: a step that follows the prior art can only be proved in the game. When the one problem is that
 # no measure of this run proves it, the reviewer answers UNPROVEN, and the patch goes to the game test with a warning
@@ -174,7 +181,8 @@ if step == "plan":
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe runtime code at the places of the "
                 "plan:\n%s\n\nCheck the plan against the code and the facts. Does the hypothesis agree with the facts? "
                 "Do the places hold the code that makes the failure? Answer OK, or PROBLEM: and one to three sentences "
-                "that say what is wrong and where to look.%s" % (goal, facts or "none", plan_text, code or "none", UNPROVEN))
+                "that say what is wrong and where to look.%s%s" % (goal, facts or "none", plan_text, code or "none",
+                                                                     resolved, UNPROVEN))
 else:
     # a plan with only measures (plan.py sets so_medicoes): the reviewer does not ask the generator to follow it. On
     # 2026-11-03 a PROBLEM "the plan has only measures" replaced a 5-line fix with a 77-line patch of logs
@@ -292,7 +300,7 @@ def lens_q(lens):
     return ("You check one %s for ScarletNX, a C99 runtime for Switch games. You do not check style or the details. "
             "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s\n\nThe %s:\n%s\n\nThe runtime code "
             "around the places:\n%s\n\n%s\n%s" % (step, goal, facts or "none", step,
-                                                diff if step == "patch" else plan_text, code or "none", LENS[lens][step],
+                                                diff if step == "patch" else plan_text + resolved, code or "none", LENS[lens][step],
                                                 QUESTIONS.get(lens, "Answer OK, or PROBLEM: and one to three sentences "
                                                                     "that say what is wrong and what to do instead.")))
 
