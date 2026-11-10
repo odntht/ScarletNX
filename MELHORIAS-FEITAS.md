@@ -1968,3 +1968,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o pipeline deve gravar no relatório quais issues parecidas o plano uso
   - categoria: Script
+- **M466**, feita (commit f1809fa, pelo pipeline): O plano revisto 4c deve listar quais objeções do 4v foram resolvidas, para o revisor saber se o plano pode ir aos geradores.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py, validate_step.py (antes: plan.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19
+  - mudanca: Quando o 4c revisa o plano, gravar um arquivo plano-4c-objecoes.md que lista cada objeção do 4v e como o 4c a resolveu. O revisor 4v deve ler esse arquivo antes de aprovar o plano para os geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano revisto Nc deve listar quais objeções do Nv foram resolvidas, 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:704 (and :720). The new block runs before `plan` exists, so `isinstance(plan, dict)` raises `NameError`. Every plan.py run with `SNX_REVISAO` set crashes before it asks the model. That breaks the reviewer-feedback retry, which is older behavior. The other reviewer found a real crash)
