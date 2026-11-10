@@ -370,7 +370,25 @@ PY
                 rel "PAROU: o objetivo e um aviso vazio (alvo.txt): a etapa 2 nao achou falha nem aviso"
                 exit 1
             fi
-            rel "objetivo ($TARGET): o aviso \"$( { [ -s "$RUN/alvo-linha.txt" ] && cat "$RUN/alvo-linha.txt"; } || cat "$RUN/alvo.txt")\" tem de sumir"
+            # quantas vezes o aviso aparece no game.log da etapa 1 (jogo.log), com o mesmo teste do alvo-linha.txt. Com 0,
+            # o aviso sumiu, e a rodada acaba sem o planejador e os geradores. Sem numero (o python falhou), a rodada segue
+            local aviso_n
+            aviso_n=$(python3 -I - "$RUN/alvo.txt" "$RUN/jogo.log" <<'PY'
+import re, sys
+alvo = open(sys.argv[1]).read().strip()
+parts = alvo.split()
+n = 0
+for l in open(sys.argv[2], encoding="utf-8", errors="replace"):
+    if (alvo in l) if len(parts) != 3 or len(parts[2]) >= 6 else \
+            re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l):
+        n += 1
+print(n)
+PY
+)
+            if [ "$aviso_n" = 0 ]; then
+                rel "FIM: aviso sumiu. O aviso \"$(cat "$RUN/alvo.txt")\" nao aparece no game.log desta run (jogo.log)."; exit 0
+            fi
+            rel "objetivo ($TARGET): o aviso \"$( { [ -s "$RUN/alvo-linha.txt" ] && cat "$RUN/alvo-linha.txt"; } || cat "$RUN/alvo.txt")\" tem de sumir (${aviso_n:-?} vez(es) no game.log desta run)"
         elif [ "$obj" = fps ]; then
             # tempos.tsv:2259: a etapa 2 levou 67 s, e a mediana das ultimas 20 e 2 s. O painel 3 so abre depois desta
             # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
