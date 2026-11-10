@@ -85,21 +85,37 @@ def cota_do_dia(err):
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 
 
+# a provider whose balance comes back in the day: apinex refuses with "Insufficient balance" until the daily check-in
+# on its site, and the first call of the day comes at 00:00, before it. Its mark lasts RECARGA_S, not the whole day
+# (2026-11-10: apinex had 1 call a day, at 00:00, on 6 days in a row)
+RECARGA, RECARGA_S = ("apinex",), 3600
+
+
 def _esgotados():
-    hoje = time.strftime("%Y-%m-%d")
+    """The providers and models to skip now: a line "date<TAB>name[<TAB>epoch]" of today, and for a RECARGA provider a
+    line of the last RECARGA_S seconds."""
+    hoje, agora, out = time.strftime("%Y-%m-%d"), time.time(), set()
     try:
-        return {p for d, p in (line.rstrip("\n").split("\t", 1) for line in open(ESGOTADOS) if "\t" in line) if d == hoje}
-    except OSError:
-        return set()
+        for line in open(ESGOTADOS, encoding="utf-8"):
+            c = line.rstrip("\n").split("\t")
+            if len(c) < 2 or c[0] != hoje:
+                continue
+            if c[1].split("/", 1)[0] in RECARGA and agora - float(c[2] if len(c) > 2 else 0) > RECARGA_S:
+                continue
+            out.add(c[1])
+    except (OSError, ValueError):
+        return out
+    return out
 
 
 def _esgota(model, err, so_modelo=False):
     """Skip the provider of model until tomorrow. so_modelo: skip only that model (it is gone from the provider)."""
     alvo = model if so_modelo else model.split("/", 1)[0]
-    print("# %s: %s, pulado ate amanha (%s)" % (alvo, "sumiu" if so_modelo else "sem cota hoje", err[-120:]),
+    quando = "por 1 h" if alvo.split("/", 1)[0] in RECARGA else "ate amanha"
+    print("# %s: %s, pulado %s (%s)" % (alvo, "sumiu" if so_modelo else "sem cota hoje", quando, err[-120:]),
           file=sys.stderr)
     with open(ESGOTADOS, "a", encoding="utf-8") as f:
-        f.write("%s\t%s\n" % (time.strftime("%Y-%m-%d"), alvo))
+        f.write("%s\t%s\t%d\n" % (time.strftime("%Y-%m-%d"), alvo, time.time()))
 
 
 def _pulado(model):
@@ -125,9 +141,12 @@ def registra(model, t0, res):
         pass
 
 
-def ordena(models, dias=7, minimo=5, taxa=0.2):
-    """models in the same order, but a model with minimo or more calls in the last dias days and less than taxa of
-    them used goes last. ok minus sem-uso is a used call (sem-uso follows the ok of the same call)."""
+def ordena(models, dias=7, minimo=5):
+    """models by the rate of used answers in the last dias days, the best first (Fernando, 2026-11-10: the models that
+    answer, and answer right, go first). The rate is (used + 1) / (calls + 2). A used call is an ok with no sem-uso
+    after it (sem-uso follows the ok of the same call). A cota line is no call, because a quota is not the quality of a
+    model. A model with less than minimo calls has the rate PRIOR, and an apinex model PRIOR_APINEX: the 20M tokens a day
+    of apinex go first until its own calls decide. Equal rates keep the order of models."""
     desde = time.strftime("%Y-%m-%d", time.localtime(time.time() - dias * 86400))
     n, bom = {}, {}
     try:
@@ -136,13 +155,22 @@ def ordena(models, dias=7, minimo=5, taxa=0.2):
             c = line.rstrip("\n").split("\t")
             if len(c) != 5 or c[0] < desde:
                 continue
-            if c[4] != "sem-uso":
+            if c[4] not in ("sem-uso", "cota"):
                 n[c[2]] = n.get(c[2], 0) + 1
             bom[c[2]] = bom.get(c[2], 0) + {"ok": 1, "sem-uso": -1}.get(c[4], 0)
     except OSError:
         return list(models)
-    ruim = {m for m in n if n[m] >= minimo and bom.get(m, 0) < taxa * n[m]}
-    return [m for m in models if m not in ruim] + [m for m in models if m in ruim]
+
+    def taxa(m):
+        if n.get(m, 0) < minimo:
+            return PRIOR_APINEX if m.startswith("apinex/") else PRIOR
+        return (bom.get(m, 0) + 1) / (n[m] + 2)
+    return sorted(models, key=lambda m: -taxa(m))   # sorted is stable: equal rates keep their order
+
+
+# the rate of a model with less than minimo calls (ordena). 2026-11-10: the 4 best models had 0.72 to 0.86, and most
+# of the others had less than 0.5
+PRIOR, PRIOR_APINEX = 0.5, 0.9
 
 
 def _run(cmd, timeout, input=None, cwd=None, env=None):
@@ -493,7 +521,19 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
         f.write("".join("%s\t10:00:00\tc/3\t3\terro\n" % velho for _ in range(9)))
         f.write("".join("%s\t10:00:00\td/4\t3\tok\n%s\t10:00:00\td/4\t3\tsem-uso\n" % (hoje, hoje) for _ in range(5)))
         f.write("".join("%s\t10:00:00\te/5\t3\tok\n" % hoje for _ in range(5)))
-    assert ordena(["a/1", "b/2", "c/3", "d/4", "e/5"]) == ["b/2", "c/3", "e/5", "a/1", "d/4"], ordena(["a/1", "b/2", "c/3", "d/4", "e/5"])
+    # a/1 0.14, b/2 and c/3 under minimo (PRIOR), d/4 0.14 (each ok has a sem-uso), e/5 0.86, apinex/x PRIOR_APINEX
+    with open(CHAMADAS, "a") as f:
+        f.write("".join("%s\t10:00:00\te/5\t3\tcota\n" % hoje for _ in range(9)))   # cota is no call
+    _o = ordena(["a/1", "b/2", "c/3", "d/4", "e/5", "apinex/x"])
+    assert _o == ["apinex/x", "e/5", "b/2", "c/3", "a/1", "d/4"], _o
+    # the apinex mark lasts 1 h, the mark of another provider the whole day, and an old line of 2 fields still reads
+    with open(ESGOTADOS, "w") as f:
+        f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
+    assert _esgotados() == {"groq", "kilo-free"}, _esgotados()
+    with open(ESGOTADOS, "a") as f:
+        f.write("%s\tapinex\t%d\n" % (hoje, time.time() - 60))
+    assert "apinex" in _esgotados()
+    os.remove(ESGOTADOS)
     os.remove(CHAMADAS)
     # ask: the agent sem-tools always, a gone model skips only itself, a missing agent stops at once
     _calls = []
