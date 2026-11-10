@@ -11,5 +11,10 @@ for v in need:
     if not re.search(r"\b[wx]([0-9]|[12][0-9]|30)\b|\bsp\b|return value", str(v)):
         continue
     for a in re.findall(r"\bat (?:0x)?([0-9a-f]{6,12})\b", str(v)):
-        pcs.update((int(a, 16), int(a, 16) + 4))
+        addr = int(a, 16)
+        # If the condition specifies entry, probe only at the function entry point
+        if re.search(r"\bentry\b", str(v)):
+            pcs.add(addr)
+        else:
+            pcs.update((addr, addr + 4))
 print(",".join("%x" % p for p in sorted(pcs)[:32]))
