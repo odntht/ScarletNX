@@ -24,6 +24,7 @@ etapa_auto() {
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
+    local sem_ger=0 sig_sem="" sig_agora=""   # rodadas de falha seguidas sem patch de nenhum gerador, com a mesma assinatura
     local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
     : > "$acum"
     # a passada parte da main de agora com os patches aceitos por cima (aceitos_diff, Fernando, 2026-10-31)
@@ -1082,6 +1083,8 @@ EOF
             rel "feature #$FEAT_ISSUE: $(grep -m1 '^- estado:' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null)"
         fi
         if [ -z "$resultado" ]; then
+            # quantos geradores devolveram patch nesta rodada, para a conta de fora do subshell (patches-rodada.txt)
+            printf '%s\n' "${patches:-0}" > "$RUN/patches-rodada.txt"
             # a linha PROXIMA conta os geradores que rodaram, e nao os 3 de antes: o nivel 3 tem so o Opus
             # (rodadas-ios/2026-11-05_083819/relatorio.md:18). Os geradores do nivel que nao rodaram vao na linha, com o motivo
             local nrod gfora="" gn2 porque
@@ -1197,6 +1200,16 @@ EOF
     # aqui, fora do subshell da rodada: um patch aceito ou outro objetivo a zera
     if [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" != fps ] || [ $status -eq 2 ]; then fps_sem=0
     elif [ $status -eq 4 ]; then fps_sem=$((fps_sem + 1)); fi
+    # a mesma falha sem nenhum patch dos geradores (patches-rodada.txt com 0) e com a mesma assinatura do scan.json: a conta
+    # sobe. Outro resultado a zera (rodadas-switch2/2026-11-07_015033/relatorio.md:20)
+    sig_agora=""
+    if [ $status -eq 4 ] && [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = falha ] && [ "$(cat "$RUN/patches-rodada.txt" 2>/dev/null)" = 0 ]; then
+        sig_agora=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('signature') or '')" "$RUN/scan.json" 2>/dev/null)
+    fi
+    if [ -n "$sig_agora" ] && [ "$sig_agora" = "$sig_sem" ]; then sem_ger=$((sem_ger + 1))
+    elif [ -n "$sig_agora" ]; then sem_ger=1
+    else sem_ger=0; fi
+    sig_sem=$sig_agora
     # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
     [ $status -eq 4 ] && [ -n "$RUN" ] && [ -s "$RUN/plano-novo.txt" ] && falhas=$((falhas - 1))
     # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
@@ -1222,6 +1235,12 @@ EOF
     # testar-macos.sh passa ao jogo seguinte, em vez de outra rodada igual
     if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ]; then
         rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
+        status=0
+    fi
+    # depois de 3 rodadas seguidas sem patch de nenhum gerador para a mesma falha, a passada deste jogo acaba (status 0),
+    # como no fps, em vez de outra rodada igual
+    if [ $status -eq 4 ] && [ "$sem_ger" -ge 3 ]; then
+        rel "FIM: $sem_ger rodadas seguidas sem patch de nenhum gerador para a mesma falha ($sig_sem). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
         status=0
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
