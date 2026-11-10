@@ -406,6 +406,11 @@ diario_junta() {
     # a rodada de feature (o "4f. feature #" no relatorio) fica marcada no cabecalho dela no diario
     { printf '\n# rodada %s (%s, base %s%s)\n' "$(basename "$RUN")" "$TARGET" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" \
         "$(grep -q '4f\. feature #' "$RUN/relatorio.md" 2>/dev/null && echo ', rodada de feature')"
+      # o plano que os geradores desta rodada usaram (os lugares do plano.json): cada "## HH:MM, gerador: resultado"
+      # abaixo ja tem a hora, o gerador e o resultado, e a rodada seguinte ve o plano ao lado deles (2026-11-07_030037: 15
+      # tentativas no mesmo dia, sem o plano de cada uma)
+      [ -s "$RUN/plano.json" ] && printf -- '- plano desta rodada: %s\n' \
+          "$(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])) or 'sem lugar')" "$RUN/plano.json" 2>/dev/null)"
       tail -c +$((h + 1)) "$RUN/tentativas.txt"
       # a rodada seguinte parte do patch desta: a objecao do 4v ao plano fica no diario, com o lugar do patch, para a
       # rodada seguinte nao voltar ao mesmo lugar (2026-11-05_070708: o ring explicava 190 de 1390 MiB)
