@@ -6,7 +6,7 @@ import json, os, re, sys, time, urllib.request
 
 CATS = ["ADDRESS_SPACE_RESERVE_FAILED", "GUEST_HEAP_INIT_FAILED", "HOST_THREAD_LIMIT", "JIT_NOT_ENABLED",
         "CODE_MISSED_BY_RECOMPILER", "KILLED_BY_SYSTEM", "GPU_OOM", "GPU_DRIVER_CRASH", "HOST_ABORT_OOM_OR_DRIVER", "GUEST_CRASH",
-        "GUEST_HANG", "LOADING_STUCK", "SERVICE_COMMAND_MISSING", "NO_FAILURE"]
+        "GUEST_HANG", "LOADING_STUCK", "SERVICE_COMMAND_MISSING", "NO_FAILURE", "NULL_CALLBACK_CALL"]
 SYSTEM = """You classify one ScarletNX run summary. ScarletNX runs recompiled Switch games.
 The input is the JSON output of `scarletnx --scan-log`.
 Pick one category from the list. Use only the facts in the input.
@@ -231,6 +231,34 @@ def rule_loading(scan, scan_path):
             "rule": "a load screen with frames, no file read and a poll at the end (travamento.py), with no model"}
 
 
+# NULL_CALLBACK_CALL with no model (2026-11-05): a call to address 0 (null function pointer) is not code the
+# recompiler missed. The fatal line says "The game reached code at N (lr N)" - when N is 0 or below a page, it is
+# a null callback, not a recompiler gap. The lr tells which code made the call.
+NULL_FATAL = re.compile(r"reached code at (0x[0-9a-fA-F]+|0)\s*\(lr\s+(0x[0-9a-fA-F]+)\)")
+PAGE_SIZE = 0x1000
+
+
+def rule_null_callback(scan, scan_path):
+    if scan.get("outcome") == "no failure logged":
+        return None
+    fatal = (scan.get("failure") or {}).get("fatal") or ""
+    m = NULL_FATAL.search(fatal)
+    if not m:
+        return None
+    addr_str = m.group(1)
+    try:
+        addr = int(addr_str, 0)
+    except ValueError:
+        return None
+    if addr != 0 and addr >= PAGE_SIZE:
+        return None
+    lr = m.group(2)
+    return {"category": "NULL_CALLBACK_CALL",
+            "evidence": [fatal, "guest address %s (null or below page), lr %s" % (addr_str, lr)],
+            "rule": "fatal address is 0 or below one page, not code missed by recompiler",
+            "lr": lr}
+
+
 def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num_predict=1024, timeout=600):
     """The answer of a model (Ollama, or a prefix of oc.chat) and its seconds. The analyst sends a summary. Another step
     (melhorias.py) gives its own system, schema and user text."""
@@ -301,7 +329,7 @@ def main():
     for path in sys.argv[2:]:
         try:
             scan = json.load(open(path))
-            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_gpu_oom(scan, path)):
+            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path)):
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue
