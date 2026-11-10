@@ -1543,3 +1543,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o pipeline deve pular os geradores quando a investigação retorna 'falt
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the check reads `plano.json` only after the plan has already been auto-revised, so the entry's trigger can be gone — etapas/auto.sh, the new SEM_DADOS block (after `rel "4v2..."` / before `# 7 a 9`). The entry is: step 5b said "faltam: nada" and step 4 had "2 problemas na checagem". But by)
+- **M465**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change is already in place, and the evidence does not support it. In etapas/analista-plano.sh:121-126, precisa_ollama and memoria_nos_fatos already run before plan.py, and a precisa_ollama failure): As verificações de pré-condição do planejador (precisa_ollama, memoria_nos_fatos) devem parar a rodada se falharem, em vez de gastar tempo no plan.py.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:13
+  - mudanca: Mover as verificações de pré-condição para o início do script, antes de qualquer chamada de modelo. Se precisa_ollama ou memoria_nos_fatos falharem, gravar PAROU imediatamente e sair com código de erro, sem chamar o plan.py.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:as verificações de pré-condição do planejador (precisa_ollama, memoria
+  - categoria: Script

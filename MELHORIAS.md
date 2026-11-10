@@ -869,21 +869,13 @@ sai na proxima vez que ele marca uma.
 - **M464**, aberta: Quando a investigação 5b retorna 'faltam: nada', pular o replanejamento 4b porque não há dado novo para o plano.
   - data: 2026-11-07
   - rodada: 2026-11-07_030037 (ios)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
   - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:17
   - mudanca: Adicionar uma checagem após a etapa 5b que verifica se o campo 'faltam:' contém 'nada'. Se for verdade, pular a etapa 4b (plano com os valores) e usar o plano original da etapa 4, evitando gastar 160 s em replanejamento desnecessário.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando a investigação Nb retorna 'faltam: nada', pular o replanejament
   - categoria: Script
-- **M465**, aberta: As verificações de pré-condição do planejador (precisa_ollama, memoria_nos_fatos) devem parar a rodada se falharem, em vez de gastar tempo no plan.py.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_030037 (ios)
-  - arquivo: plan.py
-  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:13
-  - mudanca: Mover as verificações de pré-condição para o início do script, antes de qualquer chamada de modelo. Se precisa_ollama ou memoria_nos_fatos falharem, gravar PAROU imediatamente e sair com código de erro, sem chamar o plan.py.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:as verificações de pré-condição do planejador (precisa_ollama, memoria
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:619` (the skip at `etapas/auto.sh:673`) skips the 4b re-plan even when the step 6 measure wrote `valores.txt`. The step 4 plan never saw those values, so the change drops measured data from the plan. **The other reviewer's defect is not real.** - `investigate.py:145` writes)
 - **M466**, aberta: O plano revisto 4c deve listar quais objeções do 4v foram resolvidas, para o revisor saber se o plano pode ir aos geradores.
   - data: 2026-11-07
   - rodada: 2026-11-07_030037 (ios)
