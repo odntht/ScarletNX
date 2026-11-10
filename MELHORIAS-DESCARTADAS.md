@@ -1619,3 +1619,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:gravar no relatório o texto completo dos problemas da checagem do plan
   - categoria: Script
+- **M485**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change has no case to cover. `classify.py` asks one model per call, and the vote is counted in `etapas/analista-plano.sh:73-104`, where `lista` now holds only `${ANALISTAS[0]}`, so a "3 of 3" vote): Quando o analista dá unanimidade (3 de 3 modelos) na mesma classe, reaproveitar a classificação nas rodadas seguintes do mesmo dia sem chamar os modelos de novo.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:10
+  - mudanca: Antes de chamar os 3 analistas, checar no histórico se há classificação unânime para a mesma falha nas últimas 24 h. Se houver, reusar a classe.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o analista dá unanimidade (N de N modelos) na mesma classe, rea
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `classify.py:334` reads `historico.json`, and no script in the pipeline writes it. 1. **The other reviewer's defect is real.** I searched the repo for `historico.json` and for the `unanimous` key, outside the `.md` files. The only hits are inside the new `check_unanimity` (`classify.py:330-)
