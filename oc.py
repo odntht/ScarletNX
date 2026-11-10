@@ -73,7 +73,9 @@ ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgot
 # Only a limit of the day marks the provider. On 2026-11-05 and 11-06 the old pattern ("limit", "429") marked groq for
 # a 413 of its tokens per minute, kilo-free for one 429 in 116 calls, and requesty-free for a 429 of one upstream model
 COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
-                  r"sign.?in|payment|billing|isn.?t enough left|complete a quest|quest pollen", re.I)
+                  r"sign.?in|payment|billing|isn.?t enough left|complete a quest|quest pollen|"
+                  # 2026-11-10: sharellm says "no balance" in Chinese (the pre-charge of the quota failed)
+                  r"额度", re.I)
 # a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
 PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
                         r"not available on the .*plan", re.I)
@@ -530,6 +532,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
     assert _esgotados() == {"groq", "kilo-free"}, _esgotados()
+    assert cota_do_dia("Error: 预扣费额度失败, 用户剩余额度: ¥0.000042")
     with open(ESGOTADOS, "a") as f:
         f.write("%s\tapinex\t%d\n" % (hoje, time.time() - 60))
     assert "apinex" in _esgotados()
