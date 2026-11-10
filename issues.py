@@ -201,7 +201,7 @@ def main():
             cb = re.sub(r"```.*?```", "[code block]", c["body"], flags=re.S).strip()
             parts.append("- comment by %s: %s\n" % (c["author"], cb[:400]))
     open(out, "w").write("\n".join(parts)[:3500])
-    print(", ".join("#%d %s (%.0f)" % (i["number"], i["title"][:60], s) for s, i in best))
+    print(", ".join("#%d %s (%.0f)" % (i["number"], i["title"], s) for s, i in best))
 
 
 def abertas():
