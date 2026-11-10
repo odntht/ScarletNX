@@ -1902,3 +1902,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha do objetivo deve dizer quantas vezes o aviso aparece no game.l
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:375` breaks the stop at `etapas/auto.sh:377`. When the warning is absent from the log, `aviso_n` becomes the two-line text `0\n0`, so the round never ends with "aviso sumiu". **Why it fails:** 1. When `grep -c` finds no match, it still prints `0`, but it exits with status 1.)
+- **M438**, feita (commit 086229e, pelo pipeline): A linha PROXIMA deve informar o número total de chamadas de geradores executadas na rodada, e não apenas o número de famílias ou do nível, para evitar contagem ambígua quando há variantes de temperatura.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011753 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-07_011753/relatorio.md:23
+  - mudanca: Ao montar a linha PROXIMA, contar todas as execuções da etapa 7 registradas na rodada (incluindo variantes como -t0.5 e -t0.8) e usar esse total na mensagem. Manter, se útil, a distinção entre famílias e variantes em texto separado.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:a linha proxima deve informar o número total de chamadas de geradores 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:757 counts a temperature variant as an execution before line 763 can skip it with `continue`, so the PROXIMA lines (1104, 1112, 1134, 1138, 1140) report more etapa 7 executions than really ran. **The other reviewer's claim is wrong.** Line 1087 copies `execs7` into `nexecs` ()

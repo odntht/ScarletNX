@@ -830,21 +830,13 @@ sai na proxima vez que ele marca uma.
 - **M437**, aberta: O plano revisto 4c deve passar sempre pela checagem e pelo revisor 4v antes dos geradores, mesmo quando mantém os mesmos lugares do 4b, para garantir que a objeção do 4v foi resolvida.
   - data: 2026-11-07
   - rodada: 2026-11-07_011753 (macos)
-  - arquivo: snx-etapas.sh
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
   - evidencia: rodadas-switch2/2026-11-07_011753/relatorio.md:13
   - mudanca: Após gerar o plano 4c, executar novamente a checagem do plano e a revisão 4v antes de iniciar a etapa 7, independentemente de o 4c ter alterado os lugares. Se a nova checagem ou o 4v apontar problema, parar a rodada ou pedir nova revisão em vez de enviar o plano aos geradores.
   - origem: modelo kilo-free/kilo-auto/free
   - chave: modelo:o plano revisto Nc deve passar sempre pela checagem e pelo revisor Nv 
   - categoria: Script
-- **M438**, aberta: A linha PROXIMA deve informar o número total de chamadas de geradores executadas na rodada, e não apenas o número de famílias ou do nível, para evitar contagem ambígua quando há variantes de temperatura.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_011753 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-07_011753/relatorio.md:23
-  - mudanca: Ao montar a linha PROXIMA, contar todas as execuções da etapa 7 registradas na rodada (incluindo variantes como -t0.5 e -t0.8) e usar esse total na mensagem. Manter, se útil, a distinção entre famílias e variantes em texto separado.
-  - origem: modelo kilo-free/kilo-auto/free
-  - chave: modelo:a linha proxima deve informar o número total de chamadas de geradores 
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:673-675` stops the round with `exit 1` whenever `check` has anything in it. But `plan.py` also puts recovery notes in `check`, and some of those notes mean the plan is usable. So the change removes two older behaviors: the 4c plan going on to 4v2 and the generators, and the)
 - **M439**, aberta: Quando a checagem do plano inicial (etapa 4) encontra problemas, a rodada deve mostrar o texto dos problemas e resolver ou revisar o plano antes de executar investigação e medição que dependem dele.
   - data: 2026-11-07
   - rodada: 2026-11-07_011753 (macos)
