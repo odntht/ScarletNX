@@ -1533,3 +1533,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve contar N geradores quando N geradores foram chama
   - categoria: Script
+- **M461**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: no file in this folder shows a SEM_DADOS status, and the round only ends with PAROU, PROXIMA or FIM (exit 1 to 4). The trigger is also gone by the time the generators start: step 4r, and later 4c, alr): O pipeline deve pular os geradores quando a investigação retorna 'faltam: nada' e o plano tem problemas na checagem, porque a etapa 5b disse 'faltam: nada' e a etapa 4 teve '2 problemas na checagem'.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021428 (macos)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas-switch2/2026-11-07_021428/relatorio.md:12
+  - mudanca: Adicionar uma condição na decisão de chamar os geradores que verifica: (1) se a investigação retornou zero condições E 'faltam: nada', E (2) se o plano tem problemas na checagem. Se ambas forem verdadeiras, terminar a rodada como SEM_DADOS e pedir um plano novo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve pular os geradores quando a investigação retorna 'falt
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the check reads `plano.json` only after the plan has already been auto-revised, so the entry's trigger can be gone — etapas/auto.sh, the new SEM_DADOS block (after `rel "4v2..."` / before `# 7 a 9`). The entry is: step 5b said "faltam: nada" and step 4 had "2 problemas na checagem". But by)
