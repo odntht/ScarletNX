@@ -464,6 +464,10 @@ SCHEMA = {"type": "object", "properties": {
 # the cause. On 2026-10-29 the re-plan pointed again at the memory limit that 3 patches had already ruled out
 tpath = os.path.join(run, "tentativas.txt")
 tried = open(tpath).read().strip() if os.path.exists(tpath) else ""
+# one line for each attempt of the failure's diary (tentativas.txt is its copy, diario_herda): the header (time, model,
+# verdict) and the "where:" lines. The prompt keeps only the first 3000 characters of the text, and on 2026-11-07 the
+# round 030037 had 15 attempts in the diary (rodadas-ios-switch2/2026-11-07_030037/relatorio.md:8)
+tried_summary = "\n".join(l.strip()[:200] for l in tried.split("\n") if re.match(r"## \d\d:\d\d, |where: ", l))
 if tried:
     SYSTEM += ("\n- Some patches were already tried (given below), with the result in the game. IGUAL means the same "
                "failure: the code that such a patch changed is not the cause. Do not plan that change again, and "
@@ -664,6 +668,8 @@ if goal == "aviso" and goal_line:
 user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
        ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
                                 "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
+       ("Each attempt of the failure's diary, one line each (the text below is cut at 3000 characters):\n%s\n\n" %
+        tried_summary if tried_summary else "") + \
        ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
         % (tried[:3000] or "none", json.dumps(compact(scan), ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
            "\n".join("%s: %s" % kv for kv in ids.items()), "\n\n".join(blocks)))
