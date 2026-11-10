@@ -1932,3 +1932,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o pipeline deve parar a rodada depois de N rodadas seguidas com o mesm
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: em `noite.sh:45` o grep procura `'nenhum gerador mudou a falha'`, e nenhum script imprime esse texto. A condição nunca é verdadeira, então o contador nunca sobe e a mudança não faz nada pela entrada. **O que conferi** 1. Procurei `gerador mudou` em todos os arquivos que não são `.md`. O úni)
+- **M452**, feita (commit 14c45f0, pelo pipeline): Quando o revisor 4v diz PROBLEMA com uma objeção específica sobre a lógica do plano, o 4c deve responder à objeção antes de manter os mesmos lugares.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_020408 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_020408/relatorio.md:15
+  - mudanca: Modificar o prompt do 4c para incluir a objeção completa do 4v e exigir que o modelo explique como a objeção foi resolvida. Se o plano mantiver os mesmos lugares, exigir uma justificativa explícita de por que a objeção não invalida o plano.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o revisor Nv diz problema com uma objeção específica sobre a ló
+  - categoria: Script
