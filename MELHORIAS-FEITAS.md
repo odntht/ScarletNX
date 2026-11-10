@@ -1997,3 +1997,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando só um gerador é chamado, a linha proxima deve dizer por que os 
   - categoria: Script
+- **M470**, feita (commit 4ccf20d, pelo pipeline): A linha PROXIMA deve dizer que o plano tem objeções não resolvidas, em vez de culpar os geradores por não mudar a falha.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030020 (macos)
+  - arquivo: etapas/auto.sh, snx-etapas.sh (antes: decidir.py)
+  - evidencia: rodadas-switch2/2026-11-07_030020/relatorio.md:20
+  - mudanca: Modificar a lógica que gera a linha PROXIMA para checar primeiro se o 4v apontou PROBLEMA no plano. Se sim, a linha deve dizer 'o plano tem objeções não resolvidas' e pedir um plano novo, em vez de dizer que os geradores falharam.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer que o plano tem objeções não resolvidas, em
+  - categoria: Script
+  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)

@@ -885,15 +885,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:mandar aos geradores da etapa N as objeções do revisor Nv, para eles s
   - categoria: Script
-- **M470**, aberta: A linha PROXIMA deve dizer que o plano tem objeções não resolvidas, em vez de culpar os geradores por não mudar a falha.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_030020 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-07_030020/relatorio.md:20
-  - mudanca: Modificar a lógica que gera a linha PROXIMA para checar primeiro se o 4v apontou PROBLEMA no plano. Se sim, a linha deve dizer 'o plano tem objeções não resolvidas' e pedir um plano novo, em vez de dizer que os geradores falharam.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:a linha proxima deve dizer que o plano tem objeções não resolvidas, em
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: gen_patch.py:352. The change reads `valida-plan.txt` at step 7, but that file can never start with `PROBLEMA` when step 7 runs. So the generators never get the 4v objections, and the change does nothing for the entry. The reviewer with no tools named the wrong defect. Their notes about `_re)
 - **M471**, aberta: Quando um plano tem '2 problemas na checagem' na etapa 4, mostrar o texto dos problemas e não continuar para investigação sem resolver.
   - data: 2026-11-07
   - rodada: 2026-11-07_030020 (macos)
