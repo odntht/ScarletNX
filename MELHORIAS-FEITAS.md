@@ -2007,3 +2007,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve dizer que o plano tem objeções não resolvidas, em
   - categoria: Script
   - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M474**, feita (commit 2eb2d5e, pelo pipeline): Gravar no relatório o motivo de cada chamada lenta do planejador (arquivos de entrada, tamanho do prompt, modelo), para diagnosticar por que a etapa 4 levou 124s e 160s.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:13
+  - mudanca: Fazer o plan.py gravar no relatório o tamanho do prompt em tokens, a lista de arquivos de código enviados, e o tempo de espera pela resposta do modelo. Isso permite separar lentidão de rede de prompt excessivo ou modelo lento.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatório o motivo de cada chamada lenta do planejador (arqu
+  - categoria: Script
