@@ -1780,3 +1780,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:mandar ao planejador e ao revisor Nv a desmontagem da função do jogo e
   - categoria: Script
+- **M272**, feita (commit 1874caa, pelo pipeline): A linha de etapa lenta deve dizer qual chamada do planejador foi lenta (4, 4b ou 4c), porque ela sai junto com o 4c e fala da etapa 4.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: etapas/analista-plano.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a linha "etapa lenta" esta em etapas/analista-plano.sh:150-154. O tempo-plano.txt existe, mas cada chamada o sobrescreve.
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:16
+  - mudanca: Gravar o tempo de cada chamada do plan.py com o rótulo da subetapa (4, 4b, 4c) em tempo-plano.txt. Fazer a linha de etapa lenta citar o rótulo, por exemplo '4c. etapa lenta, 152 s', e usar a mediana da mesma subetapa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
+  - categoria: Script
