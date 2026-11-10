@@ -1600,3 +1600,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:gravar no relatorio o texto completo dos problemas da checagem do plan
   - categoria: Script
   - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M481**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: no file in this folder has an ini validator. The only check that exists is the `ios_fps` return code, which `jogar_com_toques` already runs at lib/jogar.sh:576-579. A second call does the same write a): Quando o mesmo erro de configuração do ini aparece 3 vezes na mesma sessão, validar o ini antes de iniciar a próxima rodada em vez de repetir o erro.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: etapas/auto.sh, lib/jogar.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:26
+  - mudanca: Gravar o motivo do PAROU num arquivo de estado. Antes da etapa 1, checar se o mesmo erro ocorreu 2 vezes seguidas e validar o ini antes de prosseguir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o mesmo erro de configuração do ini aparece N vezes na mesma se
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:271-276. The "validation" only calls `ios_fps` again. `jogar_com_toques` calls the same `ios_fps` at lib/jogar.sh:579, so the round ends the same way and the change does nothing for the entry. **The other reviewer's defect is not real.** - lib/jogar.sh:581-582 writes `$RODADA)
