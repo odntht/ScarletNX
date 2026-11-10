@@ -681,7 +681,14 @@ EOF
                 AUTO_PICK=1 etapa_plano
                 unset SNX_REVISAO
                 rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
-                python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt" || :
+                # o plano do 4c com problemas na checagem nao vai para os geradores: a etapa 7 so roda com um plano
+                # revisto com 0 problemas (rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19)
+                if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
+                    if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                        rel "PROXIMA: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                    fi
+                    rel "PAROU: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem problemas na checagem (checagem-plano.txt)"; exit 1
+                fi
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
                 rel "4v2. revisor nivel $NIVEL, plano: $v"
                 case $v in OK*) ;; *) plano_obj=$(printf '%s' "${v:-sem resposta do revisor}" | cut -c1-120) ;; esac
