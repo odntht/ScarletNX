@@ -25,6 +25,7 @@ Categories:
 - LOADING_STUCK: the outcome is "loading stuck": the game shows frames, but it reads no file at the end of the run, and an IPC command repeats many times a second (the "loading" facts).
 - SERVICE_COMMAND_MISSING: the failure follows an IPC command that the runtime does not know.
 - NO_FAILURE: the outcome says no failure.
+- NULL_CALLBACK_CALL: a call to address 0 (null function pointer), not code missed by recompiler.
 IPC lines with "not served" are normal. They alone are not a failure.
 Copy the evidence as exact strings from the input. Do not invent file names, line numbers or fixes."""
 SCHEMA = {"type": "object", "properties": {
