@@ -87,24 +87,29 @@ def cota_do_dia(err):
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 
 
-# a provider whose balance comes back in the day: apinex refuses with "Insufficient balance" until the daily check-in
-# on its site, and the first call of the day comes at 00:00, before it. Its mark lasts RECARGA_S, not the whole day
-# (2026-11-10: apinex had 1 call a day, at 00:00, on 6 days in a row)
-RECARGA, RECARGA_S = ("apinex",), 3600
+# a provider whose quota comes back in a window shorter than the day: its mark lasts RECARGA[provider] seconds, also
+# across midnight. apinex refuses with "Insufficient balance" until the daily check-in on its site, and the first call
+# of the day comes at 00:00, before it (2026-11-10: 1 call a day, at 00:00, on 6 days in a row). sharellm has a window
+# of 5 h and one of a week (its dashboard, 2026-11-10). A mark of 5 h covers the window of 5 h. When the weekly window
+# is the one that is out, each new try after 5 h is 4 short calls, and the provider gets the mark again
+RECARGA = {"apinex": 3600, "sharellm": 5 * 3600}
 
 
 def _esgotados():
     """The providers and models to skip now: a line "date<TAB>name[<TAB>epoch]" of today, and for a RECARGA provider a
-    line of the last RECARGA_S seconds."""
+    line of the last RECARGA[provider] seconds, of any date."""
     hoje, agora, out = time.strftime("%Y-%m-%d"), time.time(), set()
     try:
         for line in open(ESGOTADOS, encoding="utf-8"):
             c = line.rstrip("\n").split("\t")
-            if len(c) < 2 or c[0] != hoje:
+            if len(c) < 2:
                 continue
-            if c[1].split("/", 1)[0] in RECARGA and agora - float(c[2] if len(c) > 2 else 0) > RECARGA_S:
-                continue
-            out.add(c[1])
+            janela = RECARGA.get(c[1].split("/", 1)[0])
+            if janela is None:
+                if c[0] == hoje:
+                    out.add(c[1])
+            elif agora - float(c[2] if len(c) > 2 else 0) <= janela:
+                out.add(c[1])
     except (OSError, ValueError):
         return out
     return out
@@ -113,7 +118,8 @@ def _esgotados():
 def _esgota(model, err, so_modelo=False):
     """Skip the provider of model until tomorrow. so_modelo: skip only that model (it is gone from the provider)."""
     alvo = model if so_modelo else model.split("/", 1)[0]
-    quando = "por 1 h" if alvo.split("/", 1)[0] in RECARGA else "ate amanha"
+    janela = RECARGA.get(alvo.split("/", 1)[0])
+    quando = "por %d h" % (janela // 3600) if janela else "ate amanha"
     print("# %s: %s, pulado %s (%s)" % (alvo, "sumiu" if so_modelo else "sem cota hoje", quando, err[-120:]),
           file=sys.stderr)
     with open(ESGOTADOS, "a", encoding="utf-8") as f:
@@ -536,6 +542,13 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(ESGOTADOS, "a") as f:
         f.write("%s\tapinex\t%d\n" % (hoje, time.time() - 60))
     assert "apinex" in _esgotados()
+    # sharellm: a mark of 4 h ago, of yesterday, still counts. One of 6 h ago does not
+    with open(ESGOTADOS, "w") as f:
+        f.write("2000-01-01\tsharellm\t%d\n" % (time.time() - 4 * 3600))
+    assert _esgotados() == {"sharellm"}, _esgotados()
+    with open(ESGOTADOS, "w") as f:
+        f.write("%s\tsharellm\t%d\n" % (hoje, time.time() - 6 * 3600))
+    assert _esgotados() == set(), _esgotados()
     os.remove(ESGOTADOS)
     os.remove(CHAMADAS)
     # ask: the agent sem-tools always, a gone model skips only itself, a missing agent stops at once
