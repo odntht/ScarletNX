@@ -216,6 +216,15 @@ jogar_mac() {
         for a in $SW2_ARGS; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
         set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"} --shot_every=15
     fi
+    # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
+    # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
+    if [ -n "$toques" ] && [[ "$toques" == *f:* ]]; then
+        local fps=${lim:-15} nf dur
+        nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
+        dur=$((nf / fps + 20))
+        [ "$dur" -gt "$secs" ] && secs=$dur
+        is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300   # o limite de 300 s do Switch 2 segue valendo
+    fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
         info "Sem o jogo de macOS em $g: recompilando do NSP (de 4 a 60 minutos)..."
