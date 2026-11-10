@@ -907,12 +907,13 @@ sai na proxima vez que ele marca uma.
 - **M489**, aberta: A linha PROXIMA deve dizer que o plano tem objeção não resolvida (4c manteve os mesmos lugares do 4b) como causa provável dos 9 geradores sem patch.
   - data: 2026-11-07
   - rodada: 2026-11-07_032528 (macos)
-  - arquivo: decidir.py
+  - arquivo: etapas/auto.sh (antes: decidir.py)
   - evidencia: rodadas-switch2/2026-11-07_032528/relatorio.md:15
   - mudanca: Adicionar comparação entre os lugares do plano 4b e 4c. Quando forem idênticos após objeção do 4v, a mensagem PROXIMA deve indicar que o plano não resolveu a objeção e sugerir revisão do plano antes de novos geradores.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve dizer que o plano tem objeção não resolvida (Nc m
   - categoria: Script
+  - tentativas: 2 (a ultima: o patch deixa uma linha de marcador de bloco (=======))
 - **M490**, aberta: Incluir os títulos completos das issues parecidas no prompt do planejador para fornecer contexto mais rico.
   - data: 2026-11-07
   - rodada: 2026-11-07_042237 (macos)
@@ -922,15 +923,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir os títulos completos das issues parecidas no prompt do planeja
   - categoria: Script
-- **M491**, aberta: Abortar a geração de plano se a checagem indicar mais de duas falhas críticas, solicitando correções antes de prosseguir.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_042237 (macos)
-  - arquivo: validate_step.py
-  - evidencia: rodadas-switch2/2026-11-07_042237/relatorio.md:10
-  - mudanca: Atualizar a validação da etapa 4 para que, ao detectar três ou mais problemas na checagem, o pipeline interrompa e peça ao planejador que corrija os problemas antes de avançar para investigação ou geração de patches.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:abortar a geração de plano se a checagem indicar mais de duas falhas c
-  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
 - **M492**, aberta: Quando a checagem do plano (etapa 4) encontra problemas, a rodada deve mostrar o texto dos problemas e bloquear os geradores até resolver.
   - data: 2026-11-07
   - rodada: 2026-11-07_044354 (macos)
@@ -2485,6 +2478,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: alta
   - decisao: trocar o nivel 2 pelos modelos online que mais respondem certo (Fernando, 2026-11-10)
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
 - **M653**, aberta: o gerador local nao roda mais a variante de temperatura 0,8
   - data: 2026-11-10
   - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
@@ -2496,6 +2490,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: alta
   - decisao: tirar a temperatura 0,8 (Fernando, 2026-11-10)
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
 - **M654**, aberta: a documentacao ficou desatualizada: o comentario acima de diario_de lista o que o diario guarda de cada rodada, e agora o diario tambem guarda os lugares do plano no cabecalho da rodada
   - data: 2026-11-10
   - rodada: nenhuma (aplica_melhoria.py, depois da M487)
@@ -2505,3 +2500,4 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M487:lib/historico.sh
   - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))

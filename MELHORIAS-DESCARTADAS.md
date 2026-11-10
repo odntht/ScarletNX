@@ -1629,3 +1629,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-quota
   - categoria: Script
+- **M491**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change already exists in etapas/auto.sh at lines 514-524, not in validate_step.py. Step 4r sends each problem of the plan check back to the planner before steps 5, 6, 5b, 4b and 7. The round 2026-): Abortar a geração de plano se a checagem indicar mais de duas falhas críticas, solicitando correções antes de prosseguir.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_042237 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-07_042237/relatorio.md:10
+  - mudanca: Atualizar a validação da etapa 4 para que, ao detectar três ou mais problemas na checagem, o pipeline interrompa e peça ao planejador que corrija os problemas antes de avançar para investigação ou geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a geração de plano se a checagem indicar mais de duas falhas c
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
