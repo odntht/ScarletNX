@@ -1447,3 +1447,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tempo de espera antes de iniciar o jogo a N segundos e abort
   - categoria: Script
+- **M447**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: auto.sh already does this. After an answer with no diff, `etapas/auto.sh:810-818` asks the same model again with `sem-diff.txt` and writes the result to `relatorio.md` as "7d". The evidence line (`rel): Exigir que o modelo devolva o diff completo já na primeira resposta, re‑promptando automaticamente se não o fizer.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011137 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:23
+  - mudanca: Alterar o template de prompt dos geradores para incluir a instrução "Retorne o diff completo na primeira mensagem". Implementar verificação automática da presença de um diff na resposta; se ausente, enviar mensagem de correção ao modelo e registrar a ocorrência.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o modelo devolva o diff completo já na primeira resposta, r
+  - categoria: Script
