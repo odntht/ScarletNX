@@ -2485,3 +2485,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, o sdk-scout acha quem cria os saves no primeiro inicio e o que o fs.c responde. Corrigir o fs.c so com o mecanismo.
   - prioridade: media
   - auditoria: 2026-11-10, mudanca de fs.c do ScarletNX, fora do pipeline; falta medir com LOG se o jogo pede CMNDAT.BIN, SCSHDAT.BIN e SYDAT.BIN.
+- **M698**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: this port needs the new source at 99fc15a1e (gpu.c, renderer.c, fs.c, compute.c, owned.c, device.c, memory.c, own.c in ~/snx-lab/wt-switch2), and that code is outside this folder. Without it, I can on): Portar para a sw2-macos nova (origin/main e 5 commits, 99fc15a1e) as 6 probes de probes/switch2/quebradas-2026-11-10/, porque elas não aplicam mais na wt-switch2.
+  - data: 2026-11-10
+  - rodada: nenhuma (sessão do Claude Code, depois da troca de base da sw2-macos)
+  - arquivo: probes/switch2/quebradas-2026-11-10/frame-time.patch, fs-reads.patch, gpu-waits.patch, shaders.patch, vk-allocs.patch, vm-faults.patch
+  - evidencia: a sw2-macos passou a ser origin/main e 5 commits. git apply -3 dessas 6 probes na 99fc15a1e dá conflito (gpu.c, renderer.c, fs.c, compute.c, owned.c, device.c, memory.c, own.c). O caso probes-switch2 do testa-pipeline falhava e desfazia cada melhoria (M423, M426).
+  - mudanca: para cada probe, aplicar na wt-switch2, resolver os conflitos no código novo da main, gerar o patch com git diff e pôr de volta em probes/switch2/. O caso probes-switch2 do testa-pipeline confere que cada uma aplica.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:portar para a sw2-macos nova as 6 probes quebradas
+  - prioridade: alta
+  - categoria: SW2
