@@ -1398,3 +1398,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:para um aviso de formato de textura, mandar ao planejador o nome do fo
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:305` runs `facts += "\n\nfatos do aviso: " + _tex_fact` before `facts` exists. `facts` is first assigned at `plan.py:558` (`facts = _read("fatos.txt")`). The other reviewer's defect is real. I checked it with a grep of `plan.py`: 1. Line 305 is the only place `facts` appears before)
+- **M306**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: noite.sh runs only the iPhone pass, and that pass already holds .lock-ios. The evidence round is a Switch 2 round on the Mac (rodadas-switch2, a -mac run), and those rounds already use .lock-sw2. The ): A rodada noturna deve usar uma trava por jogo e plataforma, para dois loops não rodarem ao mesmo tempo o mesmo aviso, porque o histórico mostra 28 tentativas em cerca de 16 min e uma rodada leva uns 3 min.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: noite.sh
+  - revisao de 2026-11-07: ja ha uma trava por plataforma (testes/.lock e .lock-sw2, testar-macos.sh:13-30, lib/trava.sh, 03fccfd). Sobra a falha da M331 (o menu sem trava).
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:5
+  - mudanca: No começo de cada rodada, criar um arquivo de trava com o title id e a plataforma (por exemplo com mkdir atômico ou flock) e sair com uma mensagem se a trava já existe. Apagar a trava no fim da rodada e num trap de saída. Se a trava tem mais de 2 h, tratá-la como velha e escrever isso no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve usar uma trava por jogo e plataforma, para dois 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:21`. The 2 h limit can remove the lock of a night loop that is still running. 1. **The lock is held for the whole loop, not for one round.** It is created once at `noite.sh:20`, before the `while`, and removed only at the end (`noite.sh:57`) or by the trap. The loop runs until 08:)
