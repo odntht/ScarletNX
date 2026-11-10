@@ -1456,3 +1456,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:exigir que o modelo devolva o diff completo já na primeira resposta, r
   - categoria: Script
+- **M448**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The plan exists only after etapa 4b calls the model (`plan.py` is 4b, called by `etapa_plano` at `etapas/auto.sh:659`), so a hash of the plan cannot prevent the 4b work. The evidence at `relatorio.md:): Ignorar a execução da etapa 4b quando o plano gerado é idêntico ao da rodada anterior, evitando trabalho redundante.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011137 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:14
+  - mudanca: Calcular um hash (ou checksum) do JSON do plano antes de salvar. Comparar com o hash armazenado da rodada anterior; se iguais, pular a execução da etapa 4b, registrar no log que o plano foi inalterado e prosseguir para a próxima fase.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ignorar a execução da etapa Nb quando o plano gerado é idêntico ao da 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1003-1006` grava `etapa4b.pular`, mas nenhum script lê esse arquivo, e a etapa 4b roda de qualquer jeito. A mudança não faz nada pelo item. O outro revisor erra no motivo. O diff calcula o hash, compara com a rodada anterior e escreve a linha no log. O defeito real é outro: 1. **Ni)
