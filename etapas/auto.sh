@@ -368,16 +368,24 @@ PY
         elif [ "$obj" = fps ]; then
             # tempos.tsv:2259: a etapa 2 levou 67 s, e a mediana das ultimas 20 e 2 s. O painel 3 so abre depois desta
             # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
-            local tfps
+            local tfps fpsn fpsvals fpsm fpsd
             tfps=$(date +%s)
-            jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
+            fpsvals=""
+            for fpsn in 1 2 3; do
+                jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
+                fpsvals="$fpsvals $(fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log")"
+            done
             tfps=$(( $(date +%s) - tfps ))
-            rel "2f. a medicao do fps sem patch levou $tfps s (uma execucao do jogo de 60 s): o tempo conta na etapa 2"
-            fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log" > "$RUN/fps-antes.txt"
-            rel "objetivo ($TARGET): subir o fps ($(cat "$RUN/fps-antes.txt") fps sem o patch, sem limite de fps)"
+            rel "2f. a medicao do fps sem patch levou $tfps s (3 execucoes do jogo de 60 s): o tempo conta na etapa 2"
+            read -r fpsm fpsd <<EOF
+$(python3 -I -c 'import math,sys; v=[float(x) for x in sys.argv[1:] if x]; m=sum(v)/len(v); s=math.sqrt(sum((x-m)**2 for x in v)/len(v)) if len(v)>1 else 0.0; print("%.1f %.2f"%(m,s))' $fpsvals)
+EOF
+            printf '%s\n' "$fpsm" > "$RUN/fps-antes.txt"
+            printf '%s\n' "$fpsd" > "$RUN/fps-desvio.txt"
+            rel "objetivo ($TARGET): subir o fps (media $fpsm fps, desvio $fpsd, sem o patch, sem limite de fps)"
             # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba
-            if [ -n "${SNX_FPS_ALVO:-}" ] && awk -v f="$(cat "$RUN/fps-antes.txt")" -v a="$SNX_FPS_ALVO" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
-                rel "FIM: o jogo roda a $(cat "$RUN/fps-antes.txt") fps, na meta de $SNX_FPS_ALVO fps."; exit 0
+            if [ -n "${SNX_FPS_ALVO:-}" ] && awk -v f="$fpsm" -v a="$SNX_FPS_ALVO" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
+                rel "FIM: o jogo roda a $fpsm fps (media), na meta de $SNX_FPS_ALVO fps."; exit 0
             fi
             # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
         elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
