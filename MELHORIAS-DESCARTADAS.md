@@ -1561,3 +1561,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando um plano tem 'N problemas na checagem' na etapa N, mostrar o te
   - categoria: Script
+- **M473**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry does not say which ini keys are required. The only check in the folder is `memory_fit_mode=1` for a Switch 2 game in `lib/jogar.sh:447`, and `ios_fps` writes that key, so it does not read it): Validar a configuração do ini do jogo antes de começar a rodada, para não gastar tempo em etapas quando o jogo não vai rodar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:26
+  - mudanca: Adicionar uma etapa de pré-validação no início da rodada que lê o ini do jogo e verifica se todas as chaves necessárias estão presentes. Se faltar alguma chave crítica, parar a rodada imediatamente com uma mensagem clara antes de chamar o analista ou o planejador.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:validar a configuração do ini do jogo antes de começar a rodada, para 
+  - categoria: Script
