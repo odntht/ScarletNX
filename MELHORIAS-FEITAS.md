@@ -1770,3 +1770,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:os geradores seguintes da rodada devem receber a objeção do Nv e o igu
   - categoria: Script
+- **M271**, feita (commit 69f7597, pelo pipeline): Mandar ao planejador e ao revisor 4v a desmontagem da função do jogo em volta do lr do fatal, porque o 4v pede essa desmontagem e nenhuma etapa a fornece.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: plan.py, validate_step.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: investigate.py ja grava RUN/disasm.txt na etapa 5. A mudanca e passar esse arquivo ao plan.py e ao validate_step.py.
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:15
+  - mudanca: Para o lr do fatal e para a entrada da função que o contém (aqui 9076070 e 90760ac), gravar nos fatos a desmontagem de cerca de 40 instruções do binário do jogo. Incluir os loads que leem os campos +0xe8 e +0xf0, e mandar esses fatos ao plan.py e ao critic.py.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:mandar ao planejador e ao revisor Nv a desmontagem da função do jogo e
+  - categoria: Script
