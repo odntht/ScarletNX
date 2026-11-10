@@ -2026,3 +2026,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o plano Nc deve trocar pelo menos um lugar do Nb quando o revisor Nv a
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:991. `earlier[-1].get("places")` raises `AttributeError: 'tuple' object has no attribute 'get'`, so plan.py crashes whenever 4v returns PROBLEMA and there is an earlier plan. Those are the exact conditions this entry targets. 1. **Cause:** `earlier` holds `(run_dir, plano_dict)` tup)
+- **M478**, feita (commit 780b797, pelo pipeline): As etapas 4 lentas (125s e 138s) devem gravar o tamanho do prompt e a lista de arquivos enviados, para diagnosticar se o tempo vem da entrada ou do modelo.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_031550 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_031550/relatorio.md:13
+  - mudanca: Adicionar ao tempo-plano.txt o número de tokens do prompt (ou tamanho em bytes), a lista de arquivos de código enviados e o número de lugares citados no prompt. Isso permite correlacionar tempo de resposta com complexidade da entrada.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:as etapas N lentas (Ns e Ns) devem gravar o tamanho do prompt e a list
+  - categoria: Script
