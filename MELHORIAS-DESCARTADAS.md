@@ -1303,3 +1303,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:singapore-571
   - categoria: MacOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: build e ctest do wt-pr-xfb. O push sem force e o comentario no PR #1306 so com o OK do Fernando.
+- **M382**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Removing the first plan from a failure round also removes two inputs that come from it, and the entry does not say what replaces them. `investigate.py:17` and `:190` use the plan's `missing` text as t): a ordem da rodada de falha, medir e investigar antes de planejar uma vez
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F2
+  - mudanca: Hoje: plano, investigar, medir, investigar, ..., plano, revisao, plano. Proposta: medir, investigar (de novo so com valores novos), planejar uma vez, revisar. Tira o 1o plano, a investigacao 5 e ate 4 chamadas.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-382
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Automatizar no script a ordem nova: medir e investigar antes de planejar uma única vez, com custo baixo e risco moderado.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:572`. The change removes the first plan from the failure round. After that, `$RUN/plano.json` does not exist when the 6b guard runs, and the plan-`missing` trigger for `write_probe.py` never fires. This is an older behavior that the change removes. I read the files, and the)
