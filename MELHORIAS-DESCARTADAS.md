@@ -2473,3 +2473,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: alta
   - auditoria: 2026-11-10, resultado errado (imagem escura) em janela com as opcoes padrao; a causa nao esta provada e shadows=0 ja foi excluida (a propria entrada).
   - tentativas: 1 (a ultima: embedded null byte)
+- **M625**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change belongs in src/nx/hle/services/fs.c of the runtime worktree and not in a script of this folder, and the owner chose a manual Claude Code session without the script for it.): o game-B talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
+  - data: 2026-11-07
+  - rodada: rodadas-switch2/2026-11-07_222856 (game-B, Switch 2 no macOS, rodada 2)
+  - arquivo: src/nx/hle/services/fs.c (o caminho que cria os saves), lido pelo plan.py
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
+  - mudanca: Dois geradores diferentes, fora do plano, apontaram o mesmo lugar: o recurso 0xcd2c353f fica com o bit "loading" e talvez dependa de /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN e /S00/SYDAT.BIN, que o jogo cria no primeiro inicio. As leituras de arquivo param aos 5,7 s. Medir antes de corrigir: um LOG em cada create, open e commit de save do fs.c, e ver no log se o jogo pede esses arquivos e qual resultado recebe. O PopLaunchParameter ja foi descartado (rodada 2026-11-07_210005: o jogo pega o usuario padrao aos 0,57 s).
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - chave: sessao:raleigh-625
+  - categoria: SW2
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, o sdk-scout acha quem cria os saves no primeiro inicio e o que o fs.c responde. Corrigir o fs.c so com o mecanismo.
+  - prioridade: media
+  - auditoria: 2026-11-10, mudanca de fs.c do ScarletNX, fora do pipeline; falta medir com LOG se o jogo pede CMNDAT.BIN, SCSHDAT.BIN e SYDAT.BIN.

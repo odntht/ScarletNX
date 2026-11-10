@@ -591,6 +591,7 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - prioridade: media
   - auditoria: 2026-11-10, classify.py:68-96 so forca GPU_OOM quando ha linha OOM, mas nenhuma regra impede o modelo de votar GPU_OOM sem a linha (main(), linhas 321-345); o caso do loading ja da LOADING_STUCK (classify.py:228).
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
 - **M426**, aberta: Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
@@ -602,6 +603,7 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - prioridade: baixa
   - auditoria: 2026-11-10, etapas/teoria.sh:287 ainda recusa Switch 2 fora do Mac, e testar-teorias.sh:38 e snx-etapas.sh:307-308 tambem fixam o Mac, entao so mexer no teoria.sh nao basta.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
 - **M427**, aberta: O backtrace da CPU exception do MetricKit sai so em offsets do scarletnx no app com JIT
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
@@ -1281,18 +1283,6 @@ sai na proxima vez que ele marca uma.
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
   - prioridade: baixa
   - auditoria: 2026-11-10, precisa do aparelho e de duas respostas do Fernando; singapore Frontend.swift:94 ainda usa [.item] no picker.
-- **M625**, aberta: o game-B talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
-  - data: 2026-11-07
-  - rodada: rodadas-switch2/2026-11-07_222856 (game-B, Switch 2 no macOS, rodada 2)
-  - arquivo: src/nx/hle/services/fs.c (o caminho que cria os saves), lido pelo plan.py
-  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
-  - mudanca: Dois geradores diferentes, fora do plano, apontaram o mesmo lugar: o recurso 0xcd2c353f fica com o bit "loading" e talvez dependa de /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN e /S00/SYDAT.BIN, que o jogo cria no primeiro inicio. As leituras de arquivo param aos 5,7 s. Medir antes de corrigir: um LOG em cada create, open e commit de save do fs.c, e ver no log se o jogo pede esses arquivos e qual resultado recebe. O PopLaunchParameter ja foi descartado (rodada 2026-11-07_210005: o jogo pega o usuario padrao aos 0,57 s).
-  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
-  - chave: sessao:raleigh-625
-  - categoria: SW2
-  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, o sdk-scout acha quem cria os saves no primeiro inicio e o que o fs.c responde. Corrigir o fs.c so com o mecanismo.
-  - prioridade: media
-  - auditoria: 2026-11-10, mudanca de fs.c do ScarletNX, fora do pipeline; falta medir com LOG se o jogo pede CMNDAT.BIN, SCSHDAT.BIN e SYDAT.BIN.
 - **M626**, aberta: um patch que so adiciona LOG (uma medida) vai direto pro jogo, sem o teste novo
   - data: 2026-11-07
   - origem: sessao Claude Code (raleigh, branch ci/cross-path)
