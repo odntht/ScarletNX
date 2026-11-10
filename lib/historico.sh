@@ -304,6 +304,12 @@ diario_junta() {
           printf -- '- objecao aberta do 4v ao plano da rodada %s, que o patch em %s nao resolveu: %s\n' "$(basename "$RUN")" \
               "$(awk '/^\+\+\+ b\//{f=substr($0,7)} /^@@/{split($3,a,",");printf "%s:%s ",f,substr(a[1],2)}' "$RUN/patch.diff")" \
               "$(tr '\n' ' ' < "$RUN/valida-plan.txt")"
+      fi
+      # guardar resumo curto da resposta dos geradores que não produziram patch
+      if [ ! -s "$RUN/patch.diff" ] && [ -s "$RUN/patch-reply.md" ]; then
+          # extrai a primeira linha significativa como resumo (motivo e ponto no plano)
+          resumo=$(sed -n '/^```/,/^```/!p' "$RUN/patch-reply.md" | head -n1 | tr -d '\n')
+          [ -n "$resumo" ] && printf -- '- resumo gerador sem patch: %s\n' "$resumo"
       fi; } >> "$d"
 }
 # a fila de candidatos: um patch que passou no ctest e ainda nao teve veredito do jogo (o pipeline parou entre a etapa
