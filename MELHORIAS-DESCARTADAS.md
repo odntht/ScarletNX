@@ -1590,3 +1590,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o histórico deve agrupar as N tentativas por commit da base ou por pla
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:191`. O `sed` novo do `HIST_BASE` espera uma vírgula logo depois do hash, mas o cabeçalho que o `diario_junta` escreve fecha com parêntese. Por isso a contagem por commit da base sai 0 numa rodada normal. 1. **O defeito do outro revisor é real.** Só o número da linha está)
+- **M479**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the step 4 line is written by etapas/auto.sh:496, not pr_relatorio.py, and it already adds the text of each check problem after the count (160 characters each, since the 030037 round).): Gravar no relatorio o texto completo dos problemas da checagem do plano (etapa 4), para diagnosticar por que o plano foi rejeitado.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:14
+  - mudanca: Alterar a linha do relatorio da etapa 4 para incluir o texto completo de cada problema encontrado na checagem do plano, em vez de apenas a contagem. Isso permite que quem le o relatorio saiba quais partes do plano estao erradas sem abrir arquivos adicionais.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatorio o texto completo dos problemas da checagem do plan
+  - categoria: Script
+  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
