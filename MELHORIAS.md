@@ -300,15 +300,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativa
   - categoria: Script
-- **M300**, aberta: Para um aviso de formato de textura, mandar ao planejador o nome do formato 0 na tabela de formatos do runtime e os dados da textura da primeira vez que o aviso sai (endereço, largura, altura, quem pediu), para o plano saber se o formato vem de uma textura nula do jogo ou de uma tradução que falta.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_204540 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:7
-  - mudanca: Quando o objetivo é um aviso que casa com 'texture format N', procurar no código do runtime a tabela ou o enum de formatos e pôr no prompt o nome da entrada N. Pôr também as linhas do game.log em volta da primeira ocorrência do aviso, com os campos do descritor da textura, numa seção 'fatos do aviso'.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:para um aviso de formato de textura, mandar ao planejador o nome do fo
-  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:1200. The awk pattern misses two verdicts that `veredito.py` writes for a warning goal, `REJEITADO:` and `ESCONDE:` (`veredito.py:74-75`). A round where every patch ran in the game and got one of these verdicts counts as a round "with no tested patch". The new check can then)
 - **M301**, aberta: Deixar o gerador responder de forma explícita que o aviso não tem correção no runtime, com o motivo, e gravar essa resposta no diário do aviso, para não contar a volta sem patch do modelo mais forte como uma tentativa que falhou por falta de força.
   - data: 2026-11-06
   - rodada: 2026-11-06_204540 (macos)

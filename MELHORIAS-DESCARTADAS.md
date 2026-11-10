@@ -1388,3 +1388,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:pular o jogo da etapa N numa rodada de aviso quando o commit da base e
   - categoria: Script
+- **M300**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The log line for this warning (`jogo.log:222`, `vulkan: unsupported texture format 0, header word 0 00000000 (not drawn)`) has no address, width, height or requester, so `plan.py` has no source for th): Para um aviso de formato de textura, mandar ao planejador o nome do formato 0 na tabela de formatos do runtime e os dados da textura da primeira vez que o aviso sai (endereço, largura, altura, quem pediu), para o plano saber se o formato vem de uma textura nula do jogo ou de uma tradução que falta.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:7
+  - mudanca: Quando o objetivo é um aviso que casa com 'texture format N', procurar no código do runtime a tabela ou o enum de formatos e pôr no prompt o nome da entrada N. Pôr também as linhas do game.log em volta da primeira ocorrência do aviso, com os campos do descritor da textura, numa seção 'fatos do aviso'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:para um aviso de formato de textura, mandar ao planejador o nome do fo
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:305` runs `facts += "\n\nfatos do aviso: " + _tex_fact` before `facts` exists. `facts` is first assigned at `plan.py:558` (`facts = _read("fatos.txt")`). The other reviewer's defect is real. I checked it with a grep of `plan.py`: 1. Line 305 is the only place `facts` appears before)
