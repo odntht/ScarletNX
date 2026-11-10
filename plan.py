@@ -697,8 +697,10 @@ def ask(temperature):
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
-    user += ("\n\nA reviewer read the last answer of this step and found this problem. Your answer must fix it:\n" +
-             open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip())
+    _rev = open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip()
+    user += ("\n\nA reviewer read the last answer of this step and found this problem (the full objection). Your answer must "
+             "explain how the objection was resolved:\n" + _rev +
+             "\nIf you keep the same places, give an explicit justification of why the objection does not invalidate the plan.")
 # SNX_PLAN_SO_PROMPT=1: write the prompt to RUN_DIR/prompt.txt and stop. No model reads it (testa-pipeline.sh)
 if os.environ.get("SNX_PLAN_SO_PROMPT"):
     open(os.path.join(run, "prompt.txt"), "w", encoding="utf-8").write(SYSTEM + "\n\n" + user + "\n")
