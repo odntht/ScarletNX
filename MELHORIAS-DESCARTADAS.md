@@ -1524,3 +1524,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando o revisor Nv aponta problema no plano, a rodada deve bloquear o
   - categoria: Script
+- **M460**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the PROXIMA line is written in etapas/auto.sh, not pr_relatorio.py, and the fix is already there (execs7 counts each step 7 call at etapas/auto.sh:790, and the line at etapas/auto.sh:1138 prints it), ): A linha PROXIMA deve contar 9 geradores quando 9 geradores foram chamados, porque a linha diz 'nenhum dos 3 geradores' mas o relatório mostra 9 chamadas da etapa 7.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021428 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-07_021428/relatorio.md:29
+  - mudanca: Alterar a lógica que gera a linha PROXIMA para contar o número real de chamadas da etapa 7 no relatório atual, em vez de usar o número configurado de geradores por nível. Iterar sobre as linhas do relatório que começam com '7.' e contar quantas existem.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve contar N geradores quando N geradores foram chama
+  - categoria: Script
