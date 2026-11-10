@@ -1840,3 +1840,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:deixar o gerador responder de forma explícita que o aviso não tem corr
   - categoria: Script
+- **M302**, feita (commit 5d4cd62, pelo pipeline): Achar no histórico o primeiro commit da base em que o aviso aparece no log, e mandar ao planejador o intervalo de commits entre a última base sem o aviso e a primeira base com ele, para o plano partir de uma regressão conhecida.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204540 (macos)
+  - arquivo: lib/historico.sh, plan.py (antes: lib/historico.sh (antes: crash_history.py))
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
+  - evidencia: rodadas-switch2/2026-11-06_204540/relatorio.md:5
+  - mudanca: Para um objetivo de aviso, percorrer as runs antigas da mesma plataforma e do mesmo jogo, e registrar o commit da base de cada run e se o texto do aviso está no game.log. Gravar no scan a última base sem o aviso e a primeira base com ele, com o git log curto entre as duas, para o plan.py pôr isso no prompt.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:achar no histórico o primeiro commit da base em que o aviso aparece no
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:214` keeps only old runs whose `alvo.txt` starts with the current warning, so every run it checks already had the warning. The code never finds a "last base without the warning", and it never writes the commit interval. **Why** 1. `etapas/auto.sh:346` writes `alvo.txt` fro)
