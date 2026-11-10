@@ -1409,3 +1409,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:a rodada noturna deve usar uma trava por jogo e plataforma, para dois 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:21`. The 2 h limit can remove the lock of a night loop that is still running. 1. **The lock is held for the whole loop, not for one round.** It is created once at `noite.sh:20`, before the `while`, and removed only at the end (`noite.sh:57`) or by the trap. The loop runs until 08:)
+- **M307**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The parallel calls change what each generator reads, and gen_patch.py has no way to write to separate files. Each generator now reads the tentativas.txt lines from the generators before it, and the lo): Chamar em paralelo os geradores remotos do nível, porque são três modelos de API que esperam um depois do outro e não usam a máquina do lab.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o laco dos geradores esta em etapas/auto.sh (~555-800). O gen_patch.py faz uma chamada so.
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:13
+  - mudanca: Quando os modelos do nível são remotos, disparar as chamadas ao mesmo tempo, por exemplo com um ThreadPoolExecutor, e esperar todas. Gravar cada resposta num arquivo próprio e escrever as linhas do relatório na ordem fixa dos modelos. Manter a execução em série para os modelos locais, que dividem a memória.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:chamar em paralelo os geradores remotos do nível, porque são três mode
+  - categoria: Script
