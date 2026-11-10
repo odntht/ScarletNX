@@ -1428,3 +1428,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo kilo-free/kilo-auto/free
   - chave: modelo:a linha do plano (etapa N) deve incluir os problemas encontrados na ch
   - categoria: Script
+- **M442**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapas/auto.sh:496-506 já faz isso (step 4r, from M439 de2a88e). When the check finds any problem, the round sends the plan back to the planner with the problem text before steps 5, 6, 4b and 7. The r): Um plano com 4 problemas na checagem não deve ir para os geradores antes de resolver os problemas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_015033 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_015033/relatorio.md:9
+  - mudanca: Quando a checagem do plano encontra mais de 2 problemas, o pipeline deve exigir um plano revisto que resolva os problemas antes de chamar os geradores da etapa 7.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:um plano com N problemas na checagem não deve ir para os geradores ant
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:980. `problems[:] = []` empties the same list object that line 939 stores as `plan["check"]`. After the second plan, `plano.json` has `check: []`, and nothing checks the revised plan. The other reviewer's claim is wrong. Lines 958-980 do add the logic: with more than 2 problems, the)
