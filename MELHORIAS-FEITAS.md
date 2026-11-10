@@ -1760,3 +1760,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o patch revisto pelo Nc deve voltar ao revisor Nv antes do teste da et
   - categoria: Script
+- **M270**, feita (commit 382d5d6, pelo pipeline): Os geradores seguintes da rodada devem receber a objeção do 7v e o IGUAL do patch do qwen3.8, para não escrever o mesmo patch parcial nem desistir sem patch.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - revisao de 2026-11-07: o tentativas.txt ja leva o diff e o resultado de cada gerador (etapas/auto.sh:701, 751, 784, 796). Falta so a objecao do 7v.
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:19
+  - mudanca: Acrescentar ao prompt de cada gerador uma seção 'tentativas desta rodada' com o diff de cada gerador anterior, a objeção do 7v e o veredito da etapa 9. Pedir que o patch novo trate o que a objeção diz que faltou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:os geradores seguintes da rodada devem receber a objeção do Nv e o igu
+  - categoria: Script
