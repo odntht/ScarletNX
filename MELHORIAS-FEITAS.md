@@ -2539,3 +2539,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (2026-11-10: as tentativas de 15:01 falharam no caso parar por causa do PARAR_ARQ do menu, nao da entrada. testa_parar.py corrigido)
   - prioridade: alta
   - auditoria: 2026-11-10, veredito.py:195-196 da MELHOROU para 'no failure logged' sem olhar o tempo, e etapas/jogo.sh:80-82 roda o Mac e o simulador por 60 s fixos (so o iPhone usa secs_do_teste, lib/historico.sh:654); a 2a falha foi o revisor ler 'secs_do_teste' c
+- **M343**, feita (commit 220117b, pelo pipeline): Varias esperas no aparelho, no simulador e no jogo nao tem limite de tempo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh (antes: lib/jogar.sh, ~/snx-lab/iphone/common.sh, memoria_mac.py)
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#11
+  - mudanca: Somente em lib/jogar.sh, usar a funcao limite (ja usada nas linhas 364, 483, 532): simlab bootstatus (linha 99) com limite 180 e erro O simulador nao ligou; as chamadas de device-test.sh (linhas 458, 472, 657, 667) com limite 180; idevicecrashreport (linha 766) com limite 60; nice ./$gid do jogo no Mac (linha 248) com limite $((secs+120)). Em cada estouro gravar o erro e o .parou. Nao mexer em common.sh nem memoria_mac.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-343
+  - categoria: Script
+  - tentativas: 0 (2026-11-10: as tentativas de 15:01 falharam no caso parar por causa do PARAR_ARQ do menu, nao da entrada. testa_parar.py corrigido)
+  - prioridade: alta
+  - auditoria: 2026-11-10, lib/jogar.sh:99,458,472,657,667,766 e 248 ainda esperam sem limite; afcclient ja tem limite em common.sh:125-127 e memoria_mac.py:21 tem MAX_JANELAS, e common.sh esta fora do repo que o pipeline edita.
