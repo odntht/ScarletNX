@@ -1673,3 +1673,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o valor de fps da base deve vir da média de mais de uma run, com o des
   - categoria: Script
+- **M258**, feita (commit 39b57a8, pelo pipeline): O objetivo fps deve ter uma meta numérica e uma regra de parada, porque o modo até corrigir não tem fim quando não existe falha para corrigir.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: etapas/auto.sh (antes: noite.sh)
+  - revisao de 2026-11-07: a meta ja existe: SNX_FPS_ALVO, com FIM em etapas/auto.sh:337-338 (446f45e). O laco das rodadas esta em etapas/auto.sh:18-40. O noite.sh e so do iPhone.
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
+  - mudanca: Ler uma meta de fps por jogo e plataforma (por exemplo 30 ou 60) e encerrar o objetivo quando a média da base passar da meta. Depois de N rodadas de fps seguidas sem patch aceito, passar ao próximo jogo em vez de começar outra rodada igual.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o objetivo fps deve ter uma meta numérica e uma regra de parada, porqu
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1013`: `fps_sem_patch` goes up inside the round subshell, so the new stop rule at `etapas/auto.sh:395` never fires. The other reviewer found a real failure but gave the wrong cause. The script does increment the counter. It does so in a place where the increment is lost. 1.)

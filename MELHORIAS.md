@@ -233,16 +233,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
   - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it as an ordinary command word. The other reviewer's defect is not real. `motivo_sem_lugar` is defined in the same diff, at `e)
-- **M258**, aberta: O objetivo fps deve ter uma meta numérica e uma regra de parada, porque o modo até corrigir não tem fim quando não existe falha para corrigir.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_140607 (macos)
-  - arquivo: etapas/auto.sh (antes: noite.sh)
-  - revisao de 2026-11-07: a meta ja existe: SNX_FPS_ALVO, com FIM em etapas/auto.sh:337-338 (446f45e). O laco das rodadas esta em etapas/auto.sh:18-40. O noite.sh e so do iPhone.
-  - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
-  - mudanca: Ler uma meta de fps por jogo e plataforma (por exemplo 30 ou 60) e encerrar o objetivo quando a média da base passar da meta. Depois de N rodadas de fps seguidas sem patch aceito, passar ao próximo jogo em vez de começar outra rodada igual.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o objetivo fps deve ter uma meta numérica e uma regra de parada, porqu
-  - categoria: Script
 - **M259**, aberta: A linha PROXIMA de uma rodada de fps deve falar do fps, e não de 'mudar a falha', e dizer quantos patches foram de fato testados no jogo.
   - data: 2026-11-05
   - rodada: 2026-11-05_140607 (macos)
@@ -3071,3 +3061,12 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-cutscene-fps
   - categoria: iOS
+- **M650**, aberta: a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M258)
+  - arquivo: README.md
+  - evidencia: commit 39b57a8, da M258
+  - mudanca: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX_FPS_RODADAS (default 3).
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M258:README.md
+  - categoria: Script
