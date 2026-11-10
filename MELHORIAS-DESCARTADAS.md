@@ -1367,3 +1367,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - decisao: No caso base-confere do testa-pipeline.sh, usar GIT_CONFIG_GLOBAL=/dev/null, como o caso issue-commit.
   - tentativas: 1 (a ultima: revisao: PROBLEM: em `testa-pipeline.sh:494`, a mudança não resolve nada da entrada. E o `export` vaza para o resto do script. 1. **Não resolve nada da entrada.** - A linha `testa-pipeline.sh:496` já existia antes do diff: `git -C "$bc" config commit.gpgsign false`. - A config local do repo vence a global. E)
+- **M256**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: no file in this folder has a PC sampler that groups by module, and the `frame-time` probe (`probes/frame-time.patch`) has no guest-CPU or shader-translation phase, so there's nothing for step 5/6 to c): Quando o objetivo é fps, as etapas 5 e 6 devem fazer um perfil do tempo de cada quadro (CPU do guest, tradução de shader, submit do Vulkan, espera da GPU) em vez de serem puladas, para o planejador e os geradores saberem onde o tempo é gasto.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o ramo fps esta em etapas/auto.sh:314-340, e a base e uma run so (:333-334, fps_do). PROXIMA em :822-827.
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:12
+  - mudanca: No ramo do objetivo fps, em vez de pular 5 e 6, chamar uma medição de perfil (amostras de pc por módulo e tempo por fase do quadro) durante uma run de 60 s. Gravar o resultado em perfil.json e passá-lo ao plan.py como fato obrigatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o objetivo é fps, as etapas N e N devem fazer um perfil do temp
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:528`. O `elif` entra no meio do ramo `falha`, entre a etapa 5 e o `# 6.`. Com isso, o objetivo `falha` perde as etapas 6, 6b, 6c, 6d, 5b, 5c, 5d, 4b e 4v. **O defeito principal** - Antes, as linhas 536-668 eram o resto do ramo `if ... = falha` e terminavam no `else` da linha)
