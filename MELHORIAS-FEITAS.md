@@ -1750,3 +1750,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o plano revisto Nc deve passar de novo pela checagem e pelo revisor Nv
   - categoria: Script
+- **M269**, feita (commit fed88c9, pelo pipeline): O patch revisto pelo 7c deve voltar ao revisor 7v antes do teste da etapa 8, que leva 16 min.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: validate_step.py, etapas/auto.sh (antes: review_patch.py)
+  - revisao de 2026-11-07: o 7v e o validate_step.py (etapas/auto.sh:649-667), nao o review_patch.py.
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:20
+  - mudanca: Depois do 7c, chamar o 7v de novo com o patch revisto e com a objeção anterior, e perguntar se a objeção foi atendida: as três funções e os tamanhos medidos. Só seguir para a etapa 8 se o 7v responder OK.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o patch revisto pelo Nc deve voltar ao revisor Nv antes do teste da et
+  - categoria: Script
