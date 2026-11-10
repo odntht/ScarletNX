@@ -1816,3 +1816,48 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:com um roteiro, a execução deve durar o tempo do roteiro
   - categoria: Script
+- **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
+  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
+  - categoria: Script
+- **M693**, aberta: O prompt do passo da feature deve incluir o conteúdo atual do arquivo que o passo modifica, porque os 3 modelos voltaram com 0 linhas de diff para o passo 3 que registra o teste em tests/CMakeLists.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:17
+  - mudanca: Ao montar o prompt de um passo, leia e inclua o conteúdo atual do(s) arquivo(s)-alvo do passo (ex.: tests/CMakeLists.txt), além da descrição, para o modelo ter contexto para produzir um diff.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o prompt do passo da feature deve incluir o conteúdo atual do arquivo 
+  - categoria: Script
+- **M694**, aberta: Quando a resposta do passo da feature tem 0 linhas de diff, a linha de FALHOU deve dizer 'resposta vazia' e não 'o patch nao aplicou', porque não há patch para aplicar.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:16
+  - mudanca: Detecte respostas com 0 linhas de diff antes de tentar aplicar, e rotule a falha como resposta vazia, separando-a de um patch que existe mas não aplica.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
+  - categoria: Script
+- **M695**, aberta: Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:18
+  - mudanca: Inclua o nome do modelo (ou um índice) no nome do arquivo de resposta de cada tentativa, para não apagar a resposta anterior e permitir diagnosticar qual modelo respondeu o quê.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
+  - categoria: Script
+- **M642**, aberta: O resumo da etapa 2 deve tratar como falha uma imagem quase toda branca ou preta por muitas capturas seguidas, porque a passada do game-B deu "no failure logged" com a tela branca.
+  - data: 2026-11-10
+  - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50 (sw2-macos 99fc15a1e)
+  - arquivo: travamento.py ou um script novo da etapa 2, as capturas shot_NNNN.ppm da execução
+  - evidencia: o Fernando viu a cena quase toda branca numa janela (MELHORIAS M640). A etapa 2 deu "no failure logged", o analista deu NO_FAILURE, e a rodada foi para a feature #388, que não tem relação.
+  - mudanca: ler a média e o desvio de cada captura. Se 10 capturas seguidas, depois do primeiro frame com conteúdo, têm média acima de 240 ou abaixo de 15 e desvio baixo, gravar a falha "image wrong" com a faixa das capturas. Não contar as capturas antes do primeiro frame com conteúdo (o boot é preto).
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
+  - categoria: Script
