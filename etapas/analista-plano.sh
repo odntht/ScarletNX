@@ -142,15 +142,16 @@ print(' '.join(out[:4]))" "$RUN/plano.json" 2>/dev/null)
         SNX_PLAN_EXTRA=$fora python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") ||
             { cp "$RUN/plano-1.json" "$RUN/plano.json"; aviso "A segunda resposta do planejador falhou: fica a primeira."; }
     fi
-    # tempos.tsv:840: a etapa 4 levou 201 s, e a mediana das ultimas 20 e 58 s. O tempo antes do planejador (o ollama
+    # tempos.tsv:840: a etapa 4 levou 201 s, e a mediana das ultimas 20 da mesma subetapa e 58 s. O tempo antes do planejador (o ollama
     # serve e o memoria.py) e o do plan.py (o planejador, os criticos e a segunda resposta) vao para tempo-plano.txt, e
     # uma etapa de mais de 120 s vira um aviso
+    local sub=${SUBETAPA_PLANO:-4}
     t4f=$(date +%s)
-    printf '%s s antes do planejador (precisa_ollama, memoria_nos_fatos), %s s no plan.py com %s%s\n' \
-        $((t4p - t4)) $((t4f - t4p)) "$m" "$segunda" > "$RUN/tempo-plano.txt"
+    printf '%s: %s s antes do planejador (precisa_ollama, memoria_nos_fatos), %s s no plan.py com %s%s\n' \
+        "$sub" $((t4p - t4)) $((t4f - t4p)) "$m" "$segunda" >> "$RUN/tempo-plano.txt"
     if [ $((t4f - t4)) -gt 120 ]; then
-        aviso "A etapa 4 levou $((t4f - t4)) s: $(cat "$RUN/tempo-plano.txt")"
-        [ -n "$AUTO" ] && rel "4. etapa lenta, $((t4f - t4)) s: $(cat "$RUN/tempo-plano.txt") (tempo-plano.txt)"
+        aviso "A etapa $sub levou $((t4f - t4)) s: $(tail -n 1 "$RUN/tempo-plano.txt")"
+        [ -n "$AUTO" ] && rel "$sub. etapa lenta, $((t4f - t4)) s: $(tail -n 1 "$RUN/tempo-plano.txt") (tempo-plano.txt)"
     fi
     python3 -I - "$RUN" <<'PY'
 import json, sys, os
