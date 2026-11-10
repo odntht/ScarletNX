@@ -1860,3 +1860,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha das issues parecidas deve mostrar o título inteiro de cada iss
   - categoria: Script
+- **M304**, feita (commit 346e32f, pelo pipeline): O cabeçalho do relatório deve mostrar o nome do jogo ao lado do title id, para quem lê saber de que jogo é a rodada sem procurar o id.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o cabecalho esta em etapas/auto.sh:246.
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:1
+  - mudanca: Ao escrever o cabeçalho, buscar o nome do jogo pelo title id na lista de jogos do lab e escrevê-lo depois do id. O formato fica 'Rodada automatica <data>, <id> (<nome>)'. Se o nome não existir, escrever 'sem nome'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o cabeçalho do relatório deve mostrar o nome do jogo ao lado do title 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: in `etapas/auto.sh:276`, the new header drops the target (`$TARGET`), the base commit (`git rev-parse --short HEAD` on `$SRC`) and the level (`nivel $((falhas % 3 + 1))`). That removes behavior the old header had. The entry only asks to add the game name next to the id. I read the folder to)
