@@ -1892,3 +1892,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:guardar o resultado da busca de issues parecidas com a chave do objeti
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:172-181`. When the goal is not `aviso`, the cache key holds only the game and the platform, so a run with a different failure gets the hints of an earlier failure. The other reviewer's defect is real. Their line numbers are wrong: the code is at `issues.py:172-181`, not 345-348.)
+- **M311**, feita (commit 38cd99d, pelo pipeline): A linha do objetivo deve dizer quantas vezes o aviso aparece no game.log desta run, e a rodada deve terminar como resolvida se o aviso não aparece.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:7
+  - mudanca: Antes de fixar o objetivo, contar as ocorrências do texto do aviso no game.log da etapa 1 e escrever esse número na linha do objetivo. Se o número for 0, encerrar a rodada com a mensagem 'aviso sumiu' em vez de chamar o planejador e os geradores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do objetivo deve dizer quantas vezes o aviso aparece no game.l
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:375` breaks the stop at `etapas/auto.sh:377`. When the warning is absent from the log, `aviso_n` becomes the two-line text `0\n0`, so the round never ends with "aviso sumiu". **Why it fails:** 1. When `grep -c` finds no match, it still prints `0`, but it exits with status 1.)
