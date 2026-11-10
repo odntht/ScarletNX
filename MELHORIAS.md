@@ -290,16 +290,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M297**, aberta: Mandar aos geradores do nível novo o que os geradores do nível anterior responderam para o mesmo aviso, para o nível 2 não repetir o mesmo caminho sem patch.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_204008 (macos)
-  - arquivo: lib/historico.sh (antes: memoria.py)
-  - revisao de 2026-11-07: o diario esta em lib/historico.sh. A analise de um gerador sem diff ja vai para o tentativas.txt (etapas/auto.sh:599-601). Falta so a instrucao de nao repetir o motivo.
-  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:6
-  - mudanca: No diário da falha, guardar por aviso um resumo curto da resposta de cada gerador sem patch: o motivo e o lugar do plano em que ele parou. Na rodada seguinte, o gen_patch.py deve incluir esse resumo no prompt, com a instrução de não voltar sem patch pelo mesmo motivo.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:mandar aos geradores do nível novo o que os geradores do nível anterio
-  - categoria: Script
 - **M298**, aberta: Gravar na linha de cada gerador o tamanho do prompt e os arquivos de código que ele recebeu, porque três modelos grandes voltaram sem patch em 13 a 37 s e talvez não tenham recebido o código dos 2 lugares do plano.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
