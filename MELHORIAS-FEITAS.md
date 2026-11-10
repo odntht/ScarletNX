@@ -1712,3 +1712,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o objetivo é fps, a busca de issues deve procurar por desempenh
   - categoria: Script
+- **M265**, feita (commit 9cee2d7, pelo pipeline): Quando o 6b responde NONE porque o relatório do crash só vê os registradores no lugar do crash, a rodada deve pôr uma probe na entrada da função pedida (9076070) em vez de seguir sem o valor.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: pcs_needed.py (antes: write_probe.py)
+  - revisao de 2026-11-07: a medicao de entrada e a 6d. pcs_needed.py:13 nao aceita "at function <addr> entry". A mudanca e nessa regex.
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:13
+  - mudanca: Quando a condição de 'faltam' tem a forma 'registrador at function <endereço> entry', gerar uma probe de entrada nesse endereço que grava x0..x7 e o lr. Usar essa probe no lugar do 6b, que só lê o estado no crash.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o Nb responde none porque o relatório do crash só vê os registr
+  - categoria: Script
