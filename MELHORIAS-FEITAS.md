@@ -2581,3 +2581,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the trap at `snx-etapas.sh:8` never runs on the path in the entry. `lib/menu.sh:167` and `etapas/teoria.sh:301-302` replace it, so the change does nothing for the entry. The other reviewer's process-group point is only partly right. The bigger problem is that the trap gets overwritten. 1. *)
+- **M697**, feita (commit af07ad2, por uma sessao do Claude Code): O resumo da etapa 2 deve tratar como falha uma imagem quase toda branca ou preta por muitas capturas seguidas, porque a passada do game-B deu "no failure logged" com a tela branca.
+  - data: 2026-11-10
+  - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50 (sw2-macos 99fc15a1e)
+  - arquivo: travamento.py, etapas/log-scan.sh (antes: travamento.py ou um script novo da etapa 2, as capturas shot_NNNN.ppm da execução)
+  - evidencia: o Fernando viu a cena quase toda branca numa janela (MELHORIAS M640). A etapa 2 deu "no failure logged", o analista deu NO_FAILURE, e a rodada foi para a feature #388, que não tem relação.
+  - mudanca: ler a média e o desvio de cada captura. Se 10 capturas seguidas, depois do primeiro frame com conteúdo, têm média acima de 240 ou abaixo de 15 e desvio baixo, gravar a falha "image wrong" com a faixa das capturas. Não contar as capturas antes do primeiro frame com conteúdo (o boot é preto).
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 2 (a ultima: travamento.py: SyntaxError: invalid syntax)
