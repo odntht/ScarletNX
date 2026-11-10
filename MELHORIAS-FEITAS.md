@@ -1642,3 +1642,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: Adicionar checagem de git apply antes de testar, com rollback seguro; custo baixo, baixo risco.
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:117 and :122. When `git apply` fails, the new branches write `sem teste novo (...)` to `teste-novo.txt`. The entry asks for `FALHA COM O PATCH`. Line 265 changes `res` to FALHOU only when it finds `^FALHA COM O PATCH`, so with this change `etapa_teste` still reports PA)
+- **M373**, feita (commit 1945959, pelo pipeline): base_confere apaga os arquivos novos do gerador e diz que eles estao no base-mudou.diff
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#4
+  - mudanca: add -N e diff HEAD antes do clean. Contar com git status --porcelain. O caso do testa-pipeline confere o y.c.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-373
+  - categoria: Script
+  - decisao: Rodar git status --porcelain e diff HEAD antes do clean para preservar arquivos novos no base-mudou.diff, custo baixo.
+  - tentativas: 1 (a ultima: o patch muda o testa-pipeline.sh junto com outro arquivo (lib/historico.sh testa-pipeline.sh))

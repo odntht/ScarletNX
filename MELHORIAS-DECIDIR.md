@@ -85,3 +85,12 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-agentlens
   - categoria: Script
+- **M649**, aberta: decidir: testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollStore, SideStore, AltStore, LiveContainer), para ver se o toque no NSP volta para o app
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - arquivo: dist/apple/Frontend.swift (snx_apple_pick, o delegate Picker)
+  - evidencia: um jogador (main fe895b0, iPhone12,1, iOS 18.1) toca no NSP em dumps/ e o picker nao carrega nada. O banner do log diz "no embedded.mobileprovision in the bundle", com bundle e program em /var/containers/Bundle (sem host). O log estava abaixo do nivel 2, entao nao tem linhas picker:. Em 11-03 o mesmo sintoma era LiveContainer sem "Fix File Picker"
+  - mudanca: com Log level 2, instalar a mesma IPA por cada forma, abrir o picker de arquivo (Menu, Load) e o de pasta (Settings > App > Folders > Add Folder), e anotar para cada uma se o log da "picker: picked" ou "cancelled" ou nada. So o Fernando decide quando rodar (ele instala as ferramentas)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-picker-instaladores
+  - categoria: iOS
