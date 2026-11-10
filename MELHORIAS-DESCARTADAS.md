@@ -1570,3 +1570,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:validar a configuração do ini do jogo antes de começar a rodada, para 
   - categoria: Script
+- **M476**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change is already in etapas/auto.sh, not decidir.py. Lines 1102-1112 count the generators that ran (`$rodaram`) and name the ones that did not run, with the reason. Line 1155 prints this count in ): A linha PROXIMA deve dizer que só 1 gerador foi chamado quando o relatório mostra apenas claude-opus-5-5 na etapa 7, em vez de dizer 'nenhum dos 3 geradores'.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_031550 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_031550/relatorio.md:19
+  - mudanca: Modificar a geração da linha PROXIMA para contar quantos geradores de fato rodaram (ler o relatório da etapa 7) e usar esse número na mensagem. Quando só um gerador for chamado, explicar por que os outros não foram (ex: limite de tempo, nível configurado).
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer que só N gerador foi chamado quando o relat
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. It adds only comment lines to `decidir.py:12-15` and leaves the PROXIMA line exactly as it was. The other reviewer's defect is real. I checked it against the folder: 1. The diff changes no executable code. It adds three comment lines and changes "and")
