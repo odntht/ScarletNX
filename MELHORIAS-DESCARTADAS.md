@@ -1438,3 +1438,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:um plano com N problemas na checagem não deve ir para os geradores ant
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:980. `problems[:] = []` empties the same list object that line 939 stores as `plan["check"]`. After the second plan, `plano.json` has `check: []`, and nothing checks the revised plan. The other reviewer's claim is wrong. Lines 958-980 do add the logic: with more than 2 problems, the)
+- **M445**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a espera é medida em lib/jogar.sh:670-676, não em base_main.sh, e a mediana da etapa 1 já é 127 s (lib/jogar.sh:671). Um limite de 60 s abortaria quase toda rodada no iPhone, e cada sub-etapa já tem l): Limitar o tempo de espera antes de iniciar o jogo a 60 segundos e abortar se exceder.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011137 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:4
+  - mudanca: Adicionar uma variável de timeout (ex.: TIMEOUT_WAIT=60) ao script. Medir o tempo decorrido antes de lançar o jogo; se ultrapassar o limite, registrar erro no log e pular a etapa. Tornar o valor configurável via parâmetro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o tempo de espera antes de iniciar o jogo a N segundos e abort
+  - categoria: Script
