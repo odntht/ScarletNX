@@ -6,7 +6,7 @@
 #   2. plan (model): the model reads the scan, the analysis and the code around each place, and writes
 #      RUN_DIR/plano.json: a hypothesis, the evidence, the places to change (file and lines) and the steps.
 # The model may cite only the places that it received.
-import json, os, re, subprocess, sys, urllib.error, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import compact  # noqa: E402
@@ -690,6 +690,7 @@ if earlier:
             str(_o.get("hypothesis", ""))[:300],
             " | ".join(_same(e)[:120] for e in _o.get("evidence", [])[:6]) or "none") for _d, _o in earlier)
 def ask(temperature):
+    _t0 = time.monotonic()
     try:
         return ask_once(temperature, True)
     except urllib.error.HTTPError as e:
@@ -699,6 +700,8 @@ def ask(temperature):
             raise
         print("this model cannot take a JSON schema (HTTP 501): asking without it", flush=True)
         return ask_once(temperature, False)
+    finally:
+        _diag.append((model, time.monotonic() - _t0))
 
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
@@ -726,6 +729,11 @@ if _und:
 if os.environ.get("SNX_PLAN_SO_PROMPT"):
     open(os.path.join(run, "prompt.txt"), "w", encoding="utf-8").write(SYSTEM + "\n\n" + user + "\n")
     sys.exit(0)
+# what each model call got and how long it waited, for the report: the 124 s and 160 s of step 4 on 2026-11-07 came
+# from calls with no input/wait record, so a slow network could not be told from a huge prompt or a slow model
+_diag = []
+_diag_tokens = (len(SYSTEM) + len(user) + 4) // 4   # a rough estimate of the prompt in tokens
+_diag_files = sorted({p["file"] for p in places})
 
 
 def ask_once(temperature, schema):
@@ -1007,6 +1015,9 @@ if not plan.get("places") and not EXPECTED:
         problems.append("the second plan, with the problem and the places, gave %d place(s)" % len(_in))
     else:
         problems.append("the second plan gave no place inside the places")
+for _m, _dt in _diag:
+    print("planner: model=%s, prompt ~%d tokens, %d code files, waited %.1f s" % (
+        _m, _diag_tokens, len(_diag_files), _dt), flush=True)
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
 # plano-4c-objecoes.md: each objection of 4v and the answer of this plan, for the 4v2 reviewer (validate_step.py). A
