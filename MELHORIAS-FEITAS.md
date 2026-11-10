@@ -1912,3 +1912,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve informar o número total de chamadas de geradores 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:757 counts a temperature variant as an execution before line 763 can skip it with `continue`, so the PROXIMA lines (1104, 1112, 1134, 1138, 1140) report more etapa 7 executions than really ran. **The other reviewer's claim is wrong.** Line 1087 copies `execs7` into `nexecs` ()
+- **M439**, feita (commit de2a88e, pelo pipeline): Quando a checagem do plano inicial (etapa 4) encontra problemas, a rodada deve mostrar o texto dos problemas e resolver ou revisar o plano antes de executar investigação e medição que dependem dele.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011753 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-07_011753/relatorio.md:7
+  - mudanca: Fazer a etapa 4 gravar no relatório e retornar os problemas detalhados da checagem, não só a contagem. No fluxo da rodada, se houver problemas bloqueantes, acionar revisão do plano antes das etapas 5, 6, 5b e 4b, ou marcar explicitamente que as etapas seguintes usam um plano ainda não validado.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:quando a checagem do plano inicial (etapa N) encontra problemas, a rod
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. It writes `$RUN/check.txt` at `plan.py:988`, but no script reads that file. - **Nothing reads `check.txt`.** I searched all `.py` and `.sh` files. The only reference to `check.txt` is the new write at `plan.py:988`. `auto.sh`, `analista-plano.sh` and `)
