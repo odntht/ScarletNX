@@ -1740,3 +1740,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M266:SYSTEM constant in classify.py
   - categoria: Script
+- **M268**, feita (commit 3fba42b, pelo pipeline): O plano revisto 4c deve passar de novo pela checagem e pelo revisor 4v antes dos geradores, porque ele troca todos os lugares do 4b.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: etapas/auto.sh (antes: critic.py)
+  - revisao de 2026-11-07: o 4c roda o plan.py de novo, entao a checagem ja roda. Falta so o 4v depois do 4c (etapas/auto.sh:510-520).
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:17
+  - mudanca: Depois do 4c, rodar a checagem do plano e o 4v sobre o plano novo e gravar no relatório uma linha 4v2 com o resultado. Se o 4v2 der PROBLEMA, parar o plano em vez de mandar aos geradores um plano que ninguém revisou.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o plano revisto Nc deve passar de novo pela checagem e pelo revisor Nv
+  - categoria: Script
