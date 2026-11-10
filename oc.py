@@ -83,6 +83,15 @@ PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|tempor
 
 def cota_do_dia(err):
     return bool(COTA.search(err)) and not PASSAGEIRO.search(err) and not LONGO.search(err)
+# an answer with rc 0 is the quota message of its provider only with a phrase of such a message. The single words of
+# COTA ("quota", "today", "credit") also come in a real answer: on 2026-11-10 the approaches of M546 (the plugin
+# opencode-quota) marked inception, groq and vireonix as with no quota for the day
+COTA_RESPOSTA = re.compile(r"free usage|free-models-per-day|check.?in required|insufficient (credits|balance)|"
+                           r"no resource package|quest pollen|isn.?t enough left|额度", re.I)
+
+
+def cota_na_resposta(text):
+    return len(text) < 800 and bool(COTA_RESPOSTA.search(text)) and cota_do_dia(text)
 # a prompt too long for one model is not the quota of its provider: the next model of the same provider can take it
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 
@@ -284,7 +293,7 @@ def ask(prompt, models=None, timeout=300):
             continue
         # a provider can give its quota message as the answer, with rc 0: on 2026-11-07 pollinations answered "The API key
         # ... only spends Quest Pollen, and there isn't enough left", and a generator counted it as "no patch"
-        if len(text) < 800 and cota_do_dia(text):
+        if cota_na_resposta(text):
             _esgota(model, text.replace("\n", " "))
             registra(model, t0, "cota")
             continue
@@ -651,6 +660,12 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                 "The API key used for this request only spends Quest Pollen, and there isn't enough left. Please "
                 "[complete a quest](<https://enter.pollinations.ai/quests>), then try again."]:
         assert cota_do_dia(err), err
+        assert cota_na_resposta(err), err
+    # real answers that name a quota (2026-11-10, the approaches of M546)
+    for txt in ['{"opcoes": ["Instale o plugin opencode-quota e integre ao oc.py para ler a cota antes de chamar.", '
+                '"Mantenha o cota-esgotada.tsv manual: custo zero, mas a quota daily de hoje fica sem alerta."]}',
+                "Use the credit balance of the provider today."]:
+        assert not cota_na_resposta(txt), txt
     for err in ["Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested "
                 "10794. Need more tokens? Upgrade at https://console.groq.com/settings/billing",
                 "Provider returned error", "google/gemma-4-31b-it:free is temporarily rate-limited upstream",
