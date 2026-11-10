@@ -2016,3 +2016,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:gravar no relatório o motivo de cada chamada lenta do planejador (arqu
   - categoria: Script
+- **M475**, feita (commit 5fc364e, pelo pipeline): O plano 4c deve trocar pelo menos um lugar do 4b quando o revisor 4v aponta PROBLEMA, porque o 4c manteve am.c:241 e am.swipc:154 (os mesmos do 4b: am.swipc:155, am.c:241) mesmo com a objeção sobre a lógica do save.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_031550 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_031550/relatorio.md:17
+  - mudanca: Adicionar uma validação que compara os lugares do 4c com os do 4b quando o 4v retorna PROBLEMA. Se os lugares forem os mesmos, o planejador deve receber um re-prompt exigindo pelo menos um lugar novo ou uma explicação explícita de por que os lugares originais estão corretos apesar da objeção.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano Nc deve trocar pelo menos um lugar do Nb quando o revisor Nv a
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:991. `earlier[-1].get("places")` raises `AttributeError: 'tuple' object has no attribute 'get'`, so plan.py crashes whenever 4v returns PROBLEMA and there is an earlier plan. Those are the exact conditions this entry targets. 1. **Cause:** `earlier` holds `(run_dir, plano_dict)` tup)
