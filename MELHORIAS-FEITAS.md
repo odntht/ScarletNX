@@ -2054,3 +2054,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:gravar no relatório quais arquivos de código o planejador recebeu e o 
   - categoria: Script
+- **M486**, feita (commit 8933ba5, pelo pipeline): Gravar no relatório se o plano revisto 4c resolveu as objeções do 4v, listando quais objeções foram atendidas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:21
+  - mudanca: Na linha do 4c, incluir uma seção 'objeções resolvidas' que lista cada objeção do 4v e como o plano revisto a endereça.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatório se o plano revisto Nc resolveu as objeções do Nv, 
+  - categoria: Script
