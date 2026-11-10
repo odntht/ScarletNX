@@ -345,6 +345,19 @@ if _inex:
                 "build failed. Do not use them. For each one, the names in the tree that look like it:\n%s"
                 % (", ".join(dict.fromkeys(l.split()[1] for l in _inex)), "\n".join(_inex)))
 user += _recusa
+# the size of the prompt and the code that it sends, for the line of this generator in relatorio.md (auto.sh reads
+# prompt-gerador.txt). On 2026-11-06 three large models came back with no patch in 13 to 37 s, and nobody knew if
+# they got the code of the 2 places of the plan. There is no tokenizer here: 4 characters count as one token
+_fora = ["%s:%s-%s" % (x.get("file"), x["first"], x.get("last")) for x in (plan.get("places") or [])
+         if isinstance(x, dict) and isinstance(x.get("first"), int)
+         and not any(g[0] == x.get("file") and g[1] <= x["first"] and
+                     (x["last"] if isinstance(x.get("last"), int) else x["first"]) <= g[2] for g in given)]
+_info = "prompt de ~%d tokens (caracteres/4), codigo: %s" % (
+    (len(SYSTEM) + len(user)) // 4, ", ".join("%s:%d-%d" % g for g in given) or "nenhum")
+if _fora:
+    _info += ". AVISO: lugar(es) do plano fora do prompt: %s" % ", ".join(_fora)
+    print("gen_patch: AVISO: lugar(es) do plano fora do prompt: %s" % ", ".join(_fora), flush=True)
+open(os.path.join(run, "prompt-gerador.txt"), "w", encoding="utf-8").write(_info + "\n")
 
 if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
     text = open(os.environ["SNX_GEN_RESPOSTA"], encoding="utf-8").read()

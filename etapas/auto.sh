@@ -761,6 +761,11 @@ EOF
                 # um gerador conta uma vez: as respostas dele em outras temperaturas sao o mesmo gerador
                 case " $rodaram " in *" $tentativa "*) ;; *) rodaram="$rodaram $tentativa" ;; esac
             fi
+            # o tamanho do prompt e o codigo que o gerador recebeu (prompt-gerador.txt, gen_patch.py), na linha dele:
+            # em rodadas-switch2/2026-11-06_204008 tres modelos grandes voltaram sem patch em 13 a 37 s
+            local pinfo=""
+            [ "$(stat -f %m "$RUN/prompt-gerador.txt" 2>/dev/null || echo 0)" -ge "$tger" ] &&
+                pinfo=", $(head -1 "$RUN/prompt-gerador.txt")"
             # Fernando, 2026-10-31: 106 respostas sem diff, muitas com o mecanismo em texto. O mesmo gerador recebe a
             # resposta dele e escreve so o diff, uma vez. O texto vai para tentativas.txt, para o gerador seguinte
             # M217: a generator that reached its time limit gets no second call, and the line says so
@@ -768,7 +773,7 @@ EOF
             [ "$(stat -f %m "$RUN/patch-reply.md" 2>/dev/null || echo 0)" -ge "$T0" ] &&
                 limite_txt=$(grep -m1 '^no answer: the generator time limit' "$RUN/patch-reply.md" 2>/dev/null) || limite_txt=""
             if [ -n "$limite_txt" ] && ! novo patch.diff; then
-                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: })"
+                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: }$pinfo)"
                 case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
                 [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
                 continue
@@ -803,7 +808,7 @@ EOF
                 else
                     causa="resposta sem diff"
                 fi
-                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md)"
+                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md$pinfo)"
                 case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
                 [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
                 continue
@@ -841,7 +846,7 @@ EOF
             fi
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
             patches=$((patches + 1))
-            rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
+            rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas$pinfo"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
             if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
