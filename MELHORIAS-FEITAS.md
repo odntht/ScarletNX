@@ -1684,3 +1684,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o objetivo fps deve ter uma meta numérica e uma regra de parada, porqu
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1013`: `fps_sem_patch` goes up inside the round subshell, so the new stop rule at `etapas/auto.sh:395` never fires. The other reviewer found a real failure but gave the wrong cause. The script does increment the counter. It does so in a place where the increment is lost. 1.)
+- **M259**, feita (commit 41ec2bf, pelo pipeline): A linha PROXIMA de uma rodada de fps deve falar do fps, e não de 'mudar a falha', e dizer quantos patches foram de fato testados no jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - revisao de 2026-11-07: como a M256: etapas/auto.sh:314-340 e :822-827.
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:22
+  - mudanca: Quando o objetivo é fps, montar a linha PROXIMA com o fps da base, o melhor fps de um patch e o número de patches testados. Se nenhum patch foi testado, escrever 'nenhum patch para testar' em vez de 'não mudou a falha'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima de uma rodada de fps deve falar do fps, e não de 'muda
+  - categoria: Script
