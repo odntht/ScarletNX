@@ -1056,8 +1056,8 @@ if not plan.get("places") and not EXPECTED:
     else:
         problems.append("the second plan gave no place inside the places")
 for _m, _dt in _diag:
-    print("planner: model=%s, prompt ~%d tokens, %d code files, waited %.1f s" % (
-        _m, _diag_tokens, len(_diag_files), _dt), flush=True)
+    print("planner: model=%s, prompt ~%d tokens, %d code files (%s), %d places, waited %.1f s" % (
+        _m, _diag_tokens, len(_diag_files), ", ".join(_diag_files), len(blocks), _dt), flush=True)
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
 # plano-4c-objecoes.md: each objection of 4v and the answer of this plan, for the 4v2 reviewer (validate_step.py). A
