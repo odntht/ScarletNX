@@ -2,15 +2,6 @@
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
 
-- **M545**, aberta: decidir: instalar o plugin opencode-dynamic-context-pruning no opencode
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: github.com/Tarquinen/opencode-dynamic-context-pruning (4.5k estrelas, AGPL-3.0). Tira do contexto a saida velha das tools. O autor diz que o trabalho novo foi para o Sleev (um proxy). Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Instalar com `opencode plugin add @tarquinen/opencode-dcp@latest` (so com OK do Fernando). Comparar quantas compactacoes uma etapa longa do pipeline faz com e sem o plugin, num modelo local de 64k.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-opencode-dcp
-  - categoria: Script
 - **M546**, aberta: decidir: instalar o plugin opencode-quota no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -20,6 +11,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-quota
   - categoria: Script
+  - opcao: Instale o plugin e integre ao oc.py para ler cota antes de chamar, reduzindo risco de estouro, mas exige validação de compatibilidade com provedores gratuitos.
+  - opcao: Mantenha o cota-esgotada.tsv manual para provedores não cobertos, evitando complexidade, mas perde a automação de alertas proativos.
+  - opcao: Faça a integração manualmente em sessão Claude Code, garantindo ajuste fino, porém consome tempo de desenvolvimento e atenção humana.
 - **M547**, aberta: decidir: instalar o plugin opencode-skillful no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)

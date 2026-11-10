@@ -2063,3 +2063,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:gravar no relatório se o plano revisto Nc resolveu as objeções do Nv, 
   - categoria: Script
+- **M487**, feita (commit 5e94256, pelo pipeline): Gravar no diário da falha o resumo de cada uma das 15 tentativas do mesmo dia, para evitar repetição de experimentos.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: lib/historico.sh, etapas/auto.sh, etapas/jogo.sh (antes: memoria.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:7
+  - mudanca: Para cada tentativa, gravar no diário: hora, plano usado, geradores chamados, resultado. Agrupar por commit da base.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no diário da falha o resumo de cada uma das N tentativas do mes
+  - categoria: Script

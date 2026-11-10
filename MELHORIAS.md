@@ -895,15 +895,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a espera antes do jogo no iphone deve ter um limite de tempo explícito
   - categoria: iOS
-- **M487**, aberta: Gravar no diário da falha o resumo de cada uma das 15 tentativas do mesmo dia, para evitar repetição de experimentos.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_030037 (ios)
-  - arquivo: lib/historico.sh, etapas/auto.sh, etapas/jogo.sh (antes: memoria.py)
-  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:7
-  - mudanca: Para cada tentativa, gravar no diário: hora, plano usado, geradores chamados, resultado. Agrupar por commit da base.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:gravar no diário da falha o resumo de cada uma das N tentativas do mes
-  - categoria: Script
 - **M488**, aberta: O relatório deve gravar o texto completo da objeção do revisor 4v, porque a linha corta no meio da palavra 'Step'.
   - data: 2026-11-07
   - rodada: 2026-11-07_032528 (macos)
@@ -2505,3 +2496,22 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: alta
   - decisao: tirar a temperatura 0,8 (Fernando, 2026-11-10)
+- **M545**, aberta: instalar o plugin opencode-dynamic-context-pruning no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: github.com/Tarquinen/opencode-dynamic-context-pruning (4.5k estrelas, AGPL-3.0). Tira do contexto a saida velha das tools. O autor diz que o trabalho novo foi para o Sleev (um proxy). Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Instalar com `opencode plugin add @tarquinen/opencode-dcp@latest` (so com OK do Fernando). Comparar quantas compactacoes uma etapa longa do pipeline faz com e sem o plugin, num modelo local de 64k.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-dcp
+  - categoria: Script
+  - decisao: Instalar o plugin e comparar compactacoes antes/depois num modelo local de 64k, com custo baixo e risco controlado.
+- **M654**, aberta: a documentacao ficou desatualizada: o comentario acima de diario_de lista o que o diario guarda de cada rodada, e agora o diario tambem guarda os lugares do plano no cabecalho da rodada
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M487)
+  - arquivo: lib/historico.sh
+  - evidencia: commit 5e94256, da M487
+  - mudanca: o comentario acima de diario_de lista o que o diario guarda de cada rodada, e agora o diario tambem guarda os lugares do plano no cabecalho da rodada
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M487:lib/historico.sh
+  - categoria: Script
