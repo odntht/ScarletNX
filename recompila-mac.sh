@@ -18,5 +18,5 @@ say "game:   $(sw2_nome "$id") ($id, Switch 2, $w)"
 say "source: $(git -C "$SRC" log -1 --format='%h %s')"
 wait_machine_free
 t0=$(date +%s)
-HOME=$LAB_HOME "$b" -r "$w" --name "$id" ${extra[@]+"${extra[@]}"}
+HOME=$LAB_HOME "$b" -r "$w" ${extra[@]+"${extra[@]}"}
 say "game ready in $(( ($(date +%s) - t0) / 60 )) min: $DATA/recompiled/$id"
