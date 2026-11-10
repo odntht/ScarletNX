@@ -1485,3 +1485,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:cada gerador deve ter um limite de tempo explícito, porque a etapa N l
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: em `plan.py:731`, `fut.result(timeout=120)` corta os passos que o pipeline deixa rodar mais de 120 s. O defeito do outro revisor é real. O wrapper `_com_tempo` põe o mesmo limite de 120 s nas três chamadas. As funções que ele envolve têm limites próprios bem maiores: 1. **`plan.py:746`, cha)
+- **M456**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The revised plan is the output of the planner call itself, so plan.py cannot know whether it "introduces no new places" without running it. Skipping on the same input places is the defect named in the): Evitar re‑executar o planejador se o plano revisado não introduzir novos lugares.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021751 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_021751/relatorio.md:21
+  - mudanca: Adicionar ao plan.py uma comparação entre o plano original e o revisado; se os lugares permanecem iguais, reutilizar o plano anterior e pular a nova chamada ao script de planejamento, economizando tempo de execução.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:evitar re‑executar o planejador se o plano revisado não introduzir nov
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:421-431. O bloco novo sai com `sys.exit(0)` sempre que já existe um `plano.json` no RUN com os mesmos lugares. Isso pula a nova rodada do planejador que o `etapas/auto.sh` pede com `SNX_REVISAO`, e esse é um comportamento antigo. O defeito apontado pelo outro revisor é real. Conferi)
