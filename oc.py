@@ -104,6 +104,10 @@ def _esgotados():
             c = line.rstrip("\n").split("\t")
             if len(c) < 2:
                 continue
+            if len(c) > 3:   # a line with its own end: skip until that epoch
+                if agora < float(c[3]):
+                    out.add(c[1])
+                continue
             janela = RECARGA.get(c[1].split("/", 1)[0])
             if janela is None:
                 if c[0] == hoje:
@@ -115,15 +119,29 @@ def _esgotados():
     return out
 
 
+def _fim_da_marca(alvo, err, agora):
+    """The epoch at which the mark of alvo ends, or None for the end of the local day. apinex (Fernando, 2026-11-10):
+    its 20M tokens come back at 00:00 UTC, after a new check-in on its site. So a spent balance waits for the next
+    00:00 UTC, and an answer that asks for the check-in waits 1 h (the check-in can come at any hour of the day)."""
+    prov = alvo.split("/", 1)[0]
+    if prov == "apinex":
+        if re.search(r"check.?in", err, re.I):
+            return agora + 3600
+        return (int(agora) // 86400 + 1) * 86400   # the next 00:00 UTC
+    return agora + RECARGA[prov] if prov in RECARGA else None
+
+
 def _esgota(model, err, so_modelo=False):
-    """Skip the provider of model until tomorrow. so_modelo: skip only that model (it is gone from the provider)."""
+    """Skip the provider of model until _fim_da_marca. so_modelo: skip only that model, until tomorrow (it is gone from
+    the provider)."""
     alvo = model if so_modelo else model.split("/", 1)[0]
-    janela = RECARGA.get(alvo.split("/", 1)[0])
-    quando = "por %d h" % (janela // 3600) if janela else "ate amanha"
-    print("# %s: %s, pulado %s (%s)" % (alvo, "sumiu" if so_modelo else "sem cota hoje", quando, err[-120:]),
+    agora = time.time()
+    fim = None if so_modelo else _fim_da_marca(alvo, err, agora)
+    quando = "ate %s" % time.strftime("%d/%m %H:%M", time.localtime(fim)) if fim else "ate amanha"
+    print("# %s: %s, pulado %s (%s)" % (alvo, "sumiu" if so_modelo else "sem cota", quando, err[-120:]),
           file=sys.stderr)
     with open(ESGOTADOS, "a", encoding="utf-8") as f:
-        f.write("%s\t%s\t%d\n" % (time.strftime("%Y-%m-%d"), alvo, time.time()))
+        f.write("%s\t%s\t%d%s\n" % (time.strftime("%Y-%m-%d"), alvo, agora, "\t%d" % fim if fim else ""))
 
 
 def _pulado(model):
@@ -549,6 +567,16 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tsharellm\t%d\n" % (hoje, time.time() - 6 * 3600))
     assert _esgotados() == set(), _esgotados()
+    # apinex: a spent balance waits for the next 00:00 UTC, a check-in answer 1 h. A line with an end of the past is out
+    _t = 1794312000   # 2026-11-10 12:00 UTC
+    assert _fim_da_marca("apinex", "Error: Insufficient balance. Top up", _t) == 1794355200   # 2026-11-11 00:00 UTC
+    assert _fim_da_marca("apinex", "Daily check-in required to use free models", _t) == _t + 3600
+    assert _fim_da_marca("sharellm", "x", _t) == _t + 5 * 3600 and _fim_da_marca("groq", "x", _t) is None
+    _esgota("apinex/free/kimi-k3", "Error: Insufficient balance.")
+    assert "apinex" in _esgotados()
+    with open(ESGOTADOS, "w") as f:
+        f.write("2000-01-01\tapinex\t1\t%d\n%s\tbeatapi\t1\t%d\n" % (time.time() + 60, hoje, time.time() - 60))
+    assert _esgotados() == {"apinex"}, _esgotados()
     os.remove(ESGOTADOS)
     os.remove(CHAMADAS)
     # ask: the agent sem-tools always, a gone model skips only itself, a missing agent stops at once
