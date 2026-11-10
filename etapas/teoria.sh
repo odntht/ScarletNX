@@ -298,8 +298,11 @@ etapa_teoria() {
     mkdir -p "$res"
     cp "$HERE/teorias/$nome.txt" "$res/teoria.txt"
     teo_restaura   # o que uma passada parada deixou
-    trap 'teo_restaura; exit 130' INT TERM HUP
-    trap 'teo_restaura' EXIT
+    # these traps replace the one of lib/menu.sh (sair, mata_filhos). So they also stop the background processes of
+    # the pass (the carga.txt loop, the game, a build): on 2026-11-09, 8 of them lived 27 h with PPID 1. TEO_PASSADA is
+    # the pid of snx-etapas.sh --teoria (the block at the end of this file), empty when testa-pipeline.sh evals this
+    trap '[ -n "${TEO_PASSADA:-}" ] && mata_filhos "$TEO_PASSADA"; teo_restaura; exit 130' INT TERM HUP
+    trap '[ -n "${TEO_PASSADA:-}" ] && mata_filhos "$TEO_PASSADA"; teo_restaura' EXIT
     secs=60 lim=15
     # SNX_TEO_FPS: the limit of a speed theory, 0 (none) by default. The roteiro counts frames, so with no limit the
     # loading screens pass more frames than at 10 to 30 fps, and its presses land early: on 2026-11-05 the game-A
@@ -505,6 +508,7 @@ etapa_teoria() {
 # snx-etapas.sh --teoria NOME JOGO RES: a passada de uma teoria, sem pergunta (o testar-teorias.sh chama assim)
 if [ "${1:-}" = --teoria ]; then
     AUTO=1
+    TEO_PASSADA=$$   # the EXIT trap of etapa_teoria stops the children of this process
     etapa_teoria "$2" "$3" "$4"
     exit $?
 fi

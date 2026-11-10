@@ -341,6 +341,17 @@ plataforma() {
         pausa
     done
 }
+# os snx-etapas.sh sem pai (PPID 1) com mais de 1 h: os de uma passada que morreu sem matar os filhos (2026-11-09: 8
+# subshells de uma teoria vivos por 27 h). O etime "hh:mm:ss" ou "dd-hh:mm:ss" e de 1 h ou mais
+orfaos=$(ps -axo pid=,ppid=,etime=,command= | awk -v eu=$$ '$2 == 1 && $1 != eu && $3 ~ /-|:.*:/ && $0 ~ /snx-etapas\.sh/ {print $1}')
+if [ -n "$orfaos" ]; then
+    aviso "Processos do snx-etapas.sh sem pai (PPID 1) ha mais de 1 h, de uma passada que acabou:"
+    # shellcheck disable=SC2086
+    ps -o pid=,etime=,command= -p "$(echo $orfaos | tr ' ' ',')"
+    if sim "Matar esses processos?"; then
+        for p in $orfaos; do mata_filhos "$p"; kill "$p" 2>/dev/null; done
+    fi
+fi
 plataforma
 while true; do
     parar_solta   # uma passada da opcao 0 que voltou cedo (um return antes do fim) deixa o leitor do Ctrl+Esc
