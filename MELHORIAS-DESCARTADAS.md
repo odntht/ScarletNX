@@ -1505,3 +1505,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:capturar apenas as probes necessárias ao plano em vez de todas as prob
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py:127-129 removes check 3 of the header (line 13). That check confirmed that the new probe applies and compiles together with each probe of CATEGORY. Now `mine` holds only the probes that touch a plan file. But step 6c (etapas/auto.sh:619) still measures with `AUTO_PROBES="$pro)
+- **M458**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The re-plan this entry asks for already exists in `etapas/auto.sh:497-507` (step 4r), which postdates the 02:17 run cited as evidence. When the check list is not empty, step 4r sends the problems back): Interromper a geração de patches quando o plano tem problemas de checagem não resolvidos.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021751 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_021751/relatorio.md:14
+  - mudanca: Inserir em plan.py um teste após a checagem; se o número de problemas > 0, marcar o plano como inválido e abortar as etapas subsequentes (investigação, geração de patches), solicitando um novo plano ao modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:interromper a geração de patches quando o plano tem problemas de checa
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:989-990. The change only sets `plan["invalido"] = True`, and no script reads the `invalido` field, so nothing stops investigation or patch generation. The change does nothing for the entry. 1. **The other reviewer's defect is not real.** plan.py ends at line 992, so there is no line)
