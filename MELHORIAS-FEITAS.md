@@ -1959,3 +1959,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o pipeline deve mandar ao planejador os comandos reais que o jogo envi
   - categoria: Script
+- **M463**, feita (commit 1428731, pelo pipeline): O pipeline deve gravar no relatório quais issues parecidas o plano usou, porque 3 issues foram listadas na etapa 3i mas o plano não pareceu usá-las.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021428 (macos)
+  - arquivo: etapas/auto.sh, issues.py (antes: pr_relatorio.py)
+  - evidencia: rodadas-switch2/2026-11-07_021428/relatorio.md:8
+  - mudanca: Adicionar uma linha no relatório final que lista quais issues parecidas foram citadas ou usadas no plano (etapa 4/4c). Comparar os arquivos e funções do plano com o conteúdo das issues e gravar as que tiverem sobreposição.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve gravar no relatório quais issues parecidas o plano uso
+  - categoria: Script
