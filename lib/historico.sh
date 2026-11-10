@@ -247,6 +247,65 @@ if sem and sem != com:
 PY
 )
         [ -n "$reg" ] && rel "historico: $reg (regressao no scan.json)"
+        # o aviso nas outras plataformas: as runs do mesmo jogo em todas as pastas de rodadas (rodadas, rodadas-ios,
+        # rodadas-sim, rodadas-switch2, rodadas-ios-switch2), com o mesmo teste do aviso de cima. A plataforma e a do
+        # plataforma.txt ($TARGET: ios, sim, macos), ou a da pasta numa run sem ele. A linha vai para os fatos do plan.py,
+        # para o planejador saber se o aviso e do caminho de uma plataforma (o MoltenVK do Mac) ou do runtime comum
+        local plats
+        plats=$(python3 -I - "$RUN" "$alvo_agora" "$idnow" "$TARGET" "$HERE"/rodadas*/ <<'PY'
+import os, re, sys
+run, alvo, gid, plat = sys.argv[1:5]
+parts = alvo.split()
+def tem(log):  # the same match as the regression above (alvo.txt)
+    for l in open(log, encoding="utf-8", errors="replace"):
+        if (alvo in l) if len(parts) != 3 or len(parts[2]) >= 6 else \
+                re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l):
+            return True
+    return False
+def jogo(log):  # the first title ID of the log, as the grep -m1 of historico
+    for l in open(log, encoding="utf-8", errors="replace"):
+        m = re.search(r"0[14][0-9A-F]{11}000", l)
+        if m:
+            return m.group(0)
+    return None
+nomes = {"macos": "mac", "ios": "iphone", "sim": "simulador"}
+com = {p: 0 for p in nomes}
+total = {p: 0 for p in nomes}
+if plat in nomes:
+    com[plat], total[plat] = 1, 1   # this run has the warning: it is its goal
+eu = os.path.realpath(run)
+for pasta in [x.rstrip("/") for x in sys.argv[5:]]:
+    if pasta.endswith("-simbolos") or not os.path.isdir(pasta):
+        continue
+    nome_pasta = os.path.basename(pasta)
+    for r in sorted(os.listdir(pasta), reverse=True):
+        d = os.path.join(pasta, r)
+        log = os.path.join(d, "jogo.log")
+        if os.path.realpath(d) == eu or not os.path.isfile(log):
+            continue
+        pf = os.path.join(d, "plataforma.txt")
+        if os.path.exists(pf):
+            p = open(pf).read().strip()
+        else:
+            p = "ios" if "-ios" in nome_pasta else "sim" if "-sim" in nome_pasta else "macos"
+        if p not in nomes or total[p] >= 10 or jogo(log) != gid:
+            continue
+        total[p] += 1
+        if tem(log):
+            com[p] += 1
+sim_ = ["%s (%d de %d runs)" % (nomes[p], com[p], total[p]) for p in nomes if com[p]]
+nao = ["%s (%d runs)" % (nomes[p], total[p]) for p in nomes if total[p] and not com[p]]
+sem = [nomes[p] for p in nomes if not total[p]]
+out = 'o aviso "%s" nas runs do mesmo jogo (as 10 mais novas de cada plataforma): aparece em %s' % (alvo, ", ".join(sim_) or "nenhuma")
+if nao:
+    out += ". Nao aparece em %s" % ", ".join(nao)
+if sem:
+    out += ". Sem runs do jogo em %s" % ", ".join(sem)
+print(out)
+PY
+)
+        [ -n "$plats" ] && printf '%s\n' "$plats" >> "$RUN/fatos.txt" &&
+            rel "historico: ${plats#o aviso * nas runs do mesmo jogo (as 10 mais novas de cada plataforma): } (fatos.txt)"
     fi
     : > "$RUN/.historico"
 }
