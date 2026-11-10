@@ -706,6 +706,7 @@ def ask(temperature):
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
 OBJ4V = []
+PREV4B = []
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     _rev = open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip()
     user += ("\n\nA reviewer read the last answer of this step and found this problem (the full objection). Your answer must "
@@ -718,6 +719,13 @@ if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
         OBJ4V = [o.strip() for o in re.split(r" \| ", re.sub(r"^PROBLEMA\s*", "", _rev.split("\n")[0])) if o.strip()]
         user += ("\nIn \"objecoes\", give one item for each of these objections, in this order: how this plan resolves it.\n" +
                  "\n".join("%d. %s" % (k + 1, o) for k, o in enumerate(OBJ4V)))
+        # the places of the 4b plan (RUN_DIR/plano.json, before this plan writes over it). Not in the second answer
+        # (SNX_PLAN_EXTRA): there plano.json is the first answer of this 4c
+        if not os.environ.get("SNX_PLAN_EXTRA"):
+            try:
+                PREV4B = json.load(open(os.path.join(run, "plano.json"))).get("places") or []
+            except (OSError, ValueError, AttributeError):
+                PREV4B = []
 # the commands that the game sent and no interface declares ([undeclared] lines of the log of etapa 1): on
 # 2026-11-07 the reviewer of round 2026-11-07_021428 said the plan targeted another command (cmd 20) while the game
 # sent 320, 321, 2400 and 5. They go to the prompt so the planner plans the real commands
@@ -821,6 +829,38 @@ if _back:
     try:
         plan = ask(0)
     except Exception as e:  # no second answer: the first plan stays, and the check below names the problem
+        print("no second answer (%s): the first plan stays" % str(e)[:80], flush=True)
+        plan = _first
+
+
+# a 4c plan that keeps only the places of the 4b plan, after the 4v said PROBLEMA: ask one more time. On 2026-11-07
+# the 4c kept am.c:241 and am.swipc:154 (the 4b had am.swipc:155, am.c:241) with the objection about the save logic
+# (rodadas-switch2/2026-11-07_031550/relatorio.md:17)
+def _kept(p, old):
+    """The places of p, when each one overlaps a place of old (the 4b plan) in the same file. [] when p has a new place."""
+    out = []
+    for x in p.get("places") if isinstance(p.get("places"), list) else []:
+        try:
+            f, a, b = str(x["file"]).lstrip("/"), int(x["first"]), int(x["last"])
+        except (TypeError, KeyError, ValueError):
+            continue
+        if not any(isinstance(y, dict) and (str(y.get("file", "")) == f or str(y.get("file", "")).endswith("/" + f))
+                   and y.get("first", 0) <= b and a <= y.get("last", 0) for y in old):
+            return []
+        out.append("%s:%d-%d" % (f, a, b))
+    return out
+
+
+_kept4b = _kept(plan, PREV4B) if isinstance(plan, dict) and OBJ4V and PREV4B else []
+if _kept4b:
+    print("the revised plan keeps only the places of the 4b plan: asking one more time", flush=True)
+    user += ("\n\nYour last answer kept only the places of the plan that the reviewer objected to: %s. Give at least "
+             "one new place, or give in \"objecoes\" an explicit reason why these places are correct in spite of "
+             "each objection." % ", ".join(_kept4b))
+    _first = plan
+    try:
+        plan = ask(0)
+    except Exception as e:  # no second answer: the first plan stays
         print("no second answer (%s): the first plan stays" % str(e)[:80], flush=True)
         plan = _first
 for k in list(plan):  # {"type": "text"} where a string belongs: take the string
