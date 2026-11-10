@@ -1978,3 +1978,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o plano revisto Nc deve listar quais objeções do Nv foram resolvidas, 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:704 (and :720). The new block runs before `plan` exists, so `isinstance(plan, dict)` raises `NameError`. Every plan.py run with `SNX_REVISAO` set crashes before it asks the model. That breaks the reviewer-feedback retry, which is older behavior. The other reviewer found a real crash)
+- **M467**, feita (commit a9e37c7, pelo pipeline): O diário da falha deve ser lido antes do planejador, para o modelo saber o que já foi tentado nas 15 tentativas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:8
+  - mudanca: Antes de chamar o modelo do planejador, ler o diário da falha e extrair um resumo das tentativas anteriores (planos usados, patches gerados, resultados). Incluir esse resumo no prompt do planejador para evitar repetição de caminhos já falhos.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o diário da falha deve ser lido antes do planejador, para o modelo sab
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:473` reads `$RUN/diario-falha.txt`, and no script writes that file. Because of that, `diario` is always empty and the new code never runs. 1. **The file does not exist.** I searched every `.py` and `.sh` file. The name `diario-falha.txt` shows up only in the new lines at `plan.py:4)
