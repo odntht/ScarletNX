@@ -1086,6 +1086,8 @@ EOF
         break
         done
         # o estado da feature: feita (MELHOROU ou MUDOU), testada (IGUAL ou PIOROU), ou mais uma vez sem veredito
+        # quantos geradores foram configurados e quantos de fato chamados, para a linha PROXIMA
+        echo "$(set -- $(geradores_do_nivel); echo $#)" > "$HERE/geradores-configurados.txt"
         if [ -n "${FEAT_ISSUE:-}" ]; then
             python3 -I "$HERE/feature.py" marca "$FEAT_ISSUE" jogo "${feat_res:-sem veredito do jogo: $(tail -1 "$RUN/relatorio.md" | cut -c12-200)}" ||
                 rel "feature: o estado da #$FEAT_ISSUE nao foi gravado"
