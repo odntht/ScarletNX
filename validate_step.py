@@ -100,6 +100,12 @@ else:
     obj = ("\n\nThe plan reviewer (4v) raised this objection to the plan. The patch must answer it:\n%s\n\n"
            "Say if the diff responds to each objection, or if an objection remains open." % plan_obj
            ) if plan_obj.startswith("PROBLEMA") else ""
+    # 7v after 7c: the revised patch must answer the previous patch objection
+    patch_obj = read(os.environ.get("SNX_REVISAO_ANTERIOR", "")) if os.environ.get("SNX_REVISAO_ANTERIOR") else ""
+    if patch_obj.startswith("PROBLEMA"):
+        obj += ("\n\nThe patch reviewer (7v) raised this objection to the patch before. The revised patch must answer it:\n%s\n\n"
+                "Say if the objection was attended: the three functions and the measured sizes. Only answer OK if the objection was attended."
+                % patch_obj)
     # the .swipc files are the inputs, and a patch changes them. The build makes the output from them: the .swipc
     # files are not output
     obj += ("\n\nGenerated files: the build runs the swipc generator (tools/swipc) on each .swipc file. The generator "

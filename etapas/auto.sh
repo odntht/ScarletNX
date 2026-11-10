@@ -859,6 +859,11 @@ EOF
                     else
                         cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                         rel "7c. $modelo: patch revisto de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
+                        # 7v de novo com o patch revisto e com a objeção anterior: so segue para a etapa 8 se responder OK
+                        [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                        v=$(SNX_NIVEL=$NIVEL SNX_REVISAO_ANTERIOR=$RUN/valida-patch.txt python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
+                        rel "7v. revisor nivel $NIVEL, patch revisto do $modelo: $v"
+                        case $v in PROBLEMA*) rel "7v. $modelo: o revisor recusou o patch revisto"; continue ;; esac
                     fi ;;
                 esac
             fi
