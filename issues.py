@@ -155,6 +155,38 @@ def fora(i, target, jogo):
     return False
 
 
+def usadas_no_plano(run):
+    """Which issues of issues.md the plan of plano.json uses (after 4/4c): the cited files of an issue (the "Cited code:"
+    line) with the same basename as the file of a place of the plan. Prints one line "#N (file), ...", or nothing. The
+    plan's places carry only files (and first lines), not functions, so the match is by file name. Called by etapas/
+    auto.sh after the plan (issues.py usadas RUN)."""
+    out = os.path.join(run, "issues.md")
+    plano = os.path.join(run, "plano.json")
+    if not (os.path.exists(out) and os.path.exists(plano)):
+        return None
+    try:
+        d = json.load(open(plano))
+    except Exception:
+        return None
+    pf = {p.get("file", "").split("/")[-1] for p in d.get("places") or [] if p.get("file")}
+    pf.discard("")
+    if not pf:
+        return None
+    usado = []
+    cur = None
+    for l in open(out, errors="replace"):
+        m = re.match(r"^## #(\d+)\b", l)
+        if m:
+            cur = m.group(1)
+            continue
+        if cur and l.startswith("Cited code: files"):
+            files = {f.split("/")[-1] for f in re.findall(r"\b[\w/-]+\.(?:c|h|swipc)\b", l)}
+            hit = files & pf
+            if hit:
+                usado.append("#%s (%s)" % (cur, ", ".join(sorted(hit))))
+    return ", ".join(usado)
+
+
 def main():
     run, out = sys.argv[1], sys.argv[2]
     target = sys.argv[3] if len(sys.argv) > 3 else os.environ.get("TARGET", "")
@@ -311,6 +343,10 @@ def novo(a):
         texto(int(a[1]), a[2])
     elif a == ["prs-abertos"]:
         print("\n".join(map(str, prs_abertos())))
+    elif a[:1] == ["usadas"] and len(a) == 2:
+        r = usadas_no_plano(a[1])
+        if r:
+            print(r)
     elif a == ["--teste"]:
         teste()
     else:
@@ -319,10 +355,10 @@ def novo(a):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] in (["abertas"], ["texto"], ["prs-abertos"], ["--teste"]):
+    if sys.argv[1:2] in (["abertas"], ["texto"], ["prs-abertos"], ["usadas"], ["--teste"]):
         try:
             if novo(sys.argv[1:]) is None:
-                sys.exit("issues.py: abertas | texto N OUT | prs-abertos | --teste")
+                sys.exit("issues.py: abertas | texto N OUT | prs-abertos | usadas RUN | --teste")
             sys.exit(0)
         except Exception as e:
             print("issues.py: %s" % e, file=sys.stderr)

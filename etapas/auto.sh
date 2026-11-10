@@ -494,6 +494,15 @@ EOF
         # com 0 lugares, as primeiras 200 letras da hipotese (plan.py grava "hypothesis"): o planejador nao achou o
         # codigo, ou achou que nao ha nada a mudar (rodadas/2026-11-05_140034/relatorio.md:11)
         rel "4. plano $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));p=d.get('places',[]);c=d.get('check') or [];s=', '.join('%s:%d'%(x['file'],x['first']) for x in p[:3]);print('(modelo %s, %s s):'%(d.get('model') or '?',d.get('seconds','?')),len(p),('lugares: '+s) if s else 'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else '')+('' if p else ' | hipotese: '+(' '.join(str(d.get('hypothesis') or '').split())[:200] or 'sem hipotese')))" "$RUN/plano.json")"
+        # 4i: quais das issues parecidas da 3i o plano cita (issues.py usadas): os arquivos citados nas issues (a linha
+        # "Cited code:") com o mesmo nome de um lugar do plano. O plano (plano.json) so tem arquivos e primeira linha nos
+        # lugares, sem funcoes: a comparacao e por nome de arquivo. Em 2026-11-07 o plano foi para am.swipc e am.c,
+        # fora das 3 issues da 3i (plano 4b)
+        if [ -s "$RUN/issues.md" ] && [ -s "$RUN/plano.json" ]; then
+            local issplano
+            issplano=$(python3 -I "$HERE/issues.py" usadas "$RUN" 2>> "$RUN/issues.err")
+            [ -n "$issplano" ] && rel "3i. issues usadas no plano: $issplano"
+        fi
         # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
         # prompt (rodadas-ios/2026-11-05_080332: "evidence that is not an id of the list: S1", and 9 generators on that
         # plan). Before the guard of the plan with no place, so the guard sees the revised plan. In a failure too, before
