@@ -23,7 +23,7 @@ Categories:
 - GUEST_CRASH: a crash (signal or invalid access) in the game's code or the SDK.
 - GUEST_HANG: the outcome is "hang": the game shows no new frame, and its guest threads wait (the "hang" facts).
 - LOADING_STUCK: the outcome is "loading stuck": the game shows frames, but it reads no file at the end of the run, and an IPC command repeats many times a second (the "loading" facts).
-- IMAGE_WRONG: the outcome is "image wrong": the game runs, but many captures in a row are almost all white or black (the "image" facts).
+- IMAGE_WRONG: the outcome is "image wrong" or "image differs": the game runs, but many captures in a row are almost all white or black (the "image" facts), or differ from a gameplay video of the game (the "referencia" facts: the time of the video and the brightness gap).
 - SERVICE_COMMAND_MISSING: the failure follows an IPC command that the runtime does not know.
 - NO_FAILURE: the outcome says no failure.
 - NULL_CALLBACK_CALL: a call to address 0 (null function pointer), not code missed by recompiler.
@@ -235,7 +235,7 @@ def rule_loading(scan, scan_path):
 
 # IMAGE_WRONG with no model (M697, 2026-11-10): imagem.py found many captures in a row almost all white or black
 def rule_image(scan, scan_path):
-    if scan.get("outcome") != "image wrong" or not scan.get("image"):
+    if not (scan.get("outcome") == "image wrong" and scan.get("image")) and scan.get("outcome") != "image differs":
         return None
     return {"category": "IMAGE_WRONG", "evidence": [(scan.get("failure") or {}).get("fatal") or "", scan.get("signature") or ""],
             "rule": "captures in a row almost all white or black after content (imagem.py), with no model"}
@@ -332,6 +332,7 @@ def main():
         assert rule_loading(dict(l, loading=None), "") is None and rule_loading(h, "") is None
         im = {"outcome": "image wrong", "signature": "image wrong: almost all white", "failure": {"fatal": "x"}, "image": {"kind": "white"}}
         assert rule_image(im, "")["category"] == "IMAGE_WRONG" and rule_image(l, "") is None and "IMAGE_WRONG" in CATS
+        assert rule_image({"outcome": "image differs", "failure": {"fatal": "x"}}, "")["category"] == "IMAGE_WRONG"
         print("self-test OK")
         return
     if sys.argv[1] == "--morte":

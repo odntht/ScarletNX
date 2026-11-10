@@ -65,6 +65,15 @@ etapa_scan() {
     local img
     img=$(python3 -I "$HERE/imagem.py" "$RUN/scan.json" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
     [ -n "$img" ] && aviso "Imagem errada: $img (o scan.json o tem como a falha)"
+    # o exploratorio compara as capturas com um video de gameplay (Fernando, 2026-11-10): referencias/<title ID>/ tem os
+    # frames do video (referencia.py prepara). Os fatos vao para o scan.json, e uma diferenca longa e a falha
+    local tid
+    tid=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$RUN/scan.json" 2>/dev/null)
+    if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$tid" ] && [ -s "$HERE/referencias/$tid/index.json" ]; then
+        img=$(python3 -I "$HERE/referencia.py" compara "$RUN/scan.json" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" \
+            "$HERE/referencias/$tid" "$RUN/referencia.png" 2>/dev/null)
+        [ -n "$img" ] && aviso "Diferente do video de referencia: $img (lado a lado em $RUN/referencia.png)"
+    fi
     # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
     local morte
     morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)

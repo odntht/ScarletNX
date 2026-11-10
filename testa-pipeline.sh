@@ -421,6 +421,12 @@ casos=$((casos + 1))
 python3 -I "$HERE/imagem.py" --self-test 2>&1 | tail -1 > "$OUT/imagem.txt"
 printf '%s\n' "imagem self-test: boot preto: no failure logged, branco: image wrong: almost all white, fade curto: no failure logged" > "$OUT/imagem.esperado"
 compara imagem "$OUT/imagem.txt" "$OUT/imagem.esperado" || falhas=$((falhas + 1))
+# o video de referencia do exploratorio (2026-11-10): referencia.py casa as capturas com os frames do video pela forma,
+# acha a cena com a exposicao errada, e mede o brilho a parte
+casos=$((casos + 1))
+python3 -I "$HERE/referencia.py" --self-test 2>&1 | tail -1 > "$OUT/referencia.txt"
+printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True" > "$OUT/referencia.esperado"
+compara referencia "$OUT/referencia.txt" "$OUT/referencia.esperado" || falhas=$((falhas + 1))
 # as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
 casos=$((casos + 1))
 rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"

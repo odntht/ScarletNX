@@ -235,3 +235,17 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   descriptor set (... 64 textures ...) is past this GPU's per-stage limits (31, 31, 16, 256)": MoltenVK takes 16
   sampled images per stage, and the game's programs use up to 64.
 - To check: ask a player with the right image which GPU and OS they use. Linux or AMD points to MoltenVK.
+
+## The reference video (2026-11-10): the 3D scene is missing, the UI is right
+
+- logcls referencias/title-id-C/ holds 1 frame a second of the first 30 min of a gameplay video (not in git).
+  referencia.py compara matches the captures of a run against it, by shape, with the brightness apart. The exploratory
+  pass (SNX_EXPLORA) runs it in step 2.
+- With the roteiro on sw2-macos 99fc15a1e: the Caution screen and the menus match (correlation 0.93 to 0.99, the same
+  brightness to 2 of 255). From 0:17 of the video on, no capture matches.
+- At "Rise and shine!", the video shows the 3D scene: a dark teal background, a spot of light and Ditto. The run shows
+  only the dialog box on white (experimentos/bit27/referencia-rise-and-shine.png). The Pokedex scene of the video is a
+  red Pokedex on the teal background. The run shows a white background and a dark Pokedex. The ruins scene (0:30 of the
+  video, "Hohoho! I've found quite the haul") is black in the run, with its dialog.
+- So the UI pass draws, and the 3D scene does not reach the screen: it is white or black. Look at the passes of the 3D
+  scene (the render targets, the composition into the frame, the clear values) before the lighting math.
