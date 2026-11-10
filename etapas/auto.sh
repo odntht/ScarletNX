@@ -722,6 +722,7 @@ EOF
         local patches=0   # quantos devolveram patch (para a linha PROXIMA)
         local nojogo_n=0 nomes8n=""   # quantos chegaram ao jogo, e os nomes de cada 8n (para a linha PROXIMA: plano novo)
         local rodaram=""   # os numeros dos geradores chamados, uma vez cada (para a linha PROXIMA)
+        local execs7=0   # as chamadas de gerador da etapa 7, com as variantes de temperatura (para a linha PROXIMA)
         # os geradores locais distintos que voltaram sem patch: com 3 e nenhum patch na rodada, o planejador revisa o
         # plano, e os geradores rodam de novo com o plano revisto, uma vez (rodadas-switch2/2026-11-06_202140/relatorio.md:18)
         local sem_patch="" replano=""
@@ -783,6 +784,8 @@ EOF
                 AUTO_MODELO=${MODELOS[$((tentativa - 1))]} etapa_patch
                 # um gerador conta uma vez: as respostas dele em outras temperaturas sao o mesmo gerador
                 case " $rodaram " in *" $tentativa "*) ;; *) rodaram="$rodaram $tentativa" ;; esac
+                # cada chamada conta aqui, depois do continue de uma variante cujo gerador ja foi ao jogo
+                execs7=$((execs7 + 1))
             fi
             # o tamanho do prompt e o codigo que o gerador recebeu (prompt-gerador.txt, gen_patch.py), na linha dele:
             # em rodadas-switch2/2026-11-06_204008 tres modelos grandes voltaram sem patch em 13 a 37 s
@@ -1098,7 +1101,7 @@ EOF
                     fi
                     rel "PROXIMA: nenhum gerador devolveu patch no nivel ${NIVEL:-1}. Nenhum patch foi testado. A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
                 fi
-                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram nao tiraram o aviso.$gfora A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao tiraram o aviso.$gfora A rodada seguinte tenta o mesmo aviso no nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             if [ "$obj" = aviso ] && [ -n "$idnow" ] && grep -q '[^[:space:]]' "$RUN/alvo.txt" 2>/dev/null; then
                 mkdir -p "$HERE/desistidos"
@@ -1106,7 +1109,7 @@ EOF
                     "$([ "${patches:-0}" -gt 0 ] && echo "com ${patches} patch(es)" || echo "sem patch")" \
                     "$nrod" "$(set -- $(geradores_do_nivel); echo $#)" >> "$DESISTIDOS"
                 cat "$RUN/alvo.txt" >> "$DESISTIDOS"
-                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao tiraram o aviso.$gfora Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
+                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao tiraram o aviso.$gfora Ele vai para desistidos/$idnow-$TARGET.txt (apague a linha para tentar de novo), e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
             # nenhum patch chegou ao jogo, e os 8n repetem o mesmo nome (rodadas-switch2/2026-11-05_120131/relatorio.md:52):
             # a causa e o plano, nao os geradores. Os nomes vao para o diario da falha (tentativas.txt), e o nivel fica
@@ -1128,11 +1131,11 @@ EOF
                     fi
                     rel "PROXIMA: fps da base ${fpsb:-?} fps, $nojogo_n patch(es) testado(s) no jogo. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
                 fi
-                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
             fi
             # a escala vale tambem fora do modo ate corrigir: os niveis 2 e 3 rodam so quando o de antes falhou
             if [ "${NIVEL:-1}" -lt 3 ]; then
-                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram nao mudaram a falha.$gfora A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
+                rel "PROXIMA: o(s) $nrod gerador(es) do nivel ${NIVEL:-1} que rodaram ($execs7 chamada(s) na etapa 7, com as variantes de temperatura) nao mudaram a falha.$gfora A rodada seguinte sobe para o nivel $(( ${NIVEL:-1} + 1 ))."; exit 4
             fi
             rel "FIM: nenhum dos 3 geradores mudou a falha. A investigacao e os valores ficam para uma pessoa."; exit 1
         fi
