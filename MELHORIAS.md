@@ -1829,18 +1829,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
   - prioridade: alta
   - categoria: Script
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M699**, aberta: Uma passada que termina ou morre deve matar os subshells e os processos que ela abriu em segundo plano, porque 8 subshells de um teste de teoria ficaram vivos por 27 h com o PPID 1.
-  - data: 2026-11-10
-  - rodada: nenhuma (sessão do Claude Code, 2026-11-10 18:30)
-  - arquivo: snx-etapas.sh, testar-teorias.sh, etapas/teoria.sh
-  - evidencia: 8 processos "snx-etapas.sh --teoria game-A-xfb-stores-cpu-writes 0", com PPID 1 e estado S, de 27 h atrás, nascidos de 5 em 5 min. Uma sessão do Claude Code os matou. A M637 tem a mesma causa com o opencode.
-  - mudanca: no início de snx-etapas.sh, um trap EXIT INT TERM HUP que mata o grupo de processos da passada (kill -- -$$ com set -m, ou a lista de PIDs dos filhos em segundo plano). Na abertura do menu, avisar dos processos snx-etapas com PPID 1 e mais de 1 h, e perguntar se mata.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:uma passada que termina deve matar os subshells que abriu
-  - prioridade: alta
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: the trap at `snx-etapas.sh:8` never runs on the path in the entry. `lib/menu.sh:167` and `etapas/teoria.sh:301-302` replace it, so the change does nothing for the entry. The other reviewer's process-group point is only partly right. The bigger problem is that the trap gets overwritten. 1. *)
+  - tentativas: 2 (a ultima: travamento.py: SyntaxError: invalid syntax)
 - **M701**, aberta: Portar a probe fs-reads para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-10
   - rodada: nenhuma (porta_probes.py)
