@@ -11,6 +11,9 @@
 # word in at most 5% of the issues (idf SNX_ISSUES_RARA, 3.0). 2026-11-05: three hints of score 10 to 13 shared only
 # "gpu" and "texture" with the warning "gpu texture format 0". With no issue left, OUT is empty.
 # Prints one line, the issues taken ("#12 title (score)"), or nothing. Exit 0 also without gh or network: the round goes on.
+# 2026-11-06 (M310): 31 rounds of one warning got the same 3 weak hints. issues/achadas.json keeps OUT and the line by
+# the key target + game + the query words + the last updatedAt of the list. The query holds the failure or the warning,
+# so another failure has another key. With the same key, OUT and the line say that the hints are repeated.
 # The commands of the option "Issues abertas" (2026-11-06, plan issues-option.md revision 4). They exit 1 on an error:
 #   abertas          N<tab>updatedAt<tab>labels<tab>title of each open issue, newest first
 #   texto N OUT      issue.md of one issue: the title, the labels, the body and the last 10 comments
@@ -167,6 +170,14 @@ def main():
     if os.path.exists(p):
         d = json.load(open(p))
         jogo = [str(d.get(k) or "") for k in ("title", "title_id")]
+    achadas = os.path.join(CACHE, "achadas.json")
+    key = json.dumps([target, jogo, sorted(q), max(i.get("updatedAt") or "" for i in issues)])
+    seen = json.load(open(achadas)) if os.path.exists(achadas) else {}
+    if key in seen:
+        open(out, "w").write("These hints are repeated: earlier rounds of the same goal got them and did not fix it.\n\n"
+                             + seen[key]["out"])
+        print("repetidas, de rodadas anteriores: " + seen[key]["line"])
+        return
     docs = [(i, set(words(i["title"])), set(words(i.get("body") or ""))) for i in issues]
     df = {}
     for _, t, b in docs:
@@ -201,7 +212,12 @@ def main():
             cb = re.sub(r"```.*?```", "[code block]", c["body"], flags=re.S).strip()
             parts.append("- comment by %s: %s\n" % (c["author"], cb[:400]))
     open(out, "w").write("\n".join(parts)[:3500])
-    print(", ".join("#%d %s (%.0f)" % (i["number"], i["title"], s) for s, i in best))
+    line = ", ".join("#%d %s (%.0f)" % (i["number"], i["title"], s) for s, i in best)
+    seen[key] = {"out": "\n".join(parts)[:3500], "line": line}
+    os.makedirs(CACHE, exist_ok=True)
+    json.dump(seen, open(achadas + ".tmp", "w"))
+    os.replace(achadas + ".tmp", achadas)
+    print(line)
 
 
 def abertas():
