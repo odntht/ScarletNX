@@ -1378,3 +1378,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando o objetivo é fps, as etapas N e N devem fazer um perfil do temp
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:528`. O `elif` entra no meio do ramo `falha`, entre a etapa 5 e o `# 6.`. Com isso, o objetivo `falha` perde as etapas 6, 6b, 6c, 6d, 5b, 5c, 5d, 4b e 4v. **O defeito principal** - Antes, as linhas 536-668 eram o resto do ramo `if ... = falha` e terminavam no `else` da linha)
+- **M296**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: no file in this folder saves the app hash or the commit of the base for each round, so there is nothing from the last round to compare with. The only trace is the short HEAD in the header of `relatori): Pular o jogo da etapa 1 numa rodada de aviso quando o commit da base e o app são os mesmos da rodada anterior e nenhum patch foi aceito, e reusar o log da base dessa rodada.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a etapa 1 esta em etapas/auto.sh:215-246.
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:3
+  - mudanca: Antes da etapa 1, comparar o commit da base e o hash do app com os da última rodada do mesmo jogo e plataforma. Se forem iguais e a rodada anterior não aceitou patch, reusar o game.log da base dessa rodada. Gravar no relatório que o log foi reusado e de qual run ele veio.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:pular o jogo da etapa N numa rodada de aviso quando o commit da base e
+  - categoria: Script

@@ -290,16 +290,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M296**, aberta: Pular o jogo da etapa 1 numa rodada de aviso quando o commit da base e o app são os mesmos da rodada anterior e nenhum patch foi aceito, e reusar o log da base dessa rodada.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_204008 (macos)
-  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
-  - revisao de 2026-11-07: a etapa 1 esta em etapas/auto.sh:215-246.
-  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:3
-  - mudanca: Antes da etapa 1, comparar o commit da base e o hash do app com os da última rodada do mesmo jogo e plataforma. Se forem iguais e a rodada anterior não aceitou patch, reusar o game.log da base dessa rodada. Gravar no relatório que o log foi reusado e de qual run ele veio.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:pular o jogo da etapa N numa rodada de aviso quando o commit da base e
-  - categoria: Script
 - **M297**, aberta: Mandar aos geradores do nível novo o que os geradores do nível anterior responderam para o mesmo aviso, para o nível 2 não repetir o mesmo caminho sem patch.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
