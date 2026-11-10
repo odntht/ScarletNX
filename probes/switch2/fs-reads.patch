@@ -1,25 +1,25 @@
 diff --git a/src/nx/hle/filesystem/fs.c b/src/nx/hle/filesystem/fs.c
-index 0d0ad947e..5412547cf 100644
+index 9133979da..6adf04e89 100644
 --- a/src/nx/hle/filesystem/fs.c
 +++ b/src/nx/hle/filesystem/fs.c
-@@ -36,6 +36,8 @@
+@@ -37,6 +37,8 @@
  #include <sys/stat.h>
  #include <unistd.h>
  #endif
 +/* LAB PROBE (fs-reads): defined below the RomFS reads that call it */
 +static void probe_read(u64 addr, u64 size, u64 off, u64 bytes, const char* name);
  
- /* nn::fs results */
- #define FS_NOTFOUND            RC(2, 1)
-@@ -1307,6 +1309,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
+ static u32 tree_result(FsTreeResult r) {
+     switch (r) {
+@@ -1348,6 +1350,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      if (!data) { /* the RomFS */
-         R_UNLESS(sz <= (u64)INT64_MAX - off && romfs_in(off, sz), FS_OUT_OF_RANGE);
-         R_UNLESS(buffer_valid(a, sz), FS_OUT_OF_RANGE);
+         R_UNLESS(sz <= (u64)INT64_MAX - off && romfs_in(off, sz), SNX_RC_FS_OUT_OF_RANGE);
+         R_UNLESS(buffer_valid(a, sz), SNX_RC_FS_OUT_OF_RANGE);
 +        probe_read(a, sz, off, sz, "romfs");
-         return romfs_read(off, GP(a), sz, 0) ? FS_OUT_OF_RANGE : 0;
+         return romfs_read(off, GP(a), sz, 0) ? SNX_RC_FS_OUT_OF_RANGE : 0;
      }
-     R_UNLESS(sz <= (u64)INT64_MAX - off && buffer_valid(a, sz), FS_OUT_OF_RANGE);
-@@ -1321,6 +1324,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
+     R_UNLESS(sz <= (u64)INT64_MAX - off && buffer_valid(a, sz), SNX_RC_FS_OUT_OF_RANGE);
+@@ -1362,6 +1365,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
      pm_unlock(&g_hle.fs.tree.lock);
      return rc;
  }
@@ -58,7 +58,7 @@ index 0d0ad947e..5412547cf 100644
  static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i64 size_in) {
      u64 off = (u64)offset, sz = (u64)size_in, a = buffer.addr;
      int rc = check_transfer(offset, buffer, size_in);
-@@ -1431,6 +1466,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
+@@ -1474,6 +1509,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
      plat_ww_close(GP(a), sz);
      if (rc) return rc;
      __atomic_add_fetch(&g_fs_bytes_read, n, __ATOMIC_RELAXED);
@@ -67,7 +67,7 @@ index 0d0ad947e..5412547cf 100644
      R_SUCCEED();
  }
 diff --git a/src/nx/hle/filesystem/fs.h b/src/nx/hle/filesystem/fs.h
-index e455a953e..3531745a5 100644
+index 9a947af99..bad80b48d 100644
 --- a/src/nx/hle/filesystem/fs.h
 +++ b/src/nx/hle/filesystem/fs.h
 @@ -15,6 +15,8 @@ void fs_init(const char* keys, const char* title_keys);
