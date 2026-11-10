@@ -2526,3 +2526,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: revisao: PROBLEM: o recomeço com AUTO_FROM=7 ainda morre no `set -u`. A causa é `DESISTIDOS` sem valor em `etapas/auto.sh:1144` e `etapas/auto.sh:1145`. 1. **Origem.** No ramo normal, `idnow` e `DESISTIDOS` só ganham valor dentro de `historico` (`lib/historico.sh:157` e `lib/historico.sh:162`). O ramo AUTO_F)
   - prioridade: alta
   - auditoria: 2026-11-10, etapas/auto.sh:303 declara local obj so no ramo else (linhas 1-6), e idnow vem do diario (lib/historico.sh:157), entao o recomeco AUTO_FROM=7 le obj/idnow vazios em auto.sh:1138; as 2 tentativas falharam por 1 caso do testa-pipeline (base-c
+- **M336**, feita (commit 17ec168, pelo pipeline): O veredito da MELHOROU para uma run que nao chegou ate a hora da falha da base
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: veredito.py, etapas/jogo.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#3
+  - mudanca: Duas partes. (1) veredito.py, ramo 'no failure logged' (linha 195): se a.get('seconds') e b.get('seconds') sao numeros e b['seconds'] < 1.2 * a['seconds'], dizer 'IGUAL: o jogo com o patch viveu so X s e a base falhou aos Y s' em vez de MELHOROU; senao MELHOROU como hoje. O campo e 'seconds' do scan.json. (2) etapas/jogo.sh:81-82, no Mac e no simulador, trocar o 60 de jogar_local por $(secs_do_teste "$RUN/jogo.log") (funcao em lib/historico.sh:654, que e o dobro da falha da base, de 60 a 600 s).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-336
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 0 (2026-11-10: as tentativas de 15:01 falharam no caso parar por causa do PARAR_ARQ do menu, nao da entrada. testa_parar.py corrigido)
+  - prioridade: alta
+  - auditoria: 2026-11-10, veredito.py:195-196 da MELHOROU para 'no failure logged' sem olhar o tempo, e etapas/jogo.sh:80-82 roda o Mac e o simulador por 60 s fixos (so o iPhone usa secs_do_teste, lib/historico.sh:654); a 2a falha foi o revisor ler 'secs_do_teste' c
