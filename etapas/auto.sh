@@ -1049,6 +1049,14 @@ EOF
                 rel "PROXIMA: plano novo. Nenhum patch chegou ao jogo, e o build de mais de um patch falhou no(s) mesmo(s) nome(s) que nao existe(m) ($repetidos), pela mesma causa do plano. Os nomes vao para o diario da falha, e a rodada seguinte fica no nivel ${NIVEL:-1}."; exit 4
             fi
             if [ -n "${SNX_ATE_CORRIGIR:-}" ]; then
+                if [ "$obj" = fps ]; then
+                    local fpsb
+                    fpsb=$(cat "$RUN/fps-antes.txt" 2>/dev/null)
+                    if [ "${nojogo_n:-0}" -eq 0 ]; then
+                        rel "PROXIMA: fps da base ${fpsb:-?} fps, nenhum patch para testar. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
+                    fi
+                    rel "PROXIMA: fps da base ${fpsb:-?} fps, $nojogo_n patch(es) testado(s) no jogo. Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
+                fi
                 rel "PROXIMA: o(s) $nrod gerador(es) que rodaram nao mudaram a falha.$gfora Modo ate corrigir: a rodada seguinte tenta de novo, com estas tentativas no historico."; exit 4
             fi
             # a escala vale tambem fora do modo ate corrigir: os niveis 2 e 3 rodam so quando o de antes falhou
