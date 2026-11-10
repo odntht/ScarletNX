@@ -15,6 +15,10 @@ model, run, src, work = sys.argv[1:5]
 MAX_LINES = 260  # disassembly lines per function
 scan = json.load(open(os.path.join(run, "scan.json")))
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
+# skip the investigation when the planner lists no missing conditions
+if not (plan.get("missing") or []):
+    print("faltam: nada")
+    sys.exit(0)
 frames = ((scan.get("failure") or {}).get("frames") or [])
 # the runtime's fatal for code that the recompiler missed (rtapi.c) has no backtrace, only "(lr X)" in its text. On
 # 2026-11-05 the plan then guessed an NVN proc for a call through a game object's callback: the call before lr is the
