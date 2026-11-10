@@ -1731,3 +1731,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o analista deve separar uma chamada para o endereço N (ponteiro de fun
   - categoria: Script
+- **M651**, feita (commit 4f249eb, pelo pipeline): a documentacao ficou desatualizada: the category list in the system prompt does not include NULL_CALLBACK_CALL
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M266)
+  - arquivo: SYSTEM constant in classify.py
+  - evidencia: commit 2dcd3fe, da M266
+  - mudanca: the category list in the system prompt does not include NULL_CALLBACK_CALL
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M266:SYSTEM constant in classify.py
+  - categoria: Script
