@@ -2045,3 +2045,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o revisor Nv diz problema no plano, não chamar os geradores até
   - categoria: Script
   - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M484**, feita (commit 1c98b7f, pelo pipeline): Gravar no relatório quais arquivos de código o planejador recebeu e o tamanho do prompt, para diagnosticar etapas 4 lentas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:13
+  - mudanca: Gravar no relatório a lista de arquivos enviados ao planejador e o tamanho total do prompt em tokens ou bytes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatório quais arquivos de código o planejador recebeu e o 
+  - categoria: Script
