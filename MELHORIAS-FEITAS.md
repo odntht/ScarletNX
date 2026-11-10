@@ -1801,3 +1801,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:parar os geradores do nível quando o primeiro modelo de cada família (
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:806-810 and 1031-1033: the change gets a revised plan, then throws it away. After `etapa_plano` writes the new `$RUN/plano.json`, the loop stops with `break` and the round ends with `exit 4`. No generator ever reads the revised plan. The next round makes a new `$RUN` and buil)
+- **M294**, feita (commit 834aadb, pelo pipeline): O cabeçalho do relatório deve gravar a plataforma, o commit da base e o nível dos geradores da rodada, para comparar rodadas do mesmo jogo sem abrir outros arquivos.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o cabecalho esta em etapas/auto.sh:246.
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:1
+  - mudanca: Na escrita do cabeçalho do relatorio.md, acrescentar depois do id do jogo a plataforma (macos/ios), o hash curto do commit da base (git rev-parse --short HEAD do workspace da base) e o nível dos geradores que a rodada vai usar.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o cabeçalho do relatório deve gravar a plataforma, o commit da base e 
+  - categoria: Script

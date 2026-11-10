@@ -290,16 +290,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M294**, aberta: O cabeçalho do relatório deve gravar a plataforma, o commit da base e o nível dos geradores da rodada, para comparar rodadas do mesmo jogo sem abrir outros arquivos.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_202140 (macos)
-  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
-  - revisao de 2026-11-07: o cabecalho esta em etapas/auto.sh:246.
-  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:1
-  - mudanca: Na escrita do cabeçalho do relatorio.md, acrescentar depois do id do jogo a plataforma (macos/ios), o hash curto do commit da base (git rev-parse --short HEAD do workspace da base) e o nível dos geradores que a rodada vai usar.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o cabeçalho do relatório deve gravar a plataforma, o commit da base e 
-  - categoria: Script
 - **M296**, aberta: Pular o jogo da etapa 1 numa rodada de aviso quando o commit da base e o app são os mesmos da rodada anterior e nenhum patch foi aceito, e reusar o log da base dessa rodada.
   - data: 2026-11-06
   - rodada: 2026-11-06_204008 (macos)
