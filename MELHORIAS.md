@@ -792,7 +792,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-353
   - categoria: Script
   - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: validate_step.py linha 246 - A função `problem()` removeu a verificação `and not re.match(r"\s*OK\b", text)`. Agora, um texto "OK. PROBLEM: algo" extrai "algo" como prob)
+  - tentativas: 1 (a ultima: validate_step.py: SyntaxError: invalid syntax)
   - prioridade: alta
   - auditoria: 2026-11-10, validate_step.py:374-376 e 394-409 contam como OK qualquer texto sem PROBLEM, e review_patch.py:172 acha APROVA ou RECUSA em qualquer lugar, entao uma resposta solta pode aprovar um patch; a tentativa anterior tirou a checagem do OK e o rev
 - **M362**, aberta: As citacoes que os prompts pedem aos revisores nao sao conferidas, e uma RECUSA sem prova veta um patch provado no jogo
@@ -1328,6 +1328,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: rodar o jogo com uma opção padrão de cada vez (resolution, shadows, anisotropy, docked) e achar a opção que escurece a imagem. Depois comparar o caminho dessa opção no renderer (por exemplo, o shadow map ou a escala de resolução) com o que o jogo espera.
   - origem: sessao do Claude Code (nukualofa)
   - teste de 2026-11-09: com --shadows=0, a imagem continua escura. A causa não é a opção shadows.
+  - teste de 2026-11-10 (janela, 15 fps, resolution 0.25, shadows 0): uma cena depois do menu de idioma sai quase toda branca (experimentos/bit27/tela-branca-2026-11-10.png). Escura numa cena e branca em outra sugere uma exposição automática errada (o brilho médio da cena, calculado na GPU). Não provado: a cena branca pode ser uma transição.
   - chave: modelo:switch 2: a imagem sai muito escura numa janela com as opções padrão
   - categoria: SW2
   - prioridade: alta
