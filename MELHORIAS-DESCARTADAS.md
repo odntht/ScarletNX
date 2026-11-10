@@ -1639,3 +1639,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:abortar a geração de plano se a checagem indicar mais de duas falhas c
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
+- **M492**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapas/auto.sh already does this. Line 504 writes the text of each check problem on the "4. plano" line. Step 4r (lines 514-524) sends the plan back to the planner with the problems before steps 5, 6,): Quando a checagem do plano (etapa 4) encontra problemas, a rodada deve mostrar o texto dos problemas e bloquear os geradores até resolver.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_044354 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_044354/relatorio.md:10
+  - mudanca: Adicionar validação que impede a continuidade para investigação e geradores quando a checagem retorna mais de 0 problemas. Gravar o texto completo dos problemas no relatório antes de parar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando a checagem do plano (etapa N) encontra problemas, a rodada deve
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
