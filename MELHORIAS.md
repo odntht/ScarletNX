@@ -2631,17 +2631,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Reordenar o pipeline para executar o 7v após build e ctest, uma vez no patch final; baixo custo e baixo risco.
-- **M387**, aberta: um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
-  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-387
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
-  - decisao: Criar testar.sh por alvo e travas por recurso, isolando aparelho, worktree e pasta; custo: refatorar o lib/config.sh e scripts existentes.
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:936-953`. The 7v-revised patch no longer gets the 8a, 8t and 8n recovery that it got before. A revised patch that those steps could fix is now dropped. **The other reviewer's claim is not real.** The new 7v block exports `SNX_REVISAO=$RUN/valida-patch.txt` at line 925, and `)
 - **M356**, aberta: As etapas com modelo abrem os arquivos de entrada sem conferir, e um diff vazio ainda e revisado
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)

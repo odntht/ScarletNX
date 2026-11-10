@@ -1315,3 +1315,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Automatizar no script a ordem nova: medir e investigar antes de planejar uma única vez, com custo baixo e risco moderado.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:572`. The change removes the first plan from the failure round. After that, `$RUN/plano.json` does not exist when the 6b guard runs, and the plan-`missing` trigger for `write_probe.py` never fires. This is an older behavior that the change removes. I read the files, and the)
+- **M387**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The chosen approach is a redesign across many scripts, not a small change. It adds a single testar.sh for each target and splits locks by resource (device, base worktree, rounds folder). No file in th): um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-387
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Criar testar.sh por alvo e travas por recurso, isolando aparelho, worktree e pasta; custo: refatorar o lib/config.sh e scripts existentes.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/trava.sh:13-14` — the new lock branches are gated on the environment field `SNX_SW2`, but no script writes/sets that field, so neither `.lock-ios-switch2` (ios) nor `.lock-sw2` (macos) is ever chosen and the change does nothing in practice.)
