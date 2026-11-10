@@ -310,10 +310,11 @@ def ask(prompt, models=None, timeout=300):
 CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
 
 
-def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=None):
+def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=None, dirs=()):
     """tools: "" for none, or a list such as "Read,Grep,Glob" with cwd the tree that they read (the reviewers of a
     feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03).
-    settings: a --settings file (seguro.settings(): the secret places that the read tools must not read)."""
+    settings: a --settings file (seguro.settings(): the secret places that the read tools must not read).
+    dirs: more folders that the tools can read (--add-dir), as the ScarletNX trees for aplica_melhoria.py (2026-11-10)."""
     prompt = prompt.replace("@", "\uff20")   # no file mention
     work = cwd or tempfile.mkdtemp(prefix="snx-claude-")
     # --setting-sources project: no user settings, so no ~/.claude/CLAUDE.md and no user plugins or hooks. With them, the
@@ -322,6 +323,8 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
     # blocos)" in place of the blocks, 3 rounds in a row. The login and the read tools still work
     flags = ["-p", "--tools", tools, "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
              "--setting-sources", "project"] + (["--settings", settings] if settings else [])
+    for d in dirs:
+        flags += ["--add-dir", d]
     for model in models or CLAUDE:
         # each call goes in oc-chamadas.tsv as claude/<model>, so a count of the night has the Opus too (2026-11-09)
         t0 = time.time()
@@ -477,7 +480,7 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
 
 
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
-               skip=(), settings=None, so_claude=False, claude_check=None):
+               skip=(), settings=None, so_claude=False, claude_check=None, dirs=()):
     """so_claude: go to Opus directly (the second try of aplica_melhoria.py, 2026-11-07: the patch of a model with
     no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
     the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
@@ -513,7 +516,7 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     else:
         print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
     text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
-                         settings=settings)
+                         settings=settings, dirs=dirs)
     if not text:
         return None, None
     try:

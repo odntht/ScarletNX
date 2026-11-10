@@ -35,6 +35,10 @@ _ipu = sys.argv.index("--pula") if "--pula" in sys.argv else -1
 pula = {int(x.lstrip("Mm")) for x in sys.argv[_ipu + 1].split(",") if x} if _ipu > 0 and len(sys.argv) > _ipu + 1 else set()
 MAX_TRIES = 2
 MAX_LINES = 4000   # of each file that goes to the model
+# the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
+# a port of probes, was discarded because the model saw only this folder)
+TREES = [d for d in (os.path.expanduser("~/snx-lab/" + n) for n in ("wt-switch2", "wt-switch2-ios", "wt-main",
+         "wt-iphone", "wt-macos", "wt-simulador", "iphone")) if os.path.isdir(d)]
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
 ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(.*?): (.*)$")
 
@@ -168,8 +172,8 @@ def diff_of(e, files, erro=""):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
     if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
         t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
-        if t.strip().startswith(("SKIP:", "MOVE:")):
-            raise (Skip if t.strip().startswith("SKIP:") else Move)(t.strip()[5:].split("\n")[0].strip())
+        if t.strip().startswith(("SKIP:", "MOVE:", "NEED:")):
+            raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
         return blocks_to_diff(t, files)
     import oc
     code = ""
@@ -186,7 +190,10 @@ def diff_of(e, files, erro=""):
               "format or a behavior that no file of the folder shows, do not guess. Then answer only "
               "with one line: SKIP: the reason. If the change belongs in other files of this folder than the files "
               "below (the entry named the wrong file), answer only with one line: MOVE: path, path (at most 3 "
-              "paths, relative to this folder). Use SKIP only when the change is not worth it or cannot be made. Never change a "
+              "paths, relative to this folder). If the change needs a thing that this pipeline cannot give you (a "
+              "tool, a build, a place to read or write, a step), answer only with one line: NEED: what the pipeline "
+              "must get so that a later try can make the change. Use SKIP only when the change is not worth it or "
+              "cannot be made at all. Never change a "
               "doc. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
               "DOC: path: what is now out of date")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
@@ -212,12 +219,16 @@ def diff_of(e, files, erro=""):
     # helper or a caller that it could not see (M106: oc.py and jsonfix.py)
     # the other models get only the files above. Their answer counts only when its blocks apply (no SKIP or MOVE)
     tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
-             "helpers and the files that the scripts write before you answer.")
-    def opus_ok(t):   # a SKIP or a MOVE counts only from Opus (it can read the folder)
-        if not t.strip().startswith(("SKIP:", "MOVE:")):
+             "helpers and the files that the scripts write before you answer. You can also read (never write) the "
+             "ScarletNX trees and lab scripts that the pipeline uses: %s. Read them when the change needs their code, "
+             "for example the functions under a probe patch, a log line that a script greps, or a command line." %
+             ", ".join(TREES))
+    def opus_ok(t):   # a SKIP, a MOVE or a NEED counts only from Opus (it can read the folder)
+        if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:")):
             blocks_to_diff(t, files)
     text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=opus_ok,
-                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE, so_claude=bool(antes))
+                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE, so_claude=bool(antes),
+                              dirs=TREES)
     if not text:
         raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
     print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
@@ -226,6 +237,8 @@ def diff_of(e, files, erro=""):
         raise Skip(" ".join(text.strip()[5:].split())[:200])
     if text.strip().startswith("MOVE:"):
         raise Move(text.strip()[5:].split("\n")[0])
+    if text.strip().startswith("NEED:"):
+        raise Need(" ".join(text.strip()[5:].split("\n")[0].split())[:300])
     return blocks_to_diff(text, files)
 
 
@@ -241,6 +254,10 @@ assert falha_antes({}) == "" and falha_antes({"tentativas": "0"}) == ""
 
 class Skip(Exception):
     """The model found the entry too vague to change the files with no guess."""
+
+
+class Need(Exception):
+    """NEED: the change needs a thing that the pipeline cannot give the model. A new entry asks for it (2026-11-10)."""
 
 
 class Move(Exception):
@@ -314,6 +331,28 @@ def blocks_to_diff(text, files):
     return diff
 
 
+def need_entry(e, need):
+    """A NEED of the model becomes an open entry of high priority, once for each entry. -> its id, or None."""
+    chave = "need:M%03d" % e["id"]
+    with open(md + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        t = open(md, encoding="utf-8").read()
+        if chave in t:
+            return None
+        ids = [int(x) for p in [md] + arquiva_melhorias.caminhos(md) if os.path.exists(p)
+               for x in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
+        n = max(ids or [0]) + 1
+        t = t.rstrip("\n") + "\n" + (
+            "- **M%03d**, aberta: Ampliar o pipeline para que a M%03d possa ser feita: %s\n  - data: %s\n"
+            "  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M%03d)\n  - arquivo: aplica_melhoria.py, oc.py\n"
+            "  - evidencia: o modelo da M%03d respondeu NEED: %s\n  - mudanca: dar ao aplica_melhoria.py (ou a outra "
+            "etapa) o que falta, e reabrir a M%03d depois\n  - origem: pipeline (linha NEED do modelo)\n"
+            "  - chave: %s\n  - prioridade: alta\n  - categoria: Script\n" % (
+                n, e["id"], need[:150], time.strftime("%Y-%m-%d"), e["id"], e["id"], need, e["id"], chave))
+        open(md, "w", encoding="utf-8").write(t)
+    return n
+
+
 def doc_entries(e, h):
     """Each DOC line of the answer becomes a new entry for a person (Fernando, 2026-11-07). -> the new ids."""
     if not DOCS:
@@ -359,6 +398,17 @@ def checks(files):
     # the names of the cases that failed: a case that fails for each entry is a fault of the test, not of the entry
     # (2026-11-06: 6 entries failed on "1 de 34", and no line said which case)
     casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
+    # 2026-11-10: a base that moved broke the probes of probes/switch2, and that case undid M423 and M426, which do not
+    # touch probes. Such a failure is not the entry's: the probes get their port (porta_probes.py), and the test runs again
+    if casos and set(casos) <= {"probes-switch2"} and not any(f.startswith("probes/") for f in files):
+        w = os.path.expanduser("~/snx-lab/wt-switch2")
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "porta_probes.py"), w,
+                        os.path.join(HERE, "probes", "switch2"), "--categoria", "SW2"], timeout=900)
+        r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
+        casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
+        if r.returncode == 0 or set(casos) <= {"probes-switch2"}:
+            print("aplica_melhoria: o caso probes-switch2 falha por uma base que mudou, nao pela entrada", flush=True)
+            return None
     return "testa-pipeline: %s%s" % ((r.stdout.strip().split("\n") or ["?"])[-1][:160],
                                      " (%s)" % " ".join(casos) if casos else "")
 
@@ -453,6 +503,13 @@ def main():
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         desfaz()
         print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
+        return
+    except Need as ex:   # the entry stays open, and a new entry of high priority asks for what the model lacks
+        desfaz()
+        n = need_entry(e, str(ex))
+        save(e["id"], None, "%d (a ultima: o modelo precisa de: %s%s)" % (tries + 1, str(ex)[:120],
+                                                                       ", M%d aberta" % n if n else ""), e["ideia"])
+        print("aplica_melhoria: M%03d: fica aberta, o pipeline precisa de: %s%s" % (e["id"], ex, " (M%d)" % n if n else ""))
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()

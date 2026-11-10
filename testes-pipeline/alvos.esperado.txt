@@ -5,7 +5,7 @@ ios/1 SRC=~/snx-lab/wt-switch2-ios
 ios/1 MEU_LOCK=./testes/.lock-ios
 ios/1 ACEITOS_BRANCH=switch2/aceitos-ios
 ios/1 ACEITOS_WT=~/snx-lab/wt-commits-ios-switch2
-ios/1 PROBES_BASE=./probes/switch2
+ios/1 PROBES_BASE=./probes/switch2-ios
 ios/1 SNX_GENCHECK=~/snx-lab/wt-gencheck-ios-switch2
 ios/1 LAB_HOME=~/snx-lab/home-sw2
 ios/1 secs=240 alvo=iPhone (Switch 2)

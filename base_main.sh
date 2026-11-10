@@ -38,6 +38,24 @@ atualiza_main() {
 # of a workspace. WT stays a worktree of its own, detached at the commit of BRANCH, and is made when it is missing. A
 # pass never writes into the workspace, where a person can have work that is not in a commit. A WT with changes stays
 # as it is. The macOS build of WT follows when it is missing or old (build/macos/.base-BRANCH)
+# porta_probes_de LOG TREE: the probes of the folder of TREE that no longer apply get a port to its HEAD, or an entry of
+# MELHORIAS.md (porta_probes.py, M700, 2026-11-10: the move of the sw2-macos to main broke 7 probes at once). Only a
+# tree with a probe folder of its own: the others use probes/, which follows the wt-main
+porta_probes_de() {
+    local log=$1 w=$2 d c out L=$HOME/snx-lab/logcls
+    case $(basename "$w") in
+        wt-switch2) d=$L/probes/switch2 c=SW2 ;;
+        wt-switch2-ios) d=$L/probes/switch2-ios c=SW2 ;;
+        wt-iphone) d=$L/probes/ios c=iOS ;;
+        *) return 0 ;;
+    esac
+    [ -d "$d" ] || return 0
+    out=$(python3 -I "$L/porta_probes.py" "$w" "$d" --categoria "$c" 2>&1) || :
+    [ -n "$out" ] || return 0
+    printf '%s\n' "$out" | sed "s/^/== $(date +%H:%M) /" | tee -a "$log"
+    git -C "$L" add -- "$d" MELHORIAS.md 2> /dev/null &&
+        git -C "$L" commit -q -m "probes: porta_probes.py para a $(basename "$w") ($(git -C "$w" rev-parse --short=9 HEAD))" -- "$d" MELHORIAS.md 2> /dev/null || :
+}
 atualiza_branch() {
     local log=$1 w=$2 b=$3 t=$HOME/snx-lab/logcls/testes n alvo agora
     n=$(basename "$w")
@@ -60,6 +78,7 @@ atualiza_branch() {
         echo "== $(date +%H:%M) $b: a $n esta na $b ($alvo)" | tee -a "$log"
     fi
     agora=$(git -C "$w" rev-parse --short=9 HEAD)
+    porta_probes_de "$log" "$w"
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-$b" 2>/dev/null)" != "$agora" ]; then
         echo "== $(date +%H:%M) $b: compilando a $n de macOS ($agora)..." | tee -a "$log"
         if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&

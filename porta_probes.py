@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# porta_probes.py TREE DIR [--categoria X]: the probes of DIR (probes/switch2, probes/ios...) that no longer apply on the
+# ScarletNX worktree TREE get a port to its HEAD. A git apply -3 in a scratch worktree with no conflict writes the new
+# patch into DIR. A probe with a conflict becomes an open MELHORIAS.md entry of high priority, with the conflicted files,
+# for aplica_melhoria.py (which reads the ScarletNX trees). 2026-11-10 (Fernando, M700): the sw2-macos moved to main and
+# 7 probes of probes/switch2 broke at once. The case probes-switch2 of testa-pipeline.sh then undid each entry.
+# Prints one line for each probe that it touched. porta_probes.py --self-test checks it on a small repository.
+import fcntl, os, re, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def git(cwd, *a):
+    return subprocess.run(["git", "-C", cwd] + list(a), capture_output=True, text=True)
+
+
+def applies(tree, patch):
+    return git(tree, "apply", "--check", "--recount", patch).returncode == 0
+
+
+def port(tree, patch):
+    """-> (new patch text, None), or (None, the conflicted files)."""
+    head = git(tree, "rev-parse", "HEAD").stdout.strip()
+    tmp = tempfile.mkdtemp(prefix="snx-porta-")
+    w = os.path.join(tmp, "w")
+    try:
+        if git(tree, "worktree", "add", "-q", "--detach", w, head).returncode:
+            return None, ["(a worktree temporaria nao foi criada)"]
+        git(w, "apply", "-3", "--recount", patch)
+        bad = [f for f in git(w, "diff", "--name-only", "--diff-filter=U").stdout.split() if f]
+        if bad:
+            return None, bad
+        text = git(w, "diff", "HEAD").stdout
+        return (text, None) if text.strip() else (None, ["(o merge de 3 vias nao deu nada)"])
+    finally:
+        git(tree, "worktree", "remove", "--force", w)
+        try:
+            os.rmdir(tmp)
+        except OSError:
+            pass
+
+
+def entry(md, tree, d, name, bad, categoria):
+    """An open entry for one probe with a conflict, once for each probe and HEAD (its chave). -> its id, or None."""
+    head = git(tree, "rev-parse", "--short=9", "HEAD").stdout.strip()
+    chave = "porta:%s:%s:%s" % (os.path.basename(d), name, head)
+    with open(md + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        t = open(md, encoding="utf-8").read()
+        if chave in t:
+            return None
+        files = [md] + [os.path.join(os.path.dirname(md), f) for f in
+                        ("MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "MELHORIAS-DECIDIR.md")]
+        ids = [int(x) for p in files if os.path.exists(p)
+               for x in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
+        n = max(ids or [0]) + 1
+        rel = os.path.relpath(os.path.join(d, name + ".patch"), os.path.dirname(md))
+        t = t.rstrip("\n") + "\n" + (
+            "- **M%d**, aberta: Portar a probe %s para a %s (%s), porque ela nao aplica mais e o merge de 3 vias deu "
+            "conflito.\n  - data: %s\n  - rodada: nenhuma (porta_probes.py)\n  - arquivo: %s\n"
+            "  - evidencia: git apply -3 da probe em %s (%s) deixa conflito em: %s\n"
+            "  - mudanca: ler as funcoes desses arquivos em %s (a arvore do ScarletNX, so leitura), escrever o patch da "
+            "probe para esse codigo, com o mesmo texto de log, e gravar em %s. git apply --check --recount na %s deve "
+            "passar.\n  - origem: pipeline (porta_probes.py)\n  - chave: %s\n  - prioridade: alta\n"
+            "  - categoria: %s\n" % (n, name, os.path.basename(tree), head, time.strftime("%Y-%m-%d"), rel, tree, head,
+                                    ", ".join(bad), tree, rel, os.path.basename(tree), chave, categoria))
+        open(md, "w", encoding="utf-8").write(t)
+    return n
+
+
+def main(tree, d, categoria, md):
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".patch"):
+            continue
+        p, name = os.path.join(d, f), f[:-6]
+        if applies(tree, p):
+            continue
+        text, bad = port(tree, p)
+        if text:
+            open(p, "w", encoding="utf-8").write(text)
+            if not applies(tree, p):   # a patch that git made must apply where it made it
+                raise SystemExit("porta_probes: %s portada, mas nao aplica na %s" % (f, tree))
+            print("porta_probes: %s portada para a %s" % (f, os.path.basename(tree)))
+        else:
+            n = entry(md, tree, d, name, bad, categoria)
+            print("porta_probes: %s com conflito em %s%s" % (f, ", ".join(bad), ", M%d aberta" % n if n else ""))
+
+
+def self_test():
+    tmp = tempfile.mkdtemp(prefix="snx-porta-test-")
+    repo, d, md = os.path.join(tmp, "r"), os.path.join(tmp, "probes"), os.path.join(tmp, "MELHORIAS.md")
+    os.makedirs(d)
+    open(md, "w").write("# x\n- **M7**, aberta: y\n")
+    for a in (["init", "-q", repo],):
+        subprocess.run(["git"] + a, check=True)
+    git(repo, "config", "user.email", "t@t"), git(repo, "config", "user.name", "t")
+    src = os.path.join(repo, "a.c")
+    open(src, "w").write("".join("line %d\n" % i for i in range(1, 21)))
+    git(repo, "add", "a.c"), git(repo, "commit", "-qm", "base")
+    # a probe that adds a log after line 10
+    open(src, "w").write("".join("line %d\n" % i + ("LOG probe\n" if i == 10 else "") for i in range(1, 21)))
+    open(os.path.join(d, "ok.patch"), "w").write(git(repo, "diff").stdout)
+    # a probe that changes line 3, which the base changes too: a conflict
+    git(repo, "checkout", "-q", "--", "a.c")
+    body = open(src).read()
+    open(src, "w").write(body.replace("line 3\n", "line 3 probe\n"))
+    open(os.path.join(d, "conflito.patch"), "w").write(git(repo, "diff").stdout)
+    git(repo, "checkout", "-q", "--", "a.c")
+    # the base moves: line 13 changes inside the context of the first probe, 2 lines after its log, so a plain
+    # apply fails and a 3-way merge does not conflict. Line 3 changes under the second probe: a conflict
+    body = open(src).read()
+    open(src, "w").write("new 1\nnew 2\n" + body.replace("line 3\n", "line 3 changed\n")
+                         .replace("line 13\n", "line 13 changed\n"))
+    git(repo, "commit", "-qam", "moved")
+    main(repo, d, "Script", md)
+    ok = applies(repo, os.path.join(d, "ok.patch"))
+    t = open(md).read()
+    print("porta_probes self-test: ok aplica: %s, entrada do conflito: %s, uma vez so: %s" % (
+        ok, "porta:probes:conflito:" in t, (main(repo, d, "Script", md), open(md).read().count("porta:probes:conflito:"))[1] == 1))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--self-test"]:
+        self_test()
+    else:
+        a = sys.argv[1:]
+        cat = a[a.index("--categoria") + 1] if "--categoria" in a else "Script"
+        main(os.path.abspath(a[0]), os.path.abspath(a[1]), cat, os.path.join(HERE, "MELHORIAS.md"))

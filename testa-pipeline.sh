@@ -399,6 +399,23 @@ printf '%s\n' "M901 critic.py" "aplica_melhoria: M900: o lugar certo e critic.py
     "- **M900**, aberta: a ideia de teste" "  - arquivo: critic.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
     "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: critic.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
 compara aplica-move "$OUT/aplica-move.txt" "$OUT/aplica-move.esperado" || falhas=$((falhas + 1))
+# 2026-11-10 (Fernando): um NEED do modelo deixa a entrada aberta e abre uma entrada de prioridade alta que pede o que
+# falta, uma vez so. E porta_probes.py: a probe que o merge de 3 vias porta, e a que vira entrada
+casos=$((casos + 1))
+rm -rf "$OUT/nd"; mkdir -p "$OUT/nd"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" > "$OUT/nd/MELHORIAS.md"
+printf 'NEED: read the ScarletNX tree\n' > "$OUT/nd/resposta.txt"
+git -C "$HERE" worktree add -q --detach "$OUT/nd/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
+{   for i in 1 2; do SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 900; done
+    grep -c 'need:M900' "$OUT/nd/MELHORIAS.md"; grep -E '^- \*\*M9|prioridade' "$OUT/nd/MELHORIAS.md"
+    python3 -I "$HERE/porta_probes.py" --self-test | tail -1; } > "$OUT/aplica-need.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/nd/wt"
+printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree (M901)" \
+    "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree" "1" \
+    "- **M900**, aberta: a ideia de teste" "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
+    "  - prioridade: alta" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
+compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
 # as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
 casos=$((casos + 1))
 rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"
