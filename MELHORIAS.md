@@ -1808,7 +1808,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M641**, aberta: Com um roteiro, a execução de um jogo deve durar o tempo do roteiro, porque o roteiro do game-B vai até o frame 2804 e a passada roda só 60 s.
+- **M696**, aberta: Com um roteiro, a execução de um jogo deve durar o tempo do roteiro, porque o roteiro do game-B vai até o frame 2804 e a passada roda só 60 s.
   - data: 2026-11-10
   - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50
   - arquivo: lib/jogar.sh (jogar_local, o secs e o --script), roteiros/title-id-C.ini
@@ -1853,7 +1853,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
-- **M642**, aberta: O resumo da etapa 2 deve tratar como falha uma imagem quase toda branca ou preta por muitas capturas seguidas, porque a passada do game-B deu "no failure logged" com a tela branca.
+- **M697**, aberta: O resumo da etapa 2 deve tratar como falha uma imagem quase toda branca ou preta por muitas capturas seguidas, porque a passada do game-B deu "no failure logged" com a tela branca.
   - data: 2026-11-10
   - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50 (sw2-macos 99fc15a1e)
   - arquivo: travamento.py ou um script novo da etapa 2, as capturas shot_NNNN.ppm da execução
