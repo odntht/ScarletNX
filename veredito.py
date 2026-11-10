@@ -193,7 +193,10 @@ elif sb == sa or mem:
     else:
         say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, tb))
 elif b.get("outcome") == "no failure logged":
-    say("MELHOROU: sem falha no log com o patch (%s s de jogo)" % b.get("seconds"))
+    if isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float)) and sec_b < 1.2 * sec_a:
+        say("IGUAL: o jogo com o patch viveu so %s s e a base falhou aos %s s" % (sec_b, sec_a))
+    else:
+        say("MELHOROU: sem falha no log com o patch (%s s de jogo)" % b.get("seconds"))
 else:
     say("MUDOU: antes %s, com o patch %s (%s s)" % (sa, sb, b.get("seconds")))
 

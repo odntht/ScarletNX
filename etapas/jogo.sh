@@ -79,8 +79,8 @@ etapa_jogar_teste() {
             [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build" && (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null
         fi
         antes=$(date +%s)
-        if [ "$obj" = fps ]; then jogar_local "$gid" 60 "$TESTE" --fps_limit=0
-        else jogar_local "$gid" 60 "$TESTE" --fps_limit=15; fi
+        if [ "$obj" = fps ]; then jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=0
+        else jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=15; fi
         for d2 in $aplicados; do git -C "$TESTE" apply -R "$(probe_patch "$d2")" 2>/dev/null || :; done
     else
         local vazio
