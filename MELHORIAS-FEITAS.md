@@ -1694,3 +1694,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima de uma rodada de fps deve falar do fps, e não de 'muda
   - categoria: Script
+- **M260**, feita (commit 9dbab34, pelo pipeline): O prompt dos geradores para o objetivo fps deve dizer que não há falha, qual é o fps de agora e qual métrica aceita o patch, em vez de usar o texto de uma correção de falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_140607 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-05_140607/relatorio.md:13
+  - mudanca: Ter um modelo de prompt próprio para o objetivo fps com o fps da base, o perfil do quadro e o lugar do plano, pedindo uma mudança de desempenho que não altera o comportamento. Não mandar o resumo 'no failure logged' como se fosse a falha a corrigir.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt dos geradores para o objetivo fps deve dizer que não há falha
+  - categoria: Script
