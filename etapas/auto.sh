@@ -495,9 +495,10 @@ EOF
         rel "4. plano $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));p=d.get('places',[]);c=d.get('check') or [];s=', '.join('%s:%d'%(x['file'],x['first']) for x in p[:3]);print('(modelo %s, %s s):'%(d.get('model') or '?',d.get('seconds','?')),len(p),('lugares: '+s) if s else 'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else '')+('' if p else ' | hipotese: '+(' '.join(str(d.get('hypothesis') or '').split())[:200] or 'sem hipotese')))" "$RUN/plano.json")"
         # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
         # prompt (rodadas-ios/2026-11-05_080332: "evidence that is not an id of the list: S1", and 9 generators on that
-        # plan). Before the guard of the plan with no place, so the guard sees the revised plan. In a failure the plan
-        # 4b, with the values, and the 4v come later
-        if [ "$obj" != falha ] && python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
+        # plan). Before the guard of the plan with no place, so the guard sees the revised plan. In a failure too, before
+        # the steps 5, 6, 5b and 4b, which use this plan (rodadas-switch2/2026-11-07_011753/relatorio.md:7: 2 problems,
+        # and the investigation and the measurement ran on the plan that was not revised)
+        if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
             export SNX_REVISAO=$RUN/checagem-plano.txt
             AUTO_PICK=1 etapa_plano
             unset SNX_REVISAO
