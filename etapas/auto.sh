@@ -699,6 +699,10 @@ EOF
         local patches=0   # quantos devolveram patch (para a linha PROXIMA)
         local nojogo_n=0 nomes8n=""   # quantos chegaram ao jogo, e os nomes de cada 8n (para a linha PROXIMA: plano novo)
         local rodaram=""   # os numeros dos geradores chamados, uma vez cada (para a linha PROXIMA)
+        # os geradores locais distintos que voltaram sem patch: com 3 e nenhum patch na rodada, o planejador revisa o
+        # plano, e os geradores rodam de novo com o plano revisto, uma vez (rodadas-switch2/2026-11-06_202140/relatorio.md:18)
+        local sem_patch="" replano=""
+=======
         # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 nemotron-3-ultra (OpenRouter, o que
         # achou o layout_for em 2026-10-30), kimi-k3 e qwen-3.8-max (apinex); nivel 3 o Claude Code Opus 5.5
         local geradores
@@ -724,6 +728,7 @@ EOF
         [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && [ -z "${FEAT_DIFF:-}" ] && geradores="$filas$geradores" &&
             rel "7. fila: $(set -- $filas; echo $#) candidato(s) que passaram no ctest sem veredito do jogo vao antes dos geradores"
         nger=$(set -- $geradores; echo $#)
+        while :; do
         for tentativa in $geradores; do
             cand_file="" temp="" feat_file=""
             case $tentativa in
@@ -763,7 +768,10 @@ EOF
             [ "$(stat -f %m "$RUN/patch-reply.md" 2>/dev/null || echo 0)" -ge "$T0" ] &&
                 limite_txt=$(grep -m1 '^no answer: the generator time limit' "$RUN/patch-reply.md" 2>/dev/null) || limite_txt=""
             if [ -n "$limite_txt" ] && ! novo patch.diff; then
-                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: })"; continue
+                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: })"
+                case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
+                [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
+                continue
             fi
             if ! novo patch.diff && [ -s "$RUN/patch-reply.md" ] && [ "$(stat -f %m "$RUN/patch-reply.md")" -ge "$T0" ]; then
                 { printf '## %s, %s: sem diff. A analise que ele escreveu:\n' "$(date '+%H:%M')" "$modelo"
@@ -795,7 +803,10 @@ EOF
                 else
                     causa="resposta sem diff"
                 fi
-                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md)"; continue
+                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md)"
+                case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
+                [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
+                continue
             fi
             # um caminho que nao existe na arvore (src/nx/hle/kernel/svc_mem.c, 2 vezes): o certo vai ao mesmo gerador
             local faltam
@@ -1013,6 +1024,24 @@ EOF
                 break ;;
             esac
             resultado=""
+        done
+        # 7q: 3 geradores locais distintos sem patch e nenhum patch na rodada: a causa e o plano. O planejador revisa o
+        # plano com essa nota, e os geradores rodam de novo nesta rodada com o plano revisto (uma vez so)
+        if [ "$replano" = 1 ]; then
+            replano=2
+            { printf 'No generator could follow this plan. The first model of 3 generator families gave no patch for it:'
+              for gn in $sem_patch; do printf ' %s' "${MODELOS_NOME[$((gn - 1))]}"; done
+              printf '.\nWrite a revised plan that a generator can follow: name the exact places and the exact change.\n'; } > "$RUN/replano.txt"
+            rel "7q. $(set -- $sem_patch; echo $#) geradores sem patch e nenhum patch na rodada: o planejador revisa o plano (replano.txt), e as variantes restantes ficam de fora"
+            export SNX_REVISAO=$RUN/replano.txt
+            AUTO_PICK=1 etapa_plano
+            unset SNX_REVISAO
+            rel "7q. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json"). Os geradores rodam de novo com ele"
+            geradores=$reais sem_patch=""
+            nger=$(set -- $geradores; echo $#)
+            continue
+        fi
+        break
         done
         # o estado da feature: feita (MELHOROU ou MUDOU), testada (IGUAL ou PIOROU), ou mais uma vez sem veredito
         if [ -n "${FEAT_ISSUE:-}" ]; then
