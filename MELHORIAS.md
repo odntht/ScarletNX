@@ -1858,3 +1858,23 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:quando a base muda, o pipeline deve portar as probes que deixam de aplicar
   - categoria: Script
+- **M701**, aberta: Portar a probe fs-reads para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-10
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/fs-reads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (99577d804) deixa conflito em: src/nx/hle/filesystem/fs.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/fs-reads.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:fs-reads:99577d804
+  - prioridade: alta
+  - categoria: SW2
+- **M702**, aberta: Portar a probe vk-allocs para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-10
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (99577d804) deixa conflito em: src/nx/gpu/vk/device.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:vk-allocs:99577d804
+  - prioridade: alta
+  - categoria: SW2
