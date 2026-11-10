@@ -269,21 +269,31 @@ if dicas:
 if facts:
     SYSTEM += ("\n- Facts proved before are given. If the plan points at a cause that they rule out, do not follow "
                "the plan there. Say so, and give no diff for that place.")
-user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
-       ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log. Change only the code "
-                                         "that prints it or its condition" % goal_line,
-                                "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
-       ("Run summary:\n%s\n\nAnalysis:\n%s\n\nPlan (a hypothesis, not a fact; its problems are listed):\n%s\n\n"
-        "Investigation of the game's code (the conditions that reach the failure):\n%s\n\n"
-        "Patches already tried in this run, with the result in the test or in the game (a result of IGUAL means the "
-        "same failure: that change is not the cause, so do not try it again, and use what it rules out):\n%s\n\n"
-        "Values measured in this run:\n%s\n\n"
-        "Values that the investigation needs and that nobody could measure (write what you assume for each one, "
-        "under \"Assumptions:\", before the diff):\n%s\n\n%s"
-        % (json.dumps(scan, ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
-           json.dumps(plan, ensure_ascii=False) if plan else "none", json.dumps(inv, ensure_ascii=False) if inv else "none",
-           tried or "none", measured or "none yet", "\n".join("- " + v for v in (missing_values() if inv else [])) or "none",
-           "\n\n".join(parts)))
+_goal_text = {"aviso": "the warning \"%s\" must not show in the log. Change only the code that prints it or its condition" % goal_line,
+              "fps": "more frames per second, without changing the behavior (%s). There is no failure to fix; the patch is accepted if the frames per second go up from the base run." % (goal_line or "base fps and frame profile unknown")}.get(goal) or "the failure must go away"
+if goal == "fps":
+    user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
+           ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % _goal_text) + \
+           ("Base run (no failure logged):\n%s\n\nAnalysis:\n%s\n\nPlan (a hypothesis, not a fact; its problems are listed), with the frame profile and the places:\n%s\n\n"
+            "Patches already tried in this run, with the result in the test or in the game (a result of IGUAL means no gain, so do not try it again, and use what it rules out):\n%s\n\n"
+            "Values measured in this run:\n%s\n\n%s"
+            % (json.dumps(scan, ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
+               json.dumps(plan, ensure_ascii=False) if plan else "none",
+               tried or "none", measured or "none yet", "\n\n".join(parts)))
+else:
+    user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
+           ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % _goal_text) + \
+           ("Run summary:\n%s\n\nAnalysis:\n%s\n\nPlan (a hypothesis, not a fact; its problems are listed):\n%s\n\n"
+            "Investigation of the game's code (the conditions that reach the failure):\n%s\n\n"
+            "Patches already tried in this run, with the result in the test or in the game (a result of IGUAL means the "
+            "same failure: that change is not the cause, so do not try it again, and use what it rules out):\n%s\n\n"
+            "Values measured in this run:\n%s\n\n"
+            "Values that the investigation needs and that nobody could measure (write what you assume for each one, "
+            "under \"Assumptions:\", before the diff):\n%s\n\n%s"
+            % (json.dumps(scan, ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
+               json.dumps(plan, ensure_ascii=False) if plan else "none", json.dumps(inv, ensure_ascii=False) if inv else "none",
+               tried or "none", measured or "none yet", "\n".join("- " + v for v in (missing_values() if inv else [])) or "none",
+               "\n\n".join(parts)))
 # SNX_REVISAO: what a free opencode model found wrong in the last answer of this step (validate_step.py, after 3
 # rounds in a row with no change, Fernando 2026-10-30)
 # SNX_PASSO (feature.py, 2026-11-03): one step of a feature design, in place of the goal of the run
@@ -349,13 +359,22 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
     def _no_log(t):
         return "\n".join(l for l in str(t).split("\n") if not re.match(r"\s*\[\s*\d+\.\d+\]", l))
     _plan = {k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps", "verify")} if plan else {}
-    oc_user = ("Facts proved before:\n%s\n\nTHE GOAL: %s\n\nPlan (a hypothesis, not a fact):\n%s\n\n"
-               "Patches already tried, with the result (IGUAL means the same failure, so do not try it again):\n%s\n\n"
-               "Values measured in this run:\n%s\n\n%s"
-               % (_no_log(facts) or "none", {"aviso": "the warning \"%s\" must not show in the log" % goal_line,
-                                             "fps": "more frames per second"}.get(goal) or "the failure must go away",
-                  _no_log(json.dumps(_plan, ensure_ascii=False)) if _plan else "none", tried or "none",
-                  _no_log(measured) or "none", "\n\n".join(parts)))
+    _oc_goal = {"aviso": "the warning \"%s\" must not show in the log" % goal_line,
+                "fps": "more frames per second, without changing the behavior (%s). There is no failure to fix; the patch is accepted if the frames per second go up from the base run." % (goal_line or "base fps and frame profile unknown")}.get(goal) or "the failure must go away"
+    if goal == "fps":
+        oc_user = ("Facts proved before:\n%s\n\nTHE GOAL: %s\n\nPlan (a hypothesis, not a fact), with the frame profile and the places:\n%s\n\n"
+                   "Patches already tried, with the result (IGUAL means no gain, so do not try it again):\n%s\n\n"
+                   "Values measured in this run:\n%s\n\n%s"
+                   % (_no_log(facts) or "none", _oc_goal,
+                      _no_log(json.dumps(_plan, ensure_ascii=False)) if _plan else "none", tried or "none",
+                      _no_log(measured) or "none", "\n\n".join(parts)))
+    else:
+        oc_user = ("Facts proved before:\n%s\n\nTHE GOAL: %s\n\nPlan (a hypothesis, not a fact):\n%s\n\n"
+                   "Patches already tried, with the result (IGUAL means the same failure, so do not try it again):\n%s\n\n"
+                   "Values measured in this run:\n%s\n\n%s"
+                   % (_no_log(facts) or "none", _oc_goal,
+                      _no_log(json.dumps(_plan, ensure_ascii=False)) if _plan else "none", tried or "none",
+                      _no_log(measured) or "none", "\n\n".join(parts)))
     if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
         oc_user += "\n\nA reviewer found this problem in the last answer. Fix it:\n" + open(os.environ["SNX_REVISAO"]).read()
     oc_user += _recusa
