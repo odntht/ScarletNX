@@ -290,16 +290,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M293**, aberta: Parar os geradores do nível quando o primeiro modelo de cada família (qwen3.8, gpt-oss, qwen3.6) volta sem patch para o mesmo plano, e pedir um plano revisto em vez de gastar os 12 min das 9 chamadas.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_202140 (macos)
-  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
-  - revisao de 2026-11-07: o laco dos geradores esta em etapas/auto.sh (~555-800). O gen_patch.py faz uma chamada so.
-  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:18
-  - mudanca: No laço da etapa 7, contar quantos modelos distintos voltaram sem patch. Quando esse número chega a 3, sem nenhum patch na rodada, sair do laço e chamar de novo o plan.py com a nota 'nenhum gerador conseguiu seguir este plano', em vez de seguir para as variantes restantes.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:parar os geradores do nível quando o primeiro modelo de cada família (
-  - categoria: Script
 - **M294**, aberta: O cabeçalho do relatório deve gravar a plataforma, o commit da base e o nível dos geradores da rodada, para comparar rodadas do mesmo jogo sem abrir outros arquivos.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)

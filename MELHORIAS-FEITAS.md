@@ -1790,3 +1790,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha de etapa lenta deve dizer qual chamada do planejador foi lenta
   - categoria: Script
+- **M293**, feita (commit 560ac3b, pelo pipeline): Parar os geradores do nível quando o primeiro modelo de cada família (qwen3.8, gpt-oss, qwen3.6) volta sem patch para o mesmo plano, e pedir um plano revisto em vez de gastar os 12 min das 9 chamadas.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: o laco dos geradores esta em etapas/auto.sh (~555-800). O gen_patch.py faz uma chamada so.
+  - evidencia: rodadas-switch2/2026-11-06_202140/relatorio.md:18
+  - mudanca: No laço da etapa 7, contar quantos modelos distintos voltaram sem patch. Quando esse número chega a 3, sem nenhum patch na rodada, sair do laço e chamar de novo o plan.py com a nota 'nenhum gerador conseguiu seguir este plano', em vez de seguir para as variantes restantes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:parar os geradores do nível quando o primeiro modelo de cada família (
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:806-810 and 1031-1033: the change gets a revised plan, then throws it away. After `etapa_plano` writes the new `$RUN/plano.json`, the loop stops with `break` and the round ends with `exit 4`. No generator ever reads the revised plan. The next round makes a new `$RUN` and buil)
