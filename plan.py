@@ -701,6 +701,13 @@ if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
     user += ("\n\nA reviewer read the last answer of this step and found this problem (the full objection). Your answer must "
              "explain how the objection was resolved:\n" + _rev +
              "\nIf you keep the same places, give an explicit justification of why the objection does not invalidate the plan.")
+# the commands that the game sent and no interface declares ([undeclared] lines of the log of etapa 1): on
+# 2026-11-07 the reviewer of round 2026-11-07_021428 said the plan targeted another command (cmd 20) while the game
+# sent 320, 321, 2400 and 5. They go to the prompt so the planner plans the real commands
+if _und:
+    user += ("\n\nThe game sent commands that the runtime did not declare ([undeclared] lines of the log), with the "
+             "interface that received each: %s. Plan for these commands, not for a command the log does not show.\n" %
+             "; ".join("%s: %s" % (k, ", ".join(dict.fromkeys(v))) for k, v in _und.items()))
 # SNX_PLAN_SO_PROMPT=1: write the prompt to RUN_DIR/prompt.txt and stop. No model reads it (testa-pipeline.sh)
 if os.environ.get("SNX_PLAN_SO_PROMPT"):
     open(os.path.join(run, "prompt.txt"), "w", encoding="utf-8").write(SYSTEM + "\n\n" + user + "\n")
