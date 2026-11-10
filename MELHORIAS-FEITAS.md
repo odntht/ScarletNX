@@ -1871,3 +1871,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o cabeçalho do relatório deve mostrar o nome do jogo ao lado do title 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: in `etapas/auto.sh:276`, the new header drops the target (`$TARGET`), the base commit (`git rev-parse --short HEAD` on `$SRC`) and the level (`nivel $((falhas % 3 + 1))`). That removes behavior the old header had. The entry only asks to add the game name next to the id. I read the folder to)
+- **M305**, feita (commit 130dd62, pelo pipeline): O histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo em outras plataformas, para o planejador saber se o 'gpu texture format 0' é do caminho do Mac (MoltenVK) ou do runtime comum.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_205056 (macos)
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - revisao de 2026-11-07: o diario e diario_de/diario_junta (lib/historico.sh:234-256), e o historico por aviso esta em :141-175.
+  - evidencia: rodadas-switch2/2026-11-06_205056/relatorio.md:7
+  - mudanca: Ao montar o histórico de um aviso, procurar o mesmo texto nos logs das runs do mesmo jogo em todas as plataformas (iphone, simulador, mac). Gravar uma linha com as plataformas onde o aviso aparece e onde não aparece, e passar essa linha aos fatos do plan.py.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:271-277. The new check expects `plataforma.txt` to hold `iphone`, `simulador` or `mac`, but no script writes those values. It also only reads runs from the current platform's folder. So the "aviso em outras plataformas" line can never report another platform. The other revi)
