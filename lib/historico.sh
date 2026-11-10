@@ -390,7 +390,13 @@ base_confere() {
     local src=$1 antes=$2 quem=$3 agora
     agora=$(base_estado "$src")
     [ "$agora" = "$antes" ] && return 0
-    git -C "$src" diff -- src tests > "$RUN/base-mudou.diff" 2>/dev/null
+    # the new files of QUEM go in the diff too: add -N puts them in the index with no content, so diff HEAD shows them.
+    # The reset takes them out of the index again, and the clean below removes them from a base that was clean
+    local novos
+    novos=$(git -C "$src" status --porcelain -uall -- src tests 2>/dev/null | sed -n 's/^?? //p')
+    [ -n "$novos" ] && printf '%s\n' "$novos" | while IFS= read -r f; do git -C "$src" add -N -- "$f"; done
+    git -C "$src" diff HEAD -- src tests > "$RUN/base-mudou.diff" 2>/dev/null
+    [ -n "$novos" ] && printf '%s\n' "$novos" | while IFS= read -r f; do git -C "$src" reset -q -- "$f"; done
     if [ -z "$antes" ]; then
         # file by file: a missing tests/ folder makes "checkout -- src tests" fail and restore nothing
         git -C "$src" diff --name-only -z HEAD -- src tests | xargs -0 git -C "$src" checkout -q HEAD -- 2>/dev/null
