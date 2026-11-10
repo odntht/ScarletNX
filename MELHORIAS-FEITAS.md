@@ -2035,3 +2035,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:as etapas N lentas (Ns e Ns) devem gravar o tamanho do prompt e a list
   - categoria: Script
+- **M482**, feita (commit b5126d0, pelo pipeline): Quando o revisor 4v diz PROBLEMA no plano, não chamar os geradores até que um plano revisado passe pela checagem sem problemas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19
+  - mudanca: Na decisão pós-4v, se o status for PROBLEMA, bloquear a etapa 7 até que o 4c produza um plano que passe na checagem com 0 problemas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o revisor Nv diz problema no plano, não chamar os geradores até
+  - categoria: Script
+  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
