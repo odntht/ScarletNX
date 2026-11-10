@@ -1649,3 +1649,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando a checagem do plano (etapa N) encontra problemas, a rodada deve
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
+- **M493**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change belongs in lib/historico.sh (it reads the failure diary at line 396) and etapas/auto.sh (it calls the planner), not memoria.py, but no file of the folder shows a format for an issue draft, ): O histórico deve consolidar as tentativas do mesmo dia antes do planejador, para evitar rodadas redundantes quando a falha já foi investigada múltiplas vezes.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_044354 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-07_044354/relatorio.md:5
+  - mudanca: Antes de chamar o planejador, ler o diário da falha e contar tentativas nas últimas 24h com a mesma classe e mesmos lugares de plano. Se mais de 10 tentativas sem patch aceito, gravar rascunho de issue e parar a rodada.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve consolidar as tentativas do mesmo dia antes do planej
+  - categoria: Script
