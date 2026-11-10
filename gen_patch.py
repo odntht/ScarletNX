@@ -194,6 +194,8 @@ Rules:
   the files already have. Add no option, flag, abstraction or code for later. Keep the checks and the error handling
   of the code that you change. (From the Ponytail skill, 2026-11-02.)
 - If the files do not show the cause, say so and give no change.
+- If the warning is expected (comes from the game's data or design, not from a bug in the runtime), answer with
+  "SEM_CORRECAO: <motivo>" and give no diff. The motivo must explain why the runtime cannot fix this.
 """
 FORMAT = """- Give the change as blocks of old and new text, one block for each place, in this form:
 FILE: path/of/the/file.c
