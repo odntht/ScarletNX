@@ -11,8 +11,12 @@
 #                                     row that do not match (or match with a brightness more than LUMA off) make the
 #                                     outcome "image differs", with the times of the video. OUT_PNG: the capture and its
 #                                     frame side by side, for the worst one. Prints the failure, or nothing.
+#   The dialog lines sync the captures with the video (Fernando, 2026-11-10): the OCR of macOS (ocr.swift, build it
+#   with swiftc -O ocr.swift -o bin/ocr) reads the bottom third of each second of the video (DIR/texto.json) and of
+#   each capture. A line of a capture finds its second, and the captures between two such anchors get the line
+#   between them. Without bin/ocr, only the shape makes anchors.
 #   referencia.py --self-test
-import json, math, os, re, subprocess, sys, tempfile
+import difflib, json, math, os, re, shutil, subprocess, sys, tempfile
 
 W, H = 64, 36
 WINDOW = 180   # frames of the video (s) that a capture can move on: the game is slower or faster than the video
@@ -20,6 +24,9 @@ MATCH = 0.55   # the correlation of shape of a match
 LUMA = 40      # the brightness gap (of 255) that counts as wrong
 BAD = 10       # bad captures in a row that make the failure
 FLAT = 4.0     # the spread of gray under which an image has no shape (all white or all black)
+TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
+HERE = os.path.dirname(os.path.abspath(__file__))
+OCR = os.path.join(HERE, "bin", "ocr")   # ocr.swift, the OCR of macOS on the bottom third of an image
 
 
 def thumb_ppm(path):
@@ -70,14 +77,42 @@ def load_ref(d):
     return idx, frames
 
 
+def clean(t):
+    """The words of a dialog line: no watermark of the video (a word of 5 or more capitals) and no symbol."""
+    return " ".join(w for w in re.sub(r"[^\w!?.,'’-]+", " ", t).split() if not re.fullmatch(r"[A-Z]{5,}", w)).strip()
+
+
+def ocr(paths):
+    """-> {path: clean text}. Empty when bin/ocr is missing (build it: swiftc -O ocr.swift -o bin/ocr)."""
+    if not paths or not os.path.exists(OCR):
+        return {}
+    out = {}
+    for k in range(0, len(paths), 200):
+        r = subprocess.run([OCR] + paths[k:k + 200], capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            d = json.loads(line)
+            out[d["path"]] = clean(d["text"])
+    return out
+
+
 def prepara(video, d):
     os.makedirs(d, exist_ok=True)
     raw = os.path.join(d, "frames.raw")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", "fps=1,scale=%d:%d:flags=area" % (W, H),
                     "-f", "rawvideo", "-pix_fmt", "rgb24", raw], check=True)
     n = os.path.getsize(raw) // (W * H * 3)
+    # the dialog lines of each second (Fernando, 2026-11-10: "sync the frames by the subtitles"): the OCR of a frame of
+    # 960 px a second, then the frames go
+    t = tempfile.mkdtemp(prefix="snx-ref-txt-")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-vf", "fps=1,scale=960:-1", "-start_number", "0",
+                    os.path.join(t, "t_%05d.png")], check=True)
+    names = sorted(os.listdir(t))
+    texts = ocr([os.path.join(t, f) for f in names])
+    lines = [texts.get(os.path.join(t, f), "") for f in names]
+    shutil.rmtree(t)
+    json.dump(lines, open(os.path.join(d, "texto.json"), "w"), ensure_ascii=False)
     json.dump({"video": os.path.abspath(video), "fps": 1, "w": W, "h": H, "frames": n}, open(os.path.join(d, "index.json"), "w"))
-    print("referencia: %d frames (1 por segundo) em %s" % (n, d))
+    print("referencia: %d frames (1 por segundo) em %s, %d com texto" % (n, d, sum(1 for x in lines if x)))
 
 
 def align(caps, ref):
@@ -101,6 +136,57 @@ def align(caps, ref):
     return out
 
 
+def alike(x, y):
+    """The likeness of two dialog lines. A dialog box shows its line a letter at a time, so a capture and a frame can
+    hold two lengths of one line: the start of the longer one counts too."""
+    x, y = x.lower(), y.lower()
+    n = min(len(x), len(y))
+    whole = difflib.SequenceMatcher(None, x, y).ratio()
+    return max(whole, difflib.SequenceMatcher(None, x[:n], y[:n]).ratio()) if n >= 6 else whole
+
+
+def anchors(caps_text, ref_text, shape_matches):
+    """The pairs (capture, second of the video) that sync the run: a dialog line of a capture and the second of the
+    video with the most alike line, after the anchor before (the text comes first). Then the shape matches that keep the
+    order. -> a sorted list of (capture, second, how: "texto: ..." or "forma")."""
+    out, at = [], 0
+    for ci, txt in enumerate(caps_text):
+        if len(txt) < 6:
+            continue
+        best, bk = 0.0, None
+        for k in range(at, min(len(ref_text), at + WINDOW * 2)):
+            if ref_text[k]:
+                v = alike(txt, ref_text[k])
+                if v > best:
+                    best, bk = v, k
+        if bk is not None and best >= TEXT:
+            out.append((ci, bk, "texto: " + txt[:60]))
+            at = bk
+    for ci, k, _, _, _ in shape_matches:
+        if k is None or any(a[0] == ci for a in out):
+            continue
+        before = [a for a in out if a[0] < ci]
+        after = [a for a in out if a[0] > ci]
+        if (not before or before[-1][1] <= k) and (not after or k <= after[0][1]):
+            out.append((ci, k, "forma"))
+            out.sort()
+    return out
+
+
+def expected(anc, ci, pace):
+    """The second of the video that capture ci should show: between two anchors, the line between them."""
+    if not anc:
+        return None
+    before = [a for a in anc if a[0] <= ci]
+    after = [a for a in anc if a[0] >= ci]
+    if before and after:
+        a, b = before[-1], after[0]
+        return a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (ci - a[0]) / (b[0] - a[0])
+    if before:
+        return before[-1][1] + (ci - before[-1][0]) * pace
+    return max(0.0, after[0][1] - (after[0][0] - ci) * pace)
+
+
 def side_by_side(shot, video, t, png):
     """The capture and the frame of the video at t seconds, each 480x270, side by side as a PNG (ffmpeg)."""
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", shot, "-ss", "%.1f" % t, "-i", video, "-filter_complex",
@@ -108,51 +194,84 @@ def side_by_side(shot, video, t, png):
                    capture_output=True)
 
 
+def caps_text(shot_dir, names):
+    """The dialog line of each capture (ocr.swift), '' where there is none or no OCR."""
+    if not os.path.exists(OCR):
+        return [""] * len(names)
+    t = tempfile.mkdtemp(prefix="snx-ref-cap-")
+    pngs = []
+    for f in names:
+        out = os.path.join(t, f[:-4] + ".png")
+        subprocess.run(["sips", "-s", "format", "png", os.path.join(shot_dir, f), "--out", out], capture_output=True)
+        pngs.append(out)
+    texts = ocr([p for p in pngs if os.path.exists(p)])
+    shutil.rmtree(t)
+    return [texts.get(p, "") for p in pngs]
+
+
 def compara(scan_path, shot_dir, d, png=None):
     named = sorted((int(m.group(1)), f) for f in os.listdir(shot_dir) if (m := re.match(r".*_(\d+)\.ppm$", f)))
-    caps = [t for t in (thumb_ppm(os.path.join(shot_dir, f)) for _, f in named) if t]
+    named = [(n, f) for n, f in named if thumb_ppm(os.path.join(shot_dir, f))]
+    caps = [thumb_ppm(os.path.join(shot_dir, f)) for _, f in named]
     idx, ref = load_ref(d)
     res = align(caps, ref)
-    bad = [r[1] is None or abs(r[3] - r[4]) > LUMA for r in res]
-    # the longest run of bad captures after the first good one: the boot of the game is not in the video
-    first = next((i for i, r in enumerate(res) if r[1] is not None), None)
-    run, best_run = (0, 0), (0, 0)
-    if first is not None:
-        a = None
-        for i in range(first, len(res) + 1):
-            if i < len(res) and bad[i]:
-                a = i if a is None else a
-            else:
-                if a is not None and i - a > best_run[1] - best_run[0]:
-                    best_run = (a, i)
-                a = None
+    tp = os.path.join(d, "texto.json")
+    ref_text = json.load(open(tp)) if os.path.exists(tp) else []
+    ctext = caps_text(shot_dir, [f for _, f in named]) if ref_text else [""] * len(caps)
+    anc = anchors(ctext, ref_text, res)
     matched = [r for r in res if r[1] is not None]
-    gap = sum(r[3] - r[4] for r in matched) / len(matched) if matched else 0.0
-    facts = {"capturas": len(res), "casadas": len(matched), "brilho_medio_diferenca": round(gap, 1),
-             "ultimo_tempo_casado_s": matched[-1][1] if matched else None}
+    if len(anc) >= 2 and anc[-1][0] > anc[0][0]:
+        pace = max(0.2, (anc[-1][1] - anc[0][1]) / (anc[-1][0] - anc[0][0]))
+    else:
+        pace = 1.0
+    # each capture from the first anchor on against the frame of the video that it should show (the anchors and the line
+    # between them), the best of 2 s around it: a capture with no shape where the video has one, a shape that does not
+    # match, or a brightness more than LUMA off is bad
+    rs = [shape(f) for f in ref]
+    first = anc[0][0] if anc else None
+    bad, near, gaps = [False] * len(caps), [None] * len(caps), []
+    for ci in range(first if first is not None else len(caps), len(caps)):
+        k = int(round(expected(anc, ci, pace)))
+        sc, mc, _ = shape(caps[ci])
+        best = None
+        for kk in range(max(0, k - 2), min(len(ref), k + 3)):
+            sr, mr, _ = rs[kk]
+            ok_shape = (sc is None) == (sr is None) and (sc is None or corr(sc, sr) >= 0.3)
+            score = (ok_shape, -abs(mc - mr))
+            if best is None or score > best[0]:
+                best = (score, kk, mr, ok_shape)
+        if best is None:
+            continue
+        near[ci] = best[1]
+        gaps.append(mc - best[2])
+        bad[ci] = not best[3] or abs(mc - best[2]) > LUMA
+    best_run, a = (0, 0), None
+    for i in range(len(caps) + 1):
+        if i < len(caps) and bad[i]:
+            a = i if a is None else a
+        else:
+            if a is not None and i - a > best_run[1] - best_run[0]:
+                best_run = (a, i)
+            a = None
+    gap = sum(gaps) / len(gaps) if gaps else 0.0
+    facts = {"capturas": len(caps), "casadas": len(matched), "brilho_medio_diferenca": round(gap, 1),
+             "ultimo_tempo_casado_s": matched[-1][1] if matched else None, "segundos_de_video_por_captura": round(pace, 2),
+             "ancoras": [{"captura": named[c][1], "video_s": k, "por": how} for c, k, how in anc[:12]]}
     d_scan = json.load(open(scan_path))
     d_scan["referencia"] = facts
     a, b = best_run
     if b - a >= BAD and d_scan.get("outcome") == "no failure logged":
-        near = next((res[i][1] for i in range(a - 1, -1, -1) if res[i][1] is not None), None)
-        r_at = near if near is not None else 0
-        what = ("%d capturas seguidas nao casam com o video ou tem o brilho mais de %d fora (%s a %s). O video perto "
-                "dali: %d:%02d. Brilho medio do jogo menos o do video nas casadas: %+.0f" % (
-                    b - a, LUMA, named[a][1], named[b - 1][1], r_at // 60, r_at % 60, gap))
+        i = min(b - 1, a + 3)
+        t = expected(anc, i, pace) or 0.0
+        talk = next((how[7:] for c, k, how in reversed(anc) if c <= i and how.startswith("texto")), "")
+        what = ("%d capturas seguidas diferentes do video no tempo esperado (%s a %s): sem a forma do video, ou com o "
+                "brilho mais de %d fora. A captura %s deveria mostrar o video em %d:%02d%s. Brilho medio do jogo menos o "
+                "do video: %+.0f" % (b - a, named[a][1], named[b - 1][1], LUMA, named[i][1], int(t) // 60, int(t) % 60,
+                                    (' (a fala de antes: "%s")' % talk) if talk else "", gap))
         d_scan["outcome"] = "image differs"
         d_scan["failure"] = {"kind": "image", "frames": [], "fatal": "image differs from the reference: " + what}
         d_scan["signature"] = "image differs from the reference video"
-        # the frame of the video that a capture inside the run should show: the pace of the matches (seconds of video
-        # for each capture) from the last match on
-        if len(matched) >= 2 and matched[-1][0] > matched[0][0]:
-            pace = max(0.2, (matched[-1][1] - matched[0][1]) / (matched[-1][0] - matched[0][0]))
-        else:
-            pace = 1.0
-        i = min(b - 1, a + 3)
-        last = max((r for r in matched if r[0] < a), key=lambda r: r[0], default=None)
-        t = (last[1] + (i - last[0]) * pace) if last else i * pace
-        d_scan["referencia"].update({"captura_comparada": named[i][1], "tempo_esperado_s": round(t, 1),
-                                     "segundos_de_video_por_captura": round(pace, 2)})
+        d_scan["referencia"].update({"captura_comparada": named[i][1], "tempo_esperado_s": round(t, 1)})
         video = idx.get("video")
         if png and video and os.path.exists(video):
             side_by_side(os.path.join(shot_dir, named[i][1]), video, t, png)
@@ -183,14 +302,18 @@ def self_test():
     json.dump({"outcome": "no failure logged"}, open(s, "w"))
     compara(s, shots, t)
     r = json.load(open(s))
-    ok = r["outcome"] == "image differs" and r["referencia"]["casadas"] == 12 and abs(r["referencia"]["brilho_medio_diferenca"]) < 1
+    ok = r["outcome"] == "image differs" and r["referencia"]["casadas"] == 12 and r["referencia"]["brilho_medio_diferenca"] > 40
     for i in range(12, 24):        # a darker exposure of the right scene: it matches, and the brightness is off
         ppm(i, [tuple(max(0, c - 60) for c in p) for p in ref[6 + (i - 12) // 2]])
     json.dump({"outcome": "no failure logged"}, open(s, "w"))
     compara(s, shots, t)
     r2 = json.load(open(s))
-    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s" % (
-        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs"))
+    # the dialog lines: a line of a capture finds its second in the video (the watermark out), in order
+    rt = [""] * 30 + ["Rise and shine!"] * 2 + [""] * 14 + ["Oho! A Pokédex-and this model comes with a camera!"] * 2
+    an = anchors(["", clean("Rise and shine! SHIRRAKO"), "", "Oho! A Pokéde"], rt, [])
+    txt = [(c, k) for c, k, _ in an] == [(1, 30), (3, 46)] and expected(an, 2, 1.0) == 38
+    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s" % (
+        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt))
 
 
 if __name__ == "__main__":

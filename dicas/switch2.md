@@ -249,3 +249,7 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   video, "Hohoho! I've found quite the haul") is black in the run, with its dialog.
 - So the UI pass draws, and the 3D scene does not reach the screen: it is white or black. Look at the passes of the 3D
   scene (the render targets, the composition into the frame, the clear values) before the lighting math.
+- Synced by the dialog lines (OCR of the video and of the captures, 2026-11-10): the run shows "Rise and shine!" at video
+  0:32 and "Hm? Are you looking for something?" at 0:36, both on white. The video shows the 3D scene with Ditto behind
+  the same lines (experimentos/bit27/referencia-hm-are-you.png). The brightness of the run is 79 of 255 above the video
+  in those captures.
