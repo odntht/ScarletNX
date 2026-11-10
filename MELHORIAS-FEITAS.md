@@ -1882,3 +1882,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o histórico deve dizer se o mesmo aviso aparece nas runs do mesmo jogo
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:271-277. The new check expects `plataforma.txt` to hold `iphone`, `simulador` or `mac`, but no script writes those values. It also only reads runs from the current platform's folder. So the "aviso em outras plataformas" line can never report another platform. The other revi)
+- **M310**, feita (commit 93a87eb, pelo pipeline): Guardar o resultado da busca de issues parecidas com a chave do objetivo e reusá-lo nas rodadas seguintes com o mesmo aviso, em vez de buscar de novo e mandar as mesmas dicas fracas em cada uma das 31 tentativas.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_211252 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:9
+  - mudanca: Gravar em cache as issues achadas, com a chave jogo+plataforma+texto do aviso e a data da última atualização das issues. Na rodada seguinte com a mesma chave, ler do cache e marcar na linha 3i que as dicas são repetidas, para o planejador saber que elas já falharam em rodadas anteriores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:guardar o resultado da busca de issues parecidas com a chave do objeti
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `issues.py:172-181`. When the goal is not `aviso`, the cache key holds only the game and the platform, so a run with a different failure gets the hints of an earlier failure. The other reviewer's defect is real. Their line numbers are wrong: the code is at `issues.py:172-181`, not 345-348.)

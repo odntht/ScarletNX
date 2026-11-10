@@ -310,15 +310,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
   - categoria: Script
-- **M310**, aberta: Guardar o resultado da busca de issues parecidas com a chave do objetivo e reusá-lo nas rodadas seguintes com o mesmo aviso, em vez de buscar de novo e mandar as mesmas dicas fracas em cada uma das 31 tentativas.
-  - data: 2026-11-06
-  - rodada: 2026-11-06_211252 (macos)
-  - arquivo: issues.py
-  - evidencia: rodadas-switch2/2026-11-06_211252/relatorio.md:9
-  - mudanca: Gravar em cache as issues achadas, com a chave jogo+plataforma+texto do aviso e a data da última atualização das issues. Na rodada seguinte com a mesma chave, ler do cache e marcar na linha 3i que as dicas são repetidas, para o planejador saber que elas já falharam em rodadas anteriores.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:guardar o resultado da busca de issues parecidas com a chave do objeti
-  - categoria: Script
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
 - **M311**, aberta: A linha do objetivo deve dizer quantas vezes o aviso aparece no game.log desta run, e a rodada deve terminar como resolvida se o aviso não aparece.
   - data: 2026-11-06
   - rodada: 2026-11-06_211252 (macos)
