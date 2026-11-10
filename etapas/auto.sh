@@ -644,7 +644,11 @@ EOF
                 export SNX_REVISAO=$RUN/valida-plan.txt
                 AUTO_PICK=1 etapa_plano
                 unset SNX_REVISAO
-                rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")" ;;
+                rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+                python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt" || :
+                v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
+                rel "4v2. revisor nivel $NIVEL, plano: $v"
+                case $v in PROBLEMA*) rel "PAROU: o revisor recusou o plano revisto (4v2)"; exit 1 ;; esac ;;
             esac
             # M227: um SEM PROVA que duvida que um objeto do runtime exista. validate_step.py procurou os nomes em src/
             # (valida-plan-busca.txt). Um nome que existe: o planejador revisa com a busca (4c). Nenhum existe: os
