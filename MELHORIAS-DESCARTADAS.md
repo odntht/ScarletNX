@@ -1466,3 +1466,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:ignorar a execução da etapa Nb quando o plano gerado é idêntico ao da 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1003-1006` grava `etapa4b.pular`, mas nenhum script lê esse arquivo, e a etapa 4b roda de qualquer jeito. A mudança não faz nada pelo item. O outro revisor erra no motivo. O diff calcula o hash, compara com a rodada anterior e escreve a linha no log. O defeito real é outro: 1. **Ni)
+- **M450**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a primeira parte já está feita. Em etapas/auto.sh:673-676, o 4c passa pela checagem (checagem-plano.txt) e pelo revisor de novo (4v2), e um PROBLEMA no 4v2 para a rodada. A segunda parte pede um plano): O plano revisto 4c deve passar pela checagem e pelo revisor 4v antes dos geradores, porque ele manteve os mesmos lugares mesmo com objeção sobre a lógica.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_020408 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_020408/relatorio.md:16
+  - mudanca: Garantir que após o 4c, o plano revisto seja submetido novamente ao 4v antes de liberar os geradores. Se o revisor mantiver o PROBLEMA nos mesmos lugares, o pipeline deve pedir um plano novo com lugares diferentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano revisto Nc deve passar pela checagem e pelo revisor Nv antes d
+  - categoria: Script
