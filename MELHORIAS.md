@@ -1849,3 +1849,12 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:uma passada que termina deve matar os subshells que abriu
   - prioridade: alta
   - categoria: Script
+- **M700**, aberta: Quando a base de uma plataforma muda (atualiza_sw2, a wt-main), o pipeline deve portar sozinho as probes que deixam de aplicar, porque em 2026-11-10 7 probes do Switch 2 quebraram e cada melhoria foi desfeita.
+  - data: 2026-11-10
+  - rodada: nenhuma (sessão do Claude Code, depois da troca de base da sw2-macos para a main)
+  - arquivo: base_main.sh (atualiza_sw2), testa-pipeline.sh (o caso probes-switch2), aplica_melhoria.py
+  - evidencia: o caso probes-switch2 falhou, e o aplica_melhoria.py desfez M423 e M426 por isso. A M698 (portar as probes) foi descartada, porque o modelo do aplica_melhoria.py só vê o logcls e não o código do ScarletNX. Uma sessão do Claude Code portou as 7 (logcls, commit das probes/switch2 de 2026-11-10).
+  - mudanca: depois que atualiza_sw2 move a wt-switch2, aplicar cada probe com git apply --check. Para a que falha, tentar git apply -3 numa worktree temporária e gravar o patch novo se não houver conflito. Se houver, dar ao modelo o patch, o conflito e as funções da base nova (como a etapa de feature faz com a wt-test), compilar na wt-test-switch2 e gravar só a que compila. Não deixar o caso probes-switch2 desfazer melhorias que não mexem em probes.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:quando a base muda, o pipeline deve portar as probes que deixam de aplicar
+  - categoria: Script
