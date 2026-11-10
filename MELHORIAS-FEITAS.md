@@ -1653,3 +1653,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: Rodar git status --porcelain e diff HEAD antes do clean para preservar arquivos novos no base-mudou.diff, custo baixo.
   - tentativas: 1 (a ultima: o patch muda o testa-pipeline.sh junto com outro arquivo (lib/historico.sh testa-pipeline.sh))
+- **M375**, feita (commit 9917a56, pelo pipeline): A mensagem do commit do patch diz 'the warning went away' em qualquer MELHOROU e diz que um modelo local escreveu o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#7
+  - mudanca: O texto pelo objetivo (aviso ou falha) e pelo modelo de verdade.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-375
+  - categoria: Script
+  - decisao: Refatorar commit_patch.py para separar objetivo (aviso vs falha) e modelo, com testes de regressao; risco medio e custo de 1-2 dias.
