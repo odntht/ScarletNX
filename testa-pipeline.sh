@@ -416,6 +416,11 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
     "- **M900**, aberta: a ideia de teste" "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
     "  - prioridade: alta" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
+# M697 (2026-11-10): imagem.py, a imagem quase toda branca ou preta depois do primeiro frame com conteudo
+casos=$((casos + 1))
+python3 -I "$HERE/imagem.py" --self-test 2>&1 | tail -1 > "$OUT/imagem.txt"
+printf '%s\n' "imagem self-test: boot preto: no failure logged, branco: image wrong: almost all white, fade curto: no failure logged" > "$OUT/imagem.esperado"
+compara imagem "$OUT/imagem.txt" "$OUT/imagem.esperado" || falhas=$((falhas + 1))
 # as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
 casos=$((casos + 1))
 rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"

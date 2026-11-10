@@ -60,6 +60,11 @@ etapa_scan() {
     # assinatura estavel, os frames de uma thread que espera e os fatos (hang_scan.py)
     trav=$(python3 -I "$HERE/hang_scan.py" "$RUN/scan.json" "$RUN/jogo.log" "$RUN/fatos.txt" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento do guest: $trav (o scan.json o tem como a falha, e os fatos em fatos.txt)"
+    # a imagem quase toda branca ou preta por muitas capturas e falha (M697, 2026-11-10): as capturas da execucao ficam na
+    # pasta do log de fonte.txt (--shot_every)
+    local img
+    img=$(python3 -I "$HERE/imagem.py" "$RUN/scan.json" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
+    [ -n "$img" ] && aviso "Imagem errada: $img (o scan.json o tem como a falha)"
     # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
     local morte
     morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)

@@ -6,7 +6,7 @@ import json, os, re, sys, time, urllib.request
 
 CATS = ["ADDRESS_SPACE_RESERVE_FAILED", "GUEST_HEAP_INIT_FAILED", "HOST_THREAD_LIMIT", "JIT_NOT_ENABLED",
         "CODE_MISSED_BY_RECOMPILER", "KILLED_BY_SYSTEM", "GPU_OOM", "GPU_DRIVER_CRASH", "HOST_ABORT_OOM_OR_DRIVER", "GUEST_CRASH",
-        "GUEST_HANG", "LOADING_STUCK", "SERVICE_COMMAND_MISSING", "NO_FAILURE", "NULL_CALLBACK_CALL"]
+        "GUEST_HANG", "LOADING_STUCK", "IMAGE_WRONG", "SERVICE_COMMAND_MISSING", "NO_FAILURE", "NULL_CALLBACK_CALL"]
 SYSTEM = """You classify one ScarletNX run summary. ScarletNX runs recompiled Switch games.
 The input is the JSON output of `scarletnx --scan-log`.
 Pick one category from the list. Use only the facts in the input.
@@ -23,6 +23,7 @@ Categories:
 - GUEST_CRASH: a crash (signal or invalid access) in the game's code or the SDK.
 - GUEST_HANG: the outcome is "hang": the game shows no new frame, and its guest threads wait (the "hang" facts).
 - LOADING_STUCK: the outcome is "loading stuck": the game shows frames, but it reads no file at the end of the run, and an IPC command repeats many times a second (the "loading" facts).
+- IMAGE_WRONG: the outcome is "image wrong": the game runs, but many captures in a row are almost all white or black (the "image" facts).
 - SERVICE_COMMAND_MISSING: the failure follows an IPC command that the runtime does not know.
 - NO_FAILURE: the outcome says no failure.
 - NULL_CALLBACK_CALL: a call to address 0 (null function pointer), not code missed by recompiler.
@@ -232,6 +233,14 @@ def rule_loading(scan, scan_path):
             "rule": "a load screen with frames, no file read and a poll at the end (travamento.py), with no model"}
 
 
+# IMAGE_WRONG with no model (M697, 2026-11-10): imagem.py found many captures in a row almost all white or black
+def rule_image(scan, scan_path):
+    if scan.get("outcome") != "image wrong" or not scan.get("image"):
+        return None
+    return {"category": "IMAGE_WRONG", "evidence": [(scan.get("failure") or {}).get("fatal") or "", scan.get("signature") or ""],
+            "rule": "captures in a row almost all white or black after content (imagem.py), with no model"}
+
+
 # NULL_CALLBACK_CALL with no model (2026-11-05): a call to address 0 (null function pointer) is not code the
 # recompiler missed. The fatal line says "The game reached code at N (lr N)" - when N is 0 or below a page, it is
 # a null callback, not a recompiler gap. The lr tells which code made the call.
@@ -321,6 +330,8 @@ def main():
              "loading": {"poll": "nn::hid::IHidServer cmd 214", "last_read_s": 147.3}}
         assert rule_loading(l, "")["category"] == "LOADING_STUCK" and "LOADING_STUCK" in CATS
         assert rule_loading(dict(l, loading=None), "") is None and rule_loading(h, "") is None
+        im = {"outcome": "image wrong", "signature": "image wrong: almost all white", "failure": {"fatal": "x"}, "image": {"kind": "white"}}
+        assert rule_image(im, "")["category"] == "IMAGE_WRONG" and rule_image(l, "") is None and "IMAGE_WRONG" in CATS
         print("self-test OK")
         return
     if sys.argv[1] == "--morte":
@@ -330,7 +341,7 @@ def main():
     for path in sys.argv[2:]:
         try:
             scan = json.load(open(path))
-            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path)):
+            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_image(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path)):
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue
