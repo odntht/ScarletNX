@@ -223,3 +223,15 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
 - FIXED (2026-11-09): nukualofa sw2-macos bf77edaa3 "[audio] Give hwopus the console's work buffer sizes" (Ryujinx's
   formula, ExEx with no decoder state: 0x1ac0 and 0x1500 for this game). 3 runs of 90 s reach the language menu.
   main and feat/ounce still have the old 0x8000 sizes.
+
+## The image is too dark or white on macOS (2026-11-10, MELHORIAS M640, now discarded there)
+
+- After the hwopus fix, some scenes are almost black and others almost white, in a window and in the headless runs.
+  The log gives no skipped draw. Examples: logcls/experimentos/bit27/tela-escura-2026-11-09.png and
+  tela-branca-2026-11-10.png.
+- Not the cause: --shadows=0, PR #1524 (mp/oot-fixes-1), and the commits 214f86443 and 6f6ae9f78 of mp/ounce2. With the
+  roteiro, they give the same shots, frame for frame.
+- Leads, not proved: an automatic exposure (a compute pass) that gets a wrong value. Also the log line "a stage's
+  descriptor set (... 64 textures ...) is past this GPU's per-stage limits (31, 31, 16, 256)": MoltenVK takes 16
+  sampled images per stage, and the game's programs use up to 64.
+- To check: ask a player with the right image which GPU and OS they use. Linux or AMD points to MoltenVK.
