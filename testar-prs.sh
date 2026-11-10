@@ -25,6 +25,8 @@ passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-prs-$TARGET
 mkdir -p "$passada"
 id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO" | tee "$passada/passada.log"; exit 1; }
 . "$HERE/base_main.sh"
+. "$HERE/lib/parar.sh"
+parar_vigia etapa="no fim da etapa" pr="no fim do PR"
 if [ "$TARGET" = ios ]; then atualiza_iphone "$passada/passada.log" || exit 1   # a wt-iphone segue a branch iphone
 else atualiza_main "$passada/passada.log" || exit 1; fi
 main=$(git -C "$HOME/snx-lab/wt-main" rev-parse --short=8 HEAD)
@@ -41,6 +43,7 @@ fi
 echo "passada de PRs: $TARGET, $id, main $main, ${#prs[@]} PR(s): ${prs[*]:-nenhum}" | tee "$passada/passada.log"
 mkdir -p "$HERE/prs"
 for pr in ${prs[@]+"${prs[@]}"}; do
+    parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os PRs que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     [ "$TARGET" = mini ] || wait_machine_free
     echo "== $(date +%H:%M) PR #$pr" | tee -a "$passada/passada.log"
     touch "$passada/.inicio-$pr"

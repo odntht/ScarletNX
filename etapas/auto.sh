@@ -14,13 +14,15 @@ etapa_auto() {
     pendencias
     base_suja_no_inicio "$SRC"
     precisa_ollama || { rel "PAROU: o Ollama nao esta pronto. inicie o Ollama e tente de novo."; pausa; return 1; }
+    # M544: o Ctrl+Esc pergunta quando parar. So na opcao 0: sob um testar-*.sh, o leitor ja e o dele (PARAR_ARQ)
+    parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
     # SNX_ATE_CORRIGIR=1 (Fernando, 2026-10-30): quando os 3 geradores nao mudam a falha, a rodada seguinte tenta de
     # novo com o historico das tentativas (status 4), ate o jogo passar da falha. Teto: SNX_MAX_RODADAS, 50 nesse modo
     local maxv=${SNX_MAX_RODADAS:-$([ -n "${SNX_ATE_CORRIGIR:-}" ] && echo 50 || echo 10)}
     # SNX_EXPLORA=1, o teste exploratorio (Fernando, 2026-10-31): sem teto. Cada patch aceito vira commit (logcls/aceitos)
     # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
     [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
-    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+C."
+    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
@@ -156,6 +158,12 @@ etapa_auto() {
         fi
     fi
     while [ $volta -le "$maxv" ] && { [ $status -eq 2 ] || [ $status -eq 3 ] || [ $status -eq 4 ]; }; do
+    # Ctrl+Esc (M544): um pedido de parada, de qualquer nivel, vale no fim da rodada. Antes da rodada 1, RUN ainda e a
+    # rodada de outra passada: so a mensagem
+    if parar_pedido; then
+        if [ $volta -gt 1 ]; then rel "PAROU: Ctrl+Esc, no fim da rodada $((volta - 1))."; else info "Ctrl+Esc: parado antes da rodada 1."; fi
+        break
+    fi
     info "== rodada automatica $volta de $maxv =="
     # as probes mudaram depois do app da base (o hash de probes_hash): a base de novo antes da rodada. Em 2026-11-02 a
     # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
@@ -1288,6 +1296,12 @@ EOF
     unset AUTO_PATCH AUTO_FROM   # so a 1a rodada: as seguintes partem do log com o patch, com geradores
     done
     SRC=$src0
+    # status 5: o Ctrl+Esc parou a rodada no fim de uma etapa (lib/historico.sh, painel). A maquina volta como no sair
+    if [ $status -eq 5 ]; then
+        pesado_solta; solta_modelos; limpa_teste 2>/dev/null || :; devolve_runtime
+        info "Parado pelo Ctrl+Esc no fim da etapa: os modelos sairam da memoria, e a $(basename "$TESTE") esta limpa."
+    fi
+    parar_solta
     pausa
 }
 

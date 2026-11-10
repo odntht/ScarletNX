@@ -11,6 +11,7 @@
 # do jogo, e jogo-sintetico.txt, e esse vai para o git.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/lib/parar.sh"   # parar_pedido: the cases eval etapa_teoria, and it checks the Ctrl+Esc (M544)
 T=$HERE/testes-pipeline
 SCAN_BIN=${SCAN_BIN:-$HOME/snx-lab/wt-main/build/macos/scarletnx}
 ATUALIZA=""
@@ -794,6 +795,11 @@ for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.p
     printf '%s: teste OK\n' "${t#*:}" > "$OUT/${t%%:*}.esperado"
     compara "${t%%:*}" "$OUT/${t%%:*}.txt" "$OUT/${t%%:*}.esperado" || falhas=$((falhas + 1))
 done
+# o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
+casos=$((casos + 1))
+python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1
+printf 'testa_parar: ok\n' > "$OUT/parar.esperado"
+compara parar "$OUT/parar.txt" "$OUT/parar.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

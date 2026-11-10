@@ -12,6 +12,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 . "$HERE/lib/trava.sh"
 . "$HERE/base_main.sh"
+. "$HERE/lib/parar.sh"
+parar_vigia etapa="no fim da etapa" issue="no fim da issue"
 [ $# -ge 3 ] || { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 MODO=$1; shift
 case $MODO in auto | confirma) ;; *) echo "MODO e auto ou confirma, nao $MODO"; exit 2 ;; esac
@@ -67,6 +69,7 @@ t0=$(date +%s) feitas=0
 max=${SNX_ISSUES_MAX:-10} horas=${SNX_ISSUES_HORAS:-8}
 diz "passada de issues: modo $MODO, jogos: $(for p in macos sw2 sim ios; do [ -n "$(jogo_de "$p")" ] && printf '%s=%s ' "$p" "$(jogo_de "$p")"; done), issues: $*"
 for n in "$@"; do
+    parar_pedido && { diz "PAROU pelo Ctrl+Esc: as issues que faltam ficam para outra passada"; echo "- Parou pelo Ctrl+Esc." >> "$passada/RELATORIO.md"; break; }
     # o orcamento, entre duas issues: a que roda termina, mesmo depois do limite
     if [ "$feitas" -ge "$max" ]; then diz "limite: $max issues"; echo "- Parou no limite de $max issues." >> "$passada/RELATORIO.md"; break; fi
     if [ $(( $(date +%s) - t0 )) -ge $(( horas * 3600 )) ]; then diz "limite: $horas h"; echo "- Parou no limite de $horas h." >> "$passada/RELATORIO.md"; break; fi
@@ -82,7 +85,7 @@ for n in "$@"; do
     cat=$(python3 -I "$HERE/issues_plataforma.py" de "$n" | paste -sd+ - | sed 's/+/ + /g')
     if [ "$MODO" = confirma ]; then
         printf '\n#%s: %s\n  categoria: %s, plataformas aqui: %s\n' "$n" "$titulo" "$cat" "$plats"
-        read -r -p "Rodar (r), pular (p) ou parar (s)? " resp < /dev/tty
+        parar_pausa; read -r -p "Rodar (r), pular (p) ou parar (s)? " resp < /dev/tty; parar_volta
         case $resp in p | P) echo "- #$n $titulo: pulada por voce" >> "$passada/RELATORIO.md"; continue ;; s | S) diz "parou por voce"; break ;; esac
     fi
     feitas=$((feitas + 1))
@@ -90,6 +93,8 @@ for n in "$@"; do
     mkdir -p "$ri"
     primeira=1 res=()
     for p in $plats; do
+        # "no fim da etapa": a plataforma de antes parou no meio, e esta issue fica sem commit
+        parar_pedido etapa && { diz "#$n: PAROU pelo Ctrl+Esc no fim da etapa"; echo "- #$n $titulo: parou pelo Ctrl+Esc no fim da etapa" >> "$passada/RELATORIO.md"; break 2; }
         jogo=$(jogo_de "$p")
         if [ -z "$jogo" ]; then mkdir -p "$ri/$p"; echo "MAQUINA sem jogo para $p no menu" > "$ri/$p/resultado.txt"; res+=("$p MAQUINA"); continue; fi
         toma_trava "$p" "$(basename "$0") #$n $p"

@@ -4,7 +4,7 @@
 pergunta() {
     local def=${2:-}
     if [ -n "$AUTO" ]; then REPLY=${AUTO_REPLY:-$def}; printf '%s: %s (auto)\n' "$1" "$REPLY"; return 0; fi
-    read -r -p "$1${def:+ ${D}[Enter = $def]${N}}: " REPLY
+    parar_pausa; read -r -p "$1${def:+ ${D}[Enter = $def]${N}}: " REPLY; parar_volta
     [ -z "$REPLY" ] && REPLY=$def
     return 0
 }
@@ -13,7 +13,7 @@ sim() {
         case $1 in Seguir*) printf '%s nao (auto)\n' "$1"; return 1 ;; esac
         printf '%s sim (auto)\n' "$1"; return 0
     fi
-    read -r -p "$1 ${D}[S/n]${N}: " REPLY
+    parar_pausa; read -r -p "$1 ${D}[S/n]${N}: " REPLY; parar_volta
     case $REPLY in [nN]*) return 1 ;; esac
     return 0
 }
@@ -25,7 +25,7 @@ menu() {
     for o in "$@"; do printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; i=$((i + 1)); done
     if [ -n "$AUTO" ]; then ESCOLHA=${AUTO_PICK:-1}; printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0; fi
     while true; do
-        read -r -p "Escolha (1-$#): " ESCOLHA
+        parar_pausa; read -r -p "Escolha (1-$#): " ESCOLHA; parar_volta
         case $ESCOLHA in '' | *[!0-9]*) ;; *) [ "$ESCOLHA" -ge "${MENU_MIN:-1}" ] && [ "$ESCOLHA" -le $# ] && return 0 ;; esac
         erro "Opcao invalida."
     done
@@ -36,7 +36,7 @@ limpa_caminho() {
     p=${p#[\"\']}; p=${p%[\"\']}; p=${p%% }
     printf '%s' "${p/#\~/$HOME}"
 }
-pausa() { [ -n "$AUTO" ] && return 0; read -r -p "${D}Enter pra voltar ao menu${N} " _; }
+pausa() { [ -n "$AUTO" ] && return 0; parar_pausa; read -r -p "${D}Enter pra voltar ao menu${N} " _; parar_volta; }
 # pergunta_jogo -> JOGO, em maiusculas e conferido por game_id antes de qualquer passo longo.
 # Em 2026-10-29 um "game-A" em minusculas so falhou no play-ios.sh, depois de 15 minutos de build
 # escolhe_jogo -> JOGO (o title ID): um menu com os jogos base da pasta dos NSPs ($GAMES), pelo nome do arquivo.
@@ -134,23 +134,32 @@ mata_filhos() {
         kill "$f" 2>/dev/null
     done
 }
-sair() {
-    trap - INT TERM HUP
-    if [ -n "${PARANDO:-}" ]; then exit 130; fi
-    PARANDO=1
-    mata_filhos $$
-    pesado_solta
-    solta_modelos
-    if [ -n "$SUBI_OLLAMA" ]; then kill "$SUBI_OLLAMA" 2>/dev/null && info "ollama serve parado."; fi
-    # so quando a passada parou no meio (um sinal): a saida pelo menu deixa a wt-test como esta
-    [ "${1:-}" = sinal ] && { limpa_teste 2>/dev/null || :; }
+# devolve_runtime: o runtime do jogo do Mac volta ao de antes da etapa 9 (sair, pendencias, a parada do Ctrl+Esc)
+devolve_runtime() {
     local gt
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
     if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
         cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
     fi
+    return 0
+}
+# sair [sinal | parar]: sinal = Ctrl+C, TERM ou HUP. parar = o Ctrl+Esc "no fim da etapa" num processo sem subshell
+# (lib/historico.sh, painel): as duas limpam a wt-test
+sair() {
+    trap - INT TERM HUP
+    if [ -n "${PARANDO:-}" ]; then exit 130; fi
+    PARANDO=1
+    parar_solta
+    mata_filhos $$
+    pesado_solta
+    solta_modelos
+    if [ -n "$SUBI_OLLAMA" ]; then kill "$SUBI_OLLAMA" 2>/dev/null && info "ollama serve parado."; fi
+    # so quando a passada parou no meio (um sinal): a saida pelo menu deixa a wt-test como esta
+    case ${1:-} in sinal | parar) limpa_teste 2>/dev/null || : ;; esac
+    devolve_runtime
     [ -e "$RODADAS/.pcs-pendente" ] &&
         aviso "O codigo do jogo ficou com o gancho da etapa 6d. A proxima passada recompila o jogo sem ele antes de comecar."
+    [ "${1:-}" = parar ] && { info "Parado pelo Ctrl+Esc no fim da etapa: os modelos sairam da memoria, e a $(basename "$TESTE") esta limpa."; exit 0; }
     [ "${1:-}" = sinal ] || exit 0
     info "Parado: os modelos sairam da memoria, e a $(basename "$TESTE") esta limpa."
     exit 130
@@ -158,13 +167,9 @@ sair() {
 trap 'sair sinal' INT TERM HUP
 # pendencias de uma passada que parou no meio: o runtime do jogo do Mac e o codigo do jogo com o gancho da 6d
 pendencias() {
-    local gt
     # o codigo e o ini da base, depois de uma teoria parada com kill -9 (etapas/teoria.sh)
     teo_restaura
-    gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
-    if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
-        cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
-    fi
+    devolve_runtime
     [ -e "$RODADAS/.pcs-pendente" ] || return 0
     local alvo gp
     read -r alvo gp < "$RODADAS/.pcs-pendente"

@@ -54,6 +54,8 @@ mkdir -p "$passada"
 echo "passada iOS: $#: $*" | tee "$passada/passada.log"
 # a base da passada e a wt-iphone, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
+. "$HERE/lib/parar.sh"
+parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
 if [ "$sw2" = 1 ]; then
     # a wt-switch2-ios segue a branch sw2-ios (amarillo, Fernando 2026-11-07). Ela e outra worktree que a wt-switch2 da
     # passada do Switch 2 no Mac, entao atualizar aqui nao troca o SRC daquela passada
@@ -74,6 +76,7 @@ if ! printf '%s' "$apps" | grep -q "$BUNDLE"; then
     exit 1
 fi
 for g in "$@"; do
+    parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     id=$(game_id "$g")
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
     # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)

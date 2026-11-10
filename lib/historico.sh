@@ -95,6 +95,15 @@ painel() {
     if [ -n "$PAINEL_ETAPA" ] && [ -n "$PAINEL_T" ]; then
         printf '%s\t%s\t%s\n' "$TARGET${SNX_SW2:+$([ "$SNX_SW2" = 1 ] && echo -sw2)}" "$PAINEL_ETAPA" $((agora - PAINEL_T)) >> "$HERE/tempos.tsv"
     fi
+    # Ctrl+Esc, "no fim da etapa" (M544): a etapa de antes acabou, e a etapa $e nao comeca. Sem PAINEL_ETAPA, o
+    # "painel fim" do EXIT nao grava em tempos.tsv uma etapa que nao rodou. Num subshell (a rodada de etapas/auto.sh), o
+    # status 5 encerra a rodada, e o laco das rodadas limpa a maquina. Fora de um subshell, o sair parar limpa e sai
+    if [ "$e" != fim ] && parar_pedido etapa; then
+        rel "PAROU: Ctrl+Esc, no fim da etapa ${PAINEL_ETAPA:-?}. A etapa $e (${PAINEL_NOMES[$e]:-}) nao comecou."
+        PAINEL_ETAPA="" PAINEL_T=""
+        [ "$BASH_SUBSHELL" -gt 0 ] && exit 5
+        sair parar
+    fi
     PAINEL_ETAPA=$e PAINEL_T=$agora
     [ "$e" = fim ] && return 0
     # o que falta: as etapas depois desta. Com um aviso como objetivo, a 5 e a 6 nao rodam

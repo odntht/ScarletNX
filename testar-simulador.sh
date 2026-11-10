@@ -51,8 +51,11 @@ mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
 # a base do simulador (wt-simulador) segue a branch simulador do workspace seattle (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
+. "$HERE/lib/parar.sh"
+parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
 atualiza_sim "$passada/passada.log" || exit 1
 for g in "$@"; do
+    parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     id=$(game_id "$g")
     wait_machine_free
     # disco: sem o pack de iOS, a recompilacao ocupa uns 4 vezes o NSP (como no Mac), e a copia no simulador mais 1

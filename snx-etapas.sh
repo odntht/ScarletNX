@@ -43,6 +43,7 @@ if [ -z "${SNX_MEM_PULA:-}" ]; then
     rm -f "$HERE/testes/.memoria-pulada-tty-$(ps -o tty= -p $$ | tr -d ' ?')"
 fi
 . "$HERE/lib/config.sh"
+. "$HERE/lib/parar.sh"
 . "$HERE/lib/menu.sh"
 . "$HERE/etapas/log-scan.sh"
 . "$HERE/etapas/analista-plano.sh"
@@ -62,7 +63,7 @@ fi
 escolhe_loop() {
     menu "Quantas rodadas?" "Normal: no maximo ${SNX_MAX_RODADAS:-10} rodadas, ate o nivel 3 da escala" \
         "Ate corrigir: em loop ate o jogo passar da falha (no maximo ${SNX_MAX_RODADAS:-50} rodadas)" \
-        "Exploratorio: sem teto, ate voce parar (Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte"
+        "Exploratorio: sem teto, ate voce parar (Ctrl+Esc ou Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte"
     LOOP="" EXPLORA=""
     [ "$ESCOLHA" = 2 ] && LOOP=1
     [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
@@ -279,10 +280,13 @@ plataforma() {
                 titulo_mais "Switch 2"; escolhe_jogo_sw2 || continue
                 info "Fila: ${sw2s[*]}. Cada uma leva de 15 a 60 min (as com patch: compilam um runtime por variante)."
                 local feitas=0 falhas=0
+                parar_vigia corrida="no fim da corrida" ideia="no fim da ideia"
                 for k in "${sw2s[@]}"; do
+                    parar_pedido && { info "Ctrl+Esc: a fila para antes da ideia $k."; break; }
                     info "== ideia $((feitas + falhas + 1)) de ${#sw2s[@]}: $k"
                     if bash "$HERE/testar-teorias.sh" macos "$JOGO" "$k"; then feitas=$((feitas + 1)); else falhas=$((falhas + 1)); fi
                 done
+                parar_solta
                 info "Fila do Switch 2: $feitas com relatorio, $falhas sem relatorio. Os relatorios: $HERE/teorias/resultados/<ideia>/"
                 pausa; continue
             fi
@@ -339,6 +343,7 @@ plataforma() {
 }
 plataforma
 while true; do
+    parar_solta   # uma passada da opcao 0 que voltou cedo (um return antes do fim) deixa o leitor do Ctrl+Esc
     estado
     MENU_MIN=0 menu "Qual etapa? (0 = tudo automatico)" \
         "$(marca jogo.log 'Pegar o log')" \

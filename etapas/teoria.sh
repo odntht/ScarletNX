@@ -340,6 +340,7 @@ etapa_teoria() {
     # 1. o recompile de cada variante, a base tambem (o mesmo commit para todas)
     if [ "$TEO_TIPO" = recompile ]; then
         for i in "${!TEO_VARIANTES[@]}"; do
+            parar_pedido corrida && break   # Ctrl+Esc (M544): a corrida seguinte para, antes de comecar
             pasta=$res/${TEO_PASTAS[$i]}; mkdir -p "$pasta"
             args=(); for kv in ${TEO_VARIANTES[$i]}; do args+=("--$kv"); done
             wait_machine_free; antes_de_pesar "a recompilacao"
@@ -383,6 +384,7 @@ etapa_teoria() {
             [ -n "${TEO_TESTE_SUJO:-}" ] && limpa_teste && TEO_TESTE_SUJO=""
         elif [ -n "$rt_patch" ]; then
             for i in "${!TEO_VARIANTES[@]}"; do
+                parar_pedido corrida && break
                 pasta=$res/${TEO_PASTAS[$i]}; mkdir -p "$pasta"
                 info "Teoria: o runtime da variante ${TEO_VARIANTES[$i]} (de 2 a 20 minutos)..."
                 t0=$(date +%s)
@@ -404,6 +406,8 @@ etapa_teoria() {
             ordem=(); for ((i = ${#TEO_VARIANTES[@]} - 1; i >= 0; i--)); do ordem+=("$i"); done
         fi
         for i in "${ordem[@]}"; do
+            # Ctrl+Esc (M544): as corridas param aqui, e o relatorio sai com as que ja rodaram
+            if parar_pedido corrida; then aviso "Ctrl+Esc: paro antes da corrida $r de ${TEO_VARIANTES[$i]}. O relatorio tem as corridas de antes."; break 2; fi
             pasta=$res/${TEO_PASTAS[$i]}; rd=$pasta/r$r; mkdir -p "$rd"
             wait_machine_free
             info "Teoria $nome: corrida $r de $TEO_CORRIDAS, variante ${TEO_VARIANTES[$i]}"

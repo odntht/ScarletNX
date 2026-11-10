@@ -33,6 +33,8 @@ res=$HERE/teorias/resultados/$TEORIA/$(date +%Y-%m-%d_%H%M)-$TARGET-$id
 mkdir -p "$res"
 echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"
 . "$HERE/base_main.sh"
+. "$HERE/lib/parar.sh"
+parar_vigia corrida="no fim da corrida"
 if [ "${SNX_SW2:-0}" = 1 ]; then atualiza_sw2 "$res/passada.log" || exit 1   # a wt-switch2 segue a branch sw2
 else atualiza_main "$res/passada.log" || exit 1
     # macOS de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)

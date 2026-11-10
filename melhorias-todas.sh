@@ -52,8 +52,11 @@ if ! ollama_no_ar; then
     for _ in $(seq 1 30); do ollama_no_ar && break; sleep 1; done
     ollama_no_ar || diga "aviso: o ollama serve nao subiu em 30 s (~/lab-ollama/serve.log), sigo sem o modelo local"
 fi
+. "$HERE/lib/parar.sh"
+parar_vigia entrada="no fim da entrada"
 n=0 k=0 pulas="" falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
 while :; do
+    parar_pedido && { diga "parou: Ctrl+Esc, no fim da entrada"; break; }
     [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }
     if [ ${#ids[@]} -gt 0 ]; then
         [ "$k" -ge ${#ids[@]} ] && { diga "fim: as ${#ids[@]} entrada(s) pedidas"; break; }
