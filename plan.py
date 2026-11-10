@@ -1074,5 +1074,9 @@ if OBJ4V:
                                            else "(the planner gave no answer for this objection)")
             for k, o in enumerate(OBJ4V)) + "\n")
     print("plano-4c-objecoes.md written: %d objection(s), %d answer(s)" % (len(OBJ4V), min(len(_res), len(OBJ4V))))
+    _ok = [k + 1 for k in range(len(OBJ4V)) if k < len(_res) and str(_res[k]).strip()]
+    open(os.path.join(run, "relatorio.md"), "a", encoding="utf-8").write(
+        "4c resolveu %d/%d objeções do 4v: %s\n" % (len(_ok), len(OBJ4V),
+                                                    ", ".join(map(str, _ok)) if _ok else "nenhuma"))
 elif os.path.exists(_op):
     os.remove(_op)
