@@ -1327,3 +1327,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Criar testar.sh por alvo e travas por recurso, isolando aparelho, worktree e pasta; custo: refatorar o lib/config.sh e scripts existentes.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/trava.sh:13-14` — the new lock branches are gated on the environment field `SNX_SW2`, but no script writes/sets that field, so neither `.lock-ios-switch2` (ios) nor `.lock-sw2` (macos) is ever chosen and the change does nothing in practice.)
+- **M388**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a mudança passa de 3 arquivos fora da lista. Os AUTO_PICK estão em etapas/auto.sh (log, plano, investigar e medir), e etapa_plano e etapa_investigar ficam em etapas/analista-plano.sh e etapas/investig): as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: snx-etapas.sh, etapas/log-scan.sh, etapas/medir.sh (antes: lib/menu.sh, etapas/auto.sh, etapas/pr.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F4
+  - mudanca: O modo automatico escolhe itens de menu pela posicao e pelo texto da pergunta. Reordenar o menu muda o que ele faz.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-388
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Implementar despachante no fim do snx-etapas.sh com argumentos explícitos para cada etapa, eliminando dependência da posição no menu; custo moderado.
