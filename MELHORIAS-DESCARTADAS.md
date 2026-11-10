@@ -1475,3 +1475,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o plano revisto Nc deve passar pela checagem e pelo revisor Nv antes d
   - categoria: Script
+- **M451**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Um limite de 120 s em plan.py cortaria chamadas que o pipeline deixa rodar mais tempo. Em `oc.py:465`, `oc.chat` dá 900 s ao Claude Code (o planejador desta rodada era claude/claude-opus-5-5). `oc.py:): Cada gerador deve ter um limite de tempo explícito, porque a etapa 4 levou 227s (mais que o dobro do tempo de sempre: 91s).
+  - data: 2026-11-07
+  - rodada: 2026-11-07_020408 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_020408/relatorio.md:9
+  - mudanca: Adicionar um timeout de 120s na chamada do modelo em plan.py. Se estourar, gravar no relatório 'tempo esgotado' e permitir que a rodada decida se chama outro modelo ou para.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:cada gerador deve ter um limite de tempo explícito, porque a etapa N l
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: em `plan.py:731`, `fut.result(timeout=120)` corta os passos que o pipeline deixa rodar mais de 120 s. O defeito do outro revisor é real. O wrapper `_com_tempo` põe o mesmo limite de 120 s nas três chamadas. As funções que ele envolve têm limites próprios bem maiores: 1. **`plan.py:746`, cha)
