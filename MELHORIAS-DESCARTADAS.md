@@ -1722,3 +1722,728 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+- **M140**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A classe do analista ja entra na busca (issues.py:101-111 usa signature, failure e analysis.category); sobra so o modulo+offset, que quase nao aparece em texto de issue, e a entrada gastou 3 tentativas.): A busca de issues parecidas deve usar a classe do analista e o offset no módulo, e não só a palavra svcBreak, porque as dicas vieram de jogos e falhas diferentes.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: issues.py
+  - revisao de 2026-11-07: issues.py:83-86 ja usa a classe do analista, e issues.py:115 pede 2 palavras e nota 8 (26e2798). Falta so o termo modulo+offset.
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:8
+  - mudanca: Montar a consulta com a classe da etapa 3 (GUEST_HEAP_INIT_FAILED) e o lugar do resumo (sdk+9c998), com peso maior para esses termos do que para svcBreak. Não mandar ao planejador issue com nota abaixo de um limite fixo, por exemplo 60.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a busca de issues parecidas deve usar a classe do analista e o offset 
+  - tentativas: 3 (a ultima: revisao: PROBLEM: `issues.py:103` reads `scan.json` → `failure.function`, and no script writes that field. So the module+offset term (`sdk+9c998`) never goes into the query. 1. **What the scanner writes.** The failure has the shape `{"kind", "fatal", "frames": [{"address", "symbol": {"name", "offset", "deman)
+  - categoria: Script
+- **M144**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - noite.sh nao e mais o alvo (testar-macos.sh so faz um jogo por vez) e etapas/auto.sh:1207-1229 ja encerra a passada na 4a PAROU seguida, com espera de 2, 10 e 30 min; o caso sem patch e da M497.): A rodada noturna deve trocar de jogo ou parar depois de 3 rodadas seguidas que param pela mesma causa do lab, em vez de rodar a sétima tentativa igual.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: testar-macos.sh (antes: noite.sh)
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:6
+  - mudanca: Antes de começar a rodada, ler as últimas linhas PAROU do histórico do mesmo jogo. Se as 3 últimas têm o mesmo texto de PAROU, gravar um aviso no relatório e ir para o próximo jogo da fila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a rodada noturna deve trocar de jogo ou parar depois de N rodadas segu
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
+- **M148**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - As variantes de temperatura existem justamente para quando a anterior volta sem patch (etapas/auto.sh:764-775 so vai ao jogo com a 1a que chega la), e a M653 tira a variante 0,8, entao pular variantes iria contra o desenho.): Depois que uma variante de temperatura de um modelo volta sem patch, pular as outras variantes do mesmo modelo na rodada.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:34
+  - mudanca: Guardar o nome base do modelo (antes do sufixo -t0.5 ou -t0.8) que voltou sem patch. Antes de chamar a próxima variante, checar essa lista e pular a variante com uma linha no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois que uma variante de temperatura de um modelo volta sem patch, p
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca)
+- **M157**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:104-135 ja instala o app da base (instala_base_ios), faz o pre-voo e compara a hora do log no iPhone (phone_mtime) com o inicio da run, e base_main.sh nao e mais o dono do codigo; a mudanca pedida e vaga.): Rodar o jogo de novo depois de refazer o app da base, porque o log da etapa 1 pode ser de uma run com o app do teste.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_050021 (ios)
+  - arquivo: etapas/auto.sh (antes: base_main.sh)
+  - evidencia: rodadas-ios/2026-11-05_050021/relatorio.md:4
+  - mudanca: Quando o app da base e refeito, marcar o log anterior como invalido e pedir uma run nova antes da etapa 1. Se a run ja foi feita com o app novo, gravar no relatorio o id das probes da run, para mostrar que o log e da base.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:rodar o jogo de novo depois de refazer o app da base, porque o log da 
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca (aplica-move))
+- **M175**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Reusar o jogo.log da rodada anterior perde a deteccao de morte do classify.py --morte e nao garante que o app seja o mesmo (etapas/auto.sh:264 freusa), e 2 tentativas ja falharam por isso.): Numa rodada de feature em que nenhum passo novo passou desde a rodada anterior, pular o jogo da etapa 1, porque o app é o mesmo e o log não traz dado novo para o passo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_063921 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - revisao de 2026-11-07: a etapa 1 e a escolha da rodada de feature estao em etapas/auto.sh:215 e :378-381.
+  - evidencia: rodadas-ios/2026-11-05_063921/relatorio.md:3
+  - mudanca: Antes da etapa 1, ler features/estado/<n>.md e comparar o número de passos feitos com o da rodada anterior. Se o número não mudou, reusar o game.log da rodada anterior e não rodar o jogo no iPhone.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:numa rodada de feature em que nenhum passo novo passou desde a rodada 
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:264` sets `freusa=$RUN/jogo.log`, so the reused log loses the death detection of `classify.py --morte`. A round that reuses a log of a game the iOS killed (jetsam) sees "no failure logged". O defeito que o outro revisor apontou não existe. - `$RUN` passa a ser a pasta da rod)
+- **M195**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - O aplica_melhoria.py nao escreve no relatorio (grep rel/relatorio so le a cauda dele, linha 144-158) e o pipeline nunca edita esse arquivo; a linha de entradas novas ja sai em etapas/auto.sh:1262-1264.): Gravar uma linha no relatório para cada entrada nova de MELHORIAS.md, porque o melhorias.py gravou 5 entradas e o relatório mostra o resultado de uma só.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:13
+  - mudanca: Para cada entrada nova, escrever uma linha com o id e o resultado: aplicada, descartada ou não tentada. Se o script trata só uma entrada por rodada, dizer isso na linha e dar o número de entradas que ficam na fila.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar uma linha no relatório para cada entrada nova de melhorias.md, 
+  - categoria: Script
+- **M299**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:1243-1277 (M443, commit f26777c) ja encerra a passada do jogo apos 3 rodadas seguidas sem patch com a mesma assinatura e segue para o proximo jogo, o que cobre as 15 tentativas em 19 min.): Parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativas aconteceram em poucos minutos sem nenhum patch testado, porque o loop noturno gastou 15 tentativas em cerca de 19 min.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_204008 (macos)
+  - arquivo: etapas/auto.sh (antes: noite.sh)
+  - revisao de 2026-11-07: o laco das rodadas do macOS e do Switch 2 esta em etapas/auto.sh:18-40, nao no noite.sh.
+  - evidencia: rodadas-switch2/2026-11-06_204008/relatorio.md:5
+  - mudanca: No loop noturno, ler do diário da falha quantas rodadas do mesmo aviso terminaram sem nenhum patch testado. Se esse número passar de um limite, por exemplo 5, passar ao próximo jogo e gravar no relatório o motivo, em vez de começar outra rodada igual.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:parar de rodar rodadas seguidas do mesmo aviso quando muitas tentativa
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:1200. The awk pattern misses two verdicts that `veredito.py` writes for a warning goal, `REJEITADO:` and `ESCONDE:` (`veredito.py:74-75`). A round where every patch ran in the game and got one of these verdicts counts as a round "with no tested patch". The new check can then)
+- **M308**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M497 - a M497 ja tem decisao do Fernando (2026-11-07) - parar apos 5 rodadas sem patch testado e gravar entrada 'decidir:' com a falha, os lugares dos planos e o pedido dos geradores, o mesmo que esta pede com 20 tentativas.): Depois de muitas tentativas do mesmo aviso sem nenhum patch testado, gravar um rascunho local de issue com o aviso, os planos e as respostas dos geradores, para uma pessoa decidir o caso, em vez de só subir de nível.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_210720 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-06_210720/relatorio.md:15
+  - mudanca: Adicionar uma função que, quando o diário do aviso passa de um limite (por exemplo 20 tentativas sem patch testado), escreve um arquivo local issue-rascunho.md com o texto do aviso, o jogo, a plataforma, os lugares do último plano, os problemas da checagem e as causas de sem patch. Escrever no relatório o caminho desse arquivo e marcar o aviso como 'decidir:'. Não publicar nada no tracker sem confirmação de uma pessoa.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
+  - categoria: Script
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M314**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 'Frames over 50 ms' vem do scanner C (~/Documents/ScarletNX/src/common/utilities/logscan.c:1555), que o pipeline nao edita, e etapas/auto.sh nao le essa contagem (o objetivo fps usa fps_do, lib/jogar.sh:340); a tentativa 2 inventou um campo fps_limit que nenhum script escreve.): O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-06_202140/scan.md (Frames over 50 ms: 584, a run do modo Switch 2 a 15 fps)
+  - mudanca: Ler o fps_limit da run (as opções da etapa 1) e contar como lento só o frame acima de 1000/fps_limit ms, com uma folga. Se o fps_limit é 15, o limiar é cerca de 80 ms. Não fazer do fps um objetivo quando a contagem vem do limitador.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o objetivo de fps no mac deve usar o tempo de frame do fps_limit da ru
+  - categoria: MacOS
+  - tentativas: 2 (a ultima: revisao: PROBLEM: reads a field that no script writes — etapas/auto.sh around line +269 (+`fpl_run=$([ "${SNX_SW2:-0}" = 1 ] && echo 15 || echo "${SNX_FPS_LIMIT:-0}")`). The entry requires reading `fps_limit` from the run options (etapa 1), but this change reads `SNX_SW2` and `SNX_FPS_LIMIT` from the environ)
+- **M331**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - testar-iphone.sh:26-47 (espera_lock) ja toma a .lock-ios no menu 2 e 6, e snx-etapas.sh:106-107 diz que o menu 1 roda sem trava de proposito (decisao do Fernando, 2026-11-07).): O menu semi-automatico e a opcao 0 rodam sem trava, nas pastas do iPhone
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: snx-etapas.sh, lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F8
+  - mudanca: toma_trava do alvo antes de qualquer etapa do menu 2. Com a trava ocupada, recusar.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-331
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: snx-etapas.sh linha ~301-310: A entrada pede trava no menu 2 (testar-iphone.sh), mas o codigo poe a trava no caso 1. O caso 2 | 6 chama testar-iphone.sh sem verificacao de trava.)
+- **M341**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o phone_put esta em ~/snx-lab/iphone/common.sh, fora do repo logcls que o pipeline edita, e ele ja confere o tamanho depois do put com 4 tentativas (common.sh:124-129); sobra so o backup em ios_roteiro (lib/jogar.sh:372-399), pouco valor.): phone_put apaga o arquivo do iPhone antes de copiar, e phone_get aceita uma leitura cortada
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: ~/snx-lab/iphone/common.sh, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#8
+  - mudanca: Copiar para um nome novo, conferir o tamanho e renomear. Conferir o tamanho na leitura. ios_roteiro para com o caminho do backup quando a escrita falha.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-341
+  - categoria: iOS
+- **M355**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - plan.py:129-130 e 791-799 e investigate.py:200-245 ja caem para o modelo local e depois para o Claude (oc.local_ou_claude, oc.online_primeiro); o LOCAL 'nunca roda' ficou falso, so resta um traceback quando tudo falha, que ja sai com codigo diferente de 0.): plan.py e investigate.py morrem com traceback quando nenhum modelo responde, e o LOCAL nunca roda
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, investigate.py, write_test.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#3
+  - mudanca: Pegar (RuntimeError, ValueError, OSError) em cada tentativa, ir para o LOCAL, e uma mensagem clara com exit 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-355
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: investigate.py line ~235 – after switching to the next LOCAL model, the call `return ask(True)` is not wrapped in a try/except, so if that model raises `RuntimeError`, `ValueError` or `OSError` the script crashes with a traceback instead of exiting cleanly with code 2.)
+- **M363**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M686 - critic.py:170-183 e o docstring ja dizem 'every model' e o codigo exige all(each.values()) so dos criticos que votaram; falta so README.md:27 ('both find'), que e .md e o pipeline nao edita (aplica_melhoria.py:88).): Os comentarios dizem que os dois criticos tem de achar a contradicao, e o codigo aceita um critico so
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py, critic.py, README.md
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#6
+  - mudanca: Exigir len(each) == len(models), ou corrigir os comentarios e o README.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-363
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: plan.py line 104-105 — the entry asks to enforce `len(each) == len(models)` OR correct the comments and README. The diff only corrects comments in critic.py and plan.py. It does not update the README (which still says "both find a contradiction"), and it does not add the enforcement code. T)
+- **M421**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A mudanca e 'ler o metodo de outros projetos e fazer igual' com arquivo coringa (testar-*.sh, tools do lab) e evidencia fora do repo, sem passo que o pipeline possa aplicar; vira tarefa manual.): uma passada de shaders que roda cada shader no proprio processo, para um crash do tradutor nao parar a passada
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: testar-*.sh, tools do lab
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Tools and test methods)
+  - mudanca: Ler o metodo do Eglantine e do Lichii e fazer igual no lab.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-421
+  - categoria: Script
+- **M430**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - os toques do roteiro sao por tempo dentro do runtime (script= em roteiros/game-A-explore.ini) e o .marcos so e conferido depois da run (lib/jogar.sh:173-181), entao esperar um marco da tela exige codigo do runtime fora de logcls; a alternativa do save pronto ja e o campo save - das teorias.): O roteiro game-A-explore deriva entre corridas e muda o caminho da caminhada
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: roteiros/game-A-explore.ini, lib/jogar.sh
+  - evidencia: worcester, 2026-11-06: em xfb-bad3 o jogo escolheu outra aparencia do personagem nos primeiros menus, e a rota nao foi a mesma de xfb-bad2.
+  - mudanca: Esperar um marco da tela (os .marcos) antes de cada toque do menu de personagem, em vez de um tempo fixo. Ou comecar de um save ja pronto na cidade.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-430
+  - categoria: MacOS
+- **M431**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - hang_scan.py:50-52 zera o travamento quando as linhas perf voltam com frames (o jogo voltou a 10 fps) e travamento.py (M422) so conta o fim do log, entao o caso da evidencia ja nao vira travamento; sobra so um texto de relatorio.): Um intervalo sem a linha resources: no log do iPhone e o app suspenso, e nao um travamento do jogo
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: sistema_ios.py, travamento.py
+  - evidencia: singapore .context/za60/2026-11-06_2237-game-A-xfb-good-ios.log: nenhuma linha de 29 s a 103 s (as linhas resources saem a cada 1 s). Antes disso, 'No new frame for 15 seconds' e o dump das threads. O jogo voltou sozinho a 10 fps. Foi a primeira corrida com o StikDebug.
+  - mudanca: Quando as linhas resources param por mais de 5 s e voltam, o relatorio diz 'app suspenso por N s' e nao conta o travamento. O dump de 'No new frame' dentro desse intervalo nao vira dica.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-431
+  - categoria: iOS
+- **M441**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - e um pico isolado (239 s contra 68 s) sem causa nomeada, e a M474 e a M478 (feitas, 2eb2d5e e 780b797) ja gravam arquivos, tamanho do prompt e motivo de cada etapa 4 lenta.): a etapa 4 levou 239 s, mais que o dobro do tempo de sempre (68 s, a mediana das ultimas 4)
+  - data: 2026-11-07
+  - rodada: 2026-11-07_015033 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: tempos.tsv:1922
+  - mudanca: achar o que a etapa 4 esperou nesta rodada (o relatorio e os .err da rodada) e dar a ela um limite de tempo ou um aviso
+  - origem: regra etapa lenta
+  - chave: etapa-lenta:macos-sw2:4
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M446**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - gen_patch.py:647-651 ja recusa o patch com um hunk a mais de 10 linhas de cada lugar do plano (patch.diff.outside); review_patch.py nao gera patch para pedir outro, e review_patch.py e arquivo da GATE sem 'decisao'.): Adicionar validação do diff antes de enviá‑lo ao revisor, garantindo que ele altera os arquivos esperados pelo plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_011137 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_011137/relatorio.md:25
+  - mudanca: Inserir rotina que analisa o diff recebido, verifica se os caminhos de arquivo correspondem aos lugares listados no plano e rejeita patches que não os tocam. Caso o diff seja inválido, registrar motivo e solicitar novo patch ao gerador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação do diff antes de enviá‑lo ao revisor, garantindo q
+  - categoria: Script
+- **M464**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - O 4b (etapas/auto.sh:673-676) tambem recebe o valores.txt que a etapa 6 mediu do log (auto.sh:597-601), entao pular quando faltam e 'nada' joga fora dado novo, como a revisao ja apontou.): Quando a investigação 5b retorna 'faltam: nada', pular o replanejamento 4b porque não há dado novo para o plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:17
+  - mudanca: Adicionar uma checagem após a etapa 5b que verifica se o campo 'faltam:' contém 'nada'. Se for verdade, pular a etapa 4b (plano com os valores) e usar o plano original da etapa 4, evitando gastar 160 s em replanejamento desnecessário.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando a investigação Nb retorna 'faltam: nada', pular o replanejament
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:619` (the skip at `etapas/auto.sh:673`) skips the 4b re-plan even when the step 6 measure wrote `valores.txt`. The step 4 plan never saw those values, so the change drops measured data from the plan. **The other reviewer's defect is not real.** - `investigate.py:145` writes)
+- **M469**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:688-703 so deixa o plano chegar aos geradores depois de um 4c que responde cada objecao (plan.py:1066-1079, plano-4c-objecoes.md) ou de OK/SEM PROVA do 4v2; um PROBLEMA nao resolvido para a rodada, entao nao ha objecao aberta para mandar ao gen_patch.py.): Mandar aos geradores da etapa 7 as objeções do revisor 4v, para eles saberem por que o plano foi rejeitado e não repetirem o mesmo erro.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030020 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-07_030020/relatorio.md:14
+  - mudanca: Incluir no prompt dos geradores (etapa 7) o texto completo das objeções do 4v, especialmente a parte que diz 'The runtime never received command 20 — it received commands 320, 321, 2400, and 5'. Isso evita que os geradores escrevam patches para o comando errado.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:mandar aos geradores da etapa N as objeções do revisor Nv, para eles s
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: gen_patch.py:352. The change reads `valida-plan.txt` at step 7, but that file can never start with `PROBLEMA` when step 7 runs. So the generators never get the 4v objections, and the change does nothing for the entry. The reviewer with no tools named the wrong defect. Their notes about `_re)
+- **M480**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - lib/jogar.sh:674 ja avisa a espera acima de 60 s (espera.txt), e abortar em 60 s cortaria esperas legitimas (JIT e menu, ate 120 s, jogar.sh:496-518); a causa de 154 s era a VPN, que ios_vpn (jogar.sh:593) ja trata; testar-iphone.sh nao tem essa espera.): A espera antes do jogo no iPhone deve ter um limite de tempo explícito e abortar a rodada se exceder, porque a espera de 154 s consumiu tempo sem garantir que o jogo iria rodar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:4
+  - mudanca: Adicionar um limite de 60 s para a espera pré-jogo no iPhone. Se o limite for excedido, abortar a rodada com PAROU explícito antes de chamar as etapas seguintes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a espera antes do jogo no iphone deve ter um limite de tempo explícito
+  - categoria: iOS
+- **M490**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - issues.py:242 ja poe '## #N (estado) - titulo inteiro' e body[:900] de cada issue em issues.md, que etapas/auto.sh:449 junta em dicas.md e plan.py:520 le por SNX_DICAS.): Incluir os títulos completos das issues parecidas no prompt do planejador para fornecer contexto mais rico.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_042237 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_042237/relatorio.md:8
+  - mudanca: Modificar a construção do prompt enviado ao modelo de planejamento para anexar o título inteiro e a descrição resumida de cada issue encontrada, não apenas o número da issue, permitindo que o plano seja mais alinhado ao problema real.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir os títulos completos das issues parecidas no prompt do planeja
+  - categoria: Script
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
+- **M495**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 4b em etapas/auto.sh:674-677 replaneja com os valores medidos da etapa 6 (valores.txt), que existem mesmo quando a etapa 5 devolve 0 condicoes; bloquear o 4b descartaria esses valores, e a etapa 5 ja pula sem faltantes (investigate.py:17-20, M455).): Pular o replanejamento 4b quando a investigação etapa 5 retorna 0 condições, pois não há dado novo para o plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_045249 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-07_045249/relatorio.md:10
+  - mudanca: Quando a etapa 5 retorna 0 condições, bloquear a execução da etapa 4b e gravar no relatório que não há condições para embasar replanejamento.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:pular o replanejamento Nb quando a investigação etapa N retorna N cond
+  - categoria: Script
+- **M499**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A 6b ja so roda quando faltam ou o missing do plano pedem medida (etapas/auto.sh:638, commit 98f59fc) e a 6d so com pcs_needed.py nao vazio (auto.sh:662-665); investigate.py nem decide isso.): A etapa 6b e 6d não devem medir quando a investigação 5 retorna 0 condições e faltam vazio, porque não há dado novo para recolher.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_053819 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-07_053819/relatorio.md:11
+  - mudanca: Adicionar uma checagem antes de 6b e 6d que lê o resultado da etapa 5. Se 'condicoes' for 0 e 'faltam' for vazio, pular 6b e 6d e gravar no relatório que foram puladas por falta de condições.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa Nb e Nd não devem medir quando a investigação N retorna N cond
+  - categoria: Script
+- **M502**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:603-606 - sem diagnostico em probes/ a etapa 6 fica de fora de proposito e a 6b (write_probe.py) existe justamente para escrever essa probe; pular a 6b tiraria a unica coisa que cobre a categoria nova. decidir.py nao e a logica da etapa.): O pipeline deve pular as etapas 6b e 6d quando nenhum diagnóstico em probes/ cita a classe da falha.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_060357 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_060357/relatorio.md:11
+  - mudanca: Modificar a lógica da etapa 6 para que, quando nenhum diagnóstico cita a classe da falha, as subetapas 6b e 6d também sejam puladas, não apenas a etapa 6 principal.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve pular as etapas Nb e Nd quando nenhum diagnóstico em p
+  - categoria: Script
+- **M503**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M501 - M501 pede o mesmo (tentativas por commit da base), e o historico nao esta em memoria.py (linha 1 - a linha do tempo da memoria) mas em lib/historico.sh:145.): O histórico deve consolidar as 62 tentativas por commit da base ou por plano usado, para evitar rodadas redundantes.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_060357 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-07_060357/relatorio.md:5
+  - mudanca: Modificar o histórico para agrupar tentativas por commit da base e plano usado, mostrando quantas rodadas distintas houve e quais planos já foram testados, em vez de apenas contar tentativas totais.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve consolidar as N tentativas por commit da base ou por 
+  - categoria: Script
+- **M506**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:626-629 diz que a 6b roda tambem quando o investigador nao pede nada mas o missing do plano pede medicao (decisao de 2026-11-07, 29 rodadas de loading stuck sem 6b), e 6d depende de pcs_needed.py, nao de faltam - nada; decidir.py e o menu de melhorias, nao o fluxo.): A etapa 6b e 6d devem ser puladas quando a investigação 5b retorna 'faltam: nada', porque não há condição nova para medir.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_065605 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_065605/relatorio.md:12
+  - mudanca: Modificar o fluxo para pular as etapas 6b e 6d quando a investigação 5b retorna 'faltam: nada', já que não há dado novo para recolher.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa Nb e Nd devem ser puladas quando a investigação Nb retorna 'fa
+  - categoria: Script
+- **M507**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M469 - gen_patch.py:310 e :393 so passam SNX_REVISAO do passo atual, e a M469 pede o mesmo (mandar as objecoes do 4v aos geradores da etapa 7).): O revisor 4v citou que o plano não diz como encontrar o chamador de 2400 com disasm.py, mas o pipeline não mandou essa objeção específica aos geradores da etapa 7.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_065605 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-07_065605/relatorio.md:14
+  - mudanca: Incluir no prompt dos geradores da etapa 7 as objeções específicas do revisor 4v sobre como encontrar o chamador e o layout da resposta IPC, para que o patch possa tratar esses pontos.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv citou que o plano não diz como encontrar o chamador de N 
+  - categoria: Script
+- **M508**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M496 - plan.py nao grava quais issues o plano usou (so o campo issue_place do prompt, plan.py:630-634, sem uso em auto.sh); e a mesma entrada de M496.): As issues parecidas #560, #836, #736 foram listadas mas o plano não pareceu usá-las, e o relatório não grava quais issues o plano aproveitou.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_065605 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_065605/relatorio.md:8
+  - mudanca: Gravar no relatório quais issues parecidas da etapa 3i o plano usou na hipótese ou nos lugares, para diagnosticar quando as dicas são ignoradas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:as issues parecidas #N, #N, #N foram listadas mas o plano não pareceu 
+  - categoria: Script
+- **M513**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:696 ja nao chama os geradores quando o 4v deu PROBLEMA e o 4c ainda tem problemas na checagem (M482, b5126d0); parar a rodada por qualquer problema de plan.py:1010 seria forte demais, porque os problemas vao ao gerador como dica (gen_patch.py:123).): A etapa 4 deve bloquear o fluxo quando encontra 3 problemas na checagem, em vez de seguir para investigação e geradores.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_075222 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_075222/relatorio.md:9
+  - mudanca: Adicionar uma verificação após a checagem do plano que para a rodada com PAROU quando o número de problemas é maior que 0, mostrando o texto completo dos problemas no relatório.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa N deve bloquear o fluxo quando encontra N problemas na checage
+  - categoria: Script
+- **M518**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - plan.py:711-720 ja poe o texto inteiro das objecoes do 4v no prompt do 4c e pede 'objecoes' uma a uma, e plan.py:836-860 reclama se so os lugares ficam; trocar de servico e um caso dessa objecao.): Quando o 4v aponta que o plano trata do serviço errado (AM em vez de HID), o 4c deve trocar o serviço do plano, não só os lugares.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_080103 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_080103/relatorio.md:14
+  - mudanca: Exigir que o 4c mude o serviço do plano quando o 4v aponta que o serviço está errado. O prompt do 4c deve citar explicitamente o serviço da falha (nn::hid::IHidServer cmd 214) e pedir que o plano trate desse serviço.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o Nv aponta que o plano trata do serviço errado (am em vez de h
+  - categoria: Script
+- **M520**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Pular 5b, 6, 6b, 6d e 4b com 0 condicoes desfaz a 6b por missing do plano (commit 98f59fc) e descarta os valores da etapa 6 que o 4b usa (etapas/auto.sh:597-601, 673); snx-etapas.sh nao tem mais essas etapas.): Quando a investigação etapa 5 retorna 0 condições E o campo 'faltam:' está vazio, pular todas as etapas 5b, 6, 6b, 6d e 4b, porque não há dado novo para essas etapas usarem.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_084054 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-07_084054/relatorio.md:10
+  - mudanca: Adicionar uma checagem após a etapa 5 que testa se o número de condições é 0 E o campo faltam está vazio. Se ambos forem verdade, pular direto para a etapa 7 ou terminar a rodada, sem executar 5b, 6, 6b, 6d ou 4b.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando a investigação etapa N retorna N condições e o campo 'faltam:' 
+  - categoria: Script
+- **M525**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - aplica_melhoria.py:408-412 sai com 'fica para depois' e a entrada continua aberta (nada se perde), e aplica_melhoria.py nunca e editado pelo pipeline (valid_files, aplica_melhoria.py:89), a entrada nao roda.): O aplica_melhoria.py deve entrar numa fila de espera quando outra aplicação de melhoria está rodando, em vez de desistir e perder as melhorias geradas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:25
+  - mudanca: Implementar um mecanismo de fila ou retry com espera quando a trava do MELHORIAS.md está ocupada. O script deve esperar a outra aplicação terminar (com timeout máximo) antes de aplicar as melhorias, em vez de desistir imediatamente e deixar as entradas sem aplicação.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o aplica_melhoria.py deve entrar numa fila de espera quando outra apli
+  - categoria: Script
+- **M526**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M495 - M495, M520 e M615 pedem o mesmo (pular o 4b com 0 condicoes); o 4b esta em etapas/auto.sh:675-676 e plan.py nao decide isso.): O replanejamento 4b deve ser pulado quando a investigação 5 retorna 0 condições E 'faltam:' está vazio, porque não há dado novo para o plano usar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:17
+  - mudanca: Antes de chamar o replanejamento 4b, verificar se a investigação 5b retornou 'faltam: nada'. Se sim, pular o 4b e usar o plano original ou pedir revisão direta, evitando gastar 89s (03:02:47 a 03:04:16) num replanejamento sem dado novo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o replanejamento Nb deve ser pulado quando a investigação N retorna N 
+  - categoria: Script
+- **M528**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - LOADING_STUCK e uma falha do runtime com regra propria (classify.py:25 e 226-231, M424) e os geradores ja a corrigem; tratar como limite do lab pararia rodadas validas, e o pulo teria de ser no etapas/auto.sh.): Para classificações reconhecidas como falhas de laboratório (ex.: LOADING_STUCK), encerrar a rodada sem gerar plano ou patches, pois não há correção aplicável ao runtime.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_090551 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-07_090551/relatorio.md:7
+  - mudanca: Manter um mapa de classificações que representam limitações do lab. Quando a classificação retornada estiver nesse mapa, registrar no relatório que a falha é do laboratório e pular as etapas de busca de issues, planejamento e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:para classificações reconhecidas como falhas de laboratório (ex.: load
+  - categoria: Script
+- **M531**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M613 - lib/jogar.sh:447-450 e :578 ja param com PAROU se o ini do SW2 nao tem memory_fit_mode=1 e lib/jogar.sh:456-474 liga ou cobra o LocalDevVPN; base_main.sh nao e onde isso mora; o resto e a checagem antes da etapa 1 de M613.): O pipeline repetiu 3 vezes o mesmo erro de configuração do ini (memory_fit_mode=1) e 2 vezes o erro de VPN na mesma sessão sem validar pré-condições.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:26
+  - mudanca: Validar as pré-condições (ini do jogo com memory_fit_mode=1, LocalDevVPN ligado) antes de iniciar cada rodada. Quando o mesmo erro ocorre 2 vezes na sessão, bloquear novas rodadas até correção manual.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline repetiu N vezes o mesmo erro de configuração do ini (memory
+  - categoria: Script
+- **M532**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - aplica_melhoria.py:408-413 recusa de proposito uma segunda aplicacao ao mesmo tempo ('fica para depois') e as entradas continuam abertas para a proxima vez; nada se perde.): O pipeline gerou 5+1+3+1+8=18 entradas de melhorias mas nenhuma foi aplicada porque a trava estava ocupada em todas as tentativas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: melhorias.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:24
+  - mudanca: Separar a geração de melhorias da aplicação. Gerar melhorias num arquivo staging e aplicar numa janela dedicada fora do loop noturno, ou rodar aplica_melhoria.py em processo separado sem bloquear a rodada.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline gerou N+N+N+N+N=N entradas de melhorias mas nenhuma foi apl
+  - categoria: Script
+- **M536**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - aplica_melhoria.py:427 ja imprime 'M<id> - <arquivos> tem mudancas sem commit', com os arquivos; e aplica_melhoria.py nunca e editado pelo pipeline (aplica_melhoria.py:89).): O aplica_melhoria deve listar quais arquivos do git estão sujos quando desistir por 'mudancas sem commit'.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:37
+  - mudanca: Antes de desistir, executar git status --porcelain e git diff --stat, gravando no relatório quais arquivos estão modificados e quantas linhas mudaram. Isso permite diagnóstico rápido do estado do pipeline.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o aplica_melhoria deve listar quais arquivos do git estão sujos quando
+  - categoria: Script
+- **M540**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - plan.py:708-721,1066-1080 (M466/M486) ja faz o 4c responder cada objecao do 4v por item e gravar o resultado; uma secao Comandos IPC tratados e especifica de um caso e nao generaliza.): O plano 4c deve listar explicitamente quais comandos IPC o plano revisado trata, para comparar com as objeções do 4v.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_100530 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-07_100530/relatorio.md:15
+  - mudanca: O plano 4c deve incluir uma seção 'Comandos IPC tratados: [lista]' para permitir verificação automática se as objeções do 4v sobre comandos 320, 321, 2400, 5 foram atendidas antes de enviar aos geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano Nc deve listar explicitamente quais comandos ipc o plano revis
+  - categoria: Script
+- **M376**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - commit_patch.py:56 recusa uma worktree suja antes do apply (:66) e o reset --hard de :120 so desfaz o patch que o proprio script aplicou; git() em :31 usa cwd=WT por padrao (a objecao do revisor sobre cwd estava errada); PENDENTE ja diz a causa.): Um commit que falha pode deixar a worktree suja para sempre, e o reset --hard apaga mudancas de uma pessoa
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: commit_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#4
+  - mudanca: Desfazer com apply -R --index e conferir. PENDENTE com a causa e o comando.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-376
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 117: The `git("status", ...)` call in the undo check does not pass `cwd=WT`, so it runs in the current directory instead of the worktree. The status check will be wrong if the session is not already in WT, and the script may falsely report that the undo failed or succee)
+- **M283**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A renovacao do perfil e passo humano, e o ios_vpn ja para com 'o perfil de provisionamento expirou' (lib/jogar.sh:459-461); ler dias restantes do perfil nao tem valor claro.): renovar o perfil de assinatura do runner de UI (XCUITest) do iPhone, que expirou
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: lib/jogar.sh
+  - evidencia: singapore 2026-11-06: o perfil do runner do teste de UI expirou. Sem ele, os toques do jogo no iPhone nao rodam
+  - mudanca: uma pessoa renova o perfil no Xcode. Depois disso, uma linha no inicio da passada do iPhone pode avisar quantos dias faltam para o perfil expirar
+  - origem: sessao Claude Code
+  - chave: sessao:perfil-ui-runner
+  - categoria: iOS
+  - decisao: Após renovar, adicione em lib/jogar.sh um aviso de dias restantes no início da passada do iPhone. Custo: alteração simples; risco: leitura da expiração pode falhar.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+- **M564**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:428-429 ja encerra a rodada com FIM quando o resumo e no failure logged num objetivo de falha, e issues.py:80-100 no objetivo aviso usa so as palavras do aviso (alvo.txt), nunca o resumo.): A etapa 3i deve ser pulada quando o resumo da falha é 'no failure logged', pois não há falha para buscar issues parecidas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_114755 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-07_114755/relatorio.md:9
+  - mudanca: Adicionar uma verificação no início da etapa 3i que pula a busca de issues quando o resumo é 'no failure logged' ou quando o analista retorna NO_FAILURE por unanimidade, gravando uma linha informativa no relatório.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa Ni deve ser pulada quando o resumo da falha é 'no failure logg
+  - categoria: Script
+- **M565**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - 'no failure logged' e o resumo tambem dos objetivos aviso e fps, que usam a 3i (issues.py:83-84 monta dicas do aviso e do fps), entao pular a busca tiraria as dicas deles; a M564 e a M592 pedem o mesmo.): Pular a busca de issues parecidas (etapa 3i) quando o resumo da falha é 'no failure logged', porque não há falha para buscar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_115412 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-07_115412/relatorio.md:8
+  - mudanca: Adicionar uma verificação no início da função que busca issues: se o resumo da falha for 'no failure logged' ou a classe for 'NO_FAILURE', pular a busca e gravar no relatório que não há falha para comparar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:pular a busca de issues parecidas (etapa Ni) quando o resumo da falha 
+  - categoria: Script
+- **M569**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:428-429 ja termina a rodada com FIM sem falha no log, e o limite de 50 tentativas e arbitrario; decidir.py nao e o fluxo da rodada.): Quando o histórico tem mais de 50 tentativas com a mesma falha e o analista dá NO_FAILURE, terminar a rodada como resolvida em vez de continuar a feature.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_115412 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-07_115412/relatorio.md:5
+  - mudanca: Antes de iniciar ou continuar uma feature, checar o histórico: se há mais de 50 tentativas registradas E o analista atual deu NO_FAILURE por unanimidade, gravar no relatório que a falha não se reproduz mais e terminar a rodada como RESOLVIDA, sem chamar geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o histórico tem mais de N tentativas com a mesma falha e o anal
+  - categoria: Script
+- **M574**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:426 diz que no objetivo fps nao ha teto e a rodada sempre tenta subir o fps, entao NO_FAILURE e o esperado ali; e decidir.py nao e a rodada.): Quando o analista dá NO_FAILURE por unanimidade e o objetivo é fps, a feature deve terminar a rodada em vez de continuar os passos.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_121440 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-07_121440/relatorio.md:8
+  - mudanca: Adicionar uma verificação após a classificação do analista que termina a rodada quando o objetivo é fps e todos os modelos retornam NO_FAILURE. A feature não deve prosseguir porque não há falha para corrigir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o analista dá no_failure por unanimidade e o objetivo é fps, a 
+  - categoria: Script
+- **M577**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - O corte vem do SIGALRM do gen_patch.py (linhas 35-42) e o oc._run mata o processo sem a saida parcial (oc.py:211-229), entao a mudanca so em gen_patch.py nao tem a resposta parcial; o relatorio ja grava o motivo e os bytes (etapas/auto.sh:828-865).): Quando o modelo estoura o limite de tempo do gerador, o relatório deve gravar quantas linhas de diff vieram antes do corte.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_121440 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-07_121440/relatorio.md:17
+  - mudanca: Antes de matar o processo do modelo pelo limite de tempo, gravar o conteúdo parcial da resposta e contar quantas linhas de diff foram geradas. Isso distingue uma resposta vazia de uma resposta cortada no meio.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o modelo estoura o limite de tempo do gerador, o relatório deve
+  - categoria: Script
+- **M583**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - feature.py:10 diz que o desenho so e gerado quando o estado nao tem um, entao 0 s e o caminho normal de reuso (estado em features/estado), e um alerta em toda rodada seria ruido.): Quando o desenho da feature leva 0 s, o relatório deve alertar que o desenho veio de cache ou estado anterior e não foi gerado nesta rodada.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_134525 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-07_134525/relatorio.md:11
+  - mudanca: Adicionar uma verificação no tempo de desenho da feature. Se o tempo for 0 s ou menor que 1 s, gravar uma linha de alerta no relatório indicando que o desenho pode ter vindo de cache ou estado anterior.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o desenho da feature leva N s, o relatório deve alertar que o d
+  - categoria: Script
+- **M585**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - feature.py:333-340 ja conta 'falhou em todos os geradores da rodada' e poe a feature em 'parada' ao chegar a MAX_FALHAS; um passo depende dos anteriores, entao pular para o proximo nao funciona; e melhorias.py e o arquivo errado.): Quando um passo da feature falha com todos os modelos da rodada (3 modelos sem diff), marcar o passo como bloqueado e pular para o próximo passo ou pedir revisão humana, em vez de tentar os mesmos modelos na rodada seguinte.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_135318 (macos)
+  - arquivo: melhorias.py
+  - evidencia: rodadas/2026-11-07_135318/relatorio.md:14
+  - mudanca: Adicionar lógica para contar quantos modelos falharam no mesmo passo. Quando todos os modelos disponíveis retornarem 0 linhas de diff, marcar o passo como 'bloqueado' no estado da feature e avançar para o próximo passo pendente, ou gravar um pedido de revisão humana.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um passo da feature falha com todos os modelos da rodada (N mod
+  - categoria: Script
+- **M587**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Nao ha reavaliacao do desenho - feature.py:205-209 design() ja devolve 0 sem chamar o modelo quando o desenho do estado passa em problems(), e o proximo passo pendente segue direto.): Quando o desenho da feature vem de cache (0 s), pular a reavaliação do desenho e ir direto para o próximo passo pendente, porque o desenho já foi validado na rodada anterior.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_135318 (macos)
+  - arquivo: melhorias.py
+  - evidencia: rodadas/2026-11-07_135318/relatorio.md:11
+  - mudanca: Detectar quando o tempo de desenho é 0 s e interpretar como cache. Nesse caso, não reavaliar o desenho com o modelo e prosseguir diretamente para executar o próximo passo pendente da feature, economizando tempo e chamadas de modelo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o desenho da feature vem de cache (N s), pular a reavaliação do
+  - categoria: Script
+- **M592**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:428-429 ja termina com FIM quando o log nao tem falha, e com objetivo de aviso o NO_FAILURE e proposital (linha 434) e a busca 3i usa as palavras do aviso (issues.py:80-100); pular quebraria os avisos.): Pular a busca de issues parecidas quando o analista dá NO_FAILURE por unanimidade, porque não há falha para buscar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_145021 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-07_145021/relatorio.md:8
+  - mudanca: Adicionar uma verificação após a classificação: se todos os modelos retornam NO_FAILURE, pular a etapa 3i de busca de issues parecidas e gravar no relatório que a busca foi pulada por ausência de falha.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:pular a busca de issues parecidas quando o analista dá no_failure por 
+  - categoria: Script
+- **M593**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M583 - Mesmo alerta de desenho a 0 s vindo de cache da M583; alem disso feature.py:209 ja refaz o desenho quando problems() acha divergencia com a base.): Quando o desenho da feature leva 0 s, alertar que o desenho veio de cache e pode estar desatualizado em relação à base atual.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_145021 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-07_145021/relatorio.md:11
+  - mudanca: No feature.py, quando o tempo de desenho é 0 s, gravar no relatório um alerta: 'Desenho veio de cache/estado anterior. Verificar se a base mudou desde o desenho.' Isso ajuda a diagnosticar falhas de passos que podem vir de desenho desatualizado.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o desenho da feature leva N s, alertar que o desenho veio de ca
+  - categoria: Script
+- **M595**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - mesmo pedido da M574 - no objetivo fps a rodada nao deve acabar por NO_FAILURE (etapas/auto.sh:426), e a meta de fps ja encerra em :425-427.): Quando o objetivo é fps e o analista dá NO_FAILURE por unanimidade, a rodada deve terminar ou ir para benchmark de fps, e não começar uma feature.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:7
+  - mudanca: Adicionar uma checagem que, quando o objetivo for fps e o analista der NO_FAILURE por unanimidade, encerre a rodada ou inicie um benchmark de fps em vez de iniciar uma feature.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o objetivo é fps e o analista dá no_failure por unanimidade, a 
+  - categoria: Script
+- **M598**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - lib/experimentos.sh:272-296 ja tenta cada gerador do nivel para o mesmo passo e ainda repete o mesmo modelo com o erro (g e gr); na rodada citada so havia o Opus no nivel 3; feature.py nao e o arquivo.): Quando um passo da feature falha com 'patch não aplicou', a rodada deve tentar o mesmo passo com um segundo modelo antes de terminar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:16
+  - mudanca: Quando um passo falha por não aplicar, tentar o mesmo passo com um segundo modelo na mesma rodada antes de encerrar, em vez de esperar a rodada seguinte.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um passo da feature falha com 'patch não aplicou', a rodada dev
+  - categoria: Script
+- **M601**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - feature.py:207-209 (design) ja devolve 0 sem chamar o modelo quando features/estado/<id>.md tem desenho sem problemas; os 477 s foram um desenho novo (features/estado/388.md existe).): Cachear o desenho da feature e reutilizar quando a mesma feature não mudou entre rodadas, evitando repetir o desenho que demorou 477 s.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:11
+  - mudanca: Salvar um hash da descrição da feature e o artefato do desenho. Na próxima rodada, se o hash for idêntico, copiar o artefato em vez de gerar novo desenho, registrando que o desenho foi reutilizado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o desenho da feature e reutilizar quando a mesma feature não m
+  - categoria: Script
+- **M603**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Um desenho do Opus de 477 s e normal (rodadas/2026-11-07_152750/relatorio.md:10-11, 12 passos) e abortar aos 300 s deixaria a feature sem desenho; o fim ja tem limite no ask_claude.): Impor limite de tempo para o desenho da feature (ex.: 300 s); se exceder, abortar a rodada e registrar o motivo, evitando esperas longas sem progresso.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:11
+  - mudanca: Inserir checagem de tempo ao iniciar o desenho. Se o tempo ultrapassar o limite configurável, interromper o desenho, marcar a rodada como falha com mensagem e pular as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tempo para o desenho da feature (ex.: N s); se exceder
+  - categoria: Script
+- **M604**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - SEM PROVA e projeto - validate_step.py:11-12 e LICOES.md:434 dizem que e dica de outro emulador que so o jogo prova, e etapas/auto.sh:704-720 (M227) ja manda a busca em src/ para os SEM PROVA sobre objetos do runtime.): Quando o revisor 4v diz SEM PROVA (não PROBLEMA), o pipeline deve pedir medição adicional ou revisão do plano antes de chamar os geradores.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:20
+  - mudanca: Adicionar uma verificação no fluxo que distingue SEM PROVA de PROBLEMA. Quando SEM PROVA, bloquear os geradores e exigir uma medição específica que prove a hipótese ou uma revisão do plano com prova. Atualmente o pipeline trata SEM PROVA como aprovação condicional e chama os geradores mesmo sem prova.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o revisor Nv diz sem prova (não problema), o pipeline deve pedi
+  - categoria: Script
+- **M606**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M539 - A mesma contagem de tentativas das ultimas 24 h de M539; pr_relatorio.py e o relatorio de PR, nao o cabecalho da rodada (que sai de lib/historico.sh).): O relatório deve mostrar no cabeçalho quantas tentativas anteriores houve para esta falha específica (classe + resumo) nas últimas 24 horas.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:5
+  - mudanca: Adicionar uma consulta no histórico que conta tentativas com a mesma classe (GUEST_HANG) e resumo similar nas últimas 24 horas. Gravar essa contagem no cabeçalho do relatório, junto com o total acumulado. Isso permite diagnosticar loops de rodadas redundantes e decidir quando parar ou mudar de estratégia.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve mostrar no cabeçalho quantas tentativas anteriores ho
+  - categoria: Script
+- **M607**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - sistema_ios.py so le o syslog e o jetsam do iPhone, nao aplica inis; os inis e o pre-voo estao em lib/jogar.sh:671-675 e etapas/auto.sh:107, e a mudanca (ler os inis no aparelho e reaplicar) nao tem teste nem evidencia de que o ini nao persistiu.): Quando a espera antes do jogo excede 120s, validar se os arquivos de configuração (inis) foram aplicados corretamente antes de continuar a espera.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: sistema_ios.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:4
+  - mudanca: Adicionar uma validação dos arquivos ini após 120s de espera. Ler os inis no dispositivo e comparar com os esperados. Se divergir, re-aplicar os inis e reiniciar a contagem. Se após 2 re-aplicações os inis ainda não persistem, abortar a rodada com erro de configuração. Isso evita esperas de 217s por causa de inis que não foram aplicados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando a espera antes do jogo excede Ns, validar se os arquivos de con
+  - categoria: Script
+- **M609**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M604 - Mesma regra de bloquear os geradores no SEM PROVA do 4v da M604; o arquivo decidir.py e errado (so trata MELHORIAS-DECIDIR.md) e etapas/auto.sh:711-725 ja trata o SEM PROVA com busca em src/ (M227).): Não chamar os geradores da etapa 7 quando o revisor 4v diz SEM PROVA no plano, porque as medidas não provam a hipótese.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:20
+  - mudanca: Quando o revisor 4v retorna SEM PROVA, bloquear a chamada dos geradores da etapa 7. Pedir medição adicional ou revisão do plano antes de prosseguir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não chamar os geradores da etapa N quando o revisor Nv diz sem prova n
+  - categoria: Script
+- **M610**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M229 - a checagem 8n (build_names.py, etapas/auto.sh:1007-1012) precisa do build.txt, entao mover antes do 7v exige compilar o patch antes, que e a mudanca da M229; review_patch.py nao contem a checagem.): Checar os nomes usados no patch (etapa 8n) antes da revisão 7v, para recusar antes um patch que não compila por nome que não existe.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
+  - mudanca: Mover a checagem de nomes (8n) para antes da revisão 7v. Se o patch usa nomes que não existem no código, recusar imediatamente e pedir ao gerador para revisar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:checar os nomes usados no patch (etapa Nn) antes da revisão Nv, para r
+  - categoria: Script
+- **M612**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:921-940 ja reenvia a objecao do 7v ao mesmo gerador e confere o patch revisto; a objecao ja entra no diario (diario_junta) que o proximo gerador le; passar a objecao entre geradores pede mudar auto.sh, que a entrada nao lista.): Mandar ao gerador seguinte a objeção específica do revisor 7v sobre os passos omitidos, para não repetir o mesmo erro.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:24
+  - mudanca: Incluir no prompt de cada gerador as objeções do revisor 7v dos patches anteriores da mesma rodada, listando quais passos do plano foram omitidos.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:mandar ao gerador seguinte a objeção específica do revisor Nv sobre os
+  - categoria: Script
+- **M614**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - classify.py:226-231 (M424) trata LOADING_STUCK como falha do jogo medida por travamento.py, e etapas/auto.sh:~560 mantem a rodada para o 6b escrever probe; encerrar a rodada contraria isso (M528 pede o mesmo e tambem esta errada).): O pipeline deve terminar a rodada quando o analista dá LOADING_STUCK por unanimidade, porque esta é uma falha de laboratório e não do runtime.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_190723 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_190723/relatorio.md:7
+  - mudanca: Adicionar uma verificação que encerra a rodada imediatamente quando a classificação é LOADING_STUCK com unanimidade (3 de 3 modelos). Não chamar o planejador nem os geradores. Gravar no relatório que a falha é do laboratório.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve terminar a rodada quando o analista dá loading_stuck p
+  - categoria: Script
+- **M615**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Mesma premissa errada de M464 e M520 - pular o 4b e os geradores com 0 condicoes joga fora os valores da etapa 6 (etapas/auto.sh:597-601, 673-676); investigate.py nao decide isso.): O pipeline deve pular o replanejamento 4b e os geradores quando a investigação retorna 0 condições e faltam: nada.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_190723 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-07_190723/relatorio.md:10
+  - mudanca: Tratar o campo 'faltam:' vazio como 'nada'. Quando a investigação retorna 0 condições E faltam está vazio, pular as etapas 5b, 6, 6b, 6d e 4b. Gravar no relatório que não há dado novo para o plano usar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve pular o replanejamento Nb e os geradores quando a inve
+  - categoria: Script
+- **M617**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/patch-teste.sh:96,134 ja compila o teste novo e grava 'nota - o teste novo nao compila'; um teste ruim e falha do testador e nao deve derrubar um patch que o jogo (etapa 9) decide; write_test.py nao roda o build.): O pipeline deve validar se o teste novo compila antes de rodar o jogo, e desistir do patch se o teste não compila.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_190723 (macos)
+  - arquivo: write_test.py
+  - evidencia: rodadas-switch2/2026-11-07_190723/relatorio.md:21
+  - mudanca: Adicionar uma verificação de compilação do teste novo antes da etapa 9. Se o teste não compila, marcar o patch como inválido e não rodar o jogo. Gravar o erro de compilação no relatório.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve validar se o teste novo compila antes de rodar o jogo,
+  - categoria: Script
+- **M618**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M497 - Mesma ideia de M497 (parar depois de N rodadas da mesma falha); etapas/auto.sh:20 ja tem teto de 50 rodadas no modo ate corrigir e auto.sh:1274 para depois de 3 sem patch; memoria.py nao e onde a rodada comeca.): O histórico deve parar a rodada depois de 50 tentativas da mesma falha com a mesma classe, em vez de continuar a gerar planos e patches.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_190723 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-07_190723/relatorio.md:5
+  - mudanca: Adicionar uma verificação no início da rodada que conta as tentativas da mesma falha (classe + resumo) nas últimas 24 horas. Se mais de 50, terminar a rodada e marcar como não resolvível. Gravar no relatório o número de tentativas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve parar a rodada depois de N tentativas da mesma falha 
+  - categoria: Script
+- **M620**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - O desenho e o contrario - etapas/auto.sh:606-608 diz que sem diagnostico para a classe a 6 fica de fora e a 6b e a 6d medem (escrevem uma probe nova, GUEST_HANG); snx-etapas.sh nao tem mais a logica.): A etapa 6b e 6d devem ser puladas quando nenhum diagnóstico em probes/ cita a classe da falha.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_194824 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-07_194824/relatorio.md:11
+  - mudanca: Corrigir a lógica no snx-etapas.sh que decide sobre 6b e 6d. Se a etapa 6 diz que nenhum diagnóstico cita a classe, pular também 6b e 6d, pois não há probe relevante para medir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa Nb e Nd devem ser puladas quando nenhum diagnóstico em probes/
+  - categoria: Script
+- **M621**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - a premissa de que LOADING_STUCK e so de laboratorio nao e provada (classify.py:226-231 o gera da regra de travamento do guest, que pode ser do runtime) e issues.py:190 ja filtra por pontuacao minima e palavra rara.): O pipeline deve pular a busca de issues parecidas (etapa 3i) quando o analista dá LOADING_STUCK, porque não há falha do runtime para buscar.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_200658 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-07_200658/relatorio.md:8
+  - mudanca: Adicionar uma verificação antes da etapa 3i que pula a busca de issues quando a classificação é LOADING_STUCK. Esta falha é de laboratório e as issues buscadas não são relevantes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o pipeline deve pular a busca de issues parecidas (etapa Ni) quando o 
+  - categoria: Script
+- **M624**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M497 - Mesma ideia de M497 e M618; decidir.py e a ferramenta do menu 'Decidir melhorias' (decidir.py:1-12), nao tem funcao que inicia a rodada.): Abort a rodada se o histórico já contém mais de 100 tentativas da mesma falha, registrando motivo "muitas tentativas".
+  - data: 2026-11-07
+  - rodada: 2026-11-07_222856 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_222856/relatorio.md:5
+  - mudanca: Adicionar, no início da função que inicia a rodada, uma verificação do contador de tentativas para a combinação (classe, resumo). Se o valor exceder 100, definir o veredito como FIM e gravar no relatório a razão. Inserir a contagem no registro de histórico para que a condição seja avaliada antes de qualquer passo posterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abort a rodada se o histórico já contém mais de N tentativas da mesma 
+  - categoria: Script
+- **M635**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - A M224 ja esta feita em MELHORIAS-FEITAS.md:1422 (commit 81892e8) e o pipeline nunca edita arquivo .md.): a documentacao ficou desatualizada: M224 is still marked "aberta"
+  - data: 2026-11-09
+  - rodada: nenhuma (aplica_melhoria.py, depois da M224)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit 81892e8, da M224
+  - mudanca: M224 is still marked "aberta"
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M224:MELHORIAS.md
+  - categoria: Script
+- **M402**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - duplicada da M397 - a propria decisao diz que e o mesmo orcamento UMA da M397 (vk_uma_budget em memory.c, hoje so Android); fazer junto.): em GPU UMA, orcamento no quinhao da GPU na memoria
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:232, src/nx/gpu/vk/device.c:926
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md#5 (Eglantine 39b9892)
+  - mudanca: Meio dia. A teoria game-A-ios-vma-block-64 mede a outra metade (blocos de 64 MiB).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-402
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: meio dia, junto com a M397 (o mesmo orcamento UMA). Ver o resultado da teoria game-A-ios-vma-block-64 antes.
+- **M643**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - base_main.sh nao checa a VPN (a checagem e ios_vpn em lib/jogar.sh:457-474), e o pre-voo de etapas/auto.sh:107-148 ja para antes das rodadas; em rodadas-ios/2026-11-09_140604 a VPN caiu depois do pre-voo, e M524 cobre a ideia.): Fazer a checagem do LocalDevVPN antes de criar o diretório e o cabeçalho da rodada, para não abrir um relatório nem consumir um slot de rodada quando a condição de lab já falta de antemão.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:1
+  - mudanca: Mover o pré-flight da VPN para antes da inicialização da rodada, abortando sem criar arquivos de run quando o VPN estiver fora.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:fazer a checagem do localdevvpn antes de criar o diretório e o cabeçal
+  - categoria: Script
+- **M645**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/auto.sh:214 e :284 ja gravam no PAROU a conferencia do iPhone e o .parou, e a rodada do exemplo parou 2 s depois de comecar, entao esperar mais nao ajuda; etapas/jogo.sh nao tem esse trecho.): A etapa 1 deve dar uma margem curta de espera e conferir se o autorun realmente rodou antes de declarar PAROU, para distinguir 'log ainda não chegou' de 'dispositivo/sessão fora do ar'.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:3
+  - mudanca: Na etapa 1, após marcar o ponto de partida do log, aguardar alguns segundos re-checando o arquivo antes de julgar 'sem log novo', e gravar no PAROU se o processo do jogo chegou a iniciar.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a etapa N deve dar uma margem curta de espera e conferir se o autorun 
+  - categoria: Script
+- **M647**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o pre-voo ja existe (etapas/auto.sh:107-150, confere_iphone em :214 e rodada_nova_sem_log em lib/historico.sh:60), e base_main.sh so atualiza worktrees e nao cria a rodada.): Antes de criar o diretório e o cabeçalho da rodada, validar que a etapa 1 consegue obter um log novo (dispositivo alcançável, pasta gravável), para não abrir um relatório vazio que parou no primeiro segundo.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_142602 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-09_142602/relatorio.md:1
+  - mudanca: No início de base_main.sh, checar os pré-requisitos do log (pasta existe, dispositivo conectado) antes de instanciar a rodada; se faltarem, abortar sem consumir um slot nem escrever cabeçalho.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:antes de criar o diretório e o cabeçalho da rodada, validar que a etap
+  - categoria: Script
+- **M670**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - etapas/patch-teste.sh:185,186,196 contam os testes (ctest -N) em $TOOLS/build/macos antes do build; no $TESTE essa arvore ainda nao tem o teste do patch e um filtro com 0 testes rodaria todos, entao a mudanca nao melhora e a funcao conta_testes nao existe.): conta_testes conta os testes na mesma arvore em que roda ($TESTE)
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje conta_testes (patch-teste.sh:175,176,186) conta em TOOLS e roda em TESTE. Com a mudanca, conta com $TESTE.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-670
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+- **M676**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - Nao existem funcoes ler, objetivo, dicas, revisao ou para_fora para mover - so read() proprios (review_patch.py:21, validate_step.py:21, write_test.py:17); gen_patch.py:310 e :393 montam user e oc_user separados, e quando SNX_FILTRA_JOGO=1 o SNX_REVISAO entra uma vez em oc_user.): ler, objetivo, dicas, revisao e para_fora ficam em oc.py, e o gen_patch.py le o SNX_REVISAO uma vez
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Os helpers ler, objetivo, dicas, revisao e para_fora vao para oc.py. gen_patch.py passa a usar eles, e o SNX_REVISAO nao entra mais duas vezes com SNX_FILTRA_JOGO=1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-676
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+- **M685**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - a entrada so lista linhas do commit f46b1ee sem dizer o que esta velho, e os comentarios achados (lib/jogar.sh:5 recompile-macos.sh, lib/jogar.sh:894, etapas/medir.sh:215) ainda batem com o codigo; o modelo teria de adivinhar.): comentarios velhos no jogar.sh, jogo.sh e medir.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, etapas/jogo.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir jogar.sh:4,872-874, jogo.sh:151 (o README:26 diz outra coisa) e medir.sh:216.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-685
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+- **M692**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - issues.py:97 usa target em query() ('q += words(target) + ["fps", ...]'), entao o parametro nao e sem uso.): issues.py: o target sem uso do query
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: issues.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/D-patch-codebase.md#1 (linhas do commit f46b1ee)
+  - mudanca: query(run, target) em issues.py:67 nao usa target. Tirar o parametro e conferir quem chama.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-692
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
