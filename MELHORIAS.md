@@ -1816,6 +1816,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: quando o roteiro tem script= em frames (Nf), calcular o último frame dividido pelo fps_limit da execução, mais 20 s, e usar esse valor como secs se ele for maior. Manter o limite de 300 s do Switch 2.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:com um roteiro, a execução deve durar o tempo do roteiro
+  - prioridade: alta
   - categoria: Script
 - **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
   - data: 2026-11-10
@@ -1861,4 +1862,5 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler a média e o desvio de cada captura. Se 10 capturas seguidas, depois do primeiro frame com conteúdo, têm média acima de 240 ou abaixo de 15 e desvio baixo, gravar a falha "image wrong" com a faixa das capturas. Não contar as capturas antes do primeiro frame com conteúdo (o boot é preto).
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
+  - prioridade: alta
   - categoria: Script
