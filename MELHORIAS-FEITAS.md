@@ -2560,3 +2560,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:quando a base muda, o pipeline deve portar as probes que deixam de aplicar
   - categoria: Script
+- **M696**, feita (commit bf644ab, pelo pipeline): Com um roteiro, a execução de um jogo deve durar o tempo do roteiro, porque o roteiro do game-B vai até o frame 2804 e a passada roda só 60 s.
+  - data: 2026-11-10
+  - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50
+  - arquivo: lib/jogar.sh (jogar_local, o secs e o --script), roteiros/title-id-C.ini
+  - evidencia: o roteiro tem 109 apertos do frame 727 ao 2804. A 15 fps são cerca de 187 s e mais uns 10 s de boot. Em 60 s o jogo chega a uns 800 frames, então só os 3 primeiros apertos rodam.
+  - mudanca: quando o roteiro tem script= em frames (Nf), calcular o último frame dividido pelo fps_limit da execução, mais 20 s, e usar esse valor como secs se ele for maior. Manter o limite de 300 s do Switch 2.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:com um roteiro, a execução deve durar o tempo do roteiro
+  - prioridade: alta
+  - categoria: Script

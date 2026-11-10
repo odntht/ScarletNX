@@ -1783,16 +1783,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M696**, aberta: Com um roteiro, a execução de um jogo deve durar o tempo do roteiro, porque o roteiro do game-B vai até o frame 2804 e a passada roda só 60 s.
-  - data: 2026-11-10
-  - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50
-  - arquivo: lib/jogar.sh (jogar_local, o secs e o --script), roteiros/title-id-C.ini
-  - evidencia: o roteiro tem 109 apertos do frame 727 ao 2804. A 15 fps são cerca de 187 s e mais uns 10 s de boot. Em 60 s o jogo chega a uns 800 frames, então só os 3 primeiros apertos rodam.
-  - mudanca: quando o roteiro tem script= em frames (Nf), calcular o último frame dividido pelo fps_limit da execução, mais 20 s, e usar esse valor como secs se ele for maior. Manter o limite de 300 s do Switch 2.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:com um roteiro, a execução deve durar o tempo do roteiro
-  - prioridade: alta
-  - categoria: Script
 - **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
   - data: 2026-11-10
   - rodada: 2026-11-10_165220 (macos)
@@ -1832,13 +1822,14 @@ sai na proxima vez que ele marca uma.
 - **M697**, aberta: O resumo da etapa 2 deve tratar como falha uma imagem quase toda branca ou preta por muitas capturas seguidas, porque a passada do game-B deu "no failure logged" com a tela branca.
   - data: 2026-11-10
   - rodada: a passada exploratória do Switch 2 no macOS de 2026-11-10 16:50 (sw2-macos 99fc15a1e)
-  - arquivo: travamento.py ou um script novo da etapa 2, as capturas shot_NNNN.ppm da execução
+  - arquivo: travamento.py, etapas/log-scan.sh (antes: travamento.py ou um script novo da etapa 2, as capturas shot_NNNN.ppm da execução)
   - evidencia: o Fernando viu a cena quase toda branca numa janela (MELHORIAS M640). A etapa 2 deu "no failure logged", o analista deu NO_FAILURE, e a rodada foi para a feature #388, que não tem relação.
   - mudanca: ler a média e o desvio de cada captura. Se 10 capturas seguidas, depois do primeiro frame com conteúdo, têm média acima de 240 ou abaixo de 15 e desvio baixo, gravar a falha "image wrong" com a faixa das capturas. Não contar as capturas antes do primeiro frame com conteúdo (o boot é preto).
   - origem: sessao do Claude Code (nukualofa)
   - chave: modelo:o resumo deve tratar como falha uma imagem quase toda branca ou preta
   - prioridade: alta
   - categoria: Script
+  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
 - **M699**, aberta: Uma passada que termina ou morre deve matar os subshells e os processos que ela abriu em segundo plano, porque 8 subshells de um teste de teoria ficaram vivos por 27 h com o PPID 1.
   - data: 2026-11-10
   - rodada: nenhuma (sessão do Claude Code, 2026-11-10 18:30)
@@ -1849,6 +1840,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:uma passada que termina deve matar os subshells que abriu
   - prioridade: alta
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the trap at `snx-etapas.sh:8` never runs on the path in the entry. `lib/menu.sh:167` and `etapas/teoria.sh:301-302` replace it, so the change does nothing for the entry. The other reviewer's process-group point is only partly right. The bigger problem is that the trap gets overwritten. 1. *)
 - **M701**, aberta: Portar a probe fs-reads para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-10
   - rodada: nenhuma (porta_probes.py)
