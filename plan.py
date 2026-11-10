@@ -667,6 +667,16 @@ user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
        ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
         % (tried[:3000] or "none", json.dumps(compact(scan), ensure_ascii=False), json.dumps(analysis, ensure_ascii=False),
            "\n".join("%s: %s" % kv for kv in ids.items()), "\n\n".join(blocks)))
+# the regression of the goal warning (lib/historico.sh, "regressao" in scan.json): the last base without the warning,
+# the first base with it, and the commits between them, so the plan starts from a known regression
+_reg = scan.get("regressao") if goal == "aviso" else None
+if isinstance(_reg, dict) and _reg.get("ultima_sem") and _reg.get("primeira_com"):
+    SYSTEM += ("\n- THE REGRESSION gives the last base without the goal warning, the first base with it, and the commits "
+               "between them. Start the hypothesis from a change of those commits that can make the warning print.")
+    user += ("\n\nTHE REGRESSION: the warning is not in the log of run %s (base %s), and it is in the log of run %s "
+             "(base %s). The commits between the two bases (git log %s..%s):\n%s" % (
+                 _reg.get("rodada_sem"), _reg["ultima_sem"], _reg.get("rodada_com"), _reg["primeira_com"],
+                 _reg["ultima_sem"], _reg["primeira_com"], _reg.get("commits") or "none (not in this repository)"))
 if earlier:
     user += "\n\nEarlier plans for this failure (the newest last):\n" + "\n".join(
         "run %s: places %s. Hypothesis: %s Evidence: %s. Verdict: IGUAL (the game showed the same failure in a later run)" % (

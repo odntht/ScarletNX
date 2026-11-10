@@ -197,6 +197,57 @@ historico() {
         # o "|| :": sem fatos.txt o cat falha, e o grupo inteiro falhava, sem o mv (2026-10-30)
         { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt" 2>/dev/null || :; } > "$RUN/fatos.tmp" && mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
     fi
+    # a regressao de um aviso: as runs antigas do mesmo jogo e da mesma plataforma, com qualquer alvo, cada uma com o
+    # commit da base (o "build" do scan.json) e se o aviso esta no jogo.log. Da mais nova para a mais antiga: a ultima
+    # base sem o aviso e a primeira base com ele vao para o scan.json ("regressao"), com o git log curto entre as duas,
+    # e o plan.py as poe no prompt. O filtro do alvo.txt de cima nao serve aqui: toda run que ele deixa ja tinha o aviso
+    if [ -n "$alvo_agora" ]; then
+        local reg
+        reg=$(python3 -I - "$RUN" "$alvo_agora" "$idnow" "$TARGET" "$SRC" $(ls -1dt "$RODADAS"/*/ | sed 1d) <<'PY'
+import json, os, re, subprocess, sys
+run, alvo, gid, plat, src = sys.argv[1:6]
+parts = alvo.split()
+def tem(log):  # the match of etapas/auto.sh on the whole warning (alvo.txt)
+    for l in open(log, encoding="utf-8", errors="replace"):
+        if (alvo in l) if len(parts) != 3 or len(parts[2]) >= 6 else \
+                re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l):
+            return True
+    return False
+def base(d):  # "ScarletNX detached 88ba927, committed ...": the commit of the build
+    try:
+        m = re.search(r"ScarletNX \S+ ([0-9a-f]{7,40})\b", json.load(open(os.path.join(d, "scan.json"))).get("build") or "")
+    except (OSError, ValueError):
+        return None
+    return m.group(1) if m else None
+com, rcom, sem, rsem = base(run), os.path.basename(run), None, None
+for d in [x.rstrip("/") for x in sys.argv[6:]] if com else []:
+    log = os.path.join(d, "jogo.log")
+    if not os.path.isfile(log):
+        continue
+    m = re.search(r"0[14][0-9A-F]{11}000", open(log, encoding="utf-8", errors="replace").read())
+    pf = os.path.join(d, "plataforma.txt")
+    if not m or m.group(0) != gid or (open(pf).read().strip() != plat if os.path.exists(pf) else plat == "sim"):
+        continue
+    b = base(d)
+    if not b:
+        continue
+    if tem(log):
+        com, rcom = b, os.path.basename(d)
+    else:
+        sem, rsem = b, os.path.basename(d)
+        break
+if sem and sem != com:
+    r = subprocess.run(["git", "-C", src, "log", "--oneline", "-30", "%s..%s" % (sem, com)], capture_output=True, text=True)
+    scan = json.load(open(os.path.join(run, "scan.json")))
+    scan["regressao"] = {"ultima_sem": sem, "rodada_sem": rsem, "primeira_com": com, "rodada_com": rcom,
+                         "commits": r.stdout.strip() if r.returncode == 0 else ""}
+    json.dump(scan, open(os.path.join(run, "scan.json"), "w"), ensure_ascii=False)
+    print("a ultima base sem o aviso e %s (%s), a primeira com ele e %s (%s), %d commit(s) entre as duas" % (
+        sem, rsem, com, rcom, len(r.stdout.split("\n")) if r.returncode == 0 and r.stdout.strip() else 0))
+PY
+)
+        [ -n "$reg" ] && rel "historico: $reg (regressao no scan.json)"
+    fi
     : > "$RUN/.historico"
 }
 # ajusta_contexto DIFF SRC: DIFF aplica em SRC com uma linha de contexto (git apply -C1), e nao com o contexto todo.
