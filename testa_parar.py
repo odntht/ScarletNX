@@ -48,6 +48,9 @@ def falha(msg, saida):
 
 
 tmp = tempfile.mkdtemp()
+# a pass that runs this test (option 10 of the menu) exports its own PARAR_ARQ, and then parar_vigia starts no reader
+for k in ("PARAR_ARQ", "PARAR_PID"):
+    os.environ.pop(k, None)
 pid, fd = pty.fork()
 if pid == 0:
     os.execv("/bin/bash", ["/bin/bash", "-c", SCRIPT, "bash", HERE, tmp])
