@@ -23,6 +23,7 @@ etapa_auto() {
     if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+C."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
+    local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
     local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
     : > "$acum"
     # a passada parte da main de agora com os patches aceitos por cima (aceitos_diff, Fernando, 2026-10-31)
@@ -383,9 +384,13 @@ EOF
             printf '%s\n' "$fpsm" > "$RUN/fps-antes.txt"
             printf '%s\n' "$fpsd" > "$RUN/fps-desvio.txt"
             rel "objetivo ($TARGET): subir o fps (media $fpsm fps, desvio $fpsd, sem o patch, sem limite de fps)"
-            # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba
-            if [ -n "${SNX_FPS_ALVO:-}" ] && awk -v f="$fpsm" -v a="$SNX_FPS_ALVO" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
-                rel "FIM: o jogo roda a $fpsm fps (media), na meta de $SNX_FPS_ALVO fps."; exit 0
+            # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba. A meta do jogo nesta plataforma vem antes, de
+            # fps-alvo/<id>-<alvo>.txt (um numero, como 30 ou 60), com o mesmo nome dos desistidos/ (M258)
+            local fpsa=""
+            [ -s "$HERE/fps-alvo/$gid-$TARGET.txt" ] && fpsa=$(grep -m1 -oE '^[0-9]+(\.[0-9]+)?' "$HERE/fps-alvo/$gid-$TARGET.txt")
+            fpsa=${fpsa:-${SNX_FPS_ALVO:-}}
+            if [ -n "$fpsa" ] && awk -v f="$fpsm" -v a="$fpsa" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
+                rel "FIM: o jogo roda a $fpsm fps (media), na meta de $fpsa fps."; exit 0
             fi
             # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
         elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
@@ -1105,6 +1110,10 @@ EOF
     fi
     if [ $status -eq 4 ]; then falhas=$((falhas + 1)); else falhas=0; fi
     RUN=$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -1); RUN=${RUN%/}
+    # M258: o objetivo fps nao tem falha para corrigir, e o modo ate corrigir repetia a mesma rodada sem fim. A conta fica
+    # aqui, fora do subshell da rodada: um patch aceito ou outro objetivo a zera
+    if [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" != fps ] || [ $status -eq 2 ]; then fps_sem=0
+    elif [ $status -eq 4 ]; then fps_sem=$((fps_sem + 1)); fi
     # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
     [ $status -eq 4 ] && [ -n "$RUN" ] && [ -s "$RUN/plano-novo.txt" ] && falhas=$((falhas - 1))
     # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
@@ -1125,6 +1134,12 @@ EOF
         [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
             rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
 
+    fi
+    # depois de SNX_FPS_RODADAS (3) rodadas de fps seguidas sem patch aceito, a passada deste jogo acaba (status 0), e o
+    # testar-macos.sh passa ao jogo seguinte, em vez de outra rodada igual
+    if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ]; then
+        rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
+        status=0
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
     if [ $status -eq 2 ]; then
