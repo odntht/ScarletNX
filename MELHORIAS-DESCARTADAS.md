@@ -1552,3 +1552,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:as verificações de pré-condição do planejador (precisa_ollama, memoria
   - categoria: Script
+- **M471**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: etapas/auto.sh already does this, not decidir.py. Line 496 now writes the text of each check problem on the "4. plano" line. Step 4r (lines 506-516) sends the plan back to the planner with the problem): Quando um plano tem '2 problemas na checagem' na etapa 4, mostrar o texto dos problemas e não continuar para investigação sem resolver.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030020 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-07_030020/relatorio.md:9
+  - mudanca: Adicionar uma verificação após a etapa 4 que para a rodada se o número de problemas na checagem for maior que 0. O relatório deve mostrar o texto completo dos problemas para diagnóstico.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um plano tem 'N problemas na checagem' na etapa N, mostrar o te
+  - categoria: Script
