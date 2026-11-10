@@ -1941,3 +1941,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando o revisor Nv diz problema com uma objeção específica sobre a ló
   - categoria: Script
+- **M455**, feita (commit a8a6b29, pelo pipeline): Pular a etapa de investigação quando não há condições faltantes.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_021751 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios-switch2/2026-11-07_021751/relatorio.md:15
+  - mudanca: Modificar investigate.py para analisar a lista de faltas; se a lista for vazia, registrar "faltam: nada" e abortar a etapa, passando diretamente para o planejamento sem criar arquivos de investigação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:pular a etapa de investigação quando não há condições faltantes.
+  - categoria: Script
