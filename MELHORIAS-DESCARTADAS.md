@@ -1580,3 +1580,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:a linha proxima deve dizer que só N gerador foi chamado quando o relat
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. It adds only comment lines to `decidir.py:12-15` and leaves the PROXIMA line exactly as it was. The other reviewer's defect is real. I checked it against the folder: 1. The diff changes no executable code. It adds three comment lines and changes "and")
+- **M477**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for a column that shows if the app was recompiled between tries, and no file in this folder records that. The history lines in `relatorio.md` are free text, not a table, so no file show): O histórico deve agrupar as 28 tentativas por commit da base ou por plano usado, porque 28 tentativas em 15 minutos sugerem rodadas que não mudaram a base entre si.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_031550 (macos)
+  - arquivo: lib/historico.sh, etapas/auto.sh (antes: memoria.py)
+  - evidencia: rodadas-switch2/2026-11-07_031550/relatorio.md:5
+  - mudanca: Modificar o histórico para mostrar quantas tentativas distintas houve (por commit da base ou por hash do plano) em vez de contar todas as runs. Adicionar uma coluna que indica se o app foi recompilado entre as tentativas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve agrupar as N tentativas por commit da base ou por pla
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:191`. O `sed` novo do `HIST_BASE` espera uma vírgula logo depois do hash, mas o cabeçalho que o `diario_junta` escreve fecha com parêntese. Por isso a contagem por commit da base sai 0 numa rodada normal. 1. **O defeito do outro revisor é real.** Só o número da linha está)
