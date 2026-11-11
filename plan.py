@@ -57,6 +57,17 @@ def refuted_lines(tried):
     return out
 
 
+def igual_files(tried):
+    """M703/M807 (2026-11-11): the files of the "where:" lines of the IGUAL patches (tentativas.txt), with how many
+    patches touched each. The Switch 2 game's am and hid places came back to the top of the plan after 5 IGUAL."""
+    out = {}
+    for block in re.split(r"(?m)^(?=## )", tried or ""):
+        if re.match(r"## [^\n]*: IGUAL", block):
+            for f in set(re.findall(r"(?m)^where: ([^:\s]+):\d+", block)):
+                out[f] = out.get(f, 0) + 1
+    return out
+
+
 def holds_refuted(x, src, refuted):
     """The first line of place x (file, first, last) that an IGUAL patch removed, or None."""
     try:
@@ -116,6 +127,9 @@ if sys.argv[1:] == ["--self-test"]:
     assert _ih[0] == "src/nx/hle/services/am.c" and "nn_am_service_ISelfController_" in _ihl[_ih[1] - 1], _ih
     assert _ih[1] < _ih[2] <= _ih[1] + 119, _ih
     assert iface_handlers(_src, "nn::none::INothing") is None
+    _ig = igual_files("## 1, a: IGUAL: x\nwhere: src/a.c:3, in f()\nwhere: src/a.c:9, in g()\n## 2, b: MUDOU: y\n"
+                      "where: src/a.c:3, in f()\n## 3, c: IGUAL: z\nwhere: src/a.c:4, in f()\nwhere: src/b.c:1, in h()\n")
+    assert _ig == {"src/a.c": 2, "src/b.c": 1}, _ig
     print("self-test OK")
     sys.exit(0)
 
@@ -299,7 +313,13 @@ for _l in log:
     if _m:
         _und.setdefault(_m.group(1), []).append(_m.group(2))
         _und[_m.group(1)] = _und.pop(_m.group(1))  # the newest goes to the end
+_tp = os.path.join(run, "tentativas.txt")
+_igual = igual_files(open(_tp, encoding="utf-8", errors="replace").read() if os.path.exists(_tp) else "")
 for _iface in list(_und)[::-1][:3]:
+    # M703/M807: an interface whose handlers 2 IGUAL patches changed is not the cause
+    _h0 = iface_handlers(src, _iface)
+    if _h0 and _igual.get(_h0[0], 0) >= 2:
+        continue
     _cmds = ", ".join(dict.fromkeys(_und[_iface]))
     _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^interface %s( |\{)" % re.escape(_iface), "--", "src/*.swipc",
                          "src/**/*.swipc"], capture_output=True, text=True)
@@ -758,6 +778,16 @@ if _und:
     user += ("\n\nThe game sent commands that the runtime did not declare ([undeclared] lines of the log), with the "
              "interface that received each: %s. Plan for these commands, not for a command the log does not show.\n" %
              "; ".join("%s: %s" % (k, ", ".join(dict.fromkeys(v))) for k, v in _und.items()))
+# M808 (2026-11-11): what the captures of an image failure show, as text (imagem.py grid, referencia.py facts). The
+# planner reads no image, and the white 3D scene with its UI over it read as "the game draws nothing"
+if scan.get("outcome") in ("image wrong", "image differs"):
+    _im, _rf = scan.get("image") or {}, scan.get("referencia") or {}
+    if _im.get("grid"):
+        user += ("\n\nThe capture in the middle of the failure (%s to %s), as a 4x4 grid row by row (w: almost all white, "
+                 "b: almost all black, c: content): %s. Content cells over a white or black scene are the 2D UI or text "
+                 "that the game still draws.\n" % (_im.get("first"), _im.get("last"), _im["grid"]))
+    if _rf:
+        user += "\nThe captures against a gameplay video of the game (referencia.py): %s\n" % json.dumps(_rf, ensure_ascii=False)[:600]
 # SNX_PLAN_SO_PROMPT=1: write the prompt to RUN_DIR/prompt.txt and stop. No model reads it (testa-pipeline.sh)
 if os.environ.get("SNX_PLAN_SO_PROMPT"):
     open(os.path.join(run, "prompt.txt"), "w", encoding="utf-8").write(SYSTEM + "\n\n" + user + "\n")

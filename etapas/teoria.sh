@@ -492,7 +492,9 @@ etapa_teoria() {
                 fi
                 grep -m1 'memorystatus: kill' "$dir/syslog.txt" 2>/dev/null > "$rd/morte.txt"
                 "$SCAN_BIN" --scan-log "$rd/game.log" > "$rd/game.scan.json" 2>/dev/null
-                python3 -I "$HERE/travamento.py" "$rd/game.scan.json" "$rd/game.log" > /dev/null 2>&1 || :
+                python3 -I "$HERE/travamento.py" "$rd/game.scan.json" "$rd/game.log" "$dir" > /dev/null 2>&1 || :
+                # M836 (2026-11-11): as checagens de imagem da etapa 2 nas capturas desta execucao
+                python3 -I "$HERE/imagem.py" "$rd/game.scan.json" "$dir" > /dev/null 2>&1 || :
                 python3 -I "$HERE/classify.py" --morte "$rd/game.scan.json" "$rd/game.log" "$dir" > /dev/null 2>&1 || :
             else
                 aviso "Teoria: a corrida $r de ${TEO_VARIANTES[$i]} nao deu log novo. Ela conta como sem valor."

@@ -137,7 +137,9 @@ experimentos_da_falha() {
         cp "${dir%/}/game.log" "$RUN/experimento-$chave.log"
         cp "$RUN/experimento-$chave.log" "$tmp/jogo-com-patch.log"
         "$SCAN_BIN" --scan-log "$tmp/jogo-com-patch.log" > "$tmp/jogo-com-patch.scan.json" 2>/dev/null
-        python3 -I "$HERE/travamento.py" "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" > /dev/null 2>&1 || :
+        python3 -I "$HERE/travamento.py" "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" "${dir%/}" > /dev/null 2>&1 || :
+        # M836 (2026-11-11): as checagens de imagem da etapa 2 nas capturas desta execucao
+        python3 -I "$HERE/imagem.py" "$tmp/jogo-com-patch.scan.json" "${dir%/}" > /dev/null 2>&1 || :
         python3 -I "$HERE/classify.py" --morte "$tmp/jogo-com-patch.scan.json" "$tmp/jogo-com-patch.log" "${dir%/}" > /dev/null 2>&1 || :
         cp "$tmp/jogo-com-patch.scan.json" "$RUN/experimento-$chave.scan.json"
         v=$(SNX_REPETE=1 HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$tmp" falha "" "" "" "${dir%/}" 2>> "$RUN/experimentos.err" |

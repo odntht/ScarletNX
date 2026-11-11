@@ -189,6 +189,12 @@ historico() {
                       grep -hE "^- [A-game-A-z]+Region(Address|Size) = " "${v}valores.txt" | head -8; }
             # ">>": depois dos fatos desta rodada (os "hang:" da etapa 2). O ">" os apagava (2026-10-30)
             done | sort | uniq -c | sort -rn | head -30 >> "$RUN/fatos.txt"   # 30: as 8 linhas de regioes, as 6 do caminho e as de probe (12 cortava a alias, 2026-10-30)
+            # M833 (2026-11-11): os fatos dos patches de log (log_patch_facts.py, etapa 9) do mesmo jogo, da mesma
+            # plataforma e do mesmo commit da base, das 20 rodadas mais novas
+            for v in $(ls -1dt "$RODADAS"/*/ | sed 1d | head -20); do
+                [ -s "${v}fatos-patch.txt" ] && [ "$(grep -m1 -oE '0[14][0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] &&
+                    mesma_plat "${v%/}" && grep -hF "(build ${base8})" "${v}fatos-patch.txt"
+            done | sort -u | head -12 >> "$RUN/fatos.txt"
             # os fatos que uma pessoa provou a mao (fatos/<id>.txt) vem primeiro: em 2026-10-30 o replano do game-A
             # voltou ao LimitReached, que um teste sem a checagem do orcamento tinha descartado
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
@@ -683,7 +689,9 @@ repete_tarde() {
         if [ -n "$dir" ] && [ -s "${dir%/}/game.log" ] && [ "$(stat -f %m "${dir%/}/game.log")" -ge "$antes" ]; then
             cp "${dir%/}/game.log" "$pre-$i.log"
             "$SCAN_BIN" --scan-log "$pre-$i.log" > "$pre-$i.scan.json" 2>/dev/null
-            python3 -I "$HERE/travamento.py" "$pre-$i.scan.json" "$pre-$i.log" > /dev/null 2>&1 || :
+            python3 -I "$HERE/travamento.py" "$pre-$i.scan.json" "$pre-$i.log" "${dir%/}" > /dev/null 2>&1 || :
+            # M836 (2026-11-11): as checagens de imagem da etapa 2 nas capturas desta repeticao
+            python3 -I "$HERE/imagem.py" "$pre-$i.scan.json" "${dir%/}" > /dev/null 2>&1 || :
             python3 -I "$HERE/classify.py" --morte "$pre-$i.scan.json" "$pre-$i.log" "${dir%/}" > /dev/null 2>&1 || :
             s=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('seconds') or '')" "$pre-$i.scan.json" 2>/dev/null)
         fi

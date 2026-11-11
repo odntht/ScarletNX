@@ -1047,6 +1047,15 @@ EOF
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
             [ -n "$feat_file" ] && feat_res=$resultado
             rel "9. $modelo: ${resultado:-sem resultado do jogo}"
+            # M833 (2026-11-11): um patch que so adiciona log vira fato, com as vezes que a linha nova veio no jogo com o
+            # patch. Sem isto, o "0 vezes em 379854 pulos" do render.c:3761 sumiu, e a rodada seguinte pediu o mesmo
+            local fp
+            fp=$(python3 -I "$HERE/log_patch_facts.py" "$RUN/patch.diff" "$RUN/jogo-com-patch.log" "$modelo" \
+                "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" 2>/dev/null)
+            if [ -n "$fp" ]; then
+                printf '%s\n' "$fp" >> "$RUN/fatos-patch.txt"; printf '%s\n' "$fp" >> "$RUN/fatos.txt"
+                rel "9f. $fp"
+            fi
             if [ -n "$resultado" ]; then candidato_tira "$cand_file"
             else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi
             # M113: o jogo com o patch sem log e a mesma causa da etapa 1 sem log (a conexao com o iPhone, ou o log do
@@ -1326,6 +1335,8 @@ sugestao() {
     # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do game-N foi para ele
     GUEST_CRASH) echo "" ;;
     SERVICE_COMMAND_MISSING) echo "src/nx/hle/kernel/ipc.c" ;;
+    # M801 (2026-11-11): a cena branca ou preta vem do renderer. Sem dica, o plano do game-B ia para os comandos am/hid
+    IMAGE_WRONG) echo "src/nx/gpu/vk/render.c src/nx/gpu/nvn/nvn_draw.c" ;;
     *) echo "" ;;
     esac
 }

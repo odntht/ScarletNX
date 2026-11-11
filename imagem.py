@@ -36,6 +36,34 @@ def kind(path):
     return "white" if w >= SHARE * k else "black" if b >= SHARE * k else None
 
 
+def grid(path, n=4):
+    """M808 (2026-11-11): what a capture shows, as text for the planner, which reads no image: the share of white or
+    black pixels in each cell of an n x n grid, row by row ("w" 80% or more white, "b" 80% or more black, "c" content).
+    The white scene of the Switch 2 game had content only in the cells of its tutorial box and button hints."""
+    d = open(path, "rb").read()
+    m = re.match(rb"P6\s+(\d+)\s+(\d+)\s+(\d+)\s", d)
+    if not m:
+        return None
+    w, h, px = int(m.group(1)), int(m.group(2)), d[m.end():]
+    rows = []
+    for gy in range(n):
+        row = ""
+        for gx in range(n):
+            k = wh = bl = 0
+            for y in range(gy * h // n, (gy + 1) * h // n, max(1, h // (n * 12))):
+                for x in range(gx * w // n, (gx + 1) * w // n, max(1, w // (n * 12))):
+                    i = (y * w + x) * 3
+                    if i + 2 >= len(px):
+                        continue
+                    lum = (px[i] * 3 + px[i + 1] * 6 + px[i + 2]) // 10
+                    k += 1
+                    wh += lum >= WHITE
+                    bl += lum <= BLACK
+            row += "w" if k and wh >= SHARE * k else "b" if k and bl >= SHARE * k else "c"
+        rows.append(row)
+    return "/".join(rows)
+
+
 def shots(d):
     named = [(int(m.group(1)), f) for f in os.listdir(d) if (m := re.match(r".*_(\d+)\.ppm$", f))]
     return [os.path.join(d, f) for _, f in sorted(named)]
@@ -75,7 +103,8 @@ def main(scan_path, shot_dir):
                     "fatal": "image wrong: %d captures in a row almost all %s (%s to %s, of %d), no failure in the log" % (
                         b - a + 1, k, os.path.basename(paths[a]), os.path.basename(paths[b]), len(paths))}
     d["signature"] = "image wrong: almost all %s" % k
-    d["image"] = {"kind": k, "first": os.path.basename(paths[a]), "last": os.path.basename(paths[b]), "count": b - a + 1}
+    d["image"] = {"kind": k, "first": os.path.basename(paths[a]), "last": os.path.basename(paths[b]), "count": b - a + 1,
+                  "grid": grid(paths[(a + b) // 2])}
     json.dump(d, open(scan_path, "w"), ensure_ascii=False)
     print(d["failure"]["fatal"])
 
@@ -104,6 +133,7 @@ def self_test():
     short = scene("cc" + "b" * 9 + "c")        # a fade of 9
     assert scene("cc" + "w" * 10, "loading stuck")["outcome"] == "image wrong", "white beats loading stuck"
     assert scene("cc" + "w" * 10, "hang")["outcome"] == "hang", "a hang stays"
+    assert white["image"]["grid"] == "wwww/wwww/wwww/wwww", white["image"]
     print("imagem self-test: boot preto: %s, branco: %s, fade curto: %s" % (
         boot["outcome"], white.get("signature"), short["outcome"]))
 
