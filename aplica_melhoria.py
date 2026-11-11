@@ -246,7 +246,10 @@ def diff_of(e, files, erro=""):
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:")):
             blocks_to_diff(t, files)
     text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=opus_ok,
-                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE, so_claude=bool(antes),
+                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
+                              # M837: a new probe needs the tree, and only Opus reads it (M824 and M838: the free
+                              # models wrote a corrupt patch on the first try)
+                              so_claude=bool(antes) or any(not os.path.isfile(os.path.join(HERE, f)) for f in files),
                               dirs=TREES)
     if not text:
         raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
