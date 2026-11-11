@@ -223,7 +223,8 @@ jogar_mac() {
         nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
         dur=$((nf / fps + 20))
         [ "$dur" -gt "$secs" ] && secs=$dur
-        is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300   # o limite de 300 s do Switch 2 segue valendo
+        # com roteiro, o Switch 2 vai ate 10 min (Fernando, 2026-11-10); sem roteiro, o limite de 5 min de antes
+        is_sw2 "$gid" && [ "$secs" -gt 600 ] && secs=600
     fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then

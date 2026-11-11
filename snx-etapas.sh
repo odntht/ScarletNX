@@ -108,7 +108,7 @@ plataforma() {
         menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (evite rodar com 2, 6, 7-9 no iPhone, 10)" \
             "iPhone  -  automatico (evite rodar com 1, 10)" "Simulador de iOS  -  automatico (evite rodar com 10)" \
             "macOS  -  automatico (evite rodar com 5 se o fps importa, 10)" \
-            "Switch 2 no macOS  -  automatico (15 fps, ate 5 min. Evite rodar com 4 se o fps importa, 10)" \
+            "Switch 2 no macOS  -  automatico (15 fps, ate 5 min, 10 min com roteiro. Evite rodar com 4 se o fps importa, 10)" \
             "Switch 2 no iOS  -  automatico (10 fps, 240 s, ate 5 min. Evite rodar com 1, 10)" \
             "Pull requests abertos  -  automatico (evite rodar com 1 se for no iPhone, 10)" \
             "Issues abertas  -  automatico (evite rodar com 1 se for no iPhone, 10)" \
