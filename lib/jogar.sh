@@ -234,7 +234,10 @@ jogar_mac() {
         local sw2=() lim=15 fixos=()
         for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
         # a key that the caller gives (a theory variant, docked=1) wins over the same key of SW2_ARGS (2026-11-06)
-        for a in $SW2_ARGS; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
+        # memory_fit_mode=1 (Off), as on the iPhone (ios_fps): with Auto the game sees only what the Mac has free. On
+        # 2026-11-11 step 9 ran after a 17 min build with the local models loaded, the game got 6011 MiB, not 10240,
+        # and it exited at 5.7 s (code 0)
+        for a in $SW2_ARGS --memory_fit_mode=1; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
         set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"} --shot_every=15
     fi
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
