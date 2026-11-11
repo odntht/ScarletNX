@@ -223,8 +223,13 @@ jogar_mac() {
         nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
         dur=$((nf / fps + 20))
         [ "$dur" -gt "$secs" ] && secs=$dur
-        # com roteiro, o Switch 2 vai ate 10 min (Fernando, 2026-11-10); sem roteiro, o limite de 5 min de antes
-        is_sw2 "$gid" && [ "$secs" -gt 600 ] && secs=600
+        # com roteiro, um jogo vai ate 10 min (Fernando, 2026-11-10), tambem o Switch 2, que sem roteiro para em 5 min
+        [ "$secs" -gt 600 ] && secs=600
+    fi
+    # o exploratorio compara as capturas com um video de gameplay (referencia.py, etapa 2): uma captura a cada 15
+    # presents (1 s a 15 fps) tambem nos jogos de Switch 1. O Switch 2 ja as tem (acima)
+    if [ -n "${SNX_EXPLORA:-}" ] && ! is_sw2 "$gid" && [[ " $* " != *" --shot_every="* ]]; then
+        set -- "$@" --shot_every=15
     fi
     g=$DATA/recompiled/$gid
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then

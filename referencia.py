@@ -79,7 +79,7 @@ def load_ref(d):
 
 def clean(t):
     """The words of a dialog line: no watermark of the video (a word of 5 or more capitals) and no symbol."""
-    return " ".join(w for w in re.sub(r"[^\w!?.,'’-]+", " ", t).split() if not re.fullmatch(r"[A-Z]{5,}", w)).strip()
+    return " ".join(w for w in re.sub(r"[^\w!?.,'’-]+", " ", t).split() if not (len(w) >= 5 and w.isupper())).strip()
 
 
 def ocr(paths):
