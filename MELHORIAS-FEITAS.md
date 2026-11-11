@@ -2592,3 +2592,24 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 2 (a ultima: travamento.py: SyntaxError: invalid syntax)
+- **M824**, feita (commit 36c9e3b, pelo pipeline): probe que diz por que cada draw e pulado sem log no renderer (Switch 2 no macOS, cena 3D branca)
+  - data: 2026-11-11
+  - rodada: 2026-11-11_101324 (macos)
+  - arquivo: probes/switch2/draw-skip-reasons.patch (o codigo e src/nx/gpu/vk/render.c da wt-switch2)
+  - evidencia: rodadas-switch2/2026-11-11_101324/jogo.log:204412 ("vulkan: 945720 draws, 379341 skipped"), e nenhuma linha de motivo de pulo no log
+  - mudanca: escrever a probe como patch em probes/switch2/draw-skip-reasons.patch, para a sw2-macos (wt-switch2). Em src/nx/gpu/vk/render.c, os 3 lugares de g_vk_skipped++ sem log: depois de draw_shaders() falhar (por volta da linha 3761), em "if (texture && !fs)" (3960) e no draw sem alvo (4001). Cada um ganha um LOG_LIMIT(20, "probe: draw-skip <motivo> ...") com o motivo fixo do lugar e, no de draw_shaders, o estagio que falhou e o endereco do programa. Mais uma linha a cada 600 presents com a contagem de cada motivo. Sem mudar o comportamento: so log
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: probe:draw-skip-reasons
+  - categoria: SW2
+  - prioridade: alta (depois da M837, que faz a opcao 10 aceitar uma probe nova)
+  - tentativas: 1 (a ultima: probes/switch2/draw-skip-reasons.patch: nao aplica na ~/snx-lab/wt-switch2: error: corrupt patch at ~/snx-lab/logcls/probes/switch2/draw-skip-reasons.patch:12)
+- **M837**, feita (commit 713cdeb, por uma sessao do Claude Code): a opcao 10 aceita uma entrada que cria uma probe nova em probes/<plataforma>/, para a M824 poder ser feita
+  - data: 2026-11-11
+  - rodada: nenhuma (opcao 10 de 2026-11-11 14:46)
+  - arquivo: aplica_melhoria.py
+  - evidencia: a opcao 10 de 2026-11-11 14:46 disse "pulada: M824 nao esta aberta, e decisao ou nao tem arquivo". O arquivo: da M824 e probes/switch2/draw-skip-reasons.patch, que ainda nao existe, e files_of (aplica_melhoria.py:63, valid_files) so aceita arquivos que existem no logcls. O Opus da opcao 10 ja le as arvores do ScarletNX (TREES, aplica_melhoria.py:38)
+  - mudanca: em valid_files, aceitar um caminho que nao existe quando ele e probes/<pasta que existe>/<nome>.patch. O modelo escreve o patch lendo a arvore da plataforma (probes/switch2 = ~/snx-lab/wt-switch2, probes/switch2-ios = ~/snx-lab/wt-switch2-ios). O teste da entrada e git apply --check do patch nessa arvore, alem do testa-pipeline.sh. Um caso novo no testa-pipeline.sh com uma probe nova num repo temporario. Depois, a M824 sai da lista de puladas
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:opcao 10 aceita uma probe nova em probes/
+  - categoria: Script
+  - prioridade: alta

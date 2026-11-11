@@ -218,3 +218,13 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, README.md:26-27 ('both find') e :44, comentarios de aplica_melhoria.py e common.sh:134 sao .md ou arquivos que o pipeline nao edita (aplica_melhoria.py:88-89); titulo com 'decidir:' nao e pego (aplica_melhoria.py:97), so a mao numa sessao C
+- **M834**, aberta: decidir: teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: (teste, sem codigo) settings do jogo title-id-C no Mac
+  - evidencia: rodadas-switch2/2026-11-11_135256/jogo.log:10 (shadows=0) e :204412 (945720 draws, 379341 skipped); render.c:4004-4024 pula de proposito os passes de profundidade num mapa de sombra com shadows=0
+  - mudanca: rodar o jogo 2 vezes no Mac (sessao nukualofa), 206 s com o roteiro, uma com shadows=0 e uma com shadows=1, e comparar a linha "vulkan: N draws, M skipped" e as capturas. Se os pulos caem para perto de 0 com shadows=1, eles sao esperados e a cena branca tem outra causa
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:decidir: teste a/b do game-B com shadows=1, para saber se o
+  - categoria: SW2
+  - prioridade: alta

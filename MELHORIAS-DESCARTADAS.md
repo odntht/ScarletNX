@@ -2495,3 +2495,63 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:portar para a sw2-macos nova as 6 probes quebradas
   - prioridade: alta
   - categoria: SW2
+- **M823**, descartada: Quando o analista classifica a falha como IMAGE_WRONG, a rodada deve parar imediatamente, pois os geradores de patches de código não conseguem corrigir problemas de renderização visual sem uma nova estratégia de investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_101324 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_101324/relatorio.md:7
+  - mudanca: Adicionar uma verificação no orquestrador que, ao receber a classe IMAGE_WRONG do analista, encerra a rodada com status de parada ou direciona para uma etapa de investigação visual específica, evitando a execução das etapas de planejamento e geração de patches.
+  - origem: modelo qwen3.8:27b
+  - chave: modelo:quando o analista classifica a falha como image_wrong, a rodada deve p
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11. Parar no IMAGE_WRONG tira do pipeline a falha do game-B (a cena 3D branca). Em vez disso, o plan.py da ao planejador os lugares de pulo de draw do renderer (1dc928f), e a M824 pede a probe do motivo dos pulos
+- **M781**, descartada: Abortar a rodada automaticamente após várias repetições consecutivas do mesmo resumo “loading stuck”, indicando que a falha é de laboratório e não será resolvida por patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:5
+  - mudanca: Adicionar um contador de ocorrências consecutivas do resumo "loading stuck" em decidir.py. Se o contador ultrapassar um limite configurável (ex.: 5), registrar um motivo de parada 'falha de laboratório persistente' e encerrar a rodada, evitando execuções inúteis.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada automaticamente após várias repetições consecutivas d
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11: abortar depois de varios "loading stuck" teria parado a passada inteira pelo rotulo falso de 2026-11-10/11 (o jogo estava no gameplay). O travamento.py agora usa as capturas (bacdc19)
+- **M782**, descartada: Estender hang_scan.py para reconhecer mensagens de "loading stuck" e tratá‑las como condição de hang, interrompendo a rodada antes de iniciar medições ou geração de patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:5
+  - mudanca: Inserir no hang_scan.py uma regex que identifique a frase "loading stuck" nos logs. Quando detectada, retornar um código de erro específico (ex.: GUEST_HANG_LOADING) que o orquestrador interpreta como motivo de parada, prevenindo etapas posteriores desnecessárias.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:estender hang_scan.py para reconhecer mensagens de "loading stuck" e t
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11: tratar "loading stuck" como hang mistura duas falhas diferentes, e o rotulo era falso no game-B (bacdc19 corrige a causa)
+- **M796**, descartada: Encerrar a rodada automaticamente e solicitar revisão humana sempre que o plano revisado (4c) ainda apresentar problemas na checagem, em vez de prosseguir para o próximo nível de geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_063202 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_063202/relatorio.md:24
+  - mudanca: Adicionar ao decidir.py uma verificação após o 4c que, se a checagem‑plano.txt ainda contiver erros, invoque uma rotina de parada que registre o motivo e aborta a rodada, encaminhando o caso para análise manual.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:encerrar a rodada automaticamente e solicitar revisão humana sempre qu
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11: as rodadas do game-B de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
+- **M804**, descartada: Adicionar regra específica em classify.py para mapear falhas de 'loading stuck' ao subsistema de áudio, direcionando a investigação e o plano para arquivos relacionados a nn::audio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_071322 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_071322/relatorio.md:5
+  - mudanca: Inserir no dicionário de regras de classificação uma entrada que reconheça o padrão 'loading stuck' contendo 'nn::audio' e atribua a categoria de falha áudio, incluindo prioridade alta. Atualizar a lógica para que, ao identificar essa categoria, o pipeline inclua automaticamente os arquivos de áudio relevantes nos arquivos enviados ao planejador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar regra específica em classify.py para mapear falhas de 'loadi
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11: o "loading stuck: IAudioOut cmd 8" do game-B era falso: o jogo consulta o audio a cada frame. Mapear loading para o audio repete esse erro
+- **M830**, descartada: Abortar a rodada imediatamente se o plano revisto (etapa 4c) ainda apresentar problemas na checagem, ao invés de avançar para a geração de patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_142525 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_142525/relatorio.md:25
+  - mudanca: Adicionar, após a execução de 4c, uma verificação que inspecione o relatório de checagem‑plano.txt; se houver qualquer "problema", marcar a rodada como PAROU e registrar a causa, impedindo a chamada das etapas de geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente se o plano revisto (etapa Nc) ainda apr
+  - categoria: Script
+  - motivo: Fernando, 2026-11-11: as rodadas do game-B de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
