@@ -427,6 +427,21 @@ casos=$((casos + 1))
 python3 -I "$HERE/referencia.py" --self-test 2>&1 | tail -1 > "$OUT/referencia.txt"
 printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True, texto: True" > "$OUT/referencia.esperado"
 compara referencia "$OUT/referencia.txt" "$OUT/referencia.esperado" || falhas=$((falhas + 1))
+# o exploratorio comeca sem save (sem_save de lib/jogar.sh, 2026-11-10): os saves vao para save-explora/, e ficam o
+# primeiro e os 3 mais novos
+casos=$((casos + 1))
+rm -rf "$OUT/sv"; mkdir -p "$OUT/sv/save/user.x/AAA" "$OUT/sv/recompiled/AAA/AAA_data/save"
+echo s > "$OUT/sv/save/user.x/AAA/f"; echo p > "$OUT/sv/recompiled/AAA/AAA_data/save/p"
+( . "$HERE/lib/jogar.sh" 2>/dev/null; info() { :; }; DATA=$OUT/sv
+  sem_save AAA; primeiro=$(ls "$DATA/save-explora/AAA" | head -1)
+  for i in 1 2 3 4 5; do mkdir -p "$DATA/save-explora/AAA/2099-01-0${i}_000000"; done
+  mkdir -p "$DATA/save/user.x/AAA"; echo n > "$DATA/save/user.x/AAA/f"; sem_save AAA
+  echo "guardados: $(ls "$DATA/save-explora/AAA" | wc -l | tr -d ' ')"
+  echo "o primeiro fica: $([ -d "$DATA/save-explora/AAA/$primeiro" ] && echo sim || echo nao)"
+  echo "o jogo sem save: $([ -e "$DATA/save/user.x/AAA" ] || [ -e "$DATA/recompiled/AAA/AAA_data/save" ] && echo nao || echo sim)"
+) > "$OUT/sem-save.txt" 2>&1
+printf '%s\n' "guardados: 4" "o primeiro fica: sim" "o jogo sem save: sim" > "$OUT/sem-save.esperado"
+compara sem-save "$OUT/sem-save.txt" "$OUT/sem-save.esperado" || falhas=$((falhas + 1))
 # as categorias das melhorias (categoria.py, 2026-11-06): o teste do classificador, e --categoria no aplica_melhoria.py
 casos=$((casos + 1))
 rm -rf "$OUT/cat"; mkdir -p "$OUT/cat"

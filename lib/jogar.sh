@@ -6,6 +6,27 @@
 # Sem relacao com desempenho: fps_limit=15, porque o jogo e o LLM local juntos travam o Mac (Fernando, 2026-10-30). O alvo de desempenho roda sem limite, --fps_limit=0 (Fernando, 2026-10-30).
 # jogar_local TITLE_ID SEGUNDOS RAIZ [--k=v...]: o jogo neste Mac (TARGET=macos, o runtime RAIZ/build/macos) ou no
 # simulador de iOS (TARGET=sim, o app compilado da RAIZ)
+# sem_save ID: o exploratorio comeca sempre sem save (Fernando, 2026-11-10). Os saves do jogo na pasta de dados (o
+# layout global, save/user.*/ID, e o de cada jogo, recompiled/ID/ID_data/save) vao para save-explora/ID/<data e hora>/.
+# Ficam o primeiro guardado (o save de antes do exploratorio) e os 3 mais novos. Os outros sao saves do proprio
+# exploratorio, e saem
+sem_save() {
+    local id=$1 base=$DATA/save-explora/$1 dest s n=0 d keep
+    dest=$base/$(date +%Y-%m-%d_%H%M%S)
+    while [ -e "$dest" ]; do n=$((n + 1)); dest=$base/$(date +%Y-%m-%d_%H%M%S)_$n; done   # 2 execucoes num segundo
+    n=0
+    for s in "$DATA"/save/user.*/"$id" "$DATA"/save/user.*/"$id".version "$DATA/recompiled/$id/${id}_data/save"; do
+        [ -e "$s" ] || continue
+        [ -d "$s" ] && [ -z "$(ls -A "$s" 2>/dev/null)" ] && continue   # uma pasta vazia nao e save
+        mkdir -p "$dest/$(basename "$(dirname "$s")")" && mv "$s" "$dest/$(basename "$(dirname "$s")")/" && n=$((n + 1))
+    done
+    [ "$n" -gt 0 ] && info "Exploratorio: o jogo comeca sem save. Os saves de $id foram para $dest"
+    [ -d "$base" ] || return 0
+    keep=" $(ls -1 "$base" | head -1) $(ls -1 "$base" | tail -3 | tr '\n' ' ')"
+    for d in $(ls -1 "$base"); do
+        case $keep in *" $d "*) ;; *) [ -n "$d" ] && rm -rf "${base:?}/$d" ;; esac
+    done
+}
 jogar_local() {
     local gid=$1 secs=$2 raiz=$3
     shift 3
@@ -232,6 +253,7 @@ jogar_mac() {
         set -- "$@" --shot_every=15
     fi
     g=$DATA/recompiled/$gid
+    [ -n "${SNX_EXPLORA:-}" ] && sem_save "$gid"
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
         info "Sem o jogo de macOS em $g: recompilando do NSP (de 4 a 60 minutos)..."
         nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
