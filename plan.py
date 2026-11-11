@@ -366,6 +366,10 @@ for _n, _fns, _why in [x for x in _count if x[0]][:3]:
 # input does not show the mechanism". Its log had "vulkan: 945720 draws, 379341 skipped" (40%) and no line of a
 # skip with a message. So the renderer's skip sites come first, the silent ones (no LOG in the 6 lines before) first
 def skip_places(log, src, share=0.05, most=3):
+    # 2026-11-11 (teoria sw2-shadows): with shadows=0 the skips are the depth-only passes into shadow maps, on purpose
+    # (0 of 4059580 skipped with shadows=1, and the same white scene). They point at no cause
+    if any(re.search(r"settings: .*\bshadows=0\b", l) for l in log[:400]):
+        return []
     last = next((m for l in reversed(log) if (m := re.search(r"vulkan: (\d+) draws, (\d+) skipped", l))), None)
     if not last or int(last.group(1)) == 0 or int(last.group(2)) / int(last.group(1)) < share:
         return []
