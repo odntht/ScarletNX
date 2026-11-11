@@ -121,9 +121,10 @@ _save_reply(text)
 m = re.search(_sections, text or "", re.M | re.S)
 if not m:
     # one retry with the same model, the previous answer and the format rule (2026-11-05)
-    retry = (user + "\n\nYour previous answer did not have the two sections. Reply with exactly two sections "
-             "and nothing else:\n=== %s\n(the whole C file)\n=== CMAKE\n(the CMake lines)\n\n"
-             "Your previous answer:\n%s") % (PATH, (text or "")[:12000])
+    # only the suffix takes %: the prompt holds C code with %d (2026-11-11, TypeError and no test)
+    retry = user + ("\n\nYour previous answer did not have the two sections. Reply with exactly two sections "
+                    "and nothing else:\n=== %s\n(the whole C file)\n=== CMAKE\n(the CMake lines)\n\n"
+                    "Your previous answer:\n%s") % (PATH, (text or "")[:12000])
     text2 = _ask(retry)
     _save_reply(text2)
     open(os.path.join(run, "teste-novo-respostas.txt"), "w", encoding="utf-8").write(
