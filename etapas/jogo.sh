@@ -75,8 +75,13 @@ etapa_jogar_teste() {
         # vao junto (um build a mais, de 1 a 3 minutos): em 2026-10-29 um IGUAL so se explicou pela linha de memoria
         local d2 aplicados=""
         if [ "$obj" != fps ]; then
-            for d2 in ${AUTO_PROBES:-}; do { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"; done
-            [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build" && (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null
+            # o _probe-ns primeiro: ele declara o probe_ns() das probes. Em 2026-11-11 o build sem ele falhou, e o jogo
+            # rodou com o build da etapa 8, sem nenhuma linha de probe e sem aviso
+            for d2 in ${AUTO_PROBES:+_probe-ns} ${AUTO_PROBES:-}; do { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"; done
+            if [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build" &&
+                ! (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null; then
+                aviso "O build com os diagnosticos ($aplicados) falhou: o jogo roda sem eles ($RUN/build-jogo.txt)."
+            fi
         fi
         antes=$(date +%s)
         if [ "$obj" = fps ]; then jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=0
