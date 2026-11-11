@@ -421,8 +421,8 @@ etapa_teoria() {
                 if [ -d "$teo_save_sv" ] && [ ! -e "$teo_save_sv.teoria-guardado" ]; then mv "$teo_save_sv" "$teo_save_sv.teoria-guardado"
                 else rm -rf "$teo_save_sv"; fi
             fi
-            # carga.txt (off with SNX_TEO_CARGA=0, as testa-pipeline does): the time, the load and the GPU's use in % (IOAccelerator, Apple) every 5 s of the run
-            [ "${SNX_TEO_CARGA:-1}" = 0 ] || ( while :; do echo "$(date +%s) $(sysctl -n vm.loadavg | awk '{print $2}') $(ioreg -r -d 1 -c IOAccelerator 2>/dev/null | grep -o '"Device Utilization %"=[0-9]*' | head -1 | cut -d= -f2)"; sleep 5; done ) > "$rd/carga.txt" 2>/dev/null &
+            # carga.txt (off with SNX_TEO_CARGA=0, as testa-pipeline does): the time, the load and the GPU's use in % (IOAccelerator, Apple) every 5 s of the run. It stops with the script: on 2026-11-11 four samplers outlived the sw2-shadows pass by 2 hours
+            [ "${SNX_TEO_CARGA:-1}" = 0 ] || ( while kill -0 $$ 2>/dev/null; do echo "$(date +%s) $(sysctl -n vm.loadavg | awk '{print $2}') $(ioreg -r -d 1 -c IOAccelerator 2>/dev/null | grep -o '"Device Utilization %"=[0-9]*' | head -1 | cut -d= -f2)"; sleep 5; done ) > "$rd/carga.txt" 2>/dev/null &
             teo_carga_pid=$!
             if [ "$TARGET" = macos ]; then
                 extra=(--fps_limit=$lim)
