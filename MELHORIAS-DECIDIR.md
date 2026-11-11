@@ -218,7 +218,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, README.md:26-27 ('both find') e :44, comentarios de aplica_melhoria.py e common.sh:134 sao .md ou arquivos que o pipeline nao edita (aplica_melhoria.py:88-89); titulo com 'decidir:' nao e pego (aplica_melhoria.py:97), so a mao numa sessao C
-- **M834**, aberta: decidir: teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
+- **M834**, feita (commit cc53ea6 e teorias/resultados/sw2-shadows, por uma sessao do Claude Code): teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
   - arquivo: (teste, sem codigo) settings do jogo title-id-C no Mac

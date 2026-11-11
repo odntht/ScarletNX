@@ -2613,3 +2613,82 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: claude:opcao 10 aceita uma probe nova em probes/
   - categoria: Script
   - prioridade: alta
+- **M703**, feita (commit 1202476, por uma sessao do Claude Code): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.swipc)
+  - data: 2026-11-10
+  - rodada: 2026-11-10_195720 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_195720/plano.json:1 (places[0] e [1] nas rodadas 2026-11-09_094029, 2026-11-10_133304, 2026-11-10_195720)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:loading stuck: nn::audio::detail::iaudioout cmd N
+  - categoria: Script
+  - prioridade: alta (Fernando, 2026-11-11: as rodadas do game-B ainda mandam am/hid, IGUAL 5 vezes, a cada gerador)
+- **M801**, feita (commit 1202476, por uma sessao do Claude Code): Filtrar os arquivos enviados ao planejador de acordo com a categoria da falha (ex.: áudio, GPU) usando as dicas de issues, enviando apenas os que realmente podem conter os lugares relevantes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:9
+  - mudanca: Em plan.py, acrescentar lógica que, após obter o resumo da falha e as issues sugeridas, determine quais módulos (ex.: audio, vk, hid) são relevantes e selecione apenas os arquivos pertencentes a esses módulos antes de montar o prompt enviado ao planejador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar os arquivos enviados ao planejador de acordo com a categoria d
+  - categoria: Script
+- **M807**, feita (commit 1202476, por uma sessao do Claude Code): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/services/am.c, src/nx/hle/services/am.swipc)
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/plano.json:1 (places[0] e [1] nas rodadas 2026-11-11_073721, 2026-11-11_085206, 2026-11-11_091712)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:image wrong: almost all white
+  - categoria: Script
+- **M808**, feita (commit 1202476, por uma sessao do Claude Code): Quando a classificação do analista resulta em IMAGE_WRONG, capturar uma captura de tela completa e anexá‑la ao relatório antes de abortar a rodada, em vez de simplesmente parar sem evidência visual.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:5
+  - mudanca: Modificar classify.py para que, ao detectar a classe IMAGE_WRONG, invoque um script (ex.: capture_screenshot.sh) que tira uma screenshot do dispositivo, salva em um diretório de relatórios e registra o caminho no relatório; depois marcar a rodada como encerrada e impedir a execução das etapas de planejamento, investigação e medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a classificação do analista resulta em image_wrong, capturar um
+  - categoria: Script
+- **M833**, feita (commit 1202476, por uma sessao do Claude Code): um patch IGUAL que so adiciona log vira fato: quantas vezes as linhas novas aparecem no log do jogo com o patch
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: veredito.py, lib/historico.sh
+  - evidencia: rodadas-switch2/2026-11-11_135256: o patch do qwen3.8-t0.5 so adicionou um LOG_LIMIT em render.c:3761, a linha apareceu 0 vezes em 379854 pulos, e o fatos.txt da rodada 2026-11-11_142525 esta vazio. O revisor da rodada 2 recusou o plano ("o codigo ja conta os pulos")
+  - mudanca: na etapa 9, quando o diff so tem linhas + com LOG, LOG_LIMIT, fprintf ou printf, tirar o texto fixo de cada formato, contar essas linhas em jogo-com-patch.log e gravar no fatos.txt do diario da falha: "medido com o patch <gerador>: <texto> apareceu N vezes (<contexto: arquivo:linha>)". As rodadas seguintes recebem o fato pelo memoria_nos_fatos. Um caso novo no testa-pipeline.sh
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:um patch igual que so adiciona log vira fato: quantas vezes 
+  - categoria: Script
+  - prioridade: alta
+- **M835**, feita (commit 61bc7ef, por uma sessao do Claude Code): a probe frame-time de probes/switch2 nao aparece nos logs do Switch 2 no Mac
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: lib/config.sh, probes/switch2/frame-time.patch
+  - evidencia: rodadas-switch2/2026-11-11_142525/jogo.log: 0 linhas "probe: frame-time". O patch aplica na wt-switch2 (git apply --check sem erro). Sem a probe, o travamento.py e o planejador nao tem os draws de cada frame
+  - mudanca: achar por que a build da base (wt-switch2/build/macos) sai sem as probes de PROBES_BASE (lib/config.sh:54), e fazer a build da base aplicar todas as probes de probes/switch2. Conferir com grep -c "probe: frame-time" no log da proxima rodada
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:a probe frame-time de probes/switch2 nao aparece nos logs do
+  - achado: Claude Code, 2026-11-11. A base do Mac (etapa 1) roda sem probes de proposito (etapas/medir.sh:21). No build de teste, a frame-time aplica (ela nao esta nas que "ficaram de fora"), e o log do jogo com o patch da rodada 2026-11-11_135256 tem probe: count, vk e mem, mas 0 linhas probe: frame-time. A chamada fica em show() de renderer.c, dentro de if (game), e loga quando um frame passa de 40 ms (a 15 fps, quase todos). Falta ver se o build de teste foi refeito com ela, ou se show() roda nesse caminho
+  - categoria: SW2
+  - prioridade: alta
+- **M836**, feita (commit 1202476, por uma sessao do Claude Code): as checagens de imagem (imagem.py, referencia.py, travamento.py com a pasta das capturas) nos outros caminhos que rodam o jogo com o patch
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: lib/experimentos.sh, lib/historico.sh, etapas/pr.sh, etapas/teoria.sh
+  - evidencia: logcls b4c4b4b e bacdc19 so mudaram etapas/log-scan.sh (etapa 2) e etapas/jogo.sh (etapa 9). lib/experimentos.sh:140, lib/historico.sh:686, etapas/pr.sh:39-40 e etapas/teoria.sh:495 chamam o travamento.py sem a pasta e nao chamam o imagem.py
+  - mudanca: em cada um desses lugares, passar a pasta das capturas da execucao como 3o argumento do travamento.py, e depois rodar o imagem.py (e o referencia.py com SNX_EXPLORA e referencias/<id>/index.json), na mesma ordem de etapas/jogo.sh
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:as checagens de imagem (imagem.py, referencia.py, travamento
+  - categoria: Script
+  - prioridade: media
+- **M838**, feita (commit 4ebf8fa, pelo pipeline): probe que compara o alvo que o present mostra com os alvos em que os draws escrevem (Switch 2 no macOS, cena 3D branca)
+  - data: 2026-11-11
+  - rodada: 2026-11-11_155200 (macos)
+  - arquivo: probes/switch2/present-targets.patch (o codigo e src/nx/gpu/vk/renderer.c e src/nx/gpu/vk/render.c da wt-switch2)
+  - evidencia: fatos/title-id-C.txt (teoria sw2-shadows): com shadows=1 o jogo faz 4059580 draws e pula 0, e a cena 3D fica branca. O plano da rodada 2026-11-11_155200 nao achou lugar ("the model gave no place") e caiu em am.swipc e am.c. Nada no log diz para onde vao os draws
+  - mudanca: escrever a probe como patch em probes/switch2/present-targets.patch, para a sw2-macos (wt-switch2). Em show() de renderer.c (linha 483), a cada 150 presents do jogo, um LOG("probe: present-src ...") com o endereco de guest, a largura, a altura e o formato do Surf src. Em render.c, depois de read_targets() no caminho do draw, contar os draws por alvo de cor (rt[0]: endereco de guest, largura, altura, formato) numa tabela pequena de 16 alvos, e no mesmo present um LOG("probe: draw-targets ...") com os 8 alvos de mais draws desde a linha anterior, e se o src do present e um deles. So log, sem mudar o comportamento. Depois da entrada, uma sessao copia o patch para probes/present-targets.patch e escreve probes/present-targets.txt com "Use it for (IMAGE_WRONG)." (como a draw-skip-reasons, 75dd7fa)
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: probe:present-targets
+  - categoria: SW2
+  - prioridade: alta
+  - tentativas: 1 (a ultima: probes/switch2/present-targets.patch: nao aplica na ~/snx-lab/wt-switch2: error: corrupt patch at ~/snx-lab/logcls/probes/switch2/present-targets.patch:18)
