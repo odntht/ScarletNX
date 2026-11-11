@@ -192,6 +192,14 @@ elif sb == sa or mem:
                     % (n, len(ts), lista, ta, sb))
     else:
         say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, tb))
+elif b.get("outcome") == "no failure logged" and a.get("outcome") in ("image wrong", "image differs"):
+    # 2026-11-11 (white scene): the base of an image failure runs to the end of the run, so its time is the length of the
+    # run, not a death. The rule below said "IGUAL: lived only 207 s and the base failed at 207 s" to each game-A patch,
+    # also to one that made the image right. With most of the time of the base and no image failure, it is MELHOROU
+    if isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float)) and sec_b < 0.9 * sec_a:
+        say("IGUAL: o jogo com o patch parou aos %s s, antes do fim da base (%s s): a imagem nao foi vista" % (sec_b, sec_a))
+    else:
+        say("MELHOROU: a imagem ficou certa com o patch (antes: %s, %s s de jogo)" % (sa, b.get("seconds")))
 elif b.get("outcome") == "no failure logged":
     if isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float)) and sec_b < 1.2 * sec_a:
         say("IGUAL: o jogo com o patch viveu so %s s e a base falhou aos %s s" % (sec_b, sec_a))

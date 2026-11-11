@@ -111,6 +111,15 @@ etapa_jogar_teste() {
     # um patch que ainda trava nao e "no failure logged": sem isto, o juiz dizia MELHOROU (2026-10-30)
     python3 -I "$HERE/hang_scan.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
     python3 -I "$HERE/classify.py" --morte "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" "${d%/}" > /dev/null 2>&1 || :
+    # 2026-11-11 (white scene): the image checks of step 2 (etapas/log-scan.sh) on the captures of this run. Without them a
+    # patch had no image failure to lose: each game-A patch for "image differs" was judged by its time alone
+    python3 -I "$HERE/imagem.py" "$RUN/jogo-com-patch.scan.json" "${d%/}" > /dev/null 2>&1 || :
+    local tid9
+    tid9=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$RUN/jogo-com-patch.scan.json" 2>/dev/null)
+    if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$tid9" ] && [ -s "$HERE/referencias/$tid9/index.json" ]; then
+        python3 -I "$HERE/referencia.py" compara "$RUN/jogo-com-patch.scan.json" "${d%/}" "$HERE/referencias/$tid9" \
+            "$RUN/referencia-com-patch.png" > /dev/null 2>&1 || :
+    fi
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
     rm -f "$RUN/tela.txt"

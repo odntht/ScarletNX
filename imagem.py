@@ -7,6 +7,9 @@
 # a row of one kind write outcome "image wrong" into SCAN_JSON, with the range, and print the failure. Else nothing.
 # Calibration (the roteiro of the game, 2026-11-10): the white scene has 84% to 100% white in 14 captures in a row, a
 # fade to black has 9, and the menus have at most 46%.
+# 2026-11-11 (white scene): it also replaces a "loading stuck" of travamento.py. The Switch 2 game was in gameplay (a tutorial
+# over a white 3D scene) and polled hid and audio each frame with no file read, so travamento.py said "loading stuck"
+# for 22 rounds and this never ran. A load screen has content (the old ones gave no run here), a white scene has none.
 # imagem.py --self-test checks it on small images.
 import json, os, re, sys, tempfile
 
@@ -60,7 +63,7 @@ def find(paths):
 
 def main(scan_path, shot_dir):
     d = json.load(open(scan_path))
-    if d.get("outcome") != "no failure logged" or not os.path.isdir(shot_dir):
+    if d.get("outcome") not in ("no failure logged", "loading stuck") or not os.path.isdir(shot_dir):   # 2026-11-11: white beats a poll
         return
     paths = shots(shot_dir)
     r = find(paths)
@@ -86,19 +89,21 @@ def self_test():
             px += bytes((120, 60, 200) if mixed and i % 2 else rgb)
         open(os.path.join(t, name), "wb").write(b"P6\n10 10\n255\n" + bytes(px))
 
-    def scene(seq):   # seq: a letter for each capture, b black, w white, c content
+    def scene(seq, outcome="no failure logged"):   # seq: a letter for each capture, b black, w white, c content
         for f in os.listdir(t):
             os.remove(os.path.join(t, f))
         for i, c in enumerate(seq):
             ppm("shot_%04d.ppm" % i, {"b": (0, 0, 0), "w": (250, 250, 250), "c": (0, 0, 0)}[c], mixed=c == "c")
         s = os.path.join(t, "scan.json")
-        json.dump({"outcome": "no failure logged"}, open(s, "w"))
+        json.dump({"outcome": outcome}, open(s, "w"))
         main(s, t)
         return json.load(open(s))
 
     boot = scene("bbbbbbbbbbbbcc")             # a black boot of 12, then content
     white = scene("bbcc" + "w" * 10 + "c")     # 10 white after content
     short = scene("cc" + "b" * 9 + "c")        # a fade of 9
+    assert scene("cc" + "w" * 10, "loading stuck")["outcome"] == "image wrong", "white beats loading stuck"
+    assert scene("cc" + "w" * 10, "hang")["outcome"] == "hang", "a hang stays"
     print("imagem self-test: boot preto: %s, branco: %s, fade curto: %s" % (
         boot["outcome"], white.get("signature"), short["outcome"]))
 
