@@ -83,6 +83,30 @@ def fact_places(places, src, refuted, n=2):
     return [p for p in places if p.get("keep") and "first" in p and not holds_refuted(p, src, refuted)][:n]
 
 
+# the present path of the Vulkan renderer: vi gives a guest address, and the renderer looks for the render target at
+# it (vk_rt_for_cpu). A white or black scene with many draws can be a target that gets the draws but never the present
+PRESENT_FNS = (("vkr_present_buffer", "the present: it takes the render target that vi's guest address names, or a "
+                "copy of guest memory (cpu_frame) when it finds none"),
+               ("vk_rt_for_cpu", "the lookup of the render target at the guest address that the present shows"))
+
+
+def present_places(src):
+    """The bodies of PRESENT_FNS in src/nx/gpu/vk/, as kept places (first line to the closing brace)."""
+    out = []
+    for fn, why in PRESENT_FNS:
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % fn, "--", "src/nx/gpu/vk/*.c"],
+                           capture_output=True, text=True)
+        hit = next((h for h in r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
+        if not hit:
+            continue
+        path, num, _ = hit.split(":", 2)
+        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        last = next((k for k in range(int(num), len(body) + 1) if body[k - 1].startswith("}")), int(num))
+        out.append({"file": path, "line": int(num), "first": int(num), "last": last, "span": True, "keep": True,
+                    "why": "%s(): %s" % (fn, why)})
+    return out
+
+
 def inside_any(x, places):
     """x (a place of a plan) is inside one of places, in the same file ("mem.c" for "src/nx/memory/mem.c" counts)."""
     try:
@@ -127,6 +151,11 @@ if sys.argv[1:] == ["--self-test"]:
     assert _ih[0] == "src/nx/hle/services/am.c" and "nn_am_service_ISelfController_" in _ihl[_ih[1] - 1], _ih
     assert _ih[1] < _ih[2] <= _ih[1] + 119, _ih
     assert iface_handlers(_src, "nn::none::INothing") is None
+    _pp = present_places(_src)
+    assert [p["why"].split("(")[0] for p in _pp] == ["vkr_present_buffer", "vk_rt_for_cpu"], _pp
+    for p in _pp:
+        _b = open(os.path.join(_src, p["file"])).read().split("\n")
+        assert p["first"] < p["last"] and _b[p["last"] - 1].startswith("}") and p["keep"], p
     _ig = igual_files("## 1, a: IGUAL: x\nwhere: src/a.c:3, in f()\nwhere: src/a.c:9, in g()\n## 2, b: MUDOU: y\n"
                       "where: src/a.c:3, in f()\n## 3, c: IGUAL: z\nwhere: src/a.c:4, in f()\nwhere: src/b.c:1, in h()\n")
     assert _ig == {"src/a.c": 2, "src/b.c": 1}, _ig
@@ -315,7 +344,10 @@ for _l in log:
         _und[_m.group(1)] = _und.pop(_m.group(1))  # the newest goes to the end
 _tp = os.path.join(run, "tentativas.txt")
 _igual = igual_files(open(_tp, encoding="utf-8", errors="replace").read() if os.path.exists(_tp) else "")
-for _iface in list(_und)[::-1][:3]:
+# an image failure takes no [undeclared] places: on 2026-11-11 the Switch 2 game's white 3D scene had only the am and
+# hid commands as kept places, so 7 rounds planned them (IGUAL each time), and the present path was not in the input
+IMAGE = scan.get("outcome") in ("image wrong", "image differs")
+for _iface in [] if IMAGE else list(_und)[::-1][:3]:
     # M703/M807: an interface whose handlers 2 IGUAL patches changed is not the cause
     _h0 = iface_handlers(src, _iface)
     if _h0 and _igual.get(_h0[0], 0) >= 2:
@@ -388,8 +420,8 @@ def skip_places(log, src, share=0.05, most=3):
     return [p for _, p in sorted(out, key=lambda x: x[0])[:most]]
 
 
-if scan.get("outcome") in ("image wrong", "image differs"):
-    places[:0] = skip_places(log, src)
+if IMAGE:
+    places[:0] = skip_places(log, src) + present_places(src)
 hints = [] if HANG else sys.argv[4:]  # the category's suggested files, from the shell script
 if HANG:   # only the SVC handlers, and the places that the last plan asked for (SNX_PLAN_EXTRA)
     places[:] = [p for p in places if p.get("asked")] + hang_places(scan, src)
