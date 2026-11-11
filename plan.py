@@ -341,6 +341,31 @@ for _n, _fns, _why in [x for x in _count if x[0]][:3]:
             places.insert(_put, {"file": _path, "line": int(_num), "keep": True,
                                  "why": "alvos.txt: %s(): %s (%d probe lines in the last 3 s of the log)" % (_fn, _why, _n)})
             _put += 1
+# 2026-11-11 (white scene): an image failure prints no line, so the places came from the log's other lines. In the
+# Switch 2 game's white 3D scene, 6 rounds planned the [undeclared] am and hid commands, and the planner wrote "this
+# input does not show the mechanism". Its log had "vulkan: 945720 draws, 379341 skipped" (40%) and no line of a
+# skip with a message. So the renderer's skip sites come first, the silent ones (no LOG in the 6 lines before) first
+def skip_places(log, src, share=0.05, most=3):
+    last = next((m for l in reversed(log) if (m := re.search(r"vulkan: (\d+) draws, (\d+) skipped", l))), None)
+    if not last or int(last.group(1)) == 0 or int(last.group(2)) / int(last.group(1)) < share:
+        return []
+    n, k = int(last.group(1)), int(last.group(2))
+    r = subprocess.run(["git", "-C", src, "grep", "-n", r"g_vk_skipped++", "--", "src/nx/gpu/vk/*.c"],
+                       capture_output=True, text=True)
+    out = []
+    for hit in r.stdout.splitlines():
+        path, num, _ = hit.split(":", 2)
+        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        before = "\n".join(body[max(0, int(num) - 7):int(num) - 1])
+        silent = "LOG" not in before
+        out.append((not silent, {"file": path, "line": int(num), "keep": True,
+                    "why": "a draw skip site%s: the log has %d of %d draws skipped (%.0f%%) in the image failure" % (
+                        " with no log line (the log names no skip reason)" if silent else "", k, n, 100.0 * k / n)}))
+    return [p for _, p in sorted(out, key=lambda x: x[0])[:most]]
+
+
+if scan.get("outcome") in ("image wrong", "image differs"):
+    places[:0] = skip_places(log, src)
 hints = [] if HANG else sys.argv[4:]  # the category's suggested files, from the shell script
 if HANG:   # only the SVC handlers, and the places that the last plan asked for (SNX_PLAN_EXTRA)
     places[:] = [p for p in places if p.get("asked")] + hang_places(scan, src)
