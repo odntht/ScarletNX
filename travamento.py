@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# travamento.py SCAN_JSON GAME_LOG
+# travamento.py SCAN_JSON GAME_LOG [SHOT_DIR]
 # travamento.py --self-test
 # A hang is a failure. The log summary (logscan.c) knows crashes, svcBreak and fatal errors only: on 2026-11-02 the
 # game drew no frame from 8.7 s ("perf: 0.0 frames a second" each 5 s), its host threads waited on mutexes (the dump
@@ -14,9 +14,15 @@
 # icon), but it reads no file for the last LOAD_S seconds (45), an IPC command comes more than RATE times a second (the
 # loader's poll), and, when the frame-time probe is in the log, each frame has at most DRAWS draws. Prints it in the
 # same way. The signature has the interface and the command, not the numbers. "loading" in SCAN_JSON has the numbers.
-import collections, json, re, sys
+#
+# 2026-11-11 (gameplay): with no frame-time probe, the captures of SHOT_DIR decide. A game polls hid and audio each
+# frame in any scene, and can read no file for minutes, so the poll and the quiet files also match gameplay. A load
+# screen keeps its image: at most 1.6% of the 64x36 thumbnail of the last MOVE_N captures differs from the first of
+# them (the two load screens of 2026-11-07). Gameplay changes it (99% to 100% in 40 game-A runs). Above MOVE: no judgment.
+import collections, json, os, re, sys
 
 LOAD_S, RATE, DRAWS = 45.0, 10.0, 10   # 45 s: a Mac run of 60 s reads its last file at 6 s
+MOVE, MOVE_N, MOVE_D = 0.10, 45, 16   # the share of changed cells, the captures, the gray step of a changed cell
 TS = re.compile(r"^\[\s*([0-9.]+)\]")
 PERF = re.compile(r"^\[\s*([0-9.]+)\] perf: ([0-9.]+) frames a second")
 IPC = re.compile(r"^\[\s*([0-9.]+)\] IPC (\S+) cmd (\d+)")
@@ -80,7 +86,22 @@ def loading(lines):
     return failure, "loading stuck: %s cmd %s" % (name, cmd), info
 
 
-def main(scan_path, log_path):
+def image_change(shot_dir):
+    """The largest share of thumbnail cells of the last MOVE_N captures that differ from the first of them, or None
+    with fewer than 10 captures."""
+    # shortcut: MOVE_N captures stand for the last LOAD_S s, true for the 1 s --shot_every of the runs; read the
+    # capture times if the cadence changes
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from referencia import gray, thumb_ppm
+    names = sorted(f for f in os.listdir(shot_dir) if re.fullmatch(r"shot_\d+\.ppm", f))[-MOVE_N:] \
+        if os.path.isdir(shot_dir) else []
+    g = [gray(t) for t in (thumb_ppm(os.path.join(shot_dir, f)) for f in names) if t]
+    if len(g) < 10:
+        return None
+    return max(sum(abs(x - y) > MOVE_D for x, y in zip(g[0], b)) / len(b) for b in g[1:])
+
+
+def main(scan_path, log_path, shot_dir=None):
     d = json.load(open(scan_path))
     if d.get("outcome") != "no failure logged":
         return
@@ -89,7 +110,10 @@ def main(scan_path, log_path):
         d["outcome"] = "hang"
         d["failure"] = {"kind": "hang", "fatal": h[0], "frames": []}  # a dict, as the scanner writes it
         d["signature"] = h[1]
-    elif (l := loading(lines)):
+    elif (l := loading(lines)) and (l[2]["draws"] is not None or not shot_dir or
+                                    (mv := image_change(shot_dir)) is None or mv <= MOVE):
+        if shot_dir and l[2]["draws"] is None and mv is not None:
+            l[2]["image_change"] = round(mv, 3)
         d["outcome"] = "loading stuck"
         d["failure"] = {"kind": "loading", "fatal": l[0], "frames": []}
         d["signature"] = l[1]
@@ -116,8 +140,23 @@ def self_test():
     assert loading(early + fs + poll + late[:1] + ["[ 119.00] probe: frame-time 9 ms (x), 400 draws, 2 submits",
                                                    "[ 120.00] end"]) is None, "a scene with many draws is no load screen"
     assert loading(["[ 100.00] IPC nn::fssrv::sf::IStorage cmd 0"] + poll + late) is None, "a read 20 s before the end"
+    import tempfile
+    t = tempfile.mkdtemp(prefix="snx-trav-")
+
+    def shots(moving):   # 20 captures 8x8: a fixed image with a small icon, or a scene that changes
+        for i in range(20):
+            px = bytearray()
+            for k in range(64):
+                v = (k * 37 + i * 50) % 256 if moving else (200 if k == i % 64 else 40)
+                px += bytes((v, v, v))
+            open(os.path.join(t, "shot_%04d.ppm" % i), "wb").write(b"P6\n8 8\n255\n" + bytes(px))
+    shots(False)
+    assert image_change(t) <= MOVE, image_change(t)
+    shots(True)
+    assert image_change(t) > MOVE, image_change(t)
+    assert image_change(os.path.join(t, "none")) is None
     print("self-test OK")
 
 
 if __name__ == "__main__":
-    self_test() if sys.argv[1:] == ["--self-test"] else main(sys.argv[1], sys.argv[2])
+    self_test() if sys.argv[1:] == ["--self-test"] else main(*sys.argv[1:4])

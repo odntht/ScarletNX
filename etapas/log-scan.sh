@@ -54,7 +54,7 @@ etapa_scan() {
     "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
     # um travamento (sem frame ate o fim, threads esperando) e falha: o resumo so conhece crash e fatal (2026-11-02)
     local trav
-    trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" 2>/dev/null)
+    trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento: $trav (o scan.json o tem como a falha)"
     # o relatorio das threads do guest ("No new frame for 15 seconds", 2026-10-30): o travamento com as esperas, a
     # assinatura estavel, os frames de uma thread que espera e os fatos (hang_scan.py)
