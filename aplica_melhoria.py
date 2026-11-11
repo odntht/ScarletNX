@@ -41,6 +41,17 @@ TREES = [d for d in (os.path.expanduser("~/snx-lab/" + n) for n in ("wt-switch2"
          "wt-iphone", "wt-macos", "wt-simulador", "iphone")) if os.path.isdir(d)]
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
 ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(.*?): (.*)$")
+# M837 (2026-11-11): an entry can make a new probe, probes/<dir>/<name>.patch, which does not exist yet (M824). The
+# model writes it from the tree of the platform (its read tools), and the check is git apply --check in that tree
+PROBE_TREES = {"switch2": "wt-switch2", "switch2-ios": "wt-switch2-ios", "ios": "wt-iphone"}
+NEW_PROBE = re.compile(r"probes/([\w.-]+)/[\w.-]+\.patch")
+
+
+def new_probe(rel):
+    """rel is a new probe of an entry: probes/<dir>/<name>.patch, not there yet, in a dir of PROBE_TREES that exists."""
+    m = NEW_PROBE.fullmatch(rel)
+    return bool(m and m.group(1) in PROBE_TREES and os.path.isdir(os.path.join(HERE, "probes", m.group(1)))
+                and not os.path.exists(os.path.join(HERE, rel)))
 
 
 def parse(lines):
@@ -76,7 +87,10 @@ LIMPA = []   # the files of this try. They had no change before it (main checks 
 def desfaz():
     """M364: a try that ends with no commit leaves no change. A model with tools can write the files itself."""
     if LIMPA:
-        git("checkout", "--", *dict.fromkeys(LIMPA))
+        for f in dict.fromkeys(LIMPA):   # M837: a new probe has no HEAD version, so the undo removes it
+            if NEW_PROBE.fullmatch(f) and not git("ls-files", "--", f).stdout.strip() and os.path.isfile(os.path.join(HERE, f)):
+                os.remove(os.path.join(HERE, f))
+        git("checkout", "--", *[f for f in dict.fromkeys(LIMPA) if git("ls-files", "--", f).stdout.strip()])
         git("checkout", "--", "testes-pipeline")
 
 
@@ -88,7 +102,7 @@ def valid_files(text, cap=3):
     out = []
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
         p = os.path.normpath(os.path.join(HERE, f))
-        if (f and os.path.isfile(p) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
+        if (f and (os.path.isfile(p) or new_probe(os.path.relpath(p, HERE))) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
                 and not p.endswith(".md")   # the pipeline never edits a doc (Fernando, 2026-11-07): DOC lines, below
                 and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "aplica_melhoria.py")):
             out.append(os.path.relpath(p, HERE))
@@ -178,6 +192,11 @@ def diff_of(e, files, erro=""):
     import oc
     code = ""
     for f in files:
+        if not os.path.isfile(os.path.join(HERE, f)):   # M837: a new probe
+            m = NEW_PROBE.fullmatch(f)
+            code += ("\n=== %s (a new file: write it with one block with an empty OLD text. It is a unified diff for "
+                     "git apply in %s, made from the code of that tree)\n" % (f, os.path.expanduser("~/snx-lab/" + PROBE_TREES[m.group(1)])))
+            continue
         body = open(os.path.join(HERE, f), encoding="utf-8", errors="replace").read().split("\n")
         code += "\n=== %s (%d lines%s)\n%s\n" % (f, len(body), ", the first %d" % MAX_LINES if len(body) > MAX_LINES else "",
                                               "\n".join(body[:MAX_LINES]))
@@ -381,6 +400,13 @@ def checks(files):
     """The syntax of each changed file, then the self-test. The first failure as text, or None."""
     for f in files:
         p = os.path.join(HERE, f)
+        m = NEW_PROBE.fullmatch(f)
+        if m and m.group(1) in PROBE_TREES:   # M837: a probe applies in the tree of its platform, or it is no probe
+            t = os.path.expanduser("~/snx-lab/" + PROBE_TREES[m.group(1)])
+            r = subprocess.run(["git", "-C", t, "apply", "--check", p], capture_output=True, text=True)
+            if r.returncode:
+                return "%s: nao aplica na %s: %s" % (f, t, (r.stderr.strip().split("\n") or ["?"])[0][:140])
+            continue
         r = (subprocess.run(["bash", "-n", p], capture_output=True, text=True) if f.endswith(".sh") else
              subprocess.run([sys.executable, "-I", "-m", "py_compile", p], capture_output=True, text=True)
              if f.endswith(".py") else None)
@@ -573,7 +599,10 @@ def main():
         if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
             why = review(e, touched)
         if why:
-            git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline")])
+            for t in touched:   # M837: a new probe has no HEAD version
+                if NEW_PROBE.fullmatch(t) and not git("ls-files", "--", t).stdout.strip() and os.path.isfile(os.path.join(HERE, t)):
+                    os.remove(os.path.join(HERE, t))
+            git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
     if why:
         why = " ".join(why.split())   # one line in MELHORIAS.md
