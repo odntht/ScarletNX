@@ -27,6 +27,7 @@ etapa_auto() {
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
     local sem_ger=0 sig_sem="" sig_agora=""   # rodadas de falha seguidas sem patch de nenhum gerador, com a mesma assinatura
+    local sem_jogo=0 sig_jogo="" runs_jogo=()   # M497: rodadas de falha seguidas sem patch no jogo, com a mesma assinatura
     local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
     : > "$acum"
     # a passada parte da main de agora com os patches aceitos por cima (aceitos_diff, Fernando, 2026-10-31)
@@ -1282,6 +1283,17 @@ EOF
     elif [ -n "$sig_agora" ]; then sem_ger=1
     else sem_ger=0; fi
     sig_sem=$sig_agora
+    # M497 (Fernando, 2026-11-07): a mesma falha em rodadas seguidas sem nenhum patch que chegou ao jogo (sem
+    # jogo-com-patch.log), tambem quando os geradores escreveram patches que o revisor, o build ou o 7d recusaram.
+    # Em 2026-11-11/12 o game-A no Mac fez 13 rodadas assim numa noite
+    local sj=""
+    if [ $status -eq 4 ] && [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = falha ] && [ ! -s "$RUN/jogo-com-patch.log" ]; then
+        sj=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('signature') or '')" "$RUN/scan.json" 2>/dev/null)
+    fi
+    if [ -n "$sj" ] && [ "$sj" = "$sig_jogo" ]; then sem_jogo=$((sem_jogo + 1)); runs_jogo+=("$RUN")
+    elif [ -n "$sj" ]; then sem_jogo=1; runs_jogo=("$RUN")
+    else sem_jogo=0; runs_jogo=(); fi
+    sig_jogo=$sj
     # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
     [ $status -eq 4 ] && [ -n "$RUN" ] && [ -s "$RUN/plano-novo.txt" ] && falhas=$((falhas - 1))
     # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
@@ -1313,6 +1325,12 @@ EOF
     # como no fps, em vez de outra rodada igual
     if [ $status -eq 4 ] && [ "$sem_ger" -ge 3 ]; then
         rel "FIM: $sem_ger rodadas seguidas sem patch de nenhum gerador para a mesma falha ($sig_sem). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
+        status=0
+    fi
+    if [ $status -eq 4 ] && [ "$sem_jogo" -ge "${SNX_SEM_JOGO:-5}" ]; then
+        local dec
+        dec=$(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" "${runs_jogo[@]}" 2>&1 | tail -1)
+        rel "FIM: $sem_jogo rodadas seguidas da mesma falha sem patch testado no jogo ($sig_jogo, M497). A passada deste jogo acaba, e a passada segue para o jogo seguinte. Para o Fernando decidir: $dec em MELHORIAS.md."
         status=0
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }
