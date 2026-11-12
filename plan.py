@@ -849,7 +849,7 @@ def ask_once(temperature, schema):
             "\nAnswer with one JSON object and nothing else, in this shape:\n"
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
             '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
-            '"missing": "text", "issue_place": "text or empty", "veredito_aviso": "runtime", '
+            '"missing": "text", "diagnostic": false, "issue_place": "text or empty", "veredito_aviso": "runtime", '
             '"veredito_motivo": "text or empty"}')
     if schema:
         body["format"] = SCHEMA
@@ -1088,11 +1088,23 @@ for _d, _o in earlier:
             break
 # a plan with only measures (each step logs, prints or measures, and no step changes code) goes to etapa 6 (medir),
 # not to the generators. With the probes already measured, it is a problem: the plan must change a behavior
-MEASURE = re.compile(r"\b(log|logs|logging|LOG|print|prints|printf|measure|measures|probe|probes|trace|instrument|dump)\b", re.I)
+MEASURE = re.compile(r"\b(log|logs|logging|LOG|print|prints|printf|measure|measures|probe|probes|trace|instrument|dump|count|counts|counter|counters)\b", re.I)
 CHANGE = re.compile(r"\b(change|set|return|replace|remove|allocate|double|fix|handle|implement|use|map|grow|resize|"
                     r"skip|call|add support|declare|answer)\b", re.I)
-if plan.get("steps") and all(MEASURE.search(str(s)) and not CHANGE.search(str(s)) for s in plan["steps"]):
+# M889: "with no change to tc" is a measure, not a change, and a step that only builds and runs the scene or compares
+# its log lines changes nothing either. On 2026-11-12 a plan of 5 such steps reached the generators as a fix
+NO_CHANGE = re.compile(r"\b(with no change|without (any )?chang\w*|no change|changes? nothing)\b[^.;,]*", re.I)
+RUN_ONLY = re.compile(r"^\s*(build|rebuild|run|compare)\b", re.I)
+
+
+def measure_step(step):
+    t = NO_CHANGE.sub("", str(step))
+    return bool(RUN_ONLY.search(t)) or (bool(MEASURE.search(t)) and not CHANGE.search(t))
+
+
+if plan.get("steps") and all(measure_step(s) for s in plan["steps"]):
     plan["so_medicoes"] = True
+    plan["diagnostic"] = True   # step 7 then lets only a patch that adds lines go to the test (etapas/auto.sh, 7d)
     print("the plan has only measures: it goes to etapa 6 (medir), not to the generators", flush=True)
     if measured:
         problems.append("the plan has only measures, and this run already measured the probes: give at least one "
