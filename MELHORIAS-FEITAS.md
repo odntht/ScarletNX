@@ -2839,3 +2839,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - nota: a 6b desta rodada falhou pela M871 (a probe nova nao aplica sobre a pilha de probes). A M871 precisa vir junto, senao o plano de diagnostico tambem nao mede nada
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:1093 does the opposite of what the entry asks. The diff adds `Build and run|Compare` to `CHANGE`. That makes a step that only runs the game count as a code change, when the entry says to accept it as a measure. 1. **What the entry asks (part 2):** remove the phrases "no change to X")
+- **M702**, feita (commit e34dba8, pelo pipeline): Portar a probe vk-allocs para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-10
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (99577d804) deixa conflito em: src/nx/gpu/vk/device.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:vk-allocs:99577d804
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas: 1 (a ultima: probes/switch2-ios/vk-allocs.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: patch failed: src/nx/gpu/vk/descriptors.c:47)

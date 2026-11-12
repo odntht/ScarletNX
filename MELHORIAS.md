@@ -1024,7 +1024,7 @@ sai na proxima vez que ele marca uma.
     - r2: a captura mostra a cutscene a 0,3 fps com RAM 3959 MiB e VRAM 2052 de 4096 MiB, no limite. r3: o app fechou (tela inicial as 12:06)
     - sem o patch (res/m397-m408): pico 3969 a 3978 MiB, a mesma faixa. Em 11-03 o 396a5a719 (pools do tamanho dos sets em uso) tambem nao mudou o salto
     - leitura: o pool de 64 sets nao tira o jogo do limite. Pela decisao desta entrada, a M398 para antes do plano EGM. Dados fracos: repetir com cabo se o Fernando pedir
-  - correcao (2026-11-12 17:05, singapore): com a M396 o pool-64 pesa sim. No JIT, sem ele o app morreu 2 de 2 vezes no MVKDescriptorPool (bad_alloc e SIGSEGV, ~3,4 GiB). Com ele, no mesmo ponto da 1a cutscene: Metal 1833 x 2820 MiB, footprint 2398 x 3373 MiB, quadro lento 57-61 x 85-118 ms. Falta virar commit
+  - correcao (2026-11-12 17:05, singapore): com a M396 o pool-64 pesa sim. No JIT, sem ele o app morreu 2 de 2 vezes no MVKDescriptorPool (bad_alloc e SIGSEGV, ~3,4 GiB). Com ele, no mesmo ponto da 1a cutscene: Metal 1833 x 2820 MiB, footprint 2398 x 3373 MiB, quadro lento 57-61 x 85-118 ms. Virou o commit f4e80d222 na branch iphone (64 sets so no iOS, SNX_IOS). A M398 inteira (sets do tamanho de cada programa) segue aberta
 - **M399**, aberta: timestamps de report pelo tempo de GPU de cada segmento, para o jogo de resolucao dinamica baixar a resolucao (p50 50,2 para 33,3 ms num M1), #388
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -1678,16 +1678,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
-- **M702**, aberta: Portar a probe vk-allocs para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-10
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (99577d804) deixa conflito em: src/nx/gpu/vk/device.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:vk-allocs:99577d804
-  - prioridade: alta
-  - categoria: SW2
 - **M704**, aberta: Pular a escrita da probe (6b) e a medição (6d) quando a investigação 5b/5c retorna 'faltam: nada', para não gastar ~12 minutos escrevendo uma probe sem condições a medir.
   - data: 2026-11-10
   - rodada: 2026-11-10_195720 (macos)
