@@ -2692,3 +2692,150 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: SW2
   - prioridade: alta
   - tentativas: 1 (a ultima: probes/switch2/present-targets.patch: nao aplica na ~/snx-lab/wt-switch2: error: corrupt patch at ~/snx-lab/logcls/probes/switch2/present-targets.patch:18)
+- **M395**, feita (commit 131d769a5 na branch macos, sessao Claude Code worcester, 2026-11-12): no macOS, LSSupportsGameMode false no Info.plist: com o Game Mode, o macOS segurou a GPU a 338 MHz (924 MHz sem ele)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: dist/apple/Info-macOS.plist (ScarletNX)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#3, recomps.md#1 (nxnative cb59a67)
+  - mudanca: Uma chave no plist. A/B na cutscene do game-A com o app (o teste do lab roda o binario fora do .app, entao a teoria nao mede isso).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-395
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: Aplicar a chave no plist e validar em teste manual no app, com risco baixo e retorno rapido
+  - prioridade: media
+  - auditoria: 2026-11-10, dist/apple/Info-macOS.plist so tem LSApplicationCategoryType (linha 28) e nenhuma chave LSSupportsGameMode; validar a mao no app.
+- **M397**, feita (commit 50018db65 na branch macos, sessao Claude Code worcester, 2026-11-12; na branch iphone como 9225d87c7, corrida no iPhone em 2026-11-12 pela sessao singapore): no iOS, orcamento de memoria ao vivo com os_proc_available_memory e liberacao com 250 MiB livres
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/memory.c:596, 622 e 671 (o #if defined(__ANDROID__), g_uma_budget e vk_uma_budget; revisao de 2026-11-07: src/nx/memory/memory.c nao existe)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#3 (MacNativeGames nvn_mtl.m:6577, MIT)
+  - mudanca: Abrir esse #if para o iOS. O snx_memory_available ja le o os_proc_available_memory no iOS (common.c:1844), e hoje so alimenta os pisos de memoria de main.c:657, que so dao log. Talvez menos de 3 h.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-397
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: abrir o #if do orcamento UMA para o iOS com snx_memory_available. E pequeno (menos de 3 h) e ataca o jetsam. Fazer antes da M396.
+  - prioridade: media
+  - auditoria: 2026-11-10, singapore src/nx/gpu/vk/memory.c:596,622,671 ainda tem #if defined(__ANDROID__) em volta de g_uma_budget/vk_uma_budget, e o ios nao entra.
+  - resultado iPhone (2026-11-12, singapore, app sem JIT, game-A ate a 1a cutscene, 3 corridas de 150 s por variante, fps_limit=10, Wi-Fi; ~/snx-lab/game-A-mem-variants/res/b33f9d6 e res/m397-m408):
+    - antes (33f9d6d2e): pico 3995, 4000 e 3989 MiB. O log para aos 50,4, 52,7 e 51,4 s. A corrida seguinte diz que o processo nao saiu por exit()
+    - com M397 e M408: pico 3969, 3978 e 3971 MiB. O log para aos 51,6, 51,6 e 69,7 s. A r3 chegou ao jogo 16 s depois, e a morte vem no mesmo ponto da cutscene
+    - o orcamento funciona: aos 51 s ha 1 trim, com orcamento de 1578 a 1798 MB e 1420 a 1621 MB em uso. So 26 a 27 MiB podiam sair ('all that could go')
+    - conclusao: a M397 nao muda o kill. Os caches de textura, buffer e RT nao seguram a memoria do salto de ~50 s. O salto esta fora deles (Metal sobe de ~1,4 para 2,0-2,3 GiB)
+    - nenhuma linha de jetsam no syslog (Wi-Fi). A M408 nao rodou: nenhum crash passou pelo handler, e o jetsam e SIGKILL
+- **M408**, feita (commit 8800a00c2 na branch macos, sessao Claude Code worcester, 2026-11-12; na branch iphone como de5cd5a3e, 2026-11-12; no iPhone o handler nao rodou, as 3 corridas morreram por jetsam, que e SIGKILL): alarm(3) de seguranca no crash handler: dladdr, backtrace e o save do relatorio podem esperar um lock
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/crash.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#3 (d2r-mobile e50a753 e 6c17080, MIT)
+  - mudanca: Copiar o codigo com credito. 2 h. Todas as plataformas, mais o iOS.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-408
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: copiar o alarm(3) com credito no crash.c. 2 h, ajuda o iOS a gravar o relatorio do crash.
+  - prioridade: media
+  - auditoria: 2026-11-10, grep alarm( em src/nx/runtime nao acha nada (singapore e main); crash.c usa dladdr e backtrace sem limite de tempo.
+- **M412**, feita (commit f062ba746 na branch macos, o P3; P2, P4 e P5 ja estavam resolvidos, sessao Claude Code worcester, 2026-11-12): estabilidade do Eglantine e do Lichii: wakes perdidos, draw depois de pipeline com falha, race na coleta de paginas sujas, flush sem lock
+  - analise (2026-11-09): P2 e P4 descartados: o bug nao existe; P5 ja feito na main (5c008ffeb); fica P3 (draw depois de bind com falha no caminho direto, record.c:416-446)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/record.c (antes: src/nx/gpu/, src/nx/memory/)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir cada um no origin/main antes.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-412
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: conferir cada item no origin/main antes. Abrir uma entrada para cada um que ainda falta.
+  - prioridade: media
+  - auditoria: 2026-11-10, a analise de 2026-11-09 deixa so P3 (draw depois de bind com falha, record.c:416-446); P5 ja feito na main (5c008ffeb).
+- **M890**, feita (commit 9bb16dfcc na branch iphone, sessao Claude Code singapore, 2026-11-12; o game-A chegou a estacao de trem no iPhone): no iOS, o quadro termina antes do present quando a folga ao vivo fica baixa
+  - data: 2026-11-12
+  - rodada: iPhone 14 Pro, M396 + #812 + pool-64 + JIT pelo StikDebug, <workspace>/.context/jit/game6.log (morte) e .context/cap/game.log (passou)
+  - arquivo: src/nx/gpu/vk/cmd.c (frame_check), memory.c (vk_mem_staging_room), uma_budget.h (vk_uma_room, vk_staging_low)
+  - evidencia: no carregamento dos 377 s, os rings dos 2 slots e do pool foram de 480 para ~1600 MiB em 1 s, e o jetsam matou o jogo. Nenhum quadro chegou ao teto fixo de 1024 MiB
+  - mudanca: ler a folga ao vivo a cada chunk novo, e encerrar o quadro quando ele segura uma alocacao e sobram menos de 2 x 256 MiB. Plano EGM em .context/egm/staging-cap-plan.md (v3.1)
+  - resultado: 1 corrida ate a estacao (871 s). 5 quadros terminaram cedo, com 494 a 0 MiB de folga. Slots no maximo 272 e 144 MiB, pico 3684 MiB com 411 MiB livres. Os big buffers desperdicam so 17% (7410 pedidos de 22 a 64 MiB): dividi-los ganha pouco
+  - falta: uma 2a corrida (o plano pede 2 de 2), e o pool-64 virar commit (entrada M398)
+  - origem: sessao Claude Code singapore, a pedido do Fernando
+  - categoria: iOS
+- **M497**, feita (commit e79ad84 no logcls, a mao, sessao Claude Code worcester, 2026-11-12: 5 rodadas da mesma falha sem jogo-com-patch.log acabam a passada, e decidir_sem_jogo.py grava a entrada decidir): Parar a rodada noturna após N tentativas da mesma falha sem patch testado, em vez de continuar até 49 tentativas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_045249 (macos)
+  - arquivo: noite.sh, etapas/auto.sh, lib/historico.sh (antes: decidir.py)
+  - evidencia: rodadas-switch2/2026-11-07_045249/relatorio.md:5
+  - mudanca: Em etapas/auto.sh, perto do bloco sem_ger (linhas 1237-1278): contar tambem as rodadas seguidas da mesma assinatura em que nenhum patch chegou ao jogo (nao existe jogo-com-patch.log na rodada), e ao chegar a 5 acabar a passada deste jogo como no FIM de sem_ger. Nao mexer em noite.sh.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:parar a rodada noturna após n tentativas da mesma falha sem patch test
+  - categoria: Script
+  - decisao: a passada para depois de 5 rodadas seguidas da mesma falha sem patch testado, e grava uma entrada "decidir:" no MELHORIAS.md com a falha, os lugares dos planos e o que os geradores pediram. A M504 e a M527 sao duplicadas desta (Fernando, 2026-11-07, sessao nukualofa)
+  - evidencia 2026-11-12: a passada exploratoria do game-A no macos fez 13 rodadas (22:03 a 07:58) com a mesma falha (image differs from the reference video), 92 tentativas desde 2026-11-11_004240. As rodadas 5 a 11 nao levaram patch ao jogo. Com esta regra a passada parava na rodada 9.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar))
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:1274-1278 ja para a passada depois de 3 rodadas sem NENHUM patch (sem_ger, commit f26777c, M443), mas nao conta rodadas com patch que nao chegou ao teste nem grava a entrada 'decidir:' que o campo decisao pede.
+- **M396**, feita (commit a6c35ef06 na branch iphone, sessao Claude Code singapore, 2026-11-12; 6 de 6 corridas do game-A passam do kill dos 51 s, pico 2913 a 3030 MiB): no iOS, memoria do guest em arquivos MAP_SHARED sem link, de 1 GB, fora do phys_footprint (12 GB para 6,87 GB no nxnative), issue #852
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/runtime/platform/plat_posix.c (plat_alias_init), src/nx/memory/mem.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#1, recomps.md#2 (nxnative 865cc35, MIT)
+  - mudanca: Ligar so quando o pool passa de os_proc_available_memory(). Portar o codigo com credito. Plano EGM antes (3 a 5 dias). Conferir com as traps do own.c e o VK_EXT_external_memory_host.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-396
+  - categoria: iOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM antes do patch, porque o OOM do game-A no iPhone e o foco. Ligar so acima de os_proc_available_memory, conferir com own.c.
+  - prioridade: media
+  - auditoria: 2026-11-10, plat_alias_init existe em src/nx/runtime/platform/plat_posix.c:524 (MAP_SHARED no alias, 542/589) e ainda nao tem o modo de arquivo sem link; precisa plano EGM.
+  - plano EGM (2026-11-12, singapore): <workspace>/.context/egm/m396-plan.md (v3, 5 estagios revistos). Fernando aprovou: setting guest_files ligada so no iOS, gravar no disco aceito
+  - fase 1 no iPhone (2026-11-12, singapore, app sem JIT, game-A, 3 corridas de 150 s, cabo; ~/snx-lab/game-A-mem-variants/res/m396-p1):
+    - as 3 corridas vivas ate o fim (log ate 168, 172 e 175 s), na cutscene. A base morre aos 50 a 53 s
+    - pico de footprint 2913, 3002 e 2999 MiB (base 3969 a 4000). Metal estavel em 2154 a 2492 MiB
+    - footprint sem Metal ~440 MiB (base 1557 a 1803). Guest 2193 a 2209 MiB, quase todo fora do footprint
+    - a cutscene roda a 0,5 a 2,7 fps: em 150 s nao chega ao fim. Falta uma corrida longa
+    - fase 2 (2026-11-12): linha de SIGBUS de I/O no crash report. A variante memory_alias --guest-files ficou de fora: memory_alias pula em host de 16 KiB, e no Linux o modo da ENOSYS
+    - passada final (res/m396-p2, 3 corridas de 300 s, cabo): as 3 vivas ate o fim (log ate 315, 325 e 321 s), pico 3012, 3030 e 3006 MiB, guest 2197 a 2213 MiB. A cutscene segue a ~0,6 fps e nao termina em 300 s
+    - nao medido: o uso de disco da pasta temp. Proximo alvo: o fps da cutscene (esperas do render_enable)
+- **M701**, feita (commit 31aad60, pelo pipeline): Portar a probe fs-reads para a wt-switch2-ios (99577d804), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-10
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/fs-reads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (99577d804) deixa conflito em: src/nx/hle/filesystem/fs.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/fs-reads.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:fs-reads:99577d804
+  - prioridade: alta
+  - categoria: SW2
+- **M871**, feita (commit bae4c62 no logcls, a mao, sessao Claude Code worcester, 2026-11-12: o check aplica a pilha como o aplica_lab, com -C1 e sem as probes que conflitam. A causa nao era o contexto mandado ao modelo): O write_probe.py deve escrever e checar a probe nova sobre a mesma pilha de probes que a medição usa, porque a probe nova falhou por conflito com a draw-skip-reasons, que a etapa 6 tinha aplicado antes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:17
+  - mudanca: Antes de chamar o modelo, aplicar na worktree de checagem as probes ativas da etapa 6, na mesma ordem. Mandar ao modelo o conteúdo dos arquivos já com essas probes e o hunk da probe ativa que toca o mesmo arquivo, para o diff novo ter o contexto certo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o write_probe.py deve escrever e checar a probe nova sobre a mesma pil
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py:132-136. The new loop applies the active probes in `CHECK`, but the model still reads the source from `src`. So the change does nothing for the entry. - **Probes go to `CHECK`.** `git()` at write_probe.py:119 runs in `CHECK` by default. That is `~/snx-lab/wt-gencheck` or `$SN)
+- **M880**, feita (commits 65f9845 e o seguinte no logcls, sessao Claude Code worcester, 2026-11-12: busca larga depois de uma captura ruim, e ancora de forma que pula longe e ignorada. 23 corridas do game-A no Mac sem falha, contra image differs em 15 antes): O referencia.py deve casar as capturas pela sequencia de cenas e pelos cortes pretos, porque a falha "image differs" do game-A no macos e um falso positivo do tempo esperado.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_221052 a 2026-11-12_075600 (macos, 13 rodadas, 92 tentativas desde 2026-11-11_004240)
+  - arquivo: referencia.py
+  - evidencia: run 2026-11-12_060723 (rodada 2026-11-12_061052). O jogo desenha a cena certa: shot_0184 = o trem com o protagonista de camisa branca, como o video em 83 s. shot_0188 a 0190 = preto, como o video em 85-86 s. shot_0192 a 0199 = a mala, como o video em 87-92 s. O referencia.py espera o video em 80,3 s na shot_0188 (5 s antes), e a janela de 2 s (compara, k-2 a k+2) nao alcanca. O ritmo e 0,47 s de video por captura (fps_limit=15, jit_opt=0), e a ultima ancora de texto vem antes do corte. Os 13 relatorios propuseram 6 mecanismos diferentes (pagina escrita, svcMapPhysicalMemory, header nulo, quiesce do uma.c, AddCommandMemory, IFileSystem 202), e os 4 patches que chegaram ao jogo deram IGUAL.
+  - mudanca: Em compara, depois da 1a captura ruim, procurar o quadro do video na mesma janela WINDOW de align (nao so k-2 a k+2), a partir do quadro casado antes. Contar um corte preto do jogo como bom quando o video tem um corte preto a menos de 10 s do tempo esperado. No self_test, acrescentar um video com corte preto e um jogo 5 s atrasado, que deve dar "no failure logged".
+  - origem: sessao Claude Code (worcester, leitura dos 13 relatorios e das capturas)
+  - chave: sessao:referencia-falso-positivo-corte
+  - categoria: Script
+  - prioridade: alta
+- **M889**, feita (commit 71fe683 no logcls, a mao, sessao Claude Code worcester, 2026-11-12: partes 1 e 2. A parte 3 nao era preciso: um plano de diagnostico ja vai aos geradores de proposito, e o 7d so deixa ir ao teste um patch que so acrescenta linhas): O plano de diagnostico nunca chega marcado, entao vai para os geradores, que escrevem probes que o revisor recusa
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos, Switch 2)
+  - arquivo: plan.py, etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-12_103546/plano.json. O plano diz "Not established; this plan claims no proven mechanism", tem "missing" preenchido, e os 5 passos sao contadores e LOG_LIMIT. Mas diagnostic e so_medicoes estao vazios. Os geradores escreveram probes, e o revisor recusou os 3 (M881). Em 69 planos de 2026-11-11 e 12 com "missing" preenchido, nenhum tem diagnostic=true
+  - mudanca: (1) Em plan.py:850-853, o exemplo de JSON (shape) que o planejador remoto recebe nao tem a chave "diagnostic": acrescentar '"diagnostic": false'. (2) Em plan.py:1092, o CHANGE casa "change" de "with no change to" e "use": tirar de cada passo as frases "no change to X" e "without changing" antes do teste, e aceitar como medida um passo que so roda o jogo ("Build and run", "Compare"). (3) Com diagnostic ou so_medicoes, a rodada vai para a 6b (probe nova) e nao para a etapa 7
+  - origem: sessao Claude Code (worcester, analise do planejador)
+  - chave: sessao:plano-diagnostico-sem-flag
+  - categoria: Script
+  - prioridade: alta
+  - nota: a 6b desta rodada falhou pela M871 (a probe nova nao aplica sobre a pilha de probes). A M871 precisa vir junto, senao o plano de diagnostico tambem nao mede nada
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:1093 does the opposite of what the entry asks. The diff adds `Build and run|Compare` to `CHANGE`. That makes a step that only runs the game count as a code change, when the entry says to accept it as a measure. 1. **What the entry asks (part 2):** remove the phrases "no change to X")

@@ -2555,3 +2555,103 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:abortar a rodada imediatamente se o plano revisto (etapa Nc) ainda apr
   - categoria: Script
   - motivo: Fernando, 2026-11-11: as rodadas do game-B de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
+- **M400**, descartada (sessao Claude Code worcester, 2026-11-12: ja existe desde f440387f0, de 2026-10-25. Um clear antes do passe vira o load op dele (render.c g_rp.clears), e um clear no meio usa vkCmdClearAttachments, que nao quebra o passe): um clear espera o proximo passe e vira o load action dele, sem stores de alvo na GPU de tiles
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:682, :120
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#5 (MacNativeGames 2be215ae, MIT)
+  - mudanca: 1 a 2 dias. Medir com os contadores de quebra de render pass.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-400
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar antes as quebras de render pass que um clear causa. So implementar se for uma parte grande das quebras.
+  - prioridade: media
+  - auditoria: 2026-11-10, medida de quebras de render pass ainda nao feita; mudanca em render.c do ScarletNX, fora do pipeline.
+- **M406**, descartada (sessao Claude Code worcester, 2026-11-12: o ARMv8 tambem nao ordena um STR comum antes de um LDAR, e ir_ldst.c ja usa seq_cst, mais forte. Nao ha bug): um store simples antes de LDAR pode passar a frente dele em hosts ARM e x86
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/common/cpu/recompiler/llvm/ir_ldst.c:195
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance)
+  - mudanca: Todas as plataformas. Conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI do codigo do jogo (recompile).
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-406
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI, entao juntar com a proxima mudanca que ja recompila.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, muda a ABI do codigo do jogo (ir_ldst.c), a decisao pede juntar com outra mudanca que recompila.
+- **M413**, descartada (sessao Claude Code worcester, 2026-11-12: um offset fora do alinhamento nunca chega ao Vulkan. buffer.c:2114 so usa a memoria do jogo no lugar com o offset alinhado, senao copia para uma arena alinhada, cmd.c:178): offsets de texel buffer alinhados para baixo e o resto somado no shader (alinhamento do MoltenVK)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/buffer.c, src/nx/gpu/shader/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#4 (Kenji-NX 7d952e3, MIT)
+  - mudanca: Contar antes os binds abaixo do alinhamento.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-413
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar antes, com log=2, os binds de texel buffer abaixo do alinhamento do MoltenVK. So mudar o shader se houver binds assim.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, so medir antes (log=2) os binds de texel buffer abaixo do alinhamento; sem codigo feito.
+- **M401**, descartada (sessao Claude Code worcester, 2026-11-12: o A/B mostra que tirar a barreira kind 0 nao reduz os passes nem sobe o fps; as quebras mudam de lugar): menos quebras de render pass no MoltenVK: sem barreira depois de upload em buffer mapeado (35 para 29,5 ms de GPU num M3)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/render.c:87 (g_pass_ends), src/nx/gpu/vk/buffer.c
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (macOS), eden-forks.md#4 (Eglantine f500990)
+  - mudanca: Contar antes as quebras e as causas em render.c e buffer.c.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-401
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar as quebras e as causas em render.c e buffer.c primeiro. Junto com a M400, numa so medida.
+  - prioridade: media
+  - auditoria: 2026-11-10, mesma medida da M400 (quebras em render.c e buffer.c), ainda nao feita.
+  - medida 2026-11-12 (sessao Claude Code worcester, plano EGM em <workspace>/.context/egm/m401-plan.md): 46% das quebras de passe no game-A no Mac vem da barreira kind 0 do NVN (renderer.c:225), e nao do upload em buffer mapeado (buffer.c:2735, 4%). Das 200000 chamadas de kind 0, 92% tem ORDER_FRAGMENTS e INVALIDATE_TEXTURE juntos, 4% so ORDER_FRAGMENTS e 4% so INVALIDATE_TEXTURE. O pulo seguro (so ORDER_FRAGMENTS, modo 2) tira so 4%: parado no gate da etapa 1. O ganho grande pede resolver antes o caso aberto: um store de buffer na memoria do jogo que um draw depois amostra como textura. So o kind 0 ordena esse caso hoje
+  - medida 2026-11-12, etapa 2 (A/B, 5+5 a 15 fps e 5+5 sem limite, --frames=3150): --vk_descriptors=1 tira todas as quebras de renderer.c:225 (47% para 0%), mas os passes por present ficam iguais (A 359,5, B 361,1): as quebras so mudam de lugar. Sem limite, as corridas limpas dao A 31,0 fps e B 30,6 fps (A1, A2, A4 contra B1, B2, B3; as outras pegaram carga do Mac). Diferenca de pixels B contra A (6,7) dentro da de A contra A (6,1). Sem ganho: gate reprovado
+- **M407**, descartada (por Fernando, sessao Claude Code worcester, 2026-11-12: partia das mesmas quebras de render pass da M401. O A/B da M401 mostrou que os passes por present nao mudam e o fps fica igual, A 31,0 contra B 30,6. A propria entrada dizia que ela nao ajuda a cutscene do game-A no MoltenVK, presa na GPU): submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/cmd.c:735, src/nx/gpu/nvn/nvn_queue.c:184 (nvn_QueueFlush vazio)
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#1 (Citron 7298f3d, so a ideia)
+  - mudanca: Todas as plataformas, mais nas GPUs de tiles. Nao ajuda a cutscene do game-A no MoltenVK, que esta presa na GPU. 1 a 2 dias.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-407
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: depois da M400 e M401 (as mesmas medidas de render pass). 1 a 2 dias.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, nvn_QueueFlush continua vazio em singapore src/nx/gpu/nvn/nvn_queue.c:184-187; vem depois das medidas M400 e M401.
+- **M409**, descartada (sessao Claude Code worcester, 2026-11-12: a ideia corrige imagem errada, nao velocidade. O totk-pc-recomp grava os draws depois do submit e le o uniform block tarde. No ScarletNX o submit e assincrono como no console (nvn_queue.c:207), o fence so sinaliza depois do replay (nvn_QueueFenceSync), e uma release que o jogo ve espera os comandos que leem a memoria no lugar (uma.c:37-40). As escritas inline (OP_UPDATE_UB) vao em ordem com os draws. Um jogo que reescreve o bloco antes do fence erraria tambem no console. Nao ha o que mudar): uniform blocks ligados a partir de uma copia feita no submit
+  - data: 2026-11-06
+  - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
+  - arquivo: src/nx/gpu/vk/
+  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S1 (totk-pc-recomp 3af201b, MIT)
+  - mudanca: Todas as plataformas. 1 dia.
+  - origem: sessao Claude Code (levantamento 2026-11-06)
+  - chave: sessao:levantamento-1106-409
+  - categoria: MacOS
+  - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: medir antes quanto o bind dos uniform blocks pesa num frame no Mac. So seguir com ganho claro.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, so uma ideia de medida, sem codigo; a decisao pede medir o bind dos uniform blocks antes.
+- **M888**, descartada (era M881 ate 2026-11-12, numero repetido; sessao Claude Code worcester, 2026-11-12: a M880 resolveu, e desistidos/ so vale para avisos, nao para falhas): Tirar a falha "image differs from the reference video" do game-A no macos da lista de falhas ate a M880 ficar pronta, porque a passada gasta a noite inteira num falso positivo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: desistidos/title-id-A-macos.txt
+  - evidencia: M880. As capturas 184 a 199 seguem o video de 83 a 92 s, com o mesmo corte preto.
+  - mudanca: Se o Fernando aceitar, gravar a assinatura em desistidos/title-id-A-macos.txt com o motivo "falso positivo do referencia.py (M880)". A passada seguinte parte do aviso seguinte.
+  - origem: sessao Claude Code (worcester)
+  - chave: sessao:game-A-macos-image-falso-positivo
+  - categoria: Script
+  - prioridade: alta
+- **M881**, descartada (por Fernando, sessao Claude Code worcester, 2026-11-12: as 3 recusas do revisor estavam certas, e nenhum patch chegou ao jogo. A causa e a M889: o plano de diagnostico foi aos geradores, que escreveram probes incompletas. Trocar o revisor nao ajuda): o revisor recusou todos os 3 patches da rodada (free, kimi-k3, nemotron-3-ultra-550b-a55b:free)
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:29
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:free,kimi-k3,nemotron-3-ultra-550b-a55b:free
+  - categoria: Script
+  - analise (sessao Claude Code worcester, 2026-11-12): nesta rodada nenhum patch chegou ao jogo, entao nao ha como saber se o revisor recusou um patch bom. As 3 recusas citam defeitos reais: periodo de log 1024 em vez de 600, contadores u32 sem atomico com threads concorrentes, passos do plano faltando. O unico patch que foi ao teste mesmo recusado (qwen3.6-t0.5) nem compilou. Os 3 nomes da entrada sao os revisores, nao os geradores. A falha de fundo parece outra: o plano da rodada pedia telemetria (contadores e LOG_LIMIT), e os geradores escreveram probes em vez de uma correcao. Os 3 gpt-oss e o qwen3.8-t0.8 deram 188 bytes, a cota do aihubmix (M878)
