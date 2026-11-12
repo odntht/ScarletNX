@@ -83,27 +83,28 @@ def fact_places(places, src, refuted, n=2):
     return [p for p in places if p.get("keep") and "first" in p and not holds_refuted(p, src, refuted)][:n]
 
 
-# the present path of the Vulkan renderer: vi gives a guest address, and the renderer looks for the render target at
-# it (vk_rt_for_cpu). A white or black scene with many draws can be a target that gets the draws but never the present
-PRESENT_FNS = (("vkr_present_buffer", "the present: it takes the render target that vi's guest address names, or a "
-                "copy of guest memory (cpu_frame) when it finds none"),
-               ("vk_rt_for_cpu", "the lookup of the render target at the guest address that the present shows"))
-
-
-def present_places(src):
-    """The bodies of PRESENT_FNS in src/nx/gpu/vk/, as kept places (first line to the closing brace)."""
+def category_places(src, category, table=None):
+    """The bodies of the functions that lugares-categoria.txt gives for category, as kept places (first line to the
+    closing brace), in the order of the table."""
+    table = table or os.path.join(os.path.dirname(os.path.abspath(__file__)), "lugares-categoria.txt")
+    rows = []
+    if category and os.path.exists(table):
+        for l in open(table, encoding="utf-8"):
+            p = [x.strip() for x in l.split("|")]
+            if len(p) == 3 and not l.startswith("#") and p[0] == category:
+                rows.append((p[1], p[2]))
     out = []
-    for fn, why in PRESENT_FNS:
-        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % fn, "--", "src/nx/gpu/vk/*.c"],
-                           capture_output=True, text=True)
+    for fn, why in rows:
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(fn), "--", "src/*.c",
+                            "src/**/*.c"], capture_output=True, text=True)
         hit = next((h for h in r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
         if not hit:
             continue
         path, num, _ = hit.split(":", 2)
         body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
         last = next((k for k in range(int(num), len(body) + 1) if body[k - 1].startswith("}")), int(num))
-        out.append({"file": path, "line": int(num), "first": int(num), "last": last, "span": True, "keep": True,
-                    "why": "%s(): %s" % (fn, why)})
+        out.append({"file": path, "line": int(num), "first": int(num), "last": min(last, int(num) + 119), "span": True,
+                    "keep": True, "why": "%s(): %s" % (fn, why)})
     return out
 
 
@@ -151,8 +152,9 @@ if sys.argv[1:] == ["--self-test"]:
     assert _ih[0] == "src/nx/hle/services/am.c" and "nn_am_service_ISelfController_" in _ihl[_ih[1] - 1], _ih
     assert _ih[1] < _ih[2] <= _ih[1] + 119, _ih
     assert iface_handlers(_src, "nn::none::INothing") is None
-    _pp = present_places(_src)
-    assert [p["why"].split("(")[0] for p in _pp] == ["vkr_present_buffer", "vk_rt_for_cpu"], _pp
+    _pp = category_places(_src, "IMAGE_WRONG")
+    assert [p["why"].split("(")[0] for p in _pp][:2] == ["vkr_present_buffer", "vk_rt_for_cpu"], _pp
+    assert category_places(_src, "NO_SUCH_CATEGORY") == []
     for p in _pp:
         _b = open(os.path.join(_src, p["file"])).read().split("\n")
         assert p["first"] < p["last"] and _b[p["last"] - 1].startswith("}") and p["keep"], p
@@ -420,8 +422,7 @@ def skip_places(log, src, share=0.05, most=3):
     return [p for _, p in sorted(out, key=lambda x: x[0])[:most]]
 
 
-if IMAGE:
-    places[:0] = skip_places(log, src) + present_places(src)
+places[:0] = (skip_places(log, src) if IMAGE else []) + category_places(src, analysis.get("category"))
 hints = [] if HANG else sys.argv[4:]  # the category's suggested files, from the shell script
 if HANG:   # only the SVC handlers, and the places that the last plan asked for (SNX_PLAN_EXTRA)
     places[:] = [p for p in places if p.get("asked")] + hang_places(scan, src)
@@ -524,7 +525,8 @@ Rules:
 - Say which places to change, with file and line range. Use only places from the input.
 - Give at most 5 steps. Each step is one action.
 - Say how to verify the fix: which log line must change, and which scene to run.
-- If the places do not show the cause, say what is missing in "missing". Do not guess.
+- If the places do not show the cause, say what is missing in "missing". Do not guess. Then set "diagnostic" to true,
+  and make each step add log lines that measure what is missing, with no change to the behavior.
 - In "edge_cases", give at most 5 inputs or states that the change must handle (M078).
 - In each place, copy into "signature" the signature of the function at that place, from the input.
 - No delays, no retries, no special cases for one game."""
@@ -537,7 +539,7 @@ SCHEMA = {"type": "object", "properties": {
     "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "edge_cases": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "verify": {"type": "string"},
-    "missing": {"type": "string"}, "issue_place": {"type": "string"},
+    "missing": {"type": "string"}, "issue_place": {"type": "string"}, "diagnostic": {"type": "boolean"},
     "veredito_aviso": {"type": "string", "enum": ["runtime", "dado_do_jogo", "limite_da_plataforma"]},
     "veredito_motivo": {"type": "string"}, "objecoes": {"type": "array", "items": {"type": "string"}, "maxItems": 8}},
     "required": ["hypothesis", "evidence", "places", "steps", "verify", "missing"]}
@@ -1025,7 +1027,7 @@ if FALLBACK:
         for x in _in:
             x["file"] = inside_any(x, FALLBACK)["file"]
             x.setdefault("place", ""), x.setdefault("why", "")
-        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing") if k in _again})
+        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing", "diagnostic") if k in _again})
         plan["places"] = _in
         _ev = [str(e).strip() for e in _again.get("evidence") or []]
         plan["evidence_ids"], plan["evidence"] = _ev, [ids[e] for e in _ev if e in ids]
@@ -1138,7 +1140,7 @@ if not plan.get("places") and not EXPECTED:
         for x in _in:
             x["file"] = inside_any(x, _cand)["file"]
             x.setdefault("place", ""), x.setdefault("why", "")
-        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing") if k in _again})
+        plan.update({k: _again[k] for k in ("hypothesis", "steps", "edge_cases", "verify", "missing", "diagnostic") if k in _again})
         plan["places"], plan["fora"] = _in, []
         _ev = [str(e).strip() for e in _again.get("evidence") or []]
         plan["evidence_ids"], plan["evidence"] = _ev, [ids[e] for e in _ev if e in ids]

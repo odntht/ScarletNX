@@ -78,9 +78,15 @@ etapa_jogar_teste() {
             # o _probe-ns primeiro: ele declara o probe_ns() das probes. Em 2026-11-11 o build sem ele falhou, e o jogo
             # rodou com o build da etapa 8, sem nenhuma linha de probe e sem aviso
             for d2 in ${AUTO_PROBES:+_probe-ns} ${AUTO_PROBES:-}; do { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"; done
-            if [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build" &&
-                ! (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null; then
-                aviso "O build com os diagnosticos ($aplicados) falhou: o jogo roda sem eles ($RUN/build-jogo.txt)."
+            # probes-jogo.txt e probes-jogo-falhou.txt: o veredito da INVALIDA a uma run sem as probes (veredito.py)
+            rm -f "$RUN/probes-jogo.txt" "$RUN/probes-jogo-falhou.txt"
+            if [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build"; then
+                if (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null; then
+                    printf '%s\n' "${aplicados/ _probe-ns/}" > "$RUN/probes-jogo.txt"
+                else
+                    aviso "O build com os diagnosticos ($aplicados) falhou: o jogo roda sem eles ($RUN/build-jogo.txt)."
+                    printf '%s\n' "$aplicados" > "$RUN/probes-jogo-falhou.txt"
+                fi
             fi
         fi
         antes=$(date +%s)

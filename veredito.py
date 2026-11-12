@@ -63,6 +63,37 @@ for s_, log_ in ((a, "jogo.log"), (b, "jogo-com-patch.log")):
 sec_a, sec_b = a.get("seconds"), b.get("seconds")
 curto = (isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float))
          and min(sec_a, sec_b) < max(sec_a, sec_b) / 2)
+# INVALIDA (2026-11-11): a run that does not test the patch. It does not count as a refuted attempt, and the round
+# stops with the reason. That night the game with the patch got 6011 MiB (the base 10240) and exited at 5.7 s, and the
+# probe build failed, and each run said IGUAL
+def told_mib(log):
+    if not os.path.isfile(log):
+        return None
+    for line in open(log, encoding="utf-8", errors="replace"):
+        m = re.search(r"the game is told (\d+) MiB", line)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def invalid_reasons(r):
+    out = []
+    ma, mb = told_mib(os.path.join(r, "jogo.log")), told_mib(os.path.join(r, "jogo-com-patch.log"))
+    if ma and mb and ma != mb:
+        out.append("o jogo com o patch recebeu %d MiB, e a base %d MiB" % (mb, ma))
+    if os.path.exists(os.path.join(r, "probes-jogo-falhou.txt")):
+        out.append("o build com as probes falhou (build-jogo.txt)")
+    pj, lg = os.path.join(r, "probes-jogo.txt"), os.path.join(r, "jogo-com-patch.log")
+    if os.path.isfile(pj) and open(pj).read().split() and os.path.isfile(lg) and \
+            not any("probe:" in l for l in open(lg, encoding="utf-8", errors="replace")):
+        out.append("as probes (%s) estavam no build, e o log nao tem nenhuma linha probe:" % " ".join(open(pj).read().split()))
+    return out
+
+
+_inv = invalid_reasons(r)
+if _inv:
+    print("INVALIDA: " + "; ".join(_inv))
+    sys.exit(0)
 if obj == "aviso":
     # "area kind what" and the message of each item: the goal of a short "what" is in that form (2026-10-30)
     texts = "\n".join("%s %s %s %s" % (x.get("area", ""), x.get("kind", ""), x.get("what", ""), x.get("message", ""))
@@ -197,7 +228,8 @@ elif b.get("outcome") == "no failure logged" and a.get("outcome") in ("image wro
     # run, not a death. The rule below said "IGUAL: lived only 207 s and the base failed at 207 s" to each game-A patch,
     # also to one that made the image right. With most of the time of the base and no image failure, it is MELHOROU
     if isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float)) and sec_b < 0.9 * sec_a:
-        say("IGUAL: o jogo com o patch parou aos %s s, antes do fim da base (%s s): a imagem nao foi vista" % (sec_b, sec_a))
+        # PIOROU, not IGUAL: an early stop does not test the image, so it must not count as a refuted place
+        say("PIOROU: o jogo com o patch parou aos %s s, antes do fim da base (%s s): a imagem nao foi vista" % (sec_b, sec_a))
     else:
         say("MELHOROU: a imagem ficou certa com o patch (antes: %s, %s s de jogo)" % (sa, b.get("seconds")))
 elif b.get("outcome") == "no failure logged":

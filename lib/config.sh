@@ -41,7 +41,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
         # (atualiza_sw2_ios de base_main.sh): a sw2-macos mais os commits de iOS
         export SRC=$HOME/snx-lab/wt-switch2-ios
         # its own probes (2026-11-10): the sw2-macos moved to main, and the probes of probes/switch2 followed it
-        PROBES_BASE=$HERE/probes/switch2-ios
+        export PROBES_BASE=$HERE/probes/switch2-ios
         RODADAS=$HERE/rodadas-ios-switch2
         TESTE=$HOME/snx-lab/wt-test-ios-switch2
         ACUM=$HOME/snx-lab/wt-acum-ios-switch2
@@ -51,7 +51,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
     # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
     # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
-    PROBES_BASE=${PROBES_BASE:-$HERE/probes/switch2}
+    export PROBES_BASE=${PROBES_BASE:-$HERE/probes/switch2}
 fi
 # probe_patch NOME|CAMINHO: o patch da probe para a base desta rodada, o de $PROBES_BASE quando ha um, senao o de probes/
 probe_patch() {

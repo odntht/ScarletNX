@@ -949,6 +949,16 @@ EOF
                 esac
             fi
             : > "$RUN/teste.txt"   # o resultado de um modelo antes nao vale para este
+            # um plano de diagnostico so mede: um patch que tira ou muda uma linha nao vai para o teste. Em 2026-11-11 o
+            # plano pediu LOGs no present, e 3 geradores mudaram as condicoes dele (IGUAL cada vez)
+            if python3 -I -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('diagnostic') is True else 1)" "$RUN/plano.json" 2>/dev/null &&
+                grep -qE '^-([^-]|$)' "$RUN/patch.diff"; then
+                rel "7d. $modelo: o plano e de diagnostico e o patch muda $(grep -cE '^-([^-]|$)' "$RUN/patch.diff") linha(s): ele nao vai para o teste"
+                { printf '## %s, %s: recusado, o plano e de diagnostico e o patch muda linhas (so LOG e permitido)\n' "$(date '+%H:%M')" "$modelo"
+                  python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; printf '\n'; } >> "$RUN/tentativas.txt"
+                candidato_tira "$cand_file"
+                continue
+            fi
             # um patch que nao aplica no codigo nao vai para o build: em 2026-10-30 o teste rodou um assim, e deu vazio
             # Fernando, 2026-11-01: 2 de 3 patches do nivel 2 morreram aqui. O do qwen-3.8-max tinha como contexto linhas
             # que ele queria pôr, sem o "+". O erro e as linhas de verdade voltam ao mesmo gerador, uma vez
@@ -1047,6 +1057,12 @@ EOF
             resultado=$(cat "$RUN/jogo.txt" 2>/dev/null)
             [ -n "$feat_file" ] && feat_res=$resultado
             rel "9. $modelo: ${resultado:-sem resultado do jogo}"
+            # INVALIDA (veredito.py): a run que nao testou o patch para a rodada com o motivo, e o patch fica na fila de
+            # candidatos. Em 2026-11-11 quatro runs assim viraram IGUAL, e o historico marcou os lugares como refutados
+            case $resultado in INVALIDA*)
+                rel "PAROU: a run com o patch de $modelo nao vale: ${resultado#INVALIDA: }"
+                exit 1 ;;
+            esac
             # M833 (2026-11-11): um patch que so adiciona log vira fato, com as vezes que a linha nova veio no jogo com o
             # patch. Sem isto, o "0 vezes em 379854 pulos" do render.c:3761 sumiu, e a rodada seguinte pediu o mesmo
             local fp
@@ -1055,6 +1071,13 @@ EOF
             if [ -n "$fp" ]; then
                 printf '%s\n' "$fp" >> "$RUN/fatos-patch.txt"; printf '%s\n' "$fp" >> "$RUN/fatos.txt"
                 rel "9f. $fp"
+            fi
+            # as linhas probe: do jogo com o patch viram fatos tambem (probe_facts.py): em 2026-11-11 o present-targets
+            # mostrou para onde a cena ia, e as 2 rodadas seguintes nao receberam isso
+            fp=$(python3 -I "$HERE/probe_facts.py" "$RUN/jogo-com-patch.log" "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" 2>/dev/null)
+            if [ -n "$fp" ]; then
+                printf '%s\n' "$fp" >> "$RUN/fatos-patch.txt"; printf '%s\n' "$fp" >> "$RUN/fatos.txt"
+                rel "9p. $(printf '%s\n' "$fp" | wc -l | tr -d ' ') resumo(s) de probe viraram fatos: $(printf '%s\n' "$fp" | cut -d' ' -f2 | tr '\n' ' ')"
             fi
             if [ -n "$resultado" ]; then candidato_tira "$cand_file"
             else rel "9. $modelo: sem veredito, o patch fica na fila de candidatos ($(cand_dir))"; fi

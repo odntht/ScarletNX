@@ -122,6 +122,10 @@ def git(*a, cwd=CHECK):
 
 probes = sorted(p for p in glob.glob(os.path.join(here, "probes", "*.patch")) if not os.path.basename(p).startswith("_"))
 mine = [p for p in probes if category in read(p[:-6] + ".txt")]
+# the copy for this base (probes/switch2/ on the Switch 2 branch), as probe_patch of lib/config.sh picks it
+_pb = os.environ.get("PROBES_BASE", "")
+mine_base = [os.path.join(_pb, os.path.basename(p)) if _pb and os.path.isfile(os.path.join(_pb, os.path.basename(p))) else p
+        for p in mine]
 listing = "\n".join("- %s: %s" % (os.path.basename(p)[:-6], " ".join(read(p[:-6] + ".txt").split())[:300]) for p in mine)
 example = read(os.path.join(here, "probes", "regs-at-crash.patch"), 4000)
 source = "\n\n".join("%s:\n%s" % (f, read(os.path.join(src, f), limit))
@@ -212,16 +216,24 @@ def checks(diff):
         return "it changes crash.c, and a hang never runs crash_report: put it in the thread report or the SVC handlers"
     base = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     open(os.path.join(run, "probe-auto.diff"), "w").write(diff)
+    # a probe of the category that does not apply alone on this base is never in a build (jogo.sh skips it). On
+    # 2026-11-11 auto-20261111-0627 (svc_mem.c:140) refused each new probe of an IMAGE_WRONG round for that reason
+    stack = []
+    for p in mine_base:
+        git("checkout", "-q", "--detach", base)
+        git("checkout", "-q", "--", ".")
+        if not git("apply", "--check", "--recount", p).returncode or not git("apply", "--check", "--recount", "-C1", p).returncode:
+            stack.append(p)
     for order in ("after", "before"):
         git("checkout", "-q", "--detach", base)
         git("checkout", "-q", "--", ".")
-        seq = mine + [os.path.join(run, "probe-auto.diff")] if order == "after" else [os.path.join(run, "probe-auto.diff")] + mine
+        seq = stack + [os.path.join(run, "probe-auto.diff")] if order == "after" else [os.path.join(run, "probe-auto.diff")] + stack
         for p in seq:
             r = git("apply", "--recount", p)
             # a probe of the lab written on another base applies with one line of context, where its neighbours
             # changed (2026-11-01: memory-svcs on the Switch 2 branch, whose svcGetInfo has more ids), as
             # snx-etapas.sh applies it
-            if r.returncode and p in mine:
+            if r.returncode and p in stack:
                 r = git("apply", "--recount", "-C1", p)
             if r.returncode:
                 git("checkout", "-q", "--", ".")

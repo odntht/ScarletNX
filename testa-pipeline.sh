@@ -416,6 +416,23 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
     "- **M900**, aberta: a ideia de teste" "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
     "  - prioridade: alta" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
+# 2026-11-11: a run que nao testou o patch e INVALIDA (veredito.py), e as linhas probe: viram fatos (probe_facts.py)
+casos=$((casos + 1))
+rm -rf "$OUT/inv"; mkdir -p "$OUT/inv"
+printf '{"outcome": "no failure logged", "seconds": 200}\n' > "$OUT/inv/scan.json"
+cp "$OUT/inv/scan.json" "$OUT/inv/jogo-com-patch.scan.json"
+printf '[ 0.02] memory: memory_fit_mode=0 (Auto): the game is told 10240 MiB\n' > "$OUT/inv/jogo.log"
+{   printf '[ 0.02] memory: memory_fit_mode=0 (Auto): the game is told 6011 MiB\n' > "$OUT/inv/jogo-com-patch.log"
+    HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/inv" falha "" "" ""
+    cp "$OUT/inv/jogo.log" "$OUT/inv/jogo-com-patch.log"; printf 'present-targets\n' > "$OUT/inv/probes-jogo.txt"
+    HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/inv" falha "" "" ""
+    rm "$OUT/inv/probes-jogo.txt"; printf 'x\n' > "$OUT/inv/probes-jogo-falhou.txt"
+    HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/inv" falha "" "" ""
+    python3 -I "$HERE/probe_facts.py" --self-test; } > "$OUT/invalida.txt" 2>&1
+printf '%s\n' "INVALIDA: o jogo com o patch recebeu 6011 MiB, e a base 10240 MiB" \
+    "INVALIDA: as probes (present-targets) estavam no build, e o log nao tem nenhuma linha probe:" \
+    "INVALIDA: o build com as probes falhou (build-jogo.txt)" "self-test OK" > "$OUT/invalida.esperado"
+compara invalida "$OUT/invalida.txt" "$OUT/invalida.esperado" || falhas=$((falhas + 1))
 # M697 (2026-11-10): imagem.py, a imagem quase toda branca ou preta depois do primeiro frame com conteudo
 casos=$((casos + 1))
 python3 -I "$HERE/imagem.py" --self-test 2>&1 | tail -1 > "$OUT/imagem.txt"

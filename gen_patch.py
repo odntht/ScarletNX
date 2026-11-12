@@ -120,7 +120,7 @@ if os.path.exists(os.path.join(run, "plano.json")):
         if _left:
             signal.alarm(_left)
         json.dump(p, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
-    plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases", "verify", "missing")}
+    plan = {k: p.get(k) for k in ("hypothesis", "evidence", "places", "steps", "edge_cases", "verify", "missing", "diagnostic")}
     plan["problems found in the plan"] = p.get("check", [])
 
 parts = []
@@ -207,6 +207,11 @@ FILE: path/of/the/file.c
 - A new file is a block with an empty OLD text.
 - If you cannot write blocks, give one unified diff in a ```diff block instead."""
 SYSTEM += FORMAT
+# a diagnostic plan (plan.py): the places do not show the cause, so the patch only measures. On 2026-11-11 the plan
+# asked for LOG lines in the present path, and 3 generators changed its conditions instead (IGUAL each time)
+if plan.get("diagnostic"):
+    SYSTEM += ("\n- This plan is diagnostic: it measures, it fixes nothing. Add LOG or LOG_LIMIT lines (and the locals "
+               "that they print) and change no existing line. A patch that removes or changes a line is refused.")
 # the investigation (etapa 5) and the values that somebody measured since (valores.txt, written by hand)
 inv = json.load(open(os.path.join(run, "investigacao.json"))) if os.path.exists(os.path.join(run, "investigacao.json")) else {}
 inv = {k: inv.get(k) for k in ("functions", "conditions", "values_needed", "how_to_get_them")} if inv else {}
