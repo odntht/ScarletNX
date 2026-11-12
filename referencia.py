@@ -24,6 +24,7 @@ MATCH = 0.55   # the correlation of shape of a match
 LUMA = 40      # the brightness gap (of 255) that counts as wrong
 BAD = 10       # bad captures in a row that make the failure
 FLAT = 4.0     # the spread of gray under which an image has no shape (all white or all black)
+WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
 HERE = os.path.dirname(os.path.abspath(__file__))
 OCR = os.path.join(HERE, "bin", "ocr")   # ocr.swift, the OCR of macOS on the bottom third of an image
@@ -230,6 +231,7 @@ def compara(scan_path, shot_dir, d, png=None):
     rs = [shape(f) for f in ref]
     first = anc[0][0] if anc else None
     bad, near, gaps = [False] * len(caps), [None] * len(caps), []
+    last = None   # the video frame of the last good capture
     for ci in range(first if first is not None else len(caps), len(caps)):
         k = int(round(expected(anc, ci, pace)))
         sc, mc, _ = shape(caps[ci])
@@ -243,8 +245,21 @@ def compara(scan_path, shot_dir, d, png=None):
         if best is None:
             continue
         near[ci] = best[1]
+        good = best[3] and abs(mc - best[2]) <= LUMA
+        # M880: between two anchors the estimate drifts. On 2026-11-12 the game-A's captures 188 to 199 showed the
+        # video's black cut and the next scene 5 s after the estimate, out of the 2 s above. A frame from the last good
+        # one on, up to WIDE s past the estimate, with the same shape (or the same flat image) and brightness, is good
+        if not good:
+            lo = last if last is not None else max(0, k - WIDE)
+            for kk in range(lo, min(len(ref), k + WIDE)):
+                sr, mr, _ = rs[kk]
+                if (sc is None) == (sr is None) and abs(mc - mr) <= LUMA and (sc is None or corr(sc, sr) >= MATCH):
+                    near[ci], best, good = kk, (best[0], kk, mr, True), True
+                    break
+        if good:
+            last = near[ci]
         gaps.append(mc - best[2])
-        bad[ci] = not best[3] or abs(mc - best[2]) > LUMA
+        bad[ci] = not good
     best_run, a = (0, 0), None
     for i in range(len(caps) + 1):
         if i < len(caps) and bad[i]:
