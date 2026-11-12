@@ -21,7 +21,9 @@ def text(p):
         return open(p, "rb").read()
     except OSError:
         return b""
-new_settings = text(os.path.join(wt, settings)) != text(os.path.join(src, settings))
+# also when the diff itself changes settings.txt: with SRC the test tree (run.sh of game-A-mem-variants), both files are
+# the patched one, and its build's header is still the one before the patch (2026-11-12, guest_files)
+new_settings = text(os.path.join(wt, settings)) != text(os.path.join(src, settings)) or settings in changed
 def settings_error(line):
     return new_settings and "in 'Settings'" in line and "no member named" in line
 bad = 0
