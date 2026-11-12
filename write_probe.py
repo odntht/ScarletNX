@@ -230,11 +230,15 @@ def checks(diff):
         seq = stack + [os.path.join(run, "probe-auto.diff")] if order == "after" else [os.path.join(run, "probe-auto.diff")] + stack
         for p in seq:
             r = git("apply", "--recount", p)
-            # a probe of the lab written on another base applies with one line of context, where its neighbours
-            # changed (2026-11-01: memory-svcs on the Switch 2 branch, whose svcGetInfo has more ids), as
-            # snx-etapas.sh applies it
-            if r.returncode and p in stack:
+            # a probe applies with one line of context where its neighbours changed (2026-11-01: memory-svcs on the
+            # Switch 2 branch, whose svcGetInfo has more ids), as medir.sh's aplica_lab applies it. The new probe too
+            if r.returncode:
                 r = git("apply", "--recount", "-C1", p)
+            # M871: a probe of the stack that conflicts with another one of the stack is left out, as aplica_lab
+            # leaves it out of the build. On 2026-11-11/12 draw-skip-reasons.patch did not apply after the other
+            # probes in 9 rounds, and each new probe was refused for it, though the new probe had nothing to do with it
+            if r.returncode and p in stack:
+                continue
             if r.returncode:
                 git("checkout", "-q", "--", ".")
                 return "it does not apply %s the other probes (%s): %s" % (order, os.path.basename(p),
@@ -268,7 +272,8 @@ for attempt in range(3):
     if why:
         continue
     # the saved probe: one line of context, so that it applies next to the others (2026-10-30)
-    git("apply", "--recount", os.path.join(run, "probe-auto.diff"))
+    if git("apply", "--recount", os.path.join(run, "probe-auto.diff")).returncode:
+        git("apply", "--recount", "-C1", os.path.join(run, "probe-auto.diff"))   # as checks() applied it
     saved = git("diff", "-U1").stdout
     git("checkout", "-q", "--", ".")
     name = "auto-" + datetime.datetime.now().strftime("%Y%m%d-%H%M")
