@@ -117,8 +117,8 @@ diff --git a/src/nx/gpu/vk/descriptors.c b/src/nx/gpu/vk/descriptors.c
 index f4636dfe8..0ab34f416 100644
 --- a/src/nx/gpu/vk/descriptors.c
 +++ b/src/nx/gpu/vk/descriptors.c
-@@ -47,6 +47,10 @@ static struct {
-     size_t image_stride;
+@@ -54,6 +54,10 @@ static struct {
+     size_t buffer_stride;
  } g_descriptors;
  
 +/* LAB PROBE (not a fix, never commit): vk-allocs, in memory.c */
@@ -202,17 +202,17 @@ index 2c447db63..52b4ab285 100644
  static int create_device(void) {
      g_vk.phys = snx_vk_best_device(g_vk.instance, VK_API_VERSION_1_3, device_rating, NULL);
      if (!g_vk.phys) {
-@@ -1057,6 +1091,10 @@ static int create_device(void) {
+@@ -1246,6 +1280,10 @@ static int create_device(void) {
                                    .pVulkanFunctions = &vf,
                                    .flags = g_vk.has_budget ? VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT : 0};
-     if (g_vk.has_descriptor_buffers) vai.flags |= VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
+     if (g_vk.has_descriptor_buffers || g_vk.has_descriptor_heap_support)
+         vai.flags |= VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
 +    /* LAB PROBE (not a fix, never commit): vk-allocs, each vkAllocateMemory and vkFreeMemory of VMA */
 +    static const VmaDeviceMemoryCallbacks probe_vk_memory = {.pfnAllocate = probe_vk_block_alloc,
 +                                                             .pfnFree = probe_vk_block_free};
 +    vai.pDeviceMemoryCallbacks = &probe_vk_memory;
      if (!VK_OK(vmaCreateAllocator(&vai, &g_vk.vma))) return 0;
      __atomic_store_n(&g_vma_ready, 1, __ATOMIC_RELEASE);
-     vk_uma_init();
 diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
 index d579f7ad7..4de5b65b8 100644
 --- a/src/nx/gpu/vk/memory.c
