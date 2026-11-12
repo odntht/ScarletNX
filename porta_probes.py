@@ -94,6 +94,9 @@ def self_test():
     for a in (["init", "-q", repo],):
         subprocess.run(["git"] + a, check=True)
     git(repo, "config", "user.email", "t@t"), git(repo, "config", "user.name", "t")
+    # a throwaway repo of the test: its commits must not go through the global signing (1Password). With 1Password
+    # locked, the commit "moved" failed with no message, and the case aplica-need said "ok aplica: False" (2026-11-11)
+    git(repo, "config", "commit.gpgsign", "false")
     src = os.path.join(repo, "a.c")
     open(src, "w").write("".join("line %d\n" % i for i in range(1, 21)))
     git(repo, "add", "a.c"), git(repo, "commit", "-qm", "base")
