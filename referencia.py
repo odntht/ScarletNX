@@ -24,6 +24,7 @@ MATCH = 0.55   # the correlation of shape of a match
 LUMA = 40      # the brightness gap (of 255) that counts as wrong
 BAD = 10       # bad captures in a row that make the failure
 FLAT = 4.0     # the spread of gray under which an image has no shape (all white or all black)
+MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the anchor before (M880)
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,6 +169,11 @@ def anchors(caps_text, ref_text, shape_matches):
             continue
         before = [a for a in out if a[0] < ci]
         after = [a for a in out if a[0] > ci]
+        # a shape match far ahead of the anchor before is a scene that looks alike, not the run catching up: on
+        # 2026-11-12 capture 209 matched the video at 373 s, 28 captures after the anchor at 77 s, and the line between
+        # them put capture 191 at 182 s (M880). The game at 15 fps shows about 0.5 s of video a capture
+        if before and k - before[-1][1] > MAX_PACE * (ci - before[-1][0]) + 10:
+            continue
         if (not before or before[-1][1] <= k) and (not after or k <= after[0][1]):
             out.append((ci, k, "forma"))
             out.sort()
