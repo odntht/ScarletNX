@@ -235,15 +235,28 @@ jogar_mac() {
     # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
     # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
     # nao ha o que medir (Fernando, 2026-11-01)
+    # o objetivo fps: --fps_limit=0 vira o teto do alvo, SNX_FPS_ALVO (60 no Mac, testar-macos.sh), tambem no Switch 1.
+    # Sem SNX_FPS_ALVO, o Switch 1 roda sem limite, como antes (plano explora-60fps 1.2, Fernando, 2026-11-13)
+    local fpsrun="" lim
+    case " $* " in *" --fps_limit=0 "*) fpsrun=1 ;; esac
+    if [ -n "$fpsrun" ] && ! is_sw2 "$gid" && [ -n "${SNX_FPS_ALVO:-}" ]; then
+        local s1=()
+        lim=$SNX_FPS_ALVO
+        for a in "$@"; do case $a in --fps_limit=0) s1+=("--fps_limit=$lim") ;; *) s1+=("$a") ;; esac; done
+        set -- "${s1[@]}"
+    fi
     if is_sw2 "$gid"; then
-        local sw2=() lim=15 fixos=()
+        local sw2=() fixos=()
+        lim=15
         for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
         # a key that the caller gives (a theory variant, docked=1) wins over the same key of SW2_ARGS (2026-11-06)
         # memory_fit_mode=1 (Off), as on the iPhone (ios_fps): with Auto the game sees only what the Mac has free. On
         # 2026-11-11 step 9 ran after a 17 min build with the local models loaded, the game got 6011 MiB, not 10240,
         # and it exited at 5.7 s (code 0)
         for a in $SW2_ARGS --memory_fit_mode=1; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
-        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"} --shot_every=15
+        # SNX_SEM_CAPTURAS=1 (as runs do fps): sem capturas, que custam tempo de cada frame
+        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"}
+        [ -z "${SNX_SEM_CAPTURAS:-}" ] && set -- "$@" --shot_every=15
     fi
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
     # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
@@ -257,7 +270,7 @@ jogar_mac() {
     fi
     # o exploratorio compara as capturas com um video de gameplay (referencia.py, etapa 2): uma captura a cada 15
     # presents (1 s a 15 fps) tambem nos jogos de Switch 1. O Switch 2 ja as tem (acima)
-    if [ -n "${SNX_EXPLORA:-}" ] && ! is_sw2 "$gid" && [[ " $* " != *" --shot_every="* ]]; then
+    if [ -n "${SNX_EXPLORA:-}" ] && [ -z "${SNX_SEM_CAPTURAS:-}" ] && ! is_sw2 "$gid" && [[ " $* " != *" --shot_every="* ]]; then
         set -- "$@" --shot_every=15
     fi
     g=$DATA/recompiled/$gid
@@ -288,6 +301,8 @@ jogar_mac() {
     # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
     # LimitReached no game-A). O jogo roda com a memoria de um uso normal. O Ollama carrega de novo quando precisa
     local mo
+    # o fps quer o Mac livre (Q1 do plano explora-60fps): sem outro build nem recompile, e sem os modelos locais
+    [ -n "$fpsrun" ] && wait_machine_free
     antes_de_pesar "o jogo"
     info "Rodando $gid no Mac por $secs s com $rt..."
     ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
@@ -428,7 +443,9 @@ fps_do() { grep -aoE 'perf: [0-9.]+' "$1" 2>/dev/null | awk '{s+=$2; n++} END{if
 # Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/snx-lab/iphone/runs.
 TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.196"
-# ios_fps LIMITE TITLE_ID: o fps_limit do ini do jogo no iPhone. Teste sem relacao com desempenho = 15 (regra do
+# ios_fps LIMITE TITLE_ID [RESOLUCAO]: o fps_limit do ini do jogo no iPhone, e a resolution quando RESOLUCAO vem (o
+# objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, no lugar da do SW2_ARGS num jogo de
+# Switch 2, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
 # ios_roteiro ID: o roteiro de roteiros/<id>.ini (script= e tipo=) nos dois inis do jogo no iPhone: script=, press_len
 # e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
@@ -482,17 +499,19 @@ ios_fps() {
     # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
     # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
     # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
-    local lim=$1 id=$2 remoto tmp ok="" kv k v sec sw2kv=() jogo_ok=1
+    local lim=$1 id=$2 res=${3:-} remoto tmp ok="" kv k v sec sw2kv=() jogo_ok=1
     # um jogo de Switch 2 (Fernando, 2026-11-06): memory_fit_mode=1 (com 0 o jogo sai aos 3 s) e a qualidade minima do
     # SW2_ARGS (common.sh), com a secao de cada chave. O settings.ini global so troca uma chave que ele ja tem
     if is_sw2 "$id"; then
         sw2kv=(Performance.memory_fit_mode=1)
         for kv in ${SW2_ARGS:-}; do
             kv=${kv#--}
-            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution | shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; log) sw2kv+=("Debug.$kv") ;; esac
+            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution) [ -z "$res" ] && sw2kv+=("Graphics.$kv") ;;
+                shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; log) sw2kv+=("Debug.$kv") ;; esac
         done
         jogo_ok=""
     fi
+    [ -n "$res" ] && sw2kv+=("Graphics.resolution=$res")
     tmp=$(mktemp -d)
     mkdir -p "$HOME/snx-lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
@@ -508,9 +527,12 @@ ios_fps() {
             sec=${kv%%.*} kv=${kv#*.} k=${kv%%=*} v=${kv#*=}
             # o settings.ini global fica como esta: ele vale tambem para o Switch 1, e uma chave do Switch 2 la mudaria
             # as passadas dele (revisao EGM do pipeline, 2026-11-06). So o aviso, porque ele vence o ini do jogo
-            if [ "$remoto" = Library/scarletnx/config/settings.ini ]; then
+            # A resolution pedida e a excecao: ela sai do global, e o padrao do runtime (1) vale
+            if [ "$remoto" = Library/scarletnx/config/settings.ini ] && [ "$k" = resolution ] && [ -n "$res" ]; then
+                sed -i '' -E "/^[[:space:]]*resolution[[:space:]]*=/d" "$tmp/ini"
+            elif [ "$remoto" = Library/scarletnx/config/settings.ini ]; then
                 grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini" &&
-                    aviso "iPhone: o settings.ini global tem $k, que vence o $k=$v do ini do jogo de Switch 2"
+                    aviso "iPhone: o settings.ini global tem $k, que vence o $k=$v do ini do jogo"
             elif grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini"; then
                 sed -i '' -E "s/^[[:space:]]*$k[[:space:]]*=.*/$k=$v/" "$tmp/ini"
             else
@@ -655,7 +677,8 @@ jogar_com_toques() {
     ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
-    ios_fps "${SNX_IOS_FPS:-10}" "$gid" || {
+    # SNX_IOS_RES: a resolution do objetivo fps (1). Vazia, os inis ficam com a resolution que tem
+    ios_fps "${SNX_IOS_FPS:-10}" "$gid" "${SNX_IOS_RES:-}" || {
         printf '%s\n' "o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/$gid/$gid.ini)" > "$HOME/snx-lab/iphone/runs/.parou"
         return 1
     }
@@ -775,8 +798,9 @@ jogar_com_toques() {
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
         sleep 10
         n=$((n + 1))
-        limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
-            --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :
+        # SNX_SEM_CAPTURAS=1 (as runs do fps): sem o print de 10 s, que custa frames ao jogo (plano explora-60fps 1.2)
+        [ -z "${SNX_SEM_CAPTURAS:-}" ] && { limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
+            --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :; }
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
         # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with

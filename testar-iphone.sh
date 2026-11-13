@@ -8,6 +8,8 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
+# o teto do objetivo fps nos alvos do iPhone (plano explora-60fps, Fernando, 2026-11-13): 30 fps
+export SNX_FPS_ALVO=${SNX_FPS_ALVO:-30}
 if [ "${1:-}" = --after ]; then
     echo "esperando o processo $2 terminar"
     while kill -0 "$2" 2>/dev/null; do sleep 30; done

@@ -76,8 +76,28 @@ def told_mib(log):
     return None
 
 
+# the fps goal runs at one resolution (SNX_RESOLUCAO, 1: plan explora-60fps 1.2, 2026-11-13). The "settings:" line of the
+# log gives the values that differ from the default, so a log with no resolution there ran at 1. On the iPhone the
+# global settings.ini wins over the game ini, and its resolution=0.25 of 2026-11-12 measured another load
+def run_resolution(log):
+    if not os.path.isfile(log):
+        return None
+    for line in open(log, encoding="utf-8", errors="replace"):
+        if "] settings: " in line:
+            m = re.search(r"(?<![\w])resolution=([0-9.]+)", line)
+            return float(m.group(1)) if m else 1.0
+    return 1.0
+
+
 def invalid_reasons(r):
     out = []
+    want = os.environ.get("SNX_RESOLUCAO")
+    if want:
+        for lg in [os.path.join(r, "jogo-com-patch.log")] + [p for p in os.environ.get("SNX_LOGS_EXTRA", "").split() if p != "?"]:
+            got = run_resolution(lg)
+            if got is not None and abs(got - float(want)) > 1e-6:
+                out.append("a run %s rodou com resolution=%g, e o objetivo fps pede %s (o settings.ini global do iPhone "
+                           "vence o ini do jogo)" % (os.path.basename(lg), got, want))
     ma, mb = told_mib(os.path.join(r, "jogo.log")), told_mib(os.path.join(r, "jogo-com-patch.log"))
     if ma and mb and ma != mb:
         out.append("o jogo com o patch recebeu %d MiB, e a base %d MiB" % (mb, ma))

@@ -876,6 +876,118 @@ printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o 
     "rel: PROXIMA: o objetivo fps esta feito" "exploratorio, com o fps feito: imagem, image differs" \
     "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" > "$OUT/objetivo-ordem.esperado"
 compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
+# plano explora-60fps passo 2 (2026-11-13): os argumentos do jogo no Mac (um runtime falso que escreve os seus), os inis
+# que o ios_fps escreve num iPhone falso, e a INVALIDA de uma run com outra resolution
+casos=$((casos + 1))
+rm -rf "$OUT/fa"; mkdir -p "$OUT/fa/tools/src/common/cpu/aarch64" "$OUT/fa/home/snx-lab/iphone" "$OUT/fa/rod"
+printf '#define SNX_ABI 7\n' > "$OUT/fa/tools/src/common/cpu/aarch64/cpu.h"
+printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }; limite() { shift; "$@"; }
+  antes_de_pesar() { :; }; wait_machine_free() { echo "wait_machine_free"; }
+  is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
+  SW2_ARGS="--resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2"
+  HOME=$OUT/fa/home DATA=$OUT/fa/data TOOLS=$OUT/fa/tools RODADAS=$OUT/fa/rod L=/nenhum LAB_HOME=/nenhum SNX_JOGA=""
+  joga() {   # joga ID ARGS...: os argumentos que o runtime recebeu, sem --seconds e --shot
+      local id=$1; shift
+      mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/fa/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
+      echo 7 > "$DATA/recompiled/$id/$id.abi"
+      jogar_mac "$id" 60 "$OUT/fa/rt" "$@"; sed -E 's/ --seconds=[0-9]+ --shot=[^ ]*//' "$JOGO_DIR/game.log"
+  }
+  echo "== Switch 1, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga title-id-B --fps_limit=0 --resolution=1
+  echo "== Switch 1, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga title-id-B --fps_limit=15
+  echo "== Switch 2, fps"; SNX_FPS_ALVO=60 SNX_SEM_CAPTURAS=1 joga title-id-D --fps_limit=0 --resolution=1
+  echo "== Switch 2, aviso"; SNX_FPS_ALVO=60 joga title-id-D --fps_limit=15
+  # o iPhone falso: ini_le e phone_put leem e escrevem em PH
+  PH=$OUT/fa/ph
+  ini_le() { if [ -f "$PH/$1" ]; then cp "$PH/$1" "$2"; else : > "$2"; fi; }
+  phone_put() { mkdir -p "$(dirname "$PH/$2")" && cp "$1" "$PH/$2"; }
+  for id in title-id-B title-id-D; do
+      rm -rf "$PH"; mkdir -p "$PH/Library/scarletnx/config/recompiled/$id"
+      printf '[Graphics]\nresolution=0.25\n[Performance]\nfps_limit=10\n' > "$PH/Library/scarletnx/config/settings.ini"
+      printf 'script=1000:1\n[Graphics]\nresolution=0.5\n' > "$PH/Library/scarletnx/config/recompiled/$id/$id.ini"
+      ios_fps 30 "$id" 1; echo "== ios_fps 30 $id 1: rc $?"
+      for f in Library/scarletnx/config/settings.ini "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
+          echo "-- ${f%%/*}/.../${f##*/}"; grep . "$PH/$f"
+      done
+  done
+  echo "copias de antes: $([ -n "$(ls "$HOME/snx-lab/iphone/ini-backups")" ] && echo sim || echo nao)"
+) > "$OUT/fps-args.txt" 2>&1
+mkdir -p "$OUT/fa/v"
+printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.json"; cp "$OUT/fa/v/scan.json" "$OUT/fa/v/jogo-com-patch.scan.json"
+: > "$OUT/fa/v/jogo.log"
+{   printf '[  14.94] settings: fullscreen=1 (default 0), resolution=0.25 (default 1), fps_limit=30 (default "game")\n' > "$OUT/fa/v/jogo-com-patch.log"
+    SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/fa/v" fps "" 30 30
+    printf '[  14.94] settings: fullscreen=1 (default 0), ctr_top_resolution=2 (default 1)\n' > "$OUT/fa/v/jogo-com-patch.log"
+    SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/fa/v" fps "" 30 30; } >> "$OUT/fps-args.txt" 2>&1
+cat > "$OUT/fps-args.esperado" <<'EOF'
+== Switch 1, fps
+wait_machine_free
+args: --stats=2 --fps_limit=60 --resolution=1
+== Switch 1, aviso
+args: --stats=2 --fps_limit=15 --shot_every=15
+== Switch 2, fps
+wait_machine_free
+args: --stats=2 --resolution=1 --fps_limit=60 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1
+== Switch 2, aviso
+args: --stats=2 --fps_limit=15 --resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1 --shot_every=15
+== ios_fps 30 title-id-B 1: rc 0
+-- Library/.../settings.ini
+[Graphics]
+[Performance]
+fps_limit=30
+-- Library/.../title-id-B.ini
+script=1000:1
+[Graphics]
+resolution=1
+[Performance]
+fps_limit=30
+-- Documents/.../title-id-B.ini
+[Performance]
+fps_limit=30
+[Graphics]
+resolution=1
+== ios_fps 30 title-id-D 1: rc 0
+-- Library/.../settings.ini
+[Graphics]
+[Performance]
+fps_limit=30
+-- Library/.../title-id-D.ini
+script=1000:1
+[Graphics]
+resolution=1
+[Performance]
+fps_limit=30
+[Performance]
+memory_fit_mode=1
+[Display]
+docked=0
+[Graphics]
+shadows=0
+[Graphics]
+anisotropy=0
+[Debug]
+log=2
+-- Documents/.../title-id-D.ini
+[Performance]
+fps_limit=30
+[Performance]
+memory_fit_mode=1
+[Display]
+docked=0
+[Graphics]
+shadows=0
+[Graphics]
+anisotropy=0
+[Debug]
+log=2
+[Graphics]
+resolution=1
+copias de antes: sim
+INVALIDA: a run jogo-com-patch.log rodou com resolution=0.25, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)
+IGUAL: 30 fps para 30 fps (menos de 5%)
+EOF
+compara fps-args "$OUT/fps-args.txt" "$OUT/fps-args.esperado" || falhas=$((falhas + 1))
 # o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
 casos=$((casos + 1))
 python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1

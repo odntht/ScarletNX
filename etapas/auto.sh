@@ -424,7 +424,8 @@ PY
             tfps=$(date +%s)
             fpsvals=""
             for fpsn in 1 2 3; do
-                jogar_local "$gid" 60 "$TOOLS" --fps_limit=0
+                # resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0), sem capturas (plano explora-60fps 1.2)
+                SNX_SEM_CAPTURAS=1 jogar_local "$gid" 60 "$TOOLS" --fps_limit=0 --resolution=1
                 fpsvals="$fpsvals $(fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log")"
             done
             tfps=$(( $(date +%s) - tfps ))
