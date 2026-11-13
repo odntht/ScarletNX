@@ -909,6 +909,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
   - prioridade: baixa
   - auditoria: 2026-11-10, ultima_run e resume_log nao existem em nenhum arquivo (eram nomes propostos pela M391); a duplicacao real e a do ls -1dt, nos tres arquivos.
+  - tentativas: 2 (a ultima: o modelo precisa de: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and tes, M959 aberta)
 - **M668**, aberta: testa-pipeline.sh usa o resume_log de lib/historico.sh
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
@@ -3239,4 +3240,33 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar ao fluxo de `decidir.py` uma contagem global de chamadas de geradores; ao atingir o limite (ex.: 12 chamadas por rodada) registrar no relatório que o limite foi alcançado e pular a execução dos geradores restantes, passando direto para a próxima fase ou encerramento da rodada.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número total de chamadas de geradores (incluindo todas as va
+  - categoria: Script
+- **M959**, aberta: Ampliar o pipeline para que a M667 possa ser feita: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and testa-pipeline.sh:263 (teoria-app
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M667)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M667 respondeu NEED: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and testa-pipeline.sh:263 (teoria-app), because these cases eval only selected functions of etapas/teoria.sh, so a call to ultima_run in etapa_teoria is not defined there and the 2 cases 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M667 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M667
+  - prioridade: alta
+  - categoria: Script
+- **M960**, aberta: As respostas dos modelos online quase nunca passam no parser de blocos, e o Opus faz o trabalho de quase todas as entradas
+  - data: 2026-11-13
+  - rodada: nenhuma (melhorias-todas, opcao 10, 2026-11-12 20:04 a 2026-11-13 05:00)
+  - arquivo: aplica_melhoria.py, repair_diff.py
+  - evidencia: nos 72 logs de testes/melhorias/2026-11-12_2*.log e 2026-11-13_0*.log, "o patch veio de" da 59 vezes claude/claude-opus-5-5, 13 vezes um modelo online e 0 vezes o qwen3.8:27b local. As recusas dos modelos online: 80 "resposta sem uso (the answer has no block)" (aplica_melhoria.py:352, blocks_to_diff), 30 "no answer in 120 s", 25 "rc 1". Os logs nao guardam o texto bruto da resposta recusada, entao o formato que os modelos online mandam e desconhecido.
+  - mudanca: 1) Gravar no log da entrada as primeiras 40 linhas de cada resposta que blocks_to_diff recusa com "the answer has no block". 2) Com esse texto, fazer o parser aceitar a forma que os modelos online usam (por exemplo, um diff unificado ou um bloco FILE/OLD/NEW dentro de uma cerca ```), ou deixar o prompt mais estrito sobre o formato. 3) Contar de novo "o patch veio de" numa rodada da opcao 10 para provar a mudanca.
+  - origem: sessao Claude Code raleigh, analise da rodada da noite
+  - chave: online:resposta sem bloco cai no opus
+  - prioridade: alta
+  - categoria: Script
+- **M961**, aberta: A trava de memoria do modelo local espera 10 minutos em cada entrada e depois desiste
+  - data: 2026-11-13
+  - rodada: nenhuma (melhorias-todas, opcao 10, 2026-11-12 20:04 a 2026-11-13 05:00)
+  - arquivo: memoria_mac.py, oc.py
+  - evidencia: quando nenhum modelo online respondeu (14 vezes), o qwen3.8:27b (18.2 GB) esperou 2 janelas de 300 s em 13 delas, com pico de 21.9 a 22.6 GB contra o limite de 19 GB, e depois o chamador passou para o Opus. Na outra vez, "o modelo local falhou". O local nao gerou nenhum patch na noite. Exemplo: testes/melhorias/2026-11-12_200437-M701.log, 20:14:37 a 20:24:38.
+  - mudanca: guardar o resultado da ultima espera. Quando a espera anterior da mesma execucao de melhorias-todas desistiu e a memoria ainda esta acima do limite, pular o local na hora e ir direto para o Opus. Fazer uma espera nova somente quando a memoria cair abaixo do limite.
+  - origem: sessao Claude Code raleigh, analise da rodada da noite
+  - chave: memoria:espera do local desiste toda vez
   - categoria: Script
