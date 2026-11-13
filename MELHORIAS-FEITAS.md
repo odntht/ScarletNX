@@ -3191,3 +3191,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 3 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:1185 chama commit_patch.py com o scan.json da rodada de agora (commit_patch.py:90-95 monta o assunto dele) mesmo para um candidato de outra falha, e a regra so-MELHOROU de Fernando de 2026-11-07 nao esta no codigo.
+- **M383**, feita (commit 3f8f834, pelo pipeline): a revisao 7v depois do build e do ctest, uma vez, no patch final
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F3
+  - mudanca: Primeira parte, sem tirar o 7v de antes: em etapas/auto.sh, depois do teste que da PASSOU (depois da linha 'rel "8. $modelo: teste ..."', ~linha 985) e antes da etapa 9, rodar validate_step.py patch uma vez no patch.diff final (depois de 8a, 8t e 8n), com as mesmas variaveis do 7v. Um PROBLEMA marca 'recusado pelo revisor (7v final)' no relatorio e faz continue, sem ir ao jogo. Nao mexer no bloco do 7v das linhas 906-950.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-383
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Reordenar o pipeline para executar o 7v após build e ctest, uma vez no patch final; baixo custo e baixo risco.
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:936-953`. The 7v-revised patch no longer gets the 8a, 8t and 8n recovery that it got before. A revised patch that those steps could fix is now dropped. *)
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:906-950 ainda roda o 7v antes do apply --check e do build, e o patch refeito em 8a, 8t e 8n nunca e revisto; a tentativa anterior moveu o bloco e perdeu a recuperacao de 8a, 8t e 8n.
