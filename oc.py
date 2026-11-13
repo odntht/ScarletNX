@@ -69,6 +69,9 @@ FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHA
 REMOTOS = {"claude"} | {m.split("/", 1)[0] for m in FREE}
 # Step budget (in seconds) for each pipeline stage
 STEP_BUDGET = 600
+# Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
+ONLINE_BUDGET_PER = 180
+ONLINE_PRIMEIRO_PER = 120
 
 
 def remoto(model):
@@ -407,7 +410,7 @@ def sem_jogo(text):
 OPUS = "claude-opus-5-5"
 
 
-def ask_fora(prompt, budget=STEP_BUDGET, per=180):
+def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
     """The answer in place of a local model that had no memory for 2 windows (Fernando, 2026-11-04): first the free
     online models of opencode, one at a time, for at most budget seconds in all, then Opus. Both get the whole text, as
     oc.chat gives it to an opencode model when SNX_FILTRA_JOGO is not 1 (Fernando, 2026-11-04: a critic with no log
@@ -433,7 +436,7 @@ def ask_fora(prompt, budget=STEP_BUDGET, per=180):
 _ONLINE_FALHOU = False
 
 
-def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=120, skip=(), primeiro=None):
+def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None):
     """The free online models of opencode before a large local model (Fernando, 2026-11-05: online first, the local
     model last). A model of 9B or less stays local: it is fast and the memory gate does not stop it. check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
