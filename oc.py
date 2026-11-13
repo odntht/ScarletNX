@@ -87,7 +87,8 @@ def cota_do_dia(err):
 # COTA ("quota", "today", "credit") also come in a real answer: on 2026-11-10 the approaches of M546 (the plugin
 # opencode-quota) marked inception, groq and vireonix as with no quota for the day
 COTA_RESPOSTA = re.compile(r"free usage|free-models-per-day|check.?in required|insufficient (credits|balance)|"
-                           r"no resource package|quest pollen|isn.?t enough left|额度", re.I)
+                           r"no resource package|quest pollen|isn.?t enough left|额度|"
+                           r"prevent abuse of free resources|not been recharged", re.I)
 
 
 def cota_na_resposta(text):
