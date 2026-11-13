@@ -488,6 +488,8 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
                 check(text)
         except Exception as e:
             print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
+            # M960 (2026-11-13): the first 40 lines of the answer, so that the parser can learn the form of each model
+            print("\n".join("#   | " + l for l in text.split("\n")[:40]), file=sys.stderr)
             registra(m, time.time(), "sem-uso")
             continue
         print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
