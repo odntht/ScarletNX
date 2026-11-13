@@ -84,6 +84,14 @@ _scan = json.load(open(os.path.join(run, "scan.json"))) if os.path.exists(os.pat
 HANG = _scan.get("outcome") == "hang" and bool(_scan.get("hang"))
 # SNX_GENCHECK: the iPhone pass has its own, because it runs beside the Mac pass (2026-10-30)
 CHECK = os.path.expanduser(os.environ.get("SNX_GENCHECK") or "~/snx-lab/wt-gencheck")
+# the inputs of this step: a missing worktree or investigacao.json stops the step with 2 and its name, before any work.
+# In a linked worktree .git is a file, so the test accepts a file or a folder
+if not os.path.isdir(CHECK) or not os.path.exists(os.path.join(CHECK, ".git")):
+    print("write_probe.py: the SNX_GENCHECK worktree is missing or has no .git: %s" % CHECK, file=sys.stderr)
+    sys.exit(2)
+if not os.path.isfile(os.path.join(run, "investigacao.json")):
+    print("write_probe.py: the input file is missing: %s" % os.path.join(run, "investigacao.json"), file=sys.stderr)
+    sys.exit(2)
 inv = json.load(open(os.path.join(run, "investigacao.json")))
 needed = inv.get("values_needed") or []
 # 2026-11-07: in 29 rounds of a load stall the investigator gave no value, and the plan said in "missing" which measure
