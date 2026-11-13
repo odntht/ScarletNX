@@ -180,18 +180,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M339**, aberta: No Mac, uma copia do runtime que falha roda o runtime da base como se fosse o patch
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh, etapas/jogo.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#6
-  - mudanca: Em lib/jogar.sh, na linha 242 (cp "$rt" "$g/$gid.novo" && mv -f ...), acrescentar || { erro 'A copia do runtime falhou'; rm -f "$g/$gid.novo" "$RODADAS/.runtime-trocado"; return 1; }. Nao mexer em etapas/jogo.sh.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-339
-  - categoria: MacOS
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 42 caso(s) com diferenca (base-confere alvos)))
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/jogar.sh:242 nao trata a falha do cp, entao o jogo roda com o runtime de antes e o veredito julga a base como se fosse o patch; a falha do build com probes (jogo.sh:79) so tira as probes, o resultado ainda vale.
 - **M340**, aberta: A volta do runtime escreve sobre o mesmo inode, o que da Killed: 9 na proxima run
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
