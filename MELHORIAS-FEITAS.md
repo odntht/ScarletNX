@@ -3128,3 +3128,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: jsonfix.py, line 10‑15 – the function returns the first dict found by `json.JSONDecoder().raw_decode` even when that dict is embedded in surrounding non‑JSON text. It do)
   - prioridade: media
   - auditoria: 2026-11-10, jsonfix.py:9-10 pega do 1o '{' ao ultimo '}' com regex gulosa e json.loads pode devolver lista ou texto; a revisao criticou o raw_decode sem ver que o texto de fora do objeto e o caso pedido.
+- **M360**, feita (commit 848812d, pelo pipeline): A lista de prefixos dos modelos online esta copiada 9 vezes e nao tem 8 provedores do oc.FREE
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: oc.py, plan.py, investigate.py (antes: plan.py, investigate.py, gen_patch.py, write_test.py, oc.py, etapas/analista-plano.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#9
+  - mudanca: Em oc.py criar remoto(model) que devolve True quando o prefixo (texto antes da primeira barra) esta em um conjunto formado por claude e pelos prefixos dos modelos de FREE (APINEX, MAIS, MAIS2, OPENROUTER, POLLINATIONS, AIHUBMIX, SHARELLM, VIREONIX e os de FREE). Trocar so os startswith(('claude/','opencode/',...)) de plan.py (linhas 748 e 765) e investigate.py (201 e 209) por oc.remoto(model). As outras copias ficam para outra entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-360
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
+  - prioridade: media
+  - auditoria: 2026-11-10, a lista de prefixos esta copiada em plan.py:748,765, investigate.py:201,209, gen_patch.py:366, classify.py:273 e analista-plano.sh:52, e falta aihubmix, anyrouter, beatapi, groq, inception, pollinations, requesty-free, routeway, sharellm, t
