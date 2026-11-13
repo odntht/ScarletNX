@@ -106,11 +106,8 @@ etapa_jogar_teste() {
         [ "$secs_t" -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $(t_falha "$RUN/jogo.log") s."
         jogar_com_toques "$gid" "$secs_t"
     fi
-    if [ "$TARGET" = ios ]; then
-        d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
-    else
-        d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
-    fi
+    # a pasta da run que o jogar_* criou (JOGO_DIR, lib/jogar.sh), e nao a mais nova de runs/
+    d=${JOGO_DIR:-}
     if [ ! -s "${d%/}/game.log" ] || [ "$(stat -f %m "${d%/}/game.log")" -lt "$antes" ]; then
         erro "O jogo nao abriu ou o log e antigo: sem resultado."
         : > "$RUN/jogo-sem-log"   # etapa_auto conta isto como uma parada (M113)

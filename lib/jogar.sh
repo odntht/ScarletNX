@@ -6,6 +6,8 @@
 # Sem relacao com desempenho: fps_limit=15, porque o jogo e o LLM local juntos travam o Mac (Fernando, 2026-10-30). O alvo de desempenho roda sem limite, --fps_limit=0 (Fernando, 2026-10-30).
 # jogar_local TITLE_ID SEGUNDOS RAIZ [--k=v...]: o jogo neste Mac (TARGET=macos, o runtime RAIZ/build/macos) ou no
 # simulador de iOS (TARGET=sim, o app compilado da RAIZ)
+# JOGO_DIR: jogar_mac, jogar_sim e jogar_com_toques exportam a pasta da run que criaram, ou vazio quando pararam antes
+# dela. Quem chama le a pasta dali, e nao pela mais nova de runs/ (o macOS e o Switch 2 usam o mesmo sufixo -mac)
 # sem_save ID: o exploratorio comeca sempre sem save (Fernando, 2026-11-10). Os saves do jogo na pasta de dados (o
 # layout global, save/user.*/ID, e o de cada jogo, recompiled/ID/ID_data/save) vao para save-explora/ID/<data e hora>/.
 # Ficam o primeiro guardado (o save de antes do exploratorio) e os 3 mais novos. Os outros sao saves do proprio
@@ -50,6 +52,7 @@ SIMPLAY_DEV=${SIMPLAY_DEV:-18ECF6D7-933C-4C6A-A5F6-C45FE19CC16D}
 UITEST=$HOME/snx-lab/lab/ios-ui
 jogar_sim() {
     local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid tipo=""
+    export JOGO_DIR=""
     # com roteiros/<id>.toques, um jogador toca na tela (XCUITest) no simulador do conjunto padrao, sem script= e sem a
     # probe do nome (Fernando, 2026-11-01: "clicar na tela e fazer tudo como se tivesse jogando")
     local toques=$HERE/roteiros/$gid.toques upid="" SIMSET=$SIMSET SIMDEV=$SIMDEV
@@ -164,6 +167,7 @@ jogar_sim() {
     antes_de_pesar "o jogo"
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-sim
     mkdir -p "$dir"
+    export JOGO_DIR=$dir
     info "Rodando $gid no simulador por $secs s com o app de $raiz..."
     SIMCTL_CHILD_SNX_LAB_TYPE=$tipo simlab launch --console-pty --terminate-running-process "$SIMDEV" "$SIMAPP_ID" --no-setup > "$dir/run.log" 2>&1 &
     lpid=$!
@@ -211,6 +215,7 @@ jogar_mac() {
     # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
     # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
     local toques="" t nome="" press=300
+    export JOGO_DIR=""
     if [ "${SNX_TOQUES:-0}" = 1 ]; then
         for ((t = 6000; t < ${2:-60} * 1000 - 3000; t += 3000)); do toques="${toques:+$toques,}$t:1"; done
     fi
@@ -271,6 +276,7 @@ jogar_mac() {
     fi
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
     mkdir -p "$dir"
+    export JOGO_DIR=$dir
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
     cp -p "$g/$gid" "$HOME/snx-lab/iphone/runtime-de-antes-$gid"
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
@@ -606,6 +612,7 @@ para_apps_ios() {
 }
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
+    export JOGO_DIR=""
     # Switch 2 no iOS: no maximo 5 min por execucao, com os 15 s de folga do laco de leitura (Fernando, 2026-11-07)
     is_sw2 "$gid" && [ "$secs" -gt 285 ] && secs=285
     local t_ini
@@ -641,6 +648,7 @@ jogar_com_toques() {
     rm -f "$HOME/snx-lab/iphone/runs/.parou"
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid
     mkdir -p "$dir/shots"
+    export JOGO_DIR=$dir
     # o terceiro canal do log (probes/_logsink-ios.patch): o receptor no Mac e o logsink.txt no iPhone, em todos os
     # modos de abrir o jogo. Uma falha aqui nunca para a run
     logsink_put
