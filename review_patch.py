@@ -169,7 +169,7 @@ def vote(model):
     text, model = ask(prompt, [model])
     if not text:
         return None
-    m = re.search(r"\b(APROVA|RECUSA)\b[:\s-]*(.*)", text, re.S)
+    m = re.search(r"^\s*(APROVA|RECUSA)\b[:\s-]*(.*)", text, re.S | re.M)
     if not m:
         print("# %s: no verdict (%s)" % (model, text[-120:].replace("\n", " ")), file=sys.stderr)
         return None
@@ -187,7 +187,7 @@ if not votes and ISSUE_RUN:   # R9: Claude Code is the last model, with its read
     _t, _m = ask_claude(prompt.replace("Answer with one line", "You can read and search the source tree with your "
                                        "tools. Answer with one line"), ["claude-opus-5-5"], timeout=1800,
                         tools="Read,Grep,Glob", cwd=src, settings=seguro.settings())
-    _v = re.search(r"\b(APROVA|RECUSA)\b[:\s-]*(.*)", _t or "", re.S)
+    _v = re.search(r"^\s*(APROVA|RECUSA)\b[:\s-]*(.*)", _t or "", re.S | re.M)
     if _v:
         votes = [(_v.group(1), " ".join(_v.group(2).split()).lstrip(".:;- ")[:400], "claude-opus-5-5")]
 if not votes:

@@ -372,7 +372,8 @@ def ask_level(q):
 
 
 def problem(text):
-    m = re.search(r"PROBLEM:?\s*(.*)", text, re.S)
+    # only a PROBLEM at the start of a line: a "no PROBLEM here" in the prose of an OK is no verdict
+    m = re.search(r"^\s*PROBLEM:?\s*(.*)", text, re.S | re.M)
     return " ".join(m.group(1).split())[:600] if m and not re.match(r"\s*OK\b", text) else None
 
 
@@ -399,14 +400,15 @@ for lens in lenses:
         continue
     name = model.split("/")[-1] + ("" if lens == "geral" else ", " + lens)
     p = problem(text)
-    u = re.search(r"UNPROVEN:?\s*(.*)", text, re.S) if lens == "geral" else None
+    u = re.search(r"^\s*UNPROVEN:?\s*(.*)", text, re.S | re.M) if lens == "geral" else None
     if dicas and u and not re.search(r"PROBLEM:", text):
         verdict, code = "SEM PROVA (%s): %s" % (name, " ".join(u.group(1).split())[:600]), 3
     elif p:
         problems.append("(%s): %s" % (name, p[:400]))
         refused = refused or model
-    else:
+    elif re.search(r"^\s*OK\b", text, re.M):
         verdict = verdict or "OK (%s)" % name
+    # an answer with no OK, PROBLEM or UNPROVEN at the start of a line is no answer (SEM RESPOSTA, exit 2, if no lens answers)
 if problems:
     record_refusal(refused)
     finish("PROBLEMA " + " | ".join(problems)[:1500], 1)
