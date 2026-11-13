@@ -769,14 +769,14 @@ EOF
         # AUTO_PATCH=<diff> (Fernando, 2026-10-31): a rodada usa esse diff no lugar de um gerador, e segue da etapa 8. Para
         # o replay da rodada de 2026-10-30 23:38, que parou antes da etapa 8 com o patch certo do layout_for
         [ -n "${AUTO_PATCH:-}" ] && geradores="11"
-        # 3 respostas de cada gerador local, em temperaturas diferentes (2026-11-03): a 1a a 0.2, e a 2a e a 3a
+        # 2 respostas de cada gerador local (2026-11-03, sem a de 0.8 desde 2026-11-10): a 1a, e uma variante a 0.5
         # (SNX_AMOSTRAS) so quando a de antes nao chegou ao jogo. Vai para o jogo so a 1a que aplica, compila e passa no
         # ctest. So o Ollama recebe a temperatura: o opencode e o Claude Code dao uma resposta
         local g lista="" temp no_jogo=""
         for g in $geradores; do
             lista="$lista $g"
             if [ -z "${AUTO_PATCH:-}" ] && ! remoto "${MODELOS[$((g - 1))]}"; then
-                for temp in ${SNX_AMOSTRAS-0.5 0.8}; do lista="$lista $g@$temp"; done
+                for temp in ${SNX_AMOSTRAS-0.5}; do lista="$lista $g@$temp"; done
             fi
         done
         geradores=${lista# }
