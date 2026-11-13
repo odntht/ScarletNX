@@ -3165,3 +3165,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: revisao: PROBLEM: review_patch.py line 183. The regex reads apostrophes as quote marks, so it can swallow a real backtick quote and drop a RECUSA that has proof. **The other reviewer's defect is not real.** `.lstrip("+- ")` only removes characters from the start of the quote. Say the model quotes `+ if (len)
   - prioridade: media
   - auditoria: 2026-11-10, review_patch.py:168-178 aceita qualquer RECUSA sem conferir a citacao pedida no prompt (linha 108), e uma RECUSA sozinha veta o patch (linhas 233-236); a revisao errou ao dizer que diff, log_text e context nao existem.
+- **M369**, feita (commit 3bd2100, pelo pipeline): A checagem 'fixa' perdoa falhas novas do ctest por qualquer nome de 3 letras do patch, e o modo automatico roda so parte dos testes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/patch-teste.sh (antes: etapas/patch-teste.sh, commit_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#4
+  - mudanca: Somente em etapas/patch-teste.sh, no bloco python do fixa (regex de names, linha ~243), trocar {2,} por {5,} e acrescentar ao set de nomes ignorados as palavras de C comuns (unsigned, struct, sizeof, break, while, size_t, uint8_t, uint64_t). Nao mexer no filtro do modo automatico nem em commit_patch.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-369
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/patch-teste.sh:243-244 aceita qualquer identificador de 3 letras das linhas + do patch como prova de que a falha nova do ctest e esperada, e o filtro_do_patch (linha 83) ainda roda so os testes ligados aos arquivos do patch.
