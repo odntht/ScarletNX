@@ -1,0 +1,69 @@
+#!/bin/bash
+# melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas Script do MELHORIAS.md com N workers ao mesmo tempo (3 por
+# padrao, de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13).
+# Cada worker e um melhorias-todas.sh na sua worktree (~/snx-lab/logcls-wt/wN, branch melhorias/wN), com a lista do main
+# (--lista). O aplica_melhoria.py da worktree reserva os arquivos da entrada (testes/claims do main) e leva o commit ao
+# main por fast-forward, um worker por vez, depois do testa-pipeline.sh sobre o main daquele momento.
+# Cada worktree recebe as copias dos jogo.log de testes-pipeline/ (fora do git, e o testa-pipeline.sh precisa deles) e
+# links para rodadas, rodadas-ios, rodadas-sim e rodadas-switch2 do main (o aplica_melhoria.py le a rodada da entrada).
+# As categorias iOS, MacOS e SW2 ficam de fora: os testes delas fazem build do ScarletNX. Elas seguem uma por vez.
+# --so-prepara: so faz as worktrees, sem os workers (testa-pipeline.sh). SNX_MELHORIA_WT: outra pasta de worktrees.
+# Ctrl+C para todos os workers agora, e o patch de cada um e desfeito. Ctrl+Esc: cada worker para no fim da sua entrada.
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
+n=3 so_prepara=""
+for a in "$@"; do
+    case $a in
+    --so-prepara) so_prepara=1 ;;
+    [1-5]) n=$a ;;
+    *) echo "uso: melhorias-paralelo.sh [1-5] [--so-prepara]"; exit 2 ;;
+    esac
+done
+prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os links das rodadas
+    local w=$WT/$1 c
+    git -C "$HERE" worktree prune
+    if [ ! -d "$w" ]; then
+        mkdir -p "$WT"
+        git -C "$HERE" worktree add -q -B "melhorias/$1" "$w" HEAD || return 1
+    fi
+    git -C "$w" reset -q --hard "$(git -C "$HERE" rev-parse HEAD)" || return 1
+    for c in "$HERE"/testes-pipeline/*/jogo.log; do   # so nos casos que o git tem (o esperado.txt)
+        c=${c#"$HERE"/}
+        [ -f "$HERE/$c" ] && [ -d "$w/${c%/*}" ] && cp "$HERE/$c" "$w/$c"
+    done
+    for c in rodadas rodadas-ios rodadas-sim rodadas-switch2; do
+        [ -d "$HERE/$c" ] && [ ! -e "$w/$c" ] && [ ! -L "$w/$c" ] && ln -s "$HERE/$c" "$w/$c"
+    done
+    return 0
+}
+for i in $(seq 1 "$n"); do prepara "w$i" || { echo "melhorias-paralelo: a worktree w$i falhou"; exit 1; }; done
+[ -n "$so_prepara" ] && exit 0
+. "$HOME/snx-lab/iphone/common.sh"
+wait_machine_free
+# o Ollama uma vez aqui: sem ele, cada worker subia o seu ollama serve, e o primeiro que acabasse o parava para os outros
+ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
+if ! ollama_no_ar; then
+    echo "subindo ollama serve"
+    OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 &
+    subi_ollama=$!
+    for _ in $(seq 1 30); do ollama_no_ar && break; sleep 1; done
+    ollama_no_ar || echo "aviso: o ollama serve nao subiu em 30 s (~/lab-ollama/serve.log), sigo sem o modelo local"
+fi
+. "$HERE/lib/parar.sh"
+parar_vigia entrada="no fim da entrada"   # exporta PARAR_ARQ: os workers leem esse arquivo, sem leitor proprio
+pids=()
+para() { for p in ${pids[@]+"${pids[@]}"}; do kill -TERM -- "-$p" 2>/dev/null; done; }
+trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; para' INT TERM
+set -m   # cada worker no seu grupo de processos: o kill do grupo chega tambem ao aplica_melhoria.py e ao caffeinate
+for i in $(seq 1 "$n"); do
+    SNX_MELHORIA_WORKER=w$i SNX_MELHORIA_MAIN=$HERE SNX_OC_ESGOTADOS=$HERE/cota-esgotada.tsv \
+        SNX_OC_CHAMADAS=$HERE/oc-chamadas.tsv "$WT/w$i/melhorias-todas.sh" --categoria Script --lista "$HERE/MELHORIAS.md" \
+        < /dev/null > >(sed -u "s/^/w$i /") 2>&1 &
+    pids+=($!)
+done
+set +m
+while ! wait; do :; done   # um Ctrl+C interrompe o wait, e o laco espera os workers acabarem de verdade
+parar_solta
+[ -n "${subi_ollama:-}" ] && kill "$subi_ollama" 2>/dev/null
+echo "melhorias-paralelo: fim dos $n workers (as linhas de cada um: $WT/wN/melhorias-todas.log)"

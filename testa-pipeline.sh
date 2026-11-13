@@ -1145,6 +1145,30 @@ printf '%s\n' "aplica_melhoria: M900 feita pelo pipeline, commit H (a.sh)" \
     "- **M902**, aberta: c" "  - arquivo: c.sh" "  - tentativas: 1 (a ultima: sobre o main de agora: testa-pipeline: falhou de proposito)" \
     "MELHORIAS-FEITAS.md:1" "MELHORIAS-DESCARTADAS.md:1" > "$OUT/integra.esperado"
 compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas + 1))
+# plano melhorias-3workers, passo 4 (2026-11-13): melhorias-paralelo.sh --so-prepara num repositorio de rascunho. Cada
+# worktree tem os 2 jogo.log (fora do git) e os 4 links das rodadas do main, tambem na segunda vez
+casos=$((casos + 1))
+pp=$OUT/pp; rm -rf "$pp"; mkdir -p "$pp/main/testes-pipeline/gpu-oom" "$pp/main/testes-pipeline/morte-silenciosa"
+cp "$HERE/melhorias-paralelo.sh" "$pp/main/"
+for c in gpu-oom morte-silenciosa; do echo e > "$pp/main/testes-pipeline/$c/esperado.txt"; echo "log $c" > "$pp/main/testes-pipeline/$c/jogo.log"; done
+for c in rodadas rodadas-ios rodadas-sim rodadas-switch2; do mkdir -p "$pp/main/$c"; done
+printf '*.log\nrodadas*/\n' > "$pp/main/.gitignore"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$pp/wt
+    g() { git -C "$pp/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    "$pp/main/melhorias-paralelo.sh" 2 --so-prepara && "$pp/main/melhorias-paralelo.sh" 2 --so-prepara && echo "prepara: ok"
+    for w in w1 w2; do
+        echo "$w: $(git -C "$pp/wt/$w" branch --show-current), $(cat "$pp/wt/$w/testes-pipeline/gpu-oom/jogo.log"), $(cat "$pp/wt/$w/testes-pipeline/morte-silenciosa/jogo.log")"
+        for c in rodadas rodadas-ios rodadas-sim rodadas-switch2; do echo "  $c -> $(readlink "$pp/wt/$w/$c" | sed "s|$pp/||")"; done
+    done
+    [ -e "$pp/wt/w3" ] && echo "w3 sobrou"
+    g worktree list | wc -l | tr -d ' '
+) > "$OUT/paralelo.txt" 2>&1
+printf '%s\n' "prepara: ok" "w1: melhorias/w1, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
+    "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" \
+    "w2: melhorias/w2, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
+    "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" "3" > "$OUT/paralelo.esperado"
+compara paralelo "$OUT/paralelo.txt" "$OUT/paralelo.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
