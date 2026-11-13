@@ -298,7 +298,8 @@ jogar_mac() {
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
     # um arquivo novo e um mv, nunca um cp por cima: o macOS guarda a assinatura do executavel pelo vnode, e um cp no
     # mesmo inode logo depois de outro deu "Killed: 9" na 2a execucao da etapa 1 (2026-11-04 23:19, 2026-11-05 08:05)
-    cp "$rt" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"
+    cp "$rt" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid" ||
+        { erro 'A copia do runtime falhou'; rm -f "$g/$gid.novo" "$RODADAS/.runtime-trocado"; return 1; }
     : > "$DATA/state/recompiled/$gid/$gid.log" 2>/dev/null || :
     # os modelos do Ollama saem da memoria antes do jogo: eles ocupam de 12 a 24 GB da memoria unificada, e o
     # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
