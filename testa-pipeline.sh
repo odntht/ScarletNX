@@ -219,7 +219,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
     printf '#!/bin/bash\nd=$DATA/recompiled/$1; shift; echo "variante $*" > "$d/${d##*/}_code.so"\n' > "$TM/here/recompila-mac.sh"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\"}"\n' > "$TM/scan.sh"
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh")"
         export DATA=$TM/data SNX_TEO_CARGA=0
         HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios
@@ -261,7 +261,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
     ln -s "$HERE/teorias.py" "$TA/here/teorias.py"; cp -R "$T/rodada-teoria-app/teorias" "$TA/here/teorias"
     echo '#define SNX_ABI 17' > "$TA/tools/src/common/cpu/aarch64/cpu.h"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\", \\"build\\": \\"B1\\"}"\n' > "$TA/scan.sh"; chmod +x "$TA/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh")"
         export SNX_TEO_CARGA=0; HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/snx-lab RODADAS=$TA/here/rodadas-ios
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$RODADAS/.teoria-pendente TEO_APP_MARCA=$RODADAS/.teoria-app
         LC_BUNDLE=lc.bundle UDID=u BUNDLE=snx.bundle
@@ -922,6 +922,16 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
     SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/fa/v" fps "" 30 30
     printf '[  14.94] settings: fullscreen=1 (default 0), ctr_top_resolution=2 (default 1)\n' > "$OUT/fa/v/jogo-com-patch.log"
     SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/fa/v" fps "" 30 30; } >> "$OUT/fps-args.txt" 2>&1
+# fps_jogo imagem (plano explora-60fps 1.1, ca6f713): as capturas, 1 por segundo, so no modo imagem
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  wait_machine_free() { :; }; antes_de_pesar() { :; }; phone_put() { :; }
+  is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
+  jogar_local() { echo "local $* sem=${SNX_SEM_CAPTURAS:-}"; }
+  jogar_com_toques() { echo "toques $* sem=${SNX_SEM_CAPTURAS:-} shot=$SNX_IOS_SHOT_S fps=$SNX_IOS_FPS res=$SNX_IOS_RES"; }
+  for TARGET in macos ios; do for id in title-id-B title-id-D; do for m in "" imagem; do
+      echo "== $TARGET $id ${m:-fps}"; SNX_FPS_ALVO=60 SNX_JOGA=1 fps_jogo "$id" RAIZ $m
+  done; done; done
+) >> "$OUT/fps-args.txt" 2>&1
 cat > "$OUT/fps-args.esperado" <<'EOF'
 == Switch 1, fps
 wait_machine_free
@@ -988,6 +998,22 @@ resolution=1
 copias de antes: sim
 INVALIDA: a run jogo-com-patch.log rodou com resolution=0.25, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)
 IGUAL: 30 fps para 30 fps (menos de 5%)
+== macos title-id-B fps
+local title-id-B 600 RAIZ --fps_limit=0 --resolution=1 sem=1
+== macos title-id-B imagem
+local title-id-B 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
+== macos title-id-D fps
+local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 sem=1
+== macos title-id-D imagem
+local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 sem=
+== ios title-id-B fps
+toques title-id-B 600 sem=1 shot=10 fps=60 res=1
+== ios title-id-B imagem
+toques title-id-B 600 sem= shot=1 fps=60 res=1
+== ios title-id-D fps
+toques title-id-D 600 sem=1 shot=10 fps=60 res=1
+== ios title-id-D imagem
+toques title-id-D 600 sem= shot=1 fps=60 res=1
 EOF
 compara fps-args "$OUT/fps-args.txt" "$OUT/fps-args.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 3 (2026-11-13): as quedas da probe _frame-time (uma linha por janela de 1 s). Uma parada de
