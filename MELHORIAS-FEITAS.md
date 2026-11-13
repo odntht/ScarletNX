@@ -3116,3 +3116,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py line 751-752 — The change adds `sys.exit(3)` for missing steps or hypothesis, but auto.sh treats exit code 3 as "0 places" (success). The error is swallowed upst)
   - prioridade: media
   - auditoria: 2026-11-10, plan.py grava plano.json e sai com 0 sem olhar steps nem hypothesis (linhas ~1048-1052); a tentativa anterior errou ao pensar que auto.sh trata o 3 como sucesso, pois etapas/auto.sh:497 so olha se o plano.json e novo.
+- **M359**, feita (commit a2f40d9, pelo pipeline): jsonfix.loads pega texto fora do objeto e devolve listas e textos
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: jsonfix.py (antes: jsonfix.py, plan.py, critic.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#1
+  - mudanca: So em jsonfix.py loads(): primeiro tentar o conteudo de um bloco ```json ... ```; depois, para cada '{' do texto, json.JSONDecoder().raw_decode e devolver o primeiro resultado que for dict; no fim, se o resultado nao for dict, levantar ValueError. Manter os reparos de virgula e de comentario // quando o raw_decode falhar. Nao mexer em plan.py nem critic.py (os re.search sem uso ficam para outra entrada).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-359
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: jsonfix.py, line 10‑15 – the function returns the first dict found by `json.JSONDecoder().raw_decode` even when that dict is embedded in surrounding non‑JSON text. It do)
+  - prioridade: media
+  - auditoria: 2026-11-10, jsonfix.py:9-10 pega do 1o '{' ao ultimo '}' com regex gulosa e json.loads pode devolver lista ou texto; a revisao criticou o raw_decode sem ver que o texto de fora do objeto e o caso pedido.
