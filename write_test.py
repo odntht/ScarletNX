@@ -6,7 +6,7 @@
 # Writes RUN_DIR/teste-novo.diff (never inside patch.diff) and RUN_DIR/teste-novo-alvo.txt (the CMake target).
 # The shell builds it and runs it without and with the patch: it must fail without and pass with.
 # Env: SNX_TESTADOR_RESPOSTA (a file with an answer, in place of the model, for testa-pipeline.sh).
-# Exit 0 with the diff, 1 when there is no usable answer. It never touches TREE.
+# Exit 0 with the diff, 1 when there is no usable answer, 2 when an input file is missing. It never touches TREE.
 import difflib, json, os, re, sys, urllib.request
 
 model, run, tree = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -22,6 +22,11 @@ def read(path, limit=None):
     return t[:limit] if limit else t
 
 
+# the inputs of this step: a file that is missing stops the step with 2 and its name, before any work
+for _need in ("plano.json", "patch.diff"):
+    if not os.path.isfile(os.path.join(run, _need)):
+        print("write_test.py: the input file is missing: %s" % os.path.join(run, _need), file=sys.stderr)
+        sys.exit(2)
 plan_all = json.loads(read(os.path.join(run, "plano.json")) or "{}")
 plan = {k: plan_all.get(k) for k in ("hypothesis", "steps", "edge_cases") if plan_all.get(k)}
 patch = read(os.path.join(run, "patch.diff"))

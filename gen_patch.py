@@ -88,6 +88,12 @@ if sys.argv[1:] == ["--self-test"]:
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 specs = sys.argv[4:]
+# the inputs of this step: a file that is missing stops the step with 2 and its name, before any work. plano.json is
+# not one of them: the generator runs with no plan too
+for _need in ("scan.json", "analysis.json"):
+    if not os.path.isfile(os.path.join(run, _need)):
+        print("gen_patch.py: the input file is missing: %s" % os.path.join(run, _need), file=sys.stderr)
+        sys.exit(2)
 _done = None   # the done_reason of the local model (Ollama): "length" when num_predict cut the answer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import compact  # noqa: E402
