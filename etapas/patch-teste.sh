@@ -245,8 +245,9 @@ etapa_teste() {
                 fixa=$(python3 -I - "$RUN/ctest.txt" "$RUN/patch.diff" $novos <<'PY'
 import re, sys
 ctest, patch, tests = open(sys.argv[1]).read(), open(sys.argv[2]).read(), sys.argv[3:]
-names = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_.]{2,}", "\n".join(l[1:] for l in patch.split("\n") if l.startswith("+") and not l.startswith("+++"))))
-names -= {"size", "GIB", "MIB", "u64", "u32", "int", "return", "static", "void", "const"}
+names = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_.]{5,}", "\n".join(l[1:] for l in patch.split("\n") if l.startswith("+") and not l.startswith("+++"))))
+names -= {"size", "GIB", "MIB", "u64", "u32", "int", "return", "static", "void", "const",
+          "unsigned", "struct", "sizeof", "break", "while", "size_t", "uint8_t", "uint64_t"}
 ok = []
 for t in tests:
     m = re.search(r"Test +#\d+: %s\b.*?(?=\n\s*Start \d+:|\Z)" % re.escape(t), ctest, re.S)
