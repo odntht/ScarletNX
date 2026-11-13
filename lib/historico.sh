@@ -374,7 +374,9 @@ assin_de() {
 }
 # o diario de uma falha: progresso/<jogo>-<plataforma>/<assinatura>.md (e aviso-<hash> quando o objetivo e um aviso).
 # Cada rodada com essa falha junta nele as suas tentativas (o que cada gerador tentou e o que o build, o ctest e o
-# jogo disseram). Ele nunca e sobrescrito, nem quando a main muda, e a rodada seguinte o le inteiro como o
+# jogo disseram). Cada rodada entra com um cabecalho "# rodada" (a plataforma, a base e a marca "rodada de feature")
+# e a linha "- plano desta rodada" com os lugares do plano.json. A objecao aberta do 4v ao plano tambem entra
+# (diario_junta). Ele nunca e sobrescrito, nem quando a main muda, e a rodada seguinte o le inteiro como o
 # tentativas.txt (o gen_patch.py manda as ultimas 8)
 diario_de() {
     local slug alvo
