@@ -3265,3 +3265,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
   - prioridade: baixa
   - auditoria: 2026-11-10, o comentario em lib/historico.sh:368-371 ainda nao cita o cabecalho da rodada nem o plano que diario_junta (:419-424, commit 5e94256) grava; o texto da mudanca da entrada so repete o problema.
+- **M658**, feita (commit 581526f, pelo pipeline): plan.py e investigate.py conferem os arquivos de entrada no inicio
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Hoje plan.py:135-137 (scan.json, analysis.json, jogo.log) e investigate.py:16 (scan.json) abrem as entradas sem conferir. Com a mudanca, no inicio de cada um, um arquivo que falta sai com 2 e uma linha em stderr que diz qual.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-658
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, plan.py:135-137 e investigate.py:16-17 ainda abrem as entradas sem conferir; nenhum chamador usa o status 2 hoje.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:195. The change rewrote `.split("\n")` as `.split("\\n")`, so `log` no longer holds the lines of jogo.log. 1. **What breaks.** The file really contains `split("\\n")`. That pattern splits on a literal backslash followed by `n`, not on a newline. jogo.log has real newlines, so `log`)
