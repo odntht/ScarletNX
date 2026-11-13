@@ -157,18 +157,36 @@ def le(path):
     return t
 
 
+def script_longo(t):
+    """The bytes of the script= of the theory's roteiro when they pass the runtime's 4095, else 0. Not in le(): plano()
+    must still print its report for such a theory."""
+    if not t.get("roteiro"):
+        return 0
+    rot = os.path.join(HERE, "roteiros", t["roteiro"] + ".ini")
+    sc = next((l.split("=", 1)[1].strip() for l in open(rot, encoding="utf-8") if l.startswith("script=")), "")
+    n = len(sc.encode("utf-8"))
+    return n if n > 4095 else 0
+
+
 def lista():
     for f in sorted(os.listdir(DIR)) if os.path.isdir(DIR) else []:
         if not f.endswith(".txt"):
             continue
         try:
-            print("%s\t%s" % (f[:-4], le(os.path.join(DIR, f))["titulo"]))
+            t = le(os.path.join(DIR, f))
+            if (n := script_longo(t)):
+                print("teorias: %s: roteiro com script de %d bytes, o runtime ignora acima de 4095" % (f, n), file=sys.stderr)
+                continue
+            print("%s\t%s" % (f[:-4], t["titulo"]))
         except (ValueError, OSError) as e:
             print("teorias: %s: %s" % (f, e), file=sys.stderr)
 
 
 def le_cmd(nome):
     t = le(os.path.join(DIR, nome + ".txt"))
+    if (n := script_longo(t)):
+        print("teorias: %s.txt: roteiro com script de %d bytes, o runtime ignora acima de 4095" % (nome, n), file=sys.stderr)
+        sys.exit(1)
     q = shlex.quote
     print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d TEO_SEGUNDOS=%s TEO_SINAL=%s" % (
         q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"], t.get("segundos", ""), q(t.get("sinal", ""))))
