@@ -118,7 +118,18 @@ etapa_jogar_teste() {
         # o fps: as 3 runs de 600 s, como a base da etapa 2f (fps_jogo, plano explora-60fps 1.2)
         if [ "$obj" = fps ]; then fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'fps_jogo "$gid" "$TESTE"'
         elif [ -e "$RUN/objetivo-imagem.txt" ]; then fps_jogo "$gid" "$TESTE" imagem
-        else jogar_com_toques "$gid" "$secs_t"; fi
+        else
+            # um jogar_com_toques que falhou (o .parou diz por que) nao tem log desta run: sem isto, o veredito lia o
+            # game.log de uma falha do laboratorio
+            local rc
+            jogar_com_toques "$gid" "$secs_t"; rc=$?
+            if [ $rc -ne 0 ]; then
+                erro "O jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"
+                rel "9. o jogo com o patch nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"
+                : > "$RUN/jogo-sem-log"   # etapa_auto conta isto como uma parada (M113)
+                pausa; return
+            fi
+        fi
     fi
     # a pasta da run que o jogar_* criou (JOGO_DIR, lib/jogar.sh), e nao a mais nova de runs/
     d=${JOGO_DIR:-}
