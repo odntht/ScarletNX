@@ -393,7 +393,8 @@ etapa_auto() {
 import re, sys
 alvo = open(sys.argv[1]).read().strip()
 parts = alvo.split()
-for l in open(sys.argv[2], encoding="utf-8", errors="replace"):
+# an empty goal is in every line: on 2026-11-13 it made the first line of the log the goal of 9 rounds
+for l in ([] if not alvo else open(sys.argv[2], encoding="utf-8", errors="replace")):
     hit = alvo in l if len(parts) != 3 or len(parts[2]) >= 6 else \
         re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l)
     if hit:

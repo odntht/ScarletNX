@@ -873,10 +873,16 @@ rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
   echo "exploratorio, com um aviso: $(SNX_EXPLORA=1 objetivo)"
   printf '{"outcome": "no failure logged", "missed": [], "warnings": []}\n' > "$RUN/scan.json"
   echo "exploratorio, sem falha e com o fps feito: $(SNX_EXPLORA=1 objetivo)"
+  # 2026-11-13: the only warning is in desistidos, and DESISTIDOS is not exported yet (etapa 2 runs before historico)
+  HERE=$OUT/ob; unset DESISTIDOS; mkdir -p "$HERE/desistidos"; rm -f "$(fps_feito_arq "$AUTO_JOGO")"
+  printf 'gpu: a warning\n' > "$HERE/desistidos/$AUTO_JOGO-macos.txt"; printf '[ 0.00] title %s\n' "$AUTO_JOGO" > "$RUN/jogo.log"
+  printf '{"outcome": "no failure logged", "missed": [], "warnings": [{"message": "gpu: a warning"}]}\n' > "$RUN/scan.json"
+  echo "exploratorio, o aviso em desistidos: $(SNX_EXPLORA=1 objetivo)"
 ) > "$OUT/objetivo-ordem.txt" 2>&1
 printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o fps feito: fps, no failure logged" \
     "rel: PROXIMA: o objetivo fps esta feito" "exploratorio, com o fps feito: imagem, image differs" \
-    "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" > "$OUT/objetivo-ordem.esperado"
+    "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" \
+    "exploratorio, o aviso em desistidos: fps" > "$OUT/objetivo-ordem.esperado"
 compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 2 (2026-11-13): os argumentos do jogo no Mac (um runtime falso que escreve os seus), os inis
 # que o ios_fps escreve num iPhone falso, e a INVALIDA de uma run com outra resolution

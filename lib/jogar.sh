@@ -337,9 +337,14 @@ else:
     print("aviso?")
 PY
 )
-    # the same list as alvo_aviso, with the warnings given up (desistidos/<id>-<TARGET>.txt) left out
+    # the same list as alvo_aviso, with the warnings given up (desistidos/<id>-<TARGET>.txt) left out. The etapa 2 calls
+    # this before historico exports DESISTIDOS, so the path comes from the log of this run. On 2026-11-13 the game-A of the
+    # Mac had its 2 warnings in desistidos: this saw them and said "aviso", alvo_aviso then gave "", and 9 rounds tried to
+    # remove the first line of the log
+    local id
+    id=$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null | head -1)
     if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ]; then
-        if [ -n "$(alvo_aviso "$RUN/scan.json")" ]; then r=aviso
+        if [ -n "$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$RUN/scan.json")" ]; then r=aviso
         elif [ -z "${SNX_EXPLORA:-}" ] || [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
         else r=imagem; fi
         [ "$o" = "imagem?" ] && [ "$r" != imagem ] && imagem_adia "$RUN/scan.json"
