@@ -2876,3 +2876,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 4 (a ultima: revisao: PROBLEM: commit_patch.py line 75 — `WT` is used as an argument to `check_compile.py` but `WT` is not defined in this script. The entry states "commit_patch.py roda check_compile.)
   - prioridade: alta
   - auditoria: 2026-11-10, lib/config.sh:126 termina com 'return 0' mesmo se o git apply falha, entao etapas/patch-teste.sh:170 testa uma base errada e o veredito vale para outra arvore; as 4 tentativas falharam so pela parte de commit_patch.py (WT) e a M628 quer rod
+- **M374**, feita (commit 41c1397, pelo pipeline): ajusta_contexto perde os arquivos que o patch cria
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#5
+  - mudanca: Em lib/historico.sh ajusta_contexto (linha ~244): trocar 'git -C "$tmp" apply --recount -C1 "$diff"' por 'git -C "$tmp" apply --recount -C1 --index "$diff"' e 'git -C "$tmp" diff > "$diff.ajustado"' por 'git -C "$tmp" diff --cached > "$diff.ajustado"'. O $diff aqui e o argumento da funcao, e nao precisa ser escrito por outro script.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-374
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `ajusta_contexto` lê `$RUN/patch.diff` (linha 233 no `git -C "$src" apply --check --recount -C1 "$diff"` e linha 244 no `git -C "$tmp" apply --recount -C1 "$diff"`), mas)
+  - prioridade: alta
+  - auditoria: 2026-11-10, lib/historico.sh:243-246 pula os arquivos que nao existem no SRC (linha 241) e usa git diff sem --cached, entao um arquivo novo do patch vira untracked e sai do diff ajustado; a tentativa anterior foi recusada por um erro do revisor sobre p
