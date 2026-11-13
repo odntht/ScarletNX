@@ -65,7 +65,9 @@ for i in $(seq 1 "$n"); do
     pids+=($!)
 done
 set +m
-while ! wait; do :; done   # um Ctrl+C interrompe o wait, e o laco espera os workers acabarem de verdade
+# so os workers: um wait sem argumento esperava tambem o ollama serve de cima, que nao sai (2026-11-13, a 1a run ficou
+# parada 25 min depois do fim dos 3). Um Ctrl+C interrompe o wait, e o laco espera os workers acabarem de verdade
+while kill -0 "${pids[@]}" 2>/dev/null; do wait "${pids[@]}" 2>/dev/null; done
 parar_solta
 [ -n "${subi_ollama:-}" ] && kill "$subi_ollama" 2>/dev/null
 echo "melhorias-paralelo: fim dos $n workers (as linhas de cada um: $WT/wN/melhorias-todas.log)"
