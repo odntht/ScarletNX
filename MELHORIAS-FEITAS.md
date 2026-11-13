@@ -3205,3 +3205,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:936-953`. The 7v-revised patch no longer gets the 8a, 8t and 8n recovery that it got before. A revised patch that those steps could fix is now dropped. *)
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:906-950 ainda roda o 7v antes do apply --check e do build, e o patch refeito em 8a, 8t e 8n nunca e revisto; a tentativa anterior moveu o bloco e perdeu a recuperacao de 8a, 8t e 8n.
+- **M542**, feita (commit 7885eff, pelo pipeline): o titulo da janela deve mostrar a issue da opcao 8 e o pre-voo da rodada automatica (a outra metade da M541)
+  - data: 2026-11-07
+  - rodada: nenhuma (pedido do Fernando, 10:10, sessao Claude Code, seattle)
+  - arquivo: etapas/issue.sh, etapas/auto.sh
+  - evidencia: etapas/issue.sh:49 chama titulo "Issue #$n no $plat", mas titulo() em lib/config.sh:157-160 so manda ao titulo da janela o texto que comeca com "Etapa". O pre-voo de etapas/auto.sh:105-112 (uns 2 a 5 min) so escreve com info, e o titulo fica no caminho do menu.
+  - mudanca: etapas/issue.sh:49 poe TITULO_RODADA="Issue #$n" e chama titulo_janela depois do titulo. etapas/auto.sh chama titulo_janela "Pre-voo, tentativa $tent de 2" junto dos info das linhas 113 e 116. Usar so titulo_janela e TITULO_RODADA, que existem em lib/config.sh:135-138.
+  - origem: sessao Claude Code (seattle), pedido do Fernando
+  - chave: sessao:titulo-janela-issue-prevoo
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/config.sh:157-160 so manda ao titulo texto 'Etapa*', e etapas/issue.sh:49 e o pre-voo de etapas/auto.sh:107-150 seguem sem titulo_janela; a falha antiga foi o caso base-confere do testa-pipeline, consertado em 09499c4.
