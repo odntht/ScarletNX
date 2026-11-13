@@ -825,19 +825,6 @@ sai na proxima vez que ele marca uma.
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
   - prioridade: baixa
   - auditoria: 2026-11-10, precisa do aparelho e de duas respostas do Fernando; singapore Frontend.swift:94 ainda usa [.item] no picker.
-- **M626**, aberta: um patch que so adiciona LOG (uma medida) vai direto pro jogo, sem o teste novo
-  - data: 2026-11-07
-  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
-  - rodada: rodadas-switch2/2026-11-07_210005 (game-B, rodada 1)
-  - arquivo: etapas/patch-teste.sh (antes: etapas/patch-teste.sh, write_test.py)
-  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_210005/teste-novo-ctest.txt
-  - mudanca: Somente em etapas/patch-teste.sh, no inicio de testador_novo (linha 99), depois de tem plano.json: se todas as linhas que comecam com + em RUN/patch.diff (menos +++) contem LOG( ou logf_(, gravar em RUN/teste-novo.txt a linha sem teste novo (patch so de LOG: o jogo mede) e return 0. Nao mudar mais nada.
-  - chave: sessao:raleigh-626
-  - categoria: Script
-  - decisao: No patch-teste.sh, um patch que so adiciona linhas de LOG pula o teste novo e vai direto para o jogo.
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:107. `patch_so_log` can call a patch that changes code "LOG only", so `testador_novo` (line 116) skips the new test for that patch. That skip remov)
-  - prioridade: baixa
-  - auditoria: 2026-11-10, etapas/patch-teste.sh:99-110 sempre chama write_test.py, e nao existe patch_so_log; um patch so de LOG gera teste novo que nao prova nada e ainda manda o gerador reescrever (8t).
 - **M641**, aberta: Tentar reconectar o LocalDevVPN automaticamente, via comando no aparelho, repetindo algumas vezes antes de declarar PAROU, em vez de dar um único toque em Connect que não liga.
   - data: 2026-11-09
   - rodada: 2026-11-09_140604 (?)
@@ -3177,3 +3164,12 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
   - categoria: iOS
+- **M935**, aberta: a documentacao ficou desatualizada: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M626)
+  - arquivo: README.md
+  - evidencia: commit f2e6635, da M626
+  - mudanca: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M626:README.md
+  - categoria: Script

@@ -3217,3 +3217,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/config.sh:157-160 so manda ao titulo texto 'Etapa*', e etapas/issue.sh:49 e o pre-voo de etapas/auto.sh:107-150 seguem sem titulo_janela; a falha antiga foi o caso base-confere do testa-pipeline, consertado em 09499c4.
+- **M626**, feita (commit f2e6635, pelo pipeline): um patch que so adiciona LOG (uma medida) vai direto pro jogo, sem o teste novo
+  - data: 2026-11-07
+  - origem: sessao Claude Code (raleigh, branch ci/cross-path)
+  - rodada: rodadas-switch2/2026-11-07_210005 (game-B, rodada 1)
+  - arquivo: etapas/patch-teste.sh (antes: etapas/patch-teste.sh, write_test.py)
+  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_210005/teste-novo-ctest.txt
+  - mudanca: Somente em etapas/patch-teste.sh, no inicio de testador_novo (linha 99), depois de tem plano.json: se todas as linhas que comecam com + em RUN/patch.diff (menos +++) contem LOG( ou logf_(, gravar em RUN/teste-novo.txt a linha sem teste novo (patch so de LOG: o jogo mede) e return 0. Nao mudar mais nada.
+  - chave: sessao:raleigh-626
+  - categoria: Script
+  - decisao: No patch-teste.sh, um patch que so adiciona linhas de LOG pula o teste novo e vai direto para o jogo.
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:107. `patch_so_log` can call a patch that changes code "LOG only", so `testador_novo` (line 116) skips the new test for that patch. That skip remov)
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/patch-teste.sh:99-110 sempre chama write_test.py, e nao existe patch_so_log; um patch so de LOG gera teste novo que nao prova nada e ainda manda o gerador reescrever (8t).
