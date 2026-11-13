@@ -3092,3 +3092,275 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - categoria: Script
   - espera: uma noite de logs depois de 46588ee
+- **M971**, aberta: Adicionar registro explícito quando o analista é pulado porque o objetivo é um aviso.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_110328 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_110328/relatorio.md:8
+  - mudanca: Inserir no decidir.py um log informativo que grava a data/hora, o motivo da sua omissão e a natureza do objetivo (aviso). Isso facilita auditoria e diagnóstico posterior, permitindo que o operador veja claramente por que a etapa de análise foi ignorada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar registro explícito quando o analista é pulado porque o objet
+  - categoria: Script
+- **M972**, aberta: Quando o objetivo da rodada é apenas remover um aviso, evitar invocar o planejador se nenhum código relevante foi enviado, encerrando a rodada com status concluído ou indicando ausência de ação.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_111106 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_111106/relatorio.md:10
+  - mudanca: Em plan.py, antes de chamar o modelo de planejamento, verificar se o objetivo é "aviso" e se a lista de arquivos enviados contém potenciais locais de modificação; se a lista for insuficiente ou o aviso não puder ser tratado por código, registrar no relatório que não há ação possível e pular o passo de planejamento.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o objetivo da rodada é apenas remover um aviso, evitar invocar 
+  - categoria: Script
+- **M973**, aberta: Se a checagem do plano retorna “0 problemas” mas o gerador não produz nenhum diff, tratar o plano como insuficiente e solicitar de imediato um plano revisado antes de chamar os geradores.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_111818 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_111818/relatorio.md:11
+  - mudanca: Depois de validar o plano, verificar se a checagem retornou 0 problemas e, simultaneamente, se a próxima etapa (gerador) produziu “sem patch”. Se ambos acontecerem, abortar a fase de geração e reinvocar o planejador com um prompt que indique que o plano anterior não gerou efeitos, solicitando novos lugares ou outra estratégia.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a checagem do plano retorna “N problemas” mas o gerador não produz 
+  - categoria: Script
+- **M974**, aberta: Quando o primeiro gerador responde sem diff, interromper imediatamente todas as chamadas restantes de geradores (incluindo variantes de temperatura e outros modelos) e avançar para a solicitação de um novo plano.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_111818 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_111818/relatorio.md:13
+  - mudanca: Na função que orquestra a etapa 7, inserir um teste após cada resposta de gerador: se a resposta não contém diff, registrar “sem patch” e cancelar todas as chamadas pendentes de geradores do mesmo nível (variantes de temperatura e outros modelos), registrando a razão no relatório e pulando direto para a geração de um novo plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o primeiro gerador responde sem diff, interromper imediatamente
+  - categoria: Script
+- **M975**, aberta: Se o resumo da rodada for "no failure logged" e o objetivo for apenas um aviso, pular as etapas de planejamento e geração de patches, registrando a rodada como concluída sem tentativa de correção de código.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_112439 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_112439/relatorio.md:5
+  - mudanca: Adicionar ao fluxo de decisão em decidir.py um teste logo após a classificação que verifica se o campo "resumo" contém "no failure logged" e se o objetivo é um aviso; nesse caso, marcar a rodada como finalizada (status FIM) e evitar a chamada de plan.py e dos geradores, registrando no relatório que a falha não requer código.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o resumo da rodada for "no failure logged" e o objetivo for apenas 
+  - categoria: Script
+- **M976**, aberta: Criar uma regra de classificação para avisos de "memory: the task's address space" que reconheça que o problema é de configuração de memória, não de bug de código, e redirecione a rodada para ajuste de parâmetros em vez de usar o planejador.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_112439 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-13_112439/relatorio.md:7
+  - mudanca: Inserir no classify.py uma nova regra de regex que detecta a frase "memory: the task's address space" e classifica a falha como CLASS_MEMORY_CONFIG. Essa classe deve fazer com que o orquestrador (decidir.py) redirecione a rodada para a etapa de ajuste de configuração (por exemplo, alteração de parâmetros de memória ou uso de flags) em vez de acionar o planejador e os geradores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:criar uma regra de classificação para avisos de "memory: the task's ad
+  - categoria: Script
+- **M979**, aberta: Incluir também os arquivos de cabeçalho (e demais dependências) relacionados aos lugares identificados ao enviar código ao planejador, para que o modelo tenha contexto suficiente.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_113234 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_113234/relatorio.md:10
+  - mudanca: Na geração da lista de arquivos enviados ao planejador, expandir a coleta para acrescentar os headers (ex.: *.h) e quaisquer arquivos incluídos pelos lugares retornados, usando análise de dependências ou grep de "#include", de modo que o plano receba todo o contexto necessário.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir também os arquivos de cabeçalho (e demais dependências) relaci
+  - categoria: Script
+- **M980**, aberta: Validar, no plan.py, que o lugar retornado pelo planejador realmente contém a string do aviso ou código relacionado ao problema antes de avançar para a geração de patches.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_113906 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_113906/relatorio.md:11
+  - mudanca: Modificar plan.py para, após receber o plano, ler o arquivo e a linha indicada e buscar a ocorrência da mensagem de aviso ou de código que gera o aviso; se não encontrar, marcar o plano como inválido e solicitar um novo plano ao invés de seguir para o gerador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar, no plan.py, que o lugar retornado pelo planejador realmente c
+  - categoria: Script
+- **M981**, aberta: Filtrar os arquivos enviados ao planejador, mantendo apenas aqueles que realmente contêm a string do aviso alvo, diminuindo o número de tokens e o tempo de geração do plano.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_114531 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_114531/relatorio.md:10
+  - mudanca: Adicionar ao plan.py uma etapa que, antes de montar o prompt, procura a mensagem do aviso no conteúdo dos arquivos do repositório; somente os arquivos onde a mensagem ou partes relevantes (endereço, texto) são encontradas são incluídos no prompt. Caso nenhum arquivo corresponda, registrar a situação e abortar ou solicitar novo plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar os arquivos enviados ao planejador, mantendo apenas aqueles qu
+  - categoria: Script
+- **M982**, aberta: Validar que os lugares retornados pelo planejador realmente apontam para o código relacionado ao aviso; se não corresponderem, rejeitar o plano e solicitar um novo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_114531 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_114531/relatorio.md:11
+  - mudanca: Inserir, após a leitura do plano, uma checagem que carrega o aviso objetivo, extrai o endereço ou padrão relevante e verifica se a linha/arquivo indicado pelo lugar (ex.: src/nx/memory/mem.c:956) contém ou está perto desse ponto. Se a correspondência falhar, marcar o plano como inviável, registrar o motivo no relatório e reiniciar o planejamento em vez de avançar para a geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que os lugares retornados pelo planejador realmente apontam pa
+  - categoria: Script
+- **M983**, aberta: Se o objetivo da rodada é apenas remover um aviso, o pipeline deve detectar que se trata de um aviso que pode ser ignorado ou resolvido por configuração e encerrar a rodada sem chamar o planejador nem os geradores.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115235 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_115235/relatorio.md:8
+  - mudanca: Adicionar, logo após a classificação, uma verificação do tipo do aviso (ex.: memory address‑space) que, se classificado como não‑necessário de mudança de código, define o veredito como FIM e pula as etapas de planejamento e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o objetivo da rodada é apenas remover um aviso, o pipeline deve det
+  - categoria: Script
+- **M984**, aberta: Antes de montar a lista de arquivos enviados ao planejador, buscar no log a linha do aviso, mapear para a função que a gera (ex.: largest_hole em mem.c) e incluir somente esse arquivo e suas dependências, descartando arquivos irrelevantes como thread.c.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115235 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_115235/relatorio.md:10
+  - mudanca: Implementar uma rotina que, a partir da string do aviso obtida no log, faz busca no código‑fonte por funções que imprimem a mensagem e gera a lista de arquivos a serem enviados ao planejador, limitando‑a a arquivos relevantes e seus headers.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de montar a lista de arquivos enviados ao planejador, buscar no 
+  - categoria: Script
+- **M985**, aberta: Quando o plano retornado contém 0 lugares, registrar no relatório que não há ponto de ação e abortar a rodada em vez de avançar para o nível seguinte.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115235 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_115235/relatorio.md:11
+  - mudanca: Depois da checagem do plano, inserir condição que verifica se "places == 0"; se verdadeiro, escrever no relatório "Plano sem lugares – rodada abortada" e encerrar a execução, evitando chamadas posteriores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o plano retornado contém N lugares, registrar no relatório que 
+  - categoria: Script
+- **M986**, aberta: Reduzir o tamanho do prompt enviado ao planejador cortando o código‑fonte ao redor das linhas de interesse (ex.: +/- 20 linhas) para que o número de tokens fique bem abaixo de 5 k, diminuindo risco de timeout ou truncamento.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115235 (macos)
+  - arquivo: bench_plan.py
+  - evidencia: rodadas/2026-11-13_115235/relatorio.md:10
+  - mudanca: Modificar bench_plan.py para, ao coletar arquivos, selecionar apenas blocos de código que contêm os lugares identificados (ou as funções relacionadas ao aviso) com um contexto limitado, concatenando esses trechos em vez do arquivo inteiro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o tamanho do prompt enviado ao planejador cortando o código‑fo
+  - categoria: Script
+- **M987**, aberta: Mesmo quando o analista é pulado porque o objetivo é um aviso, a classificação do aviso deve ser salva no histórico para que rodadas subsequentes do mesmo aviso não repitam chamadas desnecessárias ao analista.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115235 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-13_115235/relatorio.md:9
+  - mudanca: Alterar classify.py para, ao detectar que o objetivo é um aviso e pular a análise, ainda assim registrar a classe do aviso (ex.: MEMORY_WARNING) no histórico e marcar a rodada como já classificada, permitindo que futuras execuções consultem esse registro e evitem a etapa de analista.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:mesmo quando o analista é pulado porque o objetivo é um aviso, a class
+  - categoria: Script
+- **M988**, aberta: Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Depois de cada teste (etapa 8), analisar o game.log da run atual, procurar a string exata do aviso e contar as ocorrências. Guardar o número no histórico; se for zero, marcar a rodada como resolvida e abortar novas iterações. Caso contrário, continuar o fluxo normal.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
+  - categoria: Script
+- **M989**, aberta: Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Inserir, antes da chamada ao planejador, uma rotina que executa o jogo com possíveis flags de depuração ou ajustes de alocação (ex.: SNX_MEM_DEBUG=0, SNX_GC_DISABLE=1). Se a execução resultante não contém mais o aviso, registrar sucesso e pular as etapas de plano, investigação e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
+  - categoria: Script
+- **M990**, aberta: Incluir na validação do plano (validate_step.py) um teste que garante que cada lugar retornado está em um arquivo modificável (não gerado, não read‑only) e que a linha é efetivamente editável; caso contrário, marcar o plano como problemático e solicitar revisão.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:11
+  - mudanca: Ao analisar os lugares extraídos pelo planejador, checar se o caminho do arquivo pertence ao diretório de código-fonte (ex.: não está em diretórios de build ou arquivos gerados) e se a linha‑número corresponde a código que pode ser alterado (não está dentro de blocos marcados como @stub ou de arquivos somente‑leitura). Se algum lugar falhar nessa validação, adicioná‑lo à lista de problemas e impedir que o gerador seja chamado até que o plano seja corrigido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na validação do plano (validate_step.py) um teste que garante 
+  - categoria: Script
+- **M991**, aberta: Adicionar validação no plan.py para garantir que ao menos um lugar retornado esteja no arquivo que gera o texto do aviso, verificando a presença da string de aviso próximo à linha indicada.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_120535 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_120535/relatorio.md:11
+  - mudanca: Após ler o plano, extrair o texto do aviso da etapa de objetivo e buscar essa string (ou parte dela) nos arredores da linha indicada; se não houver correspondência, registrar o problema e solicitar um plano revisado antes de avançar para a geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação no plan.py para garantir que ao menos um lugar ret
+  - categoria: Script
+- **M992**, aberta: Quando um gerador devolve resposta sem diff, re‑promptar o mesmo modelo uma única vez com um prompt que explicitamente pede um diff unificado, antes de abandonar o modelo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_120535 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_120535/relatorio.md:14
+  - mudanca: Detectar a falta de diff na resposta, montar um novo prompt que inclui a frase "por favor retorne apenas o diff no formato unificado" e enviar ao mesmo modelo; se ainda não houver diff, descartar o modelo e passar ao próximo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador devolve resposta sem diff, re‑promptar o mesmo model
+  - categoria: Script
+- **M993**, aberta: Limitar o tamanho do prompt enviado ao planejador ao extrair apenas o trecho de código que inclui ±20 linhas ao redor de cada lugar identificado, reduzindo assim os tokens sem perder contexto.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_120535 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_120535/relatorio.md:10
+  - mudanca: Modificar a função que prepara o input do planejador para, para cada lugar, ler o arquivo fonte e selecionar as linhas [linha‑20, linha+20]; concatenar esses trechos em vez de todo o arquivo, atualizar o log mostrando o número de tokens economizados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o tamanho do prompt enviado ao planejador ao extrair apenas o 
+  - categoria: Script
+- **M994**, aberta: Incluir o texto completo do aviso como contexto no prompt enviado ao planejador, para que o modelo produza lugares que realmente eliminem o aviso.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121149 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-13_121149/relatorio.md:7
+  - mudanca: Modificar a função que constrói o prompt do planejador para concatenar o texto da meta‑aviso ao conteúdo dos arquivos enviados. Garantir que o texto seja incluído antes da lista de arquivos e que o tamanho total do prompt continue dentro do limite configurado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir o texto completo do aviso como contexto no prompt enviado ao p
+  - categoria: Script
+- **M995**, aberta: Se o plano passa na checagem com "0 problemas" mas não remove o aviso, registrar essa situação no relatório e abortar a rodada ou solicitar re‑planejamento.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121149 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_121149/relatorio.md:11
+  - mudanca: Após a validação do plano, comparar os lugares retornados com a descrição do aviso (armazenada na variável de objetivo). Se nenhum lugar está próximo ao código que gera o aviso, escrever uma mensagem clara no relatório (ex.: "plano não aborda o aviso de memória") e encerrar a rodada ou disparar uma nova chamada ao planejador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano passa na checagem com "N problemas" mas não remove o aviso,
+  - categoria: Script
+- **M996**, aberta: Anotar explicitamente no relatório que o analista foi pulado porque o objetivo era apenas remover um aviso, para melhorar a auditabilidade.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121149 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_121149/relatorio.md:8
+  - mudanca: Adicionar ao módulo de decisão uma linha de log que descreva o motivo da omissão do analista, e garantir que essa linha seja incluída na seção de etapas do relatório final.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:anotar explicitamente no relatório que o analista foi pulado porque o 
+  - categoria: Script
+- **M997**, aberta: Quando um gerador responde sem diff, marcar a tentativa como "resposta vazia" e refletir esse status na linha PROXIMA, evitando confusão com "sem patch".
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121149 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_121149/relatorio.md:14
+  - mudanca: Alterar a lógica que interpreta a saída do gerador para distinguir entre "sem patch" (por falha de aplicação) e "resposta vazia" (sem diff). Atualizar a geração da linha PROXIMA para incluir a expressão "resposta vazia" quando for o caso.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador responde sem diff, marcar a tentativa como "resposta
+  - categoria: Script
+- **M998**, aberta: Impor um limite de tentativas para o mesmo aviso (por exemplo 50) e abortar a rodada quando o histórico ultrapassar esse número, evitando ciclos improdutivos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121149 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-13_121149/relatorio.md:6
+  - mudanca: No início da decisão, contar quantas tentativas anteriores para o mesmo aviso existem no histórico. Se exceder o limite configurável, registrar no relatório a razão do abort e encerrar a rodada antes de iniciar geradores ou novas investigações.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite de tentativas para o mesmo aviso (por exemplo N) e abo
+  - categoria: Script
+- **M999**, aberta: Relaxar a validação de evidências no passo de checagem para aceitar strings que não correspondam a IDs conhecidos, evitando falhas de plano por mensagens como "evidence that is not an id of the list".
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121807 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-13_121807/relatorio.md:11
+  - mudanca: Alterar a função que verifica a lista de IDs de evidência para que, ao encontrar um valor que não está na lista, o validador registre um aviso ao invés de marcar erro fatal, ou tente mapear o texto para um ID conhecido. Isso permite que planos com descrições de evidência não‑ID prossigam para a próxima etapa.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:relaxar a validação de evidências no passo de checagem para aceitar st
+  - categoria: Script
+- **M1000**, aberta: Quando o objetivo da rodada é apenas um aviso e não há falha de jogo, pular a fase completa de planejamento e investigação e encaminhar diretamente para um step de remoção de aviso, reduzindo tempo e chamadas de modelo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_121807 (macos)
+  - arquivo: decidir_sem_jogo.py
+  - evidencia: rodadas/2026-11-13_121807/relatorio.md:8
+  - mudanca: Inserir, em decidir_sem_jogo.py, uma verificação que detecta que o objetivo é um aviso (ex.: procura por "aviso" no objetivo). Se verdadeiro, chamar um novo módulo, por exemplo warning_removal.py, que gera um patch simples para suprimir o aviso sem rodar o planejador, investigação ou medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o objetivo da rodada é apenas um aviso e não há falha de jogo, 
+  - categoria: Script
+- **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
+- **M1003**, aberta: Portar a probe vm-faults para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vm-faults:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
