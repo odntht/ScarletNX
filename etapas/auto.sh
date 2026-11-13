@@ -1050,6 +1050,17 @@ EOF
                   python3 -I "$HERE/onde_patch.py" "$RUN/patch.diff" "$SRC" 2>/dev/null; grep -E '^[-+][^-+]' "$RUN/patch.diff" | head -20; printf '\n'; } >> "$RUN/tentativas.txt"
                 continue
             fi
+            # 7v final: o revisor confere uma vez o patch.diff que passou no build e no ctest, depois de 8a, 8t e 8n, que
+            # podem ter trocado o patch que o 7v de antes viu. Um PROBLEMA nao vai ao jogo
+            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
+                painel 7 "o revisor (nivel $NIVEL) confere o patch final do $modelo" "$nger"
+                [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
+                rel "7v final. revisor nivel $NIVEL, patch final do $modelo: $v"
+                case $v in PROBLEMA*)
+                    rel "8. $modelo: recusado pelo revisor (7v final)"; continue ;;
+                esac
+            fi
             # passou no ctest: entra na fila ate o jogo dar um veredito (um candidato ja esta nela)
             [ -z "$cand_file" ] && no_jogo="$no_jogo $tentativa"   # as outras respostas dele ficam de fora
             [ -z "$cand_file" ] && cand_file=$(candidato_guarda "$modelo")
