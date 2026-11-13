@@ -117,6 +117,7 @@ etapa_auto() {
             info "Pre-voo, tentativa $tent de 2: o jogo abre e roda 25 s no iPhone (uns 5 min com a espera do menu)..."
             AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
             pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
+            [ -n "$pv" ] || { aviso "Pre-voo, tentativa $tent: o jogo nao criou pasta de run"; continue; }
             info "Pre-voo, tentativa $tent de 2: o jogo saiu. Lendo o log e a hora dele no iPhone..."
             # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
             # over Wi-Fi. The read 8 min later got the log
@@ -145,7 +146,7 @@ etapa_auto() {
             aviso "Pre-voo: o log no iPhone e de antes desta run, ou nao veio (o jogo nao abriu?). Tentativa $tent de 2."
         done
         # so a marca da limpeza (1 linha, sem "[ hora") nao e log: o jogo nao abriu (2026-11-09, o JIT nao veio)
-        if ! grep -a -q '^\[ *[0-9]' "${pv}game.log" 2>/dev/null; then
+        if [ -z "$pv" ] || ! grep -a -q '^\[ *[0-9]' "${pv}game.log" 2>/dev/null; then
             erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
             info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
             rel "PAROU: o pre-voo nao obteve log do jogo no iPhone. confira o iPhone, a VPN e o JIT, e tente de novo."
