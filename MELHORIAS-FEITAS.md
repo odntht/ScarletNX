@@ -3432,3 +3432,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: o pipeline pode mudar o veredito.py para esta entrada (Fernando, 2026-11-13). A entrada e sobre o juiz.
   - tentativas: 1 (a ultima: revisao: PROBLEM: veredito.py:170 never matches a real run, so the change does nothing for the entry. `sa` and `sb` come from `signature or outcome` (line 33), which means they are the `signature` field. The scripts write signatures that differ from the bare strings in `IMG_FAMILY` (line 34): - `imagem.py:10)
+- **M1003**, feita (commit ad07ce7, pelo pipeline): Portar a probe vm-faults para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vm-faults:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
