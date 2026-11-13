@@ -482,6 +482,19 @@ fps_runs() {
     FPS_MEDIAS=${FPS_MEDIAS# } FPS_QUEDAS_RUNS=${FPS_QUEDAS_RUNS# }
     FPS_MEDIA=$(mediana $FPS_MEDIAS) FPS_QUEDAS=$(mediana $FPS_QUEDAS_RUNS)
 }
+# fps_jogo ID RAIZ: uma run do objetivo fps (plano explora-60fps 1.2): 600 s com o roteiro, a resolution 1 e o teto do
+# alvo, sem capturas e com o Mac livre (Q1: o Mac faz os patches tambem para o iPhone). No Mac, o runtime de RAIZ. No
+# iPhone, o app que esta nele, com o log do jogo vazio antes
+fps_jogo() {
+    if [ "$TARGET" = ios ]; then
+        local vazio
+        vazio=$(mktemp); phone_put "$vazio" "Library/scarletnx/state/recompiled/$1/$1.log" || :; rm -f "$vazio"
+        wait_machine_free; antes_de_pesar "o jogo"
+        SNX_SEM_CAPTURAS=1 SNX_IOS_FPS=${SNX_FPS_ALVO:-30} SNX_IOS_RES=1 SNX_JOGA=${SNX_JOGA:-1} jogar_com_toques "$1" 600
+    else
+        SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$1" 600 "$2" --fps_limit=0 --resolution=1
+    fi
+}
 # fps_base_build: a base desta rodada na $TESTE com _probe-ns e _frame-time, compilada, para as runs do fps no Mac
 # contarem as quedas (plano explora-60fps 1.3). O build vai para RUN/build-fps.txt. 1 quando a probe nao aplica ou o
 # build falha: a medida da base nao vale

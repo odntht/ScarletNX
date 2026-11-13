@@ -99,7 +99,7 @@ etapa_jogar_teste() {
         antes=$(date +%s)
         # o fps: 3 runs de 600 s com o roteiro, como a base da etapa 2f (plano explora-60fps 1.4). JOGO_DIR fica o da 3a
         if [ "$obj" = fps ]; then
-            fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$gid" 600 "$TESTE" --fps_limit=0 --resolution=1'
+            fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'fps_jogo "$gid" "$TESTE"'
         else jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=15; fi
         for d2 in $aplicados; do tira_lab "$TESTE" "$(probe_patch "$d2")" || :; done
     else
@@ -113,7 +113,9 @@ etapa_jogar_teste() {
         local secs_t
         secs_t=$(secs_do_teste "$RUN/jogo.log")
         [ "$secs_t" -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $(t_falha "$RUN/jogo.log") s."
-        jogar_com_toques "$gid" "$secs_t"
+        # o fps: as 3 runs de 600 s, como a base da etapa 2f (fps_jogo, plano explora-60fps 1.2)
+        if [ "$obj" = fps ]; then fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'fps_jogo "$gid" "$TESTE"'
+        else jogar_com_toques "$gid" "$secs_t"; fi
     fi
     # a pasta da run que o jogar_* criou (JOGO_DIR, lib/jogar.sh), e nao a mais nova de runs/
     d=${JOGO_DIR:-}

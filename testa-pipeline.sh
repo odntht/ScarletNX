@@ -1037,6 +1037,12 @@ casos=$((casos + 1))
 python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1
 printf 'testa_parar: ok\n' > "$OUT/parar.esperado"
 compara parar "$OUT/parar.txt" "$OUT/parar.esperado" || falhas=$((falhas + 1))
+# plano explora-60fps 1.1 e o 3 do "depois" (2026-11-13): decidir_sem_jogo.py --tipo fps e imagem, a entrada de uma
+# queda ou de uma cena que nenhum patch corrigiu, uma vez so para cada jogo
+casos=$((casos + 1))
+python3 -I "$HERE/decidir_sem_jogo.py" --teste 2>&1 | tail -1 > "$OUT/decidir-tipo.txt"
+printf 'decidir_sem_jogo self-test: ok\n' > "$OUT/decidir-tipo.esperado"
+compara decidir-tipo "$OUT/decidir-tipo.txt" "$OUT/decidir-tipo.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

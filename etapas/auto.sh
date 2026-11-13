@@ -27,6 +27,7 @@ etapa_auto() {
     if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
+    local img_sem=0   # rodadas da imagem seguidas sem patch aceito (plano explora-60fps 1.1)
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
     local sem_ger=0 sig_sem="" sig_agora=""   # rodadas de falha seguidas sem patch de nenhum gerador, com a mesma assinatura
     local sem_jogo=0 sig_jogo="" runs_jogo=()   # M497: rodadas de falha seguidas sem patch no jogo, com a mesma assinatura
@@ -312,8 +313,8 @@ etapa_auto() {
         local obj=falha
         # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
         { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
-        # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps ainda nao e
-        # objetivo (o jogar_local do fps roda no Mac)
+        # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps e objetivo desde
+        # 2026-11-13 (plano explora-60fps 1.2, as runs por jogar_com_toques), mas a decisao tambem vem da base desta rodada
         if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
             # a decisao tem de vir de uma run do app da base desta rodada, nao de um log de outra rodada (2026-11-05: 070708)
             local _fonte
@@ -330,7 +331,7 @@ etapa_auto() {
                 obj=$(objetivo)
                 printf '%s\n' "$obj" > "$RUN/objetivo.txt"
             fi
-            if [ "$obj" = fps ]; then
+            if [ "$obj" = fps ] && [ "$TARGET" = sim ]; then
                 # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
                 local nd=0 nb=0 dav=""
                 [ -s "$DESISTIDOS" ] && nd=$(grep -v '^#' "$DESISTIDOS" | grep -c .)
@@ -422,16 +423,17 @@ PY
             # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
             local tfps fpsm fpsd qa piso
             tfps=$(date +%s)
-            # a base com a probe _frame-time, que conta as quedas (plano explora-60fps 1.3): sem ela, a medida nao vale
-            if ! fps_base_build; then
+            # a base com a probe _frame-time, que conta as quedas (plano explora-60fps 1.3): sem ela, a medida nao vale. No
+            # iPhone, o app da base ja tem os patches de lab (instala_base_ios), e uma base sem a probe da PAROU abaixo
+            if [ "$TARGET" != ios ] && ! fps_base_build; then
                 limpa_teste
                 rel "PAROU: a base com a probe _frame-time nao montou ou nao compilou ($RUN/build-fps.txt): as runs do fps nao contam as quedas"; exit 1
             fi
             piso=$(fps_piso "$gid")
             # 3 runs de 600 s com o roteiro do jogo, a resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0),
             # sem capturas (plano explora-60fps 1.2 e 1.4). Cada lado do veredito leva a mediana das quedas e da media
-            fps_runs "$RUN/fps-base" "$piso" 'SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$gid" 600 "$TESTE" --fps_limit=0 --resolution=1'
-            limpa_teste
+            fps_runs "$RUN/fps-base" "$piso" 'fps_jogo "$gid" "$TESTE"'
+            [ "$TARGET" != ios ] && limpa_teste
             fpsm=$FPS_MEDIA qa=$FPS_QUEDAS
             fpsd=$(python3 -I -c 'import math,sys; v=[float(x) for x in sys.argv[1:]]; m=sum(v)/len(v) if v else 0; print("%.2f" % (math.sqrt(sum((x-m)**2 for x in v)/len(v)) if len(v)>1 else 0.0))' $FPS_MEDIAS)
             tfps=$(( $(date +%s) - tfps ))
@@ -1315,6 +1317,8 @@ PY
     # aqui, fora do subshell da rodada: um patch aceito ou outro objetivo a zera
     if [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" != fps ] || [ $status -eq 2 ]; then fps_sem=0
     elif [ $status -eq 4 ]; then fps_sem=$((fps_sem + 1)); fi
+    if [ ! -s "$RUN/objetivo-imagem.txt" ] || [ $status -eq 2 ]; then img_sem=0
+    elif [ $status -eq 4 ]; then img_sem=$((img_sem + 1)); fi
     # a mesma falha sem nenhum patch dos geradores (patches-rodada.txt com 0) e com a mesma assinatura do scan.json: a conta
     # sobe. Outro resultado a zera (rodadas-switch2/2026-11-07_015033/relatorio.md:20)
     sig_agora=""
@@ -1357,20 +1361,29 @@ PY
             rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
 
     fi
-    # depois de SNX_FPS_RODADAS (3) rodadas de fps seguidas sem patch aceito, a passada deste jogo acaba (status 0), e o
+    # depois de SNX_FPS_RODADAS (SNX_SEM_PATCH, 5) rodadas de fps seguidas sem patch aceito, a passada deste jogo acaba (status 0), e o
     # testar-macos.sh passa ao jogo seguinte, em vez de outra rodada igual
     # No exploratorio, o fps fica feito e a passada segue para a imagem (status 3)
-    if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ] && [ -n "${SNX_EXPLORA:-}" ]; then
-        fps_feito "$gid" "$fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3})"
+    if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}" ] && [ -n "${SNX_EXPLORA:-}" ]; then
+        fps_feito "$gid" "$fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}})"
+        # as quedas que ficaram vao para o Fernando decidir (plano explora-60fps, o 3 do "depois")
+        rel "fps: $fps_sem rodadas sem patch aceito, a passada segue para a imagem. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo fps "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
         fps_sem=0 status=3
-    elif [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ]; then
-        rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
+    elif [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}" ]; then
+        rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
         status=0
     fi
-    # depois de 3 rodadas seguidas sem patch de nenhum gerador para a mesma falha, a passada deste jogo acaba (status 0),
+    # SNX_SEM_PATCH (5): as rodadas seguidas sem patch aceito antes de a passada desistir de um objetivo e deixar uma
+    # entrada em MELHORIAS.md para o Fernando (Fernando, 2026-11-13: 5 rodadas, de modo geral; antes eram 3)
+    # o objetivo imagem: SNX_SEM_PATCH rodadas seguidas sem patch aceito, e a cena vai para o Fernando decidir (plano explora-60fps 1.1)
+    if [ $status -eq 4 ] && [ "$img_sem" -ge "${SNX_SEM_PATCH:-5}" ]; then
+        rel "FIM: $img_sem rodadas da imagem seguidas sem patch aceito. A passada deste jogo acaba. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo imagem "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
+        img_sem=0 status=0
+    fi
+    # depois de SNX_SEM_PATCH (5) rodadas seguidas sem patch de nenhum gerador para a mesma falha, a passada deste jogo acaba (status 0),
     # como no fps, em vez de outra rodada igual
-    if [ $status -eq 4 ] && [ "$sem_ger" -ge 3 ]; then
-        rel "FIM: $sem_ger rodadas seguidas sem patch de nenhum gerador para a mesma falha ($sig_sem). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
+    if [ $status -eq 4 ] && [ "$sem_ger" -ge "${SNX_SEM_PATCH:-5}" ]; then
+        rel "FIM: $sem_ger rodadas seguidas sem patch de nenhum gerador para a mesma falha ($sig_sem). A passada deste jogo acaba, e a passada segue para o jogo seguinte. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
         status=0
     fi
     if [ $status -eq 4 ] && [ "$sem_jogo" -ge "${SNX_SEM_JOGO:-5}" ]; then
