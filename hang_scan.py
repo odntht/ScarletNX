@@ -45,17 +45,27 @@ def frame(addr, sym):
 
 def parse(lines):
     """(time of the last stall, threads of its report) of the last "No new frame" report that has no frame after it,
-    or None. Each thread: id, name, state, kind, frames (pc, lr, then #1...)."""
+    or None. Each thread: id, name, state, kind, frames (pc, lr, then #1...). One report only, with the end of the log
+    less than 30 s after it, is None: it can be a load screen."""
     stall, at = None, None   # the last report, and the time of the first report since the last frame
+    n, end = 0, None   # the count of reports since the last frame, and the time of the last line of the log
     for i, l in enumerate(lines):
+        if TS.match(l):
+            end = TS.match(l).group(0).strip(" []")
         m = re.search(r"perf: ([0-9.]+) frames a second", l)
         if m and float(m.group(1)) >= 0.5:
-            stall, at = None, None   # frames again: a stall before this line is not a hang
+            stall, at, n = None, None, 0   # frames again: a stall before this line is not a hang
         elif "No new frame for" in l:
             stall = i
+            n += 1
             at = at or (TS.match(l).group(0).strip(" []") if TS.match(l) else "?")
     if stall is None:
         return None
+    try:
+        if n < 2 and float(end) - float(at) < 30:
+            return None   # the runtime writes the report at 15 s: one report at the end can be a load screen
+    except (TypeError, ValueError):
+        pass   # no time in the log: a hang, as before
     threads = []
     for l in lines[stall + 1:]:
         t = TS.sub("", l.rstrip("\n"), count=1)
@@ -175,6 +185,10 @@ def self_test():
 [ 16.56]   thread 81 'Sys' prio 28 (base 28) core 2: waiting on am:gpu error
 [ 16.56] vulkan: something else
 [ 21.56] perf: 0.0 frames a second over 5.0 s (0 shown in all)""".split("\n")
+    # cut after 1 report, the end less than 30 s after it: maybe a load screen, not a hang
+    assert scan_hang(log[:13]) is None
+    # a second report with no frame between: a hang
+    log = log + [l.replace("[ 16.56]", "[ 36.56]") for l in log[1:12]]
     failure, sig, hang, facts, frames = scan_hang(log)
     assert failure.startswith("hang: no new frame from 16.56 s") and "4 guest threads" in failure, failure
     assert hang["thread"] == "80 'MainThread'", hang
