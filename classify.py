@@ -163,6 +163,10 @@ def killed(log_path, run_dir=None):
     if last is None:
         return None
     secs, how = run_seconds(log_path, run_dir)
+    # the last read of the log failed after 3 tries (leitura-perdida.txt, jogar_com_toques): the log can be old, so a
+    # lost Wi-Fi link is no death
+    if run_dir and os.path.exists(os.path.join(run_dir, "leitura-perdida.txt")):
+        return None
     # the wait loop saw the log stop (parado.txt): a death, whatever the gap to the end of the wait
     stop = next((os.path.join(x, "parado.txt") for x in ([run_dir] if run_dir else [])
                  if os.path.exists(os.path.join(x, "parado.txt"))), None)

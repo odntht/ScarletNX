@@ -918,6 +918,21 @@ jogar_com_toques() {
         # o Switch 2 no iPhone fica 54,6 s sem linha no loading (2026-11-06): 9 leituras (uns 90 s), e nao 2
         if [ "$parado" -ge "$([ "${SNX_SW2:-0}" = 1 ] && echo 9 || echo 2)" ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
+    # o tempo da run acabou: mais uma leitura do log, ate 3 tentativas com 10 s entre elas. Uma queda do Wi-Fi no fim da
+    # run deixava o log de uma leitura antiga, e classify.py --morte dava KILLED_BY_SYSTEM. Sem leitura, a hora vai para
+    # leitura-perdida.txt, e classify.py nao conta a morte
+    if [ "$fim" = ran ]; then
+        local tent_l
+        for tent_l in 1 2 3; do
+            phone_get "$glog" "$dir/game.log" && break
+            if [ "$tent_l" -eq 3 ]; then
+                date '+%Y-%m-%d %H:%M:%S' > "$dir/leitura-perdida.txt"
+                aviso "iPhone: o log do jogo nao veio depois de 3 tentativas no fim da run (leitura-perdida.txt)."
+                break
+            fi
+            sleep 10
+        done
+    fi
     # a log that stops is not yet a dead app: on 2026-11-03 the log stopped at 87.8 s, and iOS killed the app 30 s later
     # (exceeded mem limit: ActiveHard 4096 MB). The capture and the JetsamEvent wait until the app is gone, 90 s at most
     # also a run that ends on its time with the log stopped at the last read (2026-11-03 22:54: the log stopped at 84.9 s,
