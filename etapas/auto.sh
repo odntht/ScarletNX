@@ -110,6 +110,7 @@ etapa_auto() {
         local pv k tent pvlog="Library/scarletnx/state/recompiled/$gid/$gid.log" m
         for tent in 1 2; do
             # uma linha por passo: a saida da execucao vai para /dev/null, e a tela ficava parada uns 7 min (2026-11-04)
+            titulo_janela "Pre-voo, tentativa $tent de 2"
             info "Pre-voo, tentativa $tent de 2: o jogo abre e roda 25 s no iPhone (uns 5 min com a espera do menu)..."
             AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
             pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)

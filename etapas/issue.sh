@@ -47,6 +47,8 @@ etapa_issue() {
     printf '%s\n' "$SRC" > "$RUN/src.txt"   # issue_commit.sh: the base tree of this platform
     gid=$(game_id "$AUTO_JOGO") || { echo "MAQUINA jogo desconhecido: $AUTO_JOGO" > "$RUN/resultado.txt"; return 0; }
     titulo "Issue #$n no $plat"
+    TITULO_RODADA="Issue #$n"
+    titulo_janela "$plat"
     # 1. R10: the same issue, updatedAt, base, platform and game were tried before
     sha=$(git -C "$SRC" rev-parse HEAD)
     linha=$(printf '%s\t%s\t%s\t%s\t%s' "$n" "${SNX_ISSUE_UPDATED:-}" "$sha" "$plat" "$gid")
