@@ -3044,3 +3044,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: The entry says "os 4 ls -t saem" (the 4 ls -t are removed), but the diff shows the `ls -1dt` commands are still present in both files - they were only renamed from `d=` )
   - prioridade: baixa
   - auditoria: 2026-11-10, os ls -1dt de pasta de run seguem em etapas/jogo.sh:99-101, lib/experimentos.sh:123-126, lib/historico.sh:678-680 e etapas/medir.sh:146,214, e lib/jogar.sh nao exporta JOGO_DIR; 5 arquivos passam do limite de 3.
+- **M347**, feita (commit 80895d9, pelo pipeline): Uma probe que entrou com -C1 nao sai da wt-test, porque a volta e um apply -R sem -C1
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#5
+  - mudanca: Em etapas/medir.sh, logo abaixo de aplica_lab (linha 5-9), definir tira_lab TREE PATCH: 'git -C "$1" apply -R "$2" 2>/dev/null || git -C "$1" apply -R -C1 "$2" 2>/dev/null' e, se os dois falham, aviso com o nome do patch. Usar tira_lab em etapas/jogo.sh:60 e :84 e em etapas/medir.sh:133 no lugar do apply -R de la. medir.sh e carregado por snx-etapas.sh antes de jogo.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-347
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/jogo.sh line 57 – calls `tira_lab` which isn’t defined in this script (or any sourced file), so the stage will crash at runtime. Next step: verify that jogo.sh so)
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/jogo.sh:60 e :84 desfazem a probe com 'apply -R' sem -C1, e tira_lab nao existe em lugar nenhum; so etapas/medir.sh:133 tenta -R -C1. A 2a falha foi chamar tira_lab sem defini-la.
