@@ -3056,3 +3056,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/jogo.sh line 57 – calls `tira_lab` which isn’t defined in this script (or any sourced file), so the stage will crash at runtime. Next step: verify that jogo.sh so)
   - prioridade: media
   - auditoria: 2026-11-10, etapas/jogo.sh:60 e :84 desfazem a probe com 'apply -R' sem -C1, e tira_lab nao existe em lugar nenhum; so etapas/medir.sh:133 tenta -R -C1. A 2a falha foi chamar tira_lab sem defini-la.
+- **M349**, feita (commit ff45433, pelo pipeline): A espera de memoria sempre amostra 300 s antes de decidir, e modelo() fica fora do try
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: memoria_mac.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F7
+  - mudanca: Em memoria_mac.py espera(), logo depois de 'b, size, loaded = info' (linha ~168) e antes do laco: se cabe(usada(), loaded), registrar com log() e retornar True. Na linha 199 trocar 'loaded' por: try: _, _, loaded = modelo(name) or info; except Exception: pass (mantem o loaded de antes). Nao usar 'loaded' antes da linha 168.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-349
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: memoria_mac.py linha 173: usa a variável `loaded` antes de ser definida. A verificação `if not loaded and usada() < PISO:` ocorre antes do loop while, onde `loaded` seri)
+  - prioridade: media
+  - auditoria: 2026-11-10, memoria_mac.py:182-196 amostra JANELA segundos antes de qualquer decisao e :199 chama modelo(name) fora do try; a tentativa anterior usou loaded antes de ele existir.
