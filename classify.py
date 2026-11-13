@@ -67,18 +67,20 @@ def log_of(scan_path):
     return None
 
 
+def strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from strings(v)
+
+
 def rule_gpu_oom(scan, scan_path):
     if scan.get("outcome") == "no failure logged":
         return None
-    def strings(x):
-        if isinstance(x, str):
-            yield x
-        elif isinstance(x, dict):
-            for v in x.values():
-                yield from strings(v)
-        elif isinstance(x, list):
-            for v in x:
-                yield from strings(v)
     hits = [x for x in strings(scan) if OOM.search(x)]
     lp = log_of(scan_path)
     if lp:
@@ -364,7 +366,9 @@ def main():
                     answer["fallback_model"] = RESERVE
             # evidence must be text of the input: a model mixed a frame with a category's definition (2026-10-29),
             # and the planner then cited it. The rest is kept apart, in "evidence_dropped"
-            known = json.dumps(compact(scan), ensure_ascii=False)
+            # the raw strings: json.dumps escapes quotes and backslashes. The JSON text too: the model reads it, and
+            # can copy a string with its escapes
+            known = '\n'.join(strings(compact(scan))) + '\n' + json.dumps(compact(scan), ensure_ascii=False)
             ev = [e for e in answer.get("evidence", []) if e.strip().strip('"') in known]
             dropped = [e for e in answer.get("evidence", []) if e not in ev]
             answer["evidence"] = ev
