@@ -855,6 +855,27 @@ for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.p
     printf '%s: teste OK\n' "${t#*:}" > "$OUT/${t%%:*}.esperado"
     compara "${t%%:*}" "$OUT/${t%%:*}.txt" "$OUT/${t%%:*}.esperado" || falhas=$((falhas + 1))
 done
+# plano explora-60fps passo 1 (2026-11-13): a ordem falha, aviso, fps, imagem. Um "image differs" e falha fora do
+# exploratorio. No exploratorio ele espera o fps (o resumo volta a "no failure logged"), e depois do fps_feito e a imagem
+casos=$((casos + 1))
+rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
+( . "$HERE/lib/jogar.sh" 2>/dev/null; rel() { echo "rel: ${*%% (*}"; }
+  RUN=$OUT/ob/run RODADAS=$OUT/ob TARGET=macos AUTO_JOGO=title-id-B DESISTIDOS=""; : > "$RUN/jogo.log"
+  dif='{"outcome": "image differs", "signature": "image differs from the reference video", "failure": {"kind": "image"}, "missed": [], "warnings": []}'
+  saida() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["outcome"])' "$RUN/scan.json"; }
+  printf '%s\n' "$dif" > "$RUN/scan.json"; echo "fora do exploratorio: $(SNX_EXPLORA="" objetivo), $(saida)"
+  echo "exploratorio, sem o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
+  printf '%s\n' "$dif" > "$RUN/scan.json"; fps_feito "$AUTO_JOGO" "3 rodadas de fps seguidas sem patch aceito"
+  echo "exploratorio, com o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
+  printf '%s\n' "${dif/\"warnings\": []/\"warnings\": [{\"message\": \"gpu: a warning\"}]}" > "$RUN/scan.json"
+  echo "exploratorio, com um aviso: $(SNX_EXPLORA=1 objetivo)"
+  printf '{"outcome": "no failure logged", "missed": [], "warnings": []}\n' > "$RUN/scan.json"
+  echo "exploratorio, sem falha e com o fps feito: $(SNX_EXPLORA=1 objetivo)"
+) > "$OUT/objetivo-ordem.txt" 2>&1
+printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o fps feito: fps, no failure logged" \
+    "rel: PROXIMA: o objetivo fps esta feito" "exploratorio, com o fps feito: imagem, image differs" \
+    "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" > "$OUT/objetivo-ordem.esperado"
+compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
 # o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
 casos=$((casos + 1))
 python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1

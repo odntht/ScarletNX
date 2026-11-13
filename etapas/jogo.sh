@@ -127,6 +127,8 @@ etapa_jogar_teste() {
     if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$tid9" ] && [ -s "$HERE/referencias/$tid9/index.json" ]; then
         python3 -I "$HERE/referencia.py" compara "$RUN/jogo-com-patch.scan.json" "${d%/}" "$HERE/referencias/$tid9" \
             "$RUN/referencia-com-patch.png" > /dev/null 2>&1 || :
+        # a imagem espera o objetivo dela (objetivo): fora dele, o "image differs" da run com o patch nao e uma falha nova
+        [ -e "$RUN/objetivo-imagem.txt" ] || imagem_adia "$RUN/jogo-com-patch.scan.json"
     fi
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt

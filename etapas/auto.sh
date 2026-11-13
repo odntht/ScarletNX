@@ -22,6 +22,8 @@ etapa_auto() {
     # SNX_EXPLORA=1, o teste exploratorio (Fernando, 2026-10-31): sem teto. Cada patch aceito vira commit (logcls/aceitos)
     # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
     [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
+    # o objetivo fps comeca de novo em cada passada exploratoria: o arquivo de fps_feito vale so para a passada que o fez
+    [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")"
     if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
@@ -343,6 +345,16 @@ etapa_auto() {
                 rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt${dav:+: $dav}, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
             fi
         fi
+        # o objetivo imagem (plano explora-60fps 1.1): o fps ja esta feito. A rodada corre como a de uma falha, com o
+        # veredito da imagem de veredito.py, e objetivo-imagem.txt diz que a falha e a da imagem (o fim da rodada a conta)
+        if [ "$obj" = imagem ]; then
+            if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='image differs')" "$RUN/scan.json"; then
+                rel "FIM: o objetivo fps esta feito, e a imagem nao difere do video de referencia (ou o jogo nao tem referencias/<id>/). Nada a corrigir."; exit 0
+            fi
+            printf 'imagem\n' > "$RUN/objetivo-imagem.txt"
+            rel "objetivo ($TARGET): a imagem, a cena que difere do video de referencia (o fps ja esta feito: $(cat "$(fps_feito_arq "$gid")" 2>/dev/null))"
+            obj=falha
+        fi
         # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
         historico
         diario_herda
@@ -429,6 +441,7 @@ EOF
             [ -s "$HERE/fps-alvo/$gid-$TARGET.txt" ] && fpsa=$(grep -m1 -oE '^[0-9]+(\.[0-9]+)?' "$HERE/fps-alvo/$gid-$TARGET.txt")
             fpsa=${fpsa:-${SNX_FPS_ALVO:-}}
             if [ -n "$fpsa" ] && awk -v f="$fpsm" -v a="$fpsa" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
+                [ -n "${SNX_EXPLORA:-}" ] && { fps_feito "$gid" "o jogo roda a $fpsm fps (media), na meta de $fpsa fps"; exit 3; }
                 rel "FIM: o jogo roda a $fpsm fps (media), na meta de $fpsa fps."; exit 0
             fi
             # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
@@ -1338,7 +1351,11 @@ EOF
     fi
     # depois de SNX_FPS_RODADAS (3) rodadas de fps seguidas sem patch aceito, a passada deste jogo acaba (status 0), e o
     # testar-macos.sh passa ao jogo seguinte, em vez de outra rodada igual
-    if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ]; then
+    # No exploratorio, o fps fica feito e a passada segue para a imagem (status 3)
+    if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ] && [ -n "${SNX_EXPLORA:-}" ]; then
+        fps_feito "$gid" "$fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3})"
+        fps_sem=0 status=3
+    elif [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-3}" ]; then
         rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-3}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
         status=0
     fi

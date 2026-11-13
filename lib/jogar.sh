@@ -303,21 +303,52 @@ jogar_mac() {
     info "Resultado no Mac: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
     return 0
 }
-# o objetivo de uma rodada no Mac, do resumo: falha (o jogo caiu), aviso (o log tem missed ou warnings) ou fps
+# o objetivo de uma rodada no Mac, do resumo: falha (o jogo caiu), aviso (o log tem missed ou warnings), fps ou imagem.
+# No exploratorio a ordem e falha, aviso, fps, imagem (plano explora-60fps, Fernando, 2026-11-13): o "image differs" da
+# comparacao com o video (referencia.py, etapa 2) espera o objetivo imagem, e ate la o resumo volta a "no failure
+# logged" (imagem_adia). O fps acaba com o arquivo de fps_feito, e so entao vem a imagem
 objetivo() {
-    local o
+    local o r
     o=$(python3 -I - "$RUN/scan.json" <<'PY'
-import json, sys
+import json, os, sys
 d = json.load(open(sys.argv[1]))
-if d.get("outcome") != "no failure logged":
+if d.get("outcome") == "image differs" and os.environ.get("SNX_EXPLORA"):
+    print("imagem?")
+elif d.get("outcome") != "no failure logged":
     print("falha")
 else:
     print("aviso?")
 PY
 )
     # the same list as alvo_aviso, with the warnings given up (desistidos/<id>-<TARGET>.txt) left out
-    if [ "$o" = "aviso?" ]; then [ -n "$(alvo_aviso "$RUN/scan.json")" ] && o=aviso || o=fps; fi
+    if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ]; then
+        if [ -n "$(alvo_aviso "$RUN/scan.json")" ]; then r=aviso
+        elif [ -z "${SNX_EXPLORA:-}" ] || [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
+        else r=imagem; fi
+        [ "$o" = "imagem?" ] && [ "$r" != imagem ] && imagem_adia "$RUN/scan.json"
+        o=$r
+    fi
     printf '%s\n' "$o"
+}
+# fps_feito_arq ID: o arquivo que marca o objetivo fps como feito nesta passada exploratoria (rodadas*/.fps-feito-<id>-<alvo>)
+fps_feito_arq() { printf '%s/.fps-feito-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
+# fps_feito ID MOTIVO: o objetivo fps acabou (a meta, ou SNX_FPS_RODADAS rodadas sem patch). No exploratorio a passada
+# segue para a imagem: antes, cada fim do fps acabava a passada
+fps_feito() {
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(fps_feito_arq "$1")"
+    rel "PROXIMA: o objetivo fps esta feito ($2). A rodada seguinte parte para a imagem ($(fps_feito_arq "$1"))."
+}
+# imagem_adia SCAN: o "image differs" de SCAN espera o objetivo imagem. O resumo volta a "no failure logged", e a falha da
+# imagem fica em referencia.adiada: o veredito do aviso e do fps nao a conta como uma falha do patch
+imagem_adia() {
+    python3 -I - "$1" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+if d.get("outcome") == "image differs":
+    d.setdefault("referencia", {})["adiada"] = {k: d.get(k) for k in ("outcome", "failure", "signature")}
+    d.update(outcome="no failure logged", failure=None, signature=None)
+    json.dump(d, open(sys.argv[1], "w"), ensure_ascii=False)
+PY
 }
 # o alvo de um aviso: o primeiro "missed" ou "warning" do resumo, o texto que tem de sumir
 alvo_aviso() {
