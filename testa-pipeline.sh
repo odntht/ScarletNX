@@ -538,6 +538,17 @@ if [ -f "$HERE/lib/hora.pl" ]; then
     sed -i '' -E 's/pergunta: [0-9]{2}:[0-9]{2} x/pergunta: HH:MM x/' "$OUT/hora.txt"
     compara hora "$OUT/hora.txt" "$OUT/hora.esperado" || falhas=$((falhas + 1))
 fi
+# lib/hora.pl com SNX_ANDAMENTO: a ultima linha do log do passo longo (depois do ultimo \r, sem cor), so quando o log
+# cresceu. O tempo decide quantas linhas saem, entao o caso confere a ultima e que nenhuma se repete
+if [ -f "$HERE/lib/hora.pl" ]; then
+    casos=$((casos + 1))
+    : > "$OUT/and.log"; echo "$OUT/and.log" > "$OUT/and"
+    { ( printf 'a\n'; for i in 1 2 3; do sleep 2.5; printf 'linha %s\r\033[1mfase %s\033[0m\n' $i $i >> "$OUT/and.log"; done; sleep 2.5 ) |
+        SNX_HORA_QUIETO=2 SNX_ANDAMENTO=$OUT/and perl "$HERE/lib/hora.pl" | grep 'ainda rodando, and.log:' | sed -E 's/^[0-9]{2}:[0-9]{2} //' |
+        awk '{ if (seen[$0]++) print "repetida: " $0; u = $0 } END { print "ultima: " u }'; } > "$OUT/hora-and.txt" 2>&1
+    printf '%s\n' "ultima: ainda rodando, and.log: fase 3" > "$OUT/hora-and.esperado"
+    compara hora-and "$OUT/hora-and.txt" "$OUT/hora-and.esperado" || falhas=$((falhas + 1))
+fi
 # feature.py pendente: uma resposta que deixa blocos para depois volta para o modelo (2026-11-05, #836 passo 4)
 if [ -f "$HERE/feature.py" ]; then
     casos=$((casos + 1))
@@ -780,7 +791,7 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
 }
 { alvo ios 1; alvo ios 0; alvo macos 1
   n=454557696   # 434 MB
-  echo "phone_put limite para 434 MB: $((30 + n / 2097152)) s ($(grep -c 't=$((30 + n / 2097152))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
+  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
 # o desenho de uma issue (feature.py desenho-issue, plano issues-option.md revisao 4, fase 2), sem modelo: as respostas

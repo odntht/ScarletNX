@@ -607,7 +607,8 @@ codigo_ios_abi() {
     [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0
     aviso "O codigo de $g no iPhone e do ABI ${abi_pack:-desconhecido} e o app e do $abi_app: recompilando e enviando (4 a 60 min)"
     SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null &&
-        "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null ||
+        { info "Enviando o codigo ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi-Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
+          "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null; } ||
         { erro "O codigo de $g nao foi recompilado ou enviado para o ABI $abi_app."; return 1; }
 }
 instala_base_ios() {
@@ -632,6 +633,7 @@ instala_base_ios() {
     # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
     # nao dizia o que a wt-test tinha na hora do build
     { printf 'base: %s, probes %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)" "$hash"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
+    andamento "$RODADAS/base-instalada.txt"
     # uma probe que aplica mas nao compila nesta base sai sozinha, como na etapa 6 (medir.sh). Em 2026-11-13 a
     # vma-heaps chamava a VMA, que a branch iphone trocou pelo alocador proprio, e a base inteira nao instalou
     local cc f p ruins=""
@@ -654,6 +656,7 @@ instala_base_ios() {
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
     [ $rc -eq 0 ] && [ -z "${SNX_IOS_SEM_JIT:-}" ] && { codigo_ios_abi >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1; }
+    andamento
     limpa_teste
     # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
     # grep -c, nao -q: com pipefail, o -q fecha o pipe, o strings leva SIGPIPE, e um app certo dava "sem os patches"

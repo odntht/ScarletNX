@@ -31,4 +31,4 @@ macos/1 PROBES_BASE=./probes/switch2
 macos/1 SNX_GENCHECK=~/snx-lab/wt-gencheck-switch2
 macos/1 LAB_HOME=~/snx-lab/home-sw2
 macos/1 secs=60 alvo=Mac (Switch 2)
-phone_put limite para 434 MB: 246 s (1 no common.sh)
+phone_put limite para 434 MB: 897 s (1 no common.sh)

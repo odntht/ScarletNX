@@ -170,3 +170,6 @@ titulo() {
 #   pergunta: AUTO_REPLY se houver, senao o padrao. sim: "nao" para "Seguir pra etapa..." (o modo automatico chama
 #   a proxima etapa), "sim" para o resto. menu: AUTO_PICK (padrao 1). pausa: nao espera.
 AUTO=${AUTO:-}
+# andamento [LOG]: lib/hora.pl gives the last line of LOG each minute with no text on the screen. With no LOG, it stops.
+# A step that sends its output to a file for minutes calls it before and after (Fernando, 2026-11-13)
+andamento() { [ -n "${SNX_ANDAMENTO:-}" ] && printf '%s\n' "${1:-}" > "$SNX_ANDAMENTO"; return 0; }

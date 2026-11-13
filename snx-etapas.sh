@@ -33,6 +33,8 @@ if [ -z "${SNX_HORA:-}" ]; then
     # uma linha sem fim (uma pergunta) e meio segundo sem texto: a pessoa respondeu, e o Enter dela foi direto para o
     # Terminal. O texto seguinte comeca uma linha nova. A hora vai so na primeira linha de um bloco (um menu, um painel):
     # as linhas que chegam no mesmo segundo levam espacos no lugar dela (Fernando, 2026-11-04)
+    export SNX_ANDAMENTO=${TMPDIR:-/tmp}/snx-andamento.$$
+    : > "$SNX_ANDAMENTO"
     exec > >(perl "$HERE/lib/hora.pl") 2>&1
 fi
 # a tecla j na espera da trava de memoria (memoria_mac.py): este arquivo desliga a trava ate este script sair. So o
