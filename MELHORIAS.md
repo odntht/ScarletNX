@@ -338,18 +338,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, em ios_fps (lib/jogar.sh:~423-440) o backup usa ${remoto%%/*}, que e Library para o settings.ini e para o ini do jogo, entao o segundo backup do mesmo segundo apaga o primeiro, e a mensagem de ok junta Library Library Documents.
-- **M357**, aberta: plan.py grava um plano sem passos ou sem hipotese e sai com 0
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: plan.py (antes: plan.py, etapas/analista-plano.sh, etapas/auto.sh)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#6
-  - mudanca: Em plan.py, antes do json.dump do plano (linha ~1048, 'plano.json written'), se plan nao tem steps e a hipotese esta vazia, imprimir 'plano sem passos e sem hipotese' e sys.exit(3), sem gravar plano.json. So esse arquivo: etapa_plano (etapas/analista-plano.sh:126) ja trata qualquer saida diferente de 0, e etapas/auto.sh:497 trata a falta de plano.json novo com PAROU.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-357
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py line 751-752 — The change adds `sys.exit(3)` for missing steps or hypothesis, but auto.sh treats exit code 3 as "0 places" (success). The error is swallowed upst)
-  - prioridade: media
-  - auditoria: 2026-11-10, plan.py grava plano.json e sai com 0 sem olhar steps nem hypothesis (linhas ~1048-1052); a tentativa anterior errou ao pensar que auto.sh trata o 3 como sucesso, pois etapas/auto.sh:497 so olha se o plano.json e novo.
 - **M359**, aberta: jsonfix.loads pega texto fora do objeto e devolve listas e textos
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3172,4 +3160,58 @@ sai na proxima vez que ele marca uma.
   - mudanca: the header comment does not say that the script exits with 2 when llvm-objdump is missing or tools/disasm.py fails
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M352:investigate.py
+  - categoria: Script
+- **M922**, aberta: Abortar a rodada imediatamente ao detectar resumo "killed by system" com log sem linha de falha, evitando etapas desnecessárias.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:6
+  - mudanca: Adicionar no decidir.py uma verificação após ler o resumo: se o texto contém "killed by system" e a leitura do log não encontra linha de falha, definir o status da rodada como PAROU e pular planejamento, investigação e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente ao detectar resumo "killed by system" c
+  - categoria: Script
+- **M923**, aberta: Impor limite de tempo para a espera pré‑jogo (ex.: 300 s) e abortar com mensagem clara quando ultrapassar, reduzindo esperas desnecessárias.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:5
+  - mudanca: No início de base_main.sh, medir o tempo de espera antes de iniciar o jogo; se exceder um parâmetro configurável (por exemplo 300 s), imprimir "PAROU: espera pré‑jogo excessiva" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tempo para a espera pré‑jogo (ex.: N s) e abortar com 
+  - categoria: Script
+- **M924**, aberta: Limitar o número de tentativas com a mesma falha em 24 h (ex.: 30), abortando a rodada quando o limite for atingido para evitar loops improdutivos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:7
+  - mudanca: Em crash_history.py, ao iniciar uma rodada, contar as ocorrências da mesma advertência nos últimos 24 h; se o total ultrapassar o limite configurado, registrar "PAROU: número máximo de tentativas atingido" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de tentativas com a mesma falha em N h (ex.: N), abor
+  - categoria: Script
+- **M925**, aberta: Após um modelo exceder o limite de tempo (SNX_GERADOR_LIMITE), cancelar as chamadas dos demais modelos do mesmo nível para aquele passo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:16
+  - mudanca: Em gen_patch.py, detectar quando a exceção de timeout ocorre; então definir uma flag que impede a invocação de outros geradores de nível equivalente para o passo corrente, registrando a razão do cancelamento no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após um modelo exceder o limite de tempo (snx_gerador_limite), cancela
+  - categoria: Script
+- **M926**, aberta: Se a busca por issues parecidas não retornar resultados, interromper imediatamente a etapa de busca para ganhar tempo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:10
+  - mudanca: Adicionar ao início de issues.py um teste: se a lista de issues encontradas está vazia, registrar "sem issues parecidas" e sair da função sem executar processamento adicional.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a busca por issues parecidas não retornar resultados, interromper i
+  - categoria: Script
+- **M927**, aberta: Limitar o número de experimentos gerados para o planejador (ex.: 5) e descartar os demais, mantendo apenas os mais relevantes.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: teorias.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:11
+  - mudanca: Em teorias.py, após gerar a lista completa de experimentos, ordenar por relevância (por exemplo, pontuação de similaridade) e truncar a lista para um máximo configurável (p. ex. 5); os experimentos descartados são anotados no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de experimentos gerados para o planejador (ex.: N) e 
   - categoria: Script

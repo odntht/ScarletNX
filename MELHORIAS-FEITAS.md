@@ -3104,3 +3104,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: The change does nothing for 2 of the 5 entries. The entry says "PAROU em auto.sh:488,499,436,457,480" (5 locations), but the diff only changes 3 locations (lines 389, 51)
   - prioridade: media
   - auditoria: 2026-11-10, etapas/investigar.sh:7-16 e etapas/analista-plano.sh:19-32 devolvem o status de pausa (0) na falha, e as chamadas de replano em etapas/auto.sh:521,676,689,713,1096 e investigar em 622,645,668 nao conferem nada; a mudanca antiga mexia em lin
+- **M357**, feita (commit 01149e7, pelo pipeline): plan.py grava um plano sem passos ou sem hipotese e sai com 0
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: plan.py (antes: plan.py, etapas/analista-plano.sh, etapas/auto.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#6
+  - mudanca: Em plan.py, antes do json.dump do plano (linha ~1048, 'plano.json written'), se plan nao tem steps e a hipotese esta vazia, imprimir 'plano sem passos e sem hipotese' e sys.exit(3), sem gravar plano.json. So esse arquivo: etapa_plano (etapas/analista-plano.sh:126) ja trata qualquer saida diferente de 0, e etapas/auto.sh:497 trata a falta de plano.json novo com PAROU.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-357
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py line 751-752 — The change adds `sys.exit(3)` for missing steps or hypothesis, but auto.sh treats exit code 3 as "0 places" (success). The error is swallowed upst)
+  - prioridade: media
+  - auditoria: 2026-11-10, plan.py grava plano.json e sai com 0 sem olhar steps nem hypothesis (linhas ~1048-1052); a tentativa anterior errou ao pensar que auto.sh trata o 3 como sucesso, pois etapas/auto.sh:497 so olha se o plano.json e novo.
