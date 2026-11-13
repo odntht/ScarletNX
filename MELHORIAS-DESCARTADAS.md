@@ -2675,3 +2675,34 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M663
   - prioridade: alta
   - categoria: Script
+- **M959**, descartada (pelo Fernando, 2026-11-13: a mudanca do testa-pipeline.sh foi feita a mao, cb643d7): Ampliar o pipeline para que a M667 possa ser feita: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and testa-pipeline.sh:263 (teoria-app
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M667)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M667 respondeu NEED: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and testa-pipeline.sh:263 (teoria-app), because these cases eval only selected functions of etapas/teoria.sh, so a call to ultima_run in etapa_teoria is not defined there and the 2 cases 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M667 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M667
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 2 (a ultima: o modelo precisa de: a " - decisao:" line from decidir.py on M667. testa-pipeline.sh is in GATE (aplica_melhoria.py:81, M365), so only an ent, M968 aberta)
+- **M969**, descartada (pelo Fernando, 2026-11-13: a premissa estava errada: os arquivos eram do GATE ou o aplica_melhoria.py, e c547aac manda essas entradas para o Decidir): Quando o modelo da um bloco para um arquivo fora da entrada, o aplica_melhoria.py deve tratar a resposta como um MOVE para esse arquivo, e nao contar uma tentativa, porque em 2026-11-13 4 das 6 respostas da run de 3 workers acertaram o conserto no arquivo errado.
+  - data: 2026-11-13
+  - rodada: nenhuma (a 1a run de melhorias-paralelo.sh, 3 workers, --cada=2)
+  - arquivo: aplica_melhoria.py, repair_diff.py
+  - evidencia: M960 (arquivo: repair_diff.py): as 2 respostas do Opus deram "a block for aplica_melhoria.py, which is not a file of the entry". M964 (arquivo: veredito.py, etapas/jogo.sh, a 2a tentativa): "a block for veredito.py ... The change belongs only in `veredito.py`". repair_diff.py:108 levanta o erro, e a entrada perde a tentativa.
+  - mudanca: quando o unico problema da resposta e um bloco para um arquivo que existe no logcls e nao esta no GATE, fazer o mesmo que o MOVE do modelo (aplica_melhoria.py :513-526): trocar o arquivo: da entrada, pegar o claim do arquivo novo no modo worker, e aplicar os blocos nessa mesma tentativa. Um arquivo do GATE continua recusado. Teste em testa-pipeline.sh com SNX_MELHORIA_RESPOSTA: um bloco fora da entrada vira commit do arquivo novo, e um bloco no GATE conta a tentativa.
+  - origem: sessao do Claude Code (singapore), pedido do Fernando
+  - chave: modelo:bloco fora da entrada vira MOVE
+  - prioridade: alta
+  - categoria: Script
+- **M968**, descartada (pelo Fernando, 2026-11-13: era a ponte da M959, que foi descartada): Ampliar o pipeline para que a M959 possa ser feita: a " - decisao:" line from decidir.py on M667. testa-pipeline.sh is in GATE (aplica_melhoria.py:81, M365), so only an entry that Fernando decided can c
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M959)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M959 respondeu NEED: a " - decisao:" line from decidir.py on M667. testa-pipeline.sh is in GATE (aplica_melhoria.py:81, M365), so only an entry that Fernando decided can change it. Removing the gate in aplica_melhoria.py or oc.py would let a patch change its own judge.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M959 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M959
+  - prioridade: alta
+  - categoria: Script

@@ -228,3 +228,230 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - chave: claude:decidir: teste a/b do game-B com shadows=1, para saber se o
   - categoria: SW2
   - prioridade: alta
+- **M312**, aberta: decidir (2 tentativas): O localizador do planejador deve procurar a linha bruta do game.log que gerou o item `missed` do scan, e não o rótulo do resumo, porque o objetivo 'gpu texture format 0' nunca achou `src/nx/gpu/vk/format.c:361`.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/plano.json (Falta: nenhum lugar imprime 'gpu texture format'); game.log:222 `vulkan: unsupported texture format 0, header word 0 00000000 (not drawn)`
+  - mudanca: Em plan.py:171-172, quando nenhuma linha do log contem goal_line.split()[0] e alvo.txt juntos, escolher a linha do log com mais palavras de alvo.txt (ignorando a primeira palavra de area como 'gpu' e numeros soltos, minimo metade das palavras, a primeira em caso de empate) e usar so ela em wanted. O resto do localizador (grep do literal) nao muda.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o localizador do planejador deve procurar a linha bruta do game.log qu
+  - categoria: Script
+  - tentativas: 2 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new branch in `plan.py:222` runs only when `alvo-linha.txt` is empty. In that case `etapas/auto.sh:404-405` already ends the round with "FIM: aviso sumiu", so `plan.py` never runs. Why: 1. `etapas/auto.sh:373-383` writes `alvo-linha.txt`. For an `a)
+  - prioridade: media
+  - auditoria: 2026-11-10, plan.py:171-172 acha a linha bruta com goal_line.split()[0] in l and alvo in l; 'gpu texture format 0' nao esta na linha 'vulkan: unsupported texture format 0', cai no fallback [goal_line] (rodadas-switch2/2026-11-06_202140/plano.json).
+- **M317**, aberta: decidir (2 tentativas): Ctrl+C no menu de fora limpa a wt-test-ios de uma passada do iPhone que roda em outro Terminal
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/jogar.sh (antes: lib/menu.sh, lib/config.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#1
+  - mudanca: Em lib/jogar.sh, limpa_teste (linha 900) grava o arquivo $RODADAS/.mexeu-teste-$$ antes de limpar. Em lib/menu.sh sair() (linha 158), chamar limpa_teste so se existir esse arquivo do proprio $$, e apaga-lo ao sair. O menu de fora tem outro $$ e nunca o cria; os subshells de uma rodada herdam o $$ do processo da passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-317
+  - categoria: Script
+  - tentativas: 2 (a ultima: o modelo precisa de: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em , M909 aberta)
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/menu.sh:158 limpa a TESTE em qualquer sinal, mesmo no menu de fora; a mudanca antiga com MEXI_TESTE nao funciona porque a marca de uma variavel nao passa de um Terminal para outro.
+- **M423**, aberta: decidir (2 tentativas): Os 3 analistas deram GPU_OOM nas duas rodadas do Switch 2 no iOS, e a falha e um loop de hid no loading
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: classify.py (antes: etapas/analista-plano.sh, classify.py)
+  - revisao de 2026-11-07: o caso do loading agora da LOADING_STUCK antes dos modelos (rule_loading, 334c3cb). Tirar esse caso da evidencia. A regra geral vale: classify.py:56 so forca GPU_OOM com a linha de falha de alocacao.
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Rodadas 2026-11-06_231149 e 2026-11-06_235009: GPU_OOM 3 de 3. O footprint e alto (3,6 GB), mas a Metal tem 733 de 4096 MiB e nao ha erro de alocacao. A etapa 3e gastou 240 s por chave de memoria. Ligada a entrada decidir do analista.
+  - mudanca: Em classify.py, em main(), depois de answer = json.loads(...) e antes do filtro de evidencia: se answer.get('category') for GPU_OOM e rule_gpu_oom(scan, path) devolver None (nenhuma linha OOM no scan nem no log), guardar answer['category_model']='GPU_OOM' e trocar category por GUEST_CRASH, com answer['rule']='GPU_OOM sem linha de falha de alocacao'. Tirar da evidencia o caso do loading (rule_loading, 334c3cb).
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-423
+  - categoria: SW2
+  - prioridade: media
+  - auditoria: 2026-11-10, classify.py:68-96 so forca GPU_OOM quando ha linha OOM, mas nenhuma regra impede o modelo de votar GPU_OOM sem a linha (main(), linhas 321-345); o caso do loading ja da LOADING_STUCK (classify.py:228).
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
+- **M426**, aberta: decidir (2 tentativas): Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: etapas/teoria.sh, testar-teorias.sh, snx-etapas.sh (antes: etapas/teoria.sh)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: etapas/teoria.sh:287 recusa um jogo de Switch 2 fora do Mac. A teoria sw2-ios-memoria-log2 (log=1 contra log=2, footprint de 3728 MiB) precisa do iPhone.
+  - mudanca: Em etapas/teoria.sh:287 aceitar TARGET=ios com SNX_SW2=1 (lib/config.sh:39-47 ja poe rodadas-ios-switch2 e wt-test-ios-switch2). Em testar-teorias.sh:38 usar atualiza_sw2_ios quando TARGET=ios, e em snx-etapas.sh:305-308 deixar a opcao sw2 de teoria escolher ios na opcao 6 em vez de forcar alvo=macos.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-426
+  - categoria: SW2
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/teoria.sh:287 ainda recusa Switch 2 fora do Mac, e testar-teorias.sh:38 e snx-etapas.sh:307-308 tambem fixam o Mac, entao so mexer no teoria.sh nao basta.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
+- **M639**, aberta: decidir (2 tentativas): A etapa 6b (write_probe.py) deve ter um limite de tempo total e nao repetir um modelo que ja deu timeout, porque ficou mais de 25 min sem saida.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: write_probe.py (antes: write_probe.py:238-256)
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err (4 modelos com "no answer in 300 s" na 1a tentativa, e a 2a tentativa pergunta a lista inteira de novo). O terminal deu "sem saida ha 25 min" as 10:06.
+  - mudanca: Tirar de "left" cada modelo que deu timeout, cota ou plano pago, antes da tentativa seguinte. So refazer a pergunta ao modelo que respondeu com um diff que falhou numa checagem. Dar um limite total (por exemplo 15 min) as 3 tentativas, como o oc.py faz com "left" em outros lugares.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 6b deve ter um limite de tempo total
+  - categoria: Script
+  - prioridade: alta
+  - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
+  - tentativas: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
+- **M662**, aberta: decidir (2 tentativas): um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Constantes de orcamento em oc.py (por exemplo ORCAMENTO_GERADOR=900, ORCAMENTO_OPUS=1800), budget= no oc.ask, e o tempo que resta passa ao ask_fora (oc.py:376). Hoje gen_patch.py:19 usa 900 s para o limite do gerador, :404 e :473 usam timeout=900 e :440 e :481 usam 1800. gen_patch.py usa as constantes. Primeira parte: M663 a M666 usam estas constantes.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-662
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: media
+  - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M663**, aberta: decidir (2 tentativas): plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Hoje plan.py e investigate.py nao tem limite total de etapa (so gen_patch.py usa SIGALRM, linhas 41-42). Com a mudanca, um signal.alarm com a constante de oc.py (criada pela M662) limita cada etapa. Fazer so depois da M662.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-663
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, grep SIGALRM so acha gen_patch.py:41-42 e oc.py ainda nao tem o conjunto de constantes da M662, de que esta depende.
+  - tentativas: 2 (a ultima: o modelo precisa de: M662 tem que entrar antes desta. O oc.py ainda não tem nenhuma constante de orçamento de etapa (só os parâmetros `budget, M948 aberta)
+- **M664**, aberta: decidir (2 tentativas): critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: critic.py, memoria_mac.py, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Hoje critic.py:139-145, memoria_mac.py:18,21 (2x300) e analista-plano.sh:143 tem limites proprios. Com a mudanca, eles usam as constantes de oc.py. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-664
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, critic.py:123,241 (timeout=600), memoria_mac.py:18-21 e analista-plano.sh ainda tem limites proprios, mas oc.py nao tem constantes de orcamento (a M662 que cria essas constantes segue aberta), entao so da para rodar depois dela.
+  - tentativas: 2 (a ultima: o modelo precisa de: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_, M956 aberta)
+- **M716**, aberta: decidir (toca etapas/patch-teste.sh): Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
+  - categoria: Script
+- **M728**, aberta: decidir (toca review_patch.py): Antes de aprovar um patch, o revisor deve compilar o código e recusar o patch se a compilação falhar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:18
+  - mudanca: Modificar review_patch.py para, após receber o patch, executar o processo de compilação (por exemplo, invoke `make` ou o script de build usado na pipeline). Se o comando de build retornar erro, registrar o erro e marcar o patch como PROBLEMA ao invés de OK. Assim o revisor só aceita patches que realmente compilam.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aprovar um patch, o revisor deve compilar o código e recusar 
+  - categoria: Script
+- **M729**, aberta: decidir (toca etapas/patch-teste.sh): Quando o teste novo não compila, capturar e anexar o log de erro de compilação ao relatório para diagnóstico.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:20
+  - mudanca: Atualizar etapas/patch-teste.sh para, ao detectar falha de compilação, ler o conteúdo do arquivo de log indicado (teste-novo-build.txt) e incluir esse texto completo no relatório da rodada (por exemplo, em uma seção "compilation_error"). Isso permite que analistas vejam o motivo exato da falha sem precisar abrir arquivos externos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, capturar e anexar o log de erro de co
+  - categoria: Script
+- **M744**, aberta: decidir (toca review_patch.py): O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
+  - categoria: Script
+- **M751**, aberta: decidir (toca veredito.py): A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
+  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+  - categoria: Script
+- **M753**, aberta: decidir (toca testa-pipeline.sh): Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+- **M789**, aberta: decidir (toca veredito.py): Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
+  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
+  - categoria: Script
+- **M809**, aberta: decidir (toca review_patch.py): Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
+  - categoria: Script
+- **M842**, aberta: decidir (toca review_patch.py): Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:23
+  - mudanca: Modificar review_patch.py para capturar a mensagem completa de objeção do revisor (campo "PROBLEMA") e incluí‑la integralmente no relatório da rodada, garantindo que nenhum trecho seja cortado ou perdido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
+  - categoria: Script
+- **M867**, aberta: decidir (toca testa-pipeline.sh): Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:22
+  - mudanca: Modificar testa-pipeline.sh para parsear a saída de cada chamada de gerador, extrair o modelo usado, a contagem de linhas adicionadas/removidas no diff e o tamanho do prompt (tokens), armazenar esses dados em um arquivo de log e gerar na linha PROXIMA um resumo como "qwen3.8 (15 linhas, 12352 tokens), gpt-oss (0 linhas, 12695 tokens)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente para cada gerador o nome do modelo, número de
+  - categoria: Script
+- **M875**, aberta: decidir (toca review_patch.py): O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor diz não ter visto, porque a objeção saiu da falta do plat_ww_scan e o 7c voltou sem patch revisto.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:24
+  - mudanca: Mandar ao revisor o corpo das funções chamadas nas linhas que o diff muda, encontradas por grep em src/. Quando a objeção contém 'Without seeing <nome>', buscar a definição desse nome, revisar de novo uma vez com ela e passá-la também ao prompt do 7c.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv e a reescrita Nc devem receber o código das funções que o
+  - categoria: Script
+- **M897**, aberta: decidir (toca review_patch.py): O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:27
+  - mudanca: No modo simples, incluir no prompt do revisor a hipótese e os passos do plano e uma linha dizendo que o plano é de diagnóstico e que LOG e contadores são o objetivo do patch. Pedir que a recusa cite o passo do plano que o diff não cumpre.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
+  - categoria: Script
+- **M916**, aberta: decidir (toca review_patch.py): O revisor do patch revisto (7c) deve receber as objeções da primeira revisão e julgar só se elas foram resolvidas e se as linhas mudadas pelo 7c estão certas, sem levantar objeções novas sobre trechos que já estavam no patch e não foram contestados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:25
+  - mudanca: Quando a revisão for de um patch revisto, incluir no prompt o texto das objeções do primeiro 7v e o diff entre o patch original e o revisto, e pedir ao revisor que responda objeção por objeção se foi resolvida. Uma objeção nova só pode vetar o patch se tocar nas linhas que o 7c mudou ou se for um erro de compilação ou de correção; caso contrário vai como nota e o patch segue para o teste.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
+  - categoria: Script
+- **M965**, aberta: decidir (toca commit_patch.py e veredito.py): A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, veredito.py
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script

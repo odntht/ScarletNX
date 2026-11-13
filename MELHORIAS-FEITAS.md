@@ -3372,3 +3372,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, oc.py nao tem constantes de tempo para importar (oc.py:19-104 so tem listas de modelos e padroes); review_patch.py:188 e validate_step.py:227 tem cada um seu timeout. A entrada depende da M358, que foi trocada por M658-M692 (commit 5842c89)
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 48 caso(s) com diferenca (revisor))
+- **M960**, feita (passo 1, commit 46588ee, a mao por decisao do Fernando em 2026-11-13; o passo 2 e a M970): As respostas dos modelos online quase nunca passam no parser de blocos, e o Opus faz o trabalho de quase todas as entradas
+  - data: 2026-11-13
+  - rodada: nenhuma (melhorias-todas, opcao 10, 2026-11-12 20:04 a 2026-11-13 05:00)
+  - arquivo: aplica_melhoria.py, repair_diff.py
+  - evidencia: nos 72 logs de testes/melhorias/2026-11-12_2*.log e 2026-11-13_0*.log, "o patch veio de" da 59 vezes claude/claude-opus-5-5, 13 vezes um modelo online e 0 vezes o qwen3.8:27b local. As recusas dos modelos online: 80 "resposta sem uso (the answer has no block)" (aplica_melhoria.py:352, blocks_to_diff), 30 "no answer in 120 s", 25 "rc 1". Os logs nao guardam o texto bruto da resposta recusada, entao o formato que os modelos online mandam e desconhecido.
+  - mudanca: 1) Gravar no log da entrada as primeiras 40 linhas de cada resposta que blocks_to_diff recusa com "the answer has no block". 2) Com esse texto, fazer o parser aceitar a forma que os modelos online usam (por exemplo, um diff unificado ou um bloco FILE/OLD/NEW dentro de uma cerca ```), ou deixar o prompt mais estrito sobre o formato. 3) Contar de novo "o patch veio de" numa rodada da opcao 10 para provar a mudanca.
+  - origem: sessao Claude Code raleigh, analise da rodada da noite
+  - chave: online:resposta sem bloco cai no opus
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
