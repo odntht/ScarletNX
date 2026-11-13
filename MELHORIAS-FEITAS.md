@@ -3466,3 +3466,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:115-122 usa ${pv}game.log sem conferir que pv nao e vazio; a tentativa 2 falhou so no caso base-confere (de ambiente).
+- **M329**, feita (commit 5b59828, pelo pipeline): atualiza_main nao configura o cmake, e atualiza_macos copia atualiza_branch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: base_main.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#7
+  - mudanca: Em base_main.sh, em atualiza_main, trocar o build da wt-main por (cd "$w" && . common.sh && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null && nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}"), como atualiza_branch faz. So isso, sem o parametro REPO nem o compila_macos.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-329
+  - categoria: MacOS
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, base_main.sh:27-28 (atualiza_main) roda so cmake --build sem cmake --preset, e atualiza_macos (linhas 125-135) repete o corpo de atualiza_branch; a tentativa 2 falhou so no caso base-confere.
