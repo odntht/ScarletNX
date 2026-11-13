@@ -7,6 +7,13 @@ aplica_lab() {
     git -C "$1" apply --recount -C1 "$2" 2>/dev/null && { aviso "$(basename "$2"): aplicou com menos contexto (-C1)"; return 0; }
     return 1
 }
+# tira_lab TREE PATCH: the reverse of a patch, or the same with less context (-C1). A probe that went in with -C1 did not
+# come out with a plain apply -R, and stayed in the wt-test. snx-etapas.sh sources this file before etapas/jogo.sh
+tira_lab() {
+    git -C "$1" apply -R "$2" 2>/dev/null || git -C "$1" apply -R -C1 "$2" 2>/dev/null && return 0
+    aviso "$(basename "$2"): nao saiu da $1 (apply -R e apply -R -C1 falharam)"
+    return 1
+}
 probes_sempre() {
     local f n
     for f in "$HERE"/probes/*.patch; do
@@ -137,7 +144,7 @@ etapa_medir() {
             done
         done
         for p in $ruins; do
-            git -C "$TESTE" apply -R "$(probe_patch "$p")" 2>/dev/null || git -C "$TESTE" apply -R -C1 "$(probe_patch "$p")" 2>/dev/null
+            tira_lab "$TESTE" "$(probe_patch "$p")"
         done
         fora=$(printf '%s' "$probe" | tr '+' '\n' | grep -vxF -f <(printf '%s\n' $ruins) | paste -sd+ -)
         if [ -n "$ruins" ] && [ -n "$fora" ] && python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RUN/medir-compila.txt" 2>&1; then

@@ -57,7 +57,7 @@ etapa_instalar_teste() {
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios teste; } || ok=1
     [ $ok -eq 0 ] && echo teste > "$RODADAS/.app-ios"
-    for d2 in $aplicados; do git -C "$TESTE" apply -R "$(probe_patch "$d2")" 2>/dev/null || :; done
+    for d2 in $aplicados; do tira_lab "$TESTE" "$(probe_patch "$d2")" || :; done
     if [ $ok -ne 0 ]; then erro "A instalacao falhou."; pausa; return 1; fi
     printf '%s\n' "$(date +%s)" > "$RUN/.instalado"
     ok "O build do teste esta no iPhone. A etapa 10 roda o jogo."
@@ -92,7 +92,7 @@ etapa_jogar_teste() {
         antes=$(date +%s)
         if [ "$obj" = fps ]; then jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=0
         else jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=15; fi
-        for d2 in $aplicados; do git -C "$TESTE" apply -R "$(probe_patch "$d2")" 2>/dev/null || :; done
+        for d2 in $aplicados; do tira_lab "$TESTE" "$(probe_patch "$d2")" || :; done
     else
         local vazio
         vazio=$(mktemp)
