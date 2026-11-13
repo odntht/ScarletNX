@@ -3316,3 +3316,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
   - prioridade: baixa
   - auditoria: 2026-11-10, review_patch.py:24 e validate_step.py:178 leem o diff sem checar se esta vazio e chamam o modelo mesmo assim. Tem decisao, a trava esta aberta.
+- **M948**, feita (commit 560e905, pelo pipeline): Ampliar o pipeline para que a M663 possa ser feita: M662 tem que entrar antes desta. O oc.py ainda não tem nenhuma constante de orçamento de etapa (só os parâmetros `budget=600` de `ask_fora`, oc.py:408
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M663)
+  - arquivo: oc.py, gen_patch.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M663 respondeu NEED: M662 tem que entrar antes desta. O oc.py ainda não tem nenhuma constante de orçamento de etapa (só os parâmetros `budget=600` de `ask_fora`, oc.py:408, e de `online_primeiro`, oc.py:434). A M662 continua aberta (MELHORIAS.md:860). Sem essa constante, o `signal.alarm` em plan.py e investigate.py teri
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M663 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M663
+  - prioridade: alta
+  - categoria: Script

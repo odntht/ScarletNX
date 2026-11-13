@@ -882,7 +882,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: baixa
   - auditoria: 2026-11-10, grep SIGALRM so acha gen_patch.py:41-42 e oc.py ainda nao tem o conjunto de constantes da M662, de que esta depende.
-  - tentativas: 1 (a ultima: o modelo precisa de: M662 must land first. oc.py has no step budget constant yet (only the `budget=600` parameters of `ask_fora` and `online_, M941 aberta)
+  - tentativas: 2 (a ultima: o modelo precisa de: M662 tem que entrar antes desta. O oc.py ainda não tem nenhuma constante de orçamento de etapa (só os parâmetros `budget, M948 aberta)
 - **M664**, aberta: critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
