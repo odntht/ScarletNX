@@ -14,7 +14,7 @@
 # What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
-import os, re, signal, subprocess, sys, tempfile, threading, time
+import contextlib, fcntl, os, re, signal, subprocess, sys, tempfile, threading, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
@@ -96,7 +96,8 @@ def remoto(model):
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
 # no credits. ask() skips it until the next day, so that the next provider answers at once. The file has one line for
 # each provider: the date and the provider. Delete the file to try them all again.
-ESGOTADOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgotada.tsv")
+# SNX_OC_ESGOTADOS: another file (melhorias-paralelo.sh: the workers in their worktrees share the file of the main tree)
+ESGOTADOS = os.environ.get("SNX_OC_ESGOTADOS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "cota-esgotada.tsv")
 # Only a limit of the day marks the provider. On 2026-11-05 and 11-06 the old pattern ("limit", "429") marked groq for
 # a 413 of its tokens per minute, kilo-free for one 429 in 116 calls, and requesty-free for a 429 of one upstream model
 COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
@@ -497,28 +498,54 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
     return None, None
 
 
+# One large local model at a time (plan melhorias-3workers 1.4, 2026-11-13). memoria_mac.espera() waits for free memory,
+# but it is no mutual exclusion: two workers that see the memory free at the same time load two models.
+# SNX_LLM_LOCAL_TRAVA: another lock file (testa-pipeline.sh, so that its fake calls do not wait for a real one)
+TRAVA_LOCAL = os.environ.get("SNX_LLM_LOCAL_TRAVA") or os.path.expanduser("~/snx-lab/.llm-local.lock")
+
+
+@contextlib.contextmanager
+def um_local(model):
+    """Holds TRAVA_LOCAL around the memory wait and the call of a local model above 9B. A model of 9B or less runs with
+    no lock. A model that Ollama does not know, or an Ollama that does not answer, takes the lock."""
+    import memoria_mac
+    try:
+        info = memoria_mac.modelo(model)
+    except Exception:
+        info = None
+    if info and info[0] <= memoria_mac.MAX_B:
+        yield
+        return
+    with open(TRAVA_LOCAL, "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)   # the process that dies frees it
+        yield
+
+
 def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
     """The large local model after online_primeiro() (it waits for memory), and Claude Code when the local model fails
     or gives an empty answer (Fernando, 2026-11-05). -> the text. Raises when Claude Code does not answer either."""
     import json, urllib.request, memoria_mac
-    if not memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS):
+    with um_local(body.get("model", "")):
+        livre = memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS)
+        if livre:
+            try:
+                req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    text = json.load(r)["message"]["content"]
+                if str(text).strip():
+                    return text
+                err = "resposta vazia"
+            except (OSError, ValueError, KeyError) as e:
+                if getattr(e, "code", None) == 501:   # no schema on this runner: the caller asks again without it
+                    raise
+                err = str(e)[:100]
+    if not livre:
         print("# %s: sem memoria em %d janelas, pergunta o Claude Code" % (body.get("model"), memoria_mac.MAX_JANELAS),
               file=sys.stderr)
         text, _ = ask_fora("\n\n".join(m["content"] for m in body["messages"]))
         if not text:
             raise RuntimeError("no answer from Claude Code")
         return text
-    try:
-        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            text = json.load(r)["message"]["content"]
-        if str(text).strip():
-            return text
-        err = "resposta vazia"
-    except (OSError, ValueError, KeyError) as e:
-        if getattr(e, "code", None) == 501:   # no schema on this runner: the caller asks again without it
-            raise
-        err = str(e)[:100]
     print("# %s: o modelo local falhou (%s), pergunta o Claude Code" % (body.get("model"), err), file=sys.stderr)
     prompt = "\n\n".join(m["content"] for m in body["messages"])
     text, _ = ask_fora(prompt)   # straight to Claude Code when online_primeiro() already asked the online models
@@ -547,22 +574,24 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
         return text, who
     if so_claude:
         print("# a tentativa antes falhou: pergunta o Opus direto", file=sys.stderr)
-    elif memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
-        body = {"model": local, "stream": False, "think": False,
-                "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 4096},
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        try:
-            req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                         {"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                text = json.load(r)["message"]["content"]
-            check(text)
-            print("# %s: respondeu o modelo local" % local, file=sys.stderr)
-            return text, local
-        except Exception as e:
-            print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
     else:
-        print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+        with um_local(local):
+            if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
+                body = {"model": local, "stream": False, "think": False,
+                        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 4096},
+                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+                try:
+                    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
+                                                 {"Content-Type": "application/json"})
+                    with urllib.request.urlopen(req, timeout=timeout) as r:
+                        text = json.load(r)["message"]["content"]
+                    check(text)
+                    print("# %s: respondeu o modelo local" % local, file=sys.stderr)
+                    return text, local
+                except Exception as e:
+                    print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
+            else:
+                print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
     text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
                          settings=settings, dirs=dirs)
     if not text:

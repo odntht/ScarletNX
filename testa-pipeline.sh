@@ -19,6 +19,7 @@ ATUALIZA=""
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
 OUT=$(mktemp -d)
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
+export SNX_LLM_LOCAL_TRAVA="$OUT/llm-local.lock"   # a fake local call of a case does not wait for a real one (oc.um_local)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
 eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|probe_patch|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
@@ -1043,6 +1044,24 @@ casos=$((casos + 1))
 python3 -I "$HERE/decidir_sem_jogo.py" --teste 2>&1 | tail -1 > "$OUT/decidir-tipo.txt"
 printf 'decidir_sem_jogo self-test: ok\n' > "$OUT/decidir-tipo.esperado"
 compara decidir-tipo "$OUT/decidir-tipo.txt" "$OUT/decidir-tipo.esperado" || falhas=$((falhas + 1))
+# plano melhorias-3workers, passo 1 (2026-11-13): um modelo local acima de 9B por vez (oc.um_local), tambem de dois
+# processos. Um de 9B ou menos nao espera. awk conta quantas chamadas estavam abertas ao mesmo tempo
+casos=$((casos + 1))
+um_local() {   # um_local NOME BILHOES: segura oc.um_local por 2 s, com uma linha no inicio e outra no fim
+    python3 -I -c '
+import sys, time, types
+sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (float(sys.argv[3]), 0, False), MAX_B=9.0)
+sys.path.insert(0, sys.argv[1])
+import oc
+with oc.um_local("x"):
+    print(sys.argv[2], "inicio", flush=True); time.sleep(2); print(sys.argv[2], "fim", flush=True)
+' "$HERE" "$1" "$2"
+}
+juntas() { awk '$2 == "inicio" {n++; if (n > m) m = n} $2 == "fim" {n--} END {print m}'; }
+{   echo "27B: $( { um_local a 27 & sleep 0.5; um_local b 27; wait; } | juntas) aberta(s) por vez"
+    echo "4B: $( { um_local c 4 & sleep 0.5; um_local d 4; wait; } | juntas) aberta(s) por vez"; } > "$OUT/local-trava.txt" 2>&1
+printf '%s\n' "27B: 1 aberta(s) por vez" "4B: 2 aberta(s) por vez" > "$OUT/local-trava.esperado"
+compara local-trava "$OUT/local-trava.txt" "$OUT/local-trava.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

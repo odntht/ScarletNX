@@ -5,6 +5,8 @@
 #   N             at most N entries, in the order of aplica_melhoria.py
 #   MNNN...       these entries, in this order (aplica_melhoria.py --id), also after 2 tries
 #   --categoria X only the entries of category X (iOS, MacOS, SW2, Simulador, Mini, Script; categoria.py)
+#   --lista PATH  the list of entries (default: MELHORIAS.md of this folder). A worker of melhorias-paralelo.sh runs in
+#                 its worktree and takes the list of the main tree
 # Each run commits one entry or counts one try, so the loop ends. It stops:
 #   - after 10 different entries in a row fail in a way that can come from the system and not from the entry: the
 #     self-test, an error of the model call (timeout, quota, network) or a failed commit (tipo_falha). A person must look.
@@ -22,12 +24,19 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 log=$HERE/melhorias-todas.log
 diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
-max=0 ids=() cat=()
-[ "${1:-}" = --categoria ] && { [ -n "${2:-}" ] || { echo "uso: melhorias-todas.sh [--categoria X] [N | MNNN...]"; exit 2; }; cat=(--categoria "$2"); shift 2; }
+max=0 ids=() cat=() lista=$HERE/MELHORIAS.md
+uso() { echo "uso: melhorias-todas.sh [--categoria X] [--lista PATH] [N | MNNN...]"; exit 2; }
+while :; do
+    case ${1:-} in
+    --categoria) [ -n "${2:-}" ] || uso; cat=(--categoria "$2"); shift 2 ;;
+    --lista) [ -f "${2:-}" ] || uso; lista=$2; shift 2 ;;
+    *) break ;;
+    esac
+done
 for a in "$@"; do
     case $a in
     [Mm][0-9]*) ids+=("${a#[Mm]}") ;;
-    *[!0-9]* | "") echo "uso: melhorias-todas.sh [--categoria X] [N | MNNN...]"; exit 2 ;;
+    *[!0-9]* | "") uso ;;
     *) max=$a ;;
     esac
 done
@@ -65,7 +74,7 @@ while :; do
         extra=(${cat[@]+"${cat[@]}"})
         [ -n "$pulas" ] && extra+=(--pula "$pulas")
     fi
-    pega=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe ${extra[@]+"${extra[@]}"})
+    pega=$(python3 -I "$HERE/aplica_melhoria.py" "$lista" --escolhe ${extra[@]+"${extra[@]}"})
     case $pega in
     aplica_melhoria:*)
         [ "${extra[0]:-}" = --id ] && { diga "pulada: M${extra[1]} nao esta aberta, e decisao ou nao tem arquivo"; continue; }
@@ -76,7 +85,7 @@ while :; do
     n=$((n + 1))
     det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log   # each step of the try, also stderr
     mkdir -p "${det%/*}"
-    caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
+    caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$lista" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
     linha=$(tail -1 "$det")
     diga "$n $pega: $linha"
     diga "   as etapas: $det"
