@@ -211,18 +211,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, snx-etapas.sh:342 chama o script do loop so com SNX_ATE_CORRIGIR=1, e a chamada normal da linha 330 leva SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT e SNX_JOGA; a tentativa 2 falhou so no caso base-confere, que nao tem relacao com o snx-etapas.sh.
-- **M321**, aberta: Os menus giram para sempre com a entrada fechada, e pergunta e sim tomam o EOF como resposta
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/menu.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#5
-  - mudanca: Somente em lib/menu.sh, na funcao menu (read da linha 28, dentro do while true), trocar por read -r -p ... ESCOLHA || { erro 'Sem entrada'; exit 2; }. Nao mexer em pergunta, sim nem pausa nesta entrada.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-321
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/menu.sh:27-33 repete o while true com read sem checar o retorno, entao com stdin fechado o menu imprime Opcao invalida para sempre.
 - **M322**, aberta: A trava de lib/trava.sh sem arquivo dono nunca fica velha, e a regra de 120 s esta copiada em 3 testar-*.sh
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3278,3 +3266,30 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o iphone está fora de alcance, a rodada noturna deve passar par
   - categoria: iOS
+- **M915**, aberta: Detectar um diff cortado no meio (resposta que parou no limite de saída) logo depois do gerador e pedir ao mesmo modelo a continuação ou a resposta inteira de novo, em vez de mandar ao revisor 7v um patch que não compila.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:23
+  - mudanca: Depois de extrair o diff, conferir se a contagem de linhas de cada hunk bate com o cabeçalho @@ e se a resposta terminou por limite de tokens (finish_reason/stop_reason). Se o diff estiver cortado, fazer uma segunda chamada ao mesmo modelo com o diff parcial pedindo o patch completo, com um num_predict/max_tokens maior, e gravar na linha da etapa 7 que a primeira resposta veio cortada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:detectar um diff cortado no meio (resposta que parou no limite de saíd
+  - categoria: Script
+- **M916**, aberta: O revisor do patch revisto (7c) deve receber as objeções da primeira revisão e julgar só se elas foram resolvidas e se as linhas mudadas pelo 7c estão certas, sem levantar objeções novas sobre trechos que já estavam no patch e não foram contestados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:25
+  - mudanca: Quando a revisão for de um patch revisto, incluir no prompt o texto das objeções do primeiro 7v e o diff entre o patch original e o revisto, e pedir ao revisor que responda objeção por objeção se foi resolvida. Uma objeção nova só pode vetar o patch se tocar nas linhas que o 7c mudou ou se for um erro de compilação ou de correção; caso contrário vai como nota e o patch segue para o teste.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
+  - categoria: Script
+- **M917**, aberta: A checagem do plano deve separar notas informativas (como 'the second plan, inside the fact places, gave 2 place(s)') e itens vazios dos problemas de verdade, porque a contagem de problemas fica inflada e a revisão 4r não tem como zerar uma nota.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:13
+  - mudanca: Na função da checagem, guardar os problemas e as notas em duas listas diferentes, descartar strings vazias antes de juntar com ' | ', e contar só a lista de problemas no número 'N problemas na checagem'. As notas vão numa linha própria do relatório e não entram no prompt da revisão 4r como problema a resolver.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve separar notas informativas (como 'the second 
+  - categoria: Script

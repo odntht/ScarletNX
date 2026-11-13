@@ -2936,3 +2936,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: the new check in `le()` at `teorias.py:102-106` stops `plano` before it prints its report. `plano()` calls `le()` first, at `teorias.py:460`. **What changes.** Take a ro)
   - prioridade: media
   - auditoria: 2026-11-10, teorias.py:73-125 (le) nao confere o script, so o plano (teorias.py:464-468); a revisao reprovou por pôr a checagem no le(), que e chamado antes do plano (linha 460).
+- **M321**, feita (commit 833b250, pelo pipeline): Os menus giram para sempre com a entrada fechada, e pergunta e sim tomam o EOF como resposta
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#5
+  - mudanca: Somente em lib/menu.sh, na funcao menu (read da linha 28, dentro do while true), trocar por read -r -p ... ESCOLHA || { erro 'Sem entrada'; exit 2; }. Nao mexer em pergunta, sim nem pausa nesta entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-321
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/menu.sh:27-33 repete o while true com read sem checar o retorno, entao com stdin fechado o menu imprime Opcao invalida para sempre.
