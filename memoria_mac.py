@@ -166,6 +166,12 @@ def espera(name, max_janelas=None):
     if not info or info[0] <= MAX_B:
         return True
     b, size, loaded = info
+    agora = usada()
+    if cabe(agora, loaded):
+        # no window when the Mac has room now, or Ollama has the model already
+        log("%s (%.0fB, %.1f GB%s): usa %.1f GB agora, abaixo de %.0f GB, roda" % (
+            name, b, size / GB, ", ja carregado" if loaded else "", agora / GB, PISO / GB))
+        return True
     desde = time.time()
     destaque(name, desde)
     log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera, ou j para todas ate o script terminar" % (
@@ -196,7 +202,10 @@ def espera(name, max_janelas=None):
                 log("%s: a pessoa apertou %s, roda sem esperar a trava" % (name, k))
                 na_tela("Tecla i: %s roda agora, sem esperar a memoria" % name)
                 return True
-        _, _, loaded = modelo(name) or info   # loaded in the window by another call
+        try:
+            _, _, loaded = modelo(name) or info   # loaded in the window by another call
+        except Exception:
+            pass   # no answer from Ollama: keeps the loaded of before
         if cabe(pico, loaded):
             log("%s (%.0fB, %.1f GB%s): pico de %.1f GB em %.0f s, abaixo de %.0f GB, roda" % (
                 name, b, size / GB, ", ja carregado" if loaded else "", pico / GB, JANELA, PISO / GB))
