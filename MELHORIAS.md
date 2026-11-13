@@ -180,18 +180,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M320**, aberta: O 'rodar em loop ate corrigir' perde o modo de abrir o jogo (SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT, SNX_JOGA)
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: snx-etapas.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#2
-  - mudanca: Em snx-etapas.sh, na chamada do loop (linha 342, SNX_ATE_CORRIGIR=1 bash "$HERE/$script" "$JOGO"), pôr as mesmas variaveis da linha 330: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO". Sem array e sem refatorar nada.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-320
-  - categoria: iOS
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
-  - prioridade: media
-  - auditoria: 2026-11-10, snx-etapas.sh:342 chama o script do loop so com SNX_ATE_CORRIGIR=1, e a chamada normal da linha 330 leva SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT e SNX_JOGA; a tentativa 2 falhou so no caso base-confere, que nao tem relacao com o snx-etapas.sh.
 - **M326**, aberta: Sem pasta de run, o pre-voo do iPhone le ./game.log da pasta atual
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
