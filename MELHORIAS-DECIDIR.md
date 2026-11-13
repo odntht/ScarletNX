@@ -455,3 +455,21 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
   - prioridade: alta
   - categoria: Script
+- **M977**, aberta: decidir (teste de noite, com o Mac livre): rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0
+  - data: 2026-11-13
+  - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
+  - arquivo: noite.sh, oc.py (em_cascata, num_ctx=32768), critic.py (num_ctx 16384), classify.py (num_ctx 8192), servico do Ollama
+  - evidencia: o video usa o mesmo modelo (Qwen3.8-27B-Q4_K_M) com 128K de contexto e KV cache q8_0 em 21,3 GB, e ele quebra 2 binarios sem simbolos (github.com/network-tocoder/Local-AI-Reverse-Engineering-Qwen-27B-Hermes-REA). Na noite de 2026-11-12 o qwen3.8:27b nao rodou nenhuma vez: pico de 21,9 a 22,6 GB contra o limite de 19 GB (MELHORIAS.md, evidencia de 2026-11-12, testes/melhorias/2026-11-12_200437-M701.log).
+  - mudanca: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando: ele pede o teste depois
+  - chave: sessao:noite-qwen38-local-128k
+  - categoria: Script
+- **M978**, aberta: decidir (instala Ghidra 12.1.4 e JDK 21): o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
+  - data: 2026-11-13
+  - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
+  - arquivo: investigate.py, tools/disasm.py
+  - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
+  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
+  - chave: sessao:investigador-ghidra-decompilado
+  - categoria: Script
