@@ -3490,3 +3490,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: revisao: PROBLEM: **lib/jogar.sh**, around line 710 – the script never adds the “phone_get … up to 3 times with sleep 10; on failure write $dir/leitura‑perdida.txt” block that the entry describes. The diff shows no `+` lines inserting this logic, so the file still lacks the code that creates `leitura-perdida)
   - prioridade: media
   - auditoria: 2026-11-10, lib/jogar.sh:699 faz phone_get || continue, entao uma queda do Wi-Fi nao incrementa parado nem muda fim (fica ran), e classify.py:163-173 trata o log curto como morte; a razao da tentativa 2 (fim=parado) esta errada.
+- **M337**, feita (commit 8368963, pelo pipeline): Uma pausa longa do jogo encerra a run do iPhone antes do tempo, sem dizer
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#4
+  - mudanca: Em lib/jogar.sh, no ramo em que o app segue vivo depois da espera de 90 s (onde parado.txt vira pausa.txt, perto da linha 740), depois do aviso, voltar a ler: rodar de novo o mesmo laco de leitura (phone_get, FATAL, contagem parado) com parado=0 ate t0+secs+15, e se parar de novo deixar parado.txt. Sem variavel nova, so o laco repetido.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-337
+  - categoria: iOS
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (alvos)))
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/jogar.sh:707 encerra o laco quando o log para 2 leituras (9 no Switch 2), e no ramo vivo (linhas 735-741) so faz uma leitura e um aviso, sem voltar ao laco; a run termina antes do tempo.

@@ -180,18 +180,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M337**, aberta: Uma pausa longa do jogo encerra a run do iPhone antes do tempo, sem dizer
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#4
-  - mudanca: Em lib/jogar.sh, no ramo em que o app segue vivo depois da espera de 90 s (onde parado.txt vira pausa.txt, perto da linha 740), depois do aviso, voltar a ler: rodar de novo o mesmo laco de leitura (phone_get, FATAL, contagem parado) com parado=0 ate t0+secs+15, e se parar de novo deixar parado.txt. Sem variavel nova, so o laco repetido.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-337
-  - categoria: iOS
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (alvos)))
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/jogar.sh:707 encerra o laco quando o log para 2 leituras (9 no Switch 2), e no ramo vivo (linhas 735-741) so faz uma leitura e um aviso, sem voltar ao laco; a run termina antes do tempo.
 - **M339**, aberta: No Mac, uma copia do runtime que falha roda o runtime da base como se fosse o patch
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3261,3 +3249,12 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:game-A-fps-instavel-macos
   - categoria: MacOS
   - prioridade: media
+- **M1008**, aberta: a documentacao ficou desatualizada: the 2026-11-04 line says a live app after the 90 s wait is a pause. It does not say that the run now reads the log again until the end of its time, an
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M337)
+  - arquivo: LICOES.md
+  - evidencia: commit 8368963, da M337
+  - mudanca: the 2026-11-04 line says a live app after the 90 s wait is a pause. It does not say that the run now reads the log again until the end of its time, and writes parado.txt if the log stops again.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M337:LICOES.md
+  - categoria: Script
