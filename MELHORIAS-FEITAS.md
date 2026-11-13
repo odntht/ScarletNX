@@ -3092,3 +3092,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: investigate.py line ~133 — The check `failed_calls = [e for e in disasm_errors if e["rc"] != 0]` only catches non-zero return codes. If disasm.py returns rc=0 but produc)
   - prioridade: media
   - auditoria: 2026-11-10, investigate.py:37-41 ignora o rc e o stderr do disasm.py e o bloco da linha ~121 diz que a falha e do runtime sempre que nenhum texto veio.
+- **M354**, feita (commit 6274e8c, pelo pipeline): Um replanejamento ou uma investigacao que falha volta com 0, e a rodada usa o arquivo de antes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/analista-plano.sh, etapas/investigar.sh (antes: etapas/analista-plano.sh, etapas/investigar.sh, etapas/auto.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#2
+  - mudanca: So nesses 2 arquivos: nos ramos de falha de etapa_plano e etapa_investigar (depois de erro 'O planejador falhou.' / 'O investigador falhou.', do aviso 'Faca a etapa...', de escolhe_modelo e precisa_ollama que falham) trocar o 'return' sem valor por 'return 1'. O sucesso continua return 0. Nao mexer em etapas/auto.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-354
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: The change does nothing for 2 of the 5 entries. The entry says "PAROU em auto.sh:488,499,436,457,480" (5 locations), but the diff only changes 3 locations (lines 389, 51)
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/investigar.sh:7-16 e etapas/analista-plano.sh:19-32 devolvem o status de pausa (0) na falha, e as chamadas de replano em etapas/auto.sh:521,676,689,713,1096 e investigar em 622,645,668 nao conferem nada; a mudanca antiga mexia em lin
