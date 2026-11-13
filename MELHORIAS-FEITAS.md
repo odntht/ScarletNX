@@ -3514,3 +3514,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 42 caso(s) com diferenca (base-confere alvos)))
   - prioridade: media
   - auditoria: 2026-11-10, lib/jogar.sh:242 nao trata a falha do cp, entao o jogo roda com o runtime de antes e o veredito julga a base como se fosse o patch; a falha do build com probes (jogo.sh:79) so tira as probes, o resultado ainda vale.
+- **M340**, feita (commit fa0eaae, pelo pipeline): A volta do runtime escreve sobre o mesmo inode, o que da Killed: 9 na proxima run
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#7
+  - mudanca: Em lib/menu.sh:142 (devolve_runtime) trocar cp -p runtime-de-antes direto sobre o runtime por cp -p para $DATA/recompiled/$gt/$gt.novo && mv -f (como lib/jogar.sh:250 ja faz). Em lib/jogar.sh:235 so copiar para runtime-de-antes-$gid se $RODADAS/.runtime-trocado nao existe, para uma run parada no meio nao gravar o runtime trocado como o de antes.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-340
+  - categoria: MacOS
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/jogar.sh:250 ja volta o runtime com .novo e mv, mas lib/menu.sh:142 ainda escreve sobre o mesmo inode e lib/jogar.sh:235 sobrescreve runtime-de-antes mesmo com .runtime-trocado presente.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/jogar.sh:297. The new guard checks only that `$RODADAS/.runtime-trocado` exists. It does not check that the flag names `$gid`, so a flag left by another game blocks this game's backup. **Why the other reviewer's defect is not real.** Their claim is that the runtime gets written over its)

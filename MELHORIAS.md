@@ -180,17 +180,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M340**, aberta: A volta do runtime escreve sobre o mesmo inode, o que da Killed: 9 na proxima run
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/menu.sh, lib/jogar.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#7
-  - mudanca: Em lib/menu.sh:142 (devolve_runtime) trocar cp -p runtime-de-antes direto sobre o runtime por cp -p para $DATA/recompiled/$gt/$gt.novo && mv -f (como lib/jogar.sh:250 ja faz). Em lib/jogar.sh:235 so copiar para runtime-de-antes-$gid se $RODADAS/.runtime-trocado nao existe, para uma run parada no meio nao gravar o runtime trocado como o de antes.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-340
-  - categoria: MacOS
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/jogar.sh:250 ja volta o runtime com .novo e mv, mas lib/menu.sh:142 ainda escreve sobre o mesmo inode e lib/jogar.sh:235 sobrescreve runtime-de-antes mesmo com .runtime-trocado presente.
 - **M342**, aberta: Um experimento cujo ini nao volta para a sequencia, e a rodada segue com a chave no ini
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
