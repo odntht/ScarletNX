@@ -294,7 +294,10 @@ jogar_mac() {
     mkdir -p "$dir"
     export JOGO_DIR=$dir
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
-    cp -p "$g/$gid" "$HOME/snx-lab/iphone/runtime-de-antes-$gid"
+    # com a marca deste jogo e a copia la, uma run parada no meio deixou o runtime trocado em $g/$gid: a copia de antes fica
+    if [ "$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)" != "$gid" ] || [ ! -f "$HOME/snx-lab/iphone/runtime-de-antes-$gid" ]; then
+        cp -p "$g/$gid" "$HOME/snx-lab/iphone/runtime-de-antes-$gid"
+    fi
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
     # um arquivo novo e um mv, nunca um cp por cima: o macOS guarda a assinatura do executavel pelo vnode, e um cp no
     # mesmo inode logo depois de outro deu "Killed: 9" na 2a execucao da etapa 1 (2026-11-04 23:19, 2026-11-05 08:05)

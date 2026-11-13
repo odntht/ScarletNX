@@ -160,7 +160,9 @@ devolve_runtime() {
     local gt
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
     if [ -n "$gt" ] && [ -f "$HOME/snx-lab/iphone/runtime-de-antes-$gt" ]; then
-        cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
+        # um arquivo novo e um mv, como o jogar_mac: um cp no mesmo inode deu "Killed: 9" na proxima run
+        cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt.novo" &&
+            mv -f "$DATA/recompiled/$gt/$gt.novo" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
     fi
     return 0
 }
