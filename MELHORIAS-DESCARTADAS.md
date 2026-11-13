@@ -2665,3 +2665,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M317
   - prioridade: alta
   - categoria: Script
+- **M941**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Nothing is missing from the pipeline. M663 only needs M662 (MELHORIAS.md:860), which is still open, to add the budget constants to oc.py and gen_patch.py first. Apply M662, then reopen M663.): Ampliar o pipeline para que a M663 possa ser feita: M662 must land first. oc.py has no step budget constant yet (only the `budget=600` parameters of `ask_fora` and `online_primeiro`). `signal.alarm` in 
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M663)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M663 respondeu NEED: M662 must land first. oc.py has no step budget constant yet (only the `budget=600` parameters of `ask_fora` and `online_primeiro`). `signal.alarm` in plan.py and investigate.py needs that constant, and it needs gen_patch.py:41-42 rewritten to use it as the shared form.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M663 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M663
+  - prioridade: alta
+  - categoria: Script

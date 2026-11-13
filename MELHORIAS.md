@@ -869,6 +869,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: media
   - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
+  - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
 - **M663**, aberta: plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -881,6 +882,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: baixa
   - auditoria: 2026-11-10, grep SIGALRM so acha gen_patch.py:41-42 e oc.py ainda nao tem o conjunto de constantes da M662, de que esta depende.
+  - tentativas: 1 (a ultima: o modelo precisa de: M662 must land first. oc.py has no step budget constant yet (only the `budget=600` parameters of `ask_fora` and `online_, M941 aberta)
 - **M664**, aberta: critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -3090,3 +3092,102 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M626:README.md
   - categoria: Script
+- **M936**, aberta: uma etapa falhou por causa do lab, nao do jogo: base: o app do iPhone era o de um teste, mas o app da base nao instalou de novo (~/snx-lab/logcls/rodadas-ios/base-instalada.txt)
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: lib/historico.sh
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:6
+  - mudanca: parar a rodada com o motivo quando uma probe ou o app da base fica de fora, em vez de seguir sem ela
+  - origem: regra lab
+  - chave: lab:base: o app do iphone era o de um teste, mas o app da base nao instalo
+  - categoria: iOS
+- **M937**, aberta: o revisor recusou todos os 4 patches da rodada (Qwen3.5-397B-A17B, mercury-3, nemotron-3-ultra-550b-a55b)
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:27
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,mercury-3,nemotron-3-ultra-550b-a55b
+  - categoria: Script
+- **M938**, aberta: Adicionar verificação da instalação correta do app da base antes de iniciar a rodada e abortar ou reinstalar se faltar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:6
+  - mudanca: No início do script base_main.sh, inserir um teste que use o arquivo base-instalada.txt (ou verifique via devicectl) para confirmar que o aplicativo da base está instalado; se a verificação falhar, registrar um erro "PAROU: app da base não instalado" e interromper a rodada ou reinstalar automaticamente antes de continuar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação da instalação correta do app da base antes de in
+  - categoria: iOS
+- **M939**, aberta: Incluir no prompt dos geradores a lista completa de passos do plano, exigindo que o patch aborde cada passo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:27
+  - mudanca: Em gen_patch.py, antes de enviar o prompt ao modelo, acrescentar ao prompt uma seção que liste todos os passos do plano (por exemplo, passo 1 – criação preguiçosa do pipeline, passo 2 – chamada a log_sync, passo 3 – contadores de pipeline/programa) e solicitar explicitamente que o patch implemente cada um; assim o modelo não omitirá passos do plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir no prompt dos geradores a lista completa de passos do plano, e
+  - categoria: Script
+- **M940**, aberta: Após cada tentativa de copiar autorun.txt para o iPhone, validar sua presença no dispositivo (por checksum ou lista de arquivos) e abortar imediatamente se a verificação falhar, em vez de prosseguir para a etapa 1.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_022234 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-13_022234/relatorio.md:3
+  - mudanca: Adicionar ao script etapas/auto.sh um loop que, após cada tentativa de transferir autorun.txt via devicectl, execute um comando remoto (por exemplo, `devicectl ls` ou `md5sum`) para confirmar que o arquivo foi realmente copiado; se a verificação falhar, registrar a falha e encerrar a rodada com uma mensagem clara indicando falha na transferência, e aplicar back‑off exponencial entre as tentativas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após cada tentativa de copiar autorun.txt para o iphone, validar sua p
+  - categoria: iOS
+- **M942**, aberta: O planejador deve excluir lugares que já foram provados como corretos antes de selecionar os primeiros lugares do plano.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: Adicionar, na lógica de seleção de lugares em plan.py, um filtro que remova da lista de candidatos quaisquer locais presentes no arquivo de fatos provados. Depois da leitura dos fatos, construir a lista de lugares candidatos descartando aqueles marcados como já corretos e só então escolher os primeiros N lugares.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o planejador deve excluir lugares que já foram provados como corretos 
+  - categoria: Script
+- **M943**, aberta: A linha PROXIMA deve incluir o identificador do patch (modelo e hash) que provocou a mudança da falha.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:44
+  - mudanca: Modificar a função que gera a seção PROXIMA em pr_relatorio.py para concatenar o nome do modelo e, se disponível, o hash/ID do commit do patch que alterou a falha. Exemplo: "PROXIMA: a falha mudou com o patch qwen-3.8-max (hash 381b02125)."
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve incluir o identificador do patch (modelo e hash) 
+  - categoria: Script
+- **M944**, aberta: O resumo histórico deve separar a contagem de tentativas de falha das tentativas de feature para evitar confusão.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:7
+  - mudanca: Atualizar a rotina que imprime o histórico em pr_relatorio.py para exibir duas métricas: "tentativas de falha" e "tentativas de feature", usando os contadores já mantidos internamente. Ajustar o texto para "105 tentativas de falha (0 de feature)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o resumo histórico deve separar a contagem de tentativas de falha das 
+  - categoria: Script
+- **M945**, aberta: Antes de aplicar uma nova probe, write_probe.py deve detectar conflitos com probes já existentes e descartá‑las ou ajustá‑las automaticamente.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:17
+  - mudanca: Inserir, em write_probe.py, uma etapa que verifica se o diff da nova probe entra em conflito (sobrepõe linhas) com probes já aplicadas. Caso haja conflito, remover temporariamente a probe conflitante ou re‑gerar a nova probe com um offset diferente antes de abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aplicar uma nova probe, write_probe.py deve detectar conflito
+  - categoria: Script
+- **M946**, aberta: Emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio esperado, facilitando a identificação de gargalos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: No final de cada chamada de etapa em base_main.sh, medir a duração. Se a duração > 2× o tempo médio configurado (ex.: 58 s para plano), registrar no log uma mensagem "ETAPA LENTA: plano durou 101 s (limite 116 s)". Os limites médios podem ser armazenados em uma constante de oc.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio 
+  - categoria: Script
+- **M947**, aberta: Adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentativas com back‑off antes de abortar a rodada quando o iPhone não responde.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_023248 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-13_023248/relatorio.md:3
+  - mudanca: No script testar-iphone.sh, envolver a transferência de autorun.txt em um loop que tenta até N vezes (configurável) com atraso exponencial, após cada tentativa verificar a presença do arquivo no dispositivo (por exemplo, usando `devicectl ls`). Se todas as tentativas falharem, registrar um erro claro e encerrar a rodada com código de saída específico, indicando que o iPhone está inacessível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentat
+  - categoria: iOS
