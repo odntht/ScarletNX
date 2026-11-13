@@ -280,10 +280,18 @@ def ask(prompt, models=None, timeout=300):
         t0 = time.time()
         # For groq models, skip the request if the estimated token count exceeds the per‑minute limit.
         if model.startswith("groq/"):
-            # Rough token estimate: count whitespace‑separated words in the prompt.
-            est = len(prompt.split())
-            if est > 8000:  # assumed TPM limit for groq models
-                print(f"# {model}: request exceeds token limit per minute ({est} > 8000), skipping", file=sys.stderr)
+            # Estimate token count: approximate characters per token.
+            est = len(prompt) / 3.5
+            # Model‑specific per‑minute token limits.
+            if model.startswith("groq/qwen/") or model.endswith("qwen3.8-27b"):
+                limit = 7000
+            elif model.startswith("groq/openai/") and model.endswith("gpt-oss-120b"):
+                limit = 8000
+            else:
+                limit = 8000  # fallback default
+            if est > limit:
+                print(f"# {model}: request exceeds token limit per minute ({est:.1f} > {limit}), skipping",
+                      file=sys.stderr)
                 registra(model, t0, "cota")
                 continue
         try:
