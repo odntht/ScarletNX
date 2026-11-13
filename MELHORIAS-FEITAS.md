@@ -3407,3 +3407,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
   - prioridade: alta
   - auditoria: 2026-11-10, etapas/jogo.sh:104 ignora o rc, e lib/jogar.sh:845-846 devolve 1 depois da run quando o JIT nao ligou, com game.log presente, que o veredito.py julgaria como resultado do patch.
+- **M335**, feita (commit f4b4a5f, pelo pipeline): Uma run do iPhone pode pegar o log da run anterior: o log e limpo em 4 lugares e a checagem da hora nao vale
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh (antes: lib/jogar.sh, lib/experimentos.sh, etapas/jogo.sh, etapas/medir.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F1
+  - mudanca: So em lib/jogar.sh, em jogar_com_toques, antes de abrir o jogo em todos os modos (mao e o modo com toques, nao so o sem_senha), gravar no iPhone a linha de marca com phone_put "$dir/vazio.log" "$glog", como o ramo sem_senha faz na linha 618-620 (uma linha, nao arquivo vazio: o afcclient nao troca o log por um vazio). Nao mexer nos outros 4 lugares.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-335
+  - categoria: iOS
+  - prioridade: alta
+  - auditoria: 2026-11-10, a marca de log limpo so e posta no ramo sem_senha (lib/jogar.sh:616-620); os outros modos e os 4 phone_put de arquivo vazio (historico.sh:672, jogo.sh:88, medir.sh:185, auto.sh:220) nao trocam o log, como diz o comentario da linha 617, e a 
+  - tentativas: 1 (a ultima: revisao: PROBLEM: o ramo com toques (driver de UI) de `jogar_com_toques` continua sem gravar a linha de marca no iPhone. Ele fica em `lib/jogar.sh:848-869`. O diff só mexe no ramo `mao` (`lib/jogar.sh:804-811`), e a entrada pede "mao e o modo com toques". O defeito que o outro revisor apontou é real. Conferi)
