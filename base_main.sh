@@ -151,7 +151,10 @@ atualiza_macos() {
 # the vk_desc_pools fix did not compile. 1 on a conflict that the Opus does not resolve, or on a failed check.
 # REBASE_PAROU then has the name of the commit. The worktree stays for a person to look at
 rebase_alvo() {
-    local src=$1 br=$2 cw=$3 out=$4 log=$5 w=$HOME/snx-lab/wt-rebase-alvo base mb c nome f conf one pr res n=0
+    local src=$1 br=$2 cw=$3 out=$4 log=$5 w=${ACUM:-$HOME/snx-lab/wt-acum} base mb c nome f conf one pr res n=0
+    # one temporary worktree for each platform (the ACUM of lib/config.sh), so a pass does not remove the worktree of
+    # another pass in the middle of its rebase
+    w=${w/wt-acum/wt-rebase-alvo}
     REBASE_PAROU=""
     base=$(git -C "$src" rev-parse HEAD)
     mb=$(git -C "$cw" merge-base "$br" "$base") || { REBASE_PAROU="sem merge-base entre $br e a main"; return 1; }
