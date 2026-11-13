@@ -4,16 +4,16 @@
 etapa_investigar() {
     [ -z "$AUTO" ] && [ ! -e "$RUN/.historico" ] && { historico; diario_herda; }   # os fatos e o diario tambem no semi-automatico
     titulo "Etapa 5: investigador (o que o codigo do jogo confere)"
-    tem scan.json || { aviso "Faca a etapa 2 antes."; pausa; return; }
+    tem scan.json || { aviso "Faca a etapa 2 antes."; pausa; return 1; }
     local id work
     id=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('title_id') or '')" "$RUN/scan.json")
     work="$DATA/cache/work/$id"
-    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/snx-lab/logcls/recompila-mac.sh antes."; pausa; return; }
-    escolhe_modelo "Modelo do investigador:" 4 || return
+    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/snx-lab/logcls/recompila-mac.sh antes."; pausa; return 1; }
+    escolhe_modelo "Modelo do investigador:" 4 || return 1
     local m=$MODELO
-    remoto "$m" || precisa_ollama || { pausa; return; }
+    remoto "$m" || precisa_ollama || { pausa; return 1; }
     info "Desmontando as funcoes dos frames e perguntando ao $m..."
-    python3 -I -B "$HERE/investigate.py" "$m" "$RUN" "$TOOLS" "$work" || { erro "O investigador falhou."; pausa; return; }
+    python3 -I -B "$HERE/investigate.py" "$m" "$RUN" "$TOOLS" "$work" || { erro "O investigador falhou."; pausa; return 1; }
     python3 -I - "$RUN" <<'PY'
 import json, os, sys
 B, D, Y, G, N = "\033[1m", "\033[2m", "\033[33m", "\033[32m", "\033[0m"

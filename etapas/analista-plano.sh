@@ -110,20 +110,20 @@ PY
 etapa_plano() {
     [ -z "$AUTO" ] && [ ! -e "$RUN/.historico" ] && { historico; diario_herda; }   # os fatos e o diario tambem no semi-automatico
     titulo "Etapa 4: planejador (onde mexer e o plano)"
-    tem analysis.json || { aviso "Faca a etapa 3 antes."; pausa; return; }
+    tem analysis.json || { aviso "Faca a etapa 3 antes."; pausa; return 1; }
     local cat
     cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['category'])" "$RUN/analysis.json")
     # notas do teste de 2026-10-29 (um log): Gemma4 7, qwen3.5 6-7, devstral 5, qwen3.6 5, qwen3.8 5, gpt-oss 3, qwen3-coder 3
     # o padrao e o Opus (Fernando, 2026-10-30): no game-A, so ele achou o layout de memoria. O melhor local e o Gemma4
-    escolhe_modelo "Modelo do planejador (os criticos continuam locais):" 14 || return
+    escolhe_modelo "Modelo do planejador (os criticos continuam locais):" 14 || return 1
     local m=$MODELO t4 t4p t4f segunda=""
     t4=$(date +%s)
-    precisa_ollama || { pausa; return; }
+    precisa_ollama || { pausa; return 1; }
     memoria_nos_fatos
     t4p=$(date +%s)
     info "Procurando no codigo as linhas que imprimem o log, perguntando ao $m e depois ao critico..."
     # shellcheck disable=SC2046
-    python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") || { erro "O planejador falhou."; pausa; return; }
+    python3 -I -B "$HERE/plan.py" "$m" "$RUN" "$SRC" $(sugestao "$cat") || { erro "O planejador falhou."; pausa; return 1; }
     # um lugar fora do codigo que o modelo recebeu: o planejador recebe esse trecho e responde mais uma vez
     # (Fernando, 2026-10-30, como no gerador). So uma vez: SNX_PLAN_EXTRA ja posto quer dizer a segunda resposta
     local fora
