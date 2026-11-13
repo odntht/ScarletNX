@@ -14,7 +14,7 @@
 # What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
-import os, re, signal, subprocess, sys, tempfile, time
+import os, re, signal, subprocess, sys, tempfile, threading, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
@@ -217,22 +217,34 @@ def ordena(models, dias=7, minimo=5):
 PRIOR, PRIOR_APINEX = 0.5, 0.9
 
 
+def _sai_143(signum, frame):
+    raise SystemExit(143)
+
+
 def _run(cmd, timeout, input=None, cwd=None, env=None):
     """subprocess.run(capture_output=True, text=True) in a new session. On the timeout, or on the generator limit of
     gen_patch.py (a BaseException), SIGTERM goes to the whole process group before the exception goes on: on
     2026-11-06 a sleep of a fake opencode stayed alive after the limit, because subprocess.run kills only its child."""
-    with subprocess.Popen(cmd, cwd=cwd, env=env, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
-        try:
-            out, err = p.communicate(input, timeout=timeout)
-        except BaseException:
+    # a SIGTERM to this Python (a step that is killed) is SystemExit(143) here, so that the except below kills the
+    # group: on 2026-11-09 10 opencode runs of tokenharbor/deepseek-v4.1-flash:free lived up to 3 h with PPID 1
+    principal = threading.current_thread() is threading.main_thread()
+    antigo = signal.signal(signal.SIGTERM, _sai_143) if principal else None
+    try:
+        with subprocess.Popen(cmd, cwd=cwd, env=env, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
             try:
-                os.killpg(p.pid, signal.SIGTERM)
-            except OSError:
-                pass
-            p.kill()
-            p.wait()
-            raise
+                out, err = p.communicate(input, timeout=timeout)
+            except BaseException:
+                try:
+                    os.killpg(p.pid, signal.SIGTERM)
+                except OSError:
+                    pass
+                p.kill()
+                p.wait()
+                raise
+    finally:
+        if principal:
+            signal.signal(signal.SIGTERM, antigo if antigo is not None else signal.SIG_DFL)
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
