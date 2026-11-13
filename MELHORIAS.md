@@ -338,18 +338,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, em ios_fps (lib/jogar.sh:~423-440) o backup usa ${remoto%%/*}, que e Library para o settings.ini e para o ini do jogo, entao o segundo backup do mesmo segundo apaga o primeiro, e a mensagem de ok junta Library Library Documents.
-- **M361**, aberta: Os enderecos do investigador viram gancho de recompilacao sem checagem
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: pcs_needed.py (antes: pcs_needed.py, investigate.py)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F7
-  - mudanca: So em pcs_needed.py: ler disasm.txt na pasta de argv[1] (se existir) e juntar so os enderecos que aparecem la como '^\s*([0-9a-f]+):'; endereco fora do disassembly nao entra na lista de SNX_PROBE_PCS. Sem disasm.txt nada muda. investigate.py nao muda.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-361
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: investigate.py line 244 (and line 255): The change removes conditions and values_needed with addresses outside the known disassembly, but no other script writes these fi)
-  - prioridade: media
-  - auditoria: 2026-11-10, pcs_needed.py:11-20 monta o gancho de cada 'at <endereco>' de values_needed sem checar o disassembly, e investigate.py:244-250 so marca problemas nas conditions; a tentativa antiga filtrava no investigate.py e quebrava o consumidor.
 - **M378**, aberta: Depois de um kill -9 numa teoria save novo, o save do laboratorio fica escondido
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3190,4 +3178,40 @@ sai na proxima vez que ele marca uma.
   - mudanca: Em teorias.py, após gerar a lista completa de experimentos, ordenar por relevância (por exemplo, pontuação de similaridade) e truncar a lista para um máximo configurável (p. ex. 5); os experimentos descartados são anotados no log.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número de experimentos gerados para o planejador (ex.: N) e 
+  - categoria: Script
+- **M928**, aberta: o revisor recusou todos os 3 patches da rodada (Qwen3.8-27B, free, nemotron-3-nano-omni-30b-a3b-reasoning:free)
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:25
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.8-27B,free,nemotron-3-nano-omni-30b-a3b-reasoning:free
+  - categoria: Script
+- **M929**, aberta: Abortar a rodada imediatamente após a etapa de medição se nenhum valor for gravado, evitando executar investigação, probes e planejamento sem dados.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/medir.sh uma verificação que detecte a ausência de saída (arquivo de medição vazio ou inexistente). Se detectado, registrar um motivo de parada "MEDICAO_FALHOU" e encerrar a rodada com código de saída adequado, pulando as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa de medição se nenhum valor
+  - categoria: Script
+- **M930**, aberta: Antes de compilar ou aplicar um patch gerado, validar sua aplicabilidade com "git apply --check" para abortar rapidamente patches que não se aplicam.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:17
+  - mudanca: Inserir em gen_patch.py, imediatamente após a geração do diff, a execução de `git apply --check` no diretório de trabalho. Se o comando devolver erro, marcar o patch como "NAO_APLICA" no relatório, registrar o erro e não prosseguir para compilação ou teste.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de compilar ou aplicar um patch gerado, validar sua aplicabilida
+  - categoria: Script
+- **M931**, aberta: Registrar no relatório o tamanho do prompt e a contagem de tokens utilizada por cada gerador, facilitando a identificação de gargalos de tempo e uso de token.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:22
+  - mudanca: Em decidir.py, ao criar a entrada para cada gerador, extrair o número de tokens informado (campo "prompt de ~... tokens") e adicioná‑lo ao registro de chamada do gerador no relatório. Incluir também o tamanho total do prompt em caracteres, para que cada linha de PROXIMA mostre "tokens: X, chars: Y".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o tamanho do prompt e a contagem de tokens util
   - categoria: Script

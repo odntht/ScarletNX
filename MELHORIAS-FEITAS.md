@@ -3140,3 +3140,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
   - prioridade: media
   - auditoria: 2026-11-10, a lista de prefixos esta copiada em plan.py:748,765, investigate.py:201,209, gen_patch.py:366, classify.py:273 e analista-plano.sh:52, e falta aihubmix, anyrouter, beatapi, groq, inception, pollinations, requesty-free, routeway, sharellm, t
+- **M361**, feita (commit 5415d21, pelo pipeline): Os enderecos do investigador viram gancho de recompilacao sem checagem
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: pcs_needed.py (antes: pcs_needed.py, investigate.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F7
+  - mudanca: So em pcs_needed.py: ler disasm.txt na pasta de argv[1] (se existir) e juntar so os enderecos que aparecem la como '^\s*([0-9a-f]+):'; endereco fora do disassembly nao entra na lista de SNX_PROBE_PCS. Sem disasm.txt nada muda. investigate.py nao muda.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-361
+  - categoria: Script
+  - tentativas: 1 (a ultima: pcs_needed.py: SyntaxError: invalid syntax)
+  - prioridade: media
+  - auditoria: 2026-11-10, pcs_needed.py:11-20 monta o gancho de cada 'at <endereco>' de values_needed sem checar o disassembly, e investigate.py:244-250 so marca problemas nas conditions; a tentativa antiga filtrava no investigate.py e quebrava o consumidor.
