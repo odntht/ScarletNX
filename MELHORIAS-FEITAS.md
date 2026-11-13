@@ -2924,3 +2924,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: sessao:cota-aihubmix-recharged
   - categoria: Script
   - prioridade: alta
+- **M287**, feita (commit ddcb1a6, pelo pipeline): o `teorias.py lista` nao confere o tamanho do script do roteiro, so o `plano` confere
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, worcester)
+  - arquivo: teorias.py
+  - evidencia: o runtime ignora um `--script` com mais de 4095 bytes ("settings: script's value is longer than 4095 bytes: it keeps \"\""), e uma corrida de 300 s do game-A ficou parada na tela de idioma por isso (worcester, ex1)
+  - mudanca: Em teorias.py, NAO mexer no le(). Na funcao lista() (linha ~158) e na le_cmd() (linha ~168), depois de ler a teoria, se t tem roteiro e o script= de roteiros/<nome>.ini passa de 4095 bytes, lista() escreve em stderr 'teorias: <arquivo>: roteiro com script de N bytes, o runtime ignora acima de 4095' e pula a teoria, e le_cmd() sai com sys.exit(1) com a mesma mensagem. O plano() ja confere (teorias.py:464-468) e continua a imprimir o relatorio.
+  - origem: sessao Claude Code
+  - chave: sessao:roteiro-script-4095
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: the new check in `le()` at `teorias.py:102-106` stops `plano` before it prints its report. `plano()` calls `le()` first, at `teorias.py:460`. **What changes.** Take a ro)
+  - prioridade: media
+  - auditoria: 2026-11-10, teorias.py:73-125 (le) nao confere o script, so o plano (teorias.py:464-468); a revisao reprovou por pôr a checagem no le(), que e chamado antes do plano (linha 460).
