@@ -3347,3 +3347,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: oc.py:78 and oc.py:80 have the two values swapped. `MEMORIA_ESPERA_JANELA = 120`, but the memory window in memoria_mac.py:18 is 300 s. `PASSO_LENTO_AVISO = 300`, but the slow-step warning in etapas/analista-plano.sh:152 fires above 120 s. The other reviewer's defect is not real. - The three)
+- **M665**, feita (commit c3ddf82, pelo pipeline): write_test.py e write_probe.py usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, write_test.py (antes: write_test.py, write_probe.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Trocar um limite de tempo proprio pelas constantes de oc.py. O relatorio nao da a linha: se nao houver limite proprio, nada muda. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-665
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, write_test.py:96 tem timeout=900 proprio e write_probe.py nao tem limite; oc.py ainda nao tem as constantes de orcamento (so o budget de ask_fora em oc.py:376), que a M662 cria, entao depende da M662.
