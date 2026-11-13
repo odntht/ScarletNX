@@ -15,6 +15,17 @@
 #   with swiftc -O ocr.swift -o bin/ocr) reads the bottom third of each second of the video (DIR/texto.json) and of
 #   each capture. A line of a capture finds its second, and the captures between two such anchors get the line
 #   between them. Without bin/ocr, only the shape makes anchors.
+#   referencia.py prepara ID DIR     the same, from the video that DIR/fonte.txt names (plan explora-60fps 1.5,
+#                                     2026-11-13): one line "URL START END" in seconds. When DIR has no frames of that
+#                                     source, yt-dlp downloads that part (720p at most, the cookies of the browser of
+#                                     this Mac, SNX_REF_BROWSER, brave by default) into DIR/video.mp4.
+#   The captures can be NAME_NNNN.ppm (the Mac, --shot_every), or .png and .jpg named NNNs or NAME-NNNs (the 1 s
+#   devicectl loop of the iPhone): a .png or .jpg goes to PPM through ffmpeg first. The interval between captures sets
+#   MAX_PACE (3 s of video for each second between two captures).
+#   A scene is judged only inside an aligned part (plan explora-60fps 1.5, Fernando: "many captures for each scene"):
+#   at least ALIGN anchors within NEAR s of video of the second the capture should show. A capture with fewer, or past
+#   the end of the reference, is "scene not found", not a difference. The failure lists each scene of BAD bad captures
+#   in a row, not only the longest.
 #   referencia.py --self-test
 import difflib, json, math, os, re, shutil, subprocess, sys, tempfile
 
@@ -27,6 +38,8 @@ FLAT = 4.0     # the spread of gray under which an image has no shape (all white
 MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the anchor before (M880)
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
+ALIGN = 3      # anchors near the second a capture should show, for the capture to be judged
+NEAR = 30      # s of video around that second where its anchors must be
 HERE = os.path.dirname(os.path.abspath(__file__))
 OCR = os.path.join(HERE, "bin", "ocr")   # ocr.swift, the OCR of macOS on the bottom third of an image
 
@@ -97,6 +110,41 @@ def ocr(paths):
     return out
 
 
+def fonte(d):
+    """DIR/fonte.txt as (url, start, end), or None."""
+    try:
+        url, a, b = open(os.path.join(d, "fonte.txt")).read().split()[:3]
+        return url, int(a), int(b)
+    except (OSError, ValueError):
+        return None
+
+
+def prepara_fonte(d):
+    """prepara ID DIR: the frames of the part of the video that DIR/fonte.txt names, downloaded when DIR has no frames
+    of that source. -> the path of the video."""
+    src = fonte(d)
+    if not src:
+        sys.exit("referencia: %s/fonte.txt falta (uma linha: URL INICIO FIM, em segundos)" % d)
+    url, a, b = src
+    video = os.path.join(d, "video.mp4")
+    try:
+        idx = json.load(open(os.path.join(d, "index.json")))
+    except (OSError, ValueError):
+        idx = {}
+    if idx.get("fonte") == "%s %d %d" % src and os.path.exists(os.path.join(d, "frames.raw")):
+        print("referencia: %s ja tem os frames de %s" % (d, url))
+        return None
+    if not os.path.exists(video) or idx.get("fonte") != "%s %d %d" % src:
+        os.makedirs(d, exist_ok=True)
+        r = subprocess.run(["yt-dlp", "--no-warnings", "--cookies-from-browser", os.environ.get("SNX_REF_BROWSER", "brave"),
+                            "-f", "bv*[height<=720]+ba/b[height<=720]", "--merge-output-format", "mp4",
+                            "--download-sections", "*%d-%d" % (a, b), "--force-keyframes-at-cuts", "-o", video, url],
+                           capture_output=True, text=True)
+        if r.returncode or not os.path.exists(video):
+            sys.exit("referencia: o yt-dlp nao baixou %s: %s" % (url, (r.stderr.strip().split("\n") or ["?"])[-1][:200]))
+    return video
+
+
 def prepara(video, d):
     os.makedirs(d, exist_ok=True)
     raw = os.path.join(d, "frames.raw")
@@ -113,7 +161,9 @@ def prepara(video, d):
     lines = [texts.get(os.path.join(t, f), "") for f in names]
     shutil.rmtree(t)
     json.dump(lines, open(os.path.join(d, "texto.json"), "w"), ensure_ascii=False)
-    json.dump({"video": os.path.abspath(video), "fps": 1, "w": W, "h": H, "frames": n}, open(os.path.join(d, "index.json"), "w"))
+    src = fonte(d)
+    json.dump({"video": os.path.abspath(video), "fps": 1, "w": W, "h": H, "frames": n,
+               "fonte": ("%s %d %d" % src) if src else None}, open(os.path.join(d, "index.json"), "w"))
     print("referencia: %d frames (1 por segundo) em %s, %d com texto" % (n, d, sum(1 for x in lines if x)))
 
 
@@ -203,28 +253,60 @@ def side_by_side(shot, video, t, png):
 
 def caps_text(shot_dir, names):
     """The dialog line of each capture (ocr.swift), '' where there is none or no OCR."""
+    return caps_text_paths([os.path.join(shot_dir, f) for f in names])
+
+
+def caps_text_paths(paths):
     if not os.path.exists(OCR):
-        return [""] * len(names)
+        return [""] * len(paths)
     t = tempfile.mkdtemp(prefix="snx-ref-cap-")
     pngs = []
-    for f in names:
-        out = os.path.join(t, f[:-4] + ".png")
-        subprocess.run(["sips", "-s", "format", "png", os.path.join(shot_dir, f), "--out", out], capture_output=True)
+    for i, f in enumerate(paths):
+        out = os.path.join(t, "%05d.png" % i)
+        subprocess.run(["sips", "-s", "format", "png", f, "--out", out], capture_output=True)
         pngs.append(out)
     texts = ocr([p for p in pngs if os.path.exists(p)])
     shutil.rmtree(t)
     return [texts.get(p, "") for p in pngs]
 
 
+CAP = re.compile(r"^(?:.*_(\d+)\.ppm|(?:.*-)?(\d+)s\.(?:png|jpg))$")
+
+
+def captures(shot_dir):
+    """-> the captures of the run in order, as (number, name, path of a PPM), and the seconds between two of them (None
+    when the names do not give seconds). A .png or .jpg goes to a PPM in a temporary folder through ffmpeg."""
+    named, conv = [], None
+    for f in os.listdir(shot_dir):
+        m = CAP.match(f)
+        if not m:
+            continue
+        path = os.path.join(shot_dir, f)
+        if m.group(1) is None:
+            if conv is None:
+                conv = tempfile.mkdtemp(prefix="snx-ref-ppm-")
+            out = os.path.join(conv, f.rsplit(".", 1)[0] + ".ppm")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, out], capture_output=True)
+            path = out
+        named.append((int(m.group(1) or m.group(2)), f, path))
+    named.sort()
+    secs = [n for n, f, _ in named if not f.endswith(".ppm")]
+    steps = sorted(b - a for a, b in zip(secs, secs[1:]) if b > a)
+    return named, (steps[len(steps) // 2] if steps else None)
+
+
 def compara(scan_path, shot_dir, d, png=None):
-    named = sorted((int(m.group(1)), f) for f in os.listdir(shot_dir) if (m := re.match(r".*_(\d+)\.ppm$", f)))
-    named = [(n, f) for n, f in named if thumb_ppm(os.path.join(shot_dir, f))]
-    caps = [thumb_ppm(os.path.join(shot_dir, f)) for _, f in named]
+    global MAX_PACE
+    found, interval = captures(shot_dir)
+    if interval:
+        MAX_PACE = 3 * interval
+    named = [(n, f, p) for n, f, p in found if thumb_ppm(p)]
+    caps = [thumb_ppm(p) for _, _, p in named]
     idx, ref = load_ref(d)
     res = align(caps, ref)
     tp = os.path.join(d, "texto.json")
     ref_text = json.load(open(tp)) if os.path.exists(tp) else []
-    ctext = caps_text(shot_dir, [f for _, f in named]) if ref_text else [""] * len(caps)
+    ctext = caps_text_paths([p for _, _, p in named]) if ref_text else [""] * len(caps)
     anc = anchors(ctext, ref_text, res)
     matched = [r for r in res if r[1] is not None]
     if len(anc) >= 2 and anc[-1][0] > anc[0][0]:
@@ -238,8 +320,13 @@ def compara(scan_path, shot_dir, d, png=None):
     first = anc[0][0] if anc else None
     bad, near, gaps = [False] * len(caps), [None] * len(caps), []
     last = None   # the video frame of the last good capture
+    lost = [False] * len(caps)   # "scene not found": too few anchors near, or past the end of the reference
     for ci in range(first if first is not None else len(caps), len(caps)):
-        k = int(round(expected(anc, ci, pace)))
+        e = expected(anc, ci, pace)
+        if e >= len(ref) or sum(1 for _, k2, _ in anc if abs(k2 - e) <= NEAR) < ALIGN:
+            lost[ci] = True
+            continue
+        k = int(round(e))
         sc, mc, _ = shape(caps[ci])
         best = None
         for kk in range(max(0, k - 2), min(len(ref), k + 3)):
@@ -266,18 +353,26 @@ def compara(scan_path, shot_dir, d, png=None):
             last = near[ci]
         gaps.append(mc - best[2])
         bad[ci] = not good
-    best_run, a = (0, 0), None
+    runs, a = [], None   # each run of bad captures, in order
     for i in range(len(caps) + 1):
         if i < len(caps) and bad[i]:
             a = i if a is None else a
         else:
-            if a is not None and i - a > best_run[1] - best_run[0]:
-                best_run = (a, i)
+            if a is not None:
+                runs.append((a, i))
             a = None
+    scenes = [r for r in runs if r[1] - r[0] >= BAD]
+    best_run = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, 0)
     gap = sum(gaps) / len(gaps) if gaps else 0.0
     facts = {"capturas": len(caps), "casadas": len(matched), "brilho_medio_diferenca": round(gap, 1),
              "ultimo_tempo_casado_s": matched[-1][1] if matched else None, "segundos_de_video_por_captura": round(pace, 2),
-             "ancoras": [{"captura": named[c][1], "video_s": k, "por": how} for c, k, how in anc[:12]]}
+             "ancoras": [{"captura": named[c][1], "video_s": k, "por": how} for c, k, how in anc[:12]],
+             "nao_encontradas": sum(lost),
+             "cenas": [{"de": named[x][1], "ate": named[y - 1][1], "capturas": y - x,
+                        "video_s": round(expected(anc, min(y - 1, x + 3), pace) or 0.0, 1),
+                        "ancoras_perto": sum(1 for _, k2, _ in anc
+                                             if abs(k2 - (expected(anc, min(y - 1, x + 3), pace) or 0.0)) <= NEAR)}
+                       for x, y in scenes]}
     d_scan = json.load(open(scan_path))
     d_scan["referencia"] = facts
     a, b = best_run
@@ -289,13 +384,17 @@ def compara(scan_path, shot_dir, d, png=None):
                 "brilho mais de %d fora. A captura %s deveria mostrar o video em %d:%02d%s. Brilho medio do jogo menos o "
                 "do video: %+.0f" % (b - a, named[a][1], named[b - 1][1], LUMA, named[i][1], int(t) // 60, int(t) % 60,
                                     (' (a fala de antes: "%s")' % talk) if talk else "", gap))
+        if len(scenes) > 1:
+            what += ". %d cenas diferentes ao todo: %s" % (len(scenes), "; ".join(
+                "%s a %s (%d capturas, video %d:%02d)" % (c["de"], c["ate"], c["capturas"], int(c["video_s"]) // 60,
+                                                          int(c["video_s"]) % 60) for c in facts["cenas"]))
         d_scan["outcome"] = "image differs"
         d_scan["failure"] = {"kind": "image", "frames": [], "fatal": "image differs from the reference: " + what}
         d_scan["signature"] = "image differs from the reference video"
         d_scan["referencia"].update({"captura_comparada": named[i][1], "tempo_esperado_s": round(t, 1)})
         video = idx.get("video")
         if png and video and os.path.exists(video):
-            side_by_side(os.path.join(shot_dir, named[i][1]), video, t, png)
+            side_by_side(named[i][2], video, t, png)
             d_scan["referencia"]["lado_a_lado"] = png
         print(d_scan["failure"]["fatal"])
     json.dump(d_scan, open(scan_path, "w"), ensure_ascii=False)
@@ -333,14 +432,44 @@ def self_test():
     rt = [""] * 30 + ["Rise and shine!"] * 2 + [""] * 14 + ["Oho! A Pokédex-and this model comes with a camera!"] * 2
     an = anchors(["", clean("Rise and shine! SHIRRAKO"), "", "Oho! A Pokéde"], rt, [])
     txt = [(c, k) for c, k, _ in an] == [(1, 30), (3, 46)] and expected(an, 2, 1.0) == 38
-    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s" % (
-        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt))
+    # plan explora-60fps 1.5: the iPhone names (NNNs.png, 1 s apart), a capture past the end of the reference is "not
+    # found", and the failure lists each scene of BAD bad captures in a row
+    p2 = os.path.join(t, "p")
+    os.makedirs(p2)
+    for f in os.listdir(shots):
+        os.remove(os.path.join(shots, f))
+    for i in range(12):
+        ppm(i, ref[i])
+    for i in range(12, 24):        # 12 white captures
+        ppm(i, [(252, 252, 252)] * (W * H))
+    for i in range(24, 30):        # 6 good ones
+        ppm(i, ref[i])
+    for i in range(30, 40):        # 10 white captures again
+        ppm(i, [(252, 252, 252)] * (W * H))
+    for i in range(40, 70):        # the run goes on past the end of the video of 40 s
+        ppm(i, ref[i % 40])
+    for f in sorted(os.listdir(shots)):
+        n = int(f[5:9])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(shots, f), os.path.join(p2, "%03d-%ds.png" % (n, n))],
+                       capture_output=True)
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, p2, t)
+    r3 = json.load(open(s))
+    f3 = r3.get("referencia", {})
+    png = (r3["outcome"] == "image differs" and len(f3.get("cenas", [])) >= 2 and f3.get("nao_encontradas", 0) >= 1
+           and MAX_PACE == 3)
+    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s, png e cenas: %s" % (
+        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt, png))
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--self-test"]:
         self_test()
+    elif a[:1] == ["prepara"] and len(a) > 2 and not os.path.exists(a[1]):
+        v = prepara_fonte(a[2])   # prepara ID DIR: the video of DIR/fonte.txt
+        if v:
+            prepara(v, a[2])
     elif a[:1] == ["prepara"]:
         prepara(a[1], a[2])
     elif a[:1] == ["compara"]:
