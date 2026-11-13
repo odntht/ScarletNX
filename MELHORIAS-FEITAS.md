@@ -2972,3 +2972,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: o patch deixa uma linha de marcador de bloco (=======))
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/config.sh:104-107 cria a TESTE so para sw2 no ios com '|| :' escondendo a falha; as outras plataformas ja criam a TESTE em etapas/medir.sh:89 e etapas/patch-teste.sh:161, e instala_base_ios ja grava a saida em base-instalada.txt (lib/hi
+- **M324**, feita (commit 6268ea2, pelo pipeline): Todas as passadas usam a mesma wt-rebase-alvo, e uma passada apaga a da outra no meio do rebase
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: base_main.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#8
+  - mudanca: Em base_main.sh:135 (rebase_alvo), trocar w=$HOME/snx-lab/wt-rebase-alvo por w=${ACUM:-$HOME/snx-lab/wt-acum}, e depois w=${w/wt-acum/wt-rebase-alvo}. O ACUM de lib/config.sh (linhas 8, 15, 35, 45, 81) e um por plataforma, e ACUM pode estar vazio no caso base-confere do testa-pipeline.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-324
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
+  - prioridade: media
+  - auditoria: 2026-11-10, base_main.sh:135 ainda tem um w fixo para todas as passadas; a mudanca antiga usa ${ACUM/...} sem valor padrao, o que quebra o caso base-confere quando ACUM esta vazio.
