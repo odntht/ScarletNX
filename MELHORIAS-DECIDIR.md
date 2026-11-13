@@ -518,3 +518,21 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:framegen-fsr3-sw2
   - categoria: ScarletNX
+- **M988**, aberta: decidir (toca veredito.py): Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Depois de cada teste (etapa 8), analisar o game.log da run atual, procurar a string exata do aviso e contar as ocorrências. Guardar o número no histórico; se for zero, marcar a rodada como resolvida e abortar novas iterações. Caso contrário, continuar o fluxo normal.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
+  - categoria: Script
+- **M989**, aberta: decidir (toca aplica_melhoria.py): Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Inserir, antes da chamada ao planejador, uma rotina que executa o jogo com possíveis flags de depuração ou ajustes de alocação (ex.: SNX_MEM_DEBUG=0, SNX_GC_DISABLE=1). Se a execução resultante não contém mais o aviso, registrar sucesso e pular as etapas de plano, investigação e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
+  - categoria: Script

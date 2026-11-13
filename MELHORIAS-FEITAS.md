@@ -3383,3 +3383,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M285**, feita (commit ada4d89, pelo pipeline): no iPhone, as etapas leem o game.log da pasta do app, que para de crescer depois de uns 50 s
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh (antes: lib/jogar.sh (jogar_com_toques), etapas/jogo.sh, veredito.py)
+  - evidencia: raleigh 2026-11-05: ~/snx-lab/iphone/runs/2026-11-05_153139-title-id-A/game.log termina aos 52 s com "1 shown in all", e o console.log do dia tem a corrida inteira (370 linhas perf:, 50 a 59 fps). O mesmo nas corridas do pipeline de 2026-11-05 12:13 (o fps medido dava 0)
+  - mudanca: Em jogar_com_toques (lib/jogar.sh), logo depois do bloco do console-mvk.txt (perto da linha 829, onde console.log ja e lido por phone_get), contar as linhas 'perf:' do console.log desde o ultimo '===== ScarletNX starts' e as do game.log. Se o console tem mais, anexar ao game.log as linhas perf: alem das k primeiras, com o prefixo '[console] '. Mexer so em lib/jogar.sh.
+  - origem: sessao Claude Code
+  - chave: sessao:ios-console-log
+  - categoria: iOS
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
+  - prioridade: alta
+  - auditoria: 2026-11-10, lib/jogar.sh:819-829 le o console.log mas so anexa as linhas [mvk-*] ao game.log; fps_do (lib/jogar.sh:340) so le o game.log, que no iPhone para em uns 50 s e da fps 0.

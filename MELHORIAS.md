@@ -172,18 +172,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it a)
   - prioridade: baixa
   - auditoria: 2026-11-10, plan.py:897-898 grava 'fora' separado de 'places', mas etapas/auto.sh:570-576 diz a mesma frase nos dois casos; a falha antiga foi uma linha ======= que o aplica_melhoria agora recusa (26b9b81).
-- **M285**, aberta: no iPhone, as etapas leem o game.log da pasta do app, que para de crescer depois de uns 50 s
-  - data: 2026-11-06
-  - rodada: nenhuma (sessao Claude Code, raleigh)
-  - arquivo: lib/jogar.sh (antes: lib/jogar.sh (jogar_com_toques), etapas/jogo.sh, veredito.py)
-  - evidencia: raleigh 2026-11-05: ~/snx-lab/iphone/runs/2026-11-05_153139-title-id-A/game.log termina aos 52 s com "1 shown in all", e o console.log do dia tem a corrida inteira (370 linhas perf:, 50 a 59 fps). O mesmo nas corridas do pipeline de 2026-11-05 12:13 (o fps medido dava 0)
-  - mudanca: Em jogar_com_toques (lib/jogar.sh), logo depois do bloco do console-mvk.txt (perto da linha 829, onde console.log ja e lido por phone_get), contar as linhas 'perf:' do console.log desde o ultimo '===== ScarletNX starts' e as do game.log. Se o console tem mais, anexar ao game.log as linhas perf: alem das k primeiras, com o prefixo '[console] '. Mexer so em lib/jogar.sh.
-  - origem: sessao Claude Code
-  - chave: sessao:ios-console-log
-  - categoria: iOS
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
-  - prioridade: alta
-  - auditoria: 2026-11-10, lib/jogar.sh:819-829 le o console.log mas so anexa as linhas [mvk-*] ao game.log; fps_do (lib/jogar.sh:340) so le o game.log, que no iPhone para em uns 50 s e da fps 0.
 
 
 
@@ -3226,24 +3214,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar classify.py para, ao detectar que o objetivo é um aviso e pular a análise, ainda assim registrar a classe do aviso (ex.: MEMORY_WARNING) no histórico e marcar a rodada como já classificada, permitindo que futuras execuções consultem esse registro e evitem a etapa de analista.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:mesmo quando o analista é pulado porque o objetivo é um aviso, a class
-  - categoria: Script
-- **M988**, aberta: Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_115823 (macos)
-  - arquivo: veredito.py
-  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
-  - mudanca: Depois de cada teste (etapa 8), analisar o game.log da run atual, procurar a string exata do aviso e contar as ocorrências. Guardar o número no histórico; se for zero, marcar a rodada como resolvida e abortar novas iterações. Caso contrário, continuar o fluxo normal.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
-  - categoria: Script
-- **M989**, aberta: Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_115823 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
-  - mudanca: Inserir, antes da chamada ao planejador, uma rotina que executa o jogo com possíveis flags de depuração ou ajustes de alocação (ex.: SNX_MEM_DEBUG=0, SNX_GC_DISABLE=1). Se a execução resultante não contém mais o aviso, registrar sucesso e pular as etapas de plano, investigação e geração de patches.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
   - categoria: Script
 - **M990**, aberta: Incluir na validação do plano (validate_step.py) um teste que garante que cada lugar retornado está em um arquivo modificável (não gerado, não read‑only) e que a linha é efetivamente editável; caso contrário, marcar o plano como problemático e solicitar revisão.
   - data: 2026-11-13
