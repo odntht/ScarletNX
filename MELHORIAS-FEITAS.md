@@ -3395,3 +3395,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
   - prioridade: alta
   - auditoria: 2026-11-10, lib/jogar.sh:819-829 le o console.log mas so anexa as linhas [mvk-*] ao game.log; fps_do (lib/jogar.sh:340) so le o game.log, que no iPhone para em uns 50 s e da fps 0.
+- **M333**, feita (commit 5039ffe, pelo pipeline): A etapa 10 ignora o codigo de saida do jogar_com_toques e da veredito ao log de uma falha do laboratorio
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/jogo.sh, lib/historico.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#1
+  - mudanca: So em etapas/jogo.sh, na etapa 10 do iPhone (linha 104, jogar_com_toques "$gid" "$secs_t"), guardar rc=$? . Se rc for diferente de 0, escrever : > $RUN/jogo-sem-log e a linha do ~/snx-lab/iphone/runs/.parou no relatorio (erro), e fazer pausa; return antes de ler o game.log. Nao mexer em lib/historico.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-333
+  - categoria: iOS
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
+  - prioridade: alta
+  - auditoria: 2026-11-10, etapas/jogo.sh:104 ignora o rc, e lib/jogar.sh:845-846 devolve 1 depois da run quando o JIT nao ligou, com game.log presente, que o veredito.py julgaria como resultado do patch.
