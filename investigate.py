@@ -9,7 +9,7 @@
 #      comes from, and says which values of this run it would need to know to choose among them.
 #   3. (no model) checks that each address that the model cites is in the disassembly.
 # Writes RUN_DIR/disasm.txt and RUN_DIR/investigacao.json. Needs llvm-objdump and llvm-objcopy on PATH.
-import json, os, re, subprocess, sys, urllib.error, urllib.request
+import json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
 
 model, run, src, work = sys.argv[1:5]
 MAX_LINES = 260  # disassembly lines per function
@@ -31,7 +31,12 @@ SKIP = re.compile(r"^(sdk|rtld|main)$|nn::diag::|Abort", re.I)
 
 env = dict(os.environ, SNX_SCARLETNX=os.path.join(src, "build/macos/scarletnx"))
 env["PATH"] = "/opt/homebrew/opt/llvm/bin:" + env.get("PATH", "")
+# without llvm-objdump every call of tools/disasm.py fails, and the failure looked like one of the runtime
+if shutil.which("llvm-objdump", path=env["PATH"]) is None:
+    print("llvm-objdump is not on PATH (%s): tools/disasm.py cannot run" % env["PATH"])
+    sys.exit(2)
 texts, names = [], []
+calls = []  # return code, stdout lines and the last 2 stderr lines of each call of tools/disasm.py
 for f in frames:
     sym = f.get("symbol") or {}
     name = sym.get("demangled") or ""
@@ -40,6 +45,8 @@ for f in frames:
     r = subprocess.run([sys.executable, "-I", os.path.join(src, "tools/disasm.py"), work, name], cwd=src, env=env,
                        capture_output=True, text=True)
     lines = [re.sub(r" \(.*is past MAX_DISTANCE\)", "", l) for l in r.stdout.splitlines()]
+    calls.append({"name": name, "rc": r.returncode, "lines": len(lines),
+                  "stderr": r.stderr.strip().splitlines()[-2:]})
     if len(lines) < 3:
         continue
     names.append(name)
@@ -121,6 +128,12 @@ except Exception as e:  # the names help, but the investigation runs without the
 open(os.path.join(run, "disasm.txt"), "w").write(disasm)
 print("%d functions disassembled: %s" % (len(names), "; ".join(names)), flush=True)
 if not texts:
+    # tools/disasm.py itself failed (a return code, or only an error and no code): that is not a failure of the runtime
+    if calls and (any(c["rc"] != 0 for c in calls) or all(c["lines"] < 3 and c["stderr"] for c in calls)):
+        for c in calls:
+            print("tools/disasm.py %s: rc %d, stderr: %s" % (c["name"], c["rc"], " | ".join(c["stderr"]) or "none"))
+        print("tools/disasm.py failed: investigacao.json is not written")
+        sys.exit(2)
     # a failure of the host (a thread that could not start, the address space) has no frames of the game. In
     # 2026-10-31 this exit stopped the iPhone round at step 5. Now the round goes on to the measure and the patch
     json.dump({"conditions": [], "values_needed": [], "functions": [],
