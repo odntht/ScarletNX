@@ -2984,3 +2984,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, base_main.sh:135 ainda tem um w fixo para todas as passadas; a mudanca antiga usa ${ACUM/...} sem valor padrao, o que quebra o caso base-confere quando ACUM esta vazio.
+- **M327**, feita (commit 543b68d, pelo pipeline): scan_da_base tem duas definicoes e e chamada duas vezes seguidas
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/historico.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#1
+  - mudanca: Apagar a primeira definicao de scan_da_base e o comentario dela (lib/historico.sh:474-490, a que grava em RODADAS/.scan), porque a segunda (historico.sh:491-508, a que grava bin/snx-logscan-base) e a que vale. Apagar a segunda chamada solta em etapas/auto.sh:102 e trocar no aviso da linha 101 o caminho .scan/build.txt por scan-base.txt (RODADAS).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-327
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/historico.sh:478 e :494 definem scan_da_base duas vezes e etapas/auto.sh:101-102 chama duas vezes seguidas; os numeros de linha da entrada estao velhos.
