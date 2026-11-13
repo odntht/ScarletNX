@@ -896,18 +896,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: baixa
   - auditoria: 2026-11-10, critic.py:123,241 (timeout=600), memoria_mac.py:18-21 e analista-plano.sh ainda tem limites proprios, mas oc.py nao tem constantes de orcamento (a M662 que cria essas constantes segue aberta), entao so da para rodar depois dela.
   - tentativas: 2 (a ultima: o modelo precisa de: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_, M956 aberta)
-- **M666**, aberta: review_patch.py e validate_step.py usam as constantes de tempo de oc.py
-  - data: 2026-11-10
-  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
-  - arquivo: review_patch.py, validate_step.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
-  - mudanca: Trocar um limite de tempo proprio pelas constantes de oc.py. O relatorio nao da a linha: se nao houver limite proprio, nada muda. Depende da entrada de oc.py e gen_patch.py da M358.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
-  - chave: sessao:egm-358-666
-  - categoria: Script
-  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
-  - prioridade: baixa
-  - auditoria: 2026-11-10, oc.py nao tem constantes de tempo para importar (oc.py:19-104 so tem listas de modelos e padroes); review_patch.py:188 e validate_step.py:227 tem cada um seu timeout. A entrada depende da M358, que foi trocada por M658-M692 (commit 5842c89)
 - **M667**, aberta: ultima_run e resume_log ficam uma vez so em lib/historico.sh
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
@@ -3233,4 +3221,22 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar a função que gera a mensagem de parada para incluir o identificador `AUTORUN_TRANSFER_FAILED` quando a causa for a falha de cópia, permitindo que scripts posteriores tratem esse caso de forma diferenciada (ex.: tentar reboot ou mudar de plataforma).
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:usar um código de erro específico (ex.: autorun_transfer_failed) na me
+  - categoria: Script
+- **M957**, aberta: Abort a rodada imediatamente quando o planejador, após revisão, devolve zero lugares acionáveis, registrando a causa no relatório.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024647 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-13_024647/relatorio.md:13
+  - mudanca: Adicionar ao final de `plan.py` uma verificação que, se a lista de lugares retornada estiver vazia, escreva no relatório uma mensagem de parada e encerre a rodada com status PAROU, evitando execução de investigação, probes e geradores inúteis.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abort a rodada imediatamente quando o planejador, após revisão, devolv
+  - categoria: Script
+- **M958**, aberta: Limitar o número total de chamadas de geradores (incluindo todas as variantes de temperatura) por rodada a um teto configurável, interrompendo os demais geradores quando o limite é atingido.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024647 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-13_024647/relatorio.md:38
+  - mudanca: Adicionar ao fluxo de `decidir.py` uma contagem global de chamadas de geradores; ao atingir o limite (ex.: 12 chamadas por rodada) registrar no relatório que o limite foi alcançado e pular a execução dos geradores restantes, passando direto para a próxima fase ou encerramento da rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número total de chamadas de geradores (incluindo todas as va
   - categoria: Script

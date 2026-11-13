@@ -3359,3 +3359,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: baixa
   - auditoria: 2026-11-10, write_test.py:96 tem timeout=900 proprio e write_probe.py nao tem limite; oc.py ainda nao tem as constantes de orcamento (so o budget de ask_fora em oc.py:376), que a M662 cria, entao depende da M662.
+- **M666**, feita (commit 4cc4fe5, pelo pipeline): review_patch.py e validate_step.py usam as constantes de tempo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, review_patch.py, validate_step.py (antes: review_patch.py, validate_step.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Trocar um limite de tempo proprio pelas constantes de oc.py. O relatorio nao da a linha: se nao houver limite proprio, nada muda. Depende da entrada de oc.py e gen_patch.py da M358.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-666
+  - categoria: Script
+  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, oc.py nao tem constantes de tempo para importar (oc.py:19-104 so tem listas de modelos e padroes); review_patch.py:188 e validate_step.py:227 tem cada um seu timeout. A entrada depende da M358, que foi trocada por M658-M692 (commit 5842c89)
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 48 caso(s) com diferenca (revisor))
