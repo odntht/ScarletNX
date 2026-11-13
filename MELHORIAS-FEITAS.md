@@ -3242,3 +3242,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
   - prioridade: media
   - auditoria: 2026-11-10, oc.py:215-222 so mata o grupo no except BaseException, e um SIGTERM sem tratador no Python mata o processo sem rodar o except, entao o opencode em outra sessao fica com PPID 1.
+- **M638**, feita (commit b375cdf, pelo pipeline): A checagem do limite por minuto do Groq deve contar tokens, e nao palavras, porque gpt-oss-120b e qwen3.8-27b receberam prompts de 8576 e 8992 tokens e recusaram.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: oc.py (antes: oc.py:197-204)
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err:1-2; oc.py:259-266
+  - mudanca: Em oc.py:259-266 (ask, modelo groq/) estimar tokens com len(prompt)/3.5 em vez de len(prompt.split()), e usar o limite do modelo: 7000 para groq/qwen/qwen3.8-27b, 8000 para groq/openai/gpt-oss-120b, e nao 8000 para todos.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a checagem do limite por minuto do groq deve contar tokens
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, oc.py:262-264 conta palavras (est = len(prompt.split())) e compara com 8000 fixo; o campo arquivo 'oc.py:197-204' tem faixa de linhas e aponta para outro trecho (ordena).
