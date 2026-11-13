@@ -3068,3 +3068,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: memoria_mac.py linha 173: usa a variável `loaded` antes de ser definida. A verificação `if not loaded and usada() < PISO:` ocorre antes do loop while, onde `loaded` seri)
   - prioridade: media
   - auditoria: 2026-11-10, memoria_mac.py:182-196 amostra JANELA segundos antes de qualquer decisao e :199 chama modelo(name) fora do try; a tentativa anterior usou loaded antes de ele existir.
+- **M351**, feita (commit 5f2ae83, pelo pipeline): classify.py descarta evidencia certa que tem aspas ou barra invertida
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#9
+  - mudanca: Em classify.py mover strings() (hoje dentro de rule_gpu_oom, linha 72) para o nivel do modulo. Na linha ~355 trocar known = json.dumps(compact(scan)) por known = '\n'.join(strings(compact(scan))) e manter o filtro e.strip().strip('"') in known, que assim acha evidencia com aspas ou barra invertida (o json.dumps escapa as duas).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-351
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: classify.py line 348 - backslashes in evidence are not handled. The entry says evidence with quotes OR backslashes is discarded. The change fixes quotes by removing json)
+  - prioridade: media
+  - auditoria: 2026-11-10, classify.py:355-356 procura a evidencia dentro do json.dumps, que escapa aspas e barras, entao descarta evidencia certa; a revisao reclamou da barra invertida sem ver que o texto juntado nao escapa.
