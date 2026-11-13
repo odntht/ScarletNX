@@ -941,12 +941,12 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
 cat > "$OUT/fps-args.esperado" <<'EOF'
 == Switch 1, fps
 wait_machine_free
-args: --stats=2 --fps_limit=60 --resolution=1
+args: --stats=2 --fps_limit=60 --vsync=0 --resolution=1
 == Switch 1, aviso
 args: --stats=2 --fps_limit=15 --shot_every=15
 == Switch 2, fps
 wait_machine_free
-args: --stats=2 --resolution=1 --fps_limit=60 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1
+args: --stats=2 --vsync=0 --resolution=1 --fps_limit=60 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1
 == Switch 2, aviso
 args: --stats=2 --fps_limit=15 --resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1 --shot_every=15
 == ios_fps 30 title-id-B 1: rc 0
@@ -960,11 +960,15 @@ script=1000:1
 resolution=1
 [Performance]
 fps_limit=30
+[Graphics]
+vsync=0
 -- Documents/.../title-id-B.ini
 [Performance]
 fps_limit=30
 [Graphics]
 resolution=1
+[Graphics]
+vsync=0
 == ios_fps 30 title-id-D 1: rc 0
 -- Library/.../settings.ini
 [Graphics]
@@ -986,6 +990,8 @@ shadows=0
 anisotropy=0
 [Debug]
 log=2
+[Graphics]
+vsync=0
 -- Documents/.../title-id-D.ini
 [Performance]
 fps_limit=30
@@ -1001,6 +1007,8 @@ anisotropy=0
 log=2
 [Graphics]
 resolution=1
+[Graphics]
+vsync=0
 copias de antes: sim
 INVALIDA: a run jogo-com-patch.log rodou com resolution=0.25, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)
 IGUAL: 30 fps para 30 fps (menos de 5%)
@@ -1064,7 +1072,7 @@ printf '%s\n' "MELHOROU: 12 para 4 quedas (a mediana de 3 runs), media de 50 par
     "MUDOU: 12 para 4 quedas (a mediana de 3 runs), media de 50 para 45 fps" \
     "IGUAL: 50 fps para 50 fps (menos de 5%)" \
     "INVALIDA: a run fps-base-2.log rodou com resolution=0.5, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)" \
-    "mediana: 7, 2, []" "piso: 45" "piso: 25" "piso: 50" > "$OUT/veredito-quedas.esperado"
+    "mediana: 7, 2, []" "piso: 60" "piso: 60" "piso: 50" > "$OUT/veredito-quedas.esperado"
 compara veredito-quedas "$OUT/veredito-quedas.txt" "$OUT/veredito-quedas.esperado" || falhas=$((falhas + 1))
 # o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
 casos=$((casos + 1))

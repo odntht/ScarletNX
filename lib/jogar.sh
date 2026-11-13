@@ -236,20 +236,21 @@ jogar_mac() {
     # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
     # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
     # nao ha o que medir (Fernando, 2026-11-01)
-    # o objetivo fps: --fps_limit=0 vira o teto do alvo, SNX_FPS_ALVO (60 no Mac, testar-macos.sh), tambem no Switch 1.
+    # o objetivo fps: --fps_limit=0 vira o teto do alvo, SNX_FPS_ALVO (120, testar-macos.sh), e --vsync=0, para a tela de
+    # 60 Hz nao ser o teto (Fernando, 2026-11-13), tambem no Switch 1.
     # Sem SNX_FPS_ALVO, o Switch 1 roda sem limite, como antes (plano explora-60fps 1.2, Fernando, 2026-11-13)
     local fpsrun="" lim
     case " $* " in *" --fps_limit=0 "*) fpsrun=1 ;; esac
     if [ -n "$fpsrun" ] && ! is_sw2 "$gid" && [ -n "${SNX_FPS_ALVO:-}" ]; then
         local s1=()
         lim=$SNX_FPS_ALVO
-        for a in "$@"; do case $a in --fps_limit=0) s1+=("--fps_limit=$lim") ;; *) s1+=("$a") ;; esac; done
+        for a in "$@"; do case $a in --fps_limit=0) s1+=("--fps_limit=$lim" --vsync=0) ;; *) s1+=("$a") ;; esac; done
         set -- "${s1[@]}"
     fi
     if is_sw2 "$gid"; then
         local sw2=() fixos=()
         lim=15
-        for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-30} ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
+        for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-120} sw2+=(--vsync=0) ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
         # a key that the caller gives (a theory variant, docked=1) wins over the same key of SW2_ARGS (2026-11-06)
         # memory_fit_mode=1 (Off), as on the iPhone (ios_fps): with Auto the game sees only what the Mac has free. On
         # 2026-11-11 step 9 ran after a 17 min build with the local models loaded, the game got 6011 MiB, not 10240,
@@ -457,12 +458,12 @@ fps_quedas() {
         }
         END { if (n) print tot + 0 }' "$1" 2>/dev/null
 }
-# fps_piso ID: o piso do fps (plano explora-60fps): 45 fps nos alvos do Mac, 25 nos do iPhone. fps-alvo/<id>-<alvo>.txt
+# fps_piso ID: o piso do fps: 60 fps nos alvos do Mac e do iPhone. A meta e 120, e uma queda abaixo de 60 conta (Fernando, 2026-11-13; antes 45 e 25). fps-alvo/<id>-<alvo>.txt
 # (um numero) da outro piso a um jogo
 fps_piso() {
     local p=""
     [ -s "$HERE/fps-alvo/$1-$TARGET.txt" ] && p=$(grep -m1 -oE '^[0-9]+(\.[0-9]+)?' "$HERE/fps-alvo/$1-$TARGET.txt")
-    printf '%s\n' "${p:-$([ "$TARGET" = ios ] && echo 25 || echo 45)}"
+    printf '%s\n' "${p:-60}"
 }
 # mediana N...: a mediana dos numeros (o do meio, o menor dos dois do meio), ou vazio sem numero
 mediana() { printf '%s\n' "$@" | grep -E '^[0-9.]+$' | sort -n | awk '{a[NR] = $1} END {if (NR) print a[int((NR + 1) / 2)]}'; }
@@ -497,13 +498,13 @@ fps_runs() {
 fps_jogo() {
     local sem=1 passo=10 shot=()
     if [ "${3:-}" = imagem ]; then
-        sem="" passo=1 shot=(--shot_every="${SNX_FPS_ALVO:-60}")
+        sem="" passo=1 shot=(--shot_every="${SNX_FPS_ALVO:-120}")
     fi
     if [ "$TARGET" = ios ]; then
         local vazio
         vazio=$(mktemp); phone_put "$vazio" "Library/scarletnx/state/recompiled/$1/$1.log" || :; rm -f "$vazio"
         wait_machine_free; antes_de_pesar "o jogo"
-        SNX_SEM_CAPTURAS=$sem SNX_IOS_SHOT_S=$passo SNX_IOS_FPS=${SNX_FPS_ALVO:-30} SNX_IOS_RES=1 SNX_JOGA=${SNX_JOGA:-1} \
+        SNX_SEM_CAPTURAS=$sem SNX_IOS_SHOT_S=$passo SNX_IOS_FPS=${SNX_FPS_ALVO:-120} SNX_IOS_RES=1 SNX_JOGA=${SNX_JOGA:-1} \
             jogar_com_toques "$1" 600
     else
         SNX_SEM_CAPTURAS=$sem SNX_JOGA=${SNX_JOGA:-1} jogar_local "$1" 600 "$2" --fps_limit=0 --resolution=1 ${shot[@]+"${shot[@]}"}
@@ -598,7 +599,8 @@ ios_fps() {
         done
         jogo_ok=""
     fi
-    [ -n "$res" ] && sw2kv+=("Graphics.resolution=$res")
+    # com a resolution do objetivo fps, vsync=0: com ela, a tela de 60 Hz seria o teto, e a meta e 120 (2026-11-13)
+    [ -n "$res" ] && sw2kv+=("Graphics.resolution=$res" "Graphics.vsync=0")
     tmp=$(mktemp -d)
     mkdir -p "$HOME/snx-lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
@@ -614,8 +616,8 @@ ios_fps() {
             sec=${kv%%.*} kv=${kv#*.} k=${kv%%=*} v=${kv#*=}
             # o settings.ini global fica como esta: ele vale tambem para o Switch 1, e uma chave do Switch 2 la mudaria
             # as passadas dele (revisao EGM do pipeline, 2026-11-06). So o aviso, porque ele vence o ini do jogo
-            # A resolution pedida e a excecao: ela sai do global, e o padrao do runtime (1) vale
-            if [ "$remoto" = Library/scarletnx/config/settings.ini ] && [ "$k" = resolution ] && [ -n "$res" ]; then
+            # A resolution e o vsync pedidos sao a excecao: eles saem do global, e o ini do jogo vale
+            if [ "$remoto" = Library/scarletnx/config/settings.ini ] && { [ "$k" = resolution ] || [ "$k" = vsync ]; } && [ -n "$res" ]; then
                 sed -i '' -E "/^[[:space:]]*resolution[[:space:]]*=/d" "$tmp/ini"
             elif [ "$remoto" = Library/scarletnx/config/settings.ini ]; then
                 grep -qE "^[[:space:]]*$k[[:space:]]*=" "$tmp/ini" &&

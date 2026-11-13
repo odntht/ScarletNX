@@ -7,9 +7,9 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
-# o teto do objetivo fps nos alvos do Mac (plano explora-60fps, Fernando, 2026-11-13): 60 fps. jogar_mac troca o
+# o teto do objetivo fps nos alvos do Mac: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 60). jogar_mac troca o
 # --fps_limit=0 dele por este numero
-export SNX_FPS_ALVO=${SNX_FPS_ALVO:-60}
+export SNX_FPS_ALVO=${SNX_FPS_ALVO:-120}
 # so uma passada por vez de cada alvo: ela acha a rodada pela pasta mais nova das rodadas dela. Uma passada so de jogos de
 # Switch 2 (a opcao 5 do menu) tem o lock, o home-sw2 e as rodadas dela, e roda junto com a do macOS (Fernando, 2026-11-05)
 LK=lock suf=""

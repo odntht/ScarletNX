@@ -63,7 +63,7 @@ The round stops when:
 - no opencode model could review an approved patch (the patch stays in `PATCHES.md`, with no review)
 
 The iPhone must be unlocked, on Wi-Fi, with LocalDevVPN on and no iOS alert on the screen. An iOS alert (for example "Apple Account Sign In Requested") stops the JIT tap, and only the user can answer it.
-Switch 2 (`SNX_SW2=1`) uses its own base (`wt-switch2`, branch `switch2/game-B-boot`), the hints of `dicas/switch2.md` (`SNX_DICAS`) and a goal of 30 fps (`SNX_FPS_ALVO`).
+Switch 2 (`SNX_SW2=1`) uses its own base (`wt-switch2`, branch `switch2/game-B-boot`), the hints of `dicas/switch2.md` (`SNX_DICAS`) and a goal of 120 fps at resolution 1 (`SNX_FPS_ALVO`), the same goal as Switch 1 on the Mac and the iPhone.
 
 ## The open issues (menu option 8)
 
