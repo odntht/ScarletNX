@@ -410,12 +410,13 @@ git -C "$HERE" worktree add -q --detach "$OUT/nd/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
 {   for i in 1 2; do SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 900; done
     grep -c 'need:M900' "$OUT/nd/MELHORIAS.md"; grep -E '^- \*\*M9|prioridade' "$OUT/nd/MELHORIAS.md"
+    grep -E '^- \*\*M9' "$OUT/nd/MELHORIAS-DECIDIR.md"   # 2 tries: M900 waits for Fernando (para_decidir)
     python3 -I "$HERE/porta_probes.py" --self-test | tail -1; } > "$OUT/aplica-need.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/nd/wt"
 printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree (M901)" \
     "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree" "1" \
-    "- **M900**, aberta: a ideia de teste" "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
-    "  - prioridade: alta" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
+    "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
+    "  - prioridade: alta" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
 # 2026-11-11: a run que nao testou o patch e INVALIDA (veredito.py), e as linhas probe: viram fatos (probe_facts.py)
 casos=$((casos + 1))
@@ -1195,15 +1196,15 @@ printf -- '--- a/a.sh\n+++ b/a.sh\n@@ -1 +1 @@\n-echo a\n+echo a novo\n' > "$lw/
     g checkout -q -- a.sh
     echo "main: $(g log --format=%s | tr '\n' ' ')"
     grep -E '^(- |  - )' "$lw/main/MELHORIAS.md"
+    grep -E '^- ' "$lw/main/MELHORIAS-DECIDIR.md"   # 2 tries: M901 waits for Fernando (para_decidir)
 ) > "$OUT/worker.txt" 2>&1
 printf '%s\n' "1 M900 a.sh: aplica_melhoria: M900: o main tem mudancas sem commit em a.sh, fica para outra passada" \
     "pulada: M900, fica para outra passada" \
     "1 M901 b.sh: aplica_melhoria: M901: desfeito, o patch muda arquivos fora da entrada (a.sh)" \
     "2 M901 b.sh: aplica_melhoria: M901: desfeito, o patch muda arquivos fora da entrada (a.sh)" \
     "fim: aplica_melhoria: nenhuma entrada aberta para o pipeline" "main: base " \
-    "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M901**, aberta: b" "  - arquivo: b.sh" \
-    "  - tentativas: 2 (a ultima: o patch muda arquivos fora da entrada (a.sh))" "- **M902**, aberta: c" "  - arquivo: b.sh" \
-    "  - categoria: iOS" > "$OUT/worker.esperado"
+    "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M902**, aberta: c" "  - arquivo: b.sh" \
+    "  - categoria: iOS" "- **M901**, aberta: decidir (2 tentativas): b" > "$OUT/worker.esperado"
 compara worker "$OUT/worker.txt" "$OUT/worker.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"

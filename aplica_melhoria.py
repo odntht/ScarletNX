@@ -231,8 +231,38 @@ def commit_lista(msg):
     git("commit", "-q", "-m", msg, "--", *a, d=MAIN)
 
 
+def travados(e):
+    """The files of the entry that only Fernando opens: a GATE file with no decisao, and this file."""
+    nomes = [f for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", e.get("arquivo", ""))) if f]
+    return [f for f in dict.fromkeys(nomes) if os.path.basename(f) == "aplica_melhoria.py" or (f in GATE and not e.get("decisao"))]
+
+
+def para_decidir(e, note):
+    """Fernando, 2026-11-13: an entry that needs him goes to MELHORIAS-DECIDIR.md (decidir.py), and does not wait as an
+    open entry with its tries. -> the reason, or "". note is the new tentativas field, or None (no try)."""
+    if e["ideia"].lower().startswith("decidir"):
+        return ""
+    tent = note if note is not None else e.get("tentativas", "")
+    gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= MAX_TRIES
+    t = travados(e)
+    if t and (note is not None or gastas or not files_of(e)):
+        return "toca " + " e ".join(t)
+    if "da trava" in tent or "decisao:" in tent:
+        return "pede uma decisao"
+    return "%d tentativas" % MAX_TRIES if gastas else ""
+
+
+assert para_decidir({"ideia": "x", "arquivo": "veredito.py"}, "1 (a ultima: y)") == "toca veredito.py"
+assert para_decidir({"ideia": "x", "arquivo": "veredito.py", "decisao": "z"}, "1 (a ultima: y)") == ""
+assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: y)") == "2 tentativas"
+assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "1 (a ultima: y)") == ""
+assert para_decidir({"ideia": "decidir: x", "arquivo": "veredito.py"}, "2 (a ultima: y)") == ""
+assert para_decidir({"ideia": "x", "arquivo": "oc.py", "tentativas": "2 (a ultima: y)"}, None) == "2 tentativas"
+
+
 def mark(lines, e, state, note):
-    """Set the state of the entry, or its count of tries with the reason."""
+    """Set the state of the entry, or its count of tries with the reason. An entry that needs Fernando gets the head
+    "decidir (reason):", and arquiva moves it to MELHORIAS-DECIDIR.md (para_decidir)."""
     n = e["at"]
     if state:
         lines[n] = re.sub(r"\*\*, aberta(.*?): ", "**, %s (%s): " % (state, note), lines[n], count=1)
@@ -241,9 +271,13 @@ def mark(lines, e, state, note):
     while k < len(lines) and lines[k].startswith("  - "):
         if lines[k].startswith("  - tentativas: "):
             lines[k] = "  - tentativas: %s" % note
-            return
+            break
         k += 1
-    lines.insert(k, "  - tentativas: %s" % note)
+    else:
+        lines.insert(k, "  - tentativas: %s" % note)
+    porque = para_decidir(e, note)
+    if porque:
+        lines[n] = re.sub(r"\*\*, aberta: ", "**, aberta: decidir (%s): " % porque, lines[n], count=1)
 
 
 def write(lines):
@@ -578,6 +612,8 @@ def save(eid, state, note, ideia=None):
         if e:
             mark(lines, e, state, note)
             write(lines)
+            if not state:
+                arquiva_melhorias.arquiva(md, travado=True)   # an entry that went to decidir (mark): MELHORIAS-DECIDIR.md
 
 
 def main():
@@ -594,6 +630,15 @@ def main():
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")
+        # an open entry with only files that Fernando opens is never picked: it goes to decidir now (para_decidir)
+        travadas = [x for x in parse(lines) if x["estado"] == "aberta" and para_decidir(x, None)]
+        if travadas and not only_pick:
+            for x in travadas:
+                lines[x["at"]] = re.sub(r"\*\*, aberta: ", "**, aberta: decidir (%s): " % para_decidir(x, None), lines[x["at"]], count=1)
+                print("aplica_melhoria: M%03d vai para o Decidir melhorias (%s)" % (x["id"], para_decidir(x, None)))
+            write(lines)
+            arquiva_melhorias.arquiva(md, travado=True)
+            lines = open(md, encoding="utf-8").read().split("\n")
         e, tries = pick(parse(lines))   # under the lock of the list: the pick and the claim of a worker are atomic
     if not e:
         print("aplica_melhoria: nenhuma entrada aberta para o pipeline")

@@ -100,7 +100,8 @@ def escolhe(md, mid, k):
         if b is None:
             sys.exit("decidir: %s nao esta em %s" % (mid, arquivo(md)))
         ops = [l[len("  - opcao: "):] for l in b if l.startswith("  - opcao: ")]
-        resto = [l for l in b[1:] if not l.startswith("  - opcao: ")]
+        # a decision starts the tries again (Fernando, 2026-11-13): the old count stays as history, out of "tentativas:"
+        resto = [l.replace("  - tentativas: ", "  - tentativas antes da decisao: ", 1) for l in b[1:] if not l.startswith("  - opcao: ")]
         m = HEAD.match(b[0])
         ideia = m.group(2) if m else b[0]
         if k == "descartar":
