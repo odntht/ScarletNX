@@ -1166,6 +1166,12 @@ for _m, _dt in _diag:
 open(os.path.join(run, "relatorio.md"), "a", encoding="utf-8").write(
     "Planejador: %d arquivos de código enviados (%s), prompt ~%d tokens\n" % (
         len(_diag_files), ", ".join(_diag_files), _diag_tokens))
+# a plan with no step and no hypothesis is no plan: no plano.json, and a failure. etapa_plano (etapas/analista-plano.sh)
+# stops on any exit that is not 0, and etapas/auto.sh stops with PAROU when no plano.json is new. Exit 1, not 3: the
+# rounds of etapas/auto.sh use 3 for "the next warning". A warning that the planner calls expected keeps its own path
+if not plan.get("steps") and not str(plan.get("hypothesis") or "").strip() and not EXPECTED:
+    print("plano sem passos e sem hipotese", flush=True)
+    sys.exit(1)
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
 # plano-4c-objecoes.md: each objection of 4v and the answer of this plan, for the 4v2 reviewer (validate_step.py). A
