@@ -3080,3 +3080,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: classify.py line 348 - backslashes in evidence are not handled. The entry says evidence with quotes OR backslashes is discarded. The change fixes quotes by removing json)
   - prioridade: media
   - auditoria: 2026-11-10, classify.py:355-356 procura a evidencia dentro do json.dumps, que escapa aspas e barras, entao descarta evidencia certa; a revisao reclamou da barra invertida sem ver que o texto juntado nao escapa.
+- **M352**, feita (commit 505658d, pelo pipeline): investigate.py diz que a falha e do runtime quando o disasm.py falha
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: investigate.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#1
+  - mudanca: Em investigate.py, no laco que roda tools/disasm.py (subprocess.run perto da linha 37), guardar returncode e as 2 ultimas linhas de stderr de cada chamada numa lista. No bloco if not texts (linha ~121), antes de gravar investigacao.json vazio: se alguma chamada teve rc diferente de 0, ou todas deram stdout com menos de 3 linhas e stderr nao vazio, imprimir o stderr e sair com 2 em vez de dizer que a falha e do runtime. Antes do laco, se shutil.which('llvm-objdump') (com o PATH ja ajustado em env) for None, sair com 2 e uma linha dizendo isso.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-352
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: investigate.py line ~133 — The check `failed_calls = [e for e in disasm_errors if e["rc"] != 0]` only catches non-zero return codes. If disasm.py returns rc=0 but produc)
+  - prioridade: media
+  - auditoria: 2026-11-10, investigate.py:37-41 ignora o rc e o stderr do disasm.py e o bloco da linha ~121 diz que a falha e do runtime sempre que nenhum texto veio.
