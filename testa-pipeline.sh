@@ -418,6 +418,30 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
     "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
     "  - prioridade: alta" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
+# 2026-11-13 (Fernando): uma entrada com mais de 3 arquivos vira partes de 1 a 3 arquivos, pela divisao do modelo. Sem uma
+# divisao que cubra todos os arquivos, uma entrada por arquivo
+casos=$((casos + 1))
+rm -rf "$OUT/dv"; mkdir -p "$OUT/dv"
+for l in a b; do printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" \
+    "  - arquivo: plan.py, critic.py, etapas/auto.sh, lib/jogar.sh" "  - mudanca: x" "  - chave: k900" > "$OUT/dv/$l.md"; done
+printf 'PART: plan.py, critic.py | a\nPART: etapas/auto.sh, lib/jogar.sh | b\n' > "$OUT/dv/boa.txt"
+printf 'PART: plan.py | a\n' > "$OUT/dv/ruim.txt"
+git -C "$HERE" worktree add -q --detach "$OUT/dv/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/dv/wt/"
+{   python3 -I "$OUT/dv/wt/aplica_melhoria.py" "$OUT/dv/a.md" --escolhe
+    SNX_MELHORIA_DIVISAO=$OUT/dv/boa.txt python3 -I "$OUT/dv/wt/aplica_melhoria.py" "$OUT/dv/a.md"
+    grep -E '^- |arquivo|parte:' "$OUT/dv/a.md"
+    SNX_MELHORIA_DIVISAO=$OUT/dv/ruim.txt python3 -I "$OUT/dv/wt/aplica_melhoria.py" "$OUT/dv/b.md" --id 900 2>/dev/null
+    grep -c '^  - arquivo: [^,]*$' "$OUT/dv/b.md"; } > "$OUT/aplica-divide.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/dv/wt"
+printf '%s\n' "M900 plan.py critic.py etapas/auto.sh lib/jogar.sh" \
+    "aplica_melhoria: M900 dividida em M901, M902 (mais de 3 arquivos, divisao de SNX_MELHORIA_DIVISAO)" \
+    "- **M901**, aberta: a ideia de teste (parte 1 de 2 da M900)" "  - arquivo: plan.py, critic.py" \
+    "  - parte: 1 de 2, junto com M902" "- **M902**, aberta: a ideia de teste (parte 2 de 2 da M900)" \
+    "  - arquivo: etapas/auto.sh, lib/jogar.sh" "  - parte: 2 de 2, junto com M901" \
+    "aplica_melhoria: M900 dividida em M901, M902, M903, M904 (mais de 3 arquivos, divisao de uma por arquivo)" "4" \
+    > "$OUT/aplica-divide.esperado"
+compara aplica-divide "$OUT/aplica-divide.txt" "$OUT/aplica-divide.esperado" || falhas=$((falhas + 1))
 # 2026-11-11: a run que nao testou o patch e INVALIDA (veredito.py), e as linhas probe: viram fatos (probe_facts.py)
 casos=$((casos + 1))
 rm -rf "$OUT/inv"; mkdir -p "$OUT/inv"

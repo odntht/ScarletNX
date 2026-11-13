@@ -7,6 +7,7 @@
 # --escolhe: print the entry that a run would take, and change nothing (for testa-pipeline.sh).
 # --categoria X: only the entries of category X (iOS, MacOS, SW2, Simulador, Mini, Script; categoria.py).
 # --id N: take entry MN (open, not a decision, with files), also after 2 tries (option 8 of the menu, 2026-11-06).
+# An entry with more than 3 files is split into entries of 1 to 3 files, and the run ends there (divide, 2026-11-13).
 # --pula N,N...: do not take these entries (melhorias-todas.sh: their files have changes of another session).
 # When the model answers that the change belongs in other files of the folder (MOVE:), the entry gets those files and
 # the model is asked again with them (M124). Before, 7 entries of 2026-11-06 were discarded for that reason.
@@ -147,6 +148,9 @@ def claim(files):
 def pick(entries):
     if only_id is not None:
         e = next((x for x in entries if x["id"] == only_id), None)
+        if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e) and too_big(e):
+            e["dividir"] = True   # main splits it (divide), with no claim: the split changes only the list
+            return e, 0
         if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e) and claim(files_of(e)):
             return e, int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         return None, 0
@@ -160,9 +164,9 @@ def pick(entries):
             continue
         tries = int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
-            if too_big(e):
-                print("aplica_melhoria: M%03d pulada: mais de 3 arquivos, divida a entrada" % e["id"], file=sys.stderr)
-                continue
+            if too_big(e):   # Fernando, 2026-11-13: the pipeline splits the entry itself (divide), not a person
+                e["dividir"] = True
+                return e, tries
             if not claim(files_of(e)):
                 print("aplica_melhoria: M%03d pulada: um arquivo esta com outro worker" % e["id"], file=sys.stderr)
                 continue
@@ -616,6 +620,84 @@ def save(eid, state, note, ideia=None):
                 arquiva_melhorias.arquiva(md, travado=True)   # an entry that went to decidir (mark): MELHORIAS-DECIDIR.md
 
 
+def parts_of(text, files):
+    """The lines "PART: path, path | change" of a split answer. -> [(files, change)]. Raises when the parts are fewer
+    than 2, when a part has no file or more than 3, or when a file of FILES is in no part."""
+    out = []
+    for l in text.split("\n"):
+        m = re.match(r"\s*PART:\s*(.*?)\s*\|\s*(.+)$", l)
+        if m:
+            fs = [f for f in valid_files(m.group(1), None) if f in files]
+            if not 1 <= len(fs) <= 3:
+                raise ValueError("a part with %d files of the entry: %s" % (len(fs), l[:120]))
+            out.append((fs, m.group(2).strip()))
+    sem = set(files) - {f for fs, _ in out for f in fs}
+    if len(out) < 2 or sem:
+        raise ValueError("%d parts, files in no part: %s" % (len(out), " ".join(sorted(sem))))
+    return out
+
+
+def divide(e):
+    """Fernando, 2026-11-13: an entry with more than 3 files becomes 2 or more entries of 1 to 3 files, and each one works
+    without the others. A model gives the parts (oc.em_cascata). With no answer that passes parts_of, one entry for each
+    file. Before, the entry waited for a person ("divida a entrada"), and M967 waited the whole night.
+    SNX_MELHORIA_DIVISAO: a file with the answer, in place of the model (testa-pipeline.sh). -> (parts, who)."""
+    files = gate_ok(e, valid_files(e.get("arquivo", ""), None))
+    if os.environ.get("SNX_MELHORIA_DIVISAO"):
+        text, who = open(os.environ["SNX_MELHORIA_DIVISAO"], encoding="utf-8").read(), "SNX_MELHORIA_DIVISAO"
+    else:
+        import oc
+        system = ("You split one entry of a list of changes to the scripts of a test pipeline. The entry names more files "
+                  "than one change can take. Split it into 2 or more parts. Each part changes 1 to 3 of the files of the "
+                  "entry. Each part must work and pass the tests without the other parts: keep a function and its "
+                  "callers in the same part. Each file of the entry goes into a part. Answer only with one line for "
+                  "each part, in this form:\nPART: path, path | the change of this part, in one sentence")
+        user = "The entry:\n%s\nfiles: %s\nevidence: %s\nchange: %s%s" % (
+            e["ideia"], ", ".join(files), e.get("evidencia", ""), e.get("mudanca", ""),
+            "\nThe approach that the owner chose: " + e["decisao"] if e.get("decisao") else "")
+        text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: parts_of(t, files),
+                                  claude_user=user + "\n\nRead the files with your tools before you split.",
+                                  tools="Read,Grep,Glob", cwd=HERE, dirs=TREES)
+    try:
+        return parts_of(text or "", files), who
+    except ValueError as ex:
+        print("# aplica_melhoria: sem divisao do modelo (%s), uma entrada por arquivo" % ex, file=sys.stderr)
+        return [([f], e.get("mudanca", "")) for f in files], "uma por arquivo"
+
+
+def split_entry(e, parts, who):
+    """The parts become open entries at the end of the list, and E becomes descartada. -> the new ids, or [] when E is
+    no longer open (a worker split it before)."""
+    with open(md + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        lines = open(md, encoding="utf-8").read().split("\n")
+        x = next((y for y in parse(lines) if y["id"] == e["id"] and y["ideia"] == e["ideia"] and y["estado"] == "aberta"), None)
+        if not x:
+            return []
+        campos = []   # the fields of E that each part keeps
+        k = x["at"] + 1
+        while k < len(lines) and lines[k].startswith("  - "):
+            if not lines[k].startswith(("  - arquivo: ", "  - mudanca: ", "  - tentativas: ", "  - chave: ")):
+                campos.append(lines[k])
+            k += 1
+        ids = [int(y) for p in [md] + arquiva_melhorias.caminhos(md) if os.path.exists(p)
+               for y in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
+        novos = list(range(max(ids or [0]) + 1, max(ids or [0]) + 1 + len(parts)))
+        mark(lines, x, "descartada", "dividida em %s pelo pipeline, mais de 3 arquivos, divisao de %s" % (
+            ", ".join("M%03d" % n for n in novos), who))
+        while lines and not lines[-1].strip():
+            lines.pop()
+        for i, (n, (fs, mud)) in enumerate(zip(novos, parts), 1):
+            outros = ", ".join("M%03d" % m for m in novos if m != n)
+            lines += ["- **M%03d**, aberta: %s (parte %d de %d da M%03d)" % (n, x["ideia"], i, len(parts), x["id"])] + campos + [
+                "  - arquivo: %s" % ", ".join(fs),
+                "  - mudanca: %s (a mudanca toda da M%03d: %s)" % (mud, x["id"], x.get("mudanca", "")),
+                "  - parte: %d de %d, junto com %s" % (i, len(parts), outros),
+                "  - chave: %s:parte%d" % (x.get("chave", "M%03d" % x["id"]), i)]
+        write(lines + [""])
+    return novos
+
+
 def main():
     global BASE
     os.makedirs(os.path.join(HERE, "testes"), exist_ok=True)
@@ -645,7 +727,16 @@ def main():
         return
     files = files_of(e)
     if only_pick:
-        print("M%03d %s" % (e["id"], " ".join(files)))
+        print("M%03d %s" % (e["id"], " ".join(gate_ok(e, valid_files(e.get("arquivo", ""), None)) if e.get("dividir") else files)))
+        return
+    if e.get("dividir"):
+        parts, who = divide(e)
+        with integra():
+            novos = split_entry(e, parts, who)
+            if novos:
+                commit_lista("melhorias: M%03d dividida em %d partes" % (e["id"], len(novos)))
+        print("aplica_melhoria: M%03d dividida em %s (mais de 3 arquivos, divisao de %s)" % (
+            e["id"], ", ".join("M%03d" % n for n in novos) or "nada, ja nao estava aberta", who))
         return
     if WORKER:   # the worktree of a worker starts each entry at the HEAD of the main tree
         BASE = git("rev-parse", "HEAD", d=MAIN).stdout.strip()
