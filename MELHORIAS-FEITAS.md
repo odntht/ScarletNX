@@ -3230,3 +3230,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:107. `patch_so_log` can call a patch that changes code "LOG only", so `testador_novo` (line 116) skips the new test for that patch. That skip remov)
   - prioridade: baixa
   - auditoria: 2026-11-10, etapas/patch-teste.sh:99-110 sempre chama write_test.py, e nao existe patch_so_log; um patch so de LOG gera teste novo que nao prova nada e ainda manda o gerador reescrever (8t).
+- **M637**, feita (commit c39d888, pelo pipeline): Uma chamada do opencode deve morrer com a etapa que a pediu, porque 10 chamadas a tokenharbor/deepseek-v4.1-flash ficaram vivas por ate 3 h com o PPID 1.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: oc.py (antes: oc.py (_run), e os scripts que matam o Python de uma etapa)
+  - evidencia: ps em 2026-11-09 09:47: 10 processos "opencode run --standalone ... deepseek-v4.1-flash:free" com PPID 1 e PGID igual ao PID, de 3 min a 3 h. Uma sessao do Claude Code os matou.
+  - mudanca: Somente em oc.py, na funcao _run (Popen com start_new_session na linha 215): antes do Popen instalar com signal.signal(SIGTERM, ...) um tratador que levanta SystemExit(143) (so quando threading.current_thread() e a main), para o except BaseException da linha 219 rodar o killpg; restaurar o tratador antigo no finally. Nao mexer nos scripts de shell.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:uma chamada do opencode deve morrer com a etapa que a pediu
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
+  - prioridade: media
+  - auditoria: 2026-11-10, oc.py:215-222 so mata o grupo no except BaseException, e um SIGTERM sem tratador no Python mata o processo sem rodar o except, entao o opencode em outra sessao fica com PPID 1.
