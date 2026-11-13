@@ -173,6 +173,16 @@ def vote(model):
     if not m:
         print("# %s: no verdict (%s)" % (model, text[-120:].replace("\n", " ")), file=sys.stderr)
         return None
+    # the prompt asks a RECUSA to quote the diff or the log. A RECUSA with no quote of 12 characters or more that is in
+    # the diff, the log or the source is no verdict, and the next model votes. Only backticks and double quotes:
+    # an apostrophe is not a quote mark
+    if m.group(1) == "RECUSA":
+        _ws = lambda s: " ".join(s.split())  # noqa: E731
+        seen = _ws("\n".join((diff, log_text, context)))
+        quotes = [_ws(a or b).lstrip("+- ") for a, b in re.findall(r'`([^`\n]{12,})`|"([^"\n]{12,})"', m.group(2))]
+        if not any(len(q) >= 12 and q in seen for q in quotes):
+            print("# %s: RECUSA with no quote of the diff, the log or the source, no verdict" % model, file=sys.stderr)
+            return None
     print("# %s: %s" % (model, m.group(1)), file=sys.stderr)
     return m.group(1), " ".join(m.group(2).split()).lstrip(".:;- ")[:400], model.split("/")[-1]
 
