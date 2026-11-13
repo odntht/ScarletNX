@@ -3253,3 +3253,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, oc.py:262-264 conta palavras (est = len(prompt.split())) e compara com 8000 fixo; o campo arquivo 'oc.py:197-204' tem faixa de linhas e aponta para outro trecho (ordena).
+- **M654**, feita (commit 41ee876, pelo pipeline): a documentacao ficou desatualizada: o comentario acima de diario_de lista o que o diario guarda de cada rodada, e agora o diario tambem guarda os lugares do plano no cabecalho da rodada
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M487)
+  - arquivo: lib/historico.sh
+  - evidencia: commit 5e94256, da M487
+  - mudanca: No comentario acima de diario_de (lib/historico.sh:368-371) acrescentar que cada rodada entra no diario com um cabecalho # rodada (alvo, base, rodada de feature) e a linha - plano desta rodada com os lugares do plano.json, e que a objecao aberta do 4v tambem entra (diario_junta, :409-432).
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M487:lib/historico.sh
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, o comentario em lib/historico.sh:368-371 ainda nao cita o cabecalho da rodada nem o plano que diario_junta (:419-424, commit 5e94256) grava; o texto da mudanca da entrada so repete o problema.
