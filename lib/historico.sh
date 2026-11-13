@@ -594,6 +594,22 @@ guarda_simbolos() {
     ls -t "$dir"/*.txt.gz 2>/dev/null | tail -n +21 | while read -r f; do rm -f "$f"; done
     return 0
 }
+# codigo_ios_abi: o codigo do jogo no iPhone tem de ser do SNX_ABI do app da base, ou o app sai antes do log ("The
+# recompiled code is from another ScarletNX version"). Em 2026-11-13 o pack era de 269ce0d21 (ABI 17), o app da
+# branch iphone era do 18, e o pre-voo parou sem log. Com outro ABI: recompile-ios.sh com o build de macOS da $TESTE
+# e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt
+codigo_ios_abi() {
+    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app
+    pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
+    from=$(cat "$pack/built-from.txt" 2>/dev/null)
+    abi_pack=$(git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h" 2>/dev/null | sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
+    abi_app=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0
+    aviso "O codigo de $g no iPhone e do ABI ${abi_pack:-desconhecido} e o app e do $abi_app: recompilando e enviando (4 a 60 min)"
+    SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null &&
+        "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null ||
+        { erro "O codigo de $g nao foi recompilado ou enviado para o ABI $abi_app."; return 1; }
+}
 instala_base_ios() {
     local src=$1 diff=$2 extra rc=0 hash
     echo desconhecido > "$RODADAS/.app-ios"   # o app do iPhone: base, teste ou desconhecido (os experimentos de ini)
@@ -637,6 +653,7 @@ instala_base_ios() {
     fi
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
+    [ $rc -eq 0 ] && [ -z "${SNX_IOS_SEM_JIT:-}" ] && { codigo_ios_abi >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1; }
     limpa_teste
     # o app instalado tem de ser o da arvore com os patches: o carimbo do commit leva -dirty
     # grep -c, nao -q: com pipefail, o -q fecha o pipe, o strings leva SIGPIPE, e um app certo dava "sem os patches"
