@@ -235,18 +235,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
   - prioridade: baixa
   - auditoria: 2026-11-10, base_main.sh:27-28 (atualiza_main) roda so cmake --build sem cmake --preset, e atualiza_macos (linhas 125-135) repete o corpo de atualiza_branch; a tentativa 2 falhou so no caso base-confere.
-- **M332**, aberta: A etapa 6 escolhe a probe pela posicao numa lista que o write_probe.py de outra passada pode mudar
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: etapas/auto.sh, etapas/medir.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F9
-  - mudanca: Em etapas/medir.sh, quando AUTO_PROBE (nome) existir, usar probe=$AUTO_PROBE e pular o menu; sem ela, o menu fica como esta. Em etapas/auto.sh linhas 609, 636 e 664, trocar AUTO_PICK=<indice> por AUTO_PROBE=<nome> (o nome da primeira probe de $probes, $nova e pcs-at). AUTO_PROBES nao muda.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-332
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh linha 452 e 480: A mudança remove a chamada `idx_probe` e passa o nome da probe diretamente. Se `etapa_medir` ou scripts downstream ainda esperam um ÍNDIC)
-  - prioridade: baixa
-  - auditoria: 2026-11-10, etapas/auto.sh:636 e 664 ainda usam idx_probe (lib/historico.sh:15), que conta os probes/*.patch na hora; a mudanca antiga nao dizia que AUTO_PROBES tem a probe antiga na frente, entao precisa de uma variavel nova com o nome.
 - **M333**, aberta: A etapa 10 ignora o codigo de saida do jogar_com_toques e da veredito ao log de uma falha do laboratorio
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3250,4 +3238,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar o valor padrão de SNX_GERADOR_LIMITE de 900 s para, por exemplo, 1800 s e expor um parâmetro de configuração que permita ajustar o limite por etapa; assim, modelos que precisam de mais tempo não gerarão "no answer" por timeout.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
+  - categoria: Script
+- **M920**, aberta: a documentacao ficou desatualizada: line 319 says that steps 6b and 6d pick their probe by its menu number with idx_probe. They now pick it by name with AUTO_PROBE.
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M332)
+  - arquivo: LICOES.md
+  - evidencia: commit 6e76e6d, da M332
+  - mudanca: line 319 says that steps 6b and 6d pick their probe by its menu number with idx_probe. They now pick it by name with AUTO_PROBE.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M332:LICOES.md
   - categoria: Script

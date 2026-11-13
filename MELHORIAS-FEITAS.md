@@ -3008,3 +3008,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: revisao: PROBLEM: in testar-prs.sh:34 the `macos` branch (and the `sim` branch at line 33) no longer calls `atualiza_main`. The change removes an older behavior. 1. **What the change removed.** Before the change, every TARGET except `ios` ran `atualiza_main`. That function fetches origin, reports how far wt-)
   - prioridade: media
   - auditoria: 2026-11-10, testar-prs.sh:36-38 so trata o ios; sim e macos seguem na wt-main e main=wt-main rev-parse, enquanto testar-issues.sh:48-49 ja usa atualiza_sim e atualiza_macos.
+- **M332**, feita (commit 6e76e6d, pelo pipeline): A etapa 6 escolhe a probe pela posicao numa lista que o write_probe.py de outra passada pode mudar
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, etapas/medir.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F9
+  - mudanca: Em etapas/medir.sh, quando AUTO_PROBE (nome) existir, usar probe=$AUTO_PROBE e pular o menu; sem ela, o menu fica como esta. Em etapas/auto.sh linhas 609, 636 e 664, trocar AUTO_PICK=<indice> por AUTO_PROBE=<nome> (o nome da primeira probe de $probes, $nova e pcs-at). AUTO_PROBES nao muda.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-332
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh linha 452 e 480: A mudança remove a chamada `idx_probe` e passa o nome da probe diretamente. Se `etapa_medir` ou scripts downstream ainda esperam um ÍNDIC)
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/auto.sh:636 e 664 ainda usam idx_probe (lib/historico.sh:15), que conta os probes/*.patch na hora; a mudanca antiga nao dizia que AUTO_PROBES tem a probe antiga na frente, entao precisa de uma variavel nova com o nome.
