@@ -25,7 +25,7 @@ menu() {
     for o in "$@"; do printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; i=$((i + 1)); done
     if [ -n "$AUTO" ]; then ESCOLHA=${AUTO_PICK:-1}; printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0; fi
     while true; do
-        parar_pausa; read -r -p "Escolha (1-$#): " ESCOLHA; parar_volta
+        parar_pausa; read -r -p "Escolha (1-$#): " ESCOLHA || { erro 'Sem entrada'; exit 2; }; parar_volta
         case $ESCOLHA in '' | *[!0-9]*) ;; *) [ "$ESCOLHA" -ge "${MENU_MIN:-1}" ] && [ "$ESCOLHA" -le $# ] && return 0 ;; esac
         erro "Opcao invalida."
     done
