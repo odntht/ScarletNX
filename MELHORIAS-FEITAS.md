@@ -3454,3 +3454,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, snx-etapas.sh:342 chama o script do loop so com SNX_ATE_CORRIGIR=1, e a chamada normal da linha 330 leva SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT e SNX_JOGA; a tentativa 2 falhou so no caso base-confere, que nao tem relacao com o snx-etapas.sh.
+- **M326**, feita (commit 7d3c50d, pelo pipeline): Sem pasta de run, o pre-voo do iPhone le ./game.log da pasta atual
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#11
+  - mudanca: Em etapas/auto.sh, logo depois da linha pv=$(ls -1dt ... | head -1) do pre-voo (linha 115), pôr: [ -n "$pv" ] || { aviso "Pre-voo, tentativa $tent: o jogo nao criou pasta de run"; continue; }. Assim ${pv}game.log nunca vira ./game.log.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-326
+  - categoria: iOS
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:115-122 usa ${pv}game.log sem conferir que pv nao e vazio; a tentativa 2 falhou so no caso base-confere (de ambiente).
