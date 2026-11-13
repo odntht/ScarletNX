@@ -3419,3 +3419,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - auditoria: 2026-11-10, a marca de log limpo so e posta no ramo sem_senha (lib/jogar.sh:616-620); os outros modos e os 4 phone_put de arquivo vazio (historico.sh:672, jogo.sh:88, medir.sh:185, auto.sh:220) nao trocam o log, como diz o comentario da linha 617, e a 
   - tentativas: 1 (a ultima: revisao: PROBLEM: o ramo com toques (driver de UI) de `jogar_com_toques` continua sem gravar a linha de marca no iPhone. Ele fica em `lib/jogar.sh:848-869`. O diff só mexe no ramo `mao` (`lib/jogar.sh:804-811`), e a entrada pede "mao e o modo com toques". O defeito que o outro revisor apontou é real. Conferi)
+- **M964**, feita (commit ef4cd88, pelo pipeline): O juiz da etapa 9 deve tratar "image wrong" e "image differs" como a mesma falha, porque a rodada 2026-11-13_010501 deu MUDOU entre as duas e a etapa 10 fez commit de um patch que nao corrige nada.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: veredito.py, etapas/jogo.sh
+  - evidencia: "auto: 9. qwen-3.8-max: MUDOU: antes image wrong: almost all white, com o patch image differs from the reference video". O commit 381b02125 ([vk] Fix image wrong) so tem 3 linhas LOG_LIMIT, e o revisor disse isso.
+  - mudanca: no juiz, as duas assinaturas de imagem (image wrong e image differs) sao a mesma familia, como a categoria IMAGE_WRONG do classify.py. MUDOU so quando a familia muda, ou quando a faixa de capturas ruins cai para menos da metade.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:o juiz deve tratar image wrong e image differs como a mesma falha
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao: o pipeline pode mudar o veredito.py para esta entrada (Fernando, 2026-11-13). A entrada e sobre o juiz.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: veredito.py:170 never matches a real run, so the change does nothing for the entry. `sa` and `sb` come from `signature or outcome` (line 33), which means they are the `signature` field. The scripts write signatures that differ from the bare strings in `IMG_FAMILY` (line 34): - `imagem.py:10)
