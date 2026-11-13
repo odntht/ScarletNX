@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# veredito.py RUN OBJ ALVO FPS_BEFORE FPS_AFTER [GAME_RUN_DIR]: the verdict of step 10 (MELHOROU, MUDOU, PIOROU, IGUAL),
+# veredito.py RUN OBJ ALVO FPS_BEFORE FPS_AFTER [GAME_RUN_DIR [DROPS_BEFORE DROPS_AFTER]]: the verdict of step 10 (MELHOROU, MUDOU, PIOROU, IGUAL),
 # from RUN/scan.json (the run without the patch) and RUN/jogo-com-patch.scan.json and .log (the run with it).
 # GAME_RUN_DIR is the folder of the run with the patch (~/snx-lab/iphone/runs/<data>-<id>), for its screenshots.
 # Prints the verdict on one line. Writes the shader counts and the brightness to RUN/tela.txt.
@@ -27,6 +27,8 @@ def say(s):
 
 r, obj, alvo, fa, fb = sys.argv[1:6]
 game_dir = sys.argv[6] if len(sys.argv) > 6 else ""
+# the fps goal (plan explora-60fps 1.4, 2026-11-13): the median drops of 3 runs on each side, the seconds under the floor
+qa, qb = (sys.argv[7:9] + ["", ""])[:2]
 a = json.load(open(os.path.join(r, "scan.json"))); b = json.load(open(os.path.join(r, "jogo-com-patch.scan.json")))
 sa, sb = a.get("signature") or a.get("outcome"), b.get("signature") or b.get("outcome")
 # the offset of a crash changes from run to run (three offsets in one function of the Mac's game-A, 2026-10-29): a crash
@@ -93,7 +95,9 @@ def invalid_reasons(r):
     out = []
     want = os.environ.get("SNX_RESOLUCAO")
     if want:
-        for lg in [os.path.join(r, "jogo-com-patch.log")] + [p for p in os.environ.get("SNX_LOGS_EXTRA", "").split() if p != "?"]:
+        import glob
+        for lg in [os.path.join(r, "jogo-com-patch.log")] + [p for p in os.environ.get("SNX_LOGS_EXTRA", "").split() if p != "?"] + \
+                sorted(glob.glob(os.path.join(r, "fps-base-[0-9].log"))):
             got = run_resolution(lg)
             if got is not None and abs(got - float(want)) > 1e-6:
                 out.append("a run %s rodou com resolution=%g, e o objetivo fps pede %s (o settings.ini global do iPhone "
@@ -148,6 +152,18 @@ elif obj == "fps":
         say("MELHOROU: %s fps para %s fps" % (fa, fb))
     elif curto:
         say("IGUAL: %s fps para %s fps" % (fa or "?", fb or "?"))
+    elif qa.isdigit() and qb.isdigit() and fa and fb:
+        # fewer drops is the goal, and the mean may fall by 2% at most. More drops is worse whatever the mean does
+        na, nb, ma, mb = int(qa), int(qb), float(fa), float(fb)
+        txt = "%d para %d quedas (a mediana de 3 runs), media de %s para %s fps" % (na, nb, fa, fb)
+        if nb < na and mb >= ma * 0.98:
+            say("MELHOROU: " + txt)
+        elif nb > na:
+            say("PIOROU: " + txt)
+        elif nb == na and abs(mb - ma) <= ma * 0.02:
+            say("IGUAL: " + txt)
+        else:
+            say("MUDOU: " + txt)
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
 elif sb == sa or mem:

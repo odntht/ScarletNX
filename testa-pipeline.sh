@@ -1004,9 +1004,34 @@ printf '[  70.00] perf: 60.0 frames a second over 5.0 s\n' > "$OUT/sem-probe.log
   for p in "$HERE"/probes/_frame-time.patch "$HERE"/probes/switch2/_frame-time.patch "$HERE"/probes/switch2-ios/_frame-time.patch; do
       grep -c 'said < 3600' "$p"; done
 ) > "$OUT/quedas-res.txt" 2>&1
-printf '%s\n' "quedas a 45: 3" "aos 71 s: 3 s abaixo de 45 fps (2 frames em 3020 ms), o fram" "quedas a 25: 3" \
+printf '%s\n' "quedas a 45: 3" "at 71 s: 3 s under 45 fps (2 frames in 3020 ms), the slowest" "quedas a 25: 3" \
     "sem a probe: []" "self-test OK" 1 1 1 > "$OUT/quedas-res.esperado"
 compara quedas "$OUT/quedas-res.txt" "$OUT/quedas-res.esperado" || falhas=$((falhas + 1))
+# plano explora-60fps passo 4 (2026-11-13): o veredito do fps pelas quedas (as medianas de 3 runs de cada lado). Menos
+# quedas com a media no maximo 2% abaixo e MELHOROU, mais quedas e PIOROU, as mesmas quedas e a media perto e IGUAL, e o
+# resto e MUDOU. Tambem a mediana, o piso de fps-alvo/ e um log da base com outra resolution
+casos=$((casos + 1))
+rm -rf "$OUT/vq"; mkdir -p "$OUT/vq"
+printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/vq/scan.json"; cp "$OUT/vq/scan.json" "$OUT/vq/jogo-com-patch.scan.json"
+: > "$OUT/vq/jogo.log"; : > "$OUT/vq/jogo-com-patch.log"
+{   for c in "50 49.5 12 4" "50 50 12 15" "50 50.5 12 12" "50 45 12 4" "50 50 12 12x"; do
+        set -- $c; SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/vq" fps "" "$1" "$2" "" "$3" "$4"
+    done
+    printf '[   1.00] settings: resolution=0.5 (default 1)\n' > "$OUT/vq/fps-base-2.log"
+    SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/vq" fps "" 50 50 "" 12 4
+    ( . "$HERE/lib/jogar.sh" 2>/dev/null; HERE=$OUT/vq
+      echo "mediana: $(mediana 7 ? 3 9), $(mediana 4 2), [$(mediana ?)]"
+      TARGET=macos; echo "piso: $(fps_piso title-id-B)"; TARGET=ios; echo "piso: $(fps_piso title-id-B)"
+      mkdir -p "$HERE/fps-alvo"; echo 50 > "$HERE/fps-alvo/title-id-B-ios.txt"; echo "piso: $(fps_piso title-id-B)" )
+} > "$OUT/veredito-quedas.txt" 2>&1
+printf '%s\n' "MELHOROU: 12 para 4 quedas (a mediana de 3 runs), media de 50 para 49.5 fps" \
+    "PIOROU: 12 para 15 quedas (a mediana de 3 runs), media de 50 para 50 fps" \
+    "IGUAL: 12 para 12 quedas (a mediana de 3 runs), media de 50 para 50.5 fps" \
+    "MUDOU: 12 para 4 quedas (a mediana de 3 runs), media de 50 para 45 fps" \
+    "IGUAL: 50 fps para 50 fps (menos de 5%)" \
+    "INVALIDA: a run fps-base-2.log rodou com resolution=0.5, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)" \
+    "mediana: 7, 2, []" "piso: 45" "piso: 25" "piso: 50" > "$OUT/veredito-quedas.esperado"
+compara veredito-quedas "$OUT/veredito-quedas.txt" "$OUT/veredito-quedas.esperado" || falhas=$((falhas + 1))
 # o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
 casos=$((casos + 1))
 python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1

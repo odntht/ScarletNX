@@ -97,7 +97,9 @@ etapa_jogar_teste() {
             fi
         fi
         antes=$(date +%s)
-        if [ "$obj" = fps ]; then SNX_SEM_CAPTURAS=1 jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=0 --resolution=1
+        # o fps: 3 runs de 600 s com o roteiro, como a base da etapa 2f (plano explora-60fps 1.4). JOGO_DIR fica o da 3a
+        if [ "$obj" = fps ]; then
+            fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$gid" 600 "$TESTE" --fps_limit=0 --resolution=1'
         else jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=15; fi
         for d2 in $aplicados; do tira_lab "$TESTE" "$(probe_patch "$d2")" || :; done
     else
@@ -140,8 +142,16 @@ etapa_jogar_teste() {
     # o veredito (veredito.py, 2026-11-02): o mesmo de antes, e um MELHOROU com a tela preta ou com muitos pipelines que
     # falharam vira MUDOU, com o motivo. As contagens e o brilho vao para tela.txt
     rm -f "$RUN/tela.txt"
-    SNX_REPETE=1 SNX_RESOLUCAO=$([ "$obj" = fps ] && echo 1) HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
-        "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$(fps_do "$RUN/jogo-com-patch.log")" "${d%/}" > "$RUN/jogo.txt"
+    # no fps, as medianas das 3 runs de cada lado: a media e as quedas (fps_runs, plano explora-60fps 1.4)
+    local fpsb qb="" extra=""
+    fpsb=$(fps_do "$RUN/jogo-com-patch.log")
+    if [ "$obj" = fps ]; then
+        fpsb=${FPS_MEDIA:-} qb=${FPS_QUEDAS:-}
+        extra=$(ls "$RUN"/fps-patch-[0-9].log 2>/dev/null | tr '\n' ' ')
+        rel "9f. quedas abaixo de $(fps_piso "$gid") fps em cada run com o patch: ${FPS_QUEDAS_RUNS:-?} (fps-patch-quedas.txt), medias ${FPS_MEDIAS:-?} fps"
+    fi
+    SNX_REPETE=1 SNX_RESOLUCAO=$([ "$obj" = fps ] && echo 1) SNX_LOGS_EXTRA=$extra HERE="$HERE" TARGET="$TARGET" python3 -I "$HERE/veredito.py" "$RUN" "$obj" "$(cat "$RUN/alvo.txt" 2>/dev/null)" \
+        "$(cat "$RUN/fps-antes.txt" 2>/dev/null)" "$fpsb" "${d%/}" "$(cat "$RUN/fps-quedas-antes.txt" 2>/dev/null)" "$qb" > "$RUN/jogo.txt"
     # um MUDOU so por tempo vem de uma run so (2026-11-03): o jogo com o patch roda mais 2 vezes, e o veredito leva as 3
     # vezes (jogo.txt, e dele o diario). MUDOU so se 2 de 3 runs passam de 1,5 vezes o tempo da base
     if uma_run < "$RUN/jogo.txt"; then

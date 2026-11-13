@@ -446,9 +446,41 @@ fps_quedas() {
             if (ws <= 0 || t - ws < 60 || f / ws >= piso) next
             q = int(ws + 0.5); tot += q
             s = $0; sub(/^.*probe: frame-time /, "", s); sub(/\. In the last .*/, "", s)
-            printf "aos %.0f s: %d s abaixo de %s fps (%d frames em %.0f ms), o frame mais lento %s\n", t - ws, q, piso, f, w, s > arq
+            printf "at %.0f s: %d s under %s fps (%d frames in %.0f ms), the slowest frame %s\n", t - ws, q, piso, f, w, s > arq
         }
         END { if (n) print tot + 0 }' "$1" 2>/dev/null
+}
+# fps_piso ID: o piso do fps (plano explora-60fps): 45 fps nos alvos do Mac, 25 nos do iPhone. fps-alvo/<id>-<alvo>.txt
+# (um numero) da outro piso a um jogo
+fps_piso() {
+    local p=""
+    [ -s "$HERE/fps-alvo/$1-$TARGET.txt" ] && p=$(grep -m1 -oE '^[0-9]+(\.[0-9]+)?' "$HERE/fps-alvo/$1-$TARGET.txt")
+    printf '%s\n' "${p:-$([ "$TARGET" = ios ] && echo 25 || echo 45)}"
+}
+# mediana N...: a mediana dos numeros (o do meio, o menor dos dois do meio), ou vazio sem numero
+mediana() { printf '%s\n' "$@" | grep -E '^[0-9.]+$' | sort -n | awk '{a[NR] = $1} END {if (NR) print a[int((NR + 1) / 2)]}'; }
+# fps_runs PREFIXO PISO COMANDO: as 3 runs de uma medida do fps (plano explora-60fps 1.4). COMANDO (por eval) roda o jogo
+# e deixa a pasta da run em JOGO_DIR. O log de cada run vai para PREFIXO-<n>.log, e as quedas para PREFIXO-quedas.txt.
+# FPS_MEDIAS e FPS_QUEDAS_RUNS: a media e as quedas de cada run ("?" numa run sem a probe). FPS_MEDIA e FPS_QUEDAS: as
+# medianas, vazias sem medida
+fps_runs() {
+    local pre=$1 piso=$2 cmd=$3 n l q
+    FPS_MEDIAS="" FPS_QUEDAS_RUNS=""
+    : > "$pre-quedas.txt"
+    for n in 1 2 3; do
+        JOGO_DIR=""
+        eval "$cmd"
+        l=${JOGO_DIR:+$JOGO_DIR/game.log}
+        { [ -n "$l" ] && [ -s "$l" ]; } || { FPS_QUEDAS_RUNS="$FPS_QUEDAS_RUNS ?"; continue; }
+        cp "$l" "$pre-$n.log"
+        FPS_MEDIAS="$FPS_MEDIAS $(fps_do "$pre-$n.log")"
+        printf '== run %s\n' "$n" >> "$pre-quedas.txt"
+        q=$(fps_quedas "$pre-$n.log" "$piso" "$pre-quedas.run")
+        cat "$pre-quedas.run" >> "$pre-quedas.txt" 2>/dev/null; rm -f "$pre-quedas.run"
+        FPS_QUEDAS_RUNS="$FPS_QUEDAS_RUNS ${q:-?}"
+    done
+    FPS_MEDIAS=${FPS_MEDIAS# } FPS_QUEDAS_RUNS=${FPS_QUEDAS_RUNS# }
+    FPS_MEDIA=$(mediana $FPS_MEDIAS) FPS_QUEDAS=$(mediana $FPS_QUEDAS_RUNS)
 }
 # fps_base_build: a base desta rodada na $TESTE com _probe-ns e _frame-time, compilada, para as runs do fps no Mac
 # contarem as quedas (plano explora-60fps 1.3). O build vai para RUN/build-fps.txt. 1 quando a probe nao aplica ou o

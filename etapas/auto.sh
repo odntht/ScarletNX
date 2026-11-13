@@ -420,46 +420,39 @@ PY
         elif [ "$obj" = fps ]; then
             # tempos.tsv:2259: a etapa 2 levou 67 s, e a mediana das ultimas 20 e 2 s. O painel 3 so abre depois desta
             # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
-            local tfps fpsn fpsvals fpsm fpsd fpsl fpsq piso
+            local tfps fpsm fpsd qa piso
             tfps=$(date +%s)
-            fpsvals="" fpsq=""
             # a base com a probe _frame-time, que conta as quedas (plano explora-60fps 1.3): sem ela, a medida nao vale
             if ! fps_base_build; then
                 limpa_teste
                 rel "PAROU: a base com a probe _frame-time nao montou ou nao compilou ($RUN/build-fps.txt): as runs do fps nao contam as quedas"; exit 1
             fi
-            piso=$([ "$TARGET" = ios ] && echo 25 || echo 45)
-            : > "$RUN/fps-quedas.txt"
-            for fpsn in 1 2 3; do
-                # resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0), sem capturas (plano explora-60fps 1.2)
-                SNX_SEM_CAPTURAS=1 jogar_local "$gid" 60 "$TESTE" --fps_limit=0 --resolution=1
-                fpsl=${JOGO_DIR:+$JOGO_DIR/game.log}
-                [ -s "$fpsl" ] && cp "$fpsl" "$RUN/fps-base-$fpsn.log"
-                fpsvals="$fpsvals $(fps_do "$fpsl")"
-                printf '== run %s da base\n' "$fpsn" >> "$RUN/fps-quedas.txt"
-                fpsq="$fpsq $(fps_quedas "$fpsl" "$piso" "$RUN/fps-quedas.txt.run")"
-                cat "$RUN/fps-quedas.txt.run" >> "$RUN/fps-quedas.txt" 2>/dev/null; rm -f "$RUN/fps-quedas.txt.run"
-            done
+            piso=$(fps_piso "$gid")
+            # 3 runs de 600 s com o roteiro do jogo, a resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0),
+            # sem capturas (plano explora-60fps 1.2 e 1.4). Cada lado do veredito leva a mediana das quedas e da media
+            fps_runs "$RUN/fps-base" "$piso" 'SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$gid" 600 "$TESTE" --fps_limit=0 --resolution=1'
             limpa_teste
+            fpsm=$FPS_MEDIA qa=$FPS_QUEDAS
+            fpsd=$(python3 -I -c 'import math,sys; v=[float(x) for x in sys.argv[1:]]; m=sum(v)/len(v) if v else 0; print("%.2f" % (math.sqrt(sum((x-m)**2 for x in v)/len(v)) if len(v)>1 else 0.0))' $FPS_MEDIAS)
             tfps=$(( $(date +%s) - tfps ))
-            rel "2f. quedas abaixo de $piso fps depois dos 60 s, em cada run da base:${fpsq:- (sem linha da probe)} (fps-quedas.txt)"
-            rel "2f. a medicao do fps sem patch levou $tfps s (3 execucoes do jogo de 60 s): o tempo conta na etapa 2"
-            read -r fpsm fpsd <<EOF
-$(python3 -I -c 'import math,sys; v=[float(x) for x in sys.argv[1:] if x]; m=sum(v)/len(v); s=math.sqrt(sum((x-m)**2 for x in v)/len(v)) if len(v)>1 else 0.0; print("%.1f %.2f"%(m,s))' $fpsvals)
-EOF
+            rel "2f. a medicao do fps sem patch levou $tfps s (o build da base com a probe e 3 execucoes do jogo de 600 s): o tempo conta na etapa 2"
+            rel "2f. quedas abaixo de $piso fps depois dos 60 s, em cada run da base: ${FPS_QUEDAS_RUNS:-nenhuma linha da probe} (fps-base-quedas.txt)"
+            if [ -z "$qa" ]; then
+                rel "PAROU: nenhuma run da base tem uma linha da probe _frame-time: o fps nao tem medida (fps-base-*.log)"; exit 1
+            fi
             printf '%s\n' "$fpsm" > "$RUN/fps-antes.txt"
             printf '%s\n' "$fpsd" > "$RUN/fps-desvio.txt"
-            rel "objetivo ($TARGET): subir o fps (media $fpsm fps, desvio $fpsd, sem o patch, sem limite de fps)"
-            # SNX_FPS_ALVO (o Switch 2: 30): na meta, a passada acaba. A meta do jogo nesta plataforma vem antes, de
-            # fps-alvo/<id>-<alvo>.txt (um numero, como 30 ou 60), com o mesmo nome dos desistidos/ (M258)
-            local fpsa=""
-            [ -s "$HERE/fps-alvo/$gid-$TARGET.txt" ] && fpsa=$(grep -m1 -oE '^[0-9]+(\.[0-9]+)?' "$HERE/fps-alvo/$gid-$TARGET.txt")
-            fpsa=${fpsa:-${SNX_FPS_ALVO:-}}
-            if [ -n "$fpsa" ] && awk -v f="$fpsm" -v a="$fpsa" 'BEGIN{exit !(f != "" && f + 0 >= a - 0.5)}'; then
-                [ -n "${SNX_EXPLORA:-}" ] && { fps_feito "$gid" "o jogo roda a $fpsm fps (media), na meta de $fpsa fps"; exit 3; }
-                rel "FIM: o jogo roda a $fpsm fps (media), na meta de $fpsa fps."; exit 0
+            printf '%s\n' "$qa" > "$RUN/fps-quedas-antes.txt"
+            # o resumo das quedas para o planejador e os geradores (plan.py, gen_patch.py): o segundo, o tamanho e o frame
+            # mais lento de cada queda, com as esperas dele
+            { printf 'The base has a median of %s drops (seconds under the floor of %s fps) in 3 runs of 600 s at resolution 1, after the first 60 s. The mean is %s fps. The drops of the base runs, with the slowest frame of each window and its waits:\n' "$qa" "$piso" "$fpsm"
+              grep -v '^==' "$RUN/fps-base-quedas.txt" 2>/dev/null | head -12; } > "$RUN/fps-quedas-resumo.txt"
+            # uma base sem queda cumpre o objetivo fps (plano explora-60fps 1.4): no exploratorio, a passada segue para a imagem
+            if [ "$qa" = 0 ]; then
+                [ -n "${SNX_EXPLORA:-}" ] && { fps_feito "$gid" "a base nao tem queda abaixo de $piso fps (media $fpsm fps)"; exit 3; }
+                rel "FIM: a base nao tem queda abaixo de $piso fps em 600 s (media $fpsm fps)."; exit 0
             fi
-            # sem limite de fps (Fernando, 2026-10-30): nao ha teto para comparar, e a rodada sempre tenta subir o fps
+            rel "objetivo ($TARGET): menos quedas abaixo de $piso fps (mediana $qa, media $fpsm fps, desvio $fpsd, sem o patch, no teto do alvo)"
         elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
             rel "FIM: o log nao tem falha. Nada a corrigir."; exit 0
         fi

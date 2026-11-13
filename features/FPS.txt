@@ -1,5 +1,6 @@
 # features/FPS.txt: the features for the fps objective (M081, 2026-11-04). One a line: issue | title | short description.
-# A round becomes a feature round when one level of generators did not raise the fps (rodada_feature in snx-etapas.sh).
+# A round becomes a feature round when one level of generators did not lower the drops, the seconds under the floor
+# of frames per second (rodada_feature in snx-etapas.sh, plan explora-60fps 1.4).
 # feature.py proxima gives the first feature that is not feita, testada or parada, so the rounds go down the list.
 # The order: the smallest change and the most direct effect on the iPhone first.
 812 | transform feedback by vertex program stores where the extension is missing | MoltenVK and KosmicKrisp have no VK_EXT_transform_feedback, so skinned models explode into huge flat triangles and nvn logs 'transform-feedback control operation could not run'. PR #812 (closed unmerged 2026-10-29) stores the captured words from the vertex program into the guest buffers. It took one game's cutscene from 1.6 to 30 fps on the Mac (MoltenVK) and from 1.4 to 14-18 fps on an iPhone 14 Pro. A port to main 57a0e6c69 is ~/snx-lab/wt-812 (branch lab/xfb-stores-port, not committed), patch worcester/.context/za60/812-port.diff. Needs: a ctest that runs a capture by stores, NVN pause and resume (op 3) and DrawAuto (op 4).

@@ -282,8 +282,12 @@ if dicas:
 if facts:
     SYSTEM += ("\n- Facts proved before are given. If the plan points at a cause that they rule out, do not follow "
                "the plan there. Say so, and give no diff for that place.")
+# plan explora-60fps 1.4 (2026-11-13): the goal of fps is the drops (fps-quedas-resumo.txt of step 2f), not the mean
+_fps_goal = ("fewer drops, without changing the behavior. A drop is one second under the floor of frames per second. %s "
+             "There is no failure to fix. The patch is accepted if the median drops of 3 runs go down, and the mean frames "
+             "per second fall by 2%% at most." % (_read("fps-quedas-resumo.txt") or "The drops of the base are unknown."))
 _goal_text = {"aviso": "the warning \"%s\" must not show in the log. Change only the code that prints it or its condition" % goal_line,
-              "fps": "more frames per second, without changing the behavior (%s). There is no failure to fix; the patch is accepted if the frames per second go up from the base run." % (goal_line or "base fps and frame profile unknown")}.get(goal) or "the failure must go away"
+              "fps": _fps_goal}.get(goal) or "the failure must go away"
 if goal == "fps":
     user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
            ("Facts proved before:\n%s\n\n" % (facts or "none")) + ("THE GOAL: %s\n\n" % _goal_text) + \
@@ -386,7 +390,7 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
         return "\n".join(l for l in str(t).split("\n") if not re.match(r"\s*\[\s*\d+\.\d+\]", l))
     _plan = {k: plan.get(k) for k in ("hypothesis", "evidence", "places", "steps", "verify")} if plan else {}
     _oc_goal = {"aviso": "the warning \"%s\" must not show in the log" % goal_line,
-                "fps": "more frames per second, without changing the behavior (%s). There is no failure to fix; the patch is accepted if the frames per second go up from the base run." % (goal_line or "base fps and frame profile unknown")}.get(goal) or "the failure must go away"
+                "fps": _fps_goal}.get(goal) or "the failure must go away"
     if goal == "fps":
         oc_user = ("Facts proved before:\n%s\n\nTHE GOAL: %s\n\nPlan (a hypothesis, not a fact), with the frame profile and the places:\n%s\n\n"
                    "Patches already tried, with the result (IGUAL means no gain, so do not try it again):\n%s\n\n"

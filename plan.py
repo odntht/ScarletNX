@@ -600,7 +600,10 @@ if goal == "aviso" and goal_line:
                "of this platform). Give the reason in \"veredito_motivo\". For \"dado_do_jogo\" or "
                "\"limite_da_plataforma\", give no places.")
 elif goal == "fps":
-    SYSTEM += "\n- The goal of this run is a higher frame rate. The game does not fail. Plan for the time of a frame."
+    # plan explora-60fps 1.4 (2026-11-13): a stable frame rate, so the goal is the drops and their slowest frames
+    SYSTEM += ("\n- The goal of this run is a stable frame rate: fewer drops, the seconds under the floor of frames per "
+               "second. The game does not fail. Plan for the slowest frames of the drops: their waits (GPU, compute, "
+               "pace, CPU) tell where the time goes.")
 # facts that the measures of earlier runs of this game proved (fatos.txt, with the count of runs): on 2026-10-30 the
 # plan for the Mac's game-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
@@ -755,7 +758,7 @@ if goal == "aviso" and goal_line:
                                       "\n".join(l.rstrip()[:300] for l in log[max(0, _k - 10):_k + 1])))
 user = ("PRIOR ART (hints, not facts):\n%s\n\n" % dicas if dicas else "") + \
        ("Facts measured before:\n%s\n\n" % (facts.strip() or "none")) + ("THE GOAL: %s\n\n" % ({"aviso": "the warning \"%s\" must not show in the log" % goal_line,
-                                "fps": "more frames per second"}.get(goal) or "the failure must go away")) + \
+                                "fps": "fewer drops (seconds under the floor of frames per second). %s" % (_read("fps-quedas-resumo.txt") or "The drops of the base are unknown.")}.get(goal) or "the failure must go away")) + \
        ("Each attempt of the failure's diary, one line each (the text below is cut at 3000 characters):\n%s\n\n" %
         tried_summary if tried_summary else "") + \
        ("Patches already tried:\n%s\n\nRun summary:\n%s\n\nAnalysis:\n%s\n\nLog lines and summary lines (cite them by id):\n%s\n\n%s"
