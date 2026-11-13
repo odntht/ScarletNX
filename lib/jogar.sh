@@ -1032,6 +1032,13 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
             { printf '[console] == the app console for this run: the MoltenVK lines (%s) ==\n' "$(wc -l < "$dir/console-mvk.txt" | tr -d ' ')"
               sed 's/^/[console] /' "$dir/console-mvk.txt"; } >> "$dir/game.log"
         fi
+        # o game.log da pasta do app para de crescer depois de uns 50 s, e o console tem a corrida inteira (raleigh,
+        # 2026-11-05: o game.log acabava aos 52 s, o console tinha 370 linhas perf:). Com mais linhas perf: no console
+        # desta execucao (depois do ultimo "ScarletNX starts") que no game.log, as alem das k primeiras vao para o fim
+        local kp
+        kp=$(grep -a -c 'perf:' "$dir/game.log" 2>/dev/null) || :
+        awk -v k="${kp:-0}" '/===== ScarletNX starts/ {c = 0} /perf:/ {p[++c] = $0}
+             END {for (i = k + 1; i <= c; i++) print "[console] " p[i]}' "$dir/console.log" >> "$dir/game.log"
     fi
     [ -s "$dir/game.log" ] && sistema_da_run "$dir"
     local falta
