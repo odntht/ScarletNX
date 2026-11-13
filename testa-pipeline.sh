@@ -1005,7 +1005,7 @@ local title-id-B 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
 == macos title-id-D fps
 local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 sem=1
 == macos title-id-D imagem
-local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 sem=
+local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
 == ios title-id-B fps
 toques title-id-B 600 sem=1 shot=10 fps=60 res=1
 == ios title-id-B imagem

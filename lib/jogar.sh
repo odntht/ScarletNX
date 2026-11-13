@@ -230,8 +230,9 @@ jogar_mac() {
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
-    # Switch 2 no macOS: no maximo 5 min por execucao (Fernando, 2026-11-07)
-    is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300
+    # Switch 2 no macOS: no maximo 5 min por execucao (Fernando, 2026-11-07), menos as runs do fps e da imagem
+    # (--fps_limit=0, fps_jogo): elas seguem a regra do Switch 1, 600 s (Fernando, 2026-11-13)
+    case " $* " in *" --fps_limit=0 "*) ;; *) is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300 ;; esac
     # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
     # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
     # nao ha o que medir (Fernando, 2026-11-01)
@@ -256,7 +257,8 @@ jogar_mac() {
         for a in $SW2_ARGS --memory_fit_mode=1; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
         # SNX_SEM_CAPTURAS=1 (as runs do fps): sem capturas, que custam tempo de cada frame
         set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"}
-        [ -z "${SNX_SEM_CAPTURAS:-}" ] && set -- "$@" --shot_every=15
+        # a run da imagem ja traz o --shot_every dela (fps_jogo imagem, uma captura por segundo no teto)
+        [ -z "${SNX_SEM_CAPTURAS:-}" ] && [[ " $* " != *" --shot_every="* ]] && set -- "$@" --shot_every=15
     fi
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
     # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
@@ -486,12 +488,11 @@ fps_runs() {
 # alvo, sem capturas e com o Mac livre (Q1: o Mac faz os patches tambem para o iPhone). No Mac, o runtime de RAIZ. No
 # iPhone, o app que esta nele, com o log do jogo vazio antes
 # fps_jogo ID RAIZ imagem: a run do objetivo imagem (plano explora-60fps 1.1), a mesma com uma captura por segundo para
-# referencia.py: no Mac --shot_every no teto do alvo (o Switch 2 ja tem a dele), no iPhone o print a cada 1 s
+# referencia.py: no Mac --shot_every no teto do alvo, no iPhone o print a cada 1 s. O Switch 2 segue a regra do Switch 1
 fps_jogo() {
     local sem=1 passo=10 shot=()
     if [ "${3:-}" = imagem ]; then
-        sem="" passo=1
-        is_sw2 "$1" || shot=(--shot_every="${SNX_FPS_ALVO:-60}")
+        sem="" passo=1 shot=(--shot_every="${SNX_FPS_ALVO:-60}")
     fi
     if [ "$TARGET" = ios ]; then
         local vazio
@@ -747,8 +748,9 @@ para_apps_ios() {
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
     export JOGO_DIR=""
-    # Switch 2 no iOS: no maximo 5 min por execucao, com os 15 s de folga do laco de leitura (Fernando, 2026-11-07)
-    is_sw2 "$gid" && [ "$secs" -gt 285 ] && secs=285
+    # Switch 2 no iOS: no maximo 5 min por execucao, com os 15 s de folga do laco de leitura (Fernando, 2026-11-07),
+    # menos as runs do fps e da imagem (SNX_IOS_RES, fps_jogo): elas seguem a regra do Switch 1 (Fernando, 2026-11-13)
+    [ -z "${SNX_IOS_RES:-}" ] && is_sw2 "$gid" && [ "$secs" -gt 285 ] && secs=285
     local t_ini
     t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
     # o processo do jogo e o nome dele no log do sistema: o do LiveContainer quando o jogo roda nele (SNX_IOS_LC, as
