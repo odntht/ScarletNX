@@ -3364,3 +3364,43 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vm-faults:f31c13d85
   - prioridade: alta
   - categoria: iOS
+- **M1004**, aberta: game-A no MoltenVK: os draws com fragment shader de mais de 16 slots de textura nao desenham, e partes de predios somem (a parede do cartaz da estacao)
+  - data: 2026-11-13
+  - rodada: nenhuma (investigacao da sessao singapore, wt-macos f062ba746)
+  - arquivo: src/nx/gpu/vk/pipeline.c, src/nx/gpu/vk/render.c, src/nx/gpu/shader/spirv_translate.c (do ScarletNX)
+  - evidencia: investigacoes/2026-11-13-game-A-paredes-moltenvk.md
+  - mudanca: Achar o mecanismo e corrigir no ScarletNX. Ja provado: so no MoltenVK (o KosmicKrisp desenha), e descartar no KosmicKrisp os draws com si.ntex > 16 reproduz o bug. Ja descartado: FP64, textura nula, occlusion queries, render enable, limite de 16 samplers (update-after-bind), objetos sampler diferentes, argument buffers. Proximos testes, nesta ordem: (1) validacao do Metal (MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1) ate a estacao com o roteiro2.ini; (2) testar se o problema e a combinacao de muitos slots com color(0) sem uso (G-buffer, shader-fs-dc7f2d3f031bc811); (3) compactar os bindings dos slots usados e ver se as paredes voltam. Com a causa, plano com revisao EGM antes do codigo. Sem causa, issue no MoltenVK com o MSL minimo.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-paredes-moltenvk
+  - categoria: MacOS
+  - prioridade: alta
+- **M1005**, aberta: O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: roteiros/title-id-A.ini
+  - evidencia: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini
+  - mudanca: Depois do A a cada 60 frames ate o frame 10440, apertar o analogico direito para a direita (bit 46, 0x400000000000, a tecla L do teclado) a cada 50 presents do 10500 ao 13000. O L do roteiro antes do balao "area-1 City! We made it!" nao gira a camera, e o present em que o jogo chega na plataforma muda de run para run, por isso os toques espalhados. A fase de imagem usa capturas a cada 250 presents nesse trecho (--shot_every=250).
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-roteiro-camera
+  - categoria: Script
+  - prioridade: media
+- **M1006**, aberta: Numa falha de imagem no macOS, rodar a mesma cena no KosmicKrisp para separar um bug do MoltenVK de um bug do runtime
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: lib/jogar.sh (jogar_mac)
+  - evidencia: investigacoes/2026-11-13-game-A-paredes-moltenvk.md (o KosmicKrisp provou em uma run que o bug das paredes era do MoltenVK)
+  - mudanca: Uma opcao de jogar_mac que troca o driver so por variaveis de ambiente, sem build: SDL_VULKAN_LIBRARY=~/VulkanSDK/1.4.363.0/macOS/lib/libvulkan.1.dylib, VK_DRIVER_FILES=~/VulkanSDK/1.4.363.0/macOS/share/vulkan/icd.d/libkosmickrisp_icd.json e DYLD_LIBRARY_PATH=~/VulkanSDK/1.4.363.0/macOS/lib. O log confirma com "the driver that runs: KosmicKrisp". A etapa de imagem compara as capturas dos dois drivers no mesmo present.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:kk-ab-imagem
+  - categoria: Script
+  - prioridade: media
+- **M1007**, aberta: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
+  - arquivo: (do ScarletNX, a achar)
+  - evidencia: conductor/workspaces/ScarletNX/singapore/.context/fps-livre/fps.txt (min 20,3, max 120, mediana 75,7, desvio 40,4; na estacao 34 a 36 fps, uns 27 ms por quadro)
+  - mudanca: E o objetivo fps do exploratorio (piso 45), que nunca rodou por causa do aviso falso das rodadas 1 a 9 (corrigido no logcls 6abe2c4). Rodar o exploratorio do macOS e deixar o objetivo fps medir com as 3 runs de 600 s. A medida precisa do Mac livre: as runs de hoje tiveram carga de 15 a 85.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-fps-instavel-macos
+  - categoria: MacOS
+  - prioridade: media
