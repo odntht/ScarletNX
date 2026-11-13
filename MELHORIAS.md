@@ -1175,19 +1175,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
-- **M653**, aberta: o gerador local nao roda mais a variante de temperatura 0,8
-  - data: 2026-11-10
-  - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
-  - arquivo: etapas/auto.sh
-  - evidencia: <workspace>/.context/ranking-modelos-2026-11-10.txt (o gerador do jogo: as variantes a 0,8 de qwen3.8, qwen3.6 e gpt-oss deram 0 MUDOU ou MELHOROU em 778 tentativas, e 98 a 100% sem diff. A 0,5, o qwen3.6 deu 11,9%)
-  - mudanca: So em etapas/auto.sh: na linha 772 trocar ${SNX_AMOSTRAS-0.5 0.8} por ${SNX_AMOSTRAS-0.5}, e no comentario das linhas 764-766 dizer 2 respostas (a 1a e uma variante a 0.5, so quando a de antes nao chegou ao jogo). SNX_AMOSTRAS continua a mudar o padrao. Nao mexer em outro arquivo.
-  - origem: sessao Claude Code (pedido do Fernando, 2026-11-10)
-  - chave: sessao:gerador-sem-t08
-  - categoria: Script
-  - decisao: tirar a temperatura 0,8 (Fernando, 2026-11-10)
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
-  - prioridade: alta
-  - auditoria: 2026-11-10, etapas/auto.sh:772 ainda tem 0.5 0.8; a falha de testa-pipeline era o caso parar, e testa_parar.py roda ok hoje (commit 254d74d), entao uma nova tentativa passa.
 - **M654**, aberta: a documentacao ficou desatualizada: o comentario acima de diario_de lista o que o diario guarda de cada rodada, e agora o diario tambem guarda os lugares do plano no cabecalho da rodada
   - data: 2026-11-10
   - rodada: nenhuma (aplica_melhoria.py, depois da M487)
@@ -3114,4 +3101,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: the level 2 row of the generators table still names nemotron-3-ultra, kimi-k3 and qwen-3.8-max
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M652:README.md
+  - categoria: Script
+- **M892**, aberta: a documentacao ficou desatualizada: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
+  - data: 2026-11-12
+  - rodada: nenhuma (aplica_melhoria.py, depois da M653)
+  - arquivo: LICOES.md
+  - evidencia: commit 9a6996b, da M653
+  - mudanca: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M653:LICOES.md
   - categoria: Script
