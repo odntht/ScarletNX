@@ -98,6 +98,11 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
         export SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-ios-switch2 SNX_IOS_SECS=${SNX_IOS_SECS:-240}
     fi
 fi
+B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
+info() { printf '%s%s%s\n' "$D" "$*" "$N"; }
+ok() { printf '%s%s%s\n' "$G" "$*" "$N"; }
+aviso() { printf '%s%s%s\n' "$Y" "$*" "$N"; }
+erro() { printf '%s%s%s\n' "$R" "$*" "$N"; }
 # a worktree do write_probe.py nasce aqui na primeira passada de um alvo novo
 if [ -n "${SNX_GENCHECK:-}" ] && [ ! -e "$SNX_GENCHECK/.git" ]; then
     git -C "$SRC" worktree add --detach "$SNX_GENCHECK" HEAD >/dev/null 2>&1 || :
@@ -105,7 +110,7 @@ fi
 # a wt-test do Switch 2 no iOS nasce aqui: instala_base_ios a usa antes de qualquer etapa que crie a TESTE (revisao EGM,
 # 2026-11-06). O primeiro build de iOS dela e um build inteiro
 if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && [ ! -e "$TESTE/.git" ]; then
-    git -C "$SRC" worktree add --detach "$TESTE" HEAD >/dev/null 2>&1 || :
+    git -C "$SRC" worktree add --detach "$TESTE" HEAD >/dev/null 2>&1 || erro "Nao criei a worktree $TESTE: git -C $SRC worktree add --detach $TESTE HEAD"
 fi
 # a passada de macOS de um jogo de Switch 1 usa a wt-macos, que segue a branch macos do workspace worcester
 # (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
@@ -129,7 +134,6 @@ BASE_DIFF=${BASE_DIFF:-}
 apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
 mkdir -p "$RODADAS"
 
-B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
 # alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
 alvo_nome() { case ${TARGET:-ios} in ios) echo iPhone ;; sim) echo 'simulador de iOS' ;; *) [ "${SNX_SW2:-0}" = 1 ] && echo 'Mac (Switch 2)' || echo Mac ;; esac; }
 [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && alvo_nome() { echo 'iPhone (Switch 2)'; }
@@ -161,10 +165,6 @@ titulo() {
     printf '\n%s== %s ==%s\n' "$B" "$*" "$N"
     case $* in Etapa*) titulo_janela "${*%% (*}" ;; esac
 }
-info() { printf '%s%s%s\n' "$D" "$*" "$N"; }
-ok() { printf '%s%s%s\n' "$G" "$*" "$N"; }
-aviso() { printf '%s%s%s\n' "$Y" "$*" "$N"; }
-erro() { printf '%s%s%s\n' "$R" "$*" "$N"; }
 
 # No modo automatico (AUTO=1, opcao 0 do menu) as perguntas se respondem sozinhas:
 #   pergunta: AUTO_REPLY se houver, senao o padrao. sim: "nao" para "Seguir pra etapa..." (o modo automatico chama
