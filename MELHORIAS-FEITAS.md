@@ -2850,3 +2850,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: SW2
   - tentativas: 1 (a ultima: probes/switch2-ios/vk-allocs.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: patch failed: src/nx/gpu/vk/descriptors.c:47)
+- **M353**, feita (commit 665c065, pelo pipeline): validate_step.py conta como OK toda resposta sem PROBLEM, e review_patch.py acha APROVA ou RECUSA em qualquer lugar do texto
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: validate_step.py, review_patch.py, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#2
+  - mudanca: Em validate_step.py problem() (linha 374): aceitar so um PROBLEM no inicio de uma linha (re.M) e manter a regra de que um texto que comeca com OK e OK. Uma resposta sem OK, PROBLEM nem UNPROVEN no inicio de uma linha e sem resposta (exit 2, como o texto vazio). Em review_patch.py linhas 172 e 190, trocar a busca por ^(APROVA|RECUSA) no inicio da linha (re.M). Nao mexer em etapas/auto.sh, que ja trata o 2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-353
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 1 (a ultima: validate_step.py: SyntaxError: invalid syntax)
+  - prioridade: alta
+  - auditoria: 2026-11-10, validate_step.py:374-376 e 394-409 contam como OK qualquer texto sem PROBLEM, e review_patch.py:172 acha APROVA ou RECUSA em qualquer lugar, entao uma resposta solta pode aprovar um patch; a tentativa anterior tirou a checagem do OK e o rev
