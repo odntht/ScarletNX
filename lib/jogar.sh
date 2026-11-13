@@ -802,6 +802,10 @@ jogar_com_toques() {
     local ui="" ta
     ta=$(date +%s)
     if [ -n "$mao" ]; then
+        # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
+        # before as this run's
+        printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
+        phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
         info "Abra o StikDebug, ligue o JIT do ScarletNX e abra o jogo $gid no iPhone."
         read -r -p "Aperte Enter quando o jogo comecar a abrir: " _
         ta=$(date +%s)
@@ -846,6 +850,10 @@ jogar_com_toques() {
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
     # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
     para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
+    # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
+    # before as this run's
+    printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
+    phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
     # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
