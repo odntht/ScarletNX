@@ -2706,3 +2706,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M959
   - prioridade: alta
   - categoria: Script
+- **M970**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 3 logs with "# | " lines (M335, M967, M970) show no unified diff and no fenced FILE/OLD/NEW block. Every "the answer has no block" answer is a SKIP: or NEED: line, and free models do not get to an): Fazer o parser de blocos aceitar a forma que os modelos online usam, com o texto das respostas recusadas que o oc.py grava desde 46588ee
+  - data: 2026-11-13
+  - rodada: nenhuma (o passo 2 da M960)
+  - arquivo: repair_diff.py
+  - evidencia: a M960: 80 "resposta sem uso (the answer has no block)" em 72 logs. Desde 46588ee, cada log de tentativa tem as 40 primeiras linhas de cada resposta recusada (linhas "#   | ").
+  - mudanca: ler as linhas "#   | " dos logs de testes/melhorias/ de depois de 46588ee, achar as formas que blocks_to_diff recusa (um diff unificado, um bloco FILE/OLD/NEW numa cerca ```), e aceitar as que dao um patch sem ambiguidade. Teste com 3 respostas reais.
+  - origem: sessao do Claude Code (singapore), decisao do Fernando
+  - chave: sessao:m960-passo-2
+  - prioridade: alta
+  - categoria: Script
+  - espera: uma noite de logs depois de 46588ee

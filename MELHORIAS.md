@@ -22,11 +22,12 @@ sai na proxima vez que ele marca uma.
 - **M967**, aberta: probes de diagnostico (sempre ligadas) aplicam com -C1 na main de 11-13 e quebram a build: usam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo alocador proprio (devmem)
   - data: 2026-11-13
   - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
-  - arquivo: probes/*.patch que tocam src/nx/gpu/vk/memory.c (vk-allocs, vma-heaps e outras), etapas/medir.sh probes_sempre
+  - arquivo: probes/vma-heaps.patch, probes/vk-allocs.patch, lib/jogar.sh (antes: probes/*.patch que tocam src/nx/gpu/vk/memory.c (vk-allocs, vma-heaps e outras), etapas/medir.sh probes_sempre)
   - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver game-A-mem-variants/run.sh
   - mudanca: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727)
   - categoria: Script
   - prioridade: alta
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  probes/ios/vma-heaps.patch, probes/ios/vk-allocs.patch, etapas/medir.sh)
 - **M887**, aberta: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
   - data: 2026-11-12
   - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
@@ -3034,17 +3035,6 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, ultima_run e resume_log nao existem em nenhum arquivo (eram nomes propostos pela M391); a duplicacao real e a do ls -1dt, nos tres arquivos.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and tes, M959 aberta)
   - decisao (2026-11-13): o testa-pipeline.sh ja define ultima_run nos casos teoria-mac e teoria-app (cb643d7, M959). O pipeline pode fazer a entrada.
-- **M970**, aberta: Fazer o parser de blocos aceitar a forma que os modelos online usam, com o texto das respostas recusadas que o oc.py grava desde 46588ee
-  - data: 2026-11-13
-  - rodada: nenhuma (o passo 2 da M960)
-  - arquivo: repair_diff.py
-  - evidencia: a M960: 80 "resposta sem uso (the answer has no block)" em 72 logs. Desde 46588ee, cada log de tentativa tem as 40 primeiras linhas de cada resposta recusada (linhas "#   | ").
-  - mudanca: ler as linhas "#   | " dos logs de testes/melhorias/ de depois de 46588ee, achar as formas que blocks_to_diff recusa (um diff unificado, um bloco FILE/OLD/NEW numa cerca ```), e aceitar as que dao um patch sem ambiguidade. Teste com 3 respostas reais.
-  - origem: sessao do Claude Code (singapore), decisao do Fernando
-  - chave: sessao:m960-passo-2
-  - prioridade: alta
-  - categoria: Script
-  - espera: uma noite de logs depois de 46588ee
 - **M971**, aberta: Adicionar registro explícito quando o analista é pulado porque o objetivo é um aviso.
   - data: 2026-11-13
   - rodada: 2026-11-13_110328 (macos)
