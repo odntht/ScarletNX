@@ -3178,3 +3178,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
   - prioridade: media
   - auditoria: 2026-11-10, etapas/patch-teste.sh:243-244 aceita qualquer identificador de 3 letras das linhas + do patch como prova de que a falha nova do ctest e esperada, e o filtro_do_patch (linha 83) ainda roda so os testes ligados aos arquivos do patch.
+- **M371**, feita (commit 0fc5a13, pelo pipeline): Um candidato de outra falha pode ganhar o commit com a assinatura da falha de agora
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, lib/historico.sh, commit_patch.py (antes: lib/historico.sh, commit_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-zoomout.md#6
+  - mudanca: Em etapas/auto.sh (commit, linha ~1185): quando cand_file existe e o resultado nao e MELHOROU, nao chamar commit_patch.py (o patch vai para a fila de pendentes como hoje). Com MELHOROU, passar a assinatura do .assin do candidato em SNX_COMMIT_ASSINATURA, e em commit_patch.py usar esse texto no lugar da assinatura de scan.json. O issue_commit.sh (linha 40) nao usa cand_file e continua com ACEITO.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-371
+  - categoria: Script
+  - decisao: so MELHOROU vai ao commit, nunca MUDOU, e a mensagem vem do .assin do candidato (Fernando, 2026-11-07)
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 3 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:1185 chama commit_patch.py com o scan.json da rodada de agora (commit_patch.py:90-95 monta o assunto dele) mesmo para um candidato de outra falha, e a regra so-MELHOROU de Fernando de 2026-11-07 nao esta no codigo.
