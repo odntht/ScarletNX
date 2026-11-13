@@ -485,14 +485,22 @@ fps_runs() {
 # fps_jogo ID RAIZ: uma run do objetivo fps (plano explora-60fps 1.2): 600 s com o roteiro, a resolution 1 e o teto do
 # alvo, sem capturas e com o Mac livre (Q1: o Mac faz os patches tambem para o iPhone). No Mac, o runtime de RAIZ. No
 # iPhone, o app que esta nele, com o log do jogo vazio antes
+# fps_jogo ID RAIZ imagem: a run do objetivo imagem (plano explora-60fps 1.1), a mesma com uma captura por segundo para
+# referencia.py: no Mac --shot_every no teto do alvo (o Switch 2 ja tem a dele), no iPhone o print a cada 1 s
 fps_jogo() {
+    local sem=1 passo=10 shot=()
+    if [ "${3:-}" = imagem ]; then
+        sem="" passo=1
+        is_sw2 "$1" || shot=(--shot_every="${SNX_FPS_ALVO:-60}")
+    fi
     if [ "$TARGET" = ios ]; then
         local vazio
         vazio=$(mktemp); phone_put "$vazio" "Library/scarletnx/state/recompiled/$1/$1.log" || :; rm -f "$vazio"
         wait_machine_free; antes_de_pesar "o jogo"
-        SNX_SEM_CAPTURAS=1 SNX_IOS_FPS=${SNX_FPS_ALVO:-30} SNX_IOS_RES=1 SNX_JOGA=${SNX_JOGA:-1} jogar_com_toques "$1" 600
+        SNX_SEM_CAPTURAS=$sem SNX_IOS_SHOT_S=$passo SNX_IOS_FPS=${SNX_FPS_ALVO:-30} SNX_IOS_RES=1 SNX_JOGA=${SNX_JOGA:-1} \
+            jogar_com_toques "$1" 600
     else
-        SNX_SEM_CAPTURAS=1 SNX_JOGA=${SNX_JOGA:-1} jogar_local "$1" 600 "$2" --fps_limit=0 --resolution=1
+        SNX_SEM_CAPTURAS=$sem SNX_JOGA=${SNX_JOGA:-1} jogar_local "$1" 600 "$2" --fps_limit=0 --resolution=1 ${shot[@]+"${shot[@]}"}
     fi
 }
 # fps_base_build: a base desta rodada na $TESTE com _probe-ns e _frame-time, compilada, para as runs do fps no Mac
@@ -868,12 +876,19 @@ jogar_com_toques() {
                 grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
+    local passo=${SNX_IOS_SHOT_S:-10} t_le
     while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
-        sleep 10
-        n=$((n + 1))
-        # SNX_SEM_CAPTURAS=1 (as runs do fps): sem o print de 10 s, que custa frames ao jogo (plano explora-60fps 1.2)
-        [ -z "${SNX_SEM_CAPTURAS:-}" ] && { limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
-            --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :; }
+        # o print a cada SNX_IOS_SHOT_S (1 s no objetivo imagem, para referencia.py), e o log lido a cada 10 s, como
+        # antes: parado conta leituras de 10 s
+        t_le=$(( $(date +%s) + 10 ))
+        while :; do
+            sleep "$passo"
+            n=$((n + 1))
+            # SNX_SEM_CAPTURAS=1 (as runs do fps): sem o print, que custa frames ao jogo (plano explora-60fps 1.2)
+            [ -z "${SNX_SEM_CAPTURAS:-}" ] && { limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
+                --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :; }
+            [ "$(date +%s)" -ge "$t_le" ] && break
+        done
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
         # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with

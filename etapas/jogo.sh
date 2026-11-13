@@ -100,6 +100,8 @@ etapa_jogar_teste() {
         # o fps: 3 runs de 600 s com o roteiro, como a base da etapa 2f (plano explora-60fps 1.4). JOGO_DIR fica o da 3a
         if [ "$obj" = fps ]; then
             fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'fps_jogo "$gid" "$TESTE"'
+        # a imagem: a run com o patch e a da base da imagem (etapa 2, fps_jogo imagem), para as mesmas cenas
+        elif [ -e "$RUN/objetivo-imagem.txt" ]; then fps_jogo "$gid" "$TESTE" imagem
         else jogar_local "$gid" $(secs_do_teste "$RUN/jogo.log") "$TESTE" --fps_limit=15; fi
         for d2 in $aplicados; do tira_lab "$TESTE" "$(probe_patch "$d2")" || :; done
     else
@@ -115,6 +117,7 @@ etapa_jogar_teste() {
         [ "$secs_t" -gt 60 ] && info "O jogo com o patch roda $secs_t s: a base falhou aos $(t_falha "$RUN/jogo.log") s."
         # o fps: as 3 runs de 600 s, como a base da etapa 2f (fps_jogo, plano explora-60fps 1.2)
         if [ "$obj" = fps ]; then fps_runs "$RUN/fps-patch" "$(fps_piso "$gid")" 'fps_jogo "$gid" "$TESTE"'
+        elif [ -e "$RUN/objetivo-imagem.txt" ]; then fps_jogo "$gid" "$TESTE" imagem
         else jogar_com_toques "$gid" "$secs_t"; fi
     fi
     # a pasta da run que o jogar_* criou (JOGO_DIR, lib/jogar.sh), e nao a mais nova de runs/

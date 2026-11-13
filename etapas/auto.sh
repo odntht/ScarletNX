@@ -349,6 +349,12 @@ etapa_auto() {
         # o objetivo imagem (plano explora-60fps 1.1): o fps ja esta feito. A rodada corre como a de uma falha, com o
         # veredito da imagem de veredito.py, e objetivo-imagem.txt diz que a falha e a da imagem (o fim da rodada a conta)
         if [ "$obj" = imagem ]; then
+            # a base da imagem: 600 s com o roteiro, a resolution 1, o teto do alvo e uma captura por segundo. A run da
+            # etapa 1 (60 s, sem roteiro) nao tem capturas bastantes para alinhar as cenas com o video
+            rel "1c. a imagem: a base roda 600 s com o roteiro e uma captura por segundo (fps_jogo imagem)"
+            fps_jogo "$gid" "$TOOLS" imagem || { rel "FIM adiado: o jogo nao rodou com a base para a imagem"; exit 1; }
+            AUTO_PICK=2 etapa_log
+            etapa_scan
             if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='image differs')" "$RUN/scan.json"; then
                 rel "FIM: o objetivo fps esta feito, e a imagem nao difere do video de referencia (ou o jogo nao tem referencias/<id>/). Nada a corrigir."; exit 0
             fi
