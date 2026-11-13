@@ -12,6 +12,10 @@
 import json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
 
 model, run, src, work = sys.argv[1:5]
+# the input of this step: a missing scan.json stops the step with 2 and its name, before any work
+if not os.path.isfile(os.path.join(run, "scan.json")):
+    print("investigate.py: the input file is missing: %s" % os.path.join(run, "scan.json"), file=sys.stderr)
+    sys.exit(2)
 MAX_LINES = 260  # disassembly lines per function
 scan = json.load(open(os.path.join(run, "scan.json")))
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}

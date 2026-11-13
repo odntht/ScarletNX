@@ -165,6 +165,11 @@ if sys.argv[1:] == ["--self-test"]:
     sys.exit(0)
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
+# the inputs of this step: a file that is missing stops the step with 2 and its name, before any work
+for _need in ("scan.json", "analysis.json", "jogo.log"):
+    if not os.path.isfile(os.path.join(run, _need)):
+        print("plan.py: the input file is missing: %s" % os.path.join(run, _need), file=sys.stderr)
+        sys.exit(2)
 
 CTX = 30            # lines of code before and after each place
 MAX_PLACES = 14     # places sent to the model
