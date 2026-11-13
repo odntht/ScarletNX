@@ -3326,3 +3326,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: need:M663
   - prioridade: alta
   - categoria: Script
+- **M955**, feita (commit acb6976, pelo pipeline): Ampliar o pipeline para que a M664 possa ser feita: M662 has to land first ("um conjunto so de constantes de orcamento em oc.py", still open in MELHORIAS.md:860). Today oc.py has one time constant, `STE
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M664)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M664 respondeu NEED: M662 has to land first ("um conjunto so de constantes de orcamento em oc.py", still open in MELHORIAS.md:860). Today oc.py has one time constant, `STEP_BUDGET = 600` at oc.py:71, and it is only the online budget of `ask_fora` and `online_primeiro`. There is no constant for the 600 s per-request time
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M664 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M664
+  - prioridade: alta
+  - categoria: Script

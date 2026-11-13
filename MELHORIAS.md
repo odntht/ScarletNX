@@ -895,6 +895,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: baixa
   - auditoria: 2026-11-10, critic.py:123,241 (timeout=600), memoria_mac.py:18-21 e analista-plano.sh ainda tem limites proprios, mas oc.py nao tem constantes de orcamento (a M662 que cria essas constantes segue aberta), entao so da para rodar depois dela.
+  - tentativas: 1 (a ultima: o modelo precisa de: M662 has to land first ("um conjunto so de constantes de orcamento em oc.py", still open in MELHORIAS.md:860). Today oc., M955 aberta)
 - **M665**, aberta: write_test.py e write_probe.py usam as constantes de tempo de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -3191,3 +3192,57 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentat
   - categoria: iOS
+- **M949**, aberta: Após copiar autorun.txt para o iPhone, verificar sua integridade com checksum e, se houver divergência, refazer a cópia até N tentativas antes de abortar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Adicionar, logo após o comando que envia autorun.txt via devicectl, um cálculo de hash (ex.: md5sum) no host e no dispositivo, comparando-os. Caso o hash diverja, remover o arquivo no iPhone e repetir a cópia, limitando a um número configurável de tentativas (ex.: 5). Registrar cada tentativa no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após copiar autorun.txt para o iphone, verificar sua integridade com c
+  - categoria: iOS
+- **M950**, aberta: Enriquecer a mensagem de parada (PAROU) para indicar quantas tentativas de transferência foram feitas e o motivo específico (dispositivo não responde).
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Modificar a função que gera a saída PAROU para receber o contador de tentativas e o código de erro da transferência, e formatar a mensagem como: "PAROU: autorun.txt não foi transferido após X tentativas – dispositivo não responde (status: <detalhe>)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enriquecer a mensagem de parada (parou) para indicar quantas tentativa
+  - categoria: Script
+- **M951**, aberta: Registrar, a cada falha de transferência de autorun.txt, o estado atual do iPhone (nível de bateria, status da conexão Wi‑Fi, se está pareado via cabo) para diagnóstico posterior.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Incluir, logo após detectar falha na cópia, chamadas a devicectl (ou equivalente) que consultem a bateria (`battery`), a rede Wi‑Fi (`wifi status`) e o modo de pareamento. Escrever esses dados em um arquivo de log (ex.: device_status.log) que o relatório da rodada incluirá.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar, a cada falha de transferência de autorun.txt, o estado atua
+  - categoria: iOS
+- **M952**, aberta: Se a cópia de autorun.txt falhar, tentar reiniciar o iPhone (por devicectl reboot) antes de abortar a rodada.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_032540 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-13_032540/relatorio.md:3
+  - mudanca: Adicionar, após a terceira tentativa falha de transferência, um comando `devicectl reboot` (ou equivalente) e aguardar até 60 s por resposta antes de declarar PAROU. Se o reboot restaurar a conexão, repetir a transferência; caso contrário, abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a cópia de autorun.txt falhar, tentar reiniciar o iphone (por devic
+  - categoria: iOS
+- **M953**, aberta: Registrar no relatório o número de tentativas de transferência de autorun.txt e o motivo da falha para facilitar diagnóstico.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_032540 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-13_032540/relatorio.md:3
+  - mudanca: Modificar a geração da mensagem PAROU em parar.py para incluir um campo `tentativas_autorun` e o texto da última mensagem de erro obtida do comando de transferência, de modo que o relatório contenha algo como "tentativas_autorun: 3, erro: device not reachable".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o número de tentativas de transferência de auto
+  - categoria: Script
+- **M954**, aberta: Usar um código de erro específico (ex.: AUTORUN_TRANSFER_FAILED) na mensagem PAROU para distinguir falha de transferência de falha de conectividade do dispositivo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_032540 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-13_032540/relatorio.md:3
+  - mudanca: Alterar a função que gera a mensagem de parada para incluir o identificador `AUTORUN_TRANSFER_FAILED` quando a causa for a falha de cópia, permitindo que scripts posteriores tratem esse caso de forma diferenciada (ex.: tentar reboot ou mudar de plataforma).
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:usar um código de erro específico (ex.: autorun_transfer_failed) na me
+  - categoria: Script
