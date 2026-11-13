@@ -3291,3 +3291,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, gen_patch.py:95-96 abre scan.json e analysis.json sem checar existencia e write_test.py:19 le sem tratar erro de arquivo; as linhas da entrada (109, 39) mudaram.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 48 caso(s) com diferenca (blocos limite-gerador passo-sem-diff))
+- **M660**, feita (commit 4221ba5, pelo pipeline): write_probe.py confere as entradas e a worktree SNX_GENCHECK
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: write_probe.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: Em write_probe.py:86 conferir que CHECK (SNX_GENCHECK) existe como pasta com .git e, em :88, que investigacao.json existe; se faltar um dos dois escrever o motivo em stderr e sair com 2 antes de abrir qualquer arquivo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-660
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, write_probe.py:86 so le SNX_GENCHECK e :88 faz json.load(open(investigacao.json)) sem conferir; lib/config.sh:100-101 cria a worktree no caso comum, mas nao em todos.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: write_probe.py:88. The new check needs `.git` to be a folder. But `SNX_GENCHECK` is always a linked worktree, and in a linked worktree `.git` is a file. So write_probe.py now always exits with 2, and the probe step no longer runs. The other reviewer is right. **How I confirmed it:** 1. `lib)
