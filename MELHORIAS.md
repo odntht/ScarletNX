@@ -3270,3 +3270,41 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code raleigh, analise da rodada da noite
   - chave: memoria:espera do local desiste toda vez
   - categoria: Script
+- **M962**, aberta: Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_044129 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-13_044129/relatorio.md:24
+  - mudanca: Inserir, logo após a geração do diff, uma checagem que compara o conjunto de arquivos/linhas modificados no patch com a lista de lugares e mudanças especificadas no plano (disponível em plan.json). Se houver algum lugar ou mudança ausente, registrar o problema, descartar o patch e solicitar a geração de um novo patch que satisfaça integralmente o plano antes de enviá‑lo ao revisor.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação de que o patch gerado cobre todos os lugares e a
+  - categoria: Script
+- **M963**, aberta: Quando o plano revisado passa a checagem sem nenhum problema, pular a etapa de investigação e avançar diretamente para a geração de patches, pois não há condições faltantes a serem medidas.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_044129 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-13_044129/relatorio.md:14
+  - mudanca: No início da função que executa a investigação, inserir uma verificação do status do plano (campo "problemas" = 0). Se não houver problemas, registrar a decisão de pular a investigação e seguir para a etapa de geração de patches, evitando a chamada desnecessária que gera a mensagem "5. investigacao: 0 condicoes, faltam:".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o plano revisado passa a checagem sem nenhum problema, pular a 
+  - categoria: Script
+- **M964**, aberta: O juiz da etapa 9 deve tratar "image wrong" e "image differs" como a mesma falha, porque a rodada 2026-11-13_010501 deu MUDOU entre as duas e a etapa 10 fez commit de um patch que nao corrige nada.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: veredito.py, etapas/jogo.sh
+  - evidencia: "auto: 9. qwen-3.8-max: MUDOU: antes image wrong: almost all white, com o patch image differs from the reference video". O commit 381b02125 ([vk] Fix image wrong) so tem 3 linhas LOG_LIMIT, e o revisor disse isso.
+  - mudanca: no juiz, as duas assinaturas de imagem (image wrong e image differs) sao a mesma familia, como a categoria IMAGE_WRONG do classify.py. MUDOU so quando a familia muda, ou quando a faixa de capturas ruins cai para menos da metade.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:o juiz deve tratar image wrong e image differs como a mesma falha
+  - prioridade: alta
+  - categoria: Script
+- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, veredito.py
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script

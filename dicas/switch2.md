@@ -253,3 +253,11 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   0:32 and "Hm? Are you looking for something?" at 0:36, both on white. The video shows the 3D scene with Ditto behind
   the same lines (experimentos/bit27/referencia-hm-are-you.png). The brightness of the run is 79 of 255 above the video
   in those captures.
+
+## A 4x1 target in each frame (the exploratory night of 2026-11-12 to 13)
+
+- The probe draw-targets: at each present, 146 draws go to a target of 4x1 pixels at 41f090000, format c0 (a float
+  format), beside the 1920x1080 targets (e0, d6). A target that small is how a game keeps its average brightness for an
+  automatic exposure (inferred). The white scene fits an exposure value that the runtime gets wrong.
+- Next: log the texels of that 4x1 target at the presents of the white scene (captures 79 to 146 of the roteiro), and
+  find which program reads it and how. A value of 0 or NaN there makes the scale of the tone map wrong (inferred).
