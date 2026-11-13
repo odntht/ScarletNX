@@ -3278,3 +3278,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, plan.py:135-137 e investigate.py:16-17 ainda abrem as entradas sem conferir; nenhum chamador usa o status 2 hoje.
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:195. The change rewrote `.split("\n")` as `.split("\\n")`, so `log` no longer holds the lines of jogo.log. 1. **What breaks.** The file really contains `split("\\n")`. That pattern splits on a literal backslash followed by `n`, not on a newline. jogo.log has real newlines, so `log`)
+- **M659**, feita (commit 9693583, pelo pipeline): gen_patch.py e write_test.py conferem os arquivos de entrada no inicio
+  - data: 2026-11-10
+  - rodada: nenhuma (a M356 dividida, sessao Claude Code, raleigh)
+  - arquivo: gen_patch.py, write_test.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4 (linhas do commit f46b1ee)
+  - mudanca: gen_patch.py:95-96,106 (scan.json, analysis.json, plano.json) e write_test.py:19 abrem as entradas sem conferir. Conferir os obrigatorios no inicio: arquivo que falta sai com 2 e uma linha que diz qual.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M356)
+  - chave: sessao:egm-356-659
+  - categoria: Script
+  - decisao: Alterar cada script para conferir arquivos de entrada e sair com 2 em diff vazio; baixo custo, arriscado se esquecer algum fluxo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, gen_patch.py:95-96 abre scan.json e analysis.json sem checar existencia e write_test.py:19 le sem tratar erro de arquivo; as linhas da entrada (109, 39) mudaram.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 48 caso(s) com diferenca (blocos limite-gerador passo-sem-diff))
