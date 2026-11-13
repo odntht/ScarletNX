@@ -2948,3 +2948,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, lib/menu.sh:27-33 repete o while true com read sem checar o retorno, entao com stdin fechado o menu imprime Opcao invalida para sempre.
+- **M322**, feita (commit 4aa4dcd, pelo pipeline): A trava de lib/trava.sh sem arquivo dono nunca fica velha, e a regra de 120 s esta copiada em 3 testar-*.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/trava.sh (antes: lib/trava.sh, testar-iphone.sh, testar-macos.sh, testar-simulador.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#5
+  - mudanca: So em lib/trava.sh: em toma_trava, tratar a trava sem PID no dono e mais velha que 120 s (stat -f %m da pasta) como velha, como espera_lock faz em testar-macos.sh:24-30, com o caminho da trava na mensagem. As 3 copias de espera_lock (testar-iphone.sh:27, testar-macos.sh:19, testar-simulador.sh:25) ficam para outra entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-322
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/trava.sh:10-18 so tira a trava com PID morto, e testar-macos.sh:19-36 (e as outras 2) repete a regra dos 120 s; as falhas antigas foram o caso base-confere do testa-pipeline, consertado em 09499c4.
