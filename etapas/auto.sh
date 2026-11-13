@@ -99,8 +99,7 @@ etapa_auto() {
         git -C "$acu" checkout -q -- . && git -C "$acu" checkout -q --detach "$(git -C "$src0" rev-parse HEAD)"
         pendentes_na_base "$acu" "$acum" && SRC=$acu
     fi
-    scan_da_base "$SRC" && info "Resumo do log: o scanner da base ($SCAN_BIN)." || aviso "O scanner da base nao compilou ($RODADAS/.scan/build.txt): fica o da wt-main."
-    scan_da_base "$SRC"
+    scan_da_base "$SRC" && info "Resumo do log: o scanner da base ($SCAN_BIN)." || aviso "O scanner da base nao compilou ($RODADAS/scan-base.txt): fica o da wt-main."
     # no iPhone, a etapa 1 roda o app que esta la: o da base vai antes (o AUTO_FROM=7 comeca na etapa 7 e nao precisa)
     if [ "$TARGET" = ios ] && [ "${AUTO_FROM:-1}" -lt 7 ]; then
         info "Instalando no iPhone o app da base (uns 15 min depois de uma main nova)..."

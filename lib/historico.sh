@@ -478,21 +478,6 @@ aceitos_diff() {
     git -C "$c" diff "$mb" "$ACEITOS_BRANCH" -- src tests cmake dist CMakeLists.txt > "$out"
     [ -s "$out" ]
 }
-# scan_da_base SRC: the log summary of the pass's base, not of main: the base can change the scanner (2026-11-01, the
-# shipped shaders that do not translate were in the workspace branch, and the wt-main scarletnx did not see them).
-# snx-logscan is 3 C files (src/common/CMakeLists.txt), so it builds in a second. SCAN_BIN becomes a wrapper that takes
-# the "--scan-log" of scarletnx. On a failure, SCAN_BIN stays the wt-main one
-scan_da_base() {
-    local src=$1 out=$RODADAS/.scan f
-    mkdir -p "$out"
-    for f in logscan_main logscan demangle; do
-        clang -std=c99 -O1 -w -I"$src/src" -c "$src/src/common/utilities/$f.c" -o "$out/$f.o" 2>> "$out/build.txt" || return 1
-    done
-    clang++ "$out"/logscan_main.o "$out"/logscan.o "$out"/demangle.o -o "$out/snx-logscan" 2>> "$out/build.txt" || return 1
-    printf '#!/bin/bash\n[ "${1:-}" = --scan-log ] && shift\nexec "%s" "$@"\n' "$out/snx-logscan" > "$out/scan.sh"
-    chmod +x "$out/scan.sh"
-    SCAN_BIN=$out/scan.sh
-}
 # pendentes_na_base ACU ACUM: the patches whose commit is PENDENTE ($PENDENTES/*.diff, by round), each one that
 # applies on ACU after the others, into ACU and ACUM. 0 when one went in
 # scan_da_base SRC: SCAN_BIN from the base of the pass. The summary ran with wt-main's scarletnx, so a fix of logscan.c in
