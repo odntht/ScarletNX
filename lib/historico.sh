@@ -600,21 +600,41 @@ instala_base_ios() {
     hash=$(probes_hash)   # antes do build: uma probe que muda durante o build vale para a proxima base
     limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$src" rev-parse HEAD)" || return 1
     if [ -s "$diff" ]; then git -C "$TESTE" apply --recount "$diff" || { limpa_teste; return 1; }; fi
+    local postas=""   # as probes aplicadas, menos o _autorun: as que podem sair se nao compilam
     for extra in "$HERE"/probes/_*.patch; do
         [ -f "$extra" ] || continue
         case $(basename "$extra") in
         _autorun*) git -C "$TESTE" apply "$(probe_patch "$extra")" || { erro "$(basename "$extra") nao aplica na base."; limpa_teste; return 1; } ;;
-        *) aplica_lab "$TESTE" "$(probe_patch "$extra")" || aviso "$(basename "$extra") nao aplica na base: ficou de fora" ;;
+        *) if aplica_lab "$TESTE" "$(probe_patch "$extra")"; then postas="$postas $extra"
+           else aviso "$(basename "$extra") nao aplica na base: ficou de fora"; fi ;;
         esac
     done
     for extra in $(probes_sempre); do
-        aplica_lab "$TESTE" "$(probe_patch "$extra")" || aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"
+        if aplica_lab "$TESTE" "$(probe_patch "$extra")"; then postas="$postas $extra"
+        else aviso "$extra (sempre ligada) nao aplica na base: ficou de fora"; fi
     done
     # o que vai no app, no comeco do log: em 2026-10-31 o app da base saiu "d22bbab" sem -dirty e sem o autorun, e o log
     # nao dizia o que a wt-test tinha na hora do build
     { printf 'base: %s, probes %s\n' "$(git -C "$TESTE" describe --always --dirty --abbrev=8)" "$hash"; git -C "$TESTE" diff --stat; } > "$RODADAS/base-instalada.txt"
-    python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1 ||
-        { erro "A base nao compila ($RODADAS/base-instalada.txt)."; limpa_teste; return 1; }
+    # uma probe que aplica mas nao compila nesta base sai sozinha, como na etapa 6 (medir.sh). Em 2026-11-13 a
+    # vma-heaps chamava a VMA, que a branch iphone trocou pelo alocador proprio, e a base inteira nao instalou
+    local cc f p ruins=""
+    if ! cc=$(python3 -I "$HERE/check_compile.py" "$TESTE" 2>&1); then
+        printf '%s\n' "$cc" >> "$RODADAS/base-instalada.txt"
+        for f in $(printf '%s\n' "$cc" | sed -n 's/^\(src\/[^ ]*\) .*does not compile.*/\1/p' | sort -u); do
+            for p in $postas; do
+                grep -q "^+++ b/$f\$" "$(probe_patch "$p")" 2>/dev/null && case " $ruins " in *" $p "*) ;; *) ruins="$ruins $p" ;; esac
+            done
+        done
+        for p in $ruins; do tira_lab "$TESTE" "$(probe_patch "$p")"; done
+        if [ -n "$ruins" ] && python3 -I "$HERE/check_compile.py" "$TESTE" >> "$RODADAS/base-instalada.txt" 2>&1; then
+            aviso "Nao compilam na base, ficaram de fora:$(for p in $ruins; do printf ' %s' "$(basename "$p")"; done)"
+        else
+            erro "A base nao compila ($RODADAS/base-instalada.txt)."; limpa_teste; return 1
+        fi
+    else
+        printf '%s\n' "$cc" >> "$RODADAS/base-instalada.txt"
+    fi
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
     limpa_teste
