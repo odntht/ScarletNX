@@ -2914,3 +2914,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
   - prioridade: alta
   - auditoria: 2026-11-10, etapas/auto.sh:772 ainda tem 0.5 0.8; a falha de testa-pipeline era o caso parar, e testa_parar.py roda ok hoje (commit 254d74d), entao uma nova tentativa passa.
+- **M878**, feita (commit 9ba5bcd, pelo pipeline): O oc.py deve tratar a mensagem de cota do aihubmix como cota esgotada, porque hoje ela conta como resposta sem diff.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_221052 a 2026-11-12_075600 (macos, passada exploratoria do game-A)
+  - arquivo: oc.py
+  - evidencia: 15 arquivos patch-reply-*.md de 188 bytes na noite de 2026-11-11 (rodadas/2026-11-11_221052, 2026-11-12_013825, 044425, 061052) com "Sorry, to prevent abuse of free resources, accounts that have not been recharged can only try 10 times". O relatorio diz "sem patch (resposta sem diff, 3s, 188 bytes)". O passo 7d manda esta mensagem de volta ao modelo como "Here is your answer" (rodadas/2026-11-12_061052/sem-diff.txt).
+  - mudanca: Em oc.py, acrescentar "prevent abuse of free resources|not been recharged" ao COTA_RESPOSTA (linha 89). O COTA ja casa o texto (top.?up), entao cota_na_resposta marca o aihubmix em cota-esgotada.tsv e o proximo provedor responde.
+  - origem: sessao Claude Code (worcester, leitura do log da noite)
+  - chave: sessao:cota-aihubmix-recharged
+  - categoria: Script
+  - prioridade: alta
