@@ -398,7 +398,7 @@ plataforma() {
         ultima=$(ls -1td "$HERE"/testes/20*_[0-9][0-9][0-9][0-9]$suf/ 2>/dev/null | head -1)
         if [ -z "$LOOP" ] && grep -q 'nenhum dos 3 geradores mudou a falha' "${ultima}passada.log" 2>/dev/null &&
             sim "Nenhum gerador corrigiu a falha. Rodar em loop ate corrigir (no maximo ${SNX_MAX_RODADAS:-50} rodadas)?"; then
-            SNX_ATE_CORRIGIR=1 bash "$HERE/$script" "$JOGO"
+            SNX_ATE_CORRIGIR=1 SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         fi
         pausa
     done
