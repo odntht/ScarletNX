@@ -72,6 +72,14 @@ STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
 ONLINE_BUDGET_PER = 180
 ONLINE_PRIMEIRO_PER = 120
+# Per-request timeout (in seconds) of a local Ollama call (critic.py:123,241 use 600 today)
+OLLAMA_TIMEOUT = 600
+# The memory wait window (in seconds) and the windows that a caller with a fallback waits (memoria_mac.py:18,21 use
+# 300 and 2 today)
+MEMORIA_JANELA = 300
+MEMORIA_MAX_JANELAS = 2
+# A step that takes more seconds than this gets a slow-step warning (etapas/analista-plano.sh:152 uses 120 today)
+PASSO_LENTO_AVISO = 120
 
 
 def remoto(model):
