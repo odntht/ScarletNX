@@ -941,6 +941,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: alta
   - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
+  - tentativas: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
 - **M383**, aberta: a revisao 7v depois do build e do ctest, uma vez, no patch final
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -1174,19 +1175,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
-- **M652**, aberta: o nivel 2 do gerador usa o kilo-free e os dois modelos do ovh-free, e nao mais o nemotron-3-ultra, o kimi-k3 e o qwen-3.8-max
-  - data: 2026-11-10
-  - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
-  - arquivo: lib/experimentos.sh, etapas/auto.sh
-  - evidencia: <workspace>/.context/ranking-modelos-2026-11-10.txt (o gerador do jogo: nemotron-3-ultra 0,8%, kimi-k3 1,0%, qwen-3.8-max 0,8% de MUDOU ou MELHOROU em 366 a 391 tentativas cada. Nas chamadas online: kilo-free 72%, ovh-free/Qwen3.5-397B 86%, ovh-free/gpt-oss-120b 87% de respostas usadas)
-  - mudanca: Em geradores_do_nivel (lib/experimentos.sh:205), o nivel 2 passa de "11 15 16" para "22 23 24" (os numeros da lista MODELOS de etapas/analista-plano.sh: 22 kilo-free/kilo-auto/free, 23 ovh-free/Qwen3.5-397B-A17B, 24 ovh-free/gpt-oss-120b). Em geradores_da_feature, o nivel 3 passa de "14 11" para "14 22". Os comentarios que dao os nomes do nivel 2 (lib/experimentos.sh:202 e etapas/auto.sh, perto da linha 744) mudam junto.
-  - origem: sessao Claude Code (pedido do Fernando, 2026-11-10)
-  - chave: sessao:gerador-nivel2-kilo-ovh
-  - categoria: Script
-  - decisao: trocar o nivel 2 pelos modelos online que mais respondem certo (Fernando, 2026-11-10)
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
-  - prioridade: alta
-  - auditoria: 2026-11-10, lib/experimentos.sh:205 ainda diz '11 15 16' e :209 '14 11'; a lista MODELOS de etapas/analista-plano.sh:12-19 confere (22 kilo-free, 23 ovh-free Qwen3.5, 24 ovh-free gpt-oss); a falha de 1 caso 'parar' do testa-pipeline (testa_parar.py) ta
 - **M653**, aberta: o gerador local nao roda mais a variante de temperatura 0,8
   - data: 2026-11-10
   - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
@@ -3117,4 +3105,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar plan.py para analisar a lista de lugares retornada pelo revisor e montar um conjunto de arquivos que realmente contém essas linhas. Somente esse subconjunto será concatenado ao prompt do modelo. Isso diminui o tamanho do prompt e evita envios de arquivos irrelevantes.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar os arquivos enviados ao planejador para incluir somente aquele
+  - categoria: Script
+- **M891**, aberta: a documentacao ficou desatualizada: the level 2 row of the generators table still names nemotron-3-ultra, kimi-k3 and qwen-3.8-max
+  - data: 2026-11-12
+  - rodada: nenhuma (aplica_melhoria.py, depois da M652)
+  - arquivo: README.md
+  - evidencia: commit b7f1f7b, da M652
+  - mudanca: the level 2 row of the generators table still names nemotron-3-ultra, kimi-k3 and qwen-3.8-max
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M652:README.md
   - categoria: Script

@@ -2888,3 +2888,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `ajusta_contexto` lê `$RUN/patch.diff` (linha 233 no `git -C "$src" apply --check --recount -C1 "$diff"` e linha 244 no `git -C "$tmp" apply --recount -C1 "$diff"`), mas)
   - prioridade: alta
   - auditoria: 2026-11-10, lib/historico.sh:243-246 pula os arquivos que nao existem no SRC (linha 241) e usa git diff sem --cached, entao um arquivo novo do patch vira untracked e sai do diff ajustado; a tentativa anterior foi recusada por um erro do revisor sobre p
+- **M652**, feita (commit b7f1f7b, pelo pipeline): o nivel 2 do gerador usa o kilo-free e os dois modelos do ovh-free, e nao mais o nemotron-3-ultra, o kimi-k3 e o qwen-3.8-max
+  - data: 2026-11-10
+  - rodada: nenhuma (ranking dos modelos, sessao Claude Code, raleigh)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/ranking-modelos-2026-11-10.txt (o gerador do jogo: nemotron-3-ultra 0,8%, kimi-k3 1,0%, qwen-3.8-max 0,8% de MUDOU ou MELHOROU em 366 a 391 tentativas cada. Nas chamadas online: kilo-free 72%, ovh-free/Qwen3.5-397B 86%, ovh-free/gpt-oss-120b 87% de respostas usadas)
+  - mudanca: Em geradores_do_nivel (lib/experimentos.sh:205), o nivel 2 passa de "11 15 16" para "22 23 24" (os numeros da lista MODELOS de etapas/analista-plano.sh: 22 kilo-free/kilo-auto/free, 23 ovh-free/Qwen3.5-397B-A17B, 24 ovh-free/gpt-oss-120b). Em geradores_da_feature, o nivel 3 passa de "14 11" para "14 22". Os comentarios que dao os nomes do nivel 2 (lib/experimentos.sh:202 e etapas/auto.sh, perto da linha 744) mudam junto.
+  - origem: sessao Claude Code (pedido do Fernando, 2026-11-10)
+  - chave: sessao:gerador-nivel2-kilo-ovh
+  - categoria: Script
+  - decisao: trocar o nivel 2 pelos modelos online que mais respondem certo (Fernando, 2026-11-10)
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
+  - prioridade: alta
+  - auditoria: 2026-11-10, lib/experimentos.sh:205 ainda diz '11 15 16' e :209 '14 11'; a lista MODELOS de etapas/analista-plano.sh:12-19 confere (22 kilo-free, 23 ovh-free Qwen3.5, 24 ovh-free gpt-oss); a falha de 1 caso 'parar' do testa-pipeline (testa_parar.py) ta
