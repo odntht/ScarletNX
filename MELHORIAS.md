@@ -183,7 +183,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
   - chave: manual:o localizador do planejador deve procurar a linha bruta do game.log qu
   - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 34 caso(s) com diferenca (gpu-oom morte-silenciosa aplica-move)))
+  - tentativas: 2 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new branch in `plan.py:222` runs only when `alvo-linha.txt` is empty. In that case `etapas/auto.sh:404-405` already ends the round with "FIM: aviso sumiu", so `plan.py` never runs. Why: 1. `etapas/auto.sh:373-383` writes `alvo-linha.txt`. For an `a)
   - prioridade: media
   - auditoria: 2026-11-10, plan.py:171-172 acha a linha bruta com goal_line.split()[0] in l and alvo in l; 'gpu texture format 0' nao esta na linha 'vulkan: unsupported texture format 0', cai no fallback [goal_line] (rodadas-switch2/2026-11-06_202140/plano.json).
 
@@ -196,7 +196,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-317
   - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: The change does nothing for the entry, in `lib/menu.sh:148-154`. `sair()` now cleans `TESTE` and restores the runtime only when `MEXI_TESTE=1`, but the entry states `pla)
+  - tentativas: 2 (a ultima: o modelo precisa de: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em , M909 aberta)
   - prioridade: media
   - auditoria: 2026-11-10, lib/menu.sh:158 limpa a TESTE em qualquer sinal, mesmo no menu de fora; a mudanca antiga com MEXI_TESTE nao funciona porque a marca de uma variavel nao passa de um Terminal para outro.
 - **M320**, aberta: O 'rodar em loop ate corrigir' perde o modo de abrir o jogo (SNX_IOS_SEM_SENHA, SNX_IOS_SEM_JIT, SNX_JOGA)
@@ -3089,3 +3089,192 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M653:LICOES.md
   - categoria: Script
+- **M893**, aberta: o revisor recusou todos os 3 patches da rodada (deepseek-v4.1-flash-free, gpt-oss-120b, gpt-oss-120b, simples)
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:23
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:deepseek-v4.1-flash-free,gpt-oss-120b,gpt-oss-120b, simples
+  - categoria: Script
+- **M894**, aberta: Fazer a checagem 7d do plano de diagnóstico logo depois do gerador, antes do revisor 7v e da reescrita 7c, porque os três patches gastaram revisão e reescrita (até 15 min no qwen-3.8-max) e depois foram descartados pelo 7d.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:25
+  - mudanca: Mover o bloco que conta as linhas mudadas de um patch de plano de diagnóstico (7d) para logo depois da etapa 7 de cada gerador. Quando o patch muda linhas existentes, pular o 7v e o 7c desse gerador e passar ao próximo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer a checagem Nd do plano de diagnóstico logo depois do gerador, an
+  - categoria: Script
+- **M895**, aberta: A linha do 7c não deve dizer que o patch original vai para o teste quando o 7d vai descartá-lo logo em seguida, porque as duas linhas se contradizem no mesmo segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:28
+  - mudanca: Antes de escrever a linha do 7c, conferir se o patch passa na regra do 7d. Se não passa, escrever só 'sem patch revisto' e deixar para a linha do 7d o motivo do descarte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do Nc não deve dizer que o patch original vai para o teste qua
+  - categoria: Script
+- **M896**, aberta: Quando o plano é de diagnóstico, o prompt do gerador deve dizer que o patch só pode acrescentar linhas e não pode mudar nem apagar nenhuma, porque os três geradores mudaram 1, 4 e 6 linhas e todos os patches foram descartados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:29
+  - mudanca: Quando o plano tem a marca de diagnóstico, acrescentar ao prompt uma regra explícita: só linhas '+' no diff, nenhuma linha '-', e os LOG entram em linhas novas sem reescrever as existentes. Conferir o diff antes de devolvê-lo e pedir de novo uma vez ao mesmo modelo se ele tiver linhas '-'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano é de diagnóstico, o prompt do gerador deve dizer que o 
+  - categoria: Script
+- **M897**, aberta: O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:27
+  - mudanca: No modo simples, incluir no prompt do revisor a hipótese e os passos do plano e uma linha dizendo que o plano é de diagnóstico e que LOG e contadores são o objetivo do patch. Pedir que a recusa cite o passo do plano que o diff não cumpre.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
+  - categoria: Script
+- **M898**, aberta: Recusar sem chamar o revisor um patch que muda um arquivo fora dos lugares do plano e do código enviado ao gerador, porque o nemotron mudou src/nx/gpu/nvn/nvn_cmd.c, que não estava no prompt.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:23
+  - mudanca: Depois de extrair o diff, comparar os arquivos dos cabeçalhos 'diff --git' com os arquivos da lista 'codigo:' do prompt. Se houver arquivo fora da lista, pedir de novo uma vez ao mesmo modelo com essa lista, e se repetir, devolver sem patch com o motivo 'arquivo fora do plano'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:recusar sem chamar o revisor um patch que muda um arquivo fora dos lug
+  - categoria: Script
+- **M899**, aberta: O prompt do 6b deve dar a função de tempo do runtime ou aceitar LOG_LIMIT como limite de taxa, porque o modelo desistiu da probe dizendo que não há função de tempo visível para limitar a uma vez por segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:18
+  - mudanca: Acrescentar ao prompt do write_probe.py o nome e a assinatura da função de tempo monotônico do runtime (e o header que a declara), ou trocar a exigência de 'uma vez por segundo' por uma regra que aceite LOG_LIMIT ou um contador. Incluir esse header entre os arquivos enviados ao modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt do Nb deve dar a função de tempo do runtime ou aceitar log_li
+  - categoria: Script
+- **M900**, aberta: Tirar dos arquivos enviados ao planejador os fontes de outra plataforma, porque numa run de Switch 2 no macOS foram enviados 6 arquivos de src/android/bridge (GLES e libc do Android).
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:10
+  - mudanca: Na escolha dos arquivos do planejador, descartar os caminhos src/android/ quando o title id é de Switch (o alvo da run não é Android). Gravar na linha 'Planejador:' quantos arquivos saíram por esse filtro.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar dos arquivos enviados ao planejador os fontes de outra plataform
+  - categoria: SW2
+- **M901**, aberta: Quando o desenho da feature é reaproveitado do arquivo de estado, a linha deve dizer que foi lido de features/estado e não que o desenho começa com o claude-opus-5-5.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:13
+  - mudanca: No ponto em que o desenho existente é carregado de features/estado/<n>.md, gravar 'desenho reaproveitado de <arquivo>, feito em <data> por <modelo>'. Gravar a linha 'o desenho comeca, com <modelo>' só quando o modelo é de fato chamado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o desenho da feature é reaproveitado do arquivo de estado, a li
+  - categoria: Script
+- **M902**, aberta: A etiqueta de um passo que falha no build deve dizer qual das duas causas aconteceu, porque o erro citado é do compilador e a etiqueta diz que o build não rodou por check_compile.py 'ou' porque o patch não aplicou.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:18
+  - mudanca: Guardar o resultado do git apply e o do check_compile.py em variáveis separadas. Escrever na etiqueta '[o patch nao aplicou]' ou '[check_compile.py recusou: N erros]' conforme o caso, em vez da frase com 'ou'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a etiqueta de um passo que falha no build deve dizer qual das duas cau
+  - categoria: Script
+- **M903**, aberta: O modelo seguinte do mesmo passo da feature deve receber o erro do compilador do modelo anterior, porque o qwen3.6 escreveu o passo 4 sem saber que o pf_seek não existe.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:23
+  - mudanca: Acumular numa lista da rodada os erros do compilador de cada tentativa do passo, como 'pf_seek não declarado em pipeline_file.c:857'. Incluir essa lista no prompt de cada modelo seguinte do mesmo passo, com a instrução de não usar esses nomes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o modelo seguinte do mesmo passo da feature deve receber o erro do com
+  - categoria: Script
+- **M904**, aberta: O prompt do passo que troca o mapeamento por leituras deve trazer as declarações da API de arquivo do runtime que o arquivo já usa, porque o gpt-oss inventou um pf_seek que não existe.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:19
+  - mudanca: Antes de montar o prompt do passo, extrair dos includes do arquivo alvo (por exemplo, pipeline_file.c) os protótipos das funções de leitura, seek e tamanho de arquivo. Pôr esses protótipos numa seção 'funções que existem para ler arquivos'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt do passo que troca o mapeamento por leituras deve trazer as d
+  - categoria: Script
+- **M905**, aberta: O novo pedido com o erro do compilador deve mandar só o erro, a função que falhou e o diff anterior, porque a primeira resposta do gpt-oss veio em cerca de 5 min e a segunda estourou os 900 s.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:21
+  - mudanca: No caminho do novo pedido após a falha de build, montar um prompt curto com o diff anterior, as linhas do erro e o corpo das funções citadas no erro, sem reenviar o desenho e os arquivos inteiros. Gravar o tamanho do prompt na linha do relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o novo pedido com o erro do compilador deve mandar só o erro, a função
+  - categoria: Script
+- **M906**, aberta: A linha PROXIMA deve listar a causa da falha de cada modelo do passo, e não só a da última, porque o erro útil (pf_seek não declarado) some e fica só o timeout do qwen3.6.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:24
+  - mudanca: Guardar as causas de todas as tentativas do passo na rodada, no formato modelo: causa. Escrever as causas na PROXIMA e no features/estado/836.md, pondo primeiro a de erro de compilador.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha proxima deve listar a causa da falha de cada modelo do passo, 
+  - categoria: Script
+- **M907**, aberta: Numa rodada de feature, gerar e compilar o passo antes de rodar o jogo, e rodar o jogo só quando o passo passa, porque a rodada gastou 813 s de espera e 1097 s de jogo e o passo 4 nem compilou.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:5
+  - mudanca: Quando há feature em andamento, chamar o passo da feature (4f) antes da etapa 1. Pular a etapa 1 e as etapas 2 a 3e se o passo falhar no build ou voltar sem diff, gravando 'jogo pulado: o passo não passou'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:numa rodada de feature, gerar e compilar o passo antes de rodar o jogo
+  - categoria: Script
+- **M908**, aberta: A duração do jogo deve sair das marcas de tempo do próprio game.log e ser conferida com a hora da pasta da run, porque 1097 s de jogo a partir de 21:47:29 terminam depois das 21:57:11, quando o log já foi lido.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:4
+  - mudanca: Calcular o tempo de jogo como a diferença entre a primeira e a última marca de tempo do game.log lido. Se esse tempo passar da diferença entre a hora da pasta da run e a hora da leitura, gravar um aviso de valor incoerente na linha da etapa 1.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a duração do jogo deve sair das marcas de tempo do próprio game.log e 
+  - categoria: Script
+- **M910**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo.  Conferencia do iPhone antes da rodada: o iPhone nao respondeu ao devicectl em 30 s.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: a etapa N nao pegou um log novo. conferencia do iphone antes da
+  - categoria: iOS
+- **M911**, aberta: Quando a conferência do iPhone antes da rodada falha, a parada deve culpar o pré-voo e não a etapa 1, porque o jogo nem chegou a ser aberto e a mensagem começa dizendo que a etapa 1 não pegou um log novo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Criar um motivo de parada próprio para a falha do pré-voo do iPhone, por exemplo 'PAROU no pré-voo: o iPhone não respondeu ao devicectl', e usá-lo quando a conferência falha. Assim a frase sobre a etapa 1 sai da mensagem, e a primeira frase deixa de ficar vazia antes do texto da conferência.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a conferência do iphone antes da rodada falha, a parada deve cu
+  - categoria: iOS
+- **M912**, aberta: O pré-voo deve tentar o devicectl algumas vezes, com espera crescente, antes de parar a rodada, porque uma única falta de resposta em 30 s pode ser o aparelho bloqueado ou o Wi-Fi acordando.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Na conferência do iPhone, repetir a chamada ao devicectl até 3 vezes, com esperas de 30, 60 e 120 s, e só declarar a falha depois da última. Gravar no relatório quantas tentativas foram feitas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o pré-voo deve tentar o devicectl algumas vezes, com espera crescente,
+  - categoria: iOS
+- **M913**, aberta: Quando o devicectl não responde, o pré-voo deve gravar o estado do aparelho, para o operador saber se o iPhone sumiu da rede, está bloqueado, não confia no Mac ou está pareado só por cabo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Depois do timeout, rodar 'xcrun devicectl list devices' e guardar a linha do aparelho: estado, tipo de conexão e se está pareado. Anexar essa linha à mensagem do PAROU no relatório.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o devicectl não responde, o pré-voo deve gravar o estado do apa
+  - categoria: Script
+- **M914**, aberta: Quando o iPhone está fora de alcance, a rodada noturna deve passar para outra plataforma disponível, como o Mac, em vez de gastar a noite em rodadas do iPhone que param no primeiro segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Ao receber um PAROU do pré-voo do iPhone, marcar a plataforma como indisponível por um tempo, por exemplo 30 min, e escolher na fila a próxima rodada de outra plataforma. Voltar ao iPhone só quando o pré-voo responder de novo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o iphone está fora de alcance, a rodada noturna deve passar par
+  - categoria: iOS

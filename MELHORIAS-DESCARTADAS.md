@@ -2655,3 +2655,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: revisor-recusa-tudo:free,kimi-k3,nemotron-3-ultra-550b-a55b:free
   - categoria: Script
   - analise (sessao Claude Code worcester, 2026-11-12): nesta rodada nenhum patch chegou ao jogo, entao nao ha como saber se o revisor recusou um patch bom. As 3 recusas citam defeitos reais: periodo de log 1024 em vez de 600, contadores u32 sem atomico com threads concorrentes, passos do plano faltando. O unico patch que foi ao teste mesmo recusado (qwen3.6-t0.5) nem compilou. Os 3 nomes da entrada sao os revisores, nao os geradores. A falha de fundo parece outra: o plano da rodada pedia telemetria (contadores e LOG_LIMIT), e os geradores escreveram probes em vez de uma correcao. Os 3 gpt-oss e o qwen3.8-t0.8 deram 188 bytes, a cota do aihubmix (M878)
+- **M909**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 3-file limit is not in oc.py. It lives only in aplica_melhoria.py: valid_files(cap=3), too_big(), and the "at most 3 paths" in the prompt. valid_files() keeps aplica_melhoria.py out of every entry): Ampliar o pipeline para que a M317 possa ser feita: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em limpa_teste, para teoria.sh e 
+  - data: 2026-11-12
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M317)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M317 respondeu NEED: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em limpa_teste, para teoria.sh e historico.sh), lib/config.sh (a marca em apply_base, antes do `if`, para patch-teste.sh:169-175 e medir.sh:96-100, que acham a wt-test limpa e aplicam
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M317 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M317
+  - prioridade: alta
+  - categoria: Script
