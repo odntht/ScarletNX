@@ -24,8 +24,8 @@ atualiza_main() {
     # ela deu "no member named ir_stats" numa probe sem erro (2026-10-31): a medicao parou sem rodar
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-main" 2>/dev/null)" != "$depois" ]; then
         echo "== $(date +%H:%M) main: compilando a wt-main de macOS ($depois)..." | tee -a "$log"
-        if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") \
-            > "$t/build-wt-main.txt" 2>&1 < /dev/null; then
+        if (cd "$w" && . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+            nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-main.txt" 2>&1 < /dev/null; then
             printf '%s\n' "$depois" > "$w/build/macos/.base-main"
         else
             echo "== $(date +%H:%M) main: a build da wt-main falhou ($t/build-wt-main.txt)" | tee -a "$log"
