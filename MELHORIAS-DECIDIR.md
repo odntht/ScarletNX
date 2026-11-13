@@ -473,3 +473,12 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
   - chave: sessao:investigador-ghidra-decompilado
   - categoria: Script
+- **M1001**, aberta: decidir: testar FSR 1 e MetalFX spatial no present do iPhone, para ver se um deles da ganho real de FPS ou de memoria
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, ideia futura apos ler o Apex Neural Rendering)
+  - arquivo: src/nx/gpu/vk/renderer.c (present), src/nx/runtime/settings.txt (resolution_scale)
+  - evidencia: ANR descartado (nucleo so binario, sem licenca, so Windows e Linux, precisa de motion vectors). FSR 1 ja tem rascunho: PR #781 (commits e9e9a36bb e ed6d0db49, FSR 1, NIS e SGSR), PR #978 (fechado), issue #780, e os PRs abertos #2088 e #1168. MetalFX spatial nao tem rascunho e precisa de interop Vulkan para Metal (VK_EXT_metal_objects).
+  - mudanca: No iPhone, com o mesmo save e a mesma rota, medir 3 casos em 8 execucoes cada: resolution_scale=1 sem upscaler, resolution_scale menor com FSR 1 (base no PR #781 ou #2088), e resolution_scale menor com MetalFX spatial. Comparar FPS, tempo de GPU por frame e memoria maxima. Repetir o melhor caso no macOS (worcester).
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-fsr1-metalfx-ios
+  - categoria: ScarletNX
