@@ -1169,6 +1169,42 @@ printf '%s\n' "prepara: ok" "w1: melhorias/w1, log gpu-oom, log morte-silenciosa
     "w2: melhorias/w2, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
     "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" "3" > "$OUT/paralelo.esperado"
 compara paralelo "$OUT/paralelo.txt" "$OUT/paralelo.esperado" || falhas=$((falhas + 1))
+# plano melhorias-3workers, passo 5 (2026-11-13): o laco de um worker de ponta a ponta. O melhorias-todas.sh de uma
+# worktree de rascunho roda com --lista do main e --categoria Script, com um curl falso (o Ollama "no ar", sem subir
+# nada) e um testa-pipeline.sh falso. A M900 tem o arquivo sujo no main: fica para outra passada, e o laco pula a
+# entrada, sem tentativa. O patch de a.sh nao e da M901: duas tentativas, e o laco acaba sem entrada
+casos=$((casos + 1))
+lw=$OUT/lw; rm -rf "$lw"; mkdir -p "$lw/main/lib" "$lw/bin"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/melhorias-todas.sh" "$lw/main/"
+cp "$HERE/lib/parar.sh" "$lw/main/lib/"
+printf '#!/bin/bash\nexit 0\n' > "$lw/main/testa-pipeline.sh"; printf '#!/bin/sh\nexit 0\n' > "$lw/bin/curl"
+chmod +x "$lw/main/testa-pipeline.sh" "$lw/bin/curl"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n*.log\n' > "$lw/main/.gitignore"
+for f in a b; do printf 'echo %s\n' "$f" > "$lw/main/$f.sh"; done
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M901**, aberta: b" "  - arquivo: b.sh" \
+    "- **M902**, aberta: c" "  - arquivo: b.sh" "  - categoria: iOS" > "$lw/main/MELHORIAS.md"
+printf -- '--- a/a.sh\n+++ b/a.sh\n@@ -1 +1 @@\n-echo a\n+echo a novo\n' > "$lw/a.diff"
+(   export GIT_CONFIG_GLOBAL=/dev/null
+    g() { git -C "$lw/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    g worktree add -q -b melhorias/w1 "$lw/w1"
+    printf 'echo a sujo\n' > "$lw/main/a.sh"
+    PATH=$lw/bin:$PATH SNX_MELHORIA_WORKER=w1 SNX_MELHORIA_MAIN=$lw/main SNX_MELHORIA_PATCH=$lw/a.diff \
+        "$lw/w1/melhorias-todas.sh" --categoria Script --lista "$lw/main/MELHORIAS.md" < /dev/null |
+        grep -v 'as etapas:' | sed 's/^[0-9:]* //'
+    g checkout -q -- a.sh
+    echo "main: $(g log --format=%s | tr '\n' ' ')"
+    grep -E '^(- |  - )' "$lw/main/MELHORIAS.md"
+) > "$OUT/worker.txt" 2>&1
+printf '%s\n' "1 M900 a.sh: aplica_melhoria: M900: o main tem mudancas sem commit em a.sh, fica para outra passada" \
+    "pulada: M900, fica para outra passada" \
+    "1 M901 b.sh: aplica_melhoria: M901: desfeito, o patch muda arquivos fora da entrada (a.sh)" \
+    "2 M901 b.sh: aplica_melhoria: M901: desfeito, o patch muda arquivos fora da entrada (a.sh)" \
+    "fim: aplica_melhoria: nenhuma entrada aberta para o pipeline" "main: base " \
+    "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M901**, aberta: b" "  - arquivo: b.sh" \
+    "  - tentativas: 2 (a ultima: o patch muda arquivos fora da entrada (a.sh))" "- **M902**, aberta: c" "  - arquivo: b.sh" \
+    "  - categoria: iOS" > "$OUT/worker.esperado"
+compara worker "$OUT/worker.txt" "$OUT/worker.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
