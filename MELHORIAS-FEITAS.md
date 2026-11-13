@@ -3032,3 +3032,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: hang_scan.py line 55 – the code overwrites `stall` on every “No new frame” line (`stall = i`). This loses the index of the first stall report, so later logic that extrac)
   - prioridade: media
   - auditoria: 2026-11-10, hang_scan.py:54-56 marca GUEST_HANG com um unico 'No new frame', sem limite de tempo; a revisao reprovou por engano o stall=i, que de proposito guarda o ultimo relatorio.
+- **M344**, feita (commit f01b1ad, pelo pipeline): Quatro lugares adivinham a pasta da run pela mais nova, e as passadas do macOS e do Switch 2 usam o mesmo sufixo mac
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/jogo.sh (antes: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh, etapas/medir.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F2
+  - mudanca: Passo 1 de 2: jogar_mac, jogar_sim e jogar_com_toques (lib/jogar.sh) exportam JOGO_DIR com a pasta da run que criaram, e etapas/jogo.sh:99-101 usa JOGO_DIR no lugar dos dois ls -1dt. lib/experimentos.sh:123-126 e lib/historico.sh:678-680 ficam para outra entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-344
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: The entry says "os 4 ls -t saem" (the 4 ls -t are removed), but the diff shows the `ls -1dt` commands are still present in both files - they were only renamed from `d=` )
+  - prioridade: baixa
+  - auditoria: 2026-11-10, os ls -1dt de pasta de run seguem em etapas/jogo.sh:99-101, lib/experimentos.sh:123-126, lib/historico.sh:678-680 e etapas/medir.sh:146,214, e lib/jogar.sh nao exporta JOGO_DIR; 5 arquivos passam do limite de 3.
