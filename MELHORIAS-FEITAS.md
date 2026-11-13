@@ -3478,3 +3478,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
   - prioridade: baixa
   - auditoria: 2026-11-10, base_main.sh:27-28 (atualiza_main) roda so cmake --build sem cmake --preset, e atualiza_macos (linhas 125-135) repete o corpo de atualiza_branch; a tentativa 2 falhou so no caso base-confere.
+- **M334**, feita (commit fd71eb4, pelo pipeline): Uma queda do Wi-Fi durante a run do iPhone vira KILLED_BY_SYSTEM
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#2
+  - mudanca: Em lib/jogar.sh, logo depois do laco while de leitura (antes de 'local morre', perto da linha 710), quando fim for ran: tentar phone_get "$glog" "$dir/game.log" ate 3 vezes com sleep 10. Se todas falharem, gravar a hora em $dir/leitura-perdida.txt. Em classify.py (funcao da morte que le parado.txt, linha 164), devolver None se existir leitura-perdida.txt no run_dir, para nao dar KILLED_BY_SYSTEM.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-334
+  - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: **lib/jogar.sh**, around line 710 – the script never adds the “phone_get … up to 3 times with sleep 10; on failure write $dir/leitura‑perdida.txt” block that the entry describes. The diff shows no `+` lines inserting this logic, so the file still lacks the code that creates `leitura-perdida)
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/jogar.sh:699 faz phone_get || continue, entao uma queda do Wi-Fi nao incrementa parado nem muda fim (fica ran), e classify.py:163-173 trata o log curto como morte; a razao da tentativa 2 (fim=parado) esta errada.

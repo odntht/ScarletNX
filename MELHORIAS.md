@@ -180,18 +180,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M334**, aberta: Uma queda do Wi-Fi durante a run do iPhone vira KILLED_BY_SYSTEM
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh, classify.py
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#2
-  - mudanca: Em lib/jogar.sh, logo depois do laco while de leitura (antes de 'local morre', perto da linha 710), quando fim for ran: tentar phone_get "$glog" "$dir/game.log" ate 3 vezes com sleep 10. Se todas falharem, gravar a hora em $dir/leitura-perdida.txt. Em classify.py (funcao da morte que le parado.txt, linha 164), devolver None se existir leitura-perdida.txt no run_dir, para nao dar KILLED_BY_SYSTEM.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-334
-  - categoria: iOS
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: lib/jogar.sh linha 698: a condição `[ "$fim" = ran ]` impede que o bloco rode quando `fim=parado`. Se o Wi-Fi cair *durante* o jogo, o `phone_get` falha no loop, `parado)
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/jogar.sh:699 faz phone_get || continue, entao uma queda do Wi-Fi nao incrementa parado nem muda fim (fica ran), e classify.py:163-173 trata o log curto como morte; a razao da tentativa 2 (fim=parado) esta errada.
 - **M337**, aberta: Uma pausa longa do jogo encerra a run do iPhone antes do tempo, sem dizer
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
