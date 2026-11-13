@@ -43,6 +43,22 @@ import re
 MEM = re.compile(r"host abort\(\).*out of memory|killed by system|GPU device was lost|VK_ERROR_OUT_OF_(DEVICE|HOST)_MEMORY",
                  re.I)
 mem = bool(sa and sb and MEM.search(sa) and MEM.search(sb))
+# an image failure has two signatures (2026-11-13, rodada 010501: the base "image wrong: almost all white", the patch
+# "image differs from the reference video", and the verdict said MUDOU to a patch of 3 LOG_LIMIT lines). The outcomes
+# "image wrong" and "image differs" are one family, as IMAGE_WRONG of classify.py. MUDOU only when the range of bad
+# captures falls under half the range of the base: image.count of imagem.py, the longest scene of referencia.py
+IMG = ("image wrong", "image differs")
+
+
+def bad_range(s):
+    if s.get("outcome") == "image wrong":
+        return (s.get("image") or {}).get("count")
+    return max((c.get("capturas") or 0 for c in (s.get("referencia") or {}).get("cenas") or []), default=None)
+
+
+img = a.get("outcome") in IMG and b.get("outcome") in IMG
+ra, rb = (bad_range(a), bad_range(b)) if img else (None, None)
+img_down = bool(img and ra and rb is not None and rb < ra / 2)
 
 
 # the scan.json of the mini has "seconds": null (2026-11-04, the 7 verdicts said "None s de jogo"). The seconds of game
@@ -166,7 +182,10 @@ elif obj == "fps":
             say("MUDOU: " + txt)
     else:
         say("IGUAL: %s fps para %s fps (menos de 5%%)" % (fa or "?", fb or "?"))
-elif sb == sa or mem:
+elif img_down:
+    say("MUDOU: a faixa de capturas ruins caiu de %d para %d (antes %s, com o patch %s, %s s)" % (
+        ra, rb, sa, sb, b.get("seconds")))
+elif sb == sa or mem or img:
     # the measure first: the peak footprint in the 10 s before the death of the base. One run gives a verdict "numa run",
     # and the caller runs the game 2 more times (M032): then 2 of the 3 runs must agree
     lim = float(os.environ.get("SNX_PICO_MIB", "100"))
