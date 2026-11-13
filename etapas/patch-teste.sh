@@ -167,7 +167,11 @@ etapa_teste() {
         limpa_teste
     fi
     git -C "$TESTE" checkout -q --detach "$base"
-    apply_base
+    # M370: uma base que nao aplica deixava o patch ser testado numa arvore diferente da arvore do commit
+    if ! apply_base; then
+        printf 'FALHOU (a base nao montou)\nbase %s, BASE_DIFF %s\n' "$base" "$BASE_DIFF" > "$RUN/teste.txt"
+        erro "A base ($BASE_DIFF) nao aplicou na $TESTE."; pausa; return
+    fi
     if ! git -C "$TESTE" apply --recount "$RUN/patch.diff"; then
         # o motivo vai para o teste.txt: sem ele, o modo automatico mostrava "teste " vazio (2026-10-30)
         printf 'FALHOU (o patch nao aplicou)\nbase %s, patch %s\n' "$base" "$RUN/patch.diff" > "$RUN/teste.txt"

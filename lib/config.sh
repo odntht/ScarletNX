@@ -125,7 +125,8 @@ TOOLS=$SRC   # tools/disasm.py and the macOS build: always wt-main. SRC can beco
 # BASE_DIFF: the patches that an earlier automatic round accepted. They go on top of the base in wt-test, so that
 # the next round starts from the code that already passed the game
 BASE_DIFF=${BASE_DIFF:-}
-apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] && git -C "$TESTE" apply --recount "$BASE_DIFF"; return 0; }
+# o rc do git apply (M370): 0 quando BASE_DIFF esta vazio ou nao existe. etapas/medir.sh ignora o rc
+apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
 mkdir -p "$RODADAS"
 
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' R=$'\e[31m' N=$'\e[0m'
