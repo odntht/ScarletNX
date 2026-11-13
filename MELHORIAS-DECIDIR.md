@@ -482,3 +482,39 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:upscaler-fsr1-metalfx-ios
   - categoria: ScarletNX
+- **M1004**, aberta: decidir: testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pra GPU mobile custa menos
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/renderer.c (present)
+  - evidencia: SGSR 1 (Qualcomm, BSD-3-Clause, conferir a licenca no repo) ja esta no PR #781 com FSR 1 e NIS. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Nas mesmas 8 execucoes da M1001, medir tambem o SGSR 1. Comparar tempo de GPU do passo do upscaler e FPS com o FSR 1.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-sgsr1-ios
+  - categoria: ScarletNX
+- **M1005**, aberta: decidir: testar MetalFX temporal no Switch 2 em iOS e macOS, no lugar do FSR 2.2.1 do PR #2115
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), interop Vulkan para Metal (VK_EXT_metal_objects)
+  - evidencia: O jogo do Switch 2 chama DLSS pelo NVN com motion vectors, depth e jitter. O PR #2115 atende com FSR 2.2.1. MetalFX temporal e API do sistema desde iOS 16. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Depois do #2115 em main: atender a mesma chamada DLSS com MTLFXTemporalScaler. Comparar qualidade e tempo de GPU com o FSR 2.2.1, no Mac (nukualofa) e no iPhone (amarillo).
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-metalfx-temporal-sw2
+  - categoria: ScarletNX
+- **M1006**, aberta: decidir: testar Arm ASR no Switch 2 em mobile, no lugar do FSR 2.2.1 do PR #2115
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), cmake/dependencies.cmake
+  - evidencia: Arm ASR (MIT, conferir no repo) deriva do FSR 2 e foi otimizado para GPU mobile. Mesma interface de entradas do FSR 2. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Trocar o pacote CPM do FSR 2.2.1 pelo Arm ASR atras de um setting. Medir tempo de GPU do upscaler e memoria no iPhone, 8 execucoes por caso.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-arm-asr-sw2
+  - categoria: ScarletNX
+- **M1007**, aberta: decidir: testar FSR 3.1 upscaler e FSR 3 frame gen no Switch 2 no desktop, com os motion vectors do DLSS do jogo
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), src/nx/runtime/present.c (ritmo dos frames)
+  - evidencia: FSR 3 (MIT, FidelityFX SDK) tem frame gen em Vulkan. O frame gen usa motion vectors e depth, que a chamada DLSS do jogo ja entrega. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Subir o FSR 2.2.1 para FSR 3.1. Depois ligar o frame gen atras de um setting, com present proprio para os frames gerados. Medir FPS mostrado, latencia e artefatos no HUD.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:framegen-fsr3-sw2
+  - categoria: ScarletNX
