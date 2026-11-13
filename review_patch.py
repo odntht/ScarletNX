@@ -196,9 +196,9 @@ with ThreadPoolExecutor(max_workers=want) as pool:
         batch, left = left[:want - len(votes)], left[want - len(votes):]
         votes += [v for v in pool.map(vote, batch) if v]
 if not votes and ISSUE_RUN:   # R9: Claude Code is the last model, with its read tools in SRC
-    from oc import ask_claude  # noqa: E402
+    from oc import ask_claude, REVISAO_OPUS_TIMEOUT  # noqa: E402
     _t, _m = ask_claude(prompt.replace("Answer with one line", "You can read and search the source tree with your "
-                                       "tools. Answer with one line"), ["claude-opus-5-5"], timeout=1800,
+                                       "tools. Answer with one line"), ["claude-opus-5-5"], timeout=REVISAO_OPUS_TIMEOUT,
                         tools="Read,Grep,Glob", cwd=src, settings=seguro.settings())
     _v = re.search(r"^\s*(APROVA|RECUSA)\b[:\s-]*(.*)", _t or "", re.S | re.M)
     if _v:

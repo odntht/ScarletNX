@@ -227,8 +227,10 @@ except OSError:
     USADOS = set()
 
 
-def ask_local(prompt, model, timeout=900):
+def ask_local(prompt, model, timeout=None):
     # the free online models before a large local reviewer (oc.online_primeiro, Fernando 2026-11-05)
+    # oc.REVISOR_LOCAL_TIMEOUT is read here, not in the default: the fake oc of testa-pipeline.sh has no constants
+    timeout = timeout or oc.REVISOR_LOCAL_TIMEOUT
     text, who = oc.online_primeiro(model, "", prompt, skip=USADOS)
     if text:
         return text.strip(), who

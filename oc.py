@@ -82,6 +82,10 @@ MEMORIA_MAX_JANELAS = 2
 PASSO_LENTO_AVISO = 120
 # Per-request timeout (in seconds) of the online call of the tester (write_test.py used 900 before)
 TESTADOR_ONLINE_TIMEOUT = 900
+# Per-request timeout (in seconds) of the local Ollama reviewer (validate_step.py ask_local used 900 before)
+REVISOR_LOCAL_TIMEOUT = 900
+# Per-request timeout (in seconds) of the last Opus reviewer of an issue patch (review_patch.py used 1800 before)
+REVISAO_OPUS_TIMEOUT = 1800
 
 
 def remoto(model):
