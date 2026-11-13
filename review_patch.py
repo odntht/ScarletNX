@@ -26,6 +26,9 @@ def read(path, limit=None):
 
 
 diff = read(diff_path)
+if not diff:
+    print("patch.diff vazio", file=sys.stderr)
+    sys.exit(2)
 goal = read(os.path.join(run, "objetivo.txt"))
 goal_line = read(os.path.join(run, "alvo-linha.txt")) or read(os.path.join(run, "alvo.txt"))
 if goal != "aviso":

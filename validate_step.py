@@ -176,6 +176,9 @@ if dicas:
 if step not in ("plan", "patch"):
     sys.exit("validate_step.py: plan or patch")
 diff = read(os.path.join(run, "patch.diff"), 6000) if step == "patch" else ""
+if step == "patch" and not diff:
+    print("patch.diff vazio", file=sys.stderr)
+    sys.exit(2)
 if step == "plan":
     question = ("Another model wrote this plan to fix a failure in ScarletNX, a C99 runtime for Switch games.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe runtime code at the places of the "
