@@ -612,7 +612,7 @@ EOF
             rel "6. nenhum diagnostico em probes/ cita $cat: a etapa 6 fica de fora, e a 6b e a 6d medem"
         else
         painel 6 "os valores que faltam, com os diagnosticos de probes/ no jogo"
-        AUTO_PICK=$pick AUTO_PROBES=$probes etapa_medir
+        AUTO_PROBE=$(set -- $probes; echo "$1") AUTO_PROBES=$probes etapa_medir
         # uma medicao sem valores e uma falha do lab, nao do jogo: em 2026-11-03 17:40 e 2026-11-04 23:23 (macos) o
         # _probe-ns.patch nao aplicou na base, as probes que usam o probe_ns() nao compilaram (check_compile.py), e a rodada
         # parou depois de 2237 s de plano e investigacao. A rodada segue sem os valores, como na 6c e na 6d
@@ -639,7 +639,7 @@ EOF
                 rel "6b. probe nova: $nova ($(head -1 "$HERE/probes/$nova.txt" | cut -c1-120))"
                 local t6b
                 t6b=$(date +%s)
-                AUTO_PICK=$(idx_probe "$nova") AUTO_PROBES="$probes $nova" etapa_medir
+                AUTO_PROBE=$nova AUTO_PROBES="$probes $nova" etapa_medir
                 novo valores.txt && rel "6c. medicao com$probes $nova: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
                 # uma probe da 6b que nao registra nada na run dela sai da categoria: na rodada seguinte a etapa 6 a
                 # pegava de novo, e ela de novo nao registrava nada (2026-10-30, uma probe de crash.c para um travamento)
@@ -667,7 +667,7 @@ EOF
         if [ -n "$pcs" ] && [ ! -e "$RUN/pcs-at.txt" ]; then
             printf '%s\n' "$pcs" > "$RUN/pcs-at.txt"
             painel 6 "os registradores do jogo antes de $(printf '%s' "$pcs" | tr ',' '\n' | wc -l | tr -d ' ') enderecos (o jogo recompilado com o gancho)"
-            AUTO_PICK=$(idx_probe pcs-at) AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
+            AUTO_PROBE=pcs-at AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
             if novo valores.txt; then
                 rel "6d. registradores em enderecos ($pcs): $(grep -c -E '^- (these listed addresses|the instruction at|registers before)' "$RUN/valores.txt") fatos do caminho"
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"

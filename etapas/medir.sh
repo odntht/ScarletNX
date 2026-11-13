@@ -46,6 +46,12 @@ etapa_medir() {
     # eles vem da investigacao (pcs_needed.py), e o jogo e recompilado com o gancho, como na etapa 6d
     local n=${#lista[@]} cat="" probe sel=() AUTO_PROBES=${AUTO_PROBES:-} PROBE_PCS=${PROBE_PCS:-}
     tem analysis.json && cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('category') or '')" "$RUN/analysis.json")
+    # AUTO_PROBE (o nome): o modo automatico escolhe pelo nome, sem o menu. O numero da lista muda quando o write_probe.py
+    # de outra passada grava uma probe nova. Sem AUTO_PROBE, o menu fica como antes
+    if [ -n "${AUTO_PROBE:-}" ]; then
+        probe=$AUTO_PROBE
+        info "Diagnostico: $probe (AUTO_PROBE)"
+    else
     menu "Qual diagnostico?" "${lista[@]}" "Todas as da categoria ${cat:-(sem analise)} juntas, como no modo automatico" \
         "Todas juntas (o pcs-at com os enderecos da investigacao)" "Voltar"
     if [ "$ESCOLHA" -eq $((n + 1)) ] || [ "$ESCOLHA" -eq $((n + 2)) ]; then
@@ -60,6 +66,7 @@ etapa_medir() {
     else
         [ "$ESCOLHA" -le "$n" ] || return
         probe=${lista[$((ESCOLHA - 1))]}
+    fi
     fi
     # o pcs-at escolhido no menu: os enderecos que a investigacao pede. Sem nenhum, ele sai (nao mediria nada)
     if [ -z "$AUTO" ] && { [ "$probe" = pcs-at ] || [[ " $AUTO_PROBES " == *" pcs-at "* ]]; }; then
