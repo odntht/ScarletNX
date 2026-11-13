@@ -96,9 +96,32 @@ teste_novo_roda() {   # NAO_COMPILA, PASSA ou FALHA do lab_novo na $TESTE de ago
     (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS" --target "$1") >> "$RUN/teste-novo-build.txt" 2>&1 < /dev/null || { echo NAO_COMPILA; return; }
     if ctest --test-dir "$TESTE/build/macos" -R '^lab_novo$' --output-on-failure >> "$RUN/teste-novo-ctest.txt" 2>&1; then echo PASSA; else echo FALHA; fi
 }
+# patch_so_log DIFF: 0 quando o patch so adiciona linhas de LOG (uma medida): nenhuma linha "-", e cada linha "+" e uma
+# chamada LOG(...); ou logf_(...); inteira, sem outra instrucao, atribuicao, ++ ou -- (fora das strings). Uma linha
+# que tambem muda codigo, uma linha em branco ou um LOG de varias linhas da 1, e o teste novo roda
+patch_so_log() {
+    python3 -I - "$1" <<'PY'
+import re, sys
+add, hunk = 0, False
+for l in open(sys.argv[1], errors="replace"):
+    l = l.rstrip("\n")
+    if l.startswith("diff --git"): hunk = False; continue
+    if l.startswith("@@"): hunk = True; continue
+    if not hunk: continue
+    if l.startswith("-"): sys.exit(1)
+    if l.startswith("+"):
+        s = re.sub(r'"(?:[^"\\]|\\.)*"', '""', l[1:]).strip()
+        if not re.fullmatch(r"(LOG|logf_)\([^;{}]*\);", s) or re.search(r"\+\+|--|[^=!<>]=[^=]", s): sys.exit(1)
+        add += 1
+sys.exit(0 if add else 1)
+PY
+}
 testador_novo() {
     [ "${SNX_TESTADOR:-on}" = off ] && return 0
     tem plano.json || return 0
+    if patch_so_log "$RUN/patch.diff"; then
+        printf 'sem teste novo (patch so de LOG: o jogo mede)\n' > "$RUN/teste-novo.txt"; return 0
+    fi
     # Opus writes the test, not the generator's local model: qwen3.6 looped before === CMAKE (Fernando, 2026-11-04)
     local modelo=${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5} alvo sem com
     if [ -z "${SNX_TESTADOR_REUSA:-}" ] || [ ! -s "$RUN/teste-novo.diff" ]; then
