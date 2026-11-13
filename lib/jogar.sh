@@ -959,6 +959,25 @@ jogar_com_toques() {
             phone_get "$glog" "$dir/game.log" || :
             mv "$dir/parado.txt" "$dir/pausa.txt"
             aviso "O log parou em $(cat "$dir/pausa.txt") s, mas o app continuou vivo depois de 90 s: pausa, nao morte (pausa.txt)."
+            # the app is alive after a long pause: the run reads on to its time (t0 + secs + 15), with the same loop. A
+            # log that stops again leaves parado.txt
+            parado=0
+            while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
+                t_le=$(( $(date +%s) + 10 ))
+                while :; do
+                    sleep "$passo"
+                    n=$((n + 1))
+                    [ -z "${SNX_SEM_CAPTURAS:-}" ] && { limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
+                        --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :; }
+                    [ "$(date +%s)" -ge "$t_le" ] && break
+                done
+                phone_get "$glog" "$dir/game.log" || continue
+                if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
+                u=$(grep -a -o '^\[ *[0-9.]*\]' "$dir/game.log" | tail -1 | tr -d '[] ')
+                if [ -n "$u" ] && [ "$u" = "${u_antes:-}" ]; then parado=$((${parado:-0} + 1)); else parado=0; fi
+                u_antes=$u
+                if [ "$parado" -ge "$([ "${SNX_SW2:-0}" = 1 ] && echo 9 || echo 2)" ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
+            done
         fi
     fi
     if [ -n "$slog_pid" ]; then
