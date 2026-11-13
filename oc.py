@@ -80,6 +80,8 @@ MEMORIA_JANELA = 300
 MEMORIA_MAX_JANELAS = 2
 # A step that takes more seconds than this gets a slow-step warning (etapas/analista-plano.sh:152 uses 120 today)
 PASSO_LENTO_AVISO = 120
+# Per-request timeout (in seconds) of the online call of the tester (write_test.py used 900 before)
+TESTADOR_ONLINE_TIMEOUT = 900
 
 
 def remoto(model):

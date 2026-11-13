@@ -98,7 +98,8 @@ def _ask(user_msg):
         return t
     if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         import oc
-        t, _ = oc.ask(SYSTEM + "\n\n" + user_msg, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        t, _ = oc.ask(SYSTEM + "\n\n" + user_msg, [model] + [m for m in oc.FREE if m != model],
+                      timeout=oc.TESTADOR_ONLINE_TIMEOUT)
         return t
     # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
     import oc
