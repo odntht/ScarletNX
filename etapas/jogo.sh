@@ -47,6 +47,10 @@ etapa_instalar_teste() {
         [ -f "$lab" ] || continue
         git -C "$TESTE" apply "$(probe_patch "$lab")" 2>/dev/null && aplicados="$aplicados $(basename "$lab" .patch)"
     done
+    # no fps, um build sem o _frame-time nao conta as quedas: o veredito da INVALIDA (plano explora-60fps 1.3)
+    rm -f "$RUN/probes-jogo-falhou.txt"
+    [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = fps ] && case " $aplicados " in *" _frame-time "*) ;; *)
+        printf '_frame-time (nao aplicou no build do iPhone)\n' > "$RUN/probes-jogo-falhou.txt" ;; esac
     for d2 in $(probes_sempre) $probes; do
         case " $aplicados " in *" $d2 "*) continue ;; esac
         { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"
@@ -71,22 +75,25 @@ etapa_jogar_teste() {
     gid=$(game_id "$g")
     obj=$(cat "$RUN/objetivo.txt" 2>/dev/null || echo falha)
     if [ "$TARGET" != ios ]; then
-        # o runtime da wt-test (o build da etapa 8, com o patch) roda o jogo neste Mac. Fora do fps, os diagnosticos
-        # vao junto (um build a mais, de 1 a 3 minutos): em 2026-10-29 um IGUAL so se explicou pela linha de memoria
-        local d2 aplicados=""
-        if [ "$obj" != fps ]; then
-            # o _probe-ns primeiro: ele declara o probe_ns() das probes. Em 2026-11-11 o build sem ele falhou, e o jogo
-            # rodou com o build da etapa 8, sem nenhuma linha de probe e sem aviso
-            for d2 in ${AUTO_PROBES:+_probe-ns} ${AUTO_PROBES:-}; do { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"; done
-            # probes-jogo.txt e probes-jogo-falhou.txt: o veredito da INVALIDA a uma run sem as probes (veredito.py)
-            rm -f "$RUN/probes-jogo.txt" "$RUN/probes-jogo-falhou.txt"
-            if [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build"; then
-                if (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null; then
-                    printf '%s\n' "${aplicados/ _probe-ns/}" > "$RUN/probes-jogo.txt"
-                else
-                    aviso "O build com os diagnosticos ($aplicados) falhou: o jogo roda sem eles ($RUN/build-jogo.txt)."
-                    printf '%s\n' "$aplicados" > "$RUN/probes-jogo-falhou.txt"
-                fi
+        # o runtime da wt-test (o build da etapa 8, com o patch) roda o jogo neste Mac. Os diagnosticos vao junto (um
+        # build a mais, de 1 a 3 minutos): em 2026-10-29 um IGUAL so se explicou pela linha de memoria. No fps, so o
+        # _frame-time, que conta as quedas (plano explora-60fps 1.3), e com os diagnosticos tambem (os draws de cada frame)
+        local d2 aplicados="" pedidos
+        pedidos="${AUTO_PROBES:+_probe-ns _frame-time} ${AUTO_PROBES:-}"
+        [ "$obj" = fps ] && pedidos="_probe-ns _frame-time"
+        # o _probe-ns primeiro: ele declara o probe_ns() das probes. Em 2026-11-11 o build sem ele falhou, e o jogo
+        # rodou com o build da etapa 8, sem nenhuma linha de probe e sem aviso
+        for d2 in $pedidos; do { git -C "$TESTE" apply "$(probe_patch "$d2")" 2>/dev/null || git -C "$TESTE" apply -C1 "$(probe_patch "$d2")" 2>/dev/null; } && aplicados="$aplicados $d2"; done
+        # probes-jogo.txt e probes-jogo-falhou.txt: o veredito da INVALIDA a uma run sem as probes (veredito.py)
+        rm -f "$RUN/probes-jogo.txt" "$RUN/probes-jogo-falhou.txt"
+        # no fps, um build sem o _frame-time nao conta as quedas: a run e INVALIDA
+        [ "$obj" = fps ] && [ "$aplicados" != " _probe-ns _frame-time" ] && printf '%s (nao aplicou)\n' "$pedidos" > "$RUN/probes-jogo-falhou.txt"
+        if [ -n "$aplicados" ] && [ "$TARGET" = macos ] && antes_de_pesar "o build"; then
+            if (cd "$TESTE" && nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-jogo.txt" 2>&1 < /dev/null; then
+                printf '%s\n' "${aplicados/ _probe-ns/}" > "$RUN/probes-jogo.txt"
+            else
+                aviso "O build com os diagnosticos ($aplicados) falhou: o jogo roda sem eles ($RUN/build-jogo.txt)."
+                printf '%s\n' "$aplicados" > "$RUN/probes-jogo-falhou.txt"
             fi
         fi
         antes=$(date +%s)

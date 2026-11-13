@@ -140,6 +140,13 @@ def self_test():
     assert loading(early + fs + poll + late[:1] + ["[ 119.00] probe: frame-time 9 ms (x), 400 draws, 2 submits",
                                                    "[ 120.00] end"]) is None, "a scene with many draws is no load screen"
     assert loading(["[ 100.00] IPC nn::fssrv::sf::IStorage cmd 0"] + poll + late) is None, "a read 20 s before the end"
+    # the probe _frame-time of 2026-11-13 (plan explora-60fps 1.3): one line each second, with the slowest frame first
+    each = ["[ %6.2f] probe: frame-time 98.5 ms (present %d, the game had the buffer 1.0 ms): x, 5 draws, 2 submits. In "
+            "the last 1000 ms: 10 frames, 10 above 40 ms, 10 above 22.2 ms, the slowest 98.5 ms" % (100 + k, k) for k in range(20)]
+    l = loading(early + fs + poll + each + late[:1] + ["[ 120.00] end"])
+    assert l and l[2]["draws"] == 5, l
+    assert loading(early + fs + poll + [x.replace(", 5 draws", ", 400 draws") for x in each] + late[:1] +
+                   ["[ 120.00] end"]) is None, "a line each second of a scene with many draws is no load screen"
     import tempfile
     t = tempfile.mkdtemp(prefix="snx-trav-")
 

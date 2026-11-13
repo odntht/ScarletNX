@@ -988,6 +988,25 @@ INVALIDA: a run jogo-com-patch.log rodou com resolution=0.25, e o objetivo fps p
 IGUAL: 30 fps para 30 fps (menos de 5%)
 EOF
 compara fps-args "$OUT/fps-args.txt" "$OUT/fps-args.esperado" || falhas=$((falhas + 1))
+# plano explora-60fps passo 3 (2026-11-13): as quedas da probe _frame-time (uma linha por janela de 1 s). Uma parada de
+# 3 s depois dos 60 s sao 3 quedas, uma janela lenta antes dos 60 s fica de fora, e um log sem a probe nao mede nada
+casos=$((casos + 1))
+ftl() {   # ftl SEGUNDO JANELA_MS FRAMES LENTO_MS: uma linha da probe
+    printf '[ %6.2f] probe: frame-time %s ms (present 9, the game had the buffer 1.0 ms): GPU thread cpu 1.0 ms, idle 1.0 ms, waits for the GPU: recycle 0.0, finish 0.0, submit 0.0 ms, vk_finish 0.0 ms, compute 80.0 ms; pace waits 0.0 ms, process cpu 1.0 ms, 300 draws, 2 submits. In the last %s ms: %s frames, 1 above 40 ms, 1 above 22.2 ms, the slowest %s ms, GPU thread cpu 1 ms, idle 1 ms, waits 1 ms, pace waits 1 ms, process cpu 1 ms\n' "$1" "$4" "$2" "$3" "$4"
+}
+{ ftl 10.00 1000 2 600.0; ftl 70.00 1001 60 17.0; ftl 74.02 3020 2 3005.0; ftl 75.02 1000 50 25.0; } > "$OUT/quedas.log"
+printf '[  70.00] perf: 60.0 frames a second over 5.0 s\n' > "$OUT/sem-probe.log"
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  echo "quedas a 45: $(fps_quedas "$OUT/quedas.log" 45 "$OUT/quedas.txt")"; cut -c1-60 "$OUT/quedas.txt"
+  echo "quedas a 25: $(fps_quedas "$OUT/quedas.log" 25)"
+  echo "sem a probe: [$(fps_quedas "$OUT/sem-probe.log" 45)]"
+  python3 -I "$HERE/travamento.py" --self-test
+  for p in "$HERE"/probes/_frame-time.patch "$HERE"/probes/switch2/_frame-time.patch "$HERE"/probes/switch2-ios/_frame-time.patch; do
+      grep -c 'said < 3600' "$p"; done
+) > "$OUT/quedas-res.txt" 2>&1
+printf '%s\n' "quedas a 45: 3" "aos 71 s: 3 s abaixo de 45 fps (2 frames em 3020 ms), o fram" "quedas a 25: 3" \
+    "sem a probe: []" "self-test OK" 1 1 1 > "$OUT/quedas-res.esperado"
+compara quedas "$OUT/quedas-res.txt" "$OUT/quedas-res.esperado" || falhas=$((falhas + 1))
 # o Ctrl+Esc (M544): o leitor de teclas num pseudo-terminal, sem passada
 casos=$((casos + 1))
 python3 -I -B "$HERE/testa_parar.py" > "$OUT/parar.txt" 2>&1

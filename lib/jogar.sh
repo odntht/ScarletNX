@@ -433,6 +433,34 @@ PY
 }
 # o fps medio do log (linhas "perf:" do --stats), ou vazio
 fps_do() { grep -aoE 'perf: [0-9.]+' "$1" 2>/dev/null | awk '{s+=$2; n++} END{if(n) printf "%.1f", s/n}'; }
+# fps_quedas LOG PISO [ARQ]: as quedas do log, das linhas da probe _frame-time (uma por janela de 1 s, plano
+# explora-60fps 1.3). Uma janela abaixo de PISO fps conta round(segundos da janela) quedas: uma parada de 3 s sao 3. Os
+# primeiros 60 s ficam de fora (o boot e o menu). ARQ recebe uma linha por janela com queda: o segundo, o tamanho e o
+# frame mais lento com as esperas dele. Sem linha da probe, a saida e vazia: o log nao mede as quedas
+fps_quedas() {
+    awk -v piso="$2" -v arq="${3:-/dev/null}" '
+        /\] probe: frame-time .* In the last [0-9.]+ ms: [0-9]+ frames/ {
+            t = $0; sub(/^\[ */, "", t); sub(/\].*/, "", t)
+            w = $0; sub(/.* In the last /, "", w); f = w; sub(/ ms:.*/, "", w); sub(/^[0-9.]+ ms: /, "", f); sub(/ frames.*/, "", f)
+            n++; ws = w / 1000
+            if (ws <= 0 || t - ws < 60 || f / ws >= piso) next
+            q = int(ws + 0.5); tot += q
+            s = $0; sub(/^.*probe: frame-time /, "", s); sub(/\. In the last .*/, "", s)
+            printf "aos %.0f s: %d s abaixo de %s fps (%d frames em %.0f ms), o frame mais lento %s\n", t - ws, q, piso, f, w, s > arq
+        }
+        END { if (n) print tot + 0 }' "$1" 2>/dev/null
+}
+# fps_base_build: a base desta rodada na $TESTE com _probe-ns e _frame-time, compilada, para as runs do fps no Mac
+# contarem as quedas (plano explora-60fps 1.3). O build vai para RUN/build-fps.txt. 1 quando a probe nao aplica ou o
+# build falha: a medida da base nao vale
+fps_base_build() {
+    local p
+    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" && apply_base || return 1
+    for p in _probe-ns _frame-time; do aplica_lab "$TESTE" "$(probe_patch "$p")" || return 1; done
+    wait_machine_free
+    antes_de_pesar "o build" && (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-fps.txt" 2>&1 < /dev/null
+}
 
 # jogar_com_toques TITLE_ID SEGUNDOS: abre o ScarletNX com JIT e o jogo, sem um toque da pessoa. Numa sessao de UI
 # so (o JIT so vale assim): o StikDebug liga o JIT, e o mesmo testSession toca na aba Games e no primeiro jogo da lista.

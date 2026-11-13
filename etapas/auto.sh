@@ -420,15 +420,29 @@ PY
         elif [ "$obj" = fps ]; then
             # tempos.tsv:2259: a etapa 2 levou 67 s, e a mediana das ultimas 20 e 2 s. O painel 3 so abre depois desta
             # execucao de 60 s sem limite de fps, entao o tempo dela conta na etapa 2. Uma linha no relatorio diz isso
-            local tfps fpsn fpsvals fpsm fpsd
+            local tfps fpsn fpsvals fpsm fpsd fpsl fpsq piso
             tfps=$(date +%s)
-            fpsvals=""
+            fpsvals="" fpsq=""
+            # a base com a probe _frame-time, que conta as quedas (plano explora-60fps 1.3): sem ela, a medida nao vale
+            if ! fps_base_build; then
+                limpa_teste
+                rel "PAROU: a base com a probe _frame-time nao montou ou nao compilou ($RUN/build-fps.txt): as runs do fps nao contam as quedas"; exit 1
+            fi
+            piso=$([ "$TARGET" = ios ] && echo 25 || echo 45)
+            : > "$RUN/fps-quedas.txt"
             for fpsn in 1 2 3; do
                 # resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0), sem capturas (plano explora-60fps 1.2)
-                SNX_SEM_CAPTURAS=1 jogar_local "$gid" 60 "$TOOLS" --fps_limit=0 --resolution=1
-                fpsvals="$fpsvals $(fps_do "$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)game.log")"
+                SNX_SEM_CAPTURAS=1 jogar_local "$gid" 60 "$TESTE" --fps_limit=0 --resolution=1
+                fpsl=${JOGO_DIR:+$JOGO_DIR/game.log}
+                [ -s "$fpsl" ] && cp "$fpsl" "$RUN/fps-base-$fpsn.log"
+                fpsvals="$fpsvals $(fps_do "$fpsl")"
+                printf '== run %s da base\n' "$fpsn" >> "$RUN/fps-quedas.txt"
+                fpsq="$fpsq $(fps_quedas "$fpsl" "$piso" "$RUN/fps-quedas.txt.run")"
+                cat "$RUN/fps-quedas.txt.run" >> "$RUN/fps-quedas.txt" 2>/dev/null; rm -f "$RUN/fps-quedas.txt.run"
             done
+            limpa_teste
             tfps=$(( $(date +%s) - tfps ))
+            rel "2f. quedas abaixo de $piso fps depois dos 60 s, em cada run da base:${fpsq:- (sem linha da probe)} (fps-quedas.txt)"
             rel "2f. a medicao do fps sem patch levou $tfps s (3 execucoes do jogo de 60 s): o tempo conta na etapa 2"
             read -r fpsm fpsd <<EOF
 $(python3 -I -c 'import math,sys; v=[float(x) for x in sys.argv[1:] if x]; m=sum(v)/len(v); s=math.sqrt(sum((x-m)**2 for x in v)/len(v)) if len(v)>1 else 0.0; print("%.1f %.2f"%(m,s))' $fpsvals)
