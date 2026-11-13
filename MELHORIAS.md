@@ -895,7 +895,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
   - prioridade: baixa
   - auditoria: 2026-11-10, critic.py:123,241 (timeout=600), memoria_mac.py:18-21 e analista-plano.sh ainda tem limites proprios, mas oc.py nao tem constantes de orcamento (a M662 que cria essas constantes segue aberta), entao so da para rodar depois dela.
-  - tentativas: 1 (a ultima: o modelo precisa de: M662 has to land first ("um conjunto so de constantes de orcamento em oc.py", still open in MELHORIAS.md:860). Today oc., M955 aberta)
+  - tentativas: 2 (a ultima: o modelo precisa de: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_, M956 aberta)
 - **M665**, aberta: write_test.py e write_probe.py usam as constantes de tempo de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)

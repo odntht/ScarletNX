@@ -3336,3 +3336,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: need:M664
   - prioridade: alta
   - categoria: Script
+- **M956**, feita (commit b2fe75a, pelo pipeline): Ampliar o pipeline para que a M664 possa ser feita: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_PRIMEIRO_PER, and none of them
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M664)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M664 respondeu NEED: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_PRIMEIRO_PER, and none of them is a local Ollama request timeout (critic.py:123,241 timeout=600), a memory wait window (memoria_mac.py:18,21) or a slow-step warning (analista-plano
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M664 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M664
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: oc.py:78 and oc.py:80 have the two values swapped. `MEMORIA_ESPERA_JANELA = 120`, but the memory window in memoria_mac.py:18 is 300 s. `PASSO_LENTO_AVISO = 300`, but the slow-step warning in etapas/analista-plano.sh:152 fires above 120 s. The other reviewer's defect is not real. - The three)
