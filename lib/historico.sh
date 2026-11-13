@@ -655,6 +655,25 @@ instala_base_ios() {
     fi
     { antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/ios"; stale_sdk_fix "$TESTE/build/macos"
       instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
+    # uma probe que compila mas nao linka sai, e o build roda mais uma vez. Em 2026-11-13 a render-enable chamava
+    # plat_ns() em nvn_draw.c, e o teste snx-test-nvn-draw-banks linka nvn_draw.c sem a plataforma: o check_compile.py
+    # passou, e o build de macOS parou no link. O ld nomeia o objeto ("in nvn_draw.c.o"), e a probe que muda esse
+    # arquivo e a culpada
+    if [ $rc -ne 0 ]; then
+        local o ruins_ld=""
+        for o in $(grep -oE ' in [A-game-A-z0-9_]+\.c\.o' "$RODADAS/base-instalada.txt" | grep -oE '[A-game-A-z0-9_]+\.c' | sort -u); do
+            for p in $postas; do
+                case " $ruins $ruins_ld " in *" $p "*) continue ;; esac
+                grep -qE "^\+\+\+ b/(.*/)?$o\$" "$(probe_patch "$p")" 2>/dev/null && ruins_ld="$ruins_ld $p"
+            done
+        done
+        if [ -n "$ruins_ld" ]; then
+            for p in $ruins_ld; do tira_lab "$TESTE" "$(probe_patch "$p")"; done
+            aviso "Nao linkam na base, ficaram de fora:$(for p in $ruins_ld; do printf ' %s' "$(basename "$p")"; done). O build roda de novo"
+            rc=0
+            { instala_app_ios base; } >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1
+        fi
+    fi
     [ $rc -eq 0 ] && [ -z "${SNX_IOS_SEM_JIT:-}" ] && { codigo_ios_abi >> "$RODADAS/base-instalada.txt" 2>&1 || rc=1; }
     andamento
     limpa_teste
