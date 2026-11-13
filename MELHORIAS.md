@@ -223,18 +223,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:115-122 usa ${pv}game.log sem conferir que pv nao e vazio; a tentativa 2 falhou so no caso base-confere (de ambiente).
-- **M328**, aberta: testar-prs.sh atualiza e informa a base errada no iOS, no simulador e no macOS
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: testar-prs.sh (antes: testar-prs.sh, base_main.sh)
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#8
-  - mudanca: Em testar-prs.sh:36-37 trocar o if/else por um case TARGET: ios usa atualiza_iphone, sim usa atualiza_sim, macos usa atualiza_macos (os tres ja existem em base_main.sh:85,87,94), os outros usam atualiza_main. Gravar em 'main' o rev-parse do SRC da plataforma e nao o da wt-main.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-328
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 40 caso(s) com diferenca (base-confere alvos)))
-  - prioridade: media
-  - auditoria: 2026-11-10, testar-prs.sh:36-38 so trata o ios; sim e macos seguem na wt-main e main=wt-main rev-parse, enquanto testar-issues.sh:48-49 ja usa atualiza_sim e atualiza_macos.
 - **M329**, aberta: atualiza_main nao configura o cmake, e atualiza_macos copia atualiza_branch
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3244,4 +3232,22 @@ sai na proxima vez que ele marca uma.
   - mudanca: Na função da checagem, guardar os problemas e as notas em duas listas diferentes, descartar strings vazias antes de juntar com ' | ', e contar só a lista de problemas no número 'N problemas na checagem'. As notas vão numa linha própria do relatório e não entram no prompt da revisão 4r como problema a resolver.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a checagem do plano deve separar notas informativas (como 'the second 
+  - categoria: Script
+- **M918**, aberta: Limitar o tempo de espera antes de iniciar o jogo (VPN, JIT, menu etc.) e abortar a rodada se o dispositivo ainda não estiver pronto.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235114 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-12_235114/relatorio.md:5
+  - mudanca: Adicionar um parâmetro de timeout (ex.: 60 s) na sequência que liga o dispositivo, carrega os INIs, ativa a VPN e abre o menu; se a preparação não concluir dentro do limite, registrar "PAROU: tempo de preparação excedido" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o tempo de espera antes de iniciar o jogo (vpn, jit, menu etc.
+  - categoria: Script
+- **M919**, aberta: Aumentar ou tornar configurável o limite de tempo dos geradores (SNX_GERADOR_LIMITE) para evitar abortos prematuros que resultam em respostas vazias.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235114 (ios)
+  - arquivo: oc.py
+  - evidencia: rodadas-ios/2026-11-12_235114/relatorio.md:16
+  - mudanca: Alterar o valor padrão de SNX_GERADOR_LIMITE de 900 s para, por exemplo, 1800 s e expor um parâmetro de configuração que permita ajustar o limite por etapa; assim, modelos que precisam de mais tempo não gerarão "no answer" por timeout.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
   - categoria: Script

@@ -2996,3 +2996,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5))
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/historico.sh:478 e :494 definem scan_da_base duas vezes e etapas/auto.sh:101-102 chama duas vezes seguidas; os numeros de linha da entrada estao velhos.
+- **M328**, feita (commit db8a7b2, pelo pipeline): testar-prs.sh atualiza e informa a base errada no iOS, no simulador e no macOS
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-prs.sh (antes: testar-prs.sh, base_main.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#8
+  - mudanca: Em testar-prs.sh:36-37 trocar o if/else por um case TARGET: ios usa atualiza_iphone, sim usa atualiza_sim, macos usa atualiza_macos (os tres ja existem em base_main.sh:85,87,94), os outros usam atualiza_main. Gravar em 'main' o rev-parse do SRC da plataforma e nao o da wt-main.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-328
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: in testar-prs.sh:34 the `macos` branch (and the `sim` branch at line 33) no longer calls `atualiza_main`. The change removes an older behavior. 1. **What the change removed.** Before the change, every TARGET except `ios` ran `atualiza_main`. That function fetches origin, reports how far wt-)
+  - prioridade: media
+  - auditoria: 2026-11-10, testar-prs.sh:36-38 so trata o ios; sim e macos seguem na wt-main e main=wt-main rev-parse, enquanto testar-issues.sh:48-49 ja usa atualiza_sim e atualiza_macos.
