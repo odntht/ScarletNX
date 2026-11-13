@@ -3152,3 +3152,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: pcs_needed.py: SyntaxError: invalid syntax)
   - prioridade: media
   - auditoria: 2026-11-10, pcs_needed.py:11-20 monta o gancho de cada 'at <endereco>' de values_needed sem checar o disassembly, e investigate.py:244-250 so marca problemas nas conditions; a tentativa antiga filtrava no investigate.py e quebrava o consumidor.
+- **M362**, feita (commit a6532f5, pelo pipeline): As citacoes que os prompts pedem aos revisores nao sao conferidas, e uma RECUSA sem prova veta um patch provado no jogo
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: review_patch.py (antes: review_patch.py, validate_step.py, gen_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F8
+  - mudanca: So em review_patch.py vote() (linha ~168): quando o veredito for RECUSA, extrair as citacoes entre crases ou aspas de pelo menos 12 caracteres; se nenhuma for trecho de diff, log_text ou context (as variaveis ja existem no script, linhas ~120-137), tratar o voto como sem veredito (return None, com uma linha em stderr) para o proximo modelo votar. APROVA nao muda. Nao mexer em validate_step.py nem gen_patch.py.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-362
+  - categoria: Script
+  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
+  - tentativas: 1 (a ultima: revisao: PROBLEM: review_patch.py line 183. The regex reads apostrophes as quote marks, so it can swallow a real backtick quote and drop a RECUSA that has proof. **The other reviewer's defect is not real.** `.lstrip("+- ")` only removes characters from the start of the quote. Say the model quotes `+ if (len)
+  - prioridade: media
+  - auditoria: 2026-11-10, review_patch.py:168-178 aceita qualquer RECUSA sem conferir a citacao pedida no prompt (linha 108), e uma RECUSA sozinha veta o patch (linhas 233-236); a revisao errou ao dizer que diff, log_text e context nao existem.

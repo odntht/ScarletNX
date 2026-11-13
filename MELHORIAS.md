@@ -541,19 +541,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere)))
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/config.sh:157-160 so manda ao titulo texto 'Etapa*', e etapas/issue.sh:49 e o pre-voo de etapas/auto.sh:107-150 seguem sem titulo_janela; a falha antiga foi o caso base-confere do testa-pipeline, consertado em 09499c4.
-- **M362**, aberta: As citacoes que os prompts pedem aos revisores nao sao conferidas, e uma RECUSA sem prova veta um patch provado no jogo
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: review_patch.py (antes: review_patch.py, validate_step.py, gen_patch.py)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F8
-  - mudanca: So em review_patch.py vote() (linha ~168): quando o veredito for RECUSA, extrair as citacoes entre crases ou aspas de pelo menos 12 caracteres; se nenhuma for trecho de diff, log_text ou context (as variaveis ja existem no script, linhas ~120-137), tratar o voto como sem veredito (return None, com uma linha em stderr) para o proximo modelo votar. APROVA nao muda. Nao mexer em validate_step.py nem gen_patch.py.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-362
-  - categoria: Script
-  - decisao: aplicar a mudanca da entrada como ela esta (Fernando, 2026-11-07, sessao seattle)
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: review_patch.py line 169 — `evidence = "\n".join((diff, log_text, context))` reads three variables that no script writes. The diff shows no assignment to `diff`, `log_te)
-  - prioridade: media
-  - auditoria: 2026-11-10, review_patch.py:168-178 aceita qualquer RECUSA sem conferir a citacao pedida no prompt (linha 108), e uma RECUSA sozinha veta o patch (linhas 233-236); a revisao errou ao dizer que diff, log_text e context nao existem.
 - **M369**, aberta: A checagem 'fixa' perdoa falhas novas do ctest por qualquer nome de 3 letras do patch, e o modo automatico roda so parte dos testes
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -3215,3 +3202,30 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o tamanho do prompt e a contagem de tokens util
   - categoria: Script
+- **M932**, aberta: Adicionar um mecanismo de retries com back‑off exponencial ao copiar autorun.txt para o iPhone e abortar com mensagem clara após o número máximo de tentativas.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Inserir um laço que tenta copiar autorun.txt usando devicectl até N vezes (ex.: 5), dobrando o intervalo de espera entre tentativas e verificando o código de saída; se ainda falhar, registrar o erro em um log específico e encerrar a rodada com "PAROU: falha ao transferir autorun.txt".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um mecanismo de retries com back‑off exponencial ao copiar a
+  - categoria: iOS
+- **M933**, aberta: Verificar e criar o diretório de destino no iPhone antes de enviar autorun.txt, evitando falhas silenciosas quando o caminho não existe.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: ios_sem_jit.sh
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Antes da chamada que usa devicectl para copiar autorun.txt, executar um comando remoto que cria o diretório destino (por exemplo, "devicectl mkdir -p /path/to/target") e confirmar seu sucesso; caso falhe, registrar e abortar a etapa.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:verificar e criar o diretório de destino no iphone antes de enviar aut
+  - categoria: iOS
+- **M934**, aberta: Registrar detalhadamente o estado do dispositivo (versão iOS, status da conexão, saída completa do comando devicectl) quando a transferência de autorun.txt falhar, facilitando a depuração posterior.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: ios_sem_jit.sh
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Ampliar o bloco de tratamento de erro da cópia de autorun.txt para capturar stdout/stderr do devicectl, salvar esses dados em um arquivo de log (ex.: autorun_error.log) e incluir um resumo no relatório da rodada indicando iOS version, estado da conexão e código de erro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
+  - categoria: iOS
