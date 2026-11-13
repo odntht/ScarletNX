@@ -2727,3 +2727,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: porta:ios:vk-allocs:f31c13d85
   - prioridade: alta
   - categoria: iOS
+- **M967**, descartada (dividida em M1010, M1011 pelo pipeline, mais de 3 arquivos, divisao de ovh-free/Qwen3.5-397B-A17B): probes de diagnostico (sempre ligadas) aplicam com -C1 na main de 11-13 e quebram a build: usam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo alocador proprio (devmem)
+  - data: 2026-11-13
+  - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
+  - arquivo: probes/vma-heaps.patch, probes/vk-allocs.patch, lib/jogar.sh (antes: probes/*.patch que tocam src/nx/gpu/vk/memory.c (vk-allocs, vma-heaps e outras), etapas/medir.sh probes_sempre)
+  - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver game-A-mem-variants/run.sh
+  - mudanca: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727)
+  - categoria: Script
+  - prioridade: alta
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  probes/ios/vma-heaps.patch, probes/ios/vk-allocs.patch, etapas/medir.sh)
