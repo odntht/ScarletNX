@@ -11,7 +11,8 @@ etapa_log() {
     local f=
     case $ESCOLHA in
     1)
-        pergunta_jogo
+        # 99 = voltar (2026-11-13): de novo "De onde vem o log?"
+        pergunta_jogo || { [ -z "$AUTO" ] && etapa_log; return; }
         local g=$JOGO id
         id=$(game_id "$g") || return
         sim "O logs-ios.sh apaga os logs no iPhone depois de copiar. Continuar?" || return
@@ -33,7 +34,7 @@ etapa_log() {
         f=${d%/}/game.log
         ;;
     3)
-        pergunta "Caminho do log"
+        pergunta "Caminho do log" || { etapa_log; return; }
         f=$(limpa_caminho "$REPLY")
         ;;
     *) return ;;

@@ -87,9 +87,10 @@ etapa_medir() {
         fi
     fi
     local g
-    pergunta_jogo
+    # 99 = voltar (2026-11-13): de novo "Qual diagnostico?"
+    pergunta_jogo || { [ -z "$AUTO" ] && etapa_medir; return; }
     g=$JOGO
-    pergunta "Segundos de jogo" "$([ "$TARGET" = ios ] && echo "${SNX_IOS_SECS:-60}" || echo 60)"
+    pergunta "Segundos de jogo" "$([ "$TARGET" = ios ] && echo "${SNX_IOS_SECS:-60}" || echo 60)" || { etapa_medir; return; }
     local secs=$REPLY
     case $TARGET in
     ios) info "Isto aplica $probe na $TESTE, instala no iPhone (cerca de 15 minutos) e roda o jogo por $secs s."

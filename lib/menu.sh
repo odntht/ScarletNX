@@ -4,7 +4,9 @@
 pergunta() {
     local def=${2:-}
     if [ -n "$AUTO" ]; then REPLY=${AUTO_REPLY:-$def}; printf '%s: %s (auto)\n' "$1" "$REPLY"; return 0; fi
-    parar_pausa; read -r -p "$1${def:+ ${D}[Enter = $def]${N}}: " REPLY; parar_volta
+    parar_pausa; read -r -p "$1${def:+ ${D}[Enter = $def]${N}} ${D}(99 = voltar)${N}: " REPLY; parar_volta
+    # 99 = voltar a pergunta anterior (Fernando, 2026-11-13): o chamador volta com o codigo 1
+    [ "$REPLY" = 99 ] && return 1
     [ -z "$REPLY" ] && REPLY=$def
     return 0
 }
@@ -13,22 +15,41 @@ sim() {
         case $1 in Seguir*) printf '%s nao (auto)\n' "$1"; return 1 ;; esac
         printf '%s sim (auto)\n' "$1"; return 0
     fi
-    parar_pausa; read -r -p "$1 ${D}[S/n]${N}: " REPLY; parar_volta
-    case $REPLY in [nN]*) return 1 ;; esac
+    parar_pausa; read -r -p "$1 ${D}[S/n, 99 = voltar]${N}: " REPLY; parar_volta
+    case $REPLY in [nN]* | 99) return 1 ;; esac
     return 0
 }
 # menu "titulo" opcao1 opcao2 ... -> ESCOLHA (numero)
+# 99 = voltar (Fernando, 2026-11-13): a ultima opcao "Voltar", "Sair" ou "Cancelar" aparece como 99, e o 99 da a
+# ESCOLHA dela ($#). Assim os chamadores comparam com o mesmo numero de antes
 menu() {
-    local t=$1 i=1 o
+    local t=$1 i=1 o ult=0 faixa
     shift
+    case ${!#} in Voltar | Sair | Cancelar) ult=$# ;; esac
     printf '%s\n' "$t"
-    for o in "$@"; do printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; i=$((i + 1)); done
+    for o in "$@"; do
+        if [ "$i" = "$ult" ]; then printf '  %s99%s) %s\n' "$B" "$N" "$o"; else printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; fi
+        i=$((i + 1))
+    done
     if [ -n "$AUTO" ]; then ESCOLHA=${AUTO_PICK:-1}; printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0; fi
+    faixa="1-$#"; [ "$ult" != 0 ] && faixa="1-$(($# - 1)) ou 99"
     while true; do
-        parar_pausa; read -r -p "Escolha (1-$#): " ESCOLHA || { erro 'Sem entrada'; exit 2; }; parar_volta
-        case $ESCOLHA in '' | *[!0-9]*) ;; *) [ "$ESCOLHA" -ge "${MENU_MIN:-1}" ] && [ "$ESCOLHA" -le $# ] && return 0 ;; esac
+        parar_pausa; read -r -p "Escolha ($faixa): " ESCOLHA || { erro 'Sem entrada'; exit 2; }; parar_volta
+        [ "$ult" != 0 ] && [ "$ESCOLHA" = 99 ] && { ESCOLHA=$ult; return 0; }
+        case $ESCOLHA in '' | *[!0-9]*) ;; *) [ "$ESCOLHA" -ge "${MENU_MIN:-1}" ] && [ "$ESCOLHA" -le $# ] && [ "$ESCOLHA" != "$ult" ] && return 0 ;; esac
         erro "Opcao invalida."
     done
+}
+# passos "cmd1" "cmd2" ...: uma pergunta depois da outra. Um passo que volta (codigo 1) leva ao passo anterior, e o
+# primeiro que volta sai com 1. Codigo 2 = passo pulado: segue na mesma direcao (Fernando, 2026-11-13: 99 = voltar)
+passos() {
+    local i=1 dir=1 r
+    while [ "$i" -ge 1 ] && [ "$i" -le $# ]; do
+        eval "${!i}"; r=$?
+        case $r in 0) dir=1 ;; 1) dir=-1 ;; esac
+        i=$((i + dir))
+    done
+    [ "$i" -gt $# ]
 }
 # caminho arrastado pro terminal vem com aspas ou barras de escape
 limpa_caminho() {

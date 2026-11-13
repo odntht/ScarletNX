@@ -85,8 +85,9 @@ for n in "$@"; do
     cat=$(python3 -I "$HERE/issues_plataforma.py" de "$n" | paste -sd+ - | sed 's/+/ + /g')
     if [ "$MODO" = confirma ]; then
         printf '\n#%s: %s\n  categoria: %s, plataformas aqui: %s\n' "$n" "$titulo" "$cat" "$plats"
-        parar_pausa; read -r -p "Rodar (r), pular (p) ou parar (s)? " resp < /dev/tty; parar_volta
-        case $resp in p | P) echo "- #$n $titulo: pulada por voce" >> "$passada/RELATORIO.md"; continue ;; s | S) diz "parou por voce"; break ;; esac
+        parar_pausa; read -r -p "Rodar (r), pular (p) ou parar (s, 99 = voltar)? " resp < /dev/tty; parar_volta
+        # 99 = voltar (2026-11-13): a passada ja comecou, entao 99 para, como o s, e o menu volta
+        case $resp in p | P) echo "- #$n $titulo: pulada por voce" >> "$passada/RELATORIO.md"; continue ;; s | S | 99) diz "parou por voce"; break ;; esac
     fi
     feitas=$((feitas + 1))
     ri=$HERE/issues/runs/$(date +%Y-%m-%d_%H%M%S)-issue$n

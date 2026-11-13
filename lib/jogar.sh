@@ -774,7 +774,8 @@ jogar_com_toques() {
     if [ -z "$AUTO" ]; then
         menu "Como abrir o jogo no iPhone?" "Sozinho, digitando a senha: o driver de UI toca no StikDebug e no jogo" \
             "Sozinho, sem senha: o link do JIT e o autorun.txt, sem driver de UI" \
-            "Eu abro a mao (o script so espera e pega o log)"
+            "Eu abro a mao (o script so espera e pega o log)" "Voltar"
+        [ "$ESCOLHA" = 4 ] && return 1
         [ "$ESCOLHA" = 2 ] && SNX_IOS_SEM_SENHA=1
         [ "$ESCOLHA" = 3 ] && mao=1
     fi

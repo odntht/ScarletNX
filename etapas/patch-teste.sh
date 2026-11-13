@@ -44,7 +44,7 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
     info "Categoria: $cat"
     info "Diga os arquivos (caminho a partir de src/ do repo), separados por espaco."
     info "Opcional: um trecho por arquivo, como src/nx/memory/mem.c:200-420. Sem trecho = as primeiras 400 linhas."
-    pergunta "Arquivos" "$s"
+    pergunta "Arquivos" "$s" || return
     local specs=$REPLY sp
     for sp in $specs; do
         [ -f "$SRC/${sp%%:*}" ] || { erro "Nao existe: $SRC/${sp%%:*}"; pausa; return; }
@@ -217,7 +217,7 @@ etapa_teste() {
         info "  O modo automatico roda os testes com o nome de um arquivo do patch ou da pasta dele ($(filtro_do_patch "$RUN/patch.diff"))."
         info "  Outro filtro: uma parte do nome do teste (ctest -R), por exemplo swipc ou svc."
     fi
-    pergunta "Filtro do ctest (-R), vazio = todos" ""
+    pergunta "Filtro do ctest (-R), vazio = todos" "" || return
     local filtro=$REPLY
     # um filtro que nao pega nenhum teste roda todos: um ctest sem teste passa
     if [ -n "$filtro" ] && [ "$(ctest --test-dir "$TOOLS/build/macos" -N -R "$filtro" 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')" = 0 ]; then
