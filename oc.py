@@ -64,6 +64,14 @@ SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/s
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
 FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM + VIREONIX
+# the prefixes (the text before the first "/") of the online models: Claude Code and each provider of FREE. A local
+# Ollama model ("qwen3.8:27b", "huihui_ai/...", "hf.co/...") has none of them
+REMOTOS = {"claude"} | {m.split("/", 1)[0] for m in FREE}
+
+
+def remoto(model):
+    """True when model goes to Claude Code or to opencode (oc.chat), not to Ollama."""
+    return str(model).split("/", 1)[0] in REMOTOS
 
 
 # A provider that refused for its quota today (Fernando, 2026-11-05): the free limit of the day, a check-in on its site,
@@ -530,13 +538,13 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
 
 
 def chat(model, system, user, timeout=900):
-    """The answer of a model with a prefix (claude/, opencode/ or openrouter/) to a system and a user text, for the
+    """The answer of a model with a prefix (claude/ or a provider of FREE, remoto()) to a system and a user text, for the
     analyst, the planner and the investigator (Fernando, 2026-10-30: each step offers every model). Their prompts have
     game log lines and disassembly: Claude Code (the tool of this project's own sessions) gets them, and an opencode
     model gets the text of sem_jogo(). Raises when the model gives no answer."""
     if model.startswith("claude/"):
         text, _ = ask_claude(system + "\n\n" + user, [model[len("claude/"):]], timeout=timeout)
-    elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    elif remoto(model):
         text, _ = ask(sem_jogo(system + "\n\n" + user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else system + "\n\n" + user, [model], timeout=timeout)
     else:
         raise ValueError("oc.chat: no route for %s" % model)
@@ -677,4 +685,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                 "Model @cf/zai-org/glm-5.3 is not available on the Workers Free plan. Upgrade",
                 "maximum context length is 65536 tokens, the request has 90000 tokens (quota)"]:
         assert not cota_do_dia(err), err
+    # remoto: claude and every provider of FREE, and no local Ollama model
+    assert remoto("claude/claude-opus-5-5") and remoto("groq/openai/gpt-oss-120b") and remoto("vireonix/auto")
+    assert not remoto("qwen3.8:27b") and not remoto("huihui_ai/qwen3.5-abliterated:4B") and not remoto("hf.co/x/y:Q4")
     print("self-test OK")

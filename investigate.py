@@ -211,7 +211,8 @@ user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
 
 
 def ask(schema, temperature=0):
-    schema = schema and not model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/"))   # Claude Code takes no schema
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python3 -I (etapas/investigar.sh): no script folder
+    schema = schema and not __import__("oc").remoto(model)   # Claude Code takes no schema
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": temperature, "num_ctx": 32768, "num_predict": 4096},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
@@ -219,7 +220,7 @@ def ask(schema, temperature=0):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
-    if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    if __import__("oc").remoto(model):
         # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc

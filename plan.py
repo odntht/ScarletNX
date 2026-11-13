@@ -838,7 +838,7 @@ _diag_files = sorted({p["file"] for p in places})
 
 
 def ask_once(temperature, schema):
-    schema = schema and not model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/"))   # Claude Code takes no schema
+    schema = schema and not __import__("oc").remoto(model)   # Claude Code takes no schema
     # gpt-oss always reasons and ignores think=False: "low" keeps its reasoning short. num_predict stops a model
     # that loops (a run on 2026-10-29 generated 15000 tokens and never ended)
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
@@ -855,7 +855,7 @@ def ask_once(temperature, schema):
         body["format"] = SCHEMA
     else:
         body["messages"][0]["content"] += shape
-    if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    if __import__("oc").remoto(model):
         # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
