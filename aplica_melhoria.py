@@ -17,8 +17,11 @@
 # A SKIP or a MOVE comes only from Opus: from the other models it is no answer, and the next model answers.
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
+# Worker mode (melhorias-paralelo.sh, plan melhorias-3workers, 2026-11-13): SNX_MELHORIA_WORKER names the worker, and this
+# file runs in its git worktree. SNX_MELHORIA_MAIN is the main tree, with the claims (testes/claims). The pick takes only
+# an entry whose files no other worker holds.
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import fcntl, os, re, signal, subprocess, sys, tempfile, time
+import fcntl, hashlib, os, re, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
@@ -34,6 +37,9 @@ only_cat = sys.argv[_ica + 1].lower() if _ica > 0 and len(sys.argv) > _ica + 1 e
 _ipu = sys.argv.index("--pula") if "--pula" in sys.argv else -1
 pula = {int(x.lstrip("Mm")) for x in sys.argv[_ipu + 1].split(",") if x} if _ipu > 0 and len(sys.argv) > _ipu + 1 else set()
 MAX_TRIES = 2
+WORKER = os.environ.get("SNX_MELHORIA_WORKER", "")
+MAIN = os.path.abspath(os.environ.get("SNX_MELHORIA_MAIN") or HERE)
+CLAIMS = {}   # worker mode: the files of the entry that this process holds, path -> its open lock file
 MAX_LINES = 4000   # of each file that goes to the model
 # the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
 # a port of probes, was discarded because the model saw only this folder)
@@ -109,10 +115,35 @@ def valid_files(text, cap=3):
     return list(dict.fromkeys(out))[:cap]
 
 
+def claim(files):
+    """Worker mode: one fcntl lock in MAIN/testes/claims for each file, which this process holds until it ends. A dead
+    process frees its locks, so no cleanup is necessary. -> True when this process holds all of them. When one is busy,
+    the locks of this call go free, and -> False. Out of worker mode: True."""
+    if not WORKER:
+        return True
+    d = os.path.join(MAIN, "testes", "claims")
+    os.makedirs(d, exist_ok=True)
+    novos = {}
+    for f in dict.fromkeys(files):
+        if f in CLAIMS:
+            continue
+        fh = open(os.path.join(d, hashlib.sha1(f.encode()).hexdigest()[:16] + ".lock"), "w")
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            fh.close()
+            for g in novos.values():
+                g.close()
+            return False
+        novos[f] = fh
+    CLAIMS.update(novos)
+    return True
+
+
 def pick(entries):
     if only_id is not None:
         e = next((x for x in entries if x["id"] == only_id), None)
-        if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e):
+        if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e) and claim(files_of(e)):
             return e, int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         return None, 0
     # an entry with "  - prioridade: alta" goes first (2026-11-03: an important entry waited behind 14), then the entries
@@ -127,6 +158,9 @@ def pick(entries):
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
             if too_big(e):
                 print("aplica_melhoria: M%03d pulada: mais de 3 arquivos, divida a entrada" % e["id"], file=sys.stderr)
+                continue
+            if not claim(files_of(e)):
+                print("aplica_melhoria: M%03d pulada: um arquivo esta com outro worker" % e["id"], file=sys.stderr)
                 continue
             return e, tries
     return None, 0
@@ -280,6 +314,10 @@ class Skip(Exception):
 
 class Need(Exception):
     """NEED: the change needs a thing that the pipeline cannot give the model. A new entry asks for it (2026-11-10)."""
+
+
+class Busy(Exception):
+    """Worker mode: another worker holds a file of the entry. The entry waits for another pass, with no try counted."""
 
 
 class Move(Exception):
@@ -493,7 +531,7 @@ def main():
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")
-    e, tries = pick(parse(lines))
+        e, tries = pick(parse(lines))   # under the lock of the list: the pick and the claim of a worker are atomic
     if not e:
         print("aplica_melhoria: nenhuma entrada aberta para o pipeline")
         return
@@ -519,6 +557,8 @@ def main():
                     raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
                 if git("status", "--porcelain", "--", *novos).stdout.strip():
                     raise RuntimeError("o lugar certo (%s) tem mudancas sem commit" % " ".join(novos))
+                if not claim(novos):
+                    raise Busy("o lugar certo (%s) esta com outro worker" % " ".join(novos))
                 LIMPA.extend(novos)
                 save_files(e["id"], e["ideia"], novos)
                 e["arquivo"] = ", ".join(novos)
@@ -539,6 +579,10 @@ def main():
         save(e["id"], None, "%d (a ultima: o modelo precisa de: %s%s)" % (tries + 1, str(ex)[:120],
                                                                        ", M%d aberta" % n if n else ""), e["ideia"])
         print("aplica_melhoria: M%03d: fica aberta, o pipeline precisa de: %s%s" % (e["id"], ex, " (M%d)" % n if n else ""))
+        return
+    except Busy as ex:
+        desfaz()
+        print("aplica_melhoria: M%03d: %s, fica para outra passada" % (e["id"], ex))
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()

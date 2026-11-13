@@ -89,15 +89,22 @@ while :; do
     linha=$(tail -1 "$det")
     diga "$n $pega: $linha"
     diga "   as etapas: $det"
+    # the entry of the run: a worker (melhorias-paralelo.sh) can take another entry than --escolhe, when a worker
+    # claimed that one in between
+    id=$(sed -n 's/^aplica_melhoria: \(M[0-9]*\)[: ].*/\1/p' <<< "$linha")
+    id=${id:-${pega%% *}}
     case $linha in
     *"tem mudancas sem commit, fica para depois"*)
-        [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas${pega%% *},"; diga "pulada: ${pega%% *}, os arquivos tem mudancas de outra sessao"; }
+        [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, os arquivos tem mudancas de outra sessao"; }
+        continue ;;
+    *"fica para outra passada"*)   # worker mode: another worker holds a file of the entry. No try counted
+        [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, fica para outra passada"; }
         continue ;;
     *"fica para depois"*) diga "parou: sem progresso"; break ;;
     esac
     case $(tipo_falha "$linha") in
     ok) falhas=" " ;;
-    sistema) case $falhas in *" ${pega%% *} "*) ;; *) falhas="$falhas${pega%% *} " ;; esac ;;
+    sistema) case $falhas in *" $id "*) ;; *) falhas="$falhas$id " ;; esac ;;
     esac
     [ $(echo $falhas | wc -w) -ge 10 ] && { diga "parou: 10 entradas seguidas com falha que pode ser do sistema ($falhas), a ultima: $linha"; break; }
 done

@@ -1062,6 +1062,39 @@ juntas() { awk '$2 == "inicio" {n++; if (n > m) m = n} $2 == "fim" {n--} END {pr
     echo "4B: $( { um_local c 4 & sleep 0.5; um_local d 4; wait; } | juntas) aberta(s) por vez"; } > "$OUT/local-trava.txt" 2>&1
 printf '%s\n' "27B: 1 aberta(s) por vez" "4B: 2 aberta(s) por vez" > "$OUT/local-trava.esperado"
 compara local-trava "$OUT/local-trava.txt" "$OUT/local-trava.esperado" || falhas=$((falhas + 1))
+# plano melhorias-3workers, passo 2 (2026-11-13): a reserva dos arquivos de uma entrada (claim). Um worker segura a M900
+# (plan.py). Outro pula a M901, que tambem tem o plan.py, e pega a M902. Um MOVE da M903 para o plan.py fica para outra
+# passada, sem tentativa. Depois do kill -9 do primeiro, o plan.py fica livre
+casos=$((casos + 1))
+rm -rf "$OUT/cl"; mkdir -p "$OUT/cl/main"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: plan.py" "- **M901**, aberta: b" "  - arquivo: plan.py, critic.py" \
+    "- **M902**, aberta: c" "  - arquivo: classify.py" "- **M903**, aberta: d" "  - arquivo: critic.py" > "$OUT/cl/MELHORIAS.md"
+printf 'MOVE: plan.py\n' > "$OUT/cl/resposta.txt"
+git -C "$HERE" worktree add -q --detach "$OUT/cl/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/cl/wt/"
+(   export SNX_MELHORIA_MAIN=$OUT/cl/main
+    SNX_MELHORIA_WORKER=w1 python3 -I -u -c '
+import importlib.util, sys, time
+here, md = sys.argv[1], sys.argv[2]
+sys.argv = ["aplica_melhoria.py", md, "--escolhe"]   # main() runs on import: it prints the entry and keeps its claim
+spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")
+spec.loader.exec_module(importlib.util.module_from_spec(spec))
+time.sleep(120)
+' "$OUT/cl/wt" "$OUT/cl/MELHORIAS.md" > "$OUT/cl/w1.txt" 2>&1 &
+    w1=$!
+    for _ in $(seq 1 100); do [ -s "$OUT/cl/w1.txt" ] && break; sleep 0.1; done
+    echo "w1: $(cat "$OUT/cl/w1.txt")"
+    echo "w2: $(SNX_MELHORIA_WORKER=w2 python3 -I "$OUT/cl/wt/aplica_melhoria.py" "$OUT/cl/MELHORIAS.md" --escolhe 2>&1 | tr '\n' ' ')"
+    SNX_MELHORIA_WORKER=w2 SNX_MELHORIA_RESPOSTA=$OUT/cl/resposta.txt python3 -I "$OUT/cl/wt/aplica_melhoria.py" "$OUT/cl/MELHORIAS.md" --id 903
+    grep -A2 '^- \*\*M903' "$OUT/cl/MELHORIAS.md"
+    kill -9 "$w1"; wait "$w1" 2>/dev/null
+    echo "depois do kill: $(SNX_MELHORIA_WORKER=w2 python3 -I "$OUT/cl/wt/aplica_melhoria.py" "$OUT/cl/MELHORIAS.md" --escolhe 2>&1)"
+) > "$OUT/claim.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/cl/wt"
+printf '%s\n' "w1: M900 plan.py" "w2: aplica_melhoria: M900 pulada: um arquivo esta com outro worker aplica_melhoria: M901 pulada: um arquivo esta com outro worker M902 classify.py " \
+    "aplica_melhoria: M903: o lugar certo (plan.py) esta com outro worker, fica para outra passada" \
+    "- **M903**, aberta: d" "  - arquivo: critic.py" "depois do kill: M900 plan.py" > "$OUT/claim.esperado"
+compara claim "$OUT/claim.txt" "$OUT/claim.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
