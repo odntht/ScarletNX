@@ -2960,3 +2960,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 40 caso(s) com diferenca (base-confere)))
   - prioridade: media
   - auditoria: 2026-11-10, lib/trava.sh:10-18 so tira a trava com PID morto, e testar-macos.sh:19-36 (e as outras 2) repete a regra dos 120 s; as falhas antigas foram o caso base-confere do testa-pipeline, consertado em 09499c4.
+- **M323**, feita (commit 5face5e, pelo pipeline): A TESTE nasce so na passada do Switch 2 no iOS, e o || : esconde a falha da worktree
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/config.sh (antes: lib/config.sh, lib/historico.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#7
+  - mudanca: Em lib/config.sh:106, trocar o '|| :' por '|| erro "Nao criei a worktree $TESTE: git -C $SRC worktree add --detach $TESTE HEAD"'. Nao mexer em lib/historico.sh.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-323
+  - categoria: Script
+  - tentativas: 1 (a ultima: o patch deixa uma linha de marcador de bloco (=======))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/config.sh:104-107 cria a TESTE so para sw2 no ios com '|| :' escondendo a falha; as outras plataformas ja criam a TESTE em etapas/medir.sh:89 e etapas/patch-teste.sh:161, e instala_base_ios ja grava a saida em base-instalada.txt (lib/hi
