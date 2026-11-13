@@ -781,16 +781,19 @@ EOF
         geradores=${lista# }
         # a rodada de feature: a soma dos passos e o unico patch, sem a fila e sem geradores
         [ -n "${FEAT_DIFF:-}" ] && geradores="f:$FEAT_DIFF"
-        local reais=$geradores filas cand_file="" feat_file="" feat_res=""
+        local reais=$geradores filas cand_file="" feat_file="" feat_res="" cand_fila="" cand_assin=""
         filas=$(candidatos_da_falha)
         [ -n "$filas" ] && [ -z "${AUTO_PATCH:-}" ] && [ -z "${FEAT_DIFF:-}" ] && geradores="$filas$geradores" &&
             rel "7. fila: $(set -- $filas; echo $#) candidato(s) que passaram no ctest sem veredito do jogo vao antes dos geradores"
         nger=$(set -- $geradores; echo $#)
         while :; do
         for tentativa in $geradores; do
-            cand_file="" temp="" feat_file=""
+            cand_file="" temp="" feat_file="" cand_fila="" cand_assin=""
             case $tentativa in
-            c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *} ;;
+            # a assinatura do candidato da fila (o .assin), antes do candidato_tira: o commit leva ela, e nao a da falha
+            # de agora (candidatos_da_falha tambem da os candidatos de outra falha do mesmo jogo)
+            c:*) cand_file=${tentativa#c:}; tentativa=${reais%% *}
+                 cand_fila=1 cand_assin=$(cat "${cand_file%.diff}.assin" 2>/dev/null) ;;
             f:*) feat_file=${tentativa#f:}; tentativa=14 ;;
             *@*) temp=${tentativa#*@}; tentativa=${tentativa%@*}
                  case " $no_jogo " in *" $tentativa "*) continue ;; esac ;;   # outra resposta dele ja foi ao jogo
@@ -1219,15 +1222,22 @@ EOF
         registra_patch "$modelo" "$resultado"
         # Fernando, 2026-10-30: a patch that the judge and the opencode reviewer accept becomes a commit on the local
         # branch logcls/aceitos (~/snx-lab/wt-commits), for a PR that he opens with a person. Never a push
-        local commit
-        commit=$(python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" 2>> "$RUN/commit.err")
+        # um candidato da fila (Fernando, 2026-11-07): so MELHOROU vira commit, nunca MUDOU, e a mensagem leva a
+        # assinatura do .assin dele (SNX_COMMIT_ASSINATURA). Com MUDOU, o patch vai para $PENDENTES sem o .cmd
+        local commit sem_cmd=""
+        case ${cand_fila:+c}$resultado in
+        cMELHOROU*) commit=$(SNX_COMMIT_ASSINATURA=$cand_assin python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" 2>> "$RUN/commit.err") ;;
+        c*) commit="PENDENTE: o candidato da fila deu ${resultado%%:*}, e so MELHOROU de um candidato vira commit"; sem_cmd=1 ;;
+        *) commit=$(python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" 2>> "$RUN/commit.err") ;;
+        esac
         rel "10. commit: ${commit:-PENDENTE: commit_patch.py nao respondeu (commit.err)}"
         # um commit PENDENTE (o 1Password travado, 2026-10-31): o patch vai para $PENDENTES, e as passadas seguintes o
         # poem na base depois dos de $ACEITOS_BRANCH. commita-pendentes.sh faz os commits com o Fernando no Mac
         case $commit in COMMIT*) ;; *)
             mkdir -p "$PENDENTES"
             cp "$RUN/patch.diff" "$PENDENTES/$(basename "$RUN").diff"
-            printf '%q ' env SNX_COMMIT_BRANCH="$ACEITOS_BRANCH" SNX_COMMIT_WT="$ACEITOS_WT" python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" > "$PENDENTES/$(basename "$RUN").cmd"
+            [ -n "$sem_cmd" ] ||
+                printf '%q ' env SNX_COMMIT_BRANCH="$ACEITOS_BRANCH" SNX_COMMIT_WT="$ACEITOS_WT" SNX_COMMIT_ASSINATURA="$cand_assin" python3 -I "$HERE/commit_patch.py" "$RUN" "$src0" "$modelo" "$resultado" "$(cat "$RUN/revisao.txt" 2>/dev/null)" "$TARGET" > "$PENDENTES/$(basename "$RUN").cmd"
             rel "10. o patch fica em $PENDENTES/$(basename "$RUN").diff: as proximas passadas partem dele" ;;
         esac
         printf -- '- Commit: %s\n' "${commit:-PENDENTE}" >> "$HERE/PATCHES.md"

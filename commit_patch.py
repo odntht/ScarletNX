@@ -7,6 +7,8 @@
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
 # SNX_COMMIT_ASSUNTO and SNX_COMMIT_CORPO (files, from issue_commit.sh) replace the text of the subject (the [area] stays
 # in front) and the whole body. The title ID filter runs on both.
+# SNX_COMMIT_ASSINATURA (text, from etapas/auto.sh): the signature of a queue candidate (its .assin). It replaces the
+# signature of scan.json, which is the failure of the round and can be another failure (Fernando, 2026-11-07).
 import os, re, subprocess, sys, tempfile
 
 run, repo, model, result, review, target = sys.argv[1:7]
@@ -89,7 +91,7 @@ if goal == "aviso":
     what = 'On %s, the runtime printed this warning:\n"%s"' % (platform, line)
     seen = "The game ran with the patch, and the warning did not show."
 else:
-    sig = clean(str(re.search(r'"signature":\s*"([^"]*)"', read("scan.json")).group(1)
+    sig = clean(os.environ.get("SNX_COMMIT_ASSINATURA") or str(re.search(r'"signature":\s*"([^"]*)"', read("scan.json")).group(1)
                     if re.search(r'"signature":\s*"([^"]*)"', read("scan.json")) else "a failure"))
     sig = re.sub(r"\s+in the game\b.*", "", sig)
     subject = "[%s] Fix %s" % (area, sig)
