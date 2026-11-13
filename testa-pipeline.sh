@@ -1095,6 +1095,56 @@ printf '%s\n' "w1: M900 plan.py" "w2: aplica_melhoria: M900 pulada: um arquivo e
     "aplica_melhoria: M903: o lugar certo (plan.py) esta com outro worker, fica para outra passada" \
     "- **M903**, aberta: d" "  - arquivo: critic.py" "depois do kill: M900 plan.py" > "$OUT/claim.esperado"
 compara claim "$OUT/claim.txt" "$OUT/claim.esperado" || falhas=$((falhas + 1))
+# plano melhorias-3workers, passo 3 (2026-11-13): a integracao no main, num repositorio de rascunho com um
+# testa-pipeline.sh falso (roda o gancho $GANCHO uma vez, e falha quando $FALHA existe). Um patch bom chega ao main uma
+# vez, com o commit da lista. Um patch que conflita com um commit do main feito no meio da aplicacao conta uma
+# tentativa. O main com uma mudanca no arquivo deixa a entrada para outra passada, sem tentativa. Um SKIP faz so o
+# commit da lista, no main. Um main que andou em outro arquivo roda o teste de novo, e a falha dele conta uma tentativa
+casos=$((casos + 1))
+ig=$OUT/ig; rm -rf "$ig"; mkdir -p "$ig/main"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$ig/main/"
+printf '%s\n' '#!/bin/bash' '[ -f "${FALHA:-}" ] && { echo "falhou de proposito"; exit 1; }' \
+    '[ -f "${GANCHO:-}" ] && { mv "$GANCHO" "$GANCHO.feito"; bash "$GANCHO.feito"; }' 'exit 0' > "$ig/main/testa-pipeline.sh"
+chmod +x "$ig/main/testa-pipeline.sh"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$ig/main/.gitignore"
+for f in a b c; do printf 'echo %s\n' "$f" > "$ig/main/$f.sh"; done
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M901**, aberta: b" "  - arquivo: b.sh" \
+    "- **M902**, aberta: c" "  - arquivo: c.sh" "- **M903**, aberta: d" "  - arquivo: a.sh" > "$ig/main/MELHORIAS.md"
+patch_de() { printf -- '--- a/%s.sh\n+++ b/%s.sh\n@@ -1 +1 @@\n-echo %s\n+echo %s novo\n' "$1" "$1" "$1" "$1" > "$ig/$1.diff"; }
+for f in a b c; do patch_de "$f"; done
+printf 'SKIP: vaga demais\n' > "$ig/skip.txt"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_MAIN=$ig/main
+    g() { git -C "$ig/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste
+    g add -A; g commit -q -m base
+    g worktree add -q -b melhorias/w1 "$ig/w1"; g worktree add -q -b melhorias/w2 "$ig/w2"
+    aplica() { SNX_MELHORIA_WORKER=$1 python3 -I "$ig/$1/aplica_melhoria.py" "$ig/main/MELHORIAS.md" --id "$2" | sed 's/commit [0-9a-f]\{7,\}/commit H/'; }
+    SNX_MELHORIA_PATCH=$ig/a.diff aplica w1 900
+    printf 'echo b outro\n' > "$ig/main/b.sh"; printf '%s\n' "cd '$ig/main' && git commit -q -m outro -- b.sh" > "$ig/gancho"
+    GANCHO=$ig/gancho SNX_MELHORIA_PATCH=$ig/b.diff aplica w2 901
+    printf 'echo c sujo\n' > "$ig/main/c.sh"
+    SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
+    g checkout -q -- c.sh
+    SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 903
+    printf 'echo b mais\n' > "$ig/main/b.sh"
+    printf '%s\n' "cd '$ig/main' && git commit -q -m mais -- b.sh && touch '$ig/falha'" > "$ig/gancho"
+    GANCHO=$ig/gancho FALHA=$ig/falha SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
+    g log --format=%s | sed 's/([0-9a-f]*)/(H)/'
+    echo "a.sh: $(cat "$ig/main/a.sh"), b.sh: $(cat "$ig/main/b.sh"), c.sh: $(cat "$ig/main/c.sh"), sem commit: [$(g status --porcelain | tr '\n' ' ')]"
+    grep -E '^(- |  - )' "$ig/main/MELHORIAS.md"
+    grep -c -E '^- \*\*M90[03]' "$ig/main/MELHORIAS-FEITAS.md" "$ig/main/MELHORIAS-DESCARTADAS.md" | sed "s|$ig/main/||"
+) > "$OUT/integra.txt" 2>&1
+printf '%s\n' "aplica_melhoria: M900 feita pelo pipeline, commit H (a.sh)" \
+    "aplica_melhoria: M901: desfeito, o patch nao aplica sobre o main de agora (conflito em b.sh)" \
+    "aplica_melhoria: M902: o main tem mudancas sem commit em c.sh, fica para outra passada" \
+    "aplica_melhoria: M903: descartada pelo modelo, vaga demais" \
+    "aplica_melhoria: M902: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
+    "mais" "melhorias: M903 descartada pelo modelo" "outro" "melhorias: M900 feita (H)" "melhorias: M900 by the pipeline, a" "base" \
+    "a.sh: echo a novo, b.sh: echo b mais, c.sh: echo c, sem commit: [ M MELHORIAS.md ]" \
+    "- **M901**, aberta: b" "  - arquivo: b.sh" "  - tentativas: 1 (a ultima: o patch nao aplica sobre o main de agora (conflito em b.sh))" \
+    "- **M902**, aberta: c" "  - arquivo: c.sh" "  - tentativas: 1 (a ultima: sobre o main de agora: testa-pipeline: falhou de proposito)" \
+    "MELHORIAS-FEITAS.md:1" "MELHORIAS-DESCARTADAS.md:1" > "$OUT/integra.esperado"
+compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

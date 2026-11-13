@@ -19,9 +19,11 @@
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Worker mode (melhorias-paralelo.sh, plan melhorias-3workers, 2026-11-13): SNX_MELHORIA_WORKER names the worker, and this
 # file runs in its git worktree. SNX_MELHORIA_MAIN is the main tree, with the claims (testes/claims). The pick takes only
-# an entry whose files no other worker holds.
+# an entry whose files no other worker holds. Its commit goes to the main tree by a fast-forward, one worker at a time
+# (testes/.melhorias-integra.lock), and only after testa-pipeline.sh passed on top of the main tree of that moment.
+# Then the list of the main tree gets its commit there.
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import fcntl, hashlib, os, re, signal, subprocess, sys, tempfile, time
+import contextlib, fcntl, hashlib, os, re, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPUS = "claude-opus-5-5"
@@ -40,6 +42,8 @@ MAX_TRIES = 2
 WORKER = os.environ.get("SNX_MELHORIA_WORKER", "")
 MAIN = os.path.abspath(os.environ.get("SNX_MELHORIA_MAIN") or HERE)
 CLAIMS = {}   # worker mode: the files of the entry that this process holds, path -> its open lock file
+BASE = ""     # worker mode: the HEAD of the main tree when this apply set its worktree to it
+_INTEGRA = []   # worker mode: the open integration lock while this process holds it
 MAX_LINES = 4000   # of each file that goes to the model
 # the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
 # a port of probes, was discarded because the model saw only this folder)
@@ -166,8 +170,65 @@ def pick(entries):
     return None, 0
 
 
-def git(*a):
-    return subprocess.run(["git", "-C", HERE] + list(a), capture_output=True, text=True)
+def git(*a, d=HERE):
+    return subprocess.run(["git", "-C", d] + list(a), capture_output=True, text=True)
+
+
+@contextlib.contextmanager
+def integra():
+    """Worker mode: MAIN/testes/.melhorias-integra.lock, so that one worker at a time changes the main tree, its list and
+    the shared wt-switch2 (porta_probes.py in checks). A call inside another one takes nothing. Out of worker mode:
+    nothing."""
+    if not WORKER or _INTEGRA:
+        yield
+        return
+    os.makedirs(os.path.join(MAIN, "testes"), exist_ok=True)
+    with open(os.path.join(MAIN, "testes", ".melhorias-integra.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        _INTEGRA.append(f)
+        try:
+            yield
+        finally:
+            _INTEGRA.clear()
+
+
+def no_main(files):
+    """Worker mode, under integra(): the commit at HEAD of the worktree goes to the main tree by a fast-forward. When the
+    main tree moved since BASE, the commit goes on top of it first (cherry-pick), and testa-pipeline.sh runs again. A
+    move of only the list files needs no new test. -> None when the main tree has the commit, else (kind, why). kind:
+    "tentativa" (a try of the entry), "passada" (the entry waits for another pass) or "falhou" (the merge failed)."""
+    head = git("rev-parse", "HEAD", d=MAIN).stdout.strip()
+    if head != BASE:
+        meu = git("rev-parse", "HEAD").stdout.strip()
+        git("reset", "-q", "--hard", head)
+        r = git("cherry-pick", meu)
+        if r.returncode:
+            conflito = " ".join(git("diff", "--name-only", "--diff-filter=U").stdout.split())
+            git("cherry-pick", "--abort")
+            git("reset", "-q", "--hard", head)
+            return "tentativa", "o patch nao aplica sobre o main de agora (conflito em %s)" % (conflito or "?")
+        lista = [os.path.relpath(p, MAIN) for p in [md] + arquiva_melhorias.caminhos(md)]
+        if [f for f in git("diff", "--name-only", BASE, head).stdout.split() if f not in lista]:
+            why = checks(files)
+            if why:
+                git("reset", "-q", "--hard", head)
+                return "tentativa", "sobre o main de agora: " + why
+    # the check of the start of main(), now on the main tree: a session can edit it while this worker runs
+    if git("status", "--porcelain", "--", *files, "testes-pipeline", d=MAIN).stdout.strip():
+        git("reset", "-q", "--hard", head)
+        return "passada", "o main tem mudancas sem commit em %s" % " ".join(files)
+    r = git("merge", "-q", "--ff-only", git("rev-parse", "HEAD").stdout.strip(), d=MAIN)
+    if r.returncode:
+        git("reset", "-q", "--hard", head)
+        return "falhou", "merge --ff-only no main: " + " ".join(r.stderr.split())[:120]
+    return None
+
+
+def commit_lista(msg):
+    """The commit of the list and of its archive files (arquiva), in the tree of the list: the main tree of a worker."""
+    a = arquiva(md)
+    git("add", "--", *a, d=MAIN)
+    git("commit", "-q", "-m", msg, "--", *a, d=MAIN)
 
 
 def mark(lines, e, state, note):
@@ -469,9 +530,10 @@ def checks(files):
     # touch probes. Such a failure is not the entry's: the probes get their port (porta_probes.py), and the test runs again
     if casos and set(casos) <= {"probes-switch2"} and not any(f.startswith("probes/") for f in files):
         w = os.path.expanduser("~/snx-lab/wt-switch2")
-        subprocess.run([sys.executable, "-I", os.path.join(HERE, "porta_probes.py"), w,
-                        os.path.join(HERE, "probes", "switch2"), "--categoria", "SW2"], timeout=900)
-        r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
+        with integra():   # wt-switch2 is shared by the workers
+            subprocess.run([sys.executable, "-I", os.path.join(HERE, "porta_probes.py"), w,
+                            os.path.join(HERE, "probes", "switch2"), "--categoria", "SW2"], timeout=900)
+            r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
         casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
         if r.returncode == 0 or set(casos) <= {"probes-switch2"}:
             print("aplica_melhoria: o caso probes-switch2 falha por uma base que mudou, nao pela entrada", flush=True)
@@ -519,6 +581,7 @@ def save(eid, state, note, ideia=None):
 
 
 def main():
+    global BASE
     os.makedirs(os.path.join(HERE, "testes"), exist_ok=True)
     # not in the test modes: testa-pipeline.sh runs inside an application (checks), and its cases call this file again
     if not (only_pick or os.environ.get("SNX_MELHORIA_RESPOSTA") or os.environ.get("SNX_MELHORIA_PATCH")):
@@ -539,6 +602,9 @@ def main():
     if only_pick:
         print("M%03d %s" % (e["id"], " ".join(files)))
         return
+    if WORKER:   # the worktree of a worker starts each entry at the HEAD of the main tree
+        BASE = git("rev-parse", "HEAD", d=MAIN).stdout.strip()
+        git("reset", "-q", "--hard", BASE)
     # testes-pipeline too (M367): a failed try sets it back with checkout, and that took the work of a person
     if git("status", "--porcelain", "--", *files, "testes-pipeline").stdout.strip():
         print("aplica_melhoria: M%03d: %s tem mudancas sem commit, fica para depois" % (e["id"], " ".join(files)))
@@ -586,10 +652,9 @@ def main():
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()
-        save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
-        a = arquiva(md)
-        git("add", "--", *a)
-        git("commit", "-q", "-m", "melhorias: M%03d descartada pelo modelo" % e["id"], "--", *a)
+        with integra():
+            save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
+            commit_lista("melhorias: M%03d descartada pelo modelo" % e["id"])
         print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
         return
     except Exception as ex:
@@ -663,12 +728,22 @@ def main():
         git("checkout", "--", *touched)
         print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], c.stderr.strip()[:120]))
         return
-    h = git("log", "-1", "--format=%h").stdout.strip()
-    docs = doc_entries(e, h)
-    save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
-    a = arquiva(md)
-    git("add", "--", *a)
-    git("commit", "-q", "-m", "melhorias: M%03d feita (%s)" % (e["id"], h), "--", *a)
+    with integra():
+        falha = no_main(touched) if WORKER else None
+        if falha:
+            kind, why = falha
+            if kind == "tentativa":
+                save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, " ".join(why.split())), e["ideia"])
+                print("aplica_melhoria: M%03d: desfeito, %s" % (e["id"], why))
+            elif kind == "passada":
+                print("aplica_melhoria: M%03d: %s, fica para outra passada" % (e["id"], why))
+            else:
+                print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], why))
+            return
+        h = git("log", "-1", "--format=%h").stdout.strip()   # in worker mode, the commit as the main tree has it
+        docs = doc_entries(e, h)
+        save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
+        commit_lista("melhorias: M%03d feita (%s)" % (e["id"], h))
     print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)%s" % (e["id"], h, " ".join(touched),
           "".join(", doc desatualizada: M%03d" % i for i in docs)))
 
