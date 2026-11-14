@@ -3869,3 +3869,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, gen_patch.py:17 diz 'shortcut: subprocess.run kills only its direct child' mas oc.py:215-221 ja usa grupo de processo; as linhas citadas na entrada (validate_step.py:133, critic.py:235) mudaram e a primeira ja esta certa.
+- **M683**, feita (commit 48b4413, pelo pipeline): as mensagens do commit e do patch-teste.sh dizem o que aconteceu
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: commit_patch.py, etapas/patch-teste.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/D-patch-readiness.md#7, #9 (linhas do commit f46b1ee)
+  - mudanca: commit_patch.py:100-102 diz 'the warning went away' para MELHOROU de um aviso, e :109 diz 'The local model wrote the patch. The opencode model reviewed it' nos niveis 2-3: o veredito sai do objetivo e o texto fica neutro (quem escreveu e quem revisou vem do argumento model e de review). patch-teste.sh:75 diz 'etapa 4' para o passo 7 (o gerador).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-683
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, commit_patch.py:109 e etapas/patch-teste.sh:75 ainda trazem os textos errados; a linha 98 citada na entrada ja mudou (M375).
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:32 e :42. O diff troca "etapa 4" por "etapa 7" nas duas linhas que falam do plano, e essas linhas já estavam certas. A linha errada que a entrada cita, :75, continua igual. 1. **O que está errado.** O plano (`plano.json`) é escrito pela etapa 4, o planejador (`plan.py`)
