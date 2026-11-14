@@ -2770,3 +2770,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - decisao: Instalar o plugin opencode-models-discovery, rodar teste de descoberta e atualizar opencode.json automaticamente; custo baixo, risco mínimo de compatibilidade.
   - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install the opencode-models-discovery plugin in opencode. He must also run its discovery test and give the, M1023 aberta)
+- **M1026**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: No code change can do this entry. Only Fernando can install downshift on this Mac and write a file with its command line and an output example. No `*downshift*` file is in this folder yet. Another NEE): Ampliar o pipeline para que a M1025 possa ser feita: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it wraps a command such as a cmake
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1025)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1025 respondeu NEED: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it wraps a command such as a cmake build) and an example of its output in a file of this folder. No file in this folder shows the command or the output form, so the M553 wrap in lib/jo
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1025 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1025
+  - prioridade: alta
+  - categoria: Script

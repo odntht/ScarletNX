@@ -132,3 +132,27 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `oc.py:84-95` builds `_removidos` from `descoberta-modelo-removido.txt`, but no code ever reads it. The removed models stay in `FREE` and in `REMOTOS`, so this part of the change does nothing for the entry. I checked the other reviewer's report against the files. Half of it is right. 1. **R)
   - decisao: Instalar manualmente o plugin opencode-models-discovery, executar o teste de descoberta e adaptar aplica_melhoria.py para ler `_removidos`, garantindo remoção correta; risco baixo, esforço manual curto.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `oc.py:84` reads `removidos-modelos.txt`, but no script in the folder writes that file. The filter at `oc.py:96-97` never runs, so the change does nothing for the entry. The other reviewer is right. Here is what I checked: 1. I searched the folder for `removidos` and `REMOVIDOS`. The only m)
+- **M553**, aberta: decidir (2 tentativas): usar o downshift para compactar a saida longa de build e de teste
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, oc.py
+  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se ele compacta log de jogo ou so saida de teste e build. Medir os tokens de uma etapa com e sem ele.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-downshift
+  - categoria: Script
+  - decisao: Integrar o downshift ao pipeline, executar medições de tokens em builds e testes, custo baixo de implementação e risco limitado de regressão.
+  - tentativas: 2 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line, M1025 aberta)
+- **M1025**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M553 possa ser feita: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in t
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M553)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M553 respondeu NEED: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in this folder installs it, calls it or checks that it exists. The pipeline must not install tools without his approval. After that, a later try can wrap 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M553 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M553
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it w, M1026 aberta)
+  - decisao: Fernando instala manualmente o downshift (brew install) e adiciona ao aplica_melhoria.py o comando e parser; baixo custo e risco mínimo.
+  - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install downshift on this Mac. He must then put a file in this folder that shows how downshift wraps a com)
