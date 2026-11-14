@@ -565,7 +565,8 @@ instala_app_ios() {
     [ "${SNX_SW2:-0}" = 1 ] && outra=$HERE/rodadas-ios
     [ "$outra" != "$RODADAS" ] && [ -d "$outra" ] && echo desconhecido > "$outra/.app-ios"
     if [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
-        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull
+        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/install-scarletnx.sh" --no-pull || return
+        guarda_simbolos "$TESTE/build/ios/scarletnx.app/scarletnx"
         return
     fi
     local g=${AUTO_JOGO:-$(grep -a -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null)} rec=--no-recompile
