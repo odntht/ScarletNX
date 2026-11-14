@@ -2836,3 +2836,17 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M672
   - prioridade: alta
   - categoria: Script
+- **M672**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: roda_jogo and disco_ok are not defined in base_main.sh or in any other .sh file in this folder, because M671 is still open. The owner chose to do this refactor by hand in a Claude Code session, one he): testar-iphone.sh usa o roda_jogo de base_main.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: testar-iphone.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
+  - mudanca: testar-iphone.sh:79-96 tem o laco por jogo copiado, com diferencas (parar_pedido, .inicio, RELATORIO.md). Depende de M671, que cria roda_jogo e disco_ok em base_main.sh (hoje nao existem); fazer so depois dela.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-672
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, roda_jogo e disco_ok nao existem em base_main.sh (so aparecem em M671, ainda aberta), e o bloco do testar-iphone.sh esta nas linhas 79-96.
+  - tentativas: 1 (a ultima: o modelo precisa de: M671 must be done first, so that base_main.sh defines roda_jogo and disco_ok. Today no .sh file in this folder defines t, M1033 aberta)
