@@ -3587,3 +3587,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, testa-pipeline.sh:342 so confere probes/switch2 com --recount sem -C1; hoje na wt-switch2 as probes da main sem porte aplicam todas, so com -C1 (main-loop-lag, memory-svcs, mmap-fail, thermal, trim, _logsink-ios) exceto as auto-*. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Editar testa-pipeline.sh para aplicar git –check –recount com fallback –C1 nas probes sem porte; baixo custo e risco, solução rápida.
   - tentativas: 1 (a ultima: revisao: PROBLEM: testa-pipeline.sh:339-355. The change removes the check of the ported probes and never adds the check of the main probes. The other reviewer is right, and the defect is bigger than they said: 1. **The entry is not done.** The loop at `testa-pipeline.sh:341` still reads only `"$HERE"/probes/)
+- **M312**, feita (commit 0407d02, pelo pipeline): O localizador do planejador deve procurar a linha bruta do game.log que gerou o item `missed` do scan, e não o rótulo do resumo, porque o objetivo 'gpu texture format 0' nunca achou `src/nx/gpu/vk/format.c:361`.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: etapas/auto.sh, lib/jogar.sh (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-06_202140/plano.json (Falta: nenhum lugar imprime 'gpu texture format'); game.log:222 `vulkan: unsupported texture format 0, header word 0 00000000 (not drawn)`
+  - mudanca: Em plan.py:171-172, quando nenhuma linha do log contem goal_line.split()[0] e alvo.txt juntos, escolher a linha do log com mais palavras de alvo.txt (ignorando a primeira palavra de area como 'gpu' e numeros soltos, minimo metade das palavras, a primeira em caso de empate) e usar so ela em wanted. O resto do localizador (grep do literal) nao muda.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o localizador do planejador deve procurar a linha bruta do game.log qu
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new branch in `plan.py:222` runs only when `alvo-linha.txt` is empty. In that case `etapas/auto.sh:404-405` already ends the round with "FIM: aviso sumiu", so `plan.py` never runs. Why: 1. `etapas/auto.sh:373-383` writes `alvo-linha.txt`. For an `a)
+  - prioridade: media
+  - auditoria: 2026-11-10, plan.py:171-172 acha a linha bruta com goal_line.split()[0] in l and alvo in l; 'gpu texture format 0' nao esta na linha 'vulkan: unsupported texture format 0', cai no fallback [goal_line] (rodadas-switch2/2026-11-06_202140/plano.json).
+  - decisao: Atualizar plan.py para usar linha bruta do game.log com maior correspondência de palavras alvo, evitando falha de localização.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new fallback in `plan.py:227-242` cannot run for the goal "gpu texture format 0", because `etapas/auto.sh:425-426` ends the round with "FIM: aviso sumiu" before `plan.py` runs. **Why:** 1. `lib/jogar.sh:405-407` (`name()`) writes `alvo.txt` as "are)
