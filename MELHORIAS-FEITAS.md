@@ -3735,3 +3735,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot in, M1024 aberta)
   - decisao: Fernando instala manualmente o plugin opencode-models-discovery em ~/.config/opencode, executa o teste de descoberta e entrega o arquivo resultante ao pipeline.
+- **M1027**, feita (commit eab0089, pelo pipeline): Ampliar o pipeline para que a M648 possa ser feita: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh:314) only work on the Mac, an
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M648)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M648 respondeu NEED: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh:314) only work on the Mac, and `ios_roteiro` reads only `roteiros/<id>.ini`, not `SNX_ROTEIRO`, so `roteiros/game-A-cutscene.ini` cannot run on the iPhone. The pipeline also needs a d
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M648 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M648
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `p, M1028 aberta)
+  - decisao: Implementar no aplica_melhoria.py um helper que lista, move e remove diretórios no container ScarletNX do iPhone; custo de desenvolvimento moderado, risco baixo.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 62 caso(s) com diferenca (probes-switch2 sem-save fps-args))
