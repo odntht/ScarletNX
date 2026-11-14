@@ -3256,3 +3256,172 @@ sai na proxima vez que ele marca uma.
   - mudanca: fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base (a mudanca toda da M967: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727))
   - parte: 2 de 2, junto com M1010
   - chave: M967:parte2
+- **M170**, aberta: O passo da feature deve comparar a mensagem da falha do teste com a falha do main, e não só o nome do teste, antes de dizer que a falha já existe no main.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_061036 (ios)
+  - arquivo: etapas/patch-teste.sh (antes: feature.py)
+  - evidencia: rodadas-ios/2026-11-05_061036/relatorio.md:13
+  - mudanca: Em etapas/patch-teste.sh (laco dos testes que falharam, linhas 221-232), rodar o teste do main com --output-on-failure e guardar a saida em $RUN/ctest-main-$t.txt. Comparar a linha do assert que falha sem o caminho absoluto e sem o numero de linha (por exemplo sed -E 's|^[^ ]*/||; s|:[0-9]+||'). So colocar o teste em antigos se as duas linhas forem iguais; senao vai para novos, com as duas linhas no ctest-falhas.txt.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o passo da feature deve comparar a mensagem da falha do teste com a fa
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:221-223` compara a linha do assert com o caminho absoluto junto, então nenhuma falha do main volta a ser aceita. 1. A linha do assert começa com o caminho absoluto do arquivo do teste. Na rodada da referência, `rodadas-ios/2026-11-05_061036/ctest.txt:4` traz `/Users/f)
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/patch-teste.sh:228-229 so confere que o teste tambem falha no main (ctest sem --output-on-failure), nao a mensagem; a tentativa 1 falhou por comparar a linha com o caminho absoluto junto. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Atualizar patch‑teste.sh para usar --output‑on‑failure, remover caminhos e linhas com sed, comparar mensagens e separar falhas; custo baixo, risco moderado.
+- **M189**, aberta: O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:30
+  - mudanca: Usar os picos das runs da base que o histórico já tem com o mesmo app, ou rodar a base mais vezes, e comparar com a mediana. Gravar na linha o número de runs de cada lado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito deve comparar o pico do footprint com mais de uma run sem o
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, veredito.py:103-135 compara os picos das runs com o patch contra um so pico da base (pa, 'numa run'), sem mediana de varias runs da base. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Atualizar o script veredito.py para coletar múltiplas runs base, calcular a mediana e registrar contagens; custo moderado de desenvolvimento, risco baixo.
+- **M194**, aberta: Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
+  - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, aplica_melhoria.py:226, 466 e 489-493 cortam o motivo em 120 a 200 caracteres, e melhorias-resposta.txt (linha 224) guarda so a ultima resposta, sobrescrita a cada entrada. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
+  - decisao: Modificar o script para gravar o motivo completo em um arquivo por melhoria e referenciá‑lo no relatório; custo moderado de desenvolvimento, risco de introduzir bugs.
+- **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:23
+  - mudanca: Guardar o endereço e o lr do fatal antes de trocar os números por N. Dar MUDOU quando o endereço ou o lr mudam entre a base e o patch. Quando a morte vem antes de 2 s, não usar a regra de 1,5 vezes o tempo, porque diferenças de décimos de segundo são ruído.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito de um fatal de código não pego deve comparar o endereço e o
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, veredito.py:60-66 so compara sa/sb ja normalizados (scan.json); endereco e lr do fatal nao sao lidos. Atencao: veredito.py esta na GATE de aplica_melhoria.py:56 e a entrada nao tem campo 'decisao', entao files_of fica vazio e ela nunca roda O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Atualizar veredito.py para armazenar e comparar endereço e lr, e excluir regra de 1,5× tempo para mortes <2 s; custo de desenvolvimento moderado, risco baixo.
+- **M282**, aberta: o caso probes-switch2 so confere as probes portadas, e nao as probes da main que o Switch 2 usa pelo probe_patch
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: testa-pipeline.sh
+  - evidencia: 2026-11-06: 10 portes sairam de probes/switch2/ porque a versao da main aplica na wt-switch2. Se a main mudar uma delas, o caso nao ve que ela parou de aplicar no Switch 2
+  - mudanca: no caso probes-switch2 de testa-pipeline.sh (logo depois do laco das portadas, perto da linha 342), para cada probes/*.patch sem porte em probes/switch2/ e que nao comece com auto-, rodar git -C $w apply --check --recount $p || git -C $w apply --check --recount -C1 $p (o mesmo fallback do aplica_lab em etapas/medir.sh:5-9). Imprimir a linha 'as da main falham na wt-switch2: ...' SO quando alguma falhar, para o probes-switch2.esperado.txt nao mudar. Mexer so no testa-pipeline.sh.
+  - origem: sessao Claude Code
+  - chave: sessao:probes-switch2-da-main
+  - esperados: probes-switch2
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: testa-pipeline.sh:342 confere cada probe de probes/ só com `git apply --check --recount`. A rodada do Switch 2 aplica essas probes com fallback `-C1` (etapas/medir.sh:100, 106, 117 e `aplica_lab` em etapas/medir.sh:5-9). Com isso o caso mede outra coisa que a rodada, e testes-pipeline/probe)
+  - prioridade: baixa
+  - auditoria: 2026-11-10, testa-pipeline.sh:342 so confere probes/switch2 com --recount sem -C1; hoje na wt-switch2 as probes da main sem porte aplicam todas, so com -C1 (main-loop-lag, memory-svcs, mmap-fail, thermal, trim, _logsink-ios) exceto as auto-*. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Editar testa-pipeline.sh para aplicar git –check –recount com fallback –C1 nas probes sem porte; baixo custo e risco, solução rápida.
+- **M312**, aberta: O localizador do planejador deve procurar a linha bruta do game.log que gerou o item `missed` do scan, e não o rótulo do resumo, porque o objetivo 'gpu texture format 0' nunca achou `src/nx/gpu/vk/format.c:361`.
+  - data: 2026-11-06
+  - rodada: 2026-11-06_202140 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-06_202140/plano.json (Falta: nenhum lugar imprime 'gpu texture format'); game.log:222 `vulkan: unsupported texture format 0, header word 0 00000000 (not drawn)`
+  - mudanca: Em plan.py:171-172, quando nenhuma linha do log contem goal_line.split()[0] e alvo.txt juntos, escolher a linha do log com mais palavras de alvo.txt (ignorando a primeira palavra de area como 'gpu' e numeros soltos, minimo metade das palavras, a primeira em caso de empate) e usar so ela em wanted. O resto do localizador (grep do literal) nao muda.
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - chave: manual:o localizador do planejador deve procurar a linha bruta do game.log qu
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new branch in `plan.py:222` runs only when `alvo-linha.txt` is empty. In that case `etapas/auto.sh:404-405` already ends the round with "FIM: aviso sumiu", so `plan.py` never runs. Why: 1. `etapas/auto.sh:373-383` writes `alvo-linha.txt`. For an `a)
+  - prioridade: media
+  - auditoria: 2026-11-10, plan.py:171-172 acha a linha bruta com goal_line.split()[0] in l and alvo in l; 'gpu texture format 0' nao esta na linha 'vulkan: unsupported texture format 0', cai no fallback [goal_line] (rodadas-switch2/2026-11-06_202140/plano.json).
+  - decisao: Atualizar plan.py para usar linha bruta do game.log com maior correspondência de palavras alvo, evitando falha de localização.
+- **M317**, aberta: Ctrl+C no menu de fora limpa a wt-test-ios de uma passada do iPhone que roda em outro Terminal
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/jogar.sh (antes: lib/menu.sh, lib/config.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#1
+  - mudanca: Em lib/jogar.sh, limpa_teste (linha 900) grava o arquivo $RODADAS/.mexeu-teste-$$ antes de limpar. Em lib/menu.sh sair() (linha 158), chamar limpa_teste so se existir esse arquivo do proprio $$, e apaga-lo ao sair. O menu de fora tem outro $$ e nunca o cria; os subshells de uma rodada herdam o $$ do processo da passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-317
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em , M909 aberta)
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/menu.sh:158 limpa a TESTE em qualquer sinal, mesmo no menu de fora; a mudanca antiga com MEXI_TESTE nao funciona porque a marca de uma variavel nao passa de um Terminal para outro.
+  - decisao: Atualizar lib/menu.sh e lib/jogar.sh para marcar com $$ e limpar somente se o arquivo existir, corrigindo herança de $$; risco baixo, esforço moderado.
+- **M330**, aberta: No Mac e no simulador, a run sem patch roda da base sem os patches aceitos ($TOOLS), e a run com patch roda de wt-acum mais o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F1
+  - mudanca: A etapa 1 e a linha de base de fps rodam de $SRC. $TOOLS fica so para o disasm e o scan.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-330
+  - categoria: MacOS
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, rodar a etapa 1 de $SRC (wt-acum) nao funciona: so wt-main, wt-macos e wt-test tem build/macos (base_main.sh:27, jogo.sh:79, patch-teste.sh:208) e jogar_local usa RAIZ/build/macos/scarletnx (lib/jogar.sh:13); a diferenca real exige decisao 
+  - decisao: Modificar pipeline para usar wt-main, wt-macos e wt-test que já têm build/macos, evitando falha do wt-acum; custo baixo, risco mínimo.
+- **M423**, aberta: Os 3 analistas deram GPU_OOM nas duas rodadas do Switch 2 no iOS, e a falha e um loop de hid no loading
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: classify.py (antes: etapas/analista-plano.sh, classify.py)
+  - revisao de 2026-11-07: o caso do loading agora da LOADING_STUCK antes dos modelos (rule_loading, 334c3cb). Tirar esse caso da evidencia. A regra geral vale: classify.py:56 so forca GPU_OOM com a linha de falha de alocacao.
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: Rodadas 2026-11-06_231149 e 2026-11-06_235009: GPU_OOM 3 de 3. O footprint e alto (3,6 GB), mas a Metal tem 733 de 4096 MiB e nao ha erro de alocacao. A etapa 3e gastou 240 s por chave de memoria. Ligada a entrada decidir do analista.
+  - mudanca: Em classify.py, em main(), depois de answer = json.loads(...) e antes do filtro de evidencia: se answer.get('category') for GPU_OOM e rule_gpu_oom(scan, path) devolver None (nenhuma linha OOM no scan nem no log), guardar answer['category_model']='GPU_OOM' e trocar category por GUEST_CRASH, com answer['rule']='GPU_OOM sem linha de falha de alocacao'. Tirar da evidencia o caso do loading (rule_loading, 334c3cb).
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-423
+  - categoria: SW2
+  - prioridade: media
+  - auditoria: 2026-11-10, classify.py:68-96 so forca GPU_OOM quando ha linha OOM, mas nenhuma regra impede o modelo de votar GPU_OOM sem a linha (main(), linhas 321-345); o caso do loading ja da LOADING_STUCK (classify.py:228).
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
+  - decisao: Aplicar a mudança automática em classify.py conforme especificado, testando pipeline; custo baixo e risco moderado de regressão se não houver cobertura de testes.
+- **M426**, aberta: Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: etapas/teoria.sh, testar-teorias.sh, snx-etapas.sh (antes: etapas/teoria.sh)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: etapas/teoria.sh:287 recusa um jogo de Switch 2 fora do Mac. A teoria sw2-ios-memoria-log2 (log=1 contra log=2, footprint de 3728 MiB) precisa do iPhone.
+  - mudanca: Em etapas/teoria.sh:287 aceitar TARGET=ios com SNX_SW2=1 (lib/config.sh:39-47 ja poe rodadas-ios-switch2 e wt-test-ios-switch2). Em testar-teorias.sh:38 usar atualiza_sw2_ios quando TARGET=ios, e em snx-etapas.sh:305-308 deixar a opcao sw2 de teoria escolher ios na opcao 6 em vez de forcar alvo=macos.
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-426
+  - categoria: SW2
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/teoria.sh:287 ainda recusa Switch 2 fora do Mac, e testar-teorias.sh:38 e snx-etapas.sh:307-308 tambem fixam o Mac, entao so mexer no teoria.sh nao basta.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
+  - decisao: Modificar teoria.sh, testar-teorias.sh e snx-etapas.sh para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
+- **M545**, aberta: instalar o plugin opencode-dynamic-context-pruning no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: github.com/Tarquinen/opencode-dynamic-context-pruning (4.5k estrelas, AGPL-3.0). Tira do contexto a saida velha das tools. O autor diz que o trabalho novo foi para o Sleev (um proxy). Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Instalar com `opencode plugin add @tarquinen/opencode-dcp@latest` (so com OK do Fernando). Comparar quantas compactacoes uma etapa longa do pipeline faz com e sem o plugin, num modelo local de 64k.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-dcp
+  - categoria: Script
+  - decisao: Instalar o plugin opencode-dynamic-context-pruning, executar comparativo de compressões e adotar se reduzir significativamente; baixo custo de tempo, risco mínimo após aprovação do Fernando.
+- **M547**, aberta: instalar o plugin opencode-skillful no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
+  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-skillful
+  - categoria: Script
+  - decisao: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
+- **M548**, aberta: instalar o plugin opencode-models-discovery no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, oc.py
+  - evidencia: github.com/yuhp/opencode-models-discovery (207, MIT). Le a lista de modelos de cada provedor compativel com OpenAI no inicio. Hoje o opencode.json lista 23 provedores a mao. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se oc.FREE pode vir da lista que o plugin descobre, e o que acontece com um provedor que tira um modelo.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-models-discovery
+  - categoria: Script
+  - decisao: Instalar o plugin opencode-models-discovery, rodar teste de descoberta e atualizar opencode.json automaticamente; custo baixo, risco mínimo de compatibilidade.
+- **M1012**, aberta: as melhorias a decidir recebem a abordagem recomendada sozinhas, sem pergunta ao Fernando
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: decidir.py, melhorias-todas.sh, snx-etapas.sh
+  - evidencia: o decidir.py sugeridas (2026-11-09) so pega as entradas que ja tem linhas opcao:, e so roda quando o menu 10 abre (snx-etapas.sh:260). Em 2026-11-13, 52 entradas esperavam no MELHORIAS-DECIDIR.md e so 1 tinha opcao:. As outras so ganham abordagens no laco do menu Decidir melhorias, que pergunta ao Fernando a cada entrada
+  - mudanca: um modo auto no decidir.py: para cada entrada do MELHORIAS-DECIDIR.md sem opcao:, pedir as abordagens (opcoes) e escolher a 1a (escolhe K=1), como o sugeridas. Chamar esse modo no inicio do melhorias-todas.sh e no menu 10 no lugar do sugeridas. No laco Decidir melhorias, escolher a 1a sem o menu. Uma entrada sem abordagem de modelo fica no MELHORIAS-DECIDIR.md. As entradas com motivo toca <arquivo da trava> (GATE do aplica_melhoria.py: review_patch.py, veredito.py, testa-pipeline.sh e os outros) ficam fora do modo auto e esperam o Fernando: a linha decisao: abre a trava (gate_ok), e sem ela um patch pode fazer o proprio juiz passar (M365)
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:decidir-auto-recomendada
+  - prioridade: alta
+  - categoria: Script
