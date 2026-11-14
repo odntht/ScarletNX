@@ -3711,3 +3711,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: MacOS
   - prioridade: baixa
   - auditoria: 2026-11-10, as Rules do prompt de write_probe.py (linhas 163-168) nao dizem nada sobre limite ou amostragem, e 16 probes em probes/ usam LOG_LIMIT; o README citado nao existe e os .patch passam de 3 arquivos.
+- **M429**, feita (commit 19f3d11, pelo pipeline): O relatorio da opcao 7 nao ve modelos quebrados (triangulos gigantes): so fps, footprint e o sinal
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: etapas/teoria.sh, teorias.py
+  - evidencia: teorias/game-A-xfb-stores-cpu-writes.txt: o bug do #1306 so aparece nas screenshots. As capturas da janela mostraram so a tela de shaders (worcester, 2026-11-06), e --shot_every=300 deu as do jogo.
+  - mudanca: Em teorias.py acrescentar o campo screenshots: N a CAMPOS (linha 32) com validacao numerica. Em etapas/teoria.sh, quando o campo existe, passar --shot_every=N nas corridas e deixar os shots na pasta da corrida. Sem grid.png e sem comparacao de pixels nesta entrada.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-429
+  - categoria: MacOS
+  - prioridade: baixa
+  - auditoria: 2026-11-10, teorias.py:32 nao tem campo de screenshots e etapas/teoria.sh nao usa shot_every; a versao inteira (grid e pixels) e grande demais para uma entrada.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (teorias probes-switch2))

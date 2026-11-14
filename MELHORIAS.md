@@ -171,17 +171,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M429**, aberta: O relatorio da opcao 7 nao ve modelos quebrados (triangulos gigantes): so fps, footprint e o sinal
-  - data: 2026-11-07
-  - rodada: nenhuma (investigacao do #1306 na sessao)
-  - arquivo: etapas/teoria.sh, teorias.py
-  - evidencia: teorias/game-A-xfb-stores-cpu-writes.txt: o bug do #1306 so aparece nas screenshots. As capturas da janela mostraram so a tela de shaders (worcester, 2026-11-06), e --shot_every=300 deu as do jogo.
-  - mudanca: Em teorias.py acrescentar o campo screenshots: N a CAMPOS (linha 32) com validacao numerica. Em etapas/teoria.sh, quando o campo existe, passar --shot_every=N nas corridas e deixar os shots na pasta da corrida. Sem grid.png e sem comparacao de pixels nesta entrada.
-  - origem: sessao Claude Code (singapore, branch iphone)
-  - chave: sessao:xfb1306-429
-  - categoria: MacOS
-  - prioridade: baixa
-  - auditoria: 2026-11-10, teorias.py:32 nao tem campo de screenshots e etapas/teoria.sh nao usa shot_every; a versao inteira (grid e pixels) e grande demais para uma entrada.
 - **M488**, aberta: O relatório deve gravar o texto completo da objeção do revisor 4v, porque a linha corta no meio da palavra 'Step'.
   - data: 2026-11-07
   - rodada: 2026-11-07_032528 (macos)
@@ -3618,3 +3607,21 @@ sai na proxima vez que ele marca uma.
   - mudanca: Ajustar a etapa de medição para usar o único autorun.txt e a única aplica_probes padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
   - parte: 2 de 2, junto com M1019
   - chave: sessao:egm-389:parte2
+- **M1021**, aberta: a documentacao ficou desatualizada: a lista de campos não tem o campo opcional `screenshots: N` (só Mac, `--shot_every=N`, capturas em `rN/`)
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, depois da M429)
+  - arquivo: teorias/README.md
+  - evidencia: commit 19f3d11, da M429
+  - mudanca: a lista de campos não tem o campo opcional `screenshots: N` (só Mac, `--shot_every=N`, capturas em `rN/`)
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M429:teorias/README.md
+  - categoria: Script
+- **M1022**, aberta: a documentacao ficou desatualizada: o comentário da linha 6 manda passar `--shot_every=300` à mão, e agora o campo `screenshots: 300` faz isso
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, depois da M429)
+  - arquivo: teorias/game-A-xfb-stores-cpu-writes.txt
+  - evidencia: commit 19f3d11, da M429
+  - mudanca: o comentário da linha 6 manda passar `--shot_every=300` à mão, e agora o campo `screenshots: 300` faz isso
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M429:teorias/game-A-xfb-stores-cpu-writes.txt
+  - categoria: Script
