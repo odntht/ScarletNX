@@ -40,17 +40,18 @@ atualiza_main() {
 # as it is. The macOS build of WT follows when it is missing or old (build/macos/.base-BRANCH)
 # porta_probes_de LOG TREE: the probes of the folder of TREE that no longer apply get a port to its HEAD, or an entry of
 # MELHORIAS.md (porta_probes.py, M700, 2026-11-10: the move of the sw2-macos to main broke 7 probes at once). Only a
-# tree with a probe folder of its own: the others use probes/, which follows the wt-main
+# tree with a probe folder of its own: the others use probes/, which follows the wt-main. For wt-switch2, also the probes
+# of probes/ with no copy in probes/switch2 that do not apply (--main): their port goes into probes/switch2
 porta_probes_de() {
-    local log=$1 w=$2 d c out L=$HOME/snx-lab/logcls
+    local log=$1 w=$2 d c out m="" L=$HOME/snx-lab/logcls
     case $(basename "$w") in
-        wt-switch2) d=$L/probes/switch2 c=SW2 ;;
+        wt-switch2) d=$L/probes/switch2 c=SW2 m=$L/probes ;;
         wt-switch2-ios) d=$L/probes/switch2-ios c=SW2 ;;
         wt-iphone) d=$L/probes/ios c=iOS ;;
         *) return 0 ;;
     esac
     [ -d "$d" ] || return 0
-    out=$(python3 -I "$L/porta_probes.py" "$w" "$d" --categoria "$c" 2>&1) || :
+    out=$(python3 -I "$L/porta_probes.py" "$w" "$d" --categoria "$c" ${m:+--main "$m"} 2>&1) || :
     [ -n "$out" ] || return 0
     printf '%s\n' "$out" | sed "s/^/== $(date +%H:%M) /" | tee -a "$log"
     git -C "$L" add -- "$d" MELHORIAS.md 2> /dev/null &&

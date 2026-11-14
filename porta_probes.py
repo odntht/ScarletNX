@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-# porta_probes.py TREE DIR [--categoria X]: the probes of DIR (probes/switch2, probes/ios...) that no longer apply on the
+# porta_probes.py TREE DIR [--categoria X] [--main MAIN]: the probes of DIR (probes/switch2, probes/ios...) that no longer apply on the
 # ScarletNX worktree TREE get a port to its HEAD. A git apply -3 in a scratch worktree with no conflict writes the new
 # patch into DIR. A probe with a conflict becomes an open MELHORIAS.md entry of high priority, with the conflicted files,
 # for aplica_melhoria.py (which reads the ScarletNX trees). 2026-11-10 (Fernando, M700): the sw2-macos moved to main and
 # 7 probes of probes/switch2 broke at once. The case probes-switch2 of testa-pipeline.sh then undid each entry.
 # Prints one line for each probe that it touched. porta_probes.py --self-test checks it on a small repository.
+# --main MAIN: also the probes of MAIN (probes/, no auto-*) with no copy in DIR that do not apply on TREE even with -C1.
+# probe_patch gives them to TREE, and one broken probe made the case probes-switch2 fail for every patch. The port goes
+# into DIR with the same name. The probe in MAIN does not change
 import os, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,8 +19,8 @@ def git(cwd, *a):
     return subprocess.run(["git", "-C", cwd] + list(a), capture_output=True, text=True)
 
 
-def applies(tree, patch):
-    return git(tree, "apply", "--check", "--recount", patch).returncode == 0
+def applies(tree, patch, *extra):
+    return git(tree, "apply", "--check", "--recount", *extra, patch).returncode == 0
 
 
 def port(tree, patch):
@@ -65,15 +68,21 @@ def entry(md, tree, d, name, bad, categoria):
     return added[0]["id"] if added else None
 
 
-def main(tree, d, categoria, md):
-    for f in sorted(os.listdir(d)):
-        if not f.endswith(".patch"):
-            continue
-        p, name = os.path.join(d, f), f[:-6]
+def main(tree, d, categoria, md, main_dir=None):
+    todo = [(os.path.join(d, f), f) for f in sorted(os.listdir(d)) if f.endswith(".patch")]
+    if main_dir:
+        # the same -C1 fallback as the case probes-switch2 and aplica_lab (etapas/medir.sh)
+        for f in sorted(os.listdir(main_dir)):
+            if f.endswith(".patch") and not f.startswith("auto-") and not os.path.exists(os.path.join(d, f)):
+                if not applies(tree, os.path.join(main_dir, f), "-C1"):
+                    todo.append((os.path.join(main_dir, f), f))
+    for p, f in todo:
+        name = f[:-6]
         if applies(tree, p):
             continue
         text, bad = port(tree, p)
         if text:
+            p = os.path.join(d, f)   # only the port goes into DIR, never a probe of MAIN that did not port
             open(p, "w", encoding="utf-8").write(text)
             if not applies(tree, p):   # a patch that git made must apply where it made it
                 raise SystemExit("porta_probes: %s portada, mas nao aplica na %s" % (f, tree))
@@ -125,4 +134,5 @@ if __name__ == "__main__":
     else:
         a = sys.argv[1:]
         cat = a[a.index("--categoria") + 1] if "--categoria" in a else "Script"
-        main(os.path.abspath(a[0]), os.path.abspath(a[1]), cat, os.path.join(HERE, "MELHORIAS.md"))
+        mdir = os.path.abspath(a[a.index("--main") + 1]) if "--main" in a else None
+        main(os.path.abspath(a[0]), os.path.abspath(a[1]), cat, os.path.join(HERE, "MELHORIAS.md"), mdir)
