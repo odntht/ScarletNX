@@ -3952,3 +3952,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: abi:ios:pack-ausente-le-indice
   - prioridade: alta
   - categoria: SW2
+- **M1060**, feita (commit a983a3b, pelo pipeline): O codigo_ios_abi recompila um jogo de Switch 2 com o recompile-ios.sh, que so acha dumps NSP ou XCI em ~/snx-lab/games, e o Switch 2 so tem a pasta extraida.
+  - data: 2026-11-14
+  - rodada: nenhuma (leitura do codigo depois da M1058, sessao Claude Code, amarillo)
+  - arquivo: lib/historico.sh
+  - evidencia: depois da M1058 (08044be), o codigo_ios_abi chama 'recompile-ios.sh title-id-C'. O recompile-ios.sh acha o dump com base_dump (iphone/common.sh:74), que procura [ID].nsp ou .xci em $GAMES, e ~/snx-lab/games so tem os NSPs do game-A. Ele sai com 'no dump of title-id-C'. O jogo esta extraido em ~/snx-lab/home-sw2/Library/Application Support/scarletnx/cache/work/title-id-C (exefs, romfs), e o recompila-mac.sh ja trata esse caso (linhas 3 a 14: usa_home_do_jogo, w=$DATA/cache/work/$id).
+  - mudanca: no codigo_ios_abi, para um jogo de Switch 2 (is_sw2), fazer o mesmo que o recompila-mac.sh: usa_home_do_jogo, e 'scarletnx -r --target ios --outdir "$PACKS" -- "$DATA/cache/work/$g"' com o binario de macOS da $TESTE e HOME=$LAB_HOME, e depois o built-from.txt com o commit da $TESTE. Depois do recompile, os dois caminhos (Switch 1 e Switch 2) enviam o codigo com o mesmo 'push-game-ios.sh "$g" --code-only' e o mesmo erro quando ele falha: so a recompilacao muda. Os jogos de Switch 1 continuam no recompile-ios.sh. Um caso no testa-pipeline.sh: um ID 04... nao chama o recompile-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:sw2-sem-nsp
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:633-636. The new Switch 2 path recompiles the pack but never runs `push-game-ios.sh "$g" --code-only`, so the iPhone keeps the code from the old ABI. The other reviewer's defect is real. I checked it against the code: 1. **No push.** On line 644, the Switch 1 path sends the)
