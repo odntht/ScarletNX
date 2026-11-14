@@ -3281,18 +3281,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: baixa
   - auditoria: 2026-11-10, veredito.py:103-135 compara os picos das runs com o patch contra um so pico da base (pa, 'numa run'), sem mediana de varias runs da base. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar o script veredito.py para coletar múltiplas runs base, calcular a mediana e registrar contagens; custo moderado de desenvolvimento, risco baixo.
-- **M194**, aberta: Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_000707 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
-  - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
-  - categoria: Script
-  - prioridade: baixa
-  - auditoria: 2026-11-10, aplica_melhoria.py:226, 466 e 489-493 cortam o motivo em 120 a 200 caracteres, e melhorias-resposta.txt (linha 224) guarda so a ultima resposta, sobrescrita a cada entrada. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
-  - decisao: Modificar o script para gravar o motivo completo em um arquivo por melhoria e referenciá‑lo no relatório; custo moderado de desenvolvimento, risco de introduzir bugs.
 - **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
   - data: 2026-11-05
   - rodada: 2026-11-05_173625 (macos)
@@ -3415,13 +3403,13 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-models-discovery
   - categoria: Script
   - decisao: Instalar o plugin opencode-models-discovery, rodar teste de descoberta e atualizar opencode.json automaticamente; custo baixo, risco mínimo de compatibilidade.
-- **M1012**, aberta: as melhorias a decidir recebem a abordagem recomendada sozinhas, sem pergunta ao Fernando
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao Claude Code, singapore)
-  - arquivo: decidir.py, melhorias-todas.sh, snx-etapas.sh
-  - evidencia: o decidir.py sugeridas (2026-11-09) so pega as entradas que ja tem linhas opcao:, e so roda quando o menu 10 abre (snx-etapas.sh:260). Em 2026-11-13, 52 entradas esperavam no MELHORIAS-DECIDIR.md e so 1 tinha opcao:. As outras so ganham abordagens no laco do menu Decidir melhorias, que pergunta ao Fernando a cada entrada
-  - mudanca: um modo auto no decidir.py: para cada entrada do MELHORIAS-DECIDIR.md sem opcao:, pedir as abordagens (opcoes) e escolher a 1a (escolhe K=1), como o sugeridas. Chamar esse modo no inicio do melhorias-todas.sh e no menu 10 no lugar do sugeridas. No laco Decidir melhorias, escolher a 1a sem o menu. Uma entrada sem abordagem de modelo fica no MELHORIAS-DECIDIR.md. As entradas com motivo toca <arquivo da trava> (GATE do aplica_melhoria.py: review_patch.py, veredito.py, testa-pipeline.sh e os outros) ficam fora do modo auto e esperam o Fernando: a linha decisao: abre a trava (gate_ok), e sem ela um patch pode fazer o proprio juiz passar (M365)
-  - origem: sessao Claude Code (singapore), pedido do Fernando
-  - chave: sessao:decidir-auto-recomendada
-  - prioridade: alta
+- **M549**, aberta: instalar o plugin opencode-lmstudio no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: github.com/agustif/opencode-lmstudio (158, MIT). Acha os modelos do LM Studio. So serve se o LM Studio (MLX) entrar ao lado do Ollama. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Primeiro decidir se o LM Studio entra (instalar no Mac precisa de OK). Depois instalar o plugin e comparar a velocidade MLX contra o Ollama no mesmo modelo.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-lmstudio
   - categoria: Script
+  - decisao: Instalar LM Studio e o plugin opencode‑lmstudio, depois benchmark automático contra Ollama; risco moderado de incompatibilidade, mas fornece dados de desempenho claros.

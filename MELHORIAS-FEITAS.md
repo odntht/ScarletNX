@@ -3526,3 +3526,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, lib/jogar.sh:250 ja volta o runtime com .novo e mv, mas lib/menu.sh:142 ainda escreve sobre o mesmo inode e lib/jogar.sh:235 sobrescreve runtime-de-antes mesmo com .runtime-trocado presente.
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/jogar.sh:297. The new guard checks only that `$RODADAS/.runtime-trocado` exists. It does not check that the flag names `$gid`, so a flag left by another game blocks this game's backup. **Why the other reviewer's defect is not real.** Their claim is that the runtime gets written over its)
+- **M1012**, feita (pela sessao Claude Code singapore, commit 226951e, sem a excecao da trava, que o Fernando tirou): as melhorias a decidir recebem a abordagem recomendada sozinhas, sem pergunta ao Fernando
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore)
+  - arquivo: decidir.py, melhorias-todas.sh, snx-etapas.sh
+  - evidencia: o decidir.py sugeridas (2026-11-09) so pega as entradas que ja tem linhas opcao:, e so roda quando o menu 10 abre (snx-etapas.sh:260). Em 2026-11-13, 52 entradas esperavam no MELHORIAS-DECIDIR.md e so 1 tinha opcao:. As outras so ganham abordagens no laco do menu Decidir melhorias, que pergunta ao Fernando a cada entrada
+  - mudanca: um modo auto no decidir.py: para cada entrada do MELHORIAS-DECIDIR.md sem opcao:, pedir as abordagens (opcoes) e escolher a 1a (escolhe K=1), como o sugeridas. Chamar esse modo no inicio do melhorias-todas.sh e no menu 10 no lugar do sugeridas. No laco Decidir melhorias, escolher a 1a sem o menu. Uma entrada sem abordagem de modelo fica no MELHORIAS-DECIDIR.md. As entradas com motivo toca <arquivo da trava> (GATE do aplica_melhoria.py: review_patch.py, veredito.py, testa-pipeline.sh e os outros) ficam fora do modo auto e esperam o Fernando: a linha decisao: abre a trava (gate_ok), e sem ela um patch pode fazer o proprio juiz passar (M365)
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:decidir-auto-recomendada
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: decidir.py:138-142. `auto()` chooses approach 1 for entries whose motive is "toca <GATE file>", and the entry says these entries must stay out of auto mode. The new test asserts this wrong behavior at decidir.py:177-182. **What happens:** - The test entry M004 is `decidir (toca veredito.py))
