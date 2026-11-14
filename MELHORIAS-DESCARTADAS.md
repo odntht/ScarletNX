@@ -2790,3 +2790,17 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1028
   - prioridade: alta
   - categoria: Script
+- **M668**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: resume_log does not exist in lib/historico.sh or in any other file, because M667 (MELHORIAS-FEITAS.md:3767) says "resume_log nao existe mais no codigo: ignorar" and made only ultima_run, so prepara() ): testa-pipeline.sh usa o resume_log de lib/historico.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje testa-pipeline.sh:65-68 (prepara) tem uma copia do que a M667 chama de resume_log (scan-log, travamento.py, hang_scan.py e classify.py --morte). Depende da M667 criar essa funcao em lib/historico.sh; so entao prepara() passa a chamar.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-668
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, resume_log nao e funcao hoje (grep em lib/ etapas/ so acha uma_run); so a M667 a cria, e a copia esta em testa-pipeline.sh:65-68.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 5 de 62 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria cruzado probes-switch2))
