@@ -280,7 +280,7 @@ teo_recompila_pcs() {
 # etapa_teoria NOME JOGO RES
 etapa_teoria() {
     local nome=$1 gid res=$3 i r kv pasta rd dir t0 t_ini tam abi_src abi g="" packs secs lim
-    local args=() extra=()
+    local args=() extra=() TEO_SCREENSHOTS=""
     gid=$(game_id "$2") || { erro "Jogo desconhecido: $2"; return 1; }
     eval "$(python3 -I "$HERE/teorias.py" le "$nome")" || return 1
     case $TARGET in ios | macos) ;; *) erro "Teoria: so iPhone ou macOS, nao $TARGET."; return 1 ;; esac
@@ -426,6 +426,8 @@ etapa_teoria() {
             teo_carga_pid=$!
             if [ "$TARGET" = macos ]; then
                 extra=(--fps_limit=$lim)
+                # screenshots: N (2026-11-14): a capture every N presents, in the folder of the run (jogar_mac --shot)
+                [ -n "${TEO_SCREENSHOTS:-}" ] && extra+=(--shot_every="$TEO_SCREENSHOTS")
                 if [ "$TEO_TIPO" = recompile ]; then
                     rm -rf "$g"; cp -cR "$pasta/code" "$g" || { erro "Teoria: nao pus o codigo de ${TEO_VARIANTES[$i]} no lugar."; return 1; }
                     # jogar_mac recompila a base por cima de um codigo de outro ABI: a variante nunca roda assim
@@ -485,6 +487,8 @@ etapa_teoria() {
             if [ -n "$dir" ] && [ -s "$dir/game.log" ] && [ "$(stat -f %m "$dir/game.log")" -ge "$t_ini" ]; then
                 cp "$dir/game.log" "$rd/game.log"
                 printf '%s\n' "$dir" > "$rd/pasta-da-run.txt"   # as capturas ficam la
+                # screenshots: N: as capturas desta corrida tambem em rN (um clone do APFS, sem espaco a mais)
+                [ -n "${TEO_SCREENSHOTS:-}" ] && [ "$TARGET" = macos ] && { cp -c "$dir"/shot_*.ppm "$rd/" 2>/dev/null || :; }
                 # o log inteiro do iPhone: o trecho desta corrida no log de console do dia (teorias.py medidas)
                 if [ -s "$dir/console.log" ]; then
                     n=$(grep -n '^===== ScarletNX starts' "$dir/console.log" | tail -1 | cut -d: -f1)

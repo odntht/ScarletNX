@@ -9,7 +9,8 @@
 # step 6d: a build with pcs-at.patch and a recompile with SNX_PROBE_PCS, the registers logged before each address).
 # Optional fields:
 #   segundos: N (the length of a run, 60 or 90 by default)   sinal: REGEX (the lines of game.log that match, for each
-#   run: a progress count, such as the new textures of a scene after a loading screen). Commands:
+#   run: a progress count, such as the new textures of a scene after a loading screen)
+#   screenshots: N (2026-11-14, the Mac only): --shot_every=N in each run, the captures in the run folder. Commands:
 #   teorias.py lista                    name<TAB>titulo of each valid theory, an error on stderr for each bad one
 #   teorias.py le NAME                  the fields as shell assignments (TEO_*), for eval
 #   teorias.py medidas RUNDIR DESEMP [SINAL]  RUNDIR/medidas.json from RUNDIR/game.log and RUNDIR/game.scan.json
@@ -29,7 +30,8 @@ DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
 # the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
 SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
     os.path.expanduser("~/snx-lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2", "wt-switch2-ios"))
-CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save", "base"}
+CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save", "base",
+          "screenshots"}
 PATCHES = os.path.join(DIR, "patches")
 ENV = re.compile(r"[A-Z_][A-Z0-9_]*=\S+")
 WARMUP_S = 30          # a speed theory skips the perf: lines of the loading screens
@@ -89,6 +91,11 @@ def le(path):
     s = t.get("segundos", "")
     if s and (not s.isdigit() or not 20 <= int(s) <= 1800):
         raise ValueError("segundos %r: de 20 a 1800" % s)
+    # screenshots: N (2026-11-14): a capture every N presents. The report does not see a broken model (#1306), the
+    # captures do
+    s = t.get("screenshots", "")
+    if s and (not s.isdigit() or int(s) < 1):
+        raise ValueError("screenshots %r: um numero de presents, 1 ou mais" % s)
     if t.get("sinal"):
         try:
             re.compile(t["sinal"])
@@ -191,6 +198,8 @@ def le_cmd(nome):
     print("TEO_TITULO=%s TEO_TIPO=%s TEO_DESEMPENHO=%s TEO_CORRIDAS=%d TEO_SEGUNDOS=%s TEO_SINAL=%s" % (
         q(t["titulo"]), t["tipo"], t["desempenho"], t["corridas"], t.get("segundos", ""), q(t.get("sinal", ""))))
     print("TEO_ROTEIRO=%s TEO_SAVE=%s TEO_BASE=%s" % (q(t.get("roteiro", "")), q(t.get("save", "")), q(t.get("base", ""))))
+    if t.get("screenshots"):
+        print("TEO_SCREENSHOTS=%s" % t["screenshots"])
     print("TEO_VARIANTES=(%s)" % " ".join(q(v) for v in t["variantes"]))
     print("TEO_PASTAS=(%s)" % " ".join(q(pasta(i, v)) for i, v in enumerate(t["variantes"])))
     if t["tipo"] == "app":
