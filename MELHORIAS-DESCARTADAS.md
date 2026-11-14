@@ -2780,3 +2780,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1025
   - prioridade: alta
   - categoria: Script
+- **M1029**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change cannot go in oc.py. It needs aplica_melhoria.py:117 to allow a path outside this folder (~/snx-lab/iphone/common.sh), and it needs a new test step on the real iPhone (UDID): Ampliar o pipeline para que a M1028 possa ser feita: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `pho
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1028)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1028 respondeu NEED: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `phone_rm` against the real iPhone (UDID connected, app installed) to test them. common.sh has only `phone_put`, `phone_get` and `phone_mtime` today. apli
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1028 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1028
+  - prioridade: alta
+  - categoria: Script

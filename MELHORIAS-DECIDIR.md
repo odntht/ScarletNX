@@ -156,3 +156,16 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it w, M1026 aberta)
   - decisao: Fernando instala manualmente o downshift (brew install) e adiciona ao aplica_melhoria.py o comando e parser; baixo custo e risco mínimo.
   - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install downshift on this Mac. He must then put a file in this folder that shows how downshift wraps a com)
+- **M1028**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1027 possa ser feita: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phon
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1027)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1027 respondeu NEED: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phone_rm` in ~/snx-lab/iphone/common.sh. This pipeline can only read ~/snx-lab/iphone. With the helper, `sem_save` and `save: novo` can clear the iPhone's
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1027 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1027
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `, M1029 aberta)
+  - decisao: Implementar o helper no pipeline, concedendo write access ao common.sh; custo moderado de desenvolvimento, risco baixo se testado.
+  - tentativas: 1 (a ultima: o modelo precisa de: a person must give the pipeline write access to ~/snx-lab/iphone/common.sh. The owner chose to add pho)
