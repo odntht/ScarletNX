@@ -252,3 +252,13 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: baixa
   - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
   - tentativas: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
+- **M1037**, aberta: decidir (2 tentativas): a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
+  - arquivo: snx-etapas.sh
+  - evidencia: snx-etapas.sh:323 chama sempre o melhorias-todas.sh. O melhorias-paralelo.sh (plano melhorias-3workers, 2026-11-13) nao tem chamada no menu. Na passada de 2026-11-13 22:21, as 83 tentativas rodaram uma por vez
+  - mudanca: em snx-etapas.sh:323, quando args tem "--categoria Script" e nao tem numeros (opcoes 1 e 2 de "Quais aplicar?"), chamar bash "$HERE/melhorias-paralelo.sh" (3 workers). Na opcao 1 ("5"), passar --cada=2. Quando a categoria e "Todas", rodar primeiro o melhorias-paralelo.sh para as Script, e depois o melhorias-todas.sh com cada uma das outras categorias que tem entradas abertas. iOS, MacOS e SW2 continuam uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos (opcao 3) continuam no melhorias-todas.sh. Mudar o info da linha 324 para o registro do paralelo
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "por padrao ele rode em paralelo o que puder")
+  - categoria: Script
+  - prioridade: alta
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
