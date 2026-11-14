@@ -3203,6 +3203,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-models-discovery
   - categoria: Script
   - decisao: Instalar o plugin opencode-models-discovery, rodar teste de descoberta e atualizar opencode.json automaticamente; custo baixo, risco mínimo de compatibilidade.
+  - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install the opencode-models-discovery plugin in opencode. He must also run its discovery test and give the, M1023 aberta)
 - **M549**, aberta: instalar o plugin opencode-lmstudio no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -3624,4 +3625,14 @@ sai na proxima vez que ele marca uma.
   - mudanca: o comentário da linha 6 manda passar `--shot_every=300` à mão, e agora o campo `screenshots: 300` faz isso
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M429:teorias/game-A-xfb-stores-cpu-writes.txt
+  - categoria: Script
+- **M1024**, aberta: Ampliar o pipeline para que a M1023 possa ser feita: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.con
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1023)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1023 respondeu NEED: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.config. He must then run its discovery test and save two results in this folder: the list of discovered models, and the result for a provider that remove
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1023 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1023
+  - prioridade: alta
   - categoria: Script

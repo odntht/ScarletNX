@@ -3723,3 +3723,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, teorias.py:32 nao tem campo de screenshots e etapas/teoria.sh nao usa shot_every; a versao inteira (grid e pixels) e grande demais para uma entrada.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (teorias probes-switch2))
+- **M1023**, feita (commit 6ef70d4, pelo pipeline): Ampliar o pipeline para que a M548 possa ser feita: Fernando must install the opencode-models-discovery plugin in opencode. He must also run its discovery test and give the pipeline its list of discover
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M548)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M548 respondeu NEED: Fernando must install the opencode-models-discovery plugin in opencode. He must also run its discovery test and give the pipeline its list of discovered models (a file in this folder) and the result for a provider that removes a model. The pipeline cannot install packages, and it cannot write ~/.con
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M548 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M548
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot in, M1024 aberta)
+  - decisao: Fernando instala manualmente o plugin opencode-models-discovery em ~/.config/opencode, executa o teste de descoberta e entrega o arquivo resultante ao pipeline.
