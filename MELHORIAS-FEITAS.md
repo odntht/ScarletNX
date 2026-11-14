@@ -3572,3 +3572,18 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - parte: 2 de 2, junto com M1010
   - chave: M967:parte2
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/medir.sh:7` (`applied=1`, lido nas linhas 9 e 13). `aplica_lab` nunca declara `local applied`, então o valor fica de uma chamada pra outra. A partir da 2ª chamada, uma probe que não aplica é tratada como aplicada. Conferi nos arquivos. O defeito apontado pelo outro revisor é real. *)
+- **M282**, feita (commit a1d12f3, pelo pipeline): o caso probes-switch2 so confere as probes portadas, e nao as probes da main que o Switch 2 usa pelo probe_patch
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, nukualofa)
+  - arquivo: testa-pipeline.sh
+  - evidencia: 2026-11-06: 10 portes sairam de probes/switch2/ porque a versao da main aplica na wt-switch2. Se a main mudar uma delas, o caso nao ve que ela parou de aplicar no Switch 2
+  - mudanca: no caso probes-switch2 de testa-pipeline.sh (logo depois do laco das portadas, perto da linha 342), para cada probes/*.patch sem porte em probes/switch2/ e que nao comece com auto-, rodar git -C $w apply --check --recount $p || git -C $w apply --check --recount -C1 $p (o mesmo fallback do aplica_lab em etapas/medir.sh:5-9). Imprimir a linha 'as da main falham na wt-switch2: ...' SO quando alguma falhar, para o probes-switch2.esperado.txt nao mudar. Mexer so no testa-pipeline.sh.
+  - origem: sessao Claude Code
+  - chave: sessao:probes-switch2-da-main
+  - esperados: probes-switch2
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: testa-pipeline.sh:342 confere cada probe de probes/ só com `git apply --check --recount`. A rodada do Switch 2 aplica essas probes com fallback `-C1` (etapas/medir.sh:100, 106, 117 e `aplica_lab` em etapas/medir.sh:5-9). Com isso o caso mede outra coisa que a rodada, e testes-pipeline/probe)
+  - prioridade: baixa
+  - auditoria: 2026-11-10, testa-pipeline.sh:342 so confere probes/switch2 com --recount sem -C1; hoje na wt-switch2 as probes da main sem porte aplicam todas, so com -C1 (main-loop-lag, memory-svcs, mmap-fail, thermal, trim, _logsink-ios) exceto as auto-*. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Editar testa-pipeline.sh para aplicar git –check –recount com fallback –C1 nas probes sem porte; baixo custo e risco, solução rápida.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: testa-pipeline.sh:339-355. The change removes the check of the ported probes and never adds the check of the main probes. The other reviewer is right, and the defect is bigger than they said: 1. **The entry is not done.** The loop at `testa-pipeline.sh:341` still reads only `"$HERE"/probes/)
