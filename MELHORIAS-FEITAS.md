@@ -3843,3 +3843,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, testar-iphone.sh:3 diz fps_limit=15, lib/jogar.sh:577 usa 10; testar-teorias.sh:2 diz opcao 7, e snx-etapas.sh:108-116 poe as ideias na 9.
+- **M681**, feita (commit 25716ef, pelo pipeline): os comentarios da escada de modelos batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/auto.sh, etapas/analista-plano.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir os comentarios de etapas/auto.sh:190-196 para a escada de geradores_do_nivel (lib/experimentos.sh:205): nivel 1 qwen3.8, gpt-oss e qwen3.6 locais (com um online gratis antes, auto.sh:204), nivel 2 nemotron-3-ultra, kimi-k3 e qwen-3.8-max, nivel 3 o Claude Opus; e o comentario de etapas/analista-plano.sh:8-10, que lista so opencode e OpenRouter, mas a lista tem apinex, kilo, ovh e google.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-681
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/auto.sh:190-196 descreve o nivel 2 como 'opencode e OpenRouter' e o nivel 3 sem dizer os 2 do Claude, mas lib/experimentos.sh:205 usa nemotron-ultra, kimi-k3 e qwen-3.8-max (auto.sh:758-759 ja esta certo); os numeros de linha da entr
