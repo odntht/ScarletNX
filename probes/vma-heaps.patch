@@ -15,12 +15,12 @@ index fa93d34ff..73ebf7ad0 100644
      g_clock[g_clock_at].ns = now;
      if (g_clock_n < CLOCK_N) g_clock_n++;
 +    if (!(g_clock_n & 3) && g_clock_n <= 4 * 900) { /* LAB PROBE (never commit): each second, heap 0 and the pools */
-+        VmaBudget b[VK_MAX_MEMORY_HEAPS];
-+        vmaGetHeapBudgets(g_vk.vma, b);
++        DevMemBudget b[VK_MAX_MEMORY_HEAPS];
++        vk_devmem_budgets(b);
 +#define PROBE_HEAP "probe: heap 0 usage %llu MiB of %llu, VMA blocks %llu MiB, allocations %u, descriptor pools %u"
 +#define PROBE_HEAP_ARGS                                                                                            \
 +    (unsigned long long)(b[0].usage >> 20), (unsigned long long)(b[0].budget >> 20),                               \
-+        (unsigned long long)(b[0].statistics.blockBytes >> 20), b[0].statistics.allocationCount, vk_desc_pools()
++        (unsigned long long)(b[0].block_bytes >> 20), b[0].allocations, vk_desc_pools()
 +#ifdef SNX_IOS
 +        /* and the memory of the process, as iOS counts it: jetsam ends the app when the footprint reaches the limit,
 +           with no log line (2026-11-02) */
