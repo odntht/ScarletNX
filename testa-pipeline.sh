@@ -340,6 +340,15 @@ compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falh
     if [ -d "$w" ]; then
         for p in "$HERE"/probes/switch2/*.patch; do git -C "$w" apply --check --recount "$p" 2>/dev/null || ruins="$ruins $(basename "$p")"; done
         echo "as portadas aplicam na wt-switch2: ${ruins:-todas}"
+        # as da main sem porte, que o probe_patch da ao Switch 2: o mesmo fallback -C1 do aplica_lab (etapas/medir.sh).
+        # A linha sai so numa falha, para o esperado nao mudar
+        da_main=""
+        for p in "$HERE"/probes/*.patch; do
+            case $(basename "$p") in auto-*) continue ;; esac
+            [ -f "$HERE/probes/switch2/$(basename "$p")" ] && continue
+            git -C "$w" apply --check --recount "$p" 2>/dev/null || git -C "$w" apply --check --recount -C1 "$p" 2>/dev/null || da_main="$da_main $(basename "$p")"
+        done
+        if [ -n "$da_main" ]; then echo "as da main falham na wt-switch2:$da_main"; fi
     else echo "as portadas aplicam na wt-switch2: todas"; fi
 ) > "$OUT/probes-switch2.txt" 2>&1
 casos=$((casos + 1))
