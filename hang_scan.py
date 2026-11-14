@@ -2,7 +2,7 @@
 # hang_scan.py SCAN_JSON GAME_LOG [FACTS_FILE]
 # A game that shows no frame and whose guest threads all wait is a hang (2026-10-30, the capability test: game-A on the
 # Mac showed 0 frames in 60 s, the runtime logged "No new frame for 15 seconds" with the state of 42 guest threads,
-# and --scan-log said "no failure logged"). Runs after --scan-log and travamento.py, in step 2 and in step 9. When the
+# and the scan may report "no failure logged". Runs after travamento.py, in step 2 and in step 9. When the
 # summary has no failure (or the hang of travamento.py) and the last thread report of the log comes with no frame
 # after it, this writes into SCAN_JSON:
 #   - outcome "hang", a signature with no numbers (the wait of the thread below and its SDK function),
@@ -44,7 +44,7 @@ def frame(addr, sym):
 
 
 def parse(lines):
-    """(time of the last stall, threads of its report) of the last "No new frame" report that has no frame after it,
+    """(time of the last stall, threads of its report) of the last "No new frame" report that has no subsequent frame,
     or None. Each thread: id, name, state, kind, frames (pc, lr, then #1...). One report only, with the end of the log
     less than 30 s after it, is None: it can be a load screen."""
     stall, at = None, None   # the last report, and the time of the first report since the last frame

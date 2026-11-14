@@ -7,7 +7,7 @@
 #   - metrickit/*.json: the MetricKit reports of the app (crashes, hangs, CPU and disk exceptions, with the call stack)
 #   - console.log: the launcher's lines of the last start (last start, lifecycle, state, memory, disk)
 #   - error.log: the lines of the app's error log from the start of the run
-# The block never has "FATAL" or "Crash (signal": those words make a crash of the run for the scan and for the loop.
+# The block never has "FATAL" or "Crash (signal)", those words make a crash of the run for the scan and for the loop.
 import bisect, glob, gzip, json, os, re, sys, time
 
 d = sys.argv[1]

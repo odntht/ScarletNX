@@ -28,7 +28,7 @@ while [ $# -gt 0 ]; do
     --keep) keep=1 ;;
     --no-recompile) recompile= ;;
     --no-install) install= ;;
-    -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) game=$1 ;;
     esac
     shift
