@@ -14,8 +14,8 @@ import json, os, re, signal, subprocess, sys, urllib.request
 # took more than 1 hour, and 3 calls took more than 3 hours with no patch. The limit is a BaseException, so the
 # "except OSError" of the model calls does not take it for a failed call and ask the next model. subprocess.run kills
 # its child (opencode, claude) when the exception goes through it.
-# shortcut: subprocess.run kills only its direct child, not the grandchildren of opencode. The old per-call timeout
-# has the same limit. Upgrade to a process group in oc.py if orphan model processes show up after a limit
+# shortcut: subprocess.run is used with ``start_new_session=True`` and ``oc.py`` (lines 215‑221) calls ``killpg``,
+# which terminates the entire process group, so the timeout applies to all grandchildren as well.
 LIMITE = int(os.environ.get("SNX_GERADOR_LIMITE", "900") or 0)
 LIMITE_TEXTO = "no answer: the generator time limit of %d s (SNX_GERADOR_LIMITE)"
 
