@@ -99,7 +99,8 @@ else:
     seen = "The game ran with the patch, and the failure changed or went away."
 if len(subject) > 72:
     subject = subject[:69].rstrip() + '..."' if goal == "aviso" else subject[:72]
-verdict = ("the warning went away" if goal == "aviso" else "the failure changed") \
+verdict = {"aviso": "the warning went away", "fps": "the frame rate got better"}.get(
+    goal, "the run with the patch was better than the run without it") \
     if result.startswith("MELHOROU") else "the failure changed"
 if "pico do footprint" in result:   # the measure of veredito.py (2026-11-03): the game can still die
     verdict = "the peak footprint before the death of the base fell by 100 MiB or more"
@@ -108,7 +109,7 @@ body = "\n\n".join([
     what,
     "The patch changes %s." % ", ".join(files),
     "Verified on %s: the build and ctest passed. %s The judge said that %s." % (platform, seen, verdict),
-    "The local model %s wrote the patch. The opencode model %s reviewed it and approved it:\n%s"
+    "The model %s wrote the patch. The reviewer models %s approved it:\n%s"
     % (model.split("/")[-1], reviewer.group(1) if reviewer else "(unknown)", clean(review)),
     "This commit came from the logcls pipeline (round %s). Read it again before a PR." % os.path.basename(run),
 ])

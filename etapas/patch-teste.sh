@@ -72,7 +72,7 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
             return
         fi
         erro "O patch nao aplica:"; head -5 "$RUN/patch-check.txt"
-        info "Rode a etapa 4 de novo, com outro trecho ou outro modelo."
+        info "Rode a etapa 7 de novo, com outro trecho ou outro modelo."
     fi
     pausa
 }
