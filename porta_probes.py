@@ -5,9 +5,11 @@
 # for aplica_melhoria.py (which reads the ScarletNX trees). 2026-11-10 (Fernando, M700): the sw2-macos moved to main and
 # 7 probes of probes/switch2 broke at once. The case probes-switch2 of testa-pipeline.sh then undid each entry.
 # Prints one line for each probe that it touched. porta_probes.py --self-test checks it on a small repository.
-import fcntl, os, re, subprocess, sys, tempfile, time
+import os, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)   # python3 -I does not put the folder of the script in sys.path
+import melhorias  # noqa: E402
 
 
 def git(cwd, *a):
@@ -44,28 +46,23 @@ def entry(md, tree, d, name, bad, categoria):
     """An open entry for one probe with a conflict, once for each probe and HEAD (its chave). -> its id, or None."""
     head = git(tree, "rev-parse", "--short=9", "HEAD").stdout.strip()
     chave = "porta:%s:%s:%s" % (os.path.basename(d), name, head)
-    with open(md + ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        t = open(md, encoding="utf-8").read()
-        if chave in t:
-            return None
-        files = [md] + [os.path.join(os.path.dirname(md), f) for f in
-                        ("MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "MELHORIAS-DECIDIR.md")]
-        ids = [int(x) for p in files if os.path.exists(p)
-               for x in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
-        n = max(ids or [0]) + 1
-        rel = os.path.relpath(os.path.join(d, name + ".patch"), os.path.dirname(md))
-        t = t.rstrip("\n") + "\n" + (
-            "- **M%d**, aberta: Portar a probe %s para a %s (%s), porque ela nao aplica mais e o merge de 3 vias deu "
-            "conflito.\n  - data: %s\n  - rodada: nenhuma (porta_probes.py)\n  - arquivo: %s\n"
-            "  - evidencia: git apply -3 da probe em %s (%s) deixa conflito em: %s\n"
-            "  - mudanca: ler as funcoes desses arquivos em %s (a arvore do ScarletNX, so leitura), escrever o patch da "
-            "probe para esse codigo, com o mesmo texto de log, e gravar em %s. git apply --check --recount na %s deve "
-            "passar.\n  - origem: pipeline (porta_probes.py)\n  - chave: %s\n  - prioridade: alta\n"
-            "  - categoria: %s\n" % (n, name, os.path.basename(tree), head, time.strftime("%Y-%m-%d"), rel, tree, head,
-                                    ", ".join(bad), tree, rel, os.path.basename(tree), chave, categoria))
-        open(md, "w", encoding="utf-8").write(t)
-    return n
+    rel = os.path.relpath(os.path.join(d, name + ".patch"), os.path.dirname(md))
+    ideia = ("Portar a probe %s para a %s (%s), porque ela nao aplica mais e o merge de 3 vias deu conflito." % (
+        name, os.path.basename(tree), head))
+    ev = "git apply -3 da probe em %s (%s) deixa conflito em: %s" % (tree, head, ", ".join(bad))
+    mud = ("ler as funcoes desses arquivos em %s (a arvore do ScarletNX, so leitura), escrever o patch da probe para "
+           "esse codigo, com o mesmo texto de log, e gravar em %s. git apply --check --recount na %s deve passar." % (
+               tree, rel, os.path.basename(tree)))
+
+    def block(n):
+        return ("- **M%d**, aberta: %s\n  - data: %s\n  - rodada: nenhuma (porta_probes.py)\n  - arquivo: %s\n"
+                "  - evidencia: %s\n  - mudanca: %s\n  - origem: pipeline (porta_probes.py)\n  - chave: %s\n"
+                "  - prioridade: alta\n  - categoria: %s\n" % (n, ideia, time.strftime("%Y-%m-%d"), rel, ev, mud, chave,
+                                                             categoria))
+    # one function for the ID of every entry (melhorias.adiciona): its lock, the four files and the same change
+    added = melhorias.adiciona(md, [{"chave": chave, "ideia": ideia, "arquivo": rel, "evidencia": ev, "mudanca": mud,
+                                     "origem": "pipeline (porta_probes.py)", "render": block}])
+    return added[0]["id"] if added else None
 
 
 def main(tree, d, categoria, md):

@@ -3,7 +3,8 @@
 # improvements of the pipeline into MELHORIAS_MD, one entry for each improvement. It never changes a script itself:
 # aplica_melhoria.py implements one open entry after it (Fernando, 2026-11-02), and a Claude Code session can too.
 # First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
-# An entry that already exists (the same key, or the same idea in other words) does not go in again.
+# An entry that already exists (the same key, the same idea in other words, or the same change for a model) does not go
+# in again: adiciona(), which porta_probes.py and decidir_sem_jogo.py call too, gives the ID of each new entry.
 # TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
 # Env: SNX_MELHORIAS_MODELO (default qwen3.8:27b: the order of the other steps, oc.em_cascata, Fernando 2026-11-06.
 # First the free online models of opencode, then this local model, then Opus. A "claude/" name asks only Claude Code.
@@ -16,8 +17,8 @@ import fcntl, glob, json, os, re, statistics, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import arquiva_melhorias  # noqa: E402
-run, md, rodadas = (os.path.abspath(x) for x in sys.argv[1:4])
-offset = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else None
+# the arguments come in the __main__ block at the end: porta_probes.py and decidir_sem_jogo.py import adiciona()
+run = md = rodadas = offset = None
 errors = []
 
 HEADER = """# Melhorias do pipeline
@@ -369,6 +370,145 @@ def render(i, e):
                 e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"], cat))
 
 
+# one function for the ID of every entry (Fernando, 2026-11-14): porta_probes.py and decidir_sem_jogo.py call it too.
+# Each one took max(ids)+1 under its own md.lock, and M1004 to M1007 came 2 times with different entries
+ID_LOCK = os.path.join(HERE, "testes", ".melhorias-id.lock")
+ANY_ID = re.compile(r"^- \*\*M(\d+)\*\*", re.M)
+SAME_SYSTEM = """You compare a new entry of a list of improvements of a lab pipeline with the entries of the list that
+change the same file. Two entries are the same when they ask for the same change, also in other words.
+Answer with the ID of the entry that asks for the same change (for example M123), or NONE when no entry asks for it.
+Answer with the ID or NONE and nothing else."""
+
+
+def files_of(e):
+    """The files that an entry gives in its arquivo field. "nenhum (decisao do Fernando)" is no file."""
+    out = set()
+    for x in str(e.get("arquivo") or "").split(","):
+        x = x.strip().split(" ")[0] if x.strip() else ""
+        if x and x != "nenhum":
+            out.add(x)
+    return out
+
+
+def describe(e):
+    return "%s\n  arquivo: %s\n  mudanca: %s" % (e.get("ideia", ""), e.get("arquivo", ""), e.get("mudanca", ""))
+
+
+def same_change(c, entries):
+    """The id of an entry with a file of c that asks for the same change (a question to a model), or None.
+    Same model as model_ideas: SNX_MELHORIAS_MODELO, "nenhum" for no question."""
+    model = os.environ.get("SNX_MELHORIAS_MODELO", "qwen3.8:27b")
+    fs = files_of(c)
+    near = [e for e in entries if fs & files_of(e)]
+    if model == "nenhum" or not near:
+        return None
+    ids = {e["id"] for e in near}
+    user = "The new entry:\n%s\n\nThe entries that change the same file:\n%s\n\nThe same change? Answer the ID or NONE." % (
+        describe(c), "\n\n".join("M%03d (%s): %s" % (e["id"], e["estado"], describe(e)) for e in near))
+
+    def check(t):
+        m = re.match(r"\W*(M(\d+)|NONE)\b", (t or "").strip(), re.I)
+        if not m or (m.group(2) and int(m.group(2)) not in ids):
+            raise ValueError("no ID of the list and no NONE: %s" % (t or "")[:80])
+        return int(m.group(2)) if m.group(2) else None
+    import oc
+    if model.startswith("claude/"):
+        return check(oc.chat(model, SAME_SYSTEM, user, timeout=900))
+    answer, _ = oc.em_cascata(model, SAME_SYSTEM, user, check=check, timeout=900, num_predict=64)
+    return check(answer) if answer else None
+
+
+def soma_evidencia(text, i, evs):
+    """text with evs in the evidencia of the open entry Mi. -> the new text, or None (no open Mi in text)."""
+    lines = text.split("\n")
+    for k, l in enumerate(lines):
+        m = ENTRY.match(l)
+        if not m or int(m.group(1)) != i:
+            continue
+        if m.group(2) != "aberta":
+            return None
+        j = k + 1
+        while j < len(lines) and lines[j].startswith("  ") and not lines[j].startswith("  - evidencia: "):
+            j += 1
+        if j < len(lines) and lines[j].startswith("  - evidencia: "):
+            lines[j] += "".join(" | " + e for e in evs if e not in lines[j])
+        else:
+            lines.insert(k + 1, "  - evidencia: " + " | ".join(evs))
+        return "\n".join(lines)
+    return None
+
+
+def adiciona(md, cands):
+    """Write into md the candidates that are new, each with the next ID. A candidate is not new when an entry of md,
+    MELHORIAS-DECIDIR.md, FEITAS or DESCARTADAS has its key, or (for an idea of the model) the same idea in other words,
+    or when a model says that an entry with the same file asks for the same change: then its evidence goes into that
+    entry, if it is open. A candidate with "render" (a function of the ID) gives its own text.
+    -> the added candidates, each with its "id"."""
+    paths = [md] + arquiva_melhorias.caminhos(md)
+
+    def entries():
+        return [e for p in paths if os.path.exists(p) for e in parse(open(p, encoding="utf-8").read())]
+
+    def barred(c, old):
+        # two rules compare by their key, and an idea of the model also by its words
+        return any(c["chave"] == e.get("chave") or
+                   ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
+                   for e in old)
+    # the model before the locks: one question can take minutes
+    before, kept, same = entries(), [], {}
+    for c in cands:
+        if barred(c, before + kept):
+            continue
+        try:
+            i = same_change(c, before)
+        except Exception as ex:   # no answer: the candidate goes in
+            errors.append("mesma mudanca: %s" % str(ex)[:120])
+            i = None
+        if i is None:
+            kept.append(c)
+        else:
+            same.setdefault(i, []).append(c["evidencia"])
+    os.makedirs(os.path.dirname(ID_LOCK), exist_ok=True)
+    with open(ID_LOCK, "w") as idl, open(md + ".lock", "w") as lock:
+        fcntl.flock(idl, fcntl.LOCK_EX)   # every writer of an entry, also of another MELHORIAS.md
+        fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
+        text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
+        existing = parse(text)
+        # the feita, descartada and decidir entries live in their own files (arquiva_melhorias.py): they still give the
+        # next number and the ideas that must not come again
+        old = entries()
+        ids = [int(x) for x in ANY_ID.findall(text)] + [int(x) for p in paths[1:] if os.path.exists(p)
+                                                         for x in ANY_ID.findall(open(p, encoding="utf-8").read())]
+        nxt = max(ids or [0]) + 1
+        added = []
+        for c in kept:
+            if barred(c, old + added):   # an entry that came while the model answered
+                continue
+            block = c["render"](nxt) if "render" in c else render(nxt, c)
+            text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + block
+            c["id"] = nxt
+            added.append(c)
+            nxt += 1
+        changed = bool(added)
+        dec = os.path.join(os.path.dirname(os.path.abspath(md)), arquiva_melhorias.ARQUIVOS["decidir"])
+        for i, evs in same.items():
+            t2 = soma_evidencia(text, i, evs)
+            if t2 is not None:
+                changed = changed or t2 != text
+                text = t2
+            elif os.path.exists(dec):
+                d = open(dec, encoding="utf-8").read()
+                t2 = soma_evidencia(d, i, evs)
+                if t2 is not None and t2 != d:
+                    arquiva_melhorias.escreve(dec, t2)
+        if changed:
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(md)), prefix=".melhorias.")
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(text)
+            os.replace(tmp, md)
+    return added
+
+
 def main():
     rep = report(run)
     cands = []
@@ -387,32 +527,9 @@ def main():
         cands += model_ideas(existing_pre + antigas_pre + cands)
     except Exception as ex:
         errors.append("modelo: %s" % str(ex)[:160])
-    lock = open(md + ".lock", "w")
-    fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
-    text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
-    existing = parse(text)
-    # the feita and descartada entries live in their own files (arquiva_melhorias.py): they still give the next number
-    # and the ideas that must not come again
-    antigas = [e for p in arquiva_melhorias.caminhos(md) if os.path.exists(p)
-               for e in parse(open(p, encoding="utf-8").read())]
-    nxt = max([e["id"] for e in existing + antigas] or [0]) + 1
-    added = []
-    for c in cands:
-        # two rules compare by their key, and an idea of the model also by its words
-        if any(c["chave"] == e.get("chave") or
-               ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
-               for e in existing + antigas + added):
-            continue
-        text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + render(nxt, c)
-        c["id"] = nxt
-        added.append(c)
-        nxt += 1
+    added = adiciona(md, cands)
     if added:
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(md), prefix=".melhorias.")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-        os.replace(tmp, md)
-        arquiva_melhorias.arquiva(md, travado=True)   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
+        arquiva_melhorias.arquiva(md)   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
     for c in added:
         print("M%03d (%s): %s" % (c["id"], c["origem"], c["ideia"][:140]))
     if errors:
@@ -420,8 +537,11 @@ def main():
         sys.exit(1)
 
 
-try:
-    main()
-except Exception as ex:
-    print("melhorias: erro: %s" % str(ex)[:200])
-    sys.exit(1)
+if __name__ == "__main__":
+    run, md, rodadas = (os.path.abspath(x) for x in sys.argv[1:4])
+    offset = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else None
+    try:
+        main()
+    except Exception as ex:
+        print("melhorias: erro: %s" % str(ex)[:200])
+        sys.exit(1)

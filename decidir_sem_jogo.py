@@ -7,7 +7,11 @@
 # goal, with no accepted patch. The entry gives the findings: the drops of the base (fps-quedas-resumo.txt) or the scene
 # that differs from the reference video (the failure of scan.json).
 # --teste: a self-test in a temporary folder.
-import fcntl, glob, json, os, re, sys, tempfile
+import glob, json, os, re, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)   # python3 -I does not put the folder of the script in sys.path
+import melhorias  # noqa: E402
 
 
 def _text(path, n):
@@ -81,21 +85,14 @@ def entry_goal(runs, tipo, scan):
 
 def write(md, runs, tipo=""):
     title, lines = entry(runs, tipo)
-    with open(md + ".lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        text = open(md, encoding="utf-8").read() if os.path.exists(md) else ""
-        if lines[-2].strip() in text:
-            return None   # the same failure (or goal of the game) already waits for Fernando
-        ids = []
-        for p in [md] + [os.path.join(os.path.dirname(md), f) for f in
-                         ("MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "MELHORIAS-DECIDIR.md")]:
-            if os.path.exists(p):
-                ids += [int(x) for x in re.findall(r"^- \*\*M(\d+)\*\*", open(p, encoding="utf-8").read(), re.M)]
-        n = max(ids or [0]) + 1
-        if text and not text.endswith("\n"):
-            text += "\n"
-        open(md, "w", encoding="utf-8").write(text + "- **M%03d**, %s\n%s\n" % (n, title, "\n".join(lines)))
-    return "M%03d" % n
+    field = {m.group(1): m.group(2) for l in lines if (m := re.match(r"^  - (\w+): (.*)$", l))}
+    cand = {"chave": field["chave"], "ideia": title.split(": ", 1)[1], "arquivo": field["arquivo"],
+            "evidencia": field["evidencia"], "mudanca": field["mudanca"], "origem": field["origem"],
+            "render": lambda n: "- **M%03d**, %s\n%s\n" % (n, title, "\n".join(lines))}
+    # one function for the ID of every entry (melhorias.adiciona): its lock, the four files and the same change.
+    # No entry: the same failure (or goal of the game) already waits for Fernando
+    added = melhorias.adiciona(md, [cand])
+    return "M%03d" % added[0]["id"] if added else None
 
 
 def self_test():
