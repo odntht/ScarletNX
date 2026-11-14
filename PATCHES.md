@@ -210,3 +210,93 @@ diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
          /* at the cap a full ring is followed by another of the same size: a frame's big uploads take several */
 ```
 - Commit: PENDENTE: <workspace> is not on the branch iphone
+
+## 2026-11-13 02:42, patch 4 (qwen-3.8-max)
+
+- Rodada: `~/snx-lab/logcls/rodadas-switch2/2026-11-13_010501`
+- Falha antes: image wrong: almost all white
+- Resultado no jogo com o patch: MUDOU: antes image wrong: almost all white, com o patch image differs from the reference video (215.41 s)
+- Teste: PASSOU 
+- Arquivos: src/nx/gpu/vk/surface.c src/nx/gpu/vk/render.c 
+- Diff: `~/snx-lab/logcls/aceitos/2026-11-13_0242-4.diff`
+
+O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
+
+> **Values in this run:**
+> - `"image wrong: 67 captures in a row almost all white (shot_0079.ppm to shot_0145.ppm, of 204), no failure in the log"` — the observed failure.
+> - `"probe draw-targets ... at 208 s: at present 3000: 41e820000 1920x1080 fmt d6: 89052 draws; 42f8d0000 1920x1080 fmt e0: 27891 draws"` — the scene's draws go to target 41e820000.
+> - `"probe present-src ... at 208 s: at present 3000: 413ce0000 1920x1080 fmt d6"` — the present source stays at 413ce0000 throughout.
+> - `"[   3.04] vulkan: 4 programs: 2 translated, 0 already translated, 2 left out, 0 failed"` — two game programs were not translated.
+> 
+> **Branches these values take and what they give now:**
+> - `vk_rt_find()` at surface.c:473 takes the `g_rtx` table path (line 479-481) when `g_rtx_failed` is 0, returning the target at the given guest address or NULL.
+> - `vk_tex_bind_sampler()` at render.c:1621 rewrites the TSC words (compare bit, integer filters, min/max reduction) before creating the sampler, which may strip bits the game's post-processing expects.
+> 
+> **Mechanism (5 sentences or fewer):**
+> The game draws its scene to target 41e820000 (89052 draws) but presents from target 413ce0000 throughout the run. The post-processing passes that should compose the scene into the present target either sample the wrong guest address or receive a NULL from `vk_rt_find()`. Additionally, two of the game's four shader programs were left untranslated, which may include the post-processing passes. The sampler rewrite in `vk_tex_bind_sampler()` may also strip the compare bit or min/max reduction that the scene fetches expect. This diagnostic patch adds logging to measure which guest addresses are sampled and whether the TSC words change.
+> 
+> **Diagnostic patch (LOG_LIMIT only, no behavior change):**
+> 
+> FILE: src/nx/gpu/vk/surface.c
+> <<<<<<< OLD
+> Surf* vk_rt_find(u64 gva) {
+>     if (g_rtx_failed) {
+> =======
+> Surf* vk_rt_find(u64 gva) {
+>     LOG_LIMIT(1, "vk_rt_find: gva=%llx g_rtx_failed=%d g_rtx=%p g_rtx_mask=%u\n", (unsigned long long)gva, g_rtx_failed, (void*)g_rtx, g_rtx_mask);
+>     if (g_rtx_failed) {
+> >>>>>>> NEW
+> 
+> FILE: src/nx/gpu/vk/render.c
+> <<<<<<< OLD
+>     u32 tc[8];
+>     memcpy(tc, tsc, sizeof tc);
+>     /* the compare mode is what the shader declares */
+> =======
+>     u32 tc[8];
+>     memcpy(tc, tsc, sizeof tc);
+>     if (tex && tex->is_rt)
+>         LOG_LIMIT(8, "vk_tex_bind_sampler IN: gva=%llx w=%u h=%u depth=%d msaa=%d layout=%d levels=%u shadow=%d num=%d want=%d tsc[0]=%08x tsc[1]=%08x\n", (unsigned long long)tex->gva, tex->w, tex->h, tex->f.depth, tex->msaa, tex->layout, tex->levels, st->shadow, num, want, tsc[0], tsc[1]);
+>     /* the compare mode is what the shader declares */
+> >>>>>>> NEW
+> 
+> FILE: src/nx/gpu/vk/render.c
+> <<<<<<< OLD
+
+```diff
+diff --git a/src/nx/gpu/vk/surface.c b/src/nx/gpu/vk/surface.c
+--- a/src/nx/gpu/vk/surface.c
++++ b/src/nx/gpu/vk/surface.c
+@@ -471,6 +471,7 @@
+     g_rtx[i].s = NULL;
+ }
+ Surf* vk_rt_find(u64 gva) {
++    LOG_LIMIT(1, "vk_rt_find: gva=%llx g_rtx_failed=%d g_rtx=%p g_rtx_mask=%u\n", (unsigned long long)gva, g_rtx_failed, (void*)g_rtx, g_rtx_mask);
+     if (g_rtx_failed) {
+         for (Surf* s = g_surfh[hkey(gva)]; s; s = s->next)
+             if (s->gva == gva && s->is_rt) return s;
+diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
+--- a/src/nx/gpu/vk/render.c
++++ b/src/nx/gpu/vk/render.c
+@@ -1622,6 +1622,8 @@
+                               VkImageViewType want) {
+     u32 tc[8];
+     memcpy(tc, tsc, sizeof tc);
++    if (tex && tex->is_rt)
++        LOG_LIMIT(8, "vk_tex_bind_sampler IN: gva=%llx w=%u h=%u depth=%d msaa=%d layout=%d levels=%u shadow=%d num=%d want=%d tsc[0]=%08x tsc[1]=%08x\n", (unsigned long long)tex->gva, tex->w, tex->h, tex->f.depth, tex->msaa, tex->layout, tex->levels, st->shadow, num, want, tsc[0], tsc[1]);
+     /* the compare mode is what the shader declares */
+     if (st->shadow) {
+         if (!((tc[0] >> 9) & 1)) tc[0] = (tc[0] & ~(7u << 10)) | 1u << 9 | 3u << 10; /* LEQUAL */
+@@ -1673,6 +1675,10 @@
+             }
+         }
+     }
++    if (tex && tex->is_rt)
++        LOG_LIMIT(8, "vk_tex_bind_sampler OUT: gva=%llx tc[0]=%08x tc[1]=%08x\n", (unsigned long long)tex->gva, tc[0], tc[1]);
++    if (!tex && !st->shadow)
++        LOG_LIMIT(4, "vk_tex_bind_sampler: NULL tex, shadow=%d, num=%d, want=%d\n", st->shadow, num, want);
+     /* raised only with anisotropy= set: without it the cache keeps one sampler per TSC */
+     int raise = g_vk_anisotropy > 1 && tex && tex->levels > 1 &&
+                 (want == VK_IMAGE_VIEW_TYPE_2D || want == VK_IMAGE_VIEW_TYPE_2D_ARRAY);
+```
+- Commit: COMMIT 381b02125 [vk] Fix image wrong: almost all white
