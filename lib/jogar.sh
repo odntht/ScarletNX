@@ -1169,4 +1169,6 @@ valores_da_medicao() {
 # limpa_teste: the test tree back to its commit, with the new files of a patch out too. checkout alone left the new
 # mip_skip.h of a feature step, and the sum of the next steps did not apply on it (2026-11-03). Only src/ and tests/:
 # out/ and the build stay
-limpa_teste() { git -C "$TESTE" checkout -q -- . && git -C "$TESTE" clean -fdq -- src tests; }
+# $RODADAS/.mexeu-teste-$$: this pass touched the test tree, so sair() cleans it on a Ctrl+C. The subshells of a round keep
+# the $$ of the pass, and the menu of another Terminal has another $$ (apply_base, lib/config.sh, writes it too)
+limpa_teste() { { : > "$RODADAS/.mexeu-teste-$$"; } 2>/dev/null; git -C "$TESTE" checkout -q -- . && git -C "$TESTE" clean -fdq -- src tests; }

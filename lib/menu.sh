@@ -178,7 +178,10 @@ sair() {
     solta_modelos
     if [ -n "$SUBI_OLLAMA" ]; then kill "$SUBI_OLLAMA" 2>/dev/null && info "ollama serve parado."; fi
     # so quando a passada parou no meio (um sinal): a saida pelo menu deixa a wt-test como esta
-    case ${1:-} in sinal | parar) limpa_teste 2>/dev/null || : ;; esac
+    # e so quando esta passada mexeu na wt-test ($RODADAS/.mexeu-teste-$$, de limpa_teste e apply_base): o menu de fora
+    # tem outro $$, e um Ctrl+C nele limpava a wt-test-ios de uma passada do iPhone em outro Terminal
+    case ${1:-} in sinal | parar) [ -e "$RODADAS/.mexeu-teste-$$" ] && { limpa_teste 2>/dev/null || :; } ;; esac
+    rm -f "$RODADAS/.mexeu-teste-$$"
     devolve_runtime
     [ -e "$RODADAS/.pcs-pendente" ] &&
         aviso "O codigo do jogo ficou com o gancho da etapa 6d. A proxima passada recompila o jogo sem ele antes de comecar."

@@ -131,7 +131,9 @@ TOOLS=$SRC   # tools/disasm.py and the macOS build: always wt-main. SRC can beco
 # the next round starts from the code that already passed the game
 BASE_DIFF=${BASE_DIFF:-}
 # o rc do git apply (M370): 0 quando BASE_DIFF esta vazio ou nao existe. etapas/medir.sh ignora o rc
-apply_base() { [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
+# a marca $RODADAS/.mexeu-teste-$$ (limpa_teste, lib/jogar.sh): a etapa 8 e a de medir aplicam o patch depois daqui, sem
+# limpa_teste quando a arvore ja esta limpa, e um Ctrl+C entao limpa a wt-test
+apply_base() { { : > "$RODADAS/.mexeu-teste-$$"; } 2>/dev/null; [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
 mkdir -p "$RODADAS"
 
 # alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
