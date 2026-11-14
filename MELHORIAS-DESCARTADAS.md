@@ -2814,3 +2814,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M669
   - prioridade: alta
   - categoria: Script
+- **M1032**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The owner already decided M671 in MELHORIAS-DECIDIR.md:210: "Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo". In aplica_melhoria.py, checks() runs only bash -): Ampliar o pipeline para que a M671 possa ser feita: a run of testar-macos.sh and testar-simulador.sh after each helper moves to base_main.sh, so each try moves only roda_jogo or only disco_ok and the te
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M671)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M671 respondeu NEED: a run of testar-macos.sh and testar-simulador.sh after each helper moves to base_main.sh, so each try moves only roda_jogo or only disco_ok and the test confirms it before the next one. The owner chose to do the refactor by hand, one helper at a time, with a test at each step. This pipeline makes th
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M671 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M671
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: oc.py: Sorry: IndentationError: unexpected indent (oc.py, line 337))
+  - decisao: Implementar no aplica_melhoria.py a chamada sequencial de testar-macos.sh e testar-simulador.sh após mover cada helper para base_main.sh; custo médio, risco baixo se testado.
