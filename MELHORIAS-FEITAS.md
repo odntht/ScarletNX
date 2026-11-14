@@ -3615,3 +3615,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, lib/menu.sh:158 limpa a TESTE em qualquer sinal, mesmo no menu de fora; a mudanca antiga com MEXI_TESTE nao funciona porque a marca de uma variavel nao passa de um Terminal para outro.
   - decisao: Atualizar lib/menu.sh e lib/jogar.sh para marcar com $$ e limpar somente se o arquivo existir, corrigindo herança de $$; risco baixo, esforço moderado.
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/menu.sh:184. `sair` agora só limpa a wt-test quando existe `$RODADAS/.mexeu-teste-$$`, e só `limpa_teste` cria esse arquivo. Só que a etapa 8 e a etapa de medir aplicam patch na wt-test sem chamar `limpa_teste` quando a árvore já está limpa. Numa dessas passadas, Ctrl+C deixa o patch na)
+- **M330**, feita (commit 44b440b, pelo pipeline): No Mac e no simulador, a run sem patch roda da base sem os patches aceitos ($TOOLS), e a run com patch roda de wt-acum mais o patch
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/auto.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F1
+  - mudanca: A etapa 1 e a linha de base de fps rodam de $SRC. $TOOLS fica so para o disasm e o scan.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-330
+  - categoria: MacOS
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
+  - prioridade: baixa
+  - auditoria: 2026-11-10, rodar a etapa 1 de $SRC (wt-acum) nao funciona: so wt-main, wt-macos e wt-test tem build/macos (base_main.sh:27, jogo.sh:79, patch-teste.sh:208) e jogar_local usa RAIZ/build/macos/scarletnx (lib/jogar.sh:13); a diferenca real exige decisao 
+  - decisao: Modificar pipeline para usar wt-main, wt-macos e wt-test que já têm build/macos, evitando falha do wt-acum; custo baixo, risco mínimo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:255 (e 264, 267). No Mac, `jogar_local "$gid" 60 "$SRC"` roda `$SRC/build/macos/scarletnx`. Quando a passada tem patches aceitos, `$SRC` é a wt-acum, e nenhum script compila o macOS nela. Resultado: a cópia do runtime falha, aparece "auto: o jogo nao rodou no Mac." e a etapa)
