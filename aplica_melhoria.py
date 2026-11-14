@@ -710,6 +710,12 @@ def main():
         except OSError:
             print("aplica_melhoria: outra aplicacao de melhoria roda agora, fica para depois")
             return
+        # Fernando, 2026-11-13: an entry that went to MELHORIAS-DECIDIR.md comes back with its recommended approach
+        # (decidir.auto), so that no entry waits for a choice that a model can make. Not in the test modes
+        if not os.environ.get("SNX_MELHORIA_DIVISAO"):
+            import decidir
+            for l in decidir.auto(md):
+                print("aplica_melhoria: decidir: %s" % l, file=sys.stderr, flush=True)
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")

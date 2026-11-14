@@ -433,6 +433,11 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
     "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
     "  - prioridade: alta" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
+# 2026-11-13 (Fernando): o decidir.py auto da a cada entrada a decidir a abordagem recomendada, sem pergunta
+casos=$((casos + 1))
+python3 -I "$HERE/decidir.py" --teste > "$OUT/decidir.txt" 2>&1
+echo "decidir: ok" > "$OUT/decidir.esperado"
+compara decidir "$OUT/decidir.txt" "$OUT/decidir.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): uma entrada com mais de 3 arquivos vira partes de 1 a 3 arquivos, pela divisao do modelo. Sem uma
 # divisao que cubra todos os arquivos, uma entrada por arquivo
 casos=$((casos + 1))
