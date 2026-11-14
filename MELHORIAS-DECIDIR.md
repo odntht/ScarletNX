@@ -119,3 +119,16 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
   - decisao: Modificar teoria.sh, testar-teorias.sh e snx-etapas.sh para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
   - tentativas: 2 (a ultima: revisao: PROBLEM: etapas/teoria.sh:287-290 and :380. The diff removes the Mac-only check for Switch 2, but a `tipo: runtime` theory on iOS still sets `SNX_IOS_SEM_JIT=1 SNX_IOS_SEM_SENHA=1` at teoria.sh:380. The pipeline forbids that for Switch 2: testar-iphone.sh:24 exits with "o Switch 2 no iOS roda so com)
+- **M1024**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1023 possa ser feita: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.con
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1023)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1023 respondeu NEED: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.config. He must then run its discovery test and save two results in this folder: the list of discovered models, and the result for a provider that remove
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1023 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1023
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `oc.py:84-95` builds `_removidos` from `descoberta-modelo-removido.txt`, but no code ever reads it. The removed models stay in `FREE` and in `REMOTOS`, so this part of the change does nothing for the entry. I checked the other reviewer's report against the files. Half of it is right. 1. **R)
+  - decisao: Instalar manualmente o plugin opencode-models-discovery, executar o teste de descoberta e adaptar aplica_melhoria.py para ler `_removidos`, garantindo remoção correta; risco baixo, esforço manual curto.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `oc.py:84` reads `removidos-modelos.txt`, but no script in the folder writes that file. The filter at `oc.py:96-97` never runs, so the change does nothing for the entry. The other reviewer is right. Here is what I checked: 1. I searched the folder for `removidos` and `REMOVIDOS`. The only m)

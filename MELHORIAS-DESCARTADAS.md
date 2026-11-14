@@ -2759,3 +2759,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
+- **M548**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: oc.py already loads `descoberta-modelos.txt` into FREE and REMOTOS (M1023, `oc.py:68-87`), and SUMIDO plus `_esgota(so_modelo=True)` already skips a model that a provider removed, for the rest of the ): instalar o plugin opencode-models-discovery no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, oc.py
+  - evidencia: github.com/yuhp/opencode-models-discovery (207, MIT). Le a lista de modelos de cada provedor compativel com OpenAI no inicio. Hoje o opencode.json lista 23 provedores a mao. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se oc.FREE pode vir da lista que o plugin descobre, e o que acontece com um provedor que tira um modelo.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-models-discovery
+  - categoria: Script
+  - decisao: Instalar o plugin opencode-models-discovery, rodar teste de descoberta e atualizar opencode.json automaticamente; custo baixo, risco mínimo de compatibilidade.
+  - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install the opencode-models-discovery plugin in opencode. He must also run its discovery test and give the, M1023 aberta)
