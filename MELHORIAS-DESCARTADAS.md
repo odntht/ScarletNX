@@ -2826,3 +2826,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas antes da decisao: 1 (a ultima: oc.py: Sorry: IndentationError: unexpected indent (oc.py, line 337))
   - decisao: Implementar no aplica_melhoria.py a chamada sequencial de testar-macos.sh e testar-simulador.sh após mover cada helper para base_main.sh; custo médio, risco baixo se testado.
+- **M1033**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: M672 waits only for M671, and the owner decided to do M671 by hand in a Claude Code session, one helper at a time with a test after each step (MELHORIAS-DECIDIR.md:200, and M1032 was discarded for the): Ampliar o pipeline para que a M672 possa ser feita: M671 must be done first, so that base_main.sh defines roda_jogo and disco_ok. Today no .sh file in this folder defines them. The owner also chose a ma
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M672)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M672 respondeu NEED: M671 must be done first, so that base_main.sh defines roda_jogo and disco_ok. Today no .sh file in this folder defines them. The owner also chose a manual refactor in a Claude Code session, one helper at a time with a test after each step.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M672 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M672
+  - prioridade: alta
+  - categoria: Script

@@ -598,6 +598,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
   - prioridade: baixa
   - auditoria: 2026-11-10, roda_jogo e disco_ok nao existem em base_main.sh (so aparecem em M671, ainda aberta), e o bloco do testar-iphone.sh esta nas linhas 79-96.
+  - tentativas: 1 (a ultima: o modelo precisa de: M671 must be done first, so that base_main.sh defines roda_jogo and disco_ok. Today no .sh file in this folder defines t, M1033 aberta)
 - **M673**, aberta: oc.em_cascata aceita think, format, num_predict e keep_alive, e o plan.py usa ela
   - data: 2026-11-10
   - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
