@@ -396,10 +396,25 @@ cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/mv/wt/"
     grep -A3 '^- \*\*M900' "$OUT/mv/MELHORIAS.md"; } > "$OUT/aplica-move.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/mv/wt"
 printf '%s\n' "M901 critic.py" "aplica_melhoria: M900: o lugar certo e critic.py etapas/auto.sh, e nao plan.py" \
-    "aplica_melhoria: M900: sem patch, o modelo apontou outro lugar duas vezes: critic.py, etapas/auto.sh" \
+    "aplica_melhoria: M900: sem patch, o modelo apontou de novo um lugar que ja veio: critic.py etapas/auto.sh" \
     "- **M900**, aberta: a ideia de teste" "  - arquivo: critic.py, etapas/auto.sh (antes: plan.py)" "  - mudanca: x" \
-    "  - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes: critic.py, etapas/auto.sh)" > "$OUT/aplica-move.esperado"
+    "  - tentativas: 1 (a ultima: o modelo apontou de novo um lugar que ja veio: critic.py etapas/auto.sh)" > "$OUT/aplica-move.esperado"
 compara aplica-move "$OUT/aplica-move.txt" "$OUT/aplica-move.esperado" || falhas=$((falhas + 1))
+# 2026-11-13 (Fernando): um MOVE com mais de 3 arquivos grava todos no arquivo: e nao conta a tentativa. A proxima vez
+# divide a entrada. Antes, o corte em 3 tirou o etapas/medir.sh da M967, e o segundo MOVE terminou a tentativa
+casos=$((casos + 1))
+rm -rf "$OUT/m4"; mkdir -p "$OUT/m4"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" > "$OUT/m4/MELHORIAS.md"
+printf 'MOVE: plan.py, critic.py, etapas/auto.sh, lib/jogar.sh\n' > "$OUT/m4/resposta.txt"
+git -C "$HERE" worktree add -q --detach "$OUT/m4/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/m4/wt/"
+{   SNX_MELHORIA_RESPOSTA=$OUT/m4/resposta.txt python3 -I "$OUT/m4/wt/aplica_melhoria.py" "$OUT/m4/MELHORIAS.md" --id 900
+    grep -c tentativas "$OUT/m4/MELHORIAS.md"
+    python3 -I "$OUT/m4/wt/aplica_melhoria.py" "$OUT/m4/MELHORIAS.md" --escolhe; } > "$OUT/aplica-move4.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/m4/wt"
+printf '%s\n' "aplica_melhoria: M900: o lugar certo tem 4 arquivos (plan.py critic.py etapas/auto.sh lib/jogar.sh), a proxima vez divide a entrada" \
+    "0" "M900 plan.py critic.py etapas/auto.sh lib/jogar.sh" > "$OUT/aplica-move4.esperado"
+compara aplica-move4 "$OUT/aplica-move4.txt" "$OUT/aplica-move4.esperado" || falhas=$((falhas + 1))
 # 2026-11-10 (Fernando): um NEED do modelo deixa a entrada aberta e abre uma entrada de prioridade alta que pede o que
 # falta, uma vez so. E porta_probes.py: a probe que o merge de 3 vias porta, e a que vira entrada
 casos=$((casos + 1))

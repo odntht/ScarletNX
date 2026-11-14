@@ -40,6 +40,7 @@ only_cat = sys.argv[_ica + 1].lower() if _ica > 0 and len(sys.argv) > _ica + 1 e
 _ipu = sys.argv.index("--pula") if "--pula" in sys.argv else -1
 pula = {int(x.lstrip("Mm")) for x in sys.argv[_ipu + 1].split(",") if x} if _ipu > 0 and len(sys.argv) > _ipu + 1 else set()
 MAX_TRIES = 2
+MAX_MOVES = 3   # the places that one try follows (MOVE of the model)
 WORKER = os.environ.get("SNX_MELHORIA_WORKER", "")
 MAIN = os.path.abspath(os.environ.get("SNX_MELHORIA_MAIN") or HERE)
 CLAIMS = {}   # worker mode: the files of the entry that this process holds, path -> its open lock file
@@ -748,29 +749,45 @@ def main():
     LIMPA[:] = files
     try:
         try:
-            try:
-                diff = diff_of(e, files)
-            except Move as mv:   # M124: the right files, then the model again with them
-                novos = gate_ok(e, valid_files(str(mv)))
-                if not novos and any(g in str(mv) for g in GATE):   # 2026-11-08: M622 named patch-teste.sh
-                    raise RuntimeError("o modelo apontou um arquivo da trava (%s), que so muda com uma linha decisao:"
-                                       % str(mv)[:120])
-                if not novos or novos == files:
-                    raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
-                if git("status", "--porcelain", "--", *novos).stdout.strip():
-                    raise RuntimeError("o lugar certo (%s) tem mudancas sem commit" % " ".join(novos))
-                if not claim(novos):
-                    raise Busy("o lugar certo (%s) esta com outro worker" % " ".join(novos))
-                LIMPA.extend(novos)
-                save_files(e["id"], e["ideia"], novos)
-                e["arquivo"] = ", ".join(novos)
-                print("aplica_melhoria: M%03d: o lugar certo e %s, e nao %s" % (e["id"], " ".join(novos), " ".join(files)), flush=True)
-                files = novos
-                diff = diff_of(e, files)
+            # M124: the right files, then the model again with them. 2026-11-13 (Fernando): up to MAX_MOVES places in one
+            # try, while each one is new. Before, the second MOVE ended the try: the cut to 3 files took etapas/medir.sh
+            # out of the first MOVE of M967, and the second MOVE asked for it again
+            vistos = [files]
+            while True:
+                try:
+                    diff = diff_of(e, files)
+                    break
+                except Move as mv:
+                    novos = gate_ok(e, valid_files(str(mv), None))
+                    if not novos and any(g in str(mv) for g in GATE):   # 2026-11-08: M622 named patch-teste.sh
+                        raise RuntimeError("o modelo apontou um arquivo da trava (%s), que so muda com uma linha decisao:"
+                                           % str(mv)[:120])
+                    if not novos or (novos == files and len(vistos) == 1):
+                        raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
+                    if novos in vistos:
+                        raise Move("o modelo apontou de novo um lugar que ja veio: %s" % " ".join(novos))
+                    if len(vistos) > MAX_MOVES:
+                        raise Move("o modelo apontou outro lugar %d vezes: %s" % (len(vistos), " ".join(novos)))
+                    if len(novos) > 3:   # the next pick splits the entry (divide), and this try does not count
+                        desfaz()
+                        save_files(e["id"], e["ideia"], novos)
+                        print("aplica_melhoria: M%03d: o lugar certo tem %d arquivos (%s), a proxima vez divide a entrada"
+                              % (e["id"], len(novos), " ".join(novos)))
+                        return
+                    if git("status", "--porcelain", "--", *novos).stdout.strip():
+                        raise RuntimeError("o lugar certo (%s) tem mudancas sem commit" % " ".join(novos))
+                    if not claim(novos):
+                        raise Busy("o lugar certo (%s) esta com outro worker" % " ".join(novos))
+                    LIMPA.extend(novos)
+                    save_files(e["id"], e["ideia"], novos)
+                    e["arquivo"] = ", ".join(novos)
+                    print("aplica_melhoria: M%03d: o lugar certo e %s, e nao %s" % (e["id"], " ".join(novos), " ".join(files)), flush=True)
+                    files = novos
+                    vistos.append(novos)
         except ValueError as ex:   # a block that does not apply: one more try with the reason
             diff = diff_of(e, files, str(ex))
     except Move as ex:
-        why = "o modelo apontou outro lugar duas vezes: %s" % str(ex)[:120]
+        why = str(ex)[:160] if str(ex).startswith("o modelo apontou") else "o modelo apontou outro lugar: %s" % str(ex)[:120]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         desfaz()
         print("aplica_melhoria: M%03d: sem patch, %s" % (e["id"], why))
