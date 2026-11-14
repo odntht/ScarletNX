@@ -183,3 +183,17 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
   - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
   - tentativas: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+- **M669**, aberta: decidir (2 tentativas): abi_de, teo_guarda_base_mac e pr_pula viram uma funcao cada
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/teoria.sh, etapas/pr.sh, testa-pipeline.sh (antes: etapas/teoria.sh, etapas/pr.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje abi_de se repete em teoria.sh:188,206,214,313, teo_guarda_base_mac em teoria.sh:265-269,334-338 e pr_pula 6 vezes em pr.sh. Com a mudanca, uma funcao local para cada um.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-669
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/teoria.sh:188,206,214,313 repetem o sed do SNX_ABI, teoria.sh:265-269 e :334-338 repetem a copia da base, e etapas/pr.sh tem 7 blocos echo > pulado.txt + pr_relatorio.py.
+  - tentativas: 2 (a ultima: o modelo precisa de: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeli, M1031 aberta)

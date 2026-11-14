@@ -2804,3 +2804,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: baixa
   - auditoria: 2026-11-10, resume_log nao e funcao hoje (grep em lib/ etapas/ so acha uma_run); so a M667 a cria, e a copia esta em testa-pipeline.sh:65-68.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 5 de 62 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria cruzado probes-switch2))
+- **M1031**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Two things block this change. First, M368 in aplica_melhoria.py:843 refuses on purpose any patch that changes testa-pipeline.sh together with another file, so that a patch cannot change its own judge.): Ampliar o pipeline para que a M669 possa ser feita: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeline.sh first. The teoria-mac an
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M669)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M669 respondeu NEED: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeline.sh first. The teoria-mac and teoria-app cases eval etapa_teoria through a fixed awk list of function names, so abi_de and teo_guarda_base_mac must be on that list, and the pipel
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M669 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M669
+  - prioridade: alta
+  - categoria: Script
