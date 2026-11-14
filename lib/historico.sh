@@ -598,7 +598,8 @@ guarda_simbolos() {
 # codigo_ios_abi: o codigo do jogo no iPhone tem de ser do SNX_ABI do app da base, ou o app sai antes do log ("The
 # recompiled code is from another ScarletNX version"). Em 2026-11-13 o pack era de 269ce0d21 (ABI 17), o app da
 # branch iphone era do 18, e o pre-voo parou sem log. Com outro ABI: recompile-ios.sh com o build de macOS da $TESTE
-# e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt
+# e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt. Um jogo de Switch 2 nao tem NSP em
+# $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
 codigo_ios_abi() {
     local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
@@ -625,7 +626,14 @@ codigo_ios_abi() {
     # Se os ABIs coincidem, não é necessário recompilar.
     [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0
 
-    SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null &&
+    if is_sw2 "$g"; then
+        # num subshell: o usa_home_do_jogo muda LAB_HOME e DATA so para esta recompilacao
+        ( usa_home_do_jogo "$g"
+          HOME=$LAB_HOME nice -n 10 "$TESTE/build/macos/scarletnx" -r --target ios --outdir "$PACKS" -- "$DATA/cache/work/$g" < /dev/null &&
+              git -C "$TESTE" log -1 --format=%H > "$pack/built-from.txt" )
+    else
+        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null
+    fi &&
         { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
           "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null; } ||
         { erro "O código de $g não foi recompilado ou enviado para o ABI $abi_app."; return 1; }
