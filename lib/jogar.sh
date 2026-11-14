@@ -84,16 +84,31 @@ jogar_sim() {
     # aplica_lab (etapas/medir.sh) tenta de novo com -C1: numa base nova, 8 probes so aplicam assim (singapore, 2026-11-06)
     aplica_lab "$WTSIM" "$HERE/probes/_autorun-ios.patch" || { erro "O _autorun-ios.patch nao aplica na $WTSIM."; return 1; }
     # as outras probes de lab com "_" (o _vkcaps, 2026-10-31): sem uma delas, a rodada segue
-    local pl
+    local pl postas=""   # as probes aplicadas, menos o _autorun-ios: as que podem sair se nao compilam
     for pl in "$HERE"/probes/_*.patch; do
         case $(basename "$pl") in _autorun-ios.patch) continue ;; esac
-        aplica_lab "$WTSIM" "$pl" || aviso "$(basename "$pl") nao aplica na $WTSIM: ficou de fora"
+        if aplica_lab "$WTSIM" "$pl"; then postas="$postas $pl"
+        else aviso "$(basename "$pl") nao aplica na $WTSIM: ficou de fora"; fi
     done
     # as probes sempre ligadas tambem no simulador (Fernando, 2026-11-01): o log da etapa 1 ja traz os valores. Nenhuma
     # mensagem delas tem as palavras que o resumo conta como aviso (warning_word do logscan.c), conferido no mesmo dia
     for pl in $(probes_sempre); do
-        aplica_lab "$WTSIM" "$(probe_patch "$pl")" || aviso "$pl (sempre ligada) nao aplica na $WTSIM: ficou de fora"
+        if aplica_lab "$WTSIM" "$(probe_patch "$pl")"; then postas="$postas $(probe_patch "$pl")"
+        else aviso "$pl (sempre ligada) nao aplica na $WTSIM: ficou de fora"; fi
     done
+    # uma probe que aplica mas nao compila nesta base sai sozinha, como no instala_base_ios (M967, 2026-11-13: as probes
+    # de memoria usavam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo devmem, e o build quebrava)
+    local cc f p ruins=""
+    if ! cc=$(python3 -I "$HERE/check_compile.py" "$WTSIM" 2>&1); then
+        printf '%s\n' "$cc" > "$RODADAS/sim-compila.txt"
+        for f in $(printf '%s\n' "$cc" | sed -n 's/^\(src\/[^ ]*\) .*does not compile.*/\1/p' | sort -u); do
+            for p in $postas; do
+                grep -q "^+++ b/$f\$" "$p" 2>/dev/null && case " $ruins " in *" $p "*) ;; *) ruins="$ruins $p" ;; esac
+            done
+        done
+        for p in $ruins; do tira_lab "$WTSIM" "$p"; done
+        [ -n "$ruins" ] && aviso "Nao compilam na $WTSIM, ficaram de fora:$(for p in $ruins; do printf ' %s' "$(basename "$p")"; done) ($RODADAS/sim-compila.txt)"
+    fi
     info "Compilando o app do simulador (a primeira vez demora mais)..."
     if ! (cd "$WTSIM" && antes_de_pesar "o build" && stale_sdk_fix "$WTSIM/build/ios-simulator" &&
           cmake --preset ios-simulator -DLLVM_DIR="$L/apple-llvm/iossim/lib/cmake/llvm" >/dev/null &&
