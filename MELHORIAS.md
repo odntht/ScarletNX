@@ -3377,12 +3377,12 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - origem: sessao Claude Code raleigh
   - prioridade: media
-- **M1037**, aberta: a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
+- **M1038**, aberta: no melhorias-todas.sh, o Ctrl+C para so a entrada da vez, e o laco pega a mesma entrada de novo
   - data: 2026-11-14
-  - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
-  - arquivo: snx-etapas.sh
-  - evidencia: snx-etapas.sh:323 chama sempre o melhorias-todas.sh. O melhorias-paralelo.sh (plano melhorias-3workers, 2026-11-13) nao tem chamada no menu. Na passada de 2026-11-13 22:21, as 83 tentativas rodaram uma por vez
-  - mudanca: em snx-etapas.sh:323, quando args tem "--categoria Script" e nao tem numeros (opcoes 1 e 2 de "Quais aplicar?"), chamar bash "$HERE/melhorias-paralelo.sh" (3 workers). Na opcao 1 ("5"), passar --cada=2. Quando a categoria e "Todas", rodar primeiro o melhorias-paralelo.sh para as Script, e depois o melhorias-todas.sh com cada uma das outras categorias que tem entradas abertas. iOS, MacOS e SW2 continuam uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos (opcao 3) continuam no melhorias-todas.sh. Mudar o info da linha 324 para o registro do paralelo
-  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "por padrao ele rode em paralelo o que puder")
+  - rodada: opcao 10 de 2026-11-14 11:41 (melhorias-todas.log:1326-1335)
+  - arquivo: melhorias-todas.sh
+  - evidencia: a M689 teve 5 tentativas entre 11:43:24 e 11:45:20. Quatro dizem "parado com Ctrl+C, o patch foi desfeito", e entre elas a tentativa 2 rodou inteira (11:44:01). As tentativas 4 e 5 vieram no mesmo segundo. O script so tem "trap ... EXIT" (linha 60) e nao trata o INT. O aplica_melhoria.py recebe o Ctrl+C, desfaz o patch e sai, e o laco continua com a entrada mais antiga, que e a mesma. O cabecalho do menu diz "Ctrl+C: parar agora"
+  - mudanca: quando a ultima linha do log da tentativa tem "parado com Ctrl+C" (ou o python sai com 130), escrever "parou: Ctrl+C" com o diga e sair do laco (break). Nao contar a tentativa em falhas
+  - origem: sessao Claude Code raleigh
   - categoria: Script
   - prioridade: alta
