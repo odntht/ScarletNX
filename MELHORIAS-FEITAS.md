@@ -3652,3 +3652,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, sistema_ios.py:29 filtra o syslog so por scarletnx, enquanto jogar_com_toques grava no syslog.txt as linhas de $nome (livecontainer com SNX_IOS_LC, lib/jogar.sh:572-573), e o laco do MetricKit (linhas 100-117) nao olha a data.
   - tentativas: 1 (a ultima: revisao: PROBLEM: sistema_ios.py:117-124 descarta todo relatório MetricKit com `timeStampEnd` anterior ao `.inicio`. Com isso ele remove o comportamento antigo de lib/jogar.sh:737-738, que de propósito busca os relatórios de até 180 s antes do `.inicio`, porque o iOS entrega o relatório de um crash na próxim)
+- **M350**, feita (commit 38252ba, pelo pipeline): O backup do ini do iPhone sobrescreve o outro do mesmo segundo, e a mensagem diz 'Library Library Documents'
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#7
+  - mudanca: O caminho remoto com / trocado por _ no nome do backup e na mensagem.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-350
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, em ios_fps (lib/jogar.sh:~423-440) o backup usa ${remoto%%/*}, que e Library para o settings.ini e para o ini do jogo, entao o segundo backup do mesmo segundo apaga o primeiro, e a mensagem de ok junta Library Library Documents.

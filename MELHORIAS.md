@@ -171,17 +171,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M350**, aberta: O backup do ini do iPhone sobrescreve o outro do mesmo segundo, e a mensagem diz 'Library Library Documents'
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#7
-  - mudanca: O caminho remoto com / trocado por _ no nome do backup e na mensagem.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-350
-  - categoria: iOS
-  - prioridade: media
-  - auditoria: 2026-11-10, em ios_fps (lib/jogar.sh:~423-440) o backup usa ${remoto%%/*}, que e Library para o settings.ini e para o ini do jogo, entao o segundo backup do mesmo segundo apaga o primeiro, e a mensagem de ok junta Library Library Documents.
 - **M378**, aberta: Depois de um kill -9 numa teoria save novo, o save do laboratorio fica escondido
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
