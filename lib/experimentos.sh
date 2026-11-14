@@ -52,7 +52,7 @@ exp_restaura() {
 # de comando. O simulador fica de fora. O tempo e a execucao sao os da etapa 10. O veredito (veredito.py) compara com o
 # log sem a chave, e cada resultado entra no diario ("## ..., experimento CHAVE=VALOR: ...") e nos fatos ("fact: ...")
 experimentos_da_falha() {
-    local cat=$1 gid=$2 f=$HERE/experimentos/$1.txt d linha kv chave motivo secs tb t1 antes dir rc v tmp remoto bk global
+    local gid=$2 f=$HERE/experimentos/$1.txt d linha kv chave motivo secs tb t1 antes dir rc v tmp remoto bk global
     [ -s "$f" ] || return 0
     if [ "$TARGET" = sim ]; then rel "3e. experimentos: o simulador nao recebe chaves de ini (so o iPhone e o Mac)"; return 0; fi
     d=$(cat "$RUN/.diario" 2>/dev/null)
@@ -68,7 +68,7 @@ experimentos_da_falha() {
         fi
     # e os tentativas.txt das rodadas de antes do mesmo jogo e plataforma: uma rodada que parou no meio nao chega ao
     # diario (diario_junta), e o resolution=0.5 rodou de novo com o mesmo IGUAL (2026-11-02_202808/tentativas.txt:24)
-    local velhas="" v
+    local velhas=""
     for v in "$RODADAS"/*/; do
         [ "${v%/}" = "$RUN" ] && continue
         [ -s "${v}tentativas.txt" ] && mesma_plat "${v%/}" &&
