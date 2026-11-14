@@ -3555,3 +3555,23 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
   - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
+- **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: lib/historico.sh
+  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
+  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-nao-enviado
+  - prioridade: alta
+  - categoria: SW2
+- **M1062**, aberta: O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: ../iphone/common.sh (fora do logcls: o aplica_melhoria.py nao edita, so uma sessao Claude Code)
+  - evidencia: o push-game-ios.sh das 15:36 nao escreveu nenhuma linha. 'bash -c "set -euo pipefail; . ./common.sh; UDID=0000...; need_phone_wifi; echo depois"' sai com rc 1 e nenhuma saida. A linha 95 faz t=$(limite 30 xcrun devicectl ... | grep -i "Transport Type" | head -1): sem match, o pipe da 1 e o set -e para ali, antes do case que da 'the iPhone is not reachable'. A recompilacao levou 70 min, e o iPhone provavelmente estava bloqueado.
+  - mudanca: na linha 95, '|| true' depois do pipe, para o case dar a mensagem. Fazer o mesmo nas outras funcoes need_* que atribuem um pipe com grep. No codigo_ios_abi, antes do push, esperar o iPhone (desbloqueado e no Wi-Fi) com um aviso, como o pre-voo faz.
+  - origem: Claude Code (amarillo)
+  - chave: ios:need_phone_wifi-calado
+  - prioridade: alta
+  - categoria: iOS
