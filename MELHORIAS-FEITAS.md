@@ -3963,3 +3963,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: SW2
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:633-636. The new Switch 2 path recompiles the pack but never runs `push-game-ios.sh "$g" --code-only`, so the iPhone keeps the code from the old ABI. The other reviewer's defect is real. I checked it against the code: 1. **No push.** On line 644, the Switch 1 path sends the)
+- **M1037**, feita (commit fd248da, pelo pipeline): a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
+  - arquivo: snx-etapas.sh
+  - evidencia: snx-etapas.sh:323 chama sempre o melhorias-todas.sh. O melhorias-paralelo.sh (plano melhorias-3workers, 2026-11-13) nao tem chamada no menu. Na passada de 2026-11-13 22:21, as 83 tentativas rodaram uma por vez
+  - mudanca: em snx-etapas.sh:323, quando args tem "--categoria Script" e nao tem numeros (opcoes 1 e 2 de "Quais aplicar?"), chamar bash "$HERE/melhorias-paralelo.sh" (3 workers). Na opcao 1 ("5"), passar --cada=2. Quando a categoria e "Todas", rodar primeiro o melhorias-paralelo.sh para as Script, e depois o melhorias-todas.sh com cada uma das outras categorias que tem entradas abertas. iOS, MacOS e SW2 continuam uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos (opcao 3) continuam no melhorias-todas.sh. Mudar o info da linha 324 para o registro do paralelo
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "por padrao ele rode em paralelo o que puder")
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
+  - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: snx-etapas.sh:332 and snx-etapas.sh:336 pass `--categoria Script` to `melhorias-paralelo.sh`, but that script does not accept the flag. Its argument loop at melhorias-paralelo.sh:17-23 knows only `[1-5]`, `--cada=K` and `--so-prepara`. Any other argument goes to `*) echo "uso: ..."; exit 2`)

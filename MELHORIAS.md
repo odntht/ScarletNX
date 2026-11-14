@@ -3544,17 +3544,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:vm-faults:9a0507fa9
   - prioridade: alta
   - categoria: SW2
-- **M1037**, aberta: a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
-  - data: 2026-11-14
-  - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
-  - arquivo: snx-etapas.sh
-  - evidencia: snx-etapas.sh:323 chama sempre o melhorias-todas.sh. O melhorias-paralelo.sh (plano melhorias-3workers, 2026-11-13) nao tem chamada no menu. Na passada de 2026-11-13 22:21, as 83 tentativas rodaram uma por vez
-  - mudanca: em snx-etapas.sh:323, quando args tem "--categoria Script" e nao tem numeros (opcoes 1 e 2 de "Quais aplicar?"), chamar bash "$HERE/melhorias-paralelo.sh" (3 workers). Na opcao 1 ("5"), passar --cada=2. Quando a categoria e "Todas", rodar primeiro o melhorias-paralelo.sh para as Script, e depois o melhorias-todas.sh com cada uma das outras categorias que tem entradas abertas. iOS, MacOS e SW2 continuam uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos (opcao 3) continuam no melhorias-todas.sh. Mudar o info da linha 324 para o registro do paralelo
-  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "por padrao ele rode em paralelo o que puder")
-  - categoria: Script
-  - prioridade: alta
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
-  - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
 - **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
@@ -3575,3 +3564,40 @@ sai na proxima vez que ele marca uma.
   - chave: ios:need_phone_wifi-calado
   - prioridade: alta
   - categoria: iOS
+- **M1064**, aberta: Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
+  - data: 2026-11-14
+  - rodada: 2026-11-14_175705 (ios)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios-switch2/2026-11-14_175705/relatorio.md:4
+  - mudanca: Adicionar um temporizador (ex.: 300 s) que, ao expirar, checa periodicamente o game.log para a presença de falhas; se não houver, enviar um sinal de interrupção ao processo do jogo e registrar que a rodada terminou por ausência de falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abort a long‑running game execution early if, after a configurable tim
+  - categoria: Script
+- **M1065**, aberta: Se o histórico já contém um registro recente da mesma base com "no failure logged", pular todo o ciclo de execução da rodada para economizar tempo e recursos.
+  - data: 2026-11-14
+  - rodada: 2026-11-14_175705 (ios)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios-switch2/2026-11-14_175705/relatorio.md:8
+  - mudanca: Antes de iniciar a etapa 1, consultar o histórico (arquivo de histórico ou banco) por entradas da mesma base/commit que tenham a anotação "no failure logged" nos últimos X horas; se encontrado, marcar a rodada como concluída sem iniciar o jogo e registrar a razão no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o histórico já contém um registro recente da mesma base com "no fai
+  - categoria: Script
+- **M1066**, aberta: Reduzir a espera pré‑jogo (VPN, JIT, menu) quando já se sabe que a execução anterior não gerou falha, evitando perda de mais de 200 s de espera desnecessária.
+  - data: 2026-11-14
+  - rodada: 2026-11-14_175705 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios-switch2/2026-11-14_175705/relatorio.md:5
+  - mudanca: Implementar uma verificação rápida antes da espera que lê o último log da rodada anterior; se o resumo for "no failure logged", pular ou encurtar o arquivo de espera.txt, reduzindo o tempo de pré‑jogo e iniciando imediatamente a etapa de coleta de logs.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir a espera pré‑jogo (vpn, jit, menu) quando já se sabe que a exe
+  - categoria: Script
+- **M1063**, aberta: a passada do Switch 2 no Mac faz o rebase de switch2/aceitos (16 commits de 2026-11-02 a 11-05, da branch velha do Ounce) na sw2-macos nova, e nada aplica
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 16:37 (opcao 5, title-id-C)
+  - arquivo: etapas/auto.sh (rebase_alvo, linhas 72 a 88), lib/config.sh (ACEITOS_BRANCH)
+  - evidencia: rodadas-switch2/rebase-alvo.txt: 'rebase de switch2/aceitos na main 99fc15a1'. O primeiro commit, 83d85a5d4 '[nvn] Bring up an Ounce game on the NVN loader', da conflito em quase todos os arquivos. switch2/aceitos tem base d480c3709 (2026-11-02). A main reescreveu o codigo do Ounce, e a sw2-macos foi refeita sobre a main em 2026-11-10 (main + 5 commits). A passada parou com 'o rebase de switch2/aceitos nao aplicou na base'.
+  - mudanca: escolher uma das opcoes abaixo. Nenhuma mexe em codigo do ScarletNX.
+  - origem: Claude Code (amarillo)
+  - prioridade: alta
+  - categoria: SW2
+  - decisao: guardar switch2/aceitos como switch2/aceitos-antes-2026-11-14 e criar switch2/aceitos de novo na sw2-macos atual, vazia. Os patches velhos ficam so na branch guardada
