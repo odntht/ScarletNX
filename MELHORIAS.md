@@ -3386,3 +3386,12 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code raleigh
   - categoria: Script
   - prioridade: alta
+- **M1039**, aberta: o aplica_melhoria.py aceita uma opcao no lugar do caminho da lista, e cria a trava "--escolhe.lock" na pasta de onde rodou
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code geneva, revisao do logcls)
+  - arquivo: aplica_melhoria.py (a leitura de sys.argv, e as travas md + ".lock" nas linhas 497, 520, 592, 612, 672 e 718)
+  - evidencia: o arquivo vazio ~/snx-lab/logcls/--escolhe.lock, de 2026-11-13 09:57. Uma chamada sem o caminho da lista possivelmente deu "--escolhe" como md. Nenhum script do repo chama assim (melhorias-todas.sh:77 e testa-pipeline.sh sempre passam a lista), entao a chamada foi possivelmente manual ou de uma sessao
+  - mudanca: no inicio do main(), parar com "aplica_melhoria: <md> nao e um arquivo" quando md comeca com "-" ou nao e um arquivo que existe, antes de abrir a trava. Depois, apagar o --escolhe.lock
+  - origem: sessao Claude Code geneva (Fernando, 2026-11-14: "registra")
+  - categoria: Script
+  - prioridade: baixa
