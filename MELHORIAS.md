@@ -3413,3 +3413,180 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-lmstudio
   - categoria: Script
   - decisao: Instalar LM Studio e o plugin opencode‑lmstudio, depois benchmark automático contra Ollama; risco moderado de incompatibilidade, mas fornece dados de desempenho claros.
+- **M550**, aberta: usar o benchmark evanwtf/local-llm para escolher o modelo local do Mac de 36 GB
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json
+  - evidencia: github.com/evanwtf/local-llm. Benchmark de modelo + engine + harness, com o OpenCode como harness principal. A recomendacao do Mac e para 128 GB (qwen3.6:27b-coding-mxfp8, 24/24, 31 GB). Os numeros nao valem para outra maquina. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ler docs/howto.md e scripts/make_next.py --platform macos. Rodar o benchmark nos modelos que ja temos (gpt-oss:20b, qwen3.6:35b-a3b-coding), fora do horario e com a trava de memoria.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-local-llm
+  - categoria: Script
+  - decisao: Executar o benchmark automaticamente fora do horário, com trava de memória, usando scripts existentes; custo moderado de tempo, risco baixo de falha.
+- **M551**, aberta: usar o opencode-evals para testar mudancas no AGENTS.md e nas skills
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/AGENTS.md
+  - evidencia: github.com/joe-broadhead/opencode-evals. Avaliacoes deterministicas de skills, tools e plugins, com o veredito dado por codigo. Precisa de Node 22 e do OpenCode 2.2.3 a 2.2.5. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Conferir a versao do opencode instalado. Escrever 2 ou 3 casos para licoes que o modelo local ja errou, e rodar antes e depois de mudar o AGENTS.md.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-evals
+  - categoria: Script
+  - leitura (2026-11-07): o opencode instalado e o v2.2.0, e o opencode-evals pede 2.2.3 a 2.2.5. So roda depois de `opencode upgrade` (precisa de OK do Fernando). Sem upgrade, a entrada fica parada.
+  - leitura (2026-11-07, depois): o opencode foi para o v2.2.6, e o opencode-evals testa so 2.2.3 a 2.2.5. Pode funcionar, mas fora da faixa que ele confere.
+  - decisao: Solicitar aprovação ao Fernando e atualizar o OpenCode para a versão 2.2.3‑2.2.5, permitindo execução compatível dos testes opencode‑evals com risco mínimo de incompatibilidade.
+- **M553**, aberta: usar o downshift para compactar a saida longa de build e de teste
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, oc.py
+  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se ele compacta log de jogo ou so saida de teste e build. Medir os tokens de uma etapa com e sem ele.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-downshift
+  - categoria: Script
+  - decisao: Integrar o downshift ao pipeline, executar medições de tokens em builds e testes, custo baixo de implementação e risco limitado de regressão.
+- **M554**, aberta: usar o agentlens para ler as sessoes do opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.local/share/opencode/opencode.db
+  - evidencia: github.com/GravionLabs/agentlens (Rust). Le as sessoes locais do Claude Code e do OpenCode, e da o uso de skills e o custo em tokens. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se ele le o opencode.db da versao instalada. Comparar com a leitura a mao das sessoes que faco como mentor.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-agentlens
+  - categoria: Script
+  - decisao: Implementar script usando agentlens para ler opencode.db da versão instalada, automatizando comparação; custo baixo, risco de incompatibilidade de versão.
+- **M649**, aberta: testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollStore, SideStore, AltStore, LiveContainer), para ver se o toque no NSP volta para o app
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - arquivo: dist/apple/Frontend.swift (snx_apple_pick, o delegate Picker)
+  - evidencia: um jogador (main fe895b0, iPhone12,1, iOS 18.1) toca no NSP em dumps/ e o picker nao carrega nada. O banner do log diz "no embedded.mobileprovision in the bundle", com bundle e program em /var/containers/Bundle (sem host). O log estava abaixo do nivel 2, entao nao tem linhas picker:. Em 11-03 o mesmo sintoma era LiveContainer sem "Fix File Picker"
+  - mudanca: com Log level 2, instalar a mesma IPA por cada forma, abrir o picker de arquivo (Menu, Load) e o de pasta (Settings > App > Folders > Add Folder), e anotar para cada uma se o log da "picker: picked" ou "cancelled" ou nada. So o Fernando decide quando rodar (ele instala as ferramentas)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-picker-instaladores
+  - categoria: iOS
+  - decisao: Testar manualmente em sessão Claude Code, instalando a IPA em cada instalador e verificando o log; baixo custo, risco de erro humano moderado.
+- **M623**, aberta: Quando um teste novo falha com o patch, gravar isso como regressão do patch e não como IGUAL, porque o patch introduziu uma falha no teste.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_210005 (macos)
+  - arquivo: etapas/patch-teste.sh (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-07_210005/relatorio.md:31
+  - mudanca: Em etapas/patch-teste.sh:135-136 separar o caso FALHA/FALHA: escrever 'nota: o teste novo falha tambem sem o patch, entao nao prova nada' e nao 'FALHA COM O PATCH'. FALHA com patch e PASSA sem ele continua sendo a regressao.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um teste novo falha com o patch, gravar isso como regressão do 
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, etapas/patch-teste.sh:135-136 ja marca 'FALHA COM O PATCH' mas junta FALHA/PASSA e FALHA/FALHA, e veredito.py nao le o teste novo. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Corrija manualmente etapas/patch-teste.sh em uma sessão Claude Code, separando FALHA/FALHA e adicionando nota; risco baixo, esforço rápido.
+- **M629**, aberta: a documentacao ficou desatualizada: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - data: 2026-11-07
+  - rodada: nenhuma (aplica_melhoria.py, depois da M385)
+  - arquivo: README.md
+  - evidencia: commit 80ddbcb, da M385
+  - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M385:README.md
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, README.md:27 ainda esta velho (os criticos agora leem o plano final em gen_patch.py:100-119), mas o pipeline nunca edita .md, entao a entrada nao roda; a pessoa corrige a linha na mao (M686 cobre os comentarios velhos de arquivos que o pipe
+  - decisao: Editar o README manualmente em uma sessão Claude Code, corrigindo a linha 27; risco baixo e custo mínimo, evitando alterações automáticas no pipeline.
+- **M650**, aberta: a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M258)
+  - arquivo: README.md
+  - evidencia: commit 39b57a8, da M258
+  - mudanca: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX_FPS_RODADAS (default 3).
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M258:README.md
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, README.md:66 so cita SNX_FPS_ALVO; etapas/auto.sh:420-422 le fps-alvo/<id>-<alvo>.txt e a regra SNX_FPS_RODADAS (auto.sh:1268). Mas o arquivo e .md e o pipeline nunca edita .md (aplica_melhoria.py:88): fazer a mao numa sessao Claude Code. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
+  - decisao: Atualizar README.md programaticamente inserindo referência ao arquivo fps-alvo/<id>-<target>.txt e à regra SNX_FPS_RODADAS, usando script no pipeline; risco baixo, custo moderado.
+- **M834**, aberta: - **M834**, feita (commit cc53ea6 e teorias/resultados/sw2-shadows, por uma sessao do Claude Code): teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: (teste, sem codigo) settings do jogo title-id-C no Mac
+  - evidencia: rodadas-switch2/2026-11-11_135256/jogo.log:10 (shadows=0) e :204412 (945720 draws, 379341 skipped); render.c:4004-4024 pula de proposito os passes de profundidade num mapa de sombra com shadows=0
+  - mudanca: rodar o jogo 2 vezes no Mac (sessao nukualofa), 206 s com o roteiro, uma com shadows=0 e uma com shadows=1, e comparar a linha "vulkan: N draws, M skipped" e as capturas. Se os pulos caem para perto de 0 com shadows=1, eles sao esperados e a cena branca tem outra causa
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:decidir: teste a/b do game-B com shadows=1, para saber se o
+  - categoria: SW2
+  - prioridade: alta
+  - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
+- **M639**, aberta: A etapa 6b (write_probe.py) deve ter um limite de tempo total e nao repetir um modelo que ja deu timeout, porque ficou mais de 25 min sem saida.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: write_probe.py (antes: write_probe.py:238-256)
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err (4 modelos com "no answer in 300 s" na 1a tentativa, e a 2a tentativa pergunta a lista inteira de novo). O terminal deu "sem saida ha 25 min" as 10:06.
+  - mudanca: Tirar de "left" cada modelo que deu timeout, cota ou plano pago, antes da tentativa seguinte. So refazer a pergunta ao modelo que respondeu com um diff que falhou numa checagem. Dar um limite total (por exemplo 15 min) as 3 tentativas, como o oc.py faz com "left" em outros lugares.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 6b deve ter um limite de tempo total
+  - categoria: Script
+  - prioridade: alta
+  - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
+  - tentativas antes da decisao: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
+  - decisao: Atualizar write_probe.py para registrar modelos que deram timeout e encerrar após 15 min total, evitando novas tentativas; baixo custo de desenvolvimento, risco mínimo.
+- **M1013**, aberta: decidir: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, teste da captura Metal)
+  - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
+  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 1 run sem a camada (IPA de 21:18) passou do carregamento e da 1a cutscene (5-6 fps)
+  - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:metal-capture-layer-game-A
+  - categoria: iOS
+- **M1014**, aberta: decidir: o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No new frame for 15 seconds"
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/
+  - evidencia: 2 runs do game-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
+  - mudanca: descobrir se o despejo do aviso (ou o que roda junto) toca o pool de descritores de outra thread sem a trava. Repetir sem a camada para ver se o crash depende dela
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:mvk-descriptor-pool-after-hang-dump
+  - categoria: iOS
+- **M1015**, aberta: decidir: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: o detector de travamento do runtime (src/nx/runtime/)
+  - evidencia: run sem a camada: 1o frame 18,0 s, aviso em 33 s, 13,8 fps em 140 s. O RenderWorker estava em sdk+4bd9e0 com x1=x2=-1 (espera sem timeout). Um script ou pessoa le o aviso como travamento
+  - mudanca: ver o que o RenderWorker espera (tools/disasm.py em sdk+4bd9e0) e se o carregamento pode ser mais curto. Decidir se o aviso deve dizer que o jogo ainda pode estar carregando
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:game-A-ios-load-false-hang
+  - categoria: iOS
+- **M1016**, aberta: o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: ~/snx-lab/iphone/play-ios.sh (o passo do driver de UI, esquema Driver)
+  - evidencia: play-ios.sh game-A 90 deu no-frames: "Cannot test target Driver ... Missing test product", exit 70. O StikDebug ficou na tela Enable JIT sem toque, e o Fernando teve que tocar na mao
+  - mudanca: fazer o build-for-testing do Driver antes do test-without-building quando o produto de teste falta, e parar com uma mensagem clara (em vez de no-frames) quando o xcodebuild sai com 70
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:play-ios-driver-missing-test-product
+  - categoria: Script
+- **M1017**, aberta: o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: ~/snx-lab/iphone/logs-ios.sh, play-ios.sh
+  - evidencia: com renderdoc= preenchido, o runtime do iOS grava Documents/<stem>_capture[_N].gputrace (uma pasta). Hoje copiar e feito a mao com xcrun devicectl device copy from
+  - mudanca: para cada Documents/*.gputrace da listagem do devicectl, copiar a pasta com xcrun devicectl device copy from --domain-type appDataContainer --source Documents/<nome> para a pasta do run, e mostrar o caminho e o tamanho no resumo. Nunca mandar o bundle para fora da maquina (dados do jogo). Apagar no iPhone so depois da copia
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-pull-gputrace
+  - categoria: Script
+- **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
+  - categoria: Script
+  - decisao: Modificar etapas/patch‑teste.sh para detectar “no probe passed”, registrar status “SEM PROBES” e abortar o planejador; custo baixo, risco mínimo de regressão.
+- **M728**, aberta: Antes de aprovar um patch, o revisor deve compilar o código e recusar o patch se a compilação falhar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:18
+  - mudanca: Modificar review_patch.py para, após receber o patch, executar o processo de compilação (por exemplo, invoke `make` ou o script de build usado na pipeline). Se o comando de build retornar erro, registrar o erro e marcar o patch como PROBLEMA ao invés de OK. Assim o revisor só aceita patches que realmente compilam.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aprovar um patch, o revisor deve compilar o código e recusar 
+  - categoria: Script
+  - decisao: Implementar a modificação no review_patch.py para compilar automaticamente e rejeitar patches com erro; custo baixo, risco de falhas no script.
