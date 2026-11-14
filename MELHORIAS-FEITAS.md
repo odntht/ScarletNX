@@ -3856,3 +3856,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, etapas/auto.sh:190-196 descreve o nivel 2 como 'opencode e OpenRouter' e o nivel 3 sem dizer os 2 do Claude, mas lib/experimentos.sh:205 usa nemotron-ultra, kimi-k3 e qwen-3.8-max (auto.sh:758-759 ja esta certo); os numeros de linha da entr
+- **M682**, feita (commit 55b9b0e, pelo pipeline): comentarios velhos no gen_patch.py, validate_step.py e critic.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: gen_patch.py, validate_step.py, critic.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7 (linhas do commit f46b1ee)
+  - mudanca: Corrigir o comentario de gen_patch.py:13-18 (diz que so o filho direto morre, mas oc.py:215-221 usa start_new_session e killpg), confirmar validate_step.py:388-390 (as lentes rodam juntas, ja certo) e critic.py:230-232 (keep_alive 0 e os dois criticos grandes). Apagar o que ja esta certo da lista.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-682
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, gen_patch.py:17 diz 'shortcut: subprocess.run kills only its direct child' mas oc.py:215-221 ja usa grupo de processo; as linhas citadas na entrada (validate_step.py:133, critic.py:235) mudaram e a primeira ja esta certa.
