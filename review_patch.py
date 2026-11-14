@@ -64,7 +64,7 @@ context = "\n\n".join(context)[:14000]
 # (frame-time, nvn calls) change their text, and with them each line was new and hid the errors (2026-11-05). The
 # probes show in the end of the log. A line shows once for each shape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from oc import linhas_do_log, sem_jogo  # noqa: E402
+from oc import linhas_do_log, filtra_jogo  # noqa: E402
 _sem_tempo = lambda l: re.sub(r"\d+(\.\d+)?", "N", re.sub(r"^\s*\[\s*\d+\.\d+\]\s*", "", l))  # noqa: E731
 
 
@@ -88,8 +88,7 @@ if _depois:
                     "\n".join(_uma_vez(_depois, _a)) or "none",
                     "\n".join(_uma_vez(_antes, _d)) or "none",
                     "\n".join(linhas_do_log(os.path.join(run, "jogo-com-patch.log"), 0, 20)) or "none"))[:8000]
-    if os.environ.get("SNX_FILTRA_JOGO") == "1":
-        log_text = sem_jogo(log_text)
+    log_text = filtra_jogo(log_text)
 
 prompt = """You review one patch for ScarletNX, a static recompiler and runtime for Switch games, in C99.
 Another program made the patch to remove a warning or a failure. A test build passed, and the game ran 60 seconds

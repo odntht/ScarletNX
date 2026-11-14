@@ -454,6 +454,11 @@ def sem_jogo(text):
     return "\n".join(out)
 
 
+def filtra_jogo(text):
+    """sem_jogo(text) when SNX_FILTRA_JOGO is 1, else the text as it is. For review_patch.py and write_probe.py."""
+    return sem_jogo(text) if os.environ.get("SNX_FILTRA_JOGO") == "1" else text
+
+
 OPUS = "claude-opus-5-5"
 
 

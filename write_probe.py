@@ -19,7 +19,7 @@ import datetime, glob, json, os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
-from oc import ask, FREE, linhas_do_log, sem_jogo  # noqa: E402
+from oc import ask, FREE, linhas_do_log, filtra_jogo  # noqa: E402
 from repair_diff import repair  # noqa: E402
 
 
@@ -159,9 +159,7 @@ if FROM_PLAN and not HANG:
 
 # the log lines near the crash (Fernando, 2026-11-05): the crash report and the probes that ran tell the model what is
 # logged already and where the game stopped
-log_text = "\n".join(linhas_do_log(os.path.join(run, "jogo.log"), 40, 30))[:6000]
-if os.environ.get("SNX_FILTRA_JOGO") == "1":
-    log_text = sem_jogo(log_text)
+log_text = filtra_jogo("\n".join(linhas_do_log(os.path.join(run, "jogo.log"), 40, 30))[:6000])
 
 prompt = """You write one lab probe for ScarletNX, a static recompiler and runtime for Switch games, in C99.
 A lab probe is a patch of the runtime that only logs values for a person who looks for the cause of a game crash.
