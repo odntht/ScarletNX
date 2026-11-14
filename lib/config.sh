@@ -71,8 +71,7 @@ if [ -z "${SNX_COMMIT_BRANCH:-}" ] && [ -s "$HERE/branch-alvo-${TARGET:-ios}.con
 fi
 # os patches aceitos com o commit PENDENTE (o 1Password travado), um par .diff e .cmd por rodada, por branch
 PENDENTES=$HERE/pendentes/${ACEITOS_BRANCH//\//_}
-# pesado.sh (worcester, 2026-10-30): um trabalho pesado por vez no Mac (build, recompilacao, jogo no Mac), para todas
-# as passadas. MEU_LOCK e o lock desta passada, para outra_passada_ativa
+# pesado.sh (worcester, 2026-10-30): um trabalho pesado por vez no Mac (build, recompilacao, jogo no Mac). Desde 2026-11-05 cada alvo tem seu próprio lock, armazenado em MEU_LOCK.
 MEU_LOCK=$HERE/testes/.lock
 [ "${TARGET:-ios}" = ios ] && MEU_LOCK=$HERE/testes/.lock-ios
 # Fernando, 2026-11-05: cada alvo com as pastas e o lock dele, para o iOS, o simulador, o macOS e o Switch 2 rodarem
@@ -126,7 +125,7 @@ if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab
 fi
 . "$HERE/pesado.sh"
 SCAN_BIN=$SRC/build/macos/scarletnx
-TOOLS=$SRC   # tools/disasm.py and the scanner: always wt-main. SRC can become wt-acum (patches accepted before). The run of the base: base_rt
+TOOLS=$SRC   # tools/disasm.py and the scanner: usually wt‑main (the current source worktree). SRC may point to wt‑acum when using accepted patches. The run of the base: base_rt
 # BASE_DIFF: the patches that an earlier automatic round accepted. They go on top of the base in wt-test, so that
 # the next round starts from the code that already passed the game
 BASE_DIFF=${BASE_DIFF:-}
