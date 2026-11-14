@@ -26,9 +26,11 @@ def lines(path):
 
 
 # the system log: the kill and the app's end, each message one time (the same line comes from several processes)
+# the process name comes from SNX_PROC_NOME (livecontainer when the game runs in the LiveContainer), scarletnx by default
 seen, kill = set(), []
+proc = os.environ.get("SNX_PROC_NOME") or "scarletnx"
 for l in lines(os.path.join(d, "syslog.txt")):
-    if not re.search(r"scarletnx", l, re.I):
+    if not re.search(re.escape(proc), l, re.I):
         continue
     # the end of the app only: RunningBoard writes a state update of the app each second, with "termination" in it
     if not re.search(r"memorystatus|jetsam|killing|termination reported|exceeded|crashed|exited (with|due)", l, re.I):

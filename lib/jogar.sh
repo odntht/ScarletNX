@@ -746,7 +746,9 @@ sistema_da_run() {
             phone_get "Documents/logs/$f" "$dir/metrickit/$f" || :
         done
     phone_get Documents/logs/scarletnx-error.log "$dir/error.log" || :
-    SNX_SIMBOLOS=$RODADAS-simbolos python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
+    # SNX_PROC_NOME: the name of the game's process in the system log, the local nome of jogar_com_toques (scarletnx,
+    # or livecontainer when the game runs in the LiveContainer)
+    SNX_SIMBOLOS=$RODADAS-simbolos SNX_PROC_NOME=${nome:-scarletnx} python3 -I "$HERE/sistema_ios.py" "$dir" > "$dir/sistema.txt" 2> "$dir/sistema.err" || :
     [ -s "$dir/sistema.txt" ] && cat "$dir/sistema.txt" >> "$dir/game.log"
     return 0
 }
