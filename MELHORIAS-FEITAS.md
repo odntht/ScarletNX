@@ -3789,3 +3789,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, oc.py:500-501 fixa think False e num_predict 4096 sem format, e plan.py:749-762 repete o corpo do Ollama; as linhas da entrada (537-570) ja nao batem.
   - tentativas: 1 (a ultima: revisao: PROBLEM: oc.py:603-604. `em_cascata` now takes `think`, `format`, `num_predict` and `keep_alive`, but the request body still ignores all four, so the change does nothing for the entry. I read the working tree, and the other reviewer's finding holds: 1. **The new parameters have no effect.** `oc.py:6)
+- **M677**, feita (commit 147a6d1, pelo pipeline): plan.py e validate_step.py leem SNX_DICAS e SNX_REVISAO pelos helpers de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, plan.py, validate_step.py (antes: plan.py, validate_step.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Criar em oc.py um helper que le SNX_DICAS e SNX_REVISAO (as leituras estao em plan.py:520 e 710 e validate_step.py:148), e usar ele nos dois. Sem dependencia de outra entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-677
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, oc.py nao tem os helpers de M676 e as leituras estao em plan.py:520 e 710 e validate_step.py:148; validate_step.py le so SNX_REVISAO_ANTERIOR (linha 199), nao SNX_REVISAO.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 5 de 62 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria probes-switch2 revisor))

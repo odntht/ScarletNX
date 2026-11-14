@@ -211,3 +211,44 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: baixa
   - auditoria: 2026-11-10, O mesmo bloco de disco e de rodada esta em testar-macos.sh:68-93 e testar-simulador.sh:61-84, com fatores e pastas diferentes (4 contra 5, rodadas contra rodadas-sim); refatoracao de risco baixo, valor baixo. Decisao: fazer a mao.
   - tentativas: 2 (a ultima: o modelo precisa de: a run of testar-macos.sh and testar-simulador.sh after each helper moves to base_main.sh, so each try moves only roda_jo, M1032 aberta)
+- **M674**, aberta: decidir (2 tentativas): investigate.py e critic.py usam oc.em_cascata
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: investigate.py, critic.py, testa-pipeline.sh (antes: investigate.py, critic.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Hoje investigate.py:185-209 e critic.py:96-125,214-243 montam a cascata com JSON. Depende da entrada de oc.em_cascata da M392.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-674
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, investigate.py:197-225 e critic.py montam a cascata a mao, mas oc.em_cascata (oc.py:479) ainda nao aceita think, format, num_predict e keep_alive (a M673 segue aberta), entao depende dela.
+  - tentativas: 2 (a ultima: o modelo precisa de: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to c, M1034 aberta)
+- **M1034**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M674 possa ser feita: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M674)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M674 respondeu NEED: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local model fails ("fora 2"). oc.em_cascata calls oc.ask_claude in that case, so the expected line in testa-pipeline.sh must change together with critic.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M674 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M674
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao: Criar patch automático em aplica_melhoria.py que altera critic.py e testa-pipeline.sh simultaneamente, validar com testes; custo baixo de desenvolvimento, risco moderado de regressão.
+  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+- **M675**, aberta: decidir (2 tentativas): write_test.py e gen_patch.py usam oc.em_cascata
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Depende da M673 (oc.em_cascata com think, format, num_predict e keep_alive). Depois dela, write_test.py:90-110 e gen_patch.py:370-475 usam oc.em_cascata no lugar da cascata montada a mao.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-675
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
+  - tentativas: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
