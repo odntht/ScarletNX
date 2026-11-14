@@ -2850,3 +2850,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: baixa
   - auditoria: 2026-11-10, roda_jogo e disco_ok nao existem em base_main.sh (so aparecem em M671, ainda aberta), e o bloco do testar-iphone.sh esta nas linhas 79-96.
   - tentativas: 1 (a ultima: o modelo precisa de: M671 must be done first, so that base_main.sh defines roda_jogo and disco_ok. Today no .sh file in this folder defines t, M1033 aberta)
+- **M1057**, descartada: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
+  - data: 2026-11-14
+  - rodada: passada 2026-11-14 12:36 (opcao 6)
+  - arquivo: ../iphone/recompile-ios.sh
+  - evidencia: iphone/recompile-ios.sh:47 passa --name "$id" ao scarletnx -r. Em 2026-11-10 o logcls 42f0dd7 tirou o --name do recompila-mac.sh e do recompile-macos.sh, mas nao do recompile-ios.sh. O codigo_ios_abi chama o recompile-ios.sh, entao a recompilacao para o ABI novo falharia mesmo com a chamada certa.
+  - mudanca: fazer no recompile-ios.sh o mesmo que o 42f0dd7 fez no recompile-macos.sh. Conferir com um recompile do jogo title-id-C depois da correcao da M1056.
+  - origem: Claude Code (amarillo)
+  - chave: recompile-ios:--name
+  - prioridade: alta
+  - categoria: iOS
+  - motivo: o recompile-ios.sh ja passa o --name antes da pasta, depois de '--' (mudanca de 2026-11-13), e o driver novo aceita essa forma ('scarletnx -r -h' lista o --name). So o --name depois da pasta e recusado. A premissa veio da memoria de 2026-11-10, nao do script atual.

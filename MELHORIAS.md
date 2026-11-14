@@ -3483,6 +3483,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:_frame-time:9a0507fa9
   - prioridade: alta
   - categoria: SW2
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
 - **M1050**, aberta: Portar a probe fs-reads para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -3543,17 +3544,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:vm-faults:9a0507fa9
   - prioridade: alta
   - categoria: SW2
-- **M1057**, descartada: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
-  - data: 2026-11-14
-  - rodada: passada 2026-11-14 12:36 (opcao 6)
-  - arquivo: ../iphone/recompile-ios.sh
-  - evidencia: iphone/recompile-ios.sh:47 passa --name "$id" ao scarletnx -r. Em 2026-11-10 o logcls 42f0dd7 tirou o --name do recompila-mac.sh e do recompile-macos.sh, mas nao do recompile-ios.sh. O codigo_ios_abi chama o recompile-ios.sh, entao a recompilacao para o ABI novo falharia mesmo com a chamada certa.
-  - mudanca: fazer no recompile-ios.sh o mesmo que o 42f0dd7 fez no recompile-macos.sh. Conferir com um recompile do jogo title-id-C depois da correcao da M1056.
-  - origem: Claude Code (amarillo)
-  - chave: recompile-ios:--name
-  - prioridade: alta
-  - categoria: iOS
-  - motivo: o recompile-ios.sh ja passa o --name antes da pasta, depois de '--' (mudanca de 2026-11-13), e o driver novo aceita essa forma ('scarletnx -r -h' lista o --name). So o --name depois da pasta e recusado. A premissa veio da memoria de 2026-11-10, nao do script atual.
 - **M1037**, aberta: a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
   - data: 2026-11-14
   - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
@@ -3565,13 +3555,3 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
   - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
-- **M1058**, aberta: O codigo_ios_abi le o ABI do pack do indice da $TESTE quando o pack nao existe, e por isso nunca recompila o codigo de um jogo sem pack.
-  - data: 2026-11-14
-  - rodada: passada 2026-11-14 12:36 (opcao 6)
-  - arquivo: lib/historico.sh
-  - evidencia: sem $pack/built-from.txt, from fica vazio, e 'git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h"' vira 'git show ":src/..."'. Para o git, ':caminho' e o arquivo no indice, entao abi_pack sai igual ao abi_app (19 na wt-test-ios-switch2) e a funcao volta 0. Na passada de 2026-11-14 o Mac nao tinha pack de title-id-C, o iPhone tinha codigo do ABI 17, e o pre-voo parou. A M1056 so mudou o log: agora ele diria 'coincide' e continuaria sem recompilar.
-  - mudanca: em codigo_ios_abi, com from vazio ou sem $pack/${g}_code.snxobj, deixar abi_pack vazio, sem chamar git show, para que a funcao recompile e envie. Um teste no testa-pipeline.sh: sem pack, a funcao chama o recompile-ios.sh.
-  - origem: Claude Code (amarillo)
-  - chave: abi:ios:pack-ausente-le-indice
-  - prioridade: alta
-  - categoria: SW2
