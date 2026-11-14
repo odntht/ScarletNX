@@ -3896,3 +3896,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, ios_sem_jit.sh:31 imprime so as linhas 2 a 16 de um cabecalho que tem 20 linhas, e os outros dois comentarios nao foram conferidos linha a linha.
+- **M687**, feita (commit 1a2171b, pelo pipeline): codigo morto no jogar.sh e no classify.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, classify.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar local ui="" (lib/jogar.sh:606) e o bloco 'if [ -n "$ui" ]; ... fi' das linhas 810-812 (ui nunca recebe valor), apagar 'local mo' (lib/jogar.sh:244, sem uso) e os dois 'import os' dentro de log_of e run_seconds (classify.py:61 e 120, o os ja vem de classify.py:5).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-687
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/jogar.sh:606 declara ui e nenhuma linha o atribui, :244 declara mo sem uso, e classify.py:5 ja importa os; as linhas citadas (585, 788-791, 31, 232) mudaram.
