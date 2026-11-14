@@ -3395,3 +3395,30 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code geneva (Fernando, 2026-11-14: "registra")
   - categoria: Script
   - prioridade: baixa
+- **M1040**, aberta: uma entrada nova entra na lista sem conferir se outra ja pede a mesma mudanca, e duas fontes podem dar o mesmo ID
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
+  - arquivo: melhorias.py, porta_probes.py, decidir_sem_jogo.py
+  - evidencia: a revisao achou 21 DUPLICADA e 30 OBSOLETA em 350. 25 das 26 DUPLICADA tem origem "modelo ..." (gpt-oss-120b 23). same_idea (melhorias.py:72-81) so compara palavras (Jaccard 0.7, ou 0.4 com o mesmo campo arquivo), e o modelo escreve a mesma ideia com outras palavras. porta_probes.py, decidir_sem_jogo.py e aplica_melhoria.py (linha NEED, :504) escrevem entradas so com a chave, e cada um faz max(ids)+1 sem trava: M1004, M1005, M1006 e M1007 aparecem 2 vezes no MELHORIAS.md, com entradas diferentes
+  - mudanca: (1) melhorias.py: uma funcao so, adiciona(md, cands), que da o ID sob uma trava fcntl (testes/.melhorias-id.lock) e le MELHORIAS.md, MELHORIAS-DECIDIR.md, FEITAS e DESCARTADAS. (2) Antes de gravar, para cada candidata que same_idea nao barrou, mandar ao oc.em_cascata a candidata e as entradas (de todos os estados) que citam um arquivo igual, e perguntar "a mesma mudanca? responda o ID ou NONE". Com um ID, nao gravar, e somar a evidencia nova na entrada aberta com esse ID. (3) porta_probes.py e decidir_sem_jogo.py chamam melhorias.adiciona. A linha NEED do aplica_melhoria.py fica para o Fernando (o pipeline nao muda esse arquivo)
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "antes de adicionar uma nova verifique se ela ja nao existe na lista")
+  - categoria: Script
+  - prioridade: alta
+- **M1041**, aberta: o pipeline aplica uma entrada sem conferir antes se o codigo ja faz o que ela pede, ou se o codigo que ela cita mudou
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
+  - arquivo: confere_melhoria.py, melhorias-todas.sh
+  - evidencia: a revisao de 2026-11-14 deu 53 FEITA, 30 OBSOLETA e 21 DUPLICADA em 350 entradas abertas (30%). Cada uma custa de 2 a 10 min de modelo numa tentativa que nao muda nada, e um patch para codigo que mudou falha na revisao. Os revisores leram so o arquivo:linha da entrada, git log -S e o MELHORIAS.md, com ate 4 leituras por entrada
+  - mudanca: (1) confere_melhoria.py ID (novo): manda a entrada ao oc.em_cascata com as ferramentas Read, Grep e Glob na pasta (so o Opus as usa). Pergunta um veredito: VALE, FEITA (com arquivo:linha ou commit), OBSOLETA (o codigo citado nao existe mais) ou DUPLICADA (com o ID). Sai com a linha "confere: MNNN VEREDITO evidencia". (2) melhorias-todas.sh: antes de cada tentativa, rodar confere_melhoria.py na entrada do --escolhe. FEITA vira feita, OBSOLETA e DUPLICADA viram descartada, com a evidencia como motivo (arquiva_melhorias.py), e o laco segue para a proxima. Uma resposta sem veredito vale como VALE. (3) Gravar "  - conferida: DATA VEREDITO" na entrada, e nao conferir de novo uma entrada conferida nas ultimas 24 h
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "antes de rodar uma melhoria quero que verifique se nao esta obsoleta")
+  - categoria: Script
+  - prioridade: alta
+- **M1042**, aberta: o porta_probes_de nao porta as probes da main sem copia em probes/switch2, e uma delas quebrada faz o testa-pipeline falhar em todo patch
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh no main limpo de 12:14)
+  - arquivo: base_main.sh, porta_probes.py
+  - evidencia: no main sem patch, o caso probes-switch2 falha: "as da main falham na wt-switch2: _lab-type.patch _vkcaps.patch audio.patch jit-arena.patch mmap-fail.patch sync.patch" (testa-pipeline.sh:340-351). A wt-switch2 andou para 99fc15a1e. porta_probes.py TREE DIR so porta as probes de DIR (probes/switch2), e estas 6 ficam em probes/. O caso desfez a M667, a M675, a M677 e a M1037 por isso, e uma entrada que muda o porta_probes.py tambem cai nele
+  - mudanca: em porta_probes_de (base_main.sh:44), quando a pasta e probes/switch2, dar ao porta_probes.py tambem as probes de probes/*.patch (sem auto-*) que nao tem copia em probes/switch2 e nao aplicam com git apply --check --recount -C1 na arvore. O porte de cada uma vai para probes/switch2/ com o mesmo nome. Um conflito vira uma entrada, como hoje
+  - origem: sessao Claude Code raleigh
+  - categoria: Script
+  - prioridade: alta
