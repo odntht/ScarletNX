@@ -603,8 +603,14 @@ codigo_ios_abi() {
     local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
     from=$(cat "$pack/built-from.txt" 2>/dev/null)
-    abi_pack=$(git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h" 2>/dev/null |
-        sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
+    # If the pack does not exist or the code object is missing, treat the ABI as unknown
+    # (abi_pack empty) so the function will trigger a recompile.
+    if [ -z "$from" ] || [ ! -f "$pack/${g}_code.snxobj" ]; then
+        abi_pack=
+    else
+        abi_pack=$(git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h" 2>/dev/null |
+            sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
+    fi
     abi_app=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
 
     # Sempre registrar os ABIs no log, mesmo quando são iguais.
