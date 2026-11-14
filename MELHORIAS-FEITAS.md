@@ -3663,3 +3663,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, em ios_fps (lib/jogar.sh:~423-440) o backup usa ${remoto%%/*}, que e Library para o settings.ini e para o ini do jogo, entao o segundo backup do mesmo segundo apaga o primeiro, e a mensagem de ok junta Library Library Documents.
+- **M378**, feita (commit 9cda8f1, pelo pipeline): Depois de um kill -9 numa teoria save novo, o save do laboratorio fica escondido
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: etapas/teoria.sh (antes: etapas/teoria.sh, lib/menu.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#8
+  - mudanca: Em etapas/teoria.sh, junto das marcas TEO_*_MARCA no topo (linhas 9-15), definir teo_save_sv="${LAB_HOME:-$HOME/snx-lab/home}/Library/Application Support/scarletnx/save" e tirar a atribuicao da linha 312 (ou deixar igual).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-378
+  - categoria: MacOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/teoria.sh:312 so define teo_save_sv dentro de etapa_teoria, e pendencias() (lib/menu.sh:171) chama teo_restaura num shell novo depois do kill -9, onde a linha 118 pula por teo_save_sv vazio.
