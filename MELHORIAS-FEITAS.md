@@ -3922,3 +3922,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/experimentos.sh:55 declara cat sem uso e :71 redeclara v, mas etapas/medir.sh:162 (gpcs) e :178 (gid) sao usadas nas linhas seguintes, entao metade da entrada esta errada.
+- **M1056**, feita (commit 2347185, pelo pipeline): O codigo_ios_abi nao rodou na instalacao da base do Switch 2 no iOS, e o pre-voo parou porque o codigo do jogo no iPhone era de outro ABI.
+  - data: 2026-11-14
+  - rodada: passada 2026-11-14 12:36 (opcao 6)
+  - arquivo: lib/historico.sh
+  - evidencia: passada de 2026-11-14 12:36 (opcao 6, title-id-C): o app da base 9a0507fa9 e do SNX_ABI 19, o codigo no iPhone e do 17. A captura ~/snx-lab/iphone/runs/2026-11-14_130548-title-id-C/shots/002-39s.png mostra 'The recompiled code is from another ScarletNX version (ABI 17, where this one runs 19)'. rodadas-ios-switch2/base-instalada.txt nao tem nenhuma linha do codigo_ios_abi (historico.sh:602, chamada em :678). O Mac nao tem pack do jogo (packs-ios/title-id-C nao existe), entao abi_pack vazio devia dar o aviso e a recompilacao.
+  - mudanca: achar por que a chamada da linha 678 nao rodou, ou por que a funcao voltou 0 sem saida, e corrigir para que uma base com outro ABI sempre recompile e envie o codigo. Sem pack, a funcao trata o ABI como diferente. Uma linha no base-instalada.txt diz o ABI do pack e o do app, tambem quando sao iguais.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:codigo_ios_abi-sem-saida
+  - prioridade: alta
+  - categoria: SW2

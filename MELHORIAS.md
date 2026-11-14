@@ -3386,15 +3386,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code raleigh
   - categoria: Script
   - prioridade: alta
-- **M1039**, aberta: o aplica_melhoria.py aceita uma opcao no lugar do caminho da lista, e cria a trava "--escolhe.lock" na pasta de onde rodou
-  - data: 2026-11-14
-  - rodada: nenhuma (sessao Claude Code geneva, revisao do logcls)
-  - arquivo: aplica_melhoria.py (a leitura de sys.argv, e as travas md + ".lock" nas linhas 497, 520, 592, 612, 672 e 718)
-  - evidencia: o arquivo vazio ~/snx-lab/logcls/--escolhe.lock, de 2026-11-13 09:57. Uma chamada sem o caminho da lista possivelmente deu "--escolhe" como md. Nenhum script do repo chama assim (melhorias-todas.sh:77 e testa-pipeline.sh sempre passam a lista), entao a chamada foi possivelmente manual ou de uma sessao
-  - mudanca: no inicio do main(), parar com "aplica_melhoria: <md> nao e um arquivo" quando md comeca com "-" ou nao e um arquivo que existe, antes de abrir a trava. Depois, apagar o --escolhe.lock
-  - origem: sessao Claude Code geneva (Fernando, 2026-11-14: "registra")
-  - categoria: Script
-  - prioridade: baixa
 - **M1040**, aberta: uma entrada nova entra na lista sem conferir se outra ja pede a mesma mudanca, e duas fontes podem dar o mesmo ID
   - data: 2026-11-14
   - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
@@ -3552,16 +3543,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:vm-faults:9a0507fa9
   - prioridade: alta
   - categoria: SW2
-- **M1056**, aberta: O codigo_ios_abi nao rodou na instalacao da base do Switch 2 no iOS, e o pre-voo parou porque o codigo do jogo no iPhone era de outro ABI.
-  - data: 2026-11-14
-  - rodada: passada 2026-11-14 12:36 (opcao 6)
-  - arquivo: lib/historico.sh
-  - evidencia: passada de 2026-11-14 12:36 (opcao 6, title-id-C): o app da base 9a0507fa9 e do SNX_ABI 19, o codigo no iPhone e do 17. A captura ~/snx-lab/iphone/runs/2026-11-14_130548-title-id-C/shots/002-39s.png mostra 'The recompiled code is from another ScarletNX version (ABI 17, where this one runs 19)'. rodadas-ios-switch2/base-instalada.txt nao tem nenhuma linha do codigo_ios_abi (historico.sh:602, chamada em :678). O Mac nao tem pack do jogo (packs-ios/title-id-C nao existe), entao abi_pack vazio devia dar o aviso e a recompilacao.
-  - mudanca: achar por que a chamada da linha 678 nao rodou, ou por que a funcao voltou 0 sem saida, e corrigir para que uma base com outro ABI sempre recompile e envie o codigo. Sem pack, a funcao trata o ABI como diferente. Uma linha no base-instalada.txt diz o ABI do pack e o do app, tambem quando sao iguais.
-  - origem: Claude Code (amarillo)
-  - chave: abi:ios:codigo_ios_abi-sem-saida
-  - prioridade: alta
-  - categoria: SW2
 - **M1057**, aberta: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
   - data: 2026-11-14
   - rodada: passada 2026-11-14 12:36 (opcao 6)
@@ -3572,3 +3553,14 @@ sai na proxima vez que ele marca uma.
   - chave: recompile-ios:--name
   - prioridade: alta
   - categoria: iOS
+- **M1037**, aberta: a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
+  - arquivo: snx-etapas.sh
+  - evidencia: snx-etapas.sh:323 chama sempre o melhorias-todas.sh. O melhorias-paralelo.sh (plano melhorias-3workers, 2026-11-13) nao tem chamada no menu. Na passada de 2026-11-13 22:21, as 83 tentativas rodaram uma por vez
+  - mudanca: em snx-etapas.sh:323, quando args tem "--categoria Script" e nao tem numeros (opcoes 1 e 2 de "Quais aplicar?"), chamar bash "$HERE/melhorias-paralelo.sh" (3 workers). Na opcao 1 ("5"), passar --cada=2. Quando a categoria e "Todas", rodar primeiro o melhorias-paralelo.sh para as Script, e depois o melhorias-todas.sh com cada uma das outras categorias que tem entradas abertas. iOS, MacOS e SW2 continuam uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos (opcao 3) continuam no melhorias-todas.sh. Mudar o info da linha 324 para o registro do paralelo
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "por padrao ele rode em paralelo o que puder")
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
+  - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
