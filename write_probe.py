@@ -178,6 +178,7 @@ Rules:
 - Log each value with LOG("probe: ...\\n", ...), with a name that tells what it is.
 - Read game memory only after mem_query says that it is mapped and readable.
 - Do not log a value that a probe below already logs.
+- Log always the rare events (failure, limit 0, hypothesis cases) and only 1 in N of the rest, with a counter beside; never a fixed line limit that fills in the first seconds.
 
 The probes that already run for this crash:
 %s
