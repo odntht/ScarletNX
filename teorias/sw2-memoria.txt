@@ -6,4 +6,4 @@ variantes: memory_fit_mode=1 | memory_fit_mode=0
 segundos: 120
 corridas: 3
 sinal: nvn: the first texture of format|shaders found|\[undeclared\]
-base: sw2
+base: sw2-macos

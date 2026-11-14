@@ -8,4 +8,4 @@ variantes: log=1 | log=2
 segundos: 240
 corridas: 3
 sinal: resources: footprint
-base: sw2
+base: sw2-ios

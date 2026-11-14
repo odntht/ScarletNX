@@ -1,3 +1,4 @@
+arquivada: 2026-11-14, M1059. A teoria testava uma causa do loading parado do game-B, que o fix do hwopus resolveu em 2026-11-09 (o jogo chega ao menu de idioma). A base sw2 nao existe mais.
 # Switch 2 lead (survey 2026-11-06, cancun): Eglantine adae763 and bb5be44 fixed the game-B stop on the Ditto load
 # screen. The game sizes its audio memory from the hwopus GetWorkBufferSize replies. Too large a reply and the load
 # never ends. Ours is 0x10000 for each decoder, Eden's about 0x55bc (mono) and 0x7f7c (stereo) at 48 kHz.
