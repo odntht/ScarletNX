@@ -3629,3 +3629,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, rodar a etapa 1 de $SRC (wt-acum) nao funciona: so wt-main, wt-macos e wt-test tem build/macos (base_main.sh:27, jogo.sh:79, patch-teste.sh:208) e jogar_local usa RAIZ/build/macos/scarletnx (lib/jogar.sh:13); a diferenca real exige decisao 
   - decisao: Modificar pipeline para usar wt-main, wt-macos e wt-test que já têm build/macos, evitando falha do wt-acum; custo baixo, risco mínimo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:255 (e 264, 267). No Mac, `jogar_local "$gid" 60 "$SRC"` roda `$SRC/build/macos/scarletnx`. Quando a passada tem patches aceitos, `$SRC` é a wt-acum, e nenhum script compila o macOS nela. Resultado: a cópia do runtime falha, aparece "auto: o jogo nao rodou no Mac." e a etapa)
+- **M342**, feita (commit 8961516, pelo pipeline): Um experimento cujo ini nao volta para a sequencia, e a rodada segue com a chave no ini
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#10
+  - mudanca: Em lib/experimentos.sh, em experimentos_da_falha: trocar o return 0 da linha ~63 (exp_restaura falhou antes do laco) por return 1, e o break depois do exp_restaura que falha no fim de cada experimento (~linha 144) por return 1. Em etapas/auto.sh:460, depois de experimentos_da_falha, se o rc for 1 escrever rel PAROU: o ini do jogo no iPhone nao voltou ao de antes e exit 1.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-342
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/experimentos.sh:63 e a falha do exp_restaura no laco so fazem rel/break e a funcao devolve 0, e etapas/auto.sh:460 chama experimentos_da_falha sem olhar o rc, entao a rodada segue com a chave do experimento no ini.
