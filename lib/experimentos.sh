@@ -59,13 +59,13 @@ experimentos_da_falha() {
     tb=$(t_falha "$RUN/jogo.log")
     secs=60
     [ "$TARGET" = ios ] && secs=$(secs_do_teste "$RUN/jogo.log")
-    if [ "$TARGET" = ios ]; then
-        exp_restaura || { rel "3e. experimentos: PAROU, o ini de um experimento de antes nao voltou ao iPhone ($RODADAS/.exp-ini)"; return 0; }
-        if [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
-            rel "3e. experimentos: o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca')): ficam para a rodada que comeca com o app da base"
-            return 0
+            if [ "$TARGET" = ios ]; then
+            exp_restaura || { rel "3e. experimentos: PAROU, o ini de um experimento de antes nao voltou ao iPhone ($RODADAS/.exp-ini)"; return 1; }
+            if [ "$(cat "$RODADAS/.app-ios" 2>/dev/null)" != base ]; then
+                rel "3e. experimentos: o app do iPhone nao e o da base ($(cat "$RODADAS/.app-ios" 2>/dev/null || echo 'sem marca')): ficam para a rodada que comeca com o app da base"
+                return 0
+            fi
         fi
-    fi
     # e os tentativas.txt das rodadas de antes do mesmo jogo e plataforma: uma rodada que parou no meio nao chega ao
     # diario (diario_junta), e o resolution=0.5 rodou de novo com o mesmo IGUAL (2026-11-02_202808/tentativas.txt:24)
     local velhas="" v
@@ -119,7 +119,7 @@ experimentos_da_falha() {
             cp "$tmp/novo" "$RUN/experimento-$chave.ini"   # para as runs a mais de um MUDOU por tempo (repete_tarde)
             rm -rf "$tmp"
             jogar_com_toques "$gid" "$secs"; rc=$?
-            exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; break; }
+            exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; return 1; }
             dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
         else
             jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"; rc=0   # a idade do log decide, como na etapa 10

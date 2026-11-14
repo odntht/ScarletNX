@@ -523,6 +523,11 @@ PY
         if [ "$obj" = falha ] && [ -s "$HERE/experimentos/$cat.txt" ]; then
             painel 3 "os experimentos de ini de experimentos/$cat.txt, uma execucao do jogo sem patch para cada chave"
             experimentos_da_falha "$cat" "$gid"
+            rc=$?
+            if [ $rc -eq 1 ]; then
+                rel "PAROU: o ini do jogo no iPhone nao voltou ao de antes"
+                exit 1
+            fi
         fi
         # a rodada de feature (2026-11-03): uma morte por memoria que os experimentos e um nivel de geradores nao mudaram
         # precisa de mais memoria livre, e um patch pequeno nao da isso. Uma feature de features/<categoria>.txt toma o
