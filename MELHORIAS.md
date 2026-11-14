@@ -3529,7 +3529,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, teste da captura Metal)
   - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
-  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 1 run sem a camada (IPA de 21:18) passou do carregamento e da 1a cutscene (5-6 fps)
+  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 2 runs sem a camada (IPA de 21:18) passaram do carregamento e da 1a cutscene (5-6 fps). O 2o tinha renderdoc=snx, mas a camada nao ligou (ver M1018)
   - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:metal-capture-layer-game-A
@@ -3570,6 +3570,15 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-pull-gputrace
   - categoria: Script
+- **M1018**, aberta: testar depois: ligar a camada de captura Metal no iPhone desde o inicio do app, porque o setenv no vk_renderdoc_load chega tarde
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, teste da captura Metal)
+  - arquivo: src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS), src/nx/gpu/vk/capture_metal.m, dist/apple/Info-iOS.plist, docs/hosts/apple.md (What is missing)
+  - evidencia: run do game-A com renderdoc=snx e renderdoc_frames=3: o gatilho disparou no present 3 e falhou em 0 s com "Metal capture wrote no file: no capture to a file (Metal made a device before MTL_CAPTURE_ENABLED was set)". O launcher cria o device Metal antes do jogo, e o Metal le a variavel so nesse momento. O jogo continuou rodando
+  - mudanca: opcao 1 (~20 min): SNX_IOS_METAL_CAPTURE=ON no CMake poe MetalCaptureEnabled no plist so da IPA do lab, e o codigo para de fazer setenv. Opcao 2 (1 h ou mais): setenv no main do app antes do SDL, por um setting global do launcher, que vale depois de reiniciar o app. Testar primeiro num jogo leve (game-F ou AC), porque com a camada o game-A fechou no carregamento 3 de 3 vezes (M1013). Depois puxar o .gputrace (M1017)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-metal-capture-layer-from-start
+  - categoria: iOS
 - **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
@@ -3590,3 +3599,144 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:antes de aprovar um patch, o revisor deve compilar o código e recusar 
   - categoria: Script
   - decisao: Implementar a modificação no review_patch.py para compilar automaticamente e rejeitar patches com erro; custo baixo, risco de falhas no script.
+- **M729**, aberta: Quando o teste novo não compila, capturar e anexar o log de erro de compilação ao relatório para diagnóstico.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:20
+  - mudanca: Atualizar etapas/patch-teste.sh para, ao detectar falha de compilação, ler o conteúdo do arquivo de log indicado (teste-novo-build.txt) e incluir esse texto completo no relatório da rodada (por exemplo, em uma seção "compilation_error"). Isso permite que analistas vejam o motivo exato da falha sem precisar abrir arquivos externos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, capturar e anexar o log de erro de co
+  - categoria: Script
+  - decisao: Atualizar patch-teste.sh para ler teste‑novo‑build.txt e inserir seu conteúdo no relatório; esforço moderado, risco baixo de quebrar fluxo.
+- **M744**, aberta: O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
+  - categoria: Script
+  - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
+- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
+  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+  - categoria: Script
+  - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
+- **M753**, aberta: Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+  - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+- **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
+  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
+  - categoria: Script
+  - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
+- **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
+  - categoria: Script
+  - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
+- **M842**, aberta: Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:23
+  - mudanca: Modificar review_patch.py para capturar a mensagem completa de objeção do revisor (campo "PROBLEMA") e incluí‑la integralmente no relatório da rodada, garantindo que nenhum trecho seja cortado ou perdido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
+  - categoria: Script
+  - decisao: Alterar review_patch.py para ler o campo PROBLEMA inteiro e gravá‑lo no relatório, testando localmente; custo de desenvolvimento baixo e risco mínimo.
+- **M867**, aberta: Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:22
+  - mudanca: Modificar testa-pipeline.sh para parsear a saída de cada chamada de gerador, extrair o modelo usado, a contagem de linhas adicionadas/removidas no diff e o tamanho do prompt (tokens), armazenar esses dados em um arquivo de log e gerar na linha PROXIMA um resumo como "qwen3.8 (15 linhas, 12352 tokens), gpt-oss (0 linhas, 12695 tokens)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente para cada gerador o nome do modelo, número de
+  - categoria: Script
+  - decisao: Implementar parsing direto no script Bash usando awk/grep para extrair modelo, linhas diff e tokens, gravando em log e imprimindo resumo; baixo custo e risco.
+- **M875**, aberta: O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor diz não ter visto, porque a objeção saiu da falta do plat_ww_scan e o 7c voltou sem patch revisto.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:24
+  - mudanca: Mandar ao revisor o corpo das funções chamadas nas linhas que o diff muda, encontradas por grep em src/. Quando a objeção contém 'Without seeing <nome>', buscar a definição desse nome, revisar de novo uma vez com ela e passá-la também ao prompt do 7c.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv e a reescrita Nc devem receber o código das funções que o
+  - categoria: Script
+  - decisao: Automatizar review_patch.py para extrair, via grep/AST, funções alteradas e incluí‑las no prompt do revisor 7v e na reescrita 7c; risco baixo, custo desenvolvimento moderado.
+- **M897**, aberta: O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:27
+  - mudanca: No modo simples, incluir no prompt do revisor a hipótese e os passos do plano e uma linha dizendo que o plano é de diagnóstico e que LOG e contadores são o objetivo do patch. Pedir que a recusa cite o passo do plano que o diff não cumpre.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
+  - categoria: Script
+  - decisao: Atualizar review_patch.py para inserir hipótese, passos e linha “plano diagnóstico” no prompt, testando rapidamente; custo baixo, risco mínimo de quebra.
+- **M916**, aberta: O revisor do patch revisto (7c) deve receber as objeções da primeira revisão e julgar só se elas foram resolvidas e se as linhas mudadas pelo 7c estão certas, sem levantar objeções novas sobre trechos que já estavam no patch e não foram contestados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:25
+  - mudanca: Quando a revisão for de um patch revisto, incluir no prompt o texto das objeções do primeiro 7v e o diff entre o patch original e o revisto, e pedir ao revisor que responda objeção por objeção se foi resolvida. Uma objeção nova só pode vetar o patch se tocar nas linhas que o 7c mudou ou se for um erro de compilação ou de correção; caso contrário vai como nota e o patch segue para o teste.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
+  - categoria: Script
+  - decisao: Automatizar o review_patch.py para inserir objeções, diff e validar respostas por linha; custo de desenvolvimento moderado, risco baixo de regressão.
+- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, veredito.py
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisao: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
+- **M977**, aberta: rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0
+  - data: 2026-11-13
+  - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
+  - arquivo: noite.sh, oc.py (em_cascata, num_ctx=32768), critic.py (num_ctx 16384), classify.py (num_ctx 8192), servico do Ollama
+  - evidencia: o video usa o mesmo modelo (Qwen3.8-27B-Q4_K_M) com 128K de contexto e KV cache q8_0 em 21,3 GB, e ele quebra 2 binarios sem simbolos (github.com/network-tocoder/Local-AI-Reverse-Engineering-Qwen-27B-Hermes-REA). Na noite de 2026-11-12 o qwen3.8:27b nao rodou nenhuma vez: pico de 21,9 a 22,6 GB contra o limite de 19 GB (MELHORIAS.md, evidencia de 2026-11-12, testes/melhorias/2026-11-12_200437-M701.log).
+  - mudanca: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando: ele pede o teste depois
+  - chave: sessao:noite-qwen38-local-128k
+  - categoria: Script
+  - decisao: Ajustar SNX_LOCAL_PRIMEIRO=1, aumentar num_ctx para 65536/131072, definir OLLAMA_KV_CACHE_TYPE=q8_0 e FLASH_ATTENTION=1, medir pico; baixo risco e custo.
+- **M978**, aberta: o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
+  - data: 2026-11-13
+  - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
+  - arquivo: investigate.py, tools/disasm.py
+  - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
+  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
+  - chave: sessao:investigador-ghidra-decompilado
+  - categoria: Script
+  - decisao: Instalar Ghidra 12.1.4 e JDK 21, rodar decompilação headless e validar StandardAllocator::Initialize; custo moderado de configuração, risco baixo após aprovação do Fernando.
