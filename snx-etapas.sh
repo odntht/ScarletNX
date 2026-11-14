@@ -301,7 +301,7 @@ plataforma() {
             else
                 ops_m=("Todas as $nc, $ordem")
             fi
-            local volta=""
+            local volta="" escolhidos=""
             while true; do
                 menu "Quais aplicar?" "${ops_m[@]}" "Escolher os numeros (M150 M151 ...)" "Voltar"
                 [ ${#ops_m[@]} -eq 1 ] && [ "$ESCOLHA" -ge 2 ] 2>/dev/null && ESCOLHA=$((ESCOLHA + 1))
@@ -310,7 +310,7 @@ plataforma() {
                 2) break ;;
                 3) pergunta "Numeros das entradas, separados por espaco (M150 M151)" || continue
                    # shellcheck disable=SC2206
-                   args=($REPLY); [ ${#args[@]} -gt 0 ] && break ;;
+                   args=($REPLY); [ ${#args[@]} -gt 0 ] && { escolhidos=1; break; } ;;
                 *) volta=1; break ;;
                 esac
             done
@@ -320,8 +320,25 @@ plataforma() {
             # o Ollama no ar antes da primeira entrada, como a etapa 3 e o modo automatico (etapas/auto.sh:16). Sem ele, a
             # rodada segue: os modelos online e o Opus ainda servem. O sair() para o ollama serve que este script ligou
             precisa_ollama || aviso "Sigo sem o modelo local: os modelos online e o Opus ainda servem."
-            bash "$HERE/melhorias-todas.sh" ${args[@]+"${args[@]}"}
-            info "O registro de cada uma: $HERE/melhorias-todas.log"
+            # Fernando, 2026-11-14: as Script com 3 workers (melhorias-paralelo.sh, plano melhorias-3workers). iOS, MacOS e
+            # SW2 seguem uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos seguem no melhorias-todas.sh
+            local m_cada=() k m_log=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}/wN/melhorias-todas.log
+            case " ${args[*]-} " in *" 5 "*) m_cada=(--cada=2) ;; esac
+            if [ -z "$escolhidos" ] && [ "${args[1]:-}" = Script ]; then
+                bash "$HERE/melhorias-paralelo.sh" ${m_cada[@]+"${m_cada[@]}"}
+                info "O registro de cada worker: $m_log"
+            elif [ -z "$escolhidos" ] && [ "${args[0]:-}" != --categoria ]; then
+                # Todas: primeiro as Script com os workers, depois cada outra categoria com entradas abertas, uma por vez
+                [ "${nums[0]}" -gt 0 ] && bash "$HERE/melhorias-paralelo.sh" ${m_cada[@]+"${m_cada[@]}"}
+                for k in "${!cats[@]}"; do
+                    [ "$k" -gt 0 ] && [ "${nums[$k]}" -gt 0 ] || continue
+                    bash "$HERE/melhorias-todas.sh" --categoria "${cats[$k]}" ${args[@]+"${args[@]}"}
+                done
+                info "O registro das Script: $m_log. O das outras: $HERE/melhorias-todas.log"
+            else
+                bash "$HERE/melhorias-todas.sh" ${args[@]+"${args[@]}"}
+                info "O registro de cada uma: $HERE/melhorias-todas.log"
+            fi
             pausa; continue
         fi
         # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
