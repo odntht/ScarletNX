@@ -358,6 +358,13 @@ def main():
             try:
                 text, s = ask(model, scan)
                 answer = json.loads(text)
+                # If the model answered GPU_OOM but there is no OOM line in the scan or log,
+                # keep the original GPU_OOM classification as a hint (category_model)
+                # and reclassify the failure as GUEST_CRASH with a specific rule.
+                if answer.get('category') == 'GPU_OOM' and rule_gpu_oom(scan, path) is None:
+                    answer['category_model'] = 'GPU_OOM'
+                    answer['category'] = 'GUEST_CRASH'
+                    answer['rule'] = 'GPU_OOM sem linha de falha de alocacao'
             except Exception:  # a small model sometimes breaks the JSON (or Ollama answers 500): ask one more time
                 try:
                     text, s = ask(model, scan, 0.4)
