@@ -322,7 +322,6 @@ jogar_mac() {
     # os modelos do Ollama saem da memoria antes do jogo: eles ocupam de 12 a 24 GB da memoria unificada, e o
     # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
     # LimitReached no game-A). O jogo roda com a memoria de um uso normal. O Ollama carrega de novo quando precisa
-    local mo
     # o fps quer o Mac livre (Q1 do plano explora-60fps): sem outro build nem recompile, e sem os modelos locais
     [ -n "$fpsrun" ] && wait_machine_free
     antes_de_pesar "o jogo"
@@ -823,7 +822,7 @@ jogar_com_toques() {
     logsink_put
     # ta: a hora do launch do app, a base do duracao.txt. O t0 vem depois dos toques (ate 120 s do menu), e a folga da
     # morte saia negativa: um log de 72 s numa espera de 41 s (2026-11-03)
-    local ui="" ta
+    local ta
     ta=$(date +%s)
     if [ -n "$mao" ]; then
         # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
@@ -1077,10 +1076,7 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
         fi
         : > "$dir/game.log"; rm -f "$dir/parado.txt"; fim=no-log
     fi
-    if [ -n "$ui" ]; then
-        kill "$ui" 2>/dev/null || :
-        wait "$ui" 2>/dev/null || :   # sem a mensagem "Terminated" do bash
-    fi
+
     [ -s "$dir/game.log" ] || fim=no-log
     # os erros do MoltenVK vao para o log do console do app (Documents/logs/scarletnx-console-<dia>.log), nao para o do
     # jogo. Em 2026-11-02 o "VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory() ... 134217728 bytes" antes dos crashes do

@@ -59,7 +59,6 @@ OOM = re.compile(r"VK_ERROR_OUT_OF_DEVICE_MEMORY|probe: oom\b|vulkan: out of mem
 
 def log_of(scan_path):
     """The game log next to a summary: RUN/scan.json -> RUN/jogo.log, X.scan.json -> X.log."""
-    import os
     d, b = os.path.split(scan_path)
     for name in (["jogo.log"] if b == "scan.json" else []) + ([b[:-len(".scan.json")] + ".log"] if b.endswith(".scan.json") else []):
         if os.path.exists(os.path.join(d, name)):
@@ -120,7 +119,6 @@ def run_seconds(log_path, run_dir=None):
     """(seconds, how) of the run that wrote the log, or (None, None). duracao.txt (the wait of the run, which
     jogar_com_toques and ios_sem_jit_hints.sh write) beside the log, in run_dir or in the run folder that fonte.txt
     beside the log names. Else an estimate from that run folder: the last write of its game.log minus its birth."""
-    import os
     d = os.path.dirname(os.path.abspath(log_path))
     runs = [run_dir] if run_dir else []
     fonte = os.path.join(d, "fonte.txt")
