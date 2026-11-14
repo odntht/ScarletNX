@@ -3561,3 +3561,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - parte: 1 de 2, junto com M1011
   - chave: M967:parte1
   - tentativas: 1 (a ultima: revisao: PROBLEM: `probes/vma-heaps.patch:21` changes the probe line text from `VMA blocks` to `devmem blocks`, but `memoria.py:24` still only matches `VMA blocks`, so the pipeline stops reading the per-second memory line. **What this breaks** - The new probe prints `probe: heap 0 usage U MiB of B, devmem bl)
+- **M1011**, feita (commit 3fe2f8b, pelo pipeline): probes de diagnostico (sempre ligadas) aplicam com -C1 na main de 11-13 e quebram a build: usam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo alocador proprio (devmem) (parte 2 de 2 da M967)
+  - data: 2026-11-13
+  - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
+  - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver game-A-mem-variants/run.sh
+  - categoria: Script
+  - prioridade: alta
+  - arquivo: lib/jogar.sh, etapas/medir.sh
+  - mudanca: fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base (a mudanca toda da M967: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727))
+  - parte: 2 de 2, junto com M1010
+  - chave: M967:parte2
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/medir.sh:7` (`applied=1`, lido nas linhas 9 e 13). `aplica_lab` nunca declara `local applied`, então o valor fica de uma chamada pra outra. A partir da 2ª chamada, uma probe que não aplica é tratada como aplicada. Conferi nos arquivos. O defeito apontado pelo outro revisor é real. *)
