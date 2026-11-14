@@ -3537,3 +3537,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: decidir.py:138-142. `auto()` chooses approach 1 for entries whose motive is "toca <GATE file>", and the entry says these entries must stay out of auto mode. The new test asserts this wrong behavior at decidir.py:177-182. **What happens:** - The test entry M004 is `decidir (toca veredito.py))
+- **M639**, feita (commit 2fc0064, pelo pipeline): A etapa 6b (write_probe.py) deve ter um limite de tempo total e nao repetir um modelo que ja deu timeout, porque ficou mais de 25 min sem saida.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_094029 (macos)
+  - arquivo: write_probe.py (antes: write_probe.py:238-256)
+  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err (4 modelos com "no answer in 300 s" na 1a tentativa, e a 2a tentativa pergunta a lista inteira de novo). O terminal deu "sem saida ha 25 min" as 10:06.
+  - mudanca: Tirar de "left" cada modelo que deu timeout, cota ou plano pago, antes da tentativa seguinte. So refazer a pergunta ao modelo que respondeu com um diff que falhou numa checagem. Dar um limite total (por exemplo 15 min) as 3 tentativas, como o oc.py faz com "left" em outros lugares.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 6b deve ter um limite de tempo total
+  - categoria: Script
+  - prioridade: alta
+  - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
+  - tentativas antes da decisao: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
+  - decisao: Atualizar write_probe.py para registrar modelos que deram timeout e encerrar após 15 min total, evitando novas tentativas; baixo custo de desenvolvimento, risco mínimo.

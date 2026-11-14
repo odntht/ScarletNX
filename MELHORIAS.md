@@ -3512,46 +3512,6 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - prioridade: alta
   - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
-- **M639**, aberta: A etapa 6b (write_probe.py) deve ter um limite de tempo total e nao repetir um modelo que ja deu timeout, porque ficou mais de 25 min sem saida.
-  - data: 2026-11-09
-  - rodada: 2026-11-09_094029 (macos)
-  - arquivo: write_probe.py (antes: write_probe.py:238-256)
-  - evidencia: rodadas-switch2/2026-11-09_094029/probe-auto.err (4 modelos com "no answer in 300 s" na 1a tentativa, e a 2a tentativa pergunta a lista inteira de novo). O terminal deu "sem saida ha 25 min" as 10:06.
-  - mudanca: Tirar de "left" cada modelo que deu timeout, cota ou plano pago, antes da tentativa seguinte. So refazer a pergunta ao modelo que respondeu com um diff que falhou numa checagem. Dar um limite total (por exemplo 15 min) as 3 tentativas, como o oc.py faz com "left" em outros lugares.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:a etapa 6b deve ter um limite de tempo total
-  - categoria: Script
-  - prioridade: alta
-  - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
-  - tentativas antes da decisao: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
-  - decisao: Atualizar write_probe.py para registrar modelos que deram timeout e encerrar após 15 min total, evitando novas tentativas; baixo custo de desenvolvimento, risco mínimo.
-- **M1013**, aberta: decidir: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore, teste da captura Metal)
-  - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
-  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 2 runs sem a camada (IPA de 21:18) passaram do carregamento e da 1a cutscene (5-6 fps). O 2o tinha renderdoc=snx, mas a camada nao ligou (ver M1018)
-  - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:metal-capture-layer-game-A
-  - categoria: iOS
-- **M1014**, aberta: decidir: o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No new frame for 15 seconds"
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/
-  - evidencia: 2 runs do game-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
-  - mudanca: descobrir se o despejo do aviso (ou o que roda junto) toca o pool de descritores de outra thread sem a trava. Repetir sem a camada para ver se o crash depende dela
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:mvk-descriptor-pool-after-hang-dump
-  - categoria: iOS
-- **M1015**, aberta: decidir: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: o detector de travamento do runtime (src/nx/runtime/)
-  - evidencia: run sem a camada: 1o frame 18,0 s, aviso em 33 s, 13,8 fps em 140 s. O RenderWorker estava em sdk+4bd9e0 com x1=x2=-1 (espera sem timeout). Um script ou pessoa le o aviso como travamento
-  - mudanca: ver o que o RenderWorker espera (tools/disasm.py em sdk+4bd9e0) e se o carregamento pode ser mais curto. Decidir se o aviso deve dizer que o jogo ainda pode estar carregando
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:game-A-ios-load-false-hang
-  - categoria: iOS
 - **M1016**, aberta: o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -3740,3 +3700,63 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:investigador-ghidra-decompilado
   - categoria: Script
   - decisao: Instalar Ghidra 12.1.4 e JDK 21, rodar decompilação headless e validar StandardAllocator::Initialize; custo moderado de configuração, risco baixo após aprovação do Fernando.
+- **M1001**, aberta: testar FSR 1 e MetalFX spatial no present do iPhone, para ver se um deles da ganho real de FPS ou de memoria
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, ideia futura apos ler o Apex Neural Rendering)
+  - arquivo: src/nx/gpu/vk/renderer.c (present), src/nx/runtime/settings.txt (resolution_scale)
+  - evidencia: ANR descartado (nucleo so binario, sem licenca, so Windows e Linux, precisa de motion vectors). FSR 1 ja tem rascunho: PR #781 (commits e9e9a36bb e ed6d0db49, FSR 1, NIS e SGSR), PR #978 (fechado), issue #780, e os PRs abertos #2088 e #1168. MetalFX spatial nao tem rascunho e precisa de interop Vulkan para Metal (VK_EXT_metal_objects).
+  - mudanca: No iPhone, com o mesmo save e a mesma rota, medir 3 casos em 8 execucoes cada: resolution_scale=1 sem upscaler, resolution_scale menor com FSR 1 (base no PR #781 ou #2088), e resolution_scale menor com MetalFX spatial. Comparar FPS, tempo de GPU por frame e memoria maxima. Repetir o melhor caso no macOS (worcester). Manter cada opcao que der ganho como um valor do setting do upscaler espacial (settings.txt), como o commit ed6d0db49 do PR #781 ja faz. MetalFX so aparece em iOS e macOS.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-fsr1-metalfx-ios
+  - categoria: ScarletNX
+  - decisao: Implementar script para automatizar testes comparativos nos três cenários no iPhone, coletar métricas e gerar relatório; risco baixo, custo de tempo de desenvolvimento moderado.
+- **M1004**, aberta: testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pra GPU mobile custa menos
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/renderer.c (present)
+  - evidencia: SGSR 1 (Qualcomm, BSD-3-Clause, conferir a licenca no repo) ja esta no PR #781 com FSR 1 e NIS. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Nas mesmas 8 execucoes da M1001, medir tambem o SGSR 1. Comparar tempo de GPU do passo do upscaler e FPS com o FSR 1.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-sgsr1-ios
+  - categoria: ScarletNX
+  - decisao: Integrar a medição do SGSR 1 ao teste automático da M1001, executando as 8 execuções e comparando tempos; esforço de ~2 dias, risco baixo.
+- **M1005**, aberta: testar MetalFX temporal no Switch 2 em iOS e macOS, no lugar do FSR 2.2.1 do PR #2115
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), interop Vulkan para Metal (VK_EXT_metal_objects)
+  - evidencia: O jogo do Switch 2 chama DLSS pelo NVN com motion vectors, depth e jitter. O PR #2115 atende com FSR 2.2.1. MetalFX temporal e API do sistema desde iOS 16. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Depois do #2115 em main: atender a mesma chamada DLSS com MTLFXTemporalScaler. Comparar qualidade e tempo de GPU com o FSR 2.2.1, no Mac (nukualofa) e no iPhone (amarillo). Se mais de um upscaler temporal der ganho (FSR 2.2.1, MetalFX temporal, Arm ASR da M1006), manter todos como valores de um setting do upscaler temporal. MetalFX so aparece em iOS e macOS.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-metalfx-temporal-sw2
+  - categoria: ScarletNX
+  - decisao: Implementar MetalFX Temporal, comparar desempenho e qualidade com FSR 2.2.1 nos dispositivos, integrá‑lo como opção configurável; custo moderado, risco baixo.
+- **M1006**, aberta: testar Arm ASR no Switch 2 em mobile, no lugar do FSR 2.2.1 do PR #2115
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), cmake/dependencies.cmake
+  - evidencia: Arm ASR (MIT, conferir no repo) deriva do FSR 2 e foi otimizado para GPU mobile. Mesma interface de entradas do FSR 2. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Trocar o pacote CPM do FSR 2.2.1 pelo Arm ASR atras de um setting. Medir tempo de GPU do upscaler e memoria no iPhone, 8 execucoes por caso.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:upscaler-arm-asr-sw2
+  - categoria: ScarletNX
+  - decisao: Integrar Arm ASR via CPM, automatizar medições de tempo GPU e memória; risco baixo, custo de desenvolvimento moderado.
+- **M1007**, aberta: testar FSR 3.1 upscaler e FSR 3 frame gen no Switch 2 no desktop, com os motion vectors do DLSS do jogo
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
+  - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), src/nx/runtime/present.c (ritmo dos frames)
+  - evidencia: FSR 3 (MIT, FidelityFX SDK) tem frame gen em Vulkan. O frame gen usa motion vectors e depth, que a chamada DLSS do jogo ja entrega. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - mudanca: Subir o FSR 2.2.1 para FSR 3.1. Depois ligar o frame gen atras de um setting, com present proprio para os frames gerados. Medir FPS mostrado, latencia e artefatos no HUD.
+  - origem: sessao Claude Code (singapore), pedido do Fernando
+  - chave: sessao:framegen-fsr3-sw2
+  - categoria: ScarletNX
+  - decisao: Integrar FSR 3.1 com geração de frames, automatizar testes de FPS, latência e artefatos; custo moderado de desenvolvimento, risco de regressões no HUD.
+- **M988**, aberta: Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Depois de cada teste (etapa 8), analisar o game.log da run atual, procurar a string exata do aviso e contar as ocorrências. Guardar o número no histórico; se for zero, marcar a rodada como resolvida e abortar novas iterações. Caso contrário, continuar o fluxo normal.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
+  - categoria: Script
+  - decisao: Inserir a contagem do aviso no veredito.py, abortando o loop quando zero, custo baixo de implementação e risco mínimo de regressão.
