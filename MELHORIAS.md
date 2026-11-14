@@ -3358,3 +3358,21 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M429:teorias/game-A-xfb-stores-cpu-writes.txt
   - categoria: Script
+- **M1035**, aberta: o log e a linha do resumo de uma tentativa levam o ID que o --escolhe deu, mas a tentativa roda outra entrada
+  - data: 2026-11-14
+  - rodada: opcao 10, de 2026-11-13 22:21, linha 74 do resumo
+  - arquivo: melhorias-todas.sh:86-89
+  - evidencia: testes/melhorias/2026-11-14_075254-M675.log tem so a M1034 (linha 1 "decidir [1 de 1] M1034", linha 35 "aplica_melhoria: M1034: sem patch"). O resumo diz "74 M675 write_test.py gen_patch.py: aplica_melhoria: M1034: sem patch". A M675 so rodou na linha 75, as 08:05. Causa: o --escolhe deu a M675. Depois, a tentativa (sem --id) decidiu a M1034 de novo, que voltou para a fila como a mais antiga, e rodou a M1034
+  - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
+  - categoria: Script
+  - origem: sessao Claude Code raleigh
+  - prioridade: media
+- **M1036**, aberta: "sem patch, no answer from opencode, qwen3.8:27b or claude-opus-5-5" aparece tambem quando os modelos responderam e o pipeline recusou os blocos
+  - data: 2026-11-14
+  - rodada: opcao 10, de 2026-11-13 22:21, M1034 as 07:52 e 08:05
+  - arquivo: aplica_melhoria.py:388-389, melhorias-todas.sh:48
+  - evidencia: no 2026-11-14_075254-M675.log, o deepseek deu SKIP, o qwen deu "the answer has no block" e o Opus deu um bloco para o aplica_melhoria.py, "which is not a file of the entry". A ultima linha diz "no answer". O tipo_falha conta "sem patch, " como falha do sistema, entao uma entrada que nunca passa soma para o "parou: 10 entradas seguidas"
+  - mudanca: quando em_cascata volta vazio, dizer o motivo da ultima recusa ("no usable answer: ..."). Uma recusa por arquivo fora da entrada vira "sem patch, o modelo apontou ...", que o tipo_falha ja conta como da entrada
+  - categoria: Script
+  - origem: sessao Claude Code raleigh
+  - prioridade: media
