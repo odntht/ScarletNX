@@ -3640,3 +3640,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, lib/experimentos.sh:63 e a falha do exp_restaura no laco so fazem rel/break e a funcao devolve 0, e etapas/auto.sh:460 chama experimentos_da_falha sem olhar o rc, entao a rodada segue com a chave do experimento no ini.
+- **M348**, feita (commit 23466da, pelo pipeline): sistema_ios.py so le linhas de scarletnx e perde as do LiveContainer, e o MetricKit de antes da run entra no bloco
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: sistema_ios.py, lib/jogar.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#2
+  - mudanca: Em lib/jogar.sh:539 (sistema_da_run) passar SNX_PROC_NOME=$nome ao sistema_ios.py (o nome local de jogar_com_toques: scarletnx ou livecontainer). Em sistema_ios.py:29 trocar o re.search fixo de scarletnx por esse nome (padrao scarletnx), e no bloco MetricKit pular o arquivo cujo timeStampEnd e anterior ao .inicio da run.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-348
+  - categoria: iOS
+  - prioridade: baixa
+  - auditoria: 2026-11-10, sistema_ios.py:29 filtra o syslog so por scarletnx, enquanto jogar_com_toques grava no syslog.txt as linhas de $nome (livecontainer com SNX_IOS_LC, lib/jogar.sh:572-573), e o laco do MetricKit (linhas 100-117) nao olha a data.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: sistema_ios.py:117-124 descarta todo relatório MetricKit com `timeStampEnd` anterior ao `.inicio`. Com isso ele remove o comportamento antigo de lib/jogar.sh:737-738, que de propósito busca os relatórios de até 180 s antes do `.inicio`, porque o iOS entrega o relatório de um crash na próxim)

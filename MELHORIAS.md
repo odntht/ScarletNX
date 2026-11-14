@@ -171,17 +171,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M348**, aberta: sistema_ios.py so le linhas de scarletnx e perde as do LiveContainer, e o MetricKit de antes da run entra no bloco
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: sistema_ios.py, lib/jogar.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-codebase.md#2
-  - mudanca: Em lib/jogar.sh:539 (sistema_da_run) passar SNX_PROC_NOME=$nome ao sistema_ios.py (o nome local de jogar_com_toques: scarletnx ou livecontainer). Em sistema_ios.py:29 trocar o re.search fixo de scarletnx por esse nome (padrao scarletnx), e no bloco MetricKit pular o arquivo cujo timeStampEnd e anterior ao .inicio da run.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-348
-  - categoria: iOS
-  - prioridade: baixa
-  - auditoria: 2026-11-10, sistema_ios.py:29 filtra o syslog so por scarletnx, enquanto jogar_com_toques grava no syslog.txt as linhas de $nome (livecontainer com SNX_IOS_LC, lib/jogar.sh:572-573), e o laco do MetricKit (linhas 100-117) nao olha a data.
 - **M350**, aberta: O backup do ini do iPhone sobrescreve o outro do mesmo segundo, e a mensagem diz 'Library Library Documents'
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
