@@ -3975,3 +3975,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
   - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
   - tentativas: 1 (a ultima: revisao: PROBLEM: snx-etapas.sh:332 and snx-etapas.sh:336 pass `--categoria Script` to `melhorias-paralelo.sh`, but that script does not accept the flag. Its argument loop at melhorias-paralelo.sh:17-23 knows only `[1-5]`, `--cada=K` and `--so-prepara`. Any other argument goes to `*) echo "uso: ..."; exit 2`)
+- **M1038**, feita (commit 211639f, pelo pipeline): no melhorias-todas.sh, o Ctrl+C para so a entrada da vez, e o laco pega a mesma entrada de novo
+  - data: 2026-11-14
+  - rodada: opcao 10 de 2026-11-14 11:41 (melhorias-todas.log:1326-1335)
+  - arquivo: melhorias-todas.sh
+  - evidencia: a M689 teve 5 tentativas entre 11:43:24 e 11:45:20. Quatro dizem "parado com Ctrl+C, o patch foi desfeito", e entre elas a tentativa 2 rodou inteira (11:44:01). As tentativas 4 e 5 vieram no mesmo segundo. O script so tem "trap ... EXIT" (linha 60) e nao trata o INT. O aplica_melhoria.py recebe o Ctrl+C, desfaz o patch e sai, e o laco continua com a entrada mais antiga, que e a mesma. O cabecalho do menu diz "Ctrl+C: parar agora"
+  - mudanca: quando a ultima linha do log da tentativa tem "parado com Ctrl+C" (ou o python sai com 130), escrever "parou: Ctrl+C" com o diga e sair do laco (break). Nao contar a tentativa em falhas
+  - origem: sessao Claude Code raleigh
+  - categoria: Script
+  - prioridade: alta
