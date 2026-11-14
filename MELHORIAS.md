@@ -425,19 +425,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
-- **M389**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
-  - data: 2026-11-06
-  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - arquivo: lib/jogar.sh, etapas/medir.sh, etapas/jogo.sh, ios_sem_jit.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
-  - mudanca: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores)
-  - chave: sessao:egm-389
-  - categoria: iOS
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
-  - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
-  - prioridade: baixa
-  - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
 - **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -3652,3 +3639,31 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:game-A-ios-load-false-hang
   - categoria: iOS
   - decisao: Alterar a mensagem para 'carregando, pode demorar' e remover o alerta durante a fase inicial; baixo risco, implementação rápida.
+- **M1019**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes (parte 1 de 2 da M389)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - categoria: iOS
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
+  - arquivo: lib/jogar.sh, etapas/jogo.sh, ios_sem_jit.sh
+  - mudanca: Unificar o autorun.txt e a função aplica_probes para abrir o jogo no iPhone com caminhos padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
+  - parte: 1 de 2, junto com M1020
+  - chave: sessao:egm-389:parte1
+- **M1020**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes (parte 2 de 2 da M389)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - categoria: iOS
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
+  - arquivo: etapas/medir.sh
+  - mudanca: Ajustar a etapa de medição para usar o único autorun.txt e a única aplica_probes padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
+  - parte: 2 de 2, junto com M1019
+  - chave: sessao:egm-389:parte2

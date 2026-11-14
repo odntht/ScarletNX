@@ -2746,3 +2746,16 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: porta:ios:vk-allocs:f31c13d85
   - prioridade: alta
   - categoria: iOS
+- **M389**, descartada (dividida em M1019, M1020 pelo pipeline, mais de 3 arquivos, divisao de ovh-free/Qwen3.5-397B-A17B): um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/jogar.sh, etapas/medir.sh, etapas/jogo.sh, ios_sem_jit.sh
+  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - mudanca: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-389
+  - categoria: iOS
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
