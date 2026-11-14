@@ -93,6 +93,26 @@ def footprint_at(samples, t):
     return got[-1] if got else None
 
 
+PERF = re.compile(r"perf: ([0-9.]+) frames a second over ([0-9.]+) s")
+
+
+def scene_perf(path):
+    """The frame rate of the cutscene of a run: (its first second, its last second, the mean fps, the mean frame time
+    in ms). The window is the one of scene(). The means come from the "perf: N frames a second over S s" lines with a
+    time in the window: the frames are the sum of N times S, the seconds the sum of S. The mean frame time is the
+    seconds over the frames. None when scene() is None. The means are None when the window has no perf line (M648)."""
+    s = scene(path)
+    if s is None:
+        return None
+    start, end, _ = s
+    frames = secs = 0.0
+    for m in map(TS.match, open(path, encoding="utf-8", errors="replace")):
+        if m and start <= float(m.group(1)) <= end and (p := PERF.search(m.group(2))):
+            frames += float(p.group(1)) * float(p.group(2))
+            secs += float(p.group(2))
+    return (start, end, frames / secs if secs else None, 1000.0 * secs / frames if frames else None)
+
+
 def growth(series, frac=0.1):
     """series: [(t, v)] in time order. Returns (v_from, v1, t_from, t_to) of a rise, or None with no rise.
     t_from is the last sample still near the first value, t_to the first sample near the last value (frac of the
