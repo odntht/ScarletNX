@@ -3817,3 +3817,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, grep para_fora nao acha nada e os dois filtros proprios estao em write_probe.py:151 e review_patch.py:88.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `review_patch.py:91` and `write_probe.py:163` call `filtra_jogo`, but neither file imports it, so both scripts stop with a `NameError` at runtime. 1. `review_patch.py:67` imports only `from oc import linhas_do_log, sem_jogo`, and the import at line 160 adds only `ask, FREE`. 2. `write_probe)
+- **M679**, feita (commit 355a600, pelo pipeline): os comentarios da trava pesada e do TOOLS batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/config.sh, lib/menu.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir o comentario da trava pesada em lib/config.sh:72-73 (diz um trabalho pesado por vez para todas as passadas, mas lib/menu.sh:99 diz que sem o lock desde 2026-11-05 e so ios_sem_jit.sh usa pesado_pega) e o comentario de lib/config.sh:119 (TOOLS=$SRC diz always wt-main, mas e o SRC da base).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-679
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/config.sh:72-73 e :119 contradizem o codigo (TOOLS=$SRC) e lib/menu.sh:99; as linhas 69-70 e menu.sh:111-112 da entrada mudaram.
