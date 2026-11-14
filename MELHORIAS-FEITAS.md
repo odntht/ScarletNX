@@ -3775,3 +3775,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and tes, M959 aberta)
   - decisao (2026-11-13): o testa-pipeline.sh ja define ultima_run nos casos teoria-mac e teoria-app (cb643d7, M959). O pipeline pode fazer a entrada.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (teoria-mac probes-switch2))
+- **M673**, feita (commit b861843, pelo pipeline): oc.em_cascata aceita think, format, num_predict e keep_alive, e o plan.py usa ela
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, jsonfix.py, plan.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: oc.em_cascata (oc.py:479) ganha think, format (com nova tentativa no 501), num_predict e keep_alive, e jsonfix.shape. plan.py troca a cascata propria (plan.py:690-765, com o 501 em :697-701 e o corpo em :749-762) por ela. Primeira parte: as outras cascatas da M392 dependem desta.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-673
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, oc.py:500-501 fixa think False e num_predict 4096 sem format, e plan.py:749-762 repete o corpo do Ollama; as linhas da entrada (537-570) ja nao batem.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: oc.py:603-604. `em_cascata` now takes `think`, `format`, `num_predict` and `keep_alive`, but the request body still ignores all four, so the change does nothing for the entry. I read the working tree, and the other reviewer's finding holds: 1. **The new parameters have no effect.** `oc.py:6)
