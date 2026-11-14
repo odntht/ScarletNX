@@ -625,7 +625,9 @@ ios_fps() {
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
     for remoto in "Library/scarletnx/config/settings.ini" "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
         ini_le "$remoto" "$tmp/ini" || continue
-        cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${remoto%%/*}.ini"
+        # replace '/' with '_' in the remote path for backup filename
+        safe_remoto="${remoto//\//_}"
+        cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${safe_remoto}.ini"
         if grep -q '^fps_limit=' "$tmp/ini"; then
             sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
         else
@@ -648,7 +650,7 @@ ios_fps() {
             fi
         done
         if phone_put "$tmp/ini" "$remoto"; then
-            ok="$ok ${remoto%%/*}"
+            ok="$ok $safe_remoto"
             [ "$remoto" = "Library/scarletnx/config/recompiled/$id/$id.ini" ] && jogo_ok=1
         fi
     done
