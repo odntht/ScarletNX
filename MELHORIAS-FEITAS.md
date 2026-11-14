@@ -3601,3 +3601,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, plan.py:171-172 acha a linha bruta com goal_line.split()[0] in l and alvo in l; 'gpu texture format 0' nao esta na linha 'vulkan: unsupported texture format 0', cai no fallback [goal_line] (rodadas-switch2/2026-11-06_202140/plano.json).
   - decisao: Atualizar plan.py para usar linha bruta do game.log com maior correspondência de palavras alvo, evitando falha de localização.
   - tentativas: 1 (a ultima: revisao: PROBLEM: the change does nothing for the entry. The new fallback in `plan.py:227-242` cannot run for the goal "gpu texture format 0", because `etapas/auto.sh:425-426` ends the round with "FIM: aviso sumiu" before `plan.py` runs. **Why:** 1. `lib/jogar.sh:405-407` (`name()`) writes `alvo.txt` as "are)
+- **M317**, feita (commit 3bce4b1, pelo pipeline): Ctrl+C no menu de fora limpa a wt-test-ios de uma passada do iPhone que roda em outro Terminal
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, lib/jogar.sh, lib/config.sh (antes: lib/menu.sh, lib/jogar.sh (antes: lib/menu.sh, lib/config.sh))
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-readiness.md#1
+  - mudanca: Em lib/jogar.sh, limpa_teste (linha 900) grava o arquivo $RODADAS/.mexeu-teste-$$ antes de limpar. Em lib/menu.sh sair() (linha 158), chamar limpa_teste so se existir esse arquivo do proprio $$, e apaga-lo ao sair. O menu de fora tem outro $$ e nunca o cria; os subshells de uma rodada herdam o $$ do processo da passada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-317
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a mudança tem que mexer em 4 arquivos juntos, e o MOVE aceita no máximo 3: lib/menu.sh (sair), lib/jogar.sh (a marca em , M909 aberta)
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/menu.sh:158 limpa a TESTE em qualquer sinal, mesmo no menu de fora; a mudanca antiga com MEXI_TESTE nao funciona porque a marca de uma variavel nao passa de um Terminal para outro.
+  - decisao: Atualizar lib/menu.sh e lib/jogar.sh para marcar com $$ e limpar somente se o arquivo existir, corrigindo herança de $$; risco baixo, esforço moderado.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/menu.sh:184. `sair` agora só limpa a wt-test quando existe `$RODADAS/.mexeu-teste-$$`, e só `limpa_teste` cria esse arquivo. Só que a etapa 8 e a etapa de medir aplicam patch na wt-test sem chamar `limpa_teste` quando a árvore já está limpa. Numa dessas passadas, Ctrl+C deixa o patch na)
