@@ -3803,3 +3803,17 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, oc.py nao tem os helpers de M676 e as leituras estao em plan.py:520 e 710 e validate_step.py:148; validate_step.py le so SNX_REVISAO_ANTERIOR (linha 199), nao SNX_REVISAO.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 5 de 62 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria probes-switch2 revisor))
+- **M678**, feita (commit 6377d87, pelo pipeline): write_probe.py e review_patch.py usam o filtro do jogo de oc.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, write_probe.py, review_patch.py (antes: write_probe.py, review_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Criar em oc.py um helper do filtro do SNX_FILTRA_JOGO (os filtros estao em write_probe.py:151 e review_patch.py:88), e usar ele nos dois. Sem dependencia de outra entrada.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-678
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, grep para_fora nao acha nada e os dois filtros proprios estao em write_probe.py:151 e review_patch.py:88.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `review_patch.py:91` and `write_probe.py:163` call `filtra_jogo`, but neither file imports it, so both scripts stop with a `NameError` at runtime. 1. `review_patch.py:67` imports only `from oc import linhas_do_log, sem_jogo`, and the import at line 160 adds only `ask, FREE`. 2. `write_probe)
