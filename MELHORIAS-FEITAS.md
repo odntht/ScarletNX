@@ -3550,3 +3550,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, write_probe.py:238-256 repete ask(..., left) 3 vezes com a lista inteira (left nunca perde um modelo) e oc.ask (oc.py:263-272) so registra o timeout sem pular o modelo, entao 4 modelos x 300 s x 3 = mais de 25 min. O arquivo 'write_probe.py
   - tentativas antes da decisao: 2 (a ultima: write_probe.py: SyntaxError: invalid syntax)
   - decisao: Atualizar write_probe.py para registrar modelos que deram timeout e encerrar após 15 min total, evitando novas tentativas; baixo custo de desenvolvimento, risco mínimo.
+- **M1010**, feita (commit 181180a, pelo pipeline): probes de diagnostico (sempre ligadas) aplicam com -C1 na main de 11-13 e quebram a build: usam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo alocador proprio (devmem) (parte 1 de 2 da M967)
+  - data: 2026-11-13
+  - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
+  - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver game-A-mem-variants/run.sh
+  - categoria: Script
+  - prioridade: alta
+  - arquivo: probes/vma-heaps.patch, probes/vk-allocs.patch
+  - mudanca: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget) (a mudanca toda da M967: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727))
+  - parte: 1 de 2, junto com M1011
+  - chave: M967:parte1
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `probes/vma-heaps.patch:21` changes the probe line text from `VMA blocks` to `devmem blocks`, but `memoria.py:24` still only matches `VMA blocks`, so the pipeline stops reading the per-second memory line. **What this breaks** - The new probe prints `probe: heap 0 usage U MiB of B, devmem bl)
