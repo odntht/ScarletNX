@@ -256,8 +256,11 @@ plataforma() {
             done
             # as entradas "decidir" esperam o Fernando (MELHORIAS-DECIDIR.md, decidir.py, 2026-11-06)
             local decs=() dn dt sug
-            # Fernando, 2026-11-09: as que ja tem abordagens recebem a primeira (a recomendada), sem pergunta
-            sug=$(python3 -I "$HERE/decidir.py" sugeridas "$HERE/MELHORIAS.md")
+            # Fernando, 2026-11-13: cada uma recebe a primeira abordagem (a recomendada), sem pergunta. O modelo escreve as
+            # abordagens das que nao tem (decidir.py auto, uns 1 a 5 min cada). Ficam aqui so as que ja falharam depois de uma
+            # decisao e as que nenhum modelo respondeu
+            info "Decidir melhorias: cada uma recebe a abordagem recomendada (uns 1 a 5 min por entrada sem abordagem)..."
+            sug=$(python3 -I "$HERE/decidir.py" auto "$HERE/MELHORIAS.md")
             [ -n "$sug" ] && info "$sug"
             while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)
             # 99 = voltar (2026-11-13): "Quais aplicar?" volta para "Qual categoria?", e esta volta para o menu de cima

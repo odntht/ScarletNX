@@ -8,9 +8,10 @@
 #   decidir.py escolhe MD MNNN K         approach K: the entry goes back to MELHORIAS.md
 #   decidir.py escolhe MD MNNN descartar the entry goes to MELHORIAS-DESCARTADAS.md
 #   decidir.py sugeridas MD              each entry that already has approaches gets the first (recommended) one
+#   decidir.py auto MD                   each entry gets the first approach, and the model writes them first (auto)
 #   decidir.py --teste
 # MD is MELHORIAS.md. The lock is MD.lock, as in melhorias.py and arquiva_melhorias.py.
-import fcntl, os, re, sys, tempfile
+import fcntl, os, re, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -126,6 +127,31 @@ def sugeridas(md):
     return [escolhe(md, i, 1) for i, b in le(md)[1] if any(l.startswith("  - opcao: ") for l in b)]
 
 
+def auto(md, ask=None):
+    """Fernando, 2026-11-13: no entry waits in MELHORIAS-DECIDIR.md for a choice that a model can make. Each entry gets its
+    first (recommended) approach and goes back to MELHORIAS.md. The model gives the approaches when the entry has none.
+    This includes the entries that touch a GATE file: the decisao: line opens the gate (Fernando chose this).
+    An entry with a decisao: line failed after one decision, and waits for Fernando: without this rule it goes around
+    with no end. An entry with no approach from any model gets "sem abordagem:", and auto does not ask again.
+    aplica_melhoria.py calls this at the start of each run. -> the lines."""
+    out = []
+    for i, b in le(md)[1]:
+        if any(l.startswith(("  - decisao: ", "  - sem abordagem: ")) for l in b):
+            continue
+        if opcoes(md, i, ask):
+            out.append(escolhe(md, i, 1))
+            continue
+        with open(md + ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            head, bl = le(md)
+            x = next((x for j, x in bl if j == i), None)
+            if x is not None:
+                x.append("  - sem abordagem: %s, nenhum modelo deu abordagens (decidir.py auto)" % time.strftime("%Y-%m-%d"))
+                escreve(arquivo(md), junta(head, bl))
+        out.append("%s fica no Decidir melhorias: nenhum modelo deu abordagens" % i)
+    return out
+
+
 def teste():
     d = tempfile.mkdtemp()
     md = os.path.join(d, "MELHORIAS.md")
@@ -147,6 +173,14 @@ def teste():
     assert escolhe(md, "M003", "descartar") == "M003 descartada"
     assert "M003**, descartada" in open(os.path.join(d, "MELHORIAS-DESCARTADAS.md")).read()
     assert "M00" not in open(arquivo(md)).read().split("\n\n", 2)[-1]
+    # auto: the first approach, no question. A decided entry and one with no approach stay
+    open(arquivo(md), "a").write("- **M004**, aberta: decidir (toca veredito.py): quatro\n  - arquivo: veredito.py\n"
+                                 "- **M005**, aberta: decidir (2 tentativas): cinco\n  - decisao: z\n"
+                                 "- **M006**, aberta: seis\n")
+    assert auto(md, ask=lambda u: [] if "seis" in u else ["p", "q"]) == [
+        "M004 volta para o MELHORIAS.md com a abordagem: p", "M006 fica no Decidir melhorias: nenhum modelo deu abordagens"]
+    assert "- **M004**, aberta: quatro\n  - arquivo: veredito.py\n  - decisao: p\n" in open(md).read()
+    assert auto(md, ask=lambda u: 1 / 0) == []   # M005 (decided) and M006 (sem abordagem) are not asked again
     print("decidir: ok")
 
 
@@ -158,9 +192,11 @@ if __name__ == "__main__":
         lista(a[1])
     elif len(a) == 3 and a[0] == "opcoes":
         print("\n".join(opcoes(a[1], a[2])))
+    elif len(a) == 2 and a[0] == "auto":
+        print("\n".join(auto(a[1])))
     elif len(a) == 2 and a[0] == "sugeridas":
         print("\n".join(sugeridas(a[1])))
     elif len(a) == 4 and a[0] == "escolhe":
         print(escolhe(a[1], a[2], a[3]))
     else:
-        sys.exit("uso: decidir.py lista MD | opcoes MD MNNN | escolhe MD MNNN K|descartar | sugeridas MD | --teste")
+        sys.exit("uso: decidir.py lista MD | opcoes MD MNNN | escolhe MD MNNN K|descartar | sugeridas MD | auto MD | --teste")
