@@ -83,33 +83,6 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: baixa
   - auditoria: 2026-11-10, aplica_melhoria.py:226, 466 e 489-493 cortam o motivo em 120 a 200 caracteres, e melhorias-resposta.txt (linha 224) guarda so a ultima resposta, sobrescrita a cada entrada. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
   - decisao: Modificar o script para gravar o motivo completo em um arquivo por melhoria e referenciá‑lo no relatório; custo moderado de desenvolvimento, risco de introduzir bugs.
-- **M1013**, aberta: decidir: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore, teste da captura Metal)
-  - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
-  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 2 runs sem a camada (IPA de 21:18) passaram do carregamento e da 1a cutscene (5-6 fps). O 2o tinha renderdoc=snx, mas a camada nao ligou (ver M1018)
-  - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:metal-capture-layer-game-A
-  - categoria: iOS
-- **M1014**, aberta: decidir: o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No new frame for 15 seconds"
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/
-  - evidencia: 2 runs do game-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
-  - mudanca: descobrir se o despejo do aviso (ou o que roda junto) toca o pool de descritores de outra thread sem a trava. Repetir sem a camada para ver se o crash depende dela
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:mvk-descriptor-pool-after-hang-dump
-  - categoria: iOS
-- **M1015**, aberta: decidir: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: o detector de travamento do runtime (src/nx/runtime/)
-  - evidencia: run sem a camada: 1o frame 18,0 s, aviso em 33 s, 13,8 fps em 140 s. O RenderWorker estava em sdk+4bd9e0 com x1=x2=-1 (espera sem timeout). Um script ou pessoa le o aviso como travamento
-  - mudanca: ver o que o RenderWorker espera (tools/disasm.py em sdk+4bd9e0) e se o carregamento pode ser mais curto. Decidir se o aviso deve dizer que o jogo ainda pode estar carregando
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:game-A-ios-load-false-hang
-  - categoria: iOS
 - **M989**, aberta: decidir (toca aplica_melhoria.py): Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
   - data: 2026-11-13
   - rodada: 2026-11-13_115823 (macos)
@@ -120,3 +93,15 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
   - categoria: Script
   - decisao: Tente suprimir o aviso usando flags ou variáveis de ambiente antes do planejador; custo baixo, risco mínimo de regressão.
+- **M965**, aberta: decidir (2 tentativas): A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, veredito.py
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisao: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
+  - tentativas: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 107. The log-only branch prints `PENDENTE: ...`, and `etapas/auto.sh` lines 1279-1284 treat every non-COMMIT line as "the commit waits for 1Password". The log-only patch then stays in the base of every later pass as an accepted fix, and nothing ever removes it. 1. **Wha)

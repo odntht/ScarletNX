@@ -3226,16 +3226,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M337:LICOES.md
   - categoria: Script
-- **M1009**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-13
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:ios:vk-allocs:f31c13d85
-  - prioridade: alta
-  - categoria: iOS
 - **M1010**, aberta: probes de diagnostico (sempre ligadas) aplicam com -C1 na main de 11-13 e quebram a build: usam VmaBudget e vmaGetHeapBudgets, que a main trocou pelo alocador proprio (devmem) (parte 1 de 2 da M967)
   - data: 2026-11-13
   - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
@@ -3669,17 +3659,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
   - categoria: Script
   - decisao: Automatizar o review_patch.py para inserir objeções, diff e validar respostas por linha; custo de desenvolvimento moderado, risco baixo de regressão.
-- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_010501 (switch2, macos)
-  - arquivo: commit_patch.py, veredito.py
-  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
-  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
-  - prioridade: alta
-  - categoria: Script
-  - decisao: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
 - **M977**, aberta: rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0
   - data: 2026-11-13
   - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
@@ -3760,3 +3739,33 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
   - categoria: Script
   - decisao: Inserir a contagem do aviso no veredito.py, abortando o loop quando zero, custo baixo de implementação e risco mínimo de regressão.
+- **M1013**, aberta: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, teste da captura Metal)
+  - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
+  - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 2 runs sem a camada (IPA de 21:18) passaram do carregamento e da 1a cutscene (5-6 fps). O 2o tinha renderdoc=snx, mas a camada nao ligou (ver M1018)
+  - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:metal-capture-layer-game-A
+  - categoria: iOS
+  - decisao: Recomendo executar manualmente os 6 testes via sessão Claude Code, anotando resultados; custo baixo de tempo, risco mínimo de automação incorreta.
+- **M1014**, aberta: o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No new frame for 15 seconds"
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/
+  - evidencia: 2 runs do game-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
+  - mudanca: descobrir se o despejo do aviso (ou o que roda junto) toca o pool de descritores de outra thread sem a trava. Repetir sem a camada para ver se o crash depende dela
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:mvk-descriptor-pool-after-hang-dump
+  - categoria: iOS
+  - decisao: Reproduzir o teste sem a camada de captura e observar se o crash ocorre; custo baixo, risco mínimo de regressão.
+- **M1015**, aberta: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: o detector de travamento do runtime (src/nx/runtime/)
+  - evidencia: run sem a camada: 1o frame 18,0 s, aviso em 33 s, 13,8 fps em 140 s. O RenderWorker estava em sdk+4bd9e0 com x1=x2=-1 (espera sem timeout). Um script ou pessoa le o aviso como travamento
+  - mudanca: ver o que o RenderWorker espera (tools/disasm.py em sdk+4bd9e0) e se o carregamento pode ser mais curto. Decidir se o aviso deve dizer que o jogo ainda pode estar carregando
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:game-A-ios-load-false-hang
+  - categoria: iOS
+  - decisao: Alterar a mensagem para 'carregando, pode demorar' e remover o alerta durante a fase inicial; baixo risco, implementação rápida.

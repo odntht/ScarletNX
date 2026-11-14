@@ -2736,3 +2736,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: alta
   - tentativas: 1 (a ultima: o modelo apontou outro lugar duas vezes:  probes/ios/vma-heaps.patch, probes/ios/vk-allocs.patch, etapas/medir.sh)
+- **M1009**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The wt-iphone tree (f31c13d85) no longer uses VMA. devmem.c and ledger.c (vk_ledger_allocate, vk_ledger_free) now call vkAllocateMemory and vkFreeMemory, so the VmaDeviceMemoryCallbacks hook in device): Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
