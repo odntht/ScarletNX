@@ -194,10 +194,9 @@ etapa_auto() {
     [ "$TARGET" = ios ] && { exp_restaura || aviso "O ini de um experimento cortado nao voltou ao iPhone ($RODADAS/.exp-ini)."; }
     # Fernando, 2026-10-30: depois de 3 rodadas seguidas que nao mudaram a falha, um modelo gratis do opencode confere o
     # que os modelos locais fizeram (o plano e cada patch). Os modelos locais continuam escrevendo o plano e o codigo
-    # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. A 1a rodada usa os
-    # modelos locais. Se ela nao muda a falha, a 2a usa os modelos do opencode (os gratis dele e os do OpenRouter). Se
-    # tambem nao muda, a 3a usa o proprio Claude Code (claude-opus-5-5 e claude-sonnet-5-5, sem ferramentas). O Wally saiu
-    # por causa das travas dele (a chave no 1Password). Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
+    # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. Nivel 1: qwen3.8, gpt-oss
+# e qwen3.6 locais (um modelo online gratis responde antes, auto.sh:204). Nivel 2: nemotron-3-ultra, kimi-k3 e qwen-3.8-max.
+# Nivel 3: o Claude Opus. Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
     # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores:
     # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
     VALIDA_OC=1

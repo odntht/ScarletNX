@@ -6,8 +6,8 @@
 # granite4:1b in place of qwen3.5-abliterated:4B (2026-11-03, eval.py on the 24 labeled logs): 22/24 in 1.1 s against
 # 20/24 in 4.4 s. Its two errors gave GUEST_CRASH for GPU_DRIVER_CRASH
 ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b)
-# Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode (os gratis dele e
-# os gratis do OpenRouter) e o Claude Code Opus 5.5. Os modelos online recebem o texto inteiro, com o log e o
+# Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode, OpenRouter, apinex,
+# kilo, ovh e google (os gratis deles) e o Claude Code Opus 5.5. Os modelos online recebem o texto inteiro, com o log e o
 # disassembly (SNX_FILTRA_JOGO=1 filtra). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
 MODELOS=(hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M huihui_ai/qwen3.5-abliterated:27b
     devstral-small-2:24b qwen3.6:35b-a3b-coding qwen3.8:27b gpt-oss:20b qwen3-coder:30b
