@@ -11,6 +11,7 @@ import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import compact  # noqa: E402
 from hang_scan import handlers  # noqa: E402
+import oc  # noqa: E402
 
 
 def hang_places(scan, src):
@@ -608,8 +609,7 @@ elif goal == "fps":
 # plan for the Mac's game-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
-_dicas_path = os.environ.get("SNX_DICAS", "")
-dicas = open(_dicas_path, encoding="utf-8", errors="replace").read()[:9000] if _dicas_path and os.path.exists(_dicas_path) else ""
+dicas = oc.texto_do_env("SNX_DICAS", 9000)
 facts = _read("fatos.txt")
 
 
@@ -793,7 +793,7 @@ def ask(temperature):
 OBJ4V = []
 PREV4B = []
 if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
-    _rev = open(os.environ["SNX_REVISAO"], encoding="utf-8", errors="replace").read().strip()
+    _rev = oc.texto_do_env("SNX_REVISAO", strip=True)
     user += ("\n\nA reviewer read the last answer of this step and found this problem (the full objection). Your answer must "
              "explain how the objection was resolved:\n" + _rev +
              "\nIf you keep the same places, give an explicit justification of why the objection does not invalidate the plan.")

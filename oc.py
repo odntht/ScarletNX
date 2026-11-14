@@ -430,6 +430,18 @@ def linhas_do_log(path, n=40, fim=20):
     return [l[:300] for l in dict.fromkeys(out) if l.strip()]
 
 
+def texto_do_env(name, limit=None, strip=False):
+    """The text of the file that the variable name gives (SNX_DICAS, SNX_REVISAO), at most limit characters, with the
+    spaces at both ends removed first when strip. "" when the variable is empty or the file is not there. For plan.py
+    and validate_step.py."""
+    path = os.environ.get(name, "")
+    if not path or not os.path.exists(path):
+        return ""
+    t = open(path, encoding="utf-8", errors="replace").read()
+    t = t.strip() if strip else t
+    return t[:limit] if limit else t
+
+
 def sem_jogo(text):
     """The text with no game log line and no disassembly line, for an opencode model (the rule at the top): lines
     that start with a log time ("[   4.42] ..."), lines of disassembly ("  e2b6164:  ldrb w9, [x0]"), and the log

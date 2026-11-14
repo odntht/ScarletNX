@@ -145,8 +145,9 @@ if _und:
         "The runtime logged: the game sent command(s) %s to %s, which the runtime does not declare. The runtime answered "
         "each with success and zeros." % (", ".join(c), i) for i, c in _und.items())
 # SNX_DICAS: notes from other emulators (hints, not facts), as plan.py and gen_patch.py get them
+# oc.texto_do_env is called only with SNX_DICAS set: the fake oc of testa-pipeline.sh (rodada-revisor) has no helpers
 _dp = os.environ.get("SNX_DICAS", "")
-dicas = read(_dp, 6000) if _dp else ""
+dicas = oc.texto_do_env("SNX_DICAS", 6000, strip=True) if _dp else ""
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 places = plan.get("places") or []
 code = "\n\n".join(code_at(p["file"], p.get("first", 1), p.get("last", p.get("first", 1) + 20)) for p in places[:4])
