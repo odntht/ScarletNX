@@ -262,3 +262,15 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: baixa
   - decisao: Modificar aplica_melhoria.py para validar <md> no início, abortar se começa com '-' ou não existe, e remover '--escolhe.lock'; baixo custo e risco.
+- **M1041**, aberta: decidir (2 tentativas): o pipeline aplica uma entrada sem conferir antes se o codigo ja faz o que ela pede, ou se o codigo que ela cita mudou
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
+  - arquivo: confere_melhoria.py, melhorias-todas.sh
+  - evidencia: a revisao de 2026-11-14 deu 53 FEITA, 30 OBSOLETA e 21 DUPLICADA em 350 entradas abertas (30%). Cada uma custa de 2 a 10 min de modelo numa tentativa que nao muda nada, e um patch para codigo que mudou falha na revisao. Os revisores leram so o arquivo:linha da entrada, git log -S e o MELHORIAS.md, com ate 4 leituras por entrada
+  - mudanca: (1) confere_melhoria.py ID (novo): manda a entrada ao oc.em_cascata com as ferramentas Read, Grep e Glob na pasta (so o Opus as usa). Pergunta um veredito: VALE, FEITA (com arquivo:linha ou commit), OBSOLETA (o codigo citado nao existe mais) ou DUPLICADA (com o ID). Sai com a linha "confere: MNNN VEREDITO evidencia". (2) melhorias-todas.sh: antes de cada tentativa, rodar confere_melhoria.py na entrada do --escolhe. FEITA vira feita, OBSOLETA e DUPLICADA viram descartada, com a evidencia como motivo (arquiva_melhorias.py), e o laco segue para a proxima. Uma resposta sem veredito vale como VALE. (3) Gravar "  - conferida: DATA VEREDITO" na entrada, e nao conferir de novo uma entrada conferida nas ultimas 24 h
+  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "antes de rodar uma melhoria quero que verifique se nao esta obsoleta")
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao: Implementar o novo confere_melhoria.py e integrá‑lo ao melhorias‑todas.sh, automatizando verificação; custo: ~2 dias de dev, risco baixo.
+  - tentativas: 2 (a ultima: o modelo precisa de: valid_files and the prompt code in aplica_melhoria.py must accept a new .py file in this folder that the entry names. To)

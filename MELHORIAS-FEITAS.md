@@ -3994,3 +3994,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: alta
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 62 caso(s) com diferenca (probes-switch2 aplica-need decidir-tipo))
+- **M1042**, feita (commit 7495719, pelo pipeline): o porta_probes_de nao porta as probes da main sem copia em probes/switch2, e uma delas quebrada faz o testa-pipeline falhar em todo patch
+  - data: 2026-11-14
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh no main limpo de 12:14)
+  - arquivo: base_main.sh, porta_probes.py
+  - evidencia: no main sem patch, o caso probes-switch2 falha: "as da main falham na wt-switch2: _lab-type.patch _vkcaps.patch audio.patch jit-arena.patch mmap-fail.patch sync.patch" (testa-pipeline.sh:340-351). A wt-switch2 andou para 99fc15a1e. porta_probes.py TREE DIR so porta as probes de DIR (probes/switch2), e estas 6 ficam em probes/. O caso desfez a M667, a M675, a M677 e a M1037 por isso, e uma entrada que muda o porta_probes.py tambem cai nele
+  - mudanca: em porta_probes_de (base_main.sh:44), quando a pasta e probes/switch2, dar ao porta_probes.py tambem as probes de probes/*.patch (sem auto-*) que nao tem copia em probes/switch2 e nao aplicam com git apply --check --recount -C1 na arvore. O porte de cada uma vai para probes/switch2/ com o mesmo nome. Um conflito vira uma entrada, como hoje
+  - origem: sessao Claude Code raleigh
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: porta_probes.py: SyntaxError: invalid syntax)
+  - decisao: Atualizar porta_probes_de para copiar também os arquivos probes/*.patch não presentes em probes/switch2, aplicando git apply com verificação; custo moderado, risco baixo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: base_main.sh:66. The `cp "$p" "$d/"` runs before porta_probes.py tries the port. When the port has a conflict, the unported main patch stays in probes/switch2, and line 73 commits it. The entry asks that only the port goes into probes/switch2. **The other reviewer's defect is not real.** Th)

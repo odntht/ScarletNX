@@ -3377,24 +3377,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - origem: sessao Claude Code raleigh
   - prioridade: media
-- **M1041**, aberta: o pipeline aplica uma entrada sem conferir antes se o codigo ja faz o que ela pede, ou se o codigo que ela cita mudou
-  - data: 2026-11-14
-  - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
-  - arquivo: confere_melhoria.py, melhorias-todas.sh
-  - evidencia: a revisao de 2026-11-14 deu 53 FEITA, 30 OBSOLETA e 21 DUPLICADA em 350 entradas abertas (30%). Cada uma custa de 2 a 10 min de modelo numa tentativa que nao muda nada, e um patch para codigo que mudou falha na revisao. Os revisores leram so o arquivo:linha da entrada, git log -S e o MELHORIAS.md, com ate 4 leituras por entrada
-  - mudanca: (1) confere_melhoria.py ID (novo): manda a entrada ao oc.em_cascata com as ferramentas Read, Grep e Glob na pasta (so o Opus as usa). Pergunta um veredito: VALE, FEITA (com arquivo:linha ou commit), OBSOLETA (o codigo citado nao existe mais) ou DUPLICADA (com o ID). Sai com a linha "confere: MNNN VEREDITO evidencia". (2) melhorias-todas.sh: antes de cada tentativa, rodar confere_melhoria.py na entrada do --escolhe. FEITA vira feita, OBSOLETA e DUPLICADA viram descartada, com a evidencia como motivo (arquiva_melhorias.py), e o laco segue para a proxima. Uma resposta sem veredito vale como VALE. (3) Gravar "  - conferida: DATA VEREDITO" na entrada, e nao conferir de novo uma entrada conferida nas ultimas 24 h
-  - origem: sessao Claude Code raleigh (Fernando, 2026-11-14: "antes de rodar uma melhoria quero que verifique se nao esta obsoleta")
-  - categoria: Script
-  - prioridade: alta
-- **M1042**, aberta: o porta_probes_de nao porta as probes da main sem copia em probes/switch2, e uma delas quebrada faz o testa-pipeline falhar em todo patch
-  - data: 2026-11-14
-  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh no main limpo de 12:14)
-  - arquivo: base_main.sh, porta_probes.py
-  - evidencia: no main sem patch, o caso probes-switch2 falha: "as da main falham na wt-switch2: _lab-type.patch _vkcaps.patch audio.patch jit-arena.patch mmap-fail.patch sync.patch" (testa-pipeline.sh:340-351). A wt-switch2 andou para 99fc15a1e. porta_probes.py TREE DIR so porta as probes de DIR (probes/switch2), e estas 6 ficam em probes/. O caso desfez a M667, a M675, a M677 e a M1037 por isso, e uma entrada que muda o porta_probes.py tambem cai nele
-  - mudanca: em porta_probes_de (base_main.sh:44), quando a pasta e probes/switch2, dar ao porta_probes.py tambem as probes de probes/*.patch (sem auto-*) que nao tem copia em probes/switch2 e nao aplicam com git apply --check --recount -C1 na arvore. O porte de cada uma vai para probes/switch2/ com o mesmo nome. Um conflito vira uma entrada, como hoje
-  - origem: sessao Claude Code raleigh
-  - categoria: Script
-  - prioridade: alta
 - **M1043**, aberta: Portar a probe _lab-type para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -3583,3 +3565,13 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - categoria: SW2
   - decisao: guardar switch2/aceitos como switch2/aceitos-antes-2026-11-14 e criar switch2/aceitos de novo na sw2-macos atual, vazia. Os patches velhos ficam so na branch guardada
+- **M1067**, aberta: Ampliar o pipeline para que a M1041 possa ser feita: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1041)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1041 respondeu NEED: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/<dir>/*.patch), so that a block with an empty OLD text for confere_melhoria.py is a file of the entry and not "a block for confere_melhoria.py, which 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1041 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1041
+  - prioridade: alta
+  - categoria: Script
