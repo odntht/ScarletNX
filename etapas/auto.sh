@@ -250,9 +250,11 @@ etapa_auto() {
             # a estabilidade da base uma vez por passada (Fernando, 2026-11-07): as rodadas seguintes rodam uma vez, com
             # o resultado das 2 execucoes da primeira (<acumulado>.estavel)
             local est=${BASE_DIFF%.diff}.estavel
+            # the base with the accepted patches (base_rt): the wt-main or the wt-macos, or the wt-test with the patches
+            base_rt || { erro "auto: a base com os patches aceitos nao montou ou nao compilou ($RODADAS/build-base.txt)."; limpa_teste; exit 1; }
             if [ -s "$est" ]; then
             trun=$(date +%s)
-            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK=2 etapa_log
             if [ "$(cat "$est")" = 1 ]; then
@@ -261,10 +263,10 @@ etapa_auto() {
             fi
             else
             trun=$(date +%s)
-            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
             primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
-            jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
@@ -284,6 +286,7 @@ etapa_auto() {
             # so com as 2 execucoes com log: sem a 2a, a rodada seguinte mede de novo
             [ -z "$unico" ] && { [ -s "$RUN/instavel.txt" ] && echo 1 || echo 0; } > "$est"
             fi
+            [ "$BASE_RT" = "$TESTE" ] && limpa_teste
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             trun=$(date +%s)
@@ -325,7 +328,8 @@ etapa_auto() {
                 if [ "$TARGET" = ios ]; then
                     jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null))"; exit 1; }
                 else
-                    jogar_local "$gid" 60 "$TOOLS" --fps_limit=15 || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
+                    { base_rt && jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
+                    [ "$BASE_RT" = "$TESTE" ] && limpa_teste
                 fi
                 AUTO_PICK=2 etapa_log
                 etapa_scan
@@ -353,7 +357,8 @@ etapa_auto() {
             # a base da imagem: 600 s com o roteiro, a resolution 1, o teto do alvo e uma captura por segundo. A run da
             # etapa 1 (60 s, sem roteiro) nao tem capturas bastantes para alinhar as cenas com o video
             rel "1c. a imagem: a base roda 600 s com o roteiro e uma captura por segundo (fps_jogo imagem)"
-            fps_jogo "$gid" "$TOOLS" imagem || { rel "FIM adiado: o jogo nao rodou com a base para a imagem"; exit 1; }
+            { base_rt && fps_jogo "$gid" "$BASE_RT" imagem; } || { rel "FIM adiado: o jogo nao rodou com a base para a imagem"; exit 1; }
+            [ "$BASE_RT" = "$TESTE" ] && limpa_teste
             AUTO_PICK=2 etapa_log
             etapa_scan
             if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='image differs')" "$RUN/scan.json"; then

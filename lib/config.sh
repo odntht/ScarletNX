@@ -126,7 +126,7 @@ if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab
 fi
 . "$HERE/pesado.sh"
 SCAN_BIN=$SRC/build/macos/scarletnx
-TOOLS=$SRC   # tools/disasm.py and the macOS build: always wt-main. SRC can become wt-acum (patches accepted before)
+TOOLS=$SRC   # tools/disasm.py and the scanner: always wt-main. SRC can become wt-acum (patches accepted before). The run of the base: base_rt
 # BASE_DIFF: the patches that an earlier automatic round accepted. They go on top of the base in wt-test, so that
 # the next round starts from the code that already passed the game
 BASE_DIFF=${BASE_DIFF:-}
@@ -134,6 +134,20 @@ BASE_DIFF=${BASE_DIFF:-}
 # a marca $RODADAS/.mexeu-teste-$$ (limpa_teste, lib/jogar.sh): a etapa 8 e a de medir aplicam o patch depois daqui, sem
 # limpa_teste quando a arvore ja esta limpa, e um Ctrl+C entao limpa a wt-test
 apply_base() { { : > "$RODADAS/.mexeu-teste-$$"; } 2>/dev/null; [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
+# base_rt: the root of the runtime of the base of this round, in BASE_RT, for the runs without patch of etapa_auto. With
+# no accepted patch (or on the iPhone), $TOOLS. In the simulator, $SRC: jogar_sim builds the diff of the root. On the Mac,
+# the $TESTE with apply_base and its build (RODADAS/build-base.txt): the wt-acum has no build/macos. 1 when the base does
+# not apply or does not build. The caller cleans the $TESTE after the run (limpa_teste)
+base_rt() {
+    BASE_RT=$TOOLS
+    { [ -n "${BASE_DIFF:-}" ] && [ -s "$BASE_DIFF" ] && [ "${TARGET:-ios}" != ios ]; } || return 0
+    [ "$TARGET" = sim ] && { BASE_RT=$SRC; return 0; }
+    BASE_RT=$TESTE
+    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" && apply_base || return 1
+    wait_machine_free
+    antes_de_pesar "o build" && (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RODADAS/build-base.txt" 2>&1 < /dev/null
+}
 mkdir -p "$RODADAS"
 
 # alvo_nome: o nome do alvo para as mensagens (TARGET e SNX_SW2), para cada etapa dizer onde o jogo roda
