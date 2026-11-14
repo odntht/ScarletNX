@@ -3932,3 +3932,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: abi:ios:codigo_ios_abi-sem-saida
   - prioridade: alta
   - categoria: SW2
+- **M1059**, feita (commit 17ace83, sessao Claude Code amarillo, opcao 1 do Fernando): 15 teorias de Switch 2 tem 'base: sw2', uma branch que nao existe mais, e o teorias.py as recusa
+  - data: 2026-11-14
+  - rodada: nenhuma (opcao 10 de 2026-11-14 13:23, sessao Claude Code, amarillo)
+  - arquivo: teorias/sw2-*.txt (15 arquivos, a lista na evidencia)
+  - evidencia: a opcao 10 de 2026-11-14 13:23 deu "base 'sw2': nao e um commit do repo da wt-main" (teorias.py:118) para sw2-audio, sw2-audiodevice-notify, sw2-audout-start, sw2-cpu-loop, sw2-docked, sw2-hle-revert, sw2-hwopus-size, sw2-ios-memoria-log2, sw2-jcms-start, sw2-memoria, sw2-pouso, sw2-pr1312, sw2-pump-gancho, sw2-rede e sw2-vibracao-214. A branch sw2 virou sw2-macos em 2026-11-07, e sw2-macos e sw2-ios foram refeitas sobre a main em 2026-11-10 e 2026-11-14. 13 delas testam causas do loading parado do game-B, que o fix do hwopus resolveu em 2026-11-09 (o jogo chega ao menu de idioma no Mac).
+  - mudanca: escolher uma das opcoes abaixo. Nenhuma mexe em codigo do ScarletNX.
+  - origem: sessao Claude Code (amarillo)
+  - prioridade: media
+  - categoria: SW2
+  - decisao: opcao 1 (Fernando, 2026-11-14): as 13 teorias do loading foram para teorias/arquivadas/, sw2-ios-memoria-log2 usa sw2-ios e sw2-memoria usa sw2-macos
