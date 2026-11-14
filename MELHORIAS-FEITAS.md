@@ -3748,3 +3748,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `p, M1028 aberta)
   - decisao: Implementar no aplica_melhoria.py um helper que lista, move e remove diretórios no container ScarletNX do iPhone; custo de desenvolvimento moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 62 caso(s) com diferenca (probes-switch2 sem-save fps-args))
+- **M1030**, feita (commit 8b8db28, pelo pipeline): Ampliar o pipeline para que a M648 possa ser feita: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutscene and the mean fps and frame
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M648)
+  - arquivo: memoria.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M648 respondeu NEED: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutscene and the mean fps and frame time in that window (no file defines this now; `memoria.scene` gives only a footprint start, and `fps_runs`/`fps_quedas` measure the whole 600 s afte
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M648 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M648
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `memoria.py:91-92`. The new regexes look for a format that no script writes, so `mean_fps` and `mean_frame_time_ms` always come back `None`. 1. **What the game log really writes.** - The fps line is `perf: N frames a second over 5.0 s` (see `teorias.py:42`, `travamento.py:27`, `hang_scan.py)
