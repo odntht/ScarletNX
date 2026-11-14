@@ -3700,3 +3700,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/historico.sh:570-572 retorna logo depois do install do app com JIT, e guarda_simbolos so e chamado na linha 584 com build/ios-static.
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:569. After `guarda_simbolos` in the JIT branch there is no `return`, so the JIT path falls through to `ios_sem_jit.sh` at line 577. The other reviewer is right. I read `lib/historico.sh:561-579`, and the code confirms it: 1. **What changed:** before the change, the `if [ -z)
+- **M428**, feita (commit 41299fe, pelo pipeline): Um probe de lab com LOG_LIMIT(3000) enche nos primeiros segundos e nao cobre o momento do bug
+  - data: 2026-11-07
+  - rodada: nenhuma (investigacao do #1306 na sessao)
+  - arquivo: write_probe.py (antes: probes/ (os .patch), write_probe.py)
+  - evidencia: worcester/.context/za60/xfb-bad/probe-xfb.txt: 6000 linhas ate a linha 59593 de 61912, antes da primeira linha de stats. A explosao veio perto de 138 s.
+  - mudanca: Em write_probe.py, na lista Rules do prompt (linha ~163), acrescentar: loga sempre os eventos raros (falha, limite 0, os casos da hipotese) e so 1 em N do resto, com o contador ao lado; nunca um limite fixo de linhas que enche nos primeiros segundos. Sem README (o pipeline nao edita .md) e sem mexer nos .patch.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:xfb1306-428
+  - categoria: MacOS
+  - prioridade: baixa
+  - auditoria: 2026-11-10, as Rules do prompt de write_probe.py (linhas 163-168) nao dizem nada sobre limite ou amostragem, e 16 probes em probes/ usam LOG_LIMIT; o README citado nao existe e os .patch passam de 3 arquivos.

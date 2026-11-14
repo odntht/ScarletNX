@@ -171,17 +171,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M428**, aberta: Um probe de lab com LOG_LIMIT(3000) enche nos primeiros segundos e nao cobre o momento do bug
-  - data: 2026-11-07
-  - rodada: nenhuma (investigacao do #1306 na sessao)
-  - arquivo: write_probe.py (antes: probes/ (os .patch), write_probe.py)
-  - evidencia: worcester/.context/za60/xfb-bad/probe-xfb.txt: 6000 linhas ate a linha 59593 de 61912, antes da primeira linha de stats. A explosao veio perto de 138 s.
-  - mudanca: Em write_probe.py, na lista Rules do prompt (linha ~163), acrescentar: loga sempre os eventos raros (falha, limite 0, os casos da hipotese) e so 1 em N do resto, com o contador ao lado; nunca um limite fixo de linhas que enche nos primeiros segundos. Sem README (o pipeline nao edita .md) e sem mexer nos .patch.
-  - origem: sessao Claude Code (singapore, branch iphone)
-  - chave: sessao:xfb1306-428
-  - categoria: MacOS
-  - prioridade: baixa
-  - auditoria: 2026-11-10, as Rules do prompt de write_probe.py (linhas 163-168) nao dizem nada sobre limite ou amostragem, e 16 probes em probes/ usam LOG_LIMIT; o README citado nao existe e os .patch passam de 3 arquivos.
 - **M429**, aberta: O relatorio da opcao 7 nao ve modelos quebrados (triangulos gigantes): so fps, footprint e o sinal
   - data: 2026-11-07
   - rodada: nenhuma (investigacao do #1306 na sessao)
