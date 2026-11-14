@@ -259,8 +259,13 @@ def checks(diff):
     return None
 
 
+import time  # added for total timeout tracking
 left, why = (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else list(FREE)), ""
+_total_start = time.time()  # total time limit start
 for attempt in range(3):
+    # abort if total time exceeds 15 minutes (900 seconds)
+    if time.time() - _total_start > 15 * 60:
+        break
     text, model = ask(prompt + (("\n\nThe last diff failed a check: %s. Give a corrected diff." % why) if why else ""),
                       left)
     if not text:
