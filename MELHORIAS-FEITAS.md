@@ -3759,3 +3759,19 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `memoria.py:91-92`. The new regexes look for a format that no script writes, so `mean_fps` and `mean_frame_time_ms` always come back `None`. 1. **What the game log really writes.** - The fps line is `perf: N frames a second over 5.0 s` (see `teorias.py:42`, `travamento.py:27`, `hang_scan.py)
+- **M667**, feita (commit 73806c5, pelo pipeline): ultima_run e resume_log ficam uma vez so em lib/historico.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: A linha 'ls -1dt ... iphone/runs ... | head -1' esta em lib/historico.sh:678, etapas/teoria.sh:450 e 479, e etapas/pr.sh:76 e 78. Criar ultima_run em lib/historico.sh (com o sufixo -mac ou o filtro de -mac e -sim, como hoje) e trocar as outras. resume_log nao existe mais no codigo: ignorar.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-667
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, ultima_run e resume_log nao existem em nenhum arquivo (eram nomes propostos pela M391); a duplicacao real e a do ls -1dt, nos tres arquivos.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to testa-pipeline.sh, to add ultima_run to the awk eval lists at testa-pipeline.sh:221 (teoria-mac) and tes, M959 aberta)
+  - decisao (2026-11-13): o testa-pipeline.sh ja define ultima_run nos casos teoria-mac e teoria-app (cb643d7, M959). O pipeline pode fazer a entrada.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (teoria-mac probes-switch2))
