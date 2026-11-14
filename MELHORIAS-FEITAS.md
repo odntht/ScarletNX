@@ -3830,3 +3830,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/config.sh:72-73 e :119 contradizem o codigo (TOOLS=$SRC) e lib/menu.sh:99; as linhas 69-70 e menu.sh:111-112 da entrada mudaram.
+- **M680**, feita (commit 38a9c2f, pelo pipeline): os comentarios do fps do iPhone e da opcao do menu batem com o codigo
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: testar-iphone.sh, testar-teorias.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: testar-iphone.sh:3-4 diz fps_limit=15 e o padrao do iPhone e 10 (SNX_IOS_FPS:-10 em lib/jogar.sh:577), e ios_fps esta em lib/jogar.sh e nao no snx-etapas.sh; testar-teorias.sh:2 diz opcao 7 e 'Ideias e testes' e a opcao 9 do menu (snx-etapas.sh:108-116).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-680
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, testar-iphone.sh:3 diz fps_limit=15, lib/jogar.sh:577 usa 10; testar-teorias.sh:2 diz opcao 7, e snx-etapas.sh:108-116 poe as ideias na 9.
