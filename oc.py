@@ -64,9 +64,29 @@ SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/s
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
 FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM + VIREONIX
+
+# Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
+# ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
+# SNX_OC_DESCOBERTA: path to the discovered models file (default: descoberta-modelos.txt in this folder).
+# Models from this file go to the front of FREE so they are tried first.
+DESCOBERTA = os.environ.get("SNX_OC_DESCOBERTA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "descoberta-modelos.txt")
+_DESCOBERTA_MODELS = []
+try:
+    for _line in open(DESCOBERTA, encoding="utf-8"):
+        _m = _line.strip()
+        if _m and not _m.startswith("#"):
+            _DESCOBERTA_MODELS.append(_m)
+except OSError:
+    pass
+if _DESCOBERTA_MODELS:
+    FREE = _DESCOBERTA_MODELS + FREE
 # the prefixes (the text before the first "/") of the online models: Claude Code and each provider of FREE. A local
 # Ollama model ("qwen3.8:27b", "huihui_ai/...", "hf.co/...") has none of them
 REMOTOS = {"claude"} | {m.split("/", 1)[0] for m in FREE}
+# Also include providers from discovered models (they may have new prefixes)
+for _m in _DESCOBERTA_MODELS:
+    if "/" in _m:
+        REMOTOS.add(_m.split("/", 1)[0])
 # Step budget (in seconds) for each pipeline stage
 STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
