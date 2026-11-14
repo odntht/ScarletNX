@@ -11,6 +11,7 @@ TEO_IOS_MARCA=$HERE/rodadas-ios/.teoria-pendente # "<id> <the folder with the co
 TEO_IOS_RT_MARCA=$HERE/rodadas-ios/.teoria-runtime # tipo runtime on the iPhone: the app of a variant is on the phone
 # tipo app (2026-11-06): line 1 the base app (rodadas-ios/.app-ios-pasta), line 2 the app on the iPhone now
 TEO_APP_MARCA=$HERE/rodadas-ios/.teoria-app
+teo_save_sv="${LAB_HOME:-$HOME/snx-lab/home}/Library/Application Support/scarletnx/save"
 LC_BUNDLE=com.kdt.livecontainer.${TEAM:-}        # LiveContainer, which runs the static app as a guest
 
 # teo_lc_liga GUEST: phone_put and phone_get go to the guest folder GUEST in the container of LiveContainer, for the
@@ -312,7 +313,6 @@ etapa_teoria() {
     export SNX_JOGA=1
     # roteiro: NAME and save: novo (2026-11-06, worcester): the theory's own input, and runs with no save on the Mac
     if [ -n "${TEO_ROTEIRO:-}" ]; then export SNX_ROTEIRO=$HERE/roteiros/$TEO_ROTEIRO.ini; else unset SNX_ROTEIRO; fi
-    teo_save_sv="${LAB_HOME:-$HOME/snx-lab/home}/Library/Application Support/scarletnx/save"
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
     info "Teoria $nome ($TEO_TITULO): $TARGET, $gid, ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $secs s"
     if [ "$TARGET" = ios ]; then
