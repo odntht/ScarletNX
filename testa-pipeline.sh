@@ -435,7 +435,7 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): o decidir.py auto da a cada entrada a decidir a abordagem recomendada, sem pergunta
 casos=$((casos + 1))
-python3 -I "$HERE/decidir.py" --teste > "$OUT/decidir.txt" 2>&1
+python3 -I "$HERE/decidir.py" --teste 2>&1 | grep -v "^# decidir " > "$OUT/decidir.txt"
 echo "decidir: ok" > "$OUT/decidir.esperado"
 compara decidir "$OUT/decidir.txt" "$OUT/decidir.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): uma entrada com mais de 3 arquivos vira partes de 1 a 3 arquivos, pela divisao do modelo. Sem uma

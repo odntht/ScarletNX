@@ -135,11 +135,14 @@ def auto(md, ask=None):
     with no end. An entry with no approach from any model gets "sem abordagem:", and auto does not ask again.
     aplica_melhoria.py calls this at the start of each run. -> the lines."""
     out = []
-    for i, b in le(md)[1]:
-        if any(l.startswith(("  - decisao: ", "  - sem abordagem: ")) for l in b):
-            continue
+    fila = [(i, b) for i, b in le(md)[1] if not any(l.startswith(("  - decisao: ", "  - sem abordagem: ")) for l in b)]
+    for k, (i, b) in enumerate(fila, 1):
+        # each entry on stderr as it ends (Fernando, 2026-11-13: the lines of the model did not name the entry)
+        print("# decidir [%d de %d] %s: decidindo..." % (k, len(fila), i), file=sys.stderr, flush=True)
         if opcoes(md, i, ask):
             out.append(escolhe(md, i, 1))
+            print("# decidir [%d de %d] %s: decidida, volta para a fila: %s" % (k, len(fila), i, out[-1].split(": ", 1)[-1][:110]),
+                  file=sys.stderr, flush=True)
             continue
         with open(md + ".lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
