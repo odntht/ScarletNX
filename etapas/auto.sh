@@ -395,12 +395,25 @@ import re, sys
 alvo = open(sys.argv[1]).read().strip()
 parts = alvo.split()
 # an empty goal is in every line: on 2026-11-13 it made the first line of the log the goal of 9 rounds
-for l in ([] if not alvo else open(sys.argv[2], encoding="utf-8", errors="replace")):
+lines = [] if not alvo else open(sys.argv[2], encoding="utf-8", errors="replace").readlines()
+for l in lines:
     hit = alvo in l if len(parts) != 3 or len(parts[2]) >= 6 else \
         re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l)
     if hit:
         print(re.sub(r"^\[[^]]*\] *", "", l.rstrip("\n")))
         break
+else:
+    # the goal is the label of the summary, and no line has it (rodadas-switch2/2026-11-06_202140: "gpu texture format 0",
+    # and game.log:222 is "vulkan: unsupported texture format 0, ..."). The raw line with the most words of the goal,
+    # without the area word and the bare numbers, at least half of them, the first on a tie
+    words = set(w.lower() for w in parts[1:] if not re.fullmatch(r"[0-9]+", w))
+    best, top = None, 0
+    for l in lines:
+        n = len(words & set(re.findall(r"\w+", l.lower())))
+        if n > top:
+            best, top = l, n
+    if words and best is not None and top * 2 >= len(words):
+        print(re.sub(r"^\[[^]]*\] *", "", best.rstrip("\n")))
 PY
             # an empty warning is no goal (2026-11-02, pass 10: a whole level of generators on 'o aviso ""')
             if [ ! -s "$RUN/alvo-linha.txt" ] && [ -z "$(tr -d '[:space:]' < "$RUN/alvo.txt" 2>/dev/null)" ]; then
@@ -415,10 +428,19 @@ import re, sys
 alvo = open(sys.argv[1]).read().strip()
 parts = alvo.split()
 n = 0
-for l in open(sys.argv[2], encoding="utf-8", errors="replace"):
+lines = open(sys.argv[2], encoding="utf-8", errors="replace").readlines()
+for l in lines:
     if (alvo in l) if len(parts) != 3 or len(parts[2]) >= 6 else \
             re.search(r"\b%s\b.*\b%s\b" % (re.escape(parts[1]), re.escape(parts[2])), l):
         n += 1
+# the same fallback as alvo-linha.txt: with no line of the label, the lines with the most words of the goal (at least
+# half). Without it, "gpu texture format 0" gave 0, and the round ended with "aviso sumiu" before the planner
+if n == 0 and alvo:
+    words = set(w.lower() for w in parts[1:] if not re.fullmatch(r"[0-9]+", w))
+    sc = [len(words & set(re.findall(r"\w+", l.lower()))) for l in lines]
+    top = max(sc) if sc else 0
+    if words and top and top * 2 >= len(words):
+        n = sc.count(top)
 print(n)
 PY
 )
