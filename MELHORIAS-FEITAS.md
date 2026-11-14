@@ -3883,3 +3883,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, commit_patch.py:109 e etapas/patch-teste.sh:75 ainda trazem os textos errados; a linha 98 citada na entrada ja mudou (M375).
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/patch-teste.sh:32 e :42. O diff troca "etapa 4" por "etapa 7" nas duas linhas que falam do plano, e essas linhas já estavam certas. A linha errada que a entrada cita, :75, continua igual. 1. **O que está errado.** O plano (`plano.json`) é escrito pela etapa 4, o planejador (`plan.py`)
+- **M684**, feita (commit ba096cc, pelo pipeline): comentarios velhos no hang_scan.py, sistema_ios.py e ios_sem_jit.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - arquivo: hang_scan.py, sistema_ios.py, ios_sem_jit.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Corrigir ios_sem_jit.sh:31 (o -h imprime sed -n 2,16p, mas o cabecalho vai ate a linha 20, entao corta os passos 4 e 5) e os comentarios de hang_scan.py:5,47 e sistema_ios.py:10 que nao batem com o codigo.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-684
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, ios_sem_jit.sh:31 imprime so as linhas 2 a 16 de um cabecalho que tem 20 linhas, e os outros dois comentarios nao foram conferidos linha a linha.
