@@ -603,14 +603,26 @@ codigo_ios_abi() {
     local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
     from=$(cat "$pack/built-from.txt" 2>/dev/null)
-    abi_pack=$(git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h" 2>/dev/null | sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
+    abi_pack=$(git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h" 2>/dev/null |
+        sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
     abi_app=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+
+    # Sempre registrar os ABIs no log, mesmo quando são iguais.
+    if [ -z "$abi_pack" ]; then
+        aviso "O pack de $g não contém informação de ABI (ABI desconhecido). Recompilando para garantir compatibilidade."
+    elif [ "$abi_pack" = "$abi_app" ]; then
+        info "ABI do pack ($abi_pack) coincide com o ABI do app ($abi_app)."
+    else
+        aviso "O código de $g no iPhone é do ABI $abi_pack e o app é do ABI $abi_app: recompilando e enviando (4 a 60 min)."
+    fi
+
+    # Se os ABIs coincidem, não é necessário recompilar.
     [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0
-    aviso "O codigo de $g no iPhone e do ABI ${abi_pack:-desconhecido} e o app e do $abi_app: recompilando e enviando (4 a 60 min)"
+
     SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null &&
-        { info "Enviando o codigo ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi-Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
+        { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
           "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null; } ||
-        { erro "O codigo de $g nao foi recompilado ou enviado para o ABI $abi_app."; return 1; }
+        { erro "O código de $g não foi recompilado ou enviado para o ABI $abi_app."; return 1; }
 }
 instala_base_ios() {
     local src=$1 diff=$2 extra rc=0 hash
