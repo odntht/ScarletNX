@@ -1,6 +1,6 @@
 #!/bin/bash
 # testar-iphone.sh [--after PID] JOGO...: o modo automatico do snx-etapas.sh com TARGET=ios, jogo por jogo, no iPhone.
-# O iPhone fica ligado, carregando, no Wi-Fi, com o app instalado (status-ios.sh). Cada corrida usa fps_limit=15
+# O iPhone fica ligado, carregando, no Wi-Fi, com o app instalado (status-ios.sh). Cada corrida usa fps_limit=10 (valor padrão SNX_IOS_FPS)
 # (ios_fps no snx-etapas.sh). O caffeinate deixa o Mac acordado. Cada passada fica em testes/<data>-ios/.
 #   --after PID   espera o processo PID (por exemplo um testar-macos.sh que ja roda) antes de comecar
 # Um lock (testes/.lock-ios) deixa so uma passada do iPhone por vez. A do Mac tem o testes/.lock e as pastas dela (2026-10-30).

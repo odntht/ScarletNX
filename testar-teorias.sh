@@ -1,5 +1,5 @@
 #!/bin/bash
-# testar-teorias.sh TARGET JOGO TEORIA: a passada de uma teoria, a opcao 7 do menu (Fernando, 2026-11-05). TARGET e ios
+# testar-teorias.sh TARGET JOGO TEORIA: a passada de uma teoria, a opcao 9 do menu (Fernando, 2026-11-05). TARGET e ios
 # ou macos. TEORIA e o nome de teorias/<nome>.txt (teorias.py lista). Cada variante roda no TARGET, com as corridas
 # alternadas, e o relatorio fica em teorias/resultados/<nome>/<data>-<TARGET>-<title ID>/RELATORIO.md. So relatorio:
 # nada vai ao MELHORIAS.md, ao PATCHES.md nem a uma branch. A trava e a da plataforma (lib/trava.sh), a mesma das
