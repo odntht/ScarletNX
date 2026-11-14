@@ -437,6 +437,12 @@ target_link_libraries(snx_vk PRIVATE snx_build_info FFmpeg::avutil) # vk/nvdec.c
 # and so are the translator's compile flags, where they aren't a normal build's
 include("${PROJECT_SOURCE_DIR}/cmake/shader_flags.cmake")
 snx_shader_flags_of(gpu/vk/pipeline.c)
+# iOS: renderdoc.c's captures are Metal's (gpu/vk/capture_metal.m), where the top CMakeLists.txt enables OBJC
+if(IOS AND (NOT DEFINED SNX_BUILD_GUI OR SNX_BUILD_GUI))
+    target_sources(snx_vk PRIVATE gpu/vk/capture_metal.m)
+    set_source_files_properties(gpu/vk/capture_metal.m PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+    target_link_libraries(snx_vk PUBLIC "-framework Metal" "-framework Foundation")
+endif()
 # the game's menu in YoRHa's colours, from src/gui/themes/yorha/theme.ini (cmake/gui_themes.cmake), and the shader
 # loading screen's when the launcher's theme can't be read
 target_include_directories(snx_platform PRIVATE "${PROJECT_BINARY_DIR}/generated")
