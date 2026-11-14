@@ -171,17 +171,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M427**, aberta: O backtrace da CPU exception do MetricKit sai so em offsets do scarletnx no app com JIT
-  - data: 2026-11-06
-  - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: lib/historico.sh (antes: lib/historico.sh (guarda_simbolos), sistema_ios.py)
-  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: [system] its stack: ... scarletnx+2726531 < scarletnx+2739723. guarda_simbolos so roda no app sem JIT (instala_app_ios), entao o sistema_ios.py nao tem os simbolos do app com JIT.
-  - mudanca: Em instala_app_ios (lib/historico.sh), no ramo com JIT (SRC=$TESTE install-scarletnx.sh --no-pull; return), trocar o return por || return, e depois chamar guarda_simbolos "$TESTE/build/ios/scarletnx.app/scarletnx" (o binario existe em wt-test-ios/build/ios).
-  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
-  - chave: sessao:sw2-ios-427
-  - categoria: iOS
-  - prioridade: baixa
-  - auditoria: 2026-11-10, lib/historico.sh:570-572 retorna logo depois do install do app com JIT, e guarda_simbolos so e chamado na linha 584 com build/ios-static.
 - **M428**, aberta: Um probe de lab com LOG_LIMIT(3000) enche nos primeiros segundos e nao cobre o momento do bug
   - data: 2026-11-07
   - rodada: nenhuma (investigacao do #1306 na sessao)
@@ -3206,19 +3195,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: media
   - auditoria: 2026-11-10, veredito.py:60-66 so compara sa/sb ja normalizados (scan.json); endereco e lr do fatal nao sao lidos. Atencao: veredito.py esta na GATE de aplica_melhoria.py:56 e a entrada nao tem campo 'decisao', entao files_of fica vazio e ela nunca roda O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar veredito.py para armazenar e comparar endereço e lr, e excluir regra de 1,5× tempo para mortes <2 s; custo de desenvolvimento moderado, risco baixo.
-- **M426**, aberta: Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
-  - data: 2026-11-06
-  - rodada: 2026-11-06_235009 (ios, Switch 2)
-  - arquivo: etapas/teoria.sh, testar-teorias.sh, snx-etapas.sh (antes: etapas/teoria.sh)
-  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: etapas/teoria.sh:287 recusa um jogo de Switch 2 fora do Mac. A teoria sw2-ios-memoria-log2 (log=1 contra log=2, footprint de 3728 MiB) precisa do iPhone.
-  - mudanca: Em etapas/teoria.sh:287 aceitar TARGET=ios com SNX_SW2=1 (lib/config.sh:39-47 ja poe rodadas-ios-switch2 e wt-test-ios-switch2). Em testar-teorias.sh:38 usar atualiza_sw2_ios quando TARGET=ios, e em snx-etapas.sh:305-308 deixar a opcao sw2 de teoria escolher ios na opcao 6 em vez de forcar alvo=macos.
-  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
-  - chave: sessao:sw2-ios-426
-  - categoria: SW2
-  - prioridade: baixa
-  - auditoria: 2026-11-10, etapas/teoria.sh:287 ainda recusa Switch 2 fora do Mac, e testar-teorias.sh:38 e snx-etapas.sh:307-308 tambem fixam o Mac, entao so mexer no teoria.sh nao basta.
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
-  - decisao: Modificar teoria.sh, testar-teorias.sh e snx-etapas.sh para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
 - **M545**, aberta: instalar o plugin opencode-dynamic-context-pruning no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)

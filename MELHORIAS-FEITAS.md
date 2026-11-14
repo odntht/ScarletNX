@@ -3688,3 +3688,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, classify.py:68-96 so forca GPU_OOM quando ha linha OOM, mas nenhuma regra impede o modelo de votar GPU_OOM sem a linha (main(), linhas 321-345); o caso do loading ja da LOADING_STUCK (classify.py:228).
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
   - decisao: Aplicar a mudança automática em classify.py conforme especificado, testando pipeline; custo baixo e risco moderado de regressão se não houver cobertura de testes.
+- **M427**, feita (commit 4fdd6da, pelo pipeline): O backtrace da CPU exception do MetricKit sai so em offsets do scarletnx no app com JIT
+  - data: 2026-11-06
+  - rodada: 2026-11-06_235009 (ios, Switch 2)
+  - arquivo: lib/historico.sh (antes: lib/historico.sh (guarda_simbolos), sistema_ios.py)
+  - evidencia: rodadas-ios-switch2/2026-11-06_235009/jogo.log e relatorio.md: [system] its stack: ... scarletnx+2726531 < scarletnx+2739723. guarda_simbolos so roda no app sem JIT (instala_app_ios), entao o sistema_ios.py nao tem os simbolos do app com JIT.
+  - mudanca: Em instala_app_ios (lib/historico.sh), no ramo com JIT (SRC=$TESTE install-scarletnx.sh --no-pull; return), trocar o return por || return, e depois chamar guarda_simbolos "$TESTE/build/ios/scarletnx.app/scarletnx" (o binario existe em wt-test-ios/build/ios).
+  - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
+  - chave: sessao:sw2-ios-427
+  - categoria: iOS
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/historico.sh:570-572 retorna logo depois do install do app com JIT, e guarda_simbolos so e chamado na linha 584 com build/ios-static.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/historico.sh:569. After `guarda_simbolos` in the JIT branch there is no `return`, so the JIT path falls through to `ios_sem_jit.sh` at line 577. The other reviewer is right. I read `lib/historico.sh:561-579`, and the code confirms it: 1. **What changed:** before the change, the `if [ -z)
