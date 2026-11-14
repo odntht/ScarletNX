@@ -783,14 +783,8 @@ if earlier:
 def ask(temperature):
     _t0 = time.monotonic()
     try:
-        return ask_once(temperature, True)
-    except urllib.error.HTTPError as e:
-        # 501: the model runs on Ollama's MLX runner, which has no xgrammar here, so it refuses a JSON schema.
-        # Ask again without the schema, with the keys in the prompt
-        if e.code != 501:
-            raise
-        print("this model cannot take a JSON schema (HTTP 501): asking without it", flush=True)
-        return ask_once(temperature, False)
+        # a 501 (the MLX runner refuses a JSON schema) is asked again without the schema in oc.em_cascata
+        return ask_once(temperature)
     finally:
         _diag.append((model, time.monotonic() - _t0))
 
@@ -845,40 +839,26 @@ _diag_tokens = (len(SYSTEM) + len(user) + 4) // 4   # a rough estimate of the pr
 _diag_files = sorted({p["file"] for p in places})
 
 
-def ask_once(temperature, schema):
-    schema = schema and not __import__("oc").remoto(model)   # Claude Code takes no schema
-    # gpt-oss always reasons and ignores think=False: "low" keeps its reasoning short. num_predict stops a model
-    # that loops (a run on 2026-10-29 generated 15000 tokens and never ended)
-    body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
-            "options": {"temperature": temperature, "num_ctx": 32768, "num_predict": 4096},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+def ask_once(temperature):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+    from jsonfix import loads, shape
     # an example with values, not the schema: a model given the schema copied its "type" keys (2026-10-29)
-    shape = (
-            "\nAnswer with one JSON object and nothing else, in this shape:\n"
+    example = (
             '{"hypothesis": "text", "evidence": ["L1", "S1"], "places": [{"place": "P1", "file": '
             '"src/...", "first": 10, "last": 40, "why": "text", "signature": "text"}], "steps": ["text"], "edge_cases": ["text"], "verify": "text", '
             '"missing": "text", "diagnostic": false, "issue_place": "text or empty", "veredito_aviso": "runtime", '
             '"veredito_motivo": "text or empty"}')
-    if schema:
-        body["format"] = SCHEMA
-    else:
-        body["messages"][0]["content"] += shape
-    if __import__("oc").remoto(model):
+    if oc.remoto(model):
         # Claude Code (oc.chat, Fernando 2026-10-30): no JSON schema, so the shape goes in the prompt
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import oc
-        text = oc.chat(model, body["messages"][0]["content"], user)
-    else:
-        # the free online models before a large local model (oc.online_primeiro, Fernando 2026-11-05)
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from jsonfix import loads as _loads
-        text, _ = __import__("oc").online_primeiro(model, SYSTEM + shape, user, check=_loads)
+        return loads(oc.chat(model, SYSTEM + shape(example), user))
+    # the free online models, then the large local model (it waits for memory), then Opus (oc.em_cascata, Fernando
+    # 2026-11-05). gpt-oss always reasons and ignores think=False: "low" keeps its reasoning short. num_predict stops a
+    # model that loops (a run on 2026-10-29 generated 15000 tokens and never ended)
+    text, _ = oc.em_cascata(model, SYSTEM, user, check=loads, think="low" if model.startswith("gpt-oss") else False,
+                            format=SCHEMA, num_predict=4096, temperature=temperature, shape=shape(example), timeout=900)
     if not text:
-        # the large local model (it waits for memory), then Claude Code (Fernando, 2026-11-05)
-        text = __import__("oc").local_ou_claude(body)
-    m = re.search(r"\{.*\}", text, re.S)  # without the schema, the object can come inside a ```json block
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from jsonfix import loads
+        raise RuntimeError("no answer from the online models, the local model or Opus")
     return loads(text)
 
 

@@ -577,7 +577,8 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
 
 
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
-               skip=(), settings=None, so_claude=False, claude_check=None, dirs=()):
+               skip=(), settings=None, so_claude=False, claude_check=None, dirs=(), think=False, format=None,
+               num_predict=4096, keep_alive=None, temperature=0, shape=""):
     """so_claude: go to Opus directly (the second try of aplica_melhoria.py, 2026-11-07: the patch of a model with
     no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
     the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
@@ -587,11 +588,16 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     settings: the --settings file of Claude Code (seguro.settings()).
     claude_check: the check of the answer of Opus, when it is not check (aplica_melhoria.py: a SKIP or a MOVE counts
     only from Opus. With check alone, a SKIP of Opus was "no answer" 3 times on 2026-11-07, and no log had its text).
+    think, num_predict, keep_alive and temperature: the fields of the body of the local model (keep_alive None: no
+    field). format: the JSON schema of the local model. On a 501 (the MLX runner has no xgrammar, so it refuses a
+    schema), the local model is asked again without it, with shape in its system text.
+    shape: the text that asks for the JSON (jsonfix.shape()). It goes after system for the online models and Opus,
+    and for the local model when it gets no format.
     -> (text, "provider/model"), or (None, None) when no answer passes check."""
-    import json, urllib.request, memoria_mac
+    import json, urllib.error, urllib.request, memoria_mac
     global _ONLINE_FALHOU
     _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
-    text, who = (None, None) if so_claude else online_primeiro(local, system, user, check=check, skip=skip)
+    text, who = (None, None) if so_claude else online_primeiro(local, system + shape, user, check=check, skip=skip)
     if text:
         return text, who
     if so_claude:
@@ -599,14 +605,31 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     else:
         with um_local(local):
             if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
-                body = {"model": local, "stream": False, "think": False,
-                        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 4096},
-                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-                try:
+                body = {"model": local, "stream": False, "think": think,
+                        "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
+                        "messages": [{"role": "system", "content": system + ("" if format else shape)},
+                                     {"role": "user", "content": user}]}
+                if format:
+                    body["format"] = format
+                if keep_alive is not None:
+                    body["keep_alive"] = keep_alive
+
+                def _pede():
                     req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
                                                  {"Content-Type": "application/json"})
                     with urllib.request.urlopen(req, timeout=timeout) as r:
-                        text = json.load(r)["message"]["content"]
+                        return json.load(r)["message"]["content"]
+                try:
+                    try:
+                        text = _pede()
+                    except urllib.error.HTTPError as e:
+                        if e.code != 501 or "format" not in body:
+                            raise
+                        print("# %s: this model cannot take a JSON schema (HTTP 501): asking without it" % local,
+                              file=sys.stderr)
+                        del body["format"]
+                        body["messages"][0]["content"] += shape
+                        text = _pede()
                     check(text)
                     print("# %s: respondeu o modelo local" % local, file=sys.stderr)
                     return text, local
@@ -614,7 +637,7 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                     print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
             else:
                 print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
-    text, _ = ask_claude(system + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
+    text, _ = ask_claude(system + shape + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
                          settings=settings, dirs=dirs)
     if not text:
         return None, None
@@ -746,6 +769,27 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     got = {}
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None: (got.update(s=settings) or "good", models[0])
     assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + OPUS) and got["s"] == "/x.json"
+    # the local body takes think, format, num_predict, keep_alive and temperature, and a 501 asks again without the
+    # format, with shape in the system text
+    import io, json, urllib.error, urllib.request
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
+                                                       espera=lambda m, j: True)
+    _bodies, _urlopen_real = [], urllib.request.urlopen
+
+    def _open(req, timeout=None):
+        _b = json.loads(req.data)
+        _bodies.append(_b)
+        if "format" in _b:
+            raise urllib.error.HTTPError(req.full_url, 501, "no schema", {}, None)
+        return io.BytesIO(json.dumps({"message": {"content": "good"}}).encode())
+    urllib.request.urlopen = _open
+    assert em_cascata("big", "s", "u", _no, think="low", format={"type": "object"}, num_predict=99, keep_alive=0,
+                      temperature=0.4, shape=" SH") == ("good", "big")
+    urllib.request.urlopen = _urlopen_real
+    assert _bodies[0]["think"] == "low" and _bodies[0]["format"] == {"type": "object"} and _bodies[0]["keep_alive"] == 0
+    assert _bodies[0]["options"]["num_predict"] == 99 and _bodies[0]["options"]["temperature"] == 0.4
+    assert _bodies[0]["messages"][0]["content"] == "s", _bodies[0]
+    assert "format" not in _bodies[1] and _bodies[1]["messages"][0]["content"] == "s SH", _bodies[1]
     seen = []
     _run = lambda cmd, timeout, input=None, cwd=None: (seen.append(cmd) or subprocess.CompletedProcess(cmd, 0, "ok", ""))
     ask_claude = globals()["_ask_claude_real"]

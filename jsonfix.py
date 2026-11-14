@@ -2,7 +2,14 @@
 # jsonfix.py: loads(text) reads the JSON object of a model's answer, and repairs the usual faults first.
 # Without a JSON schema (the MLX runner here answers 501 to one), a model wrote a comma before "}" and the investigator
 # failed two times in a row (2026-10-29).
+# shape(example) is the prompt text that asks for one JSON object in the shape of example.
 import json, re
+
+
+def shape(example):
+    """The text that asks for one JSON object like example (a JSON text with values, not the schema: a model given
+    the schema copied its "type" keys, 2026-10-29)."""
+    return "\nAnswer with one JSON object and nothing else, in this shape:\n" + example
 
 
 def loads(text):
