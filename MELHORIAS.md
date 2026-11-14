@@ -3543,7 +3543,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:vm-faults:9a0507fa9
   - prioridade: alta
   - categoria: SW2
-- **M1057**, aberta: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
+- **M1057**, descartada: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
   - data: 2026-11-14
   - rodada: passada 2026-11-14 12:36 (opcao 6)
   - arquivo: ../iphone/recompile-ios.sh
@@ -3553,6 +3553,7 @@ sai na proxima vez que ele marca uma.
   - chave: recompile-ios:--name
   - prioridade: alta
   - categoria: iOS
+  - motivo: o recompile-ios.sh ja passa o --name antes da pasta, depois de '--' (mudanca de 2026-11-13), e o driver novo aceita essa forma ('scarletnx -r -h' lista o --name). So o --name depois da pasta e recusado. A premissa veio da memoria de 2026-11-10, nao do script atual.
 - **M1037**, aberta: a opcao 10 roda as entradas Script uma por vez, mas o melhorias-paralelo.sh ja roda 3 ao mesmo tempo
   - data: 2026-11-14
   - rodada: nenhuma (sessao Claude Code raleigh, opcao 10 de 11:41, "melhorias-todas.sh --categoria Script")
