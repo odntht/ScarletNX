@@ -3909,3 +3909,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, lib/jogar.sh:606 declara ui e nenhuma linha o atribui, :244 declara mo sem uso, e classify.py:5 ja importa os; as linhas citadas (585, 788-791, 31, 232) mudaram.
+- **M688**, feita (commit e443d6a, pelo pipeline): codigo morto no experimentos.sh e no medir.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/experimentos.sh (antes: lib/experimentos.sh, etapas/medir.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: So em lib/experimentos.sh: apagar a variavel cat do local da linha 55 (cat=$1 nunca e lida na funcao) e o 'v' repetido do local da linha 71 (local velhas="" v, v ja e local na 55). Nao mexer em medir.sh: gpcs e gid sao usados (medir.sh:165-209 e 177-185).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-688
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, lib/experimentos.sh:55 declara cat sem uso e :71 redeclara v, mas etapas/medir.sh:162 (gpcs) e :178 (gid) sao usadas nas linhas seguintes, entao metade da entrada esta errada.
