@@ -574,7 +574,8 @@ ini_le() {
     return 1
 }
 ios_roteiro() {
-    local id=$1 r=$HERE/roteiros/$1.ini remoto tmp sc nome press
+    # SNX_ROTEIRO (a theory's roteiro: field, as in jogar_mac): that file in place of the game's own
+    local id=$1 r=${SNX_ROTEIRO:-$HERE/roteiros/$1.ini} remoto tmp sc nome press
     [ -s "$r" ] || return 0
     sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
     # press= do roteiro (ms): 300, como um dedo. Com 1000, a caixa "Are you OK with this look?" do game-A ignorava o A
