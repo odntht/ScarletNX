@@ -3552,3 +3552,23 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:vm-faults:9a0507fa9
   - prioridade: alta
   - categoria: SW2
+- **M1056**, aberta: O codigo_ios_abi nao rodou na instalacao da base do Switch 2 no iOS, e o pre-voo parou porque o codigo do jogo no iPhone era de outro ABI.
+  - data: 2026-11-14
+  - rodada: passada 2026-11-14 12:36 (opcao 6)
+  - arquivo: lib/historico.sh
+  - evidencia: passada de 2026-11-14 12:36 (opcao 6, title-id-C): o app da base 9a0507fa9 e do SNX_ABI 19, o codigo no iPhone e do 17. A captura ~/snx-lab/iphone/runs/2026-11-14_130548-title-id-C/shots/002-39s.png mostra 'The recompiled code is from another ScarletNX version (ABI 17, where this one runs 19)'. rodadas-ios-switch2/base-instalada.txt nao tem nenhuma linha do codigo_ios_abi (historico.sh:602, chamada em :678). O Mac nao tem pack do jogo (packs-ios/title-id-C nao existe), entao abi_pack vazio devia dar o aviso e a recompilacao.
+  - mudanca: achar por que a chamada da linha 678 nao rodou, ou por que a funcao voltou 0 sem saida, e corrigir para que uma base com outro ABI sempre recompile e envie o codigo. Sem pack, a funcao trata o ABI como diferente. Uma linha no base-instalada.txt diz o ABI do pack e o do app, tambem quando sao iguais.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:codigo_ios_abi-sem-saida
+  - prioridade: alta
+  - categoria: SW2
+- **M1057**, aberta: Tirar o --name do recompile-ios.sh, porque o driver novo recusa '-r PASTA --name ID'.
+  - data: 2026-11-14
+  - rodada: passada 2026-11-14 12:36 (opcao 6)
+  - arquivo: ../iphone/recompile-ios.sh
+  - evidencia: iphone/recompile-ios.sh:47 passa --name "$id" ao scarletnx -r. Em 2026-11-10 o logcls 42f0dd7 tirou o --name do recompila-mac.sh e do recompile-macos.sh, mas nao do recompile-ios.sh. O codigo_ios_abi chama o recompile-ios.sh, entao a recompilacao para o ABI novo falharia mesmo com a chamada certa.
+  - mudanca: fazer no recompile-ios.sh o mesmo que o 42f0dd7 fez no recompile-macos.sh. Conferir com um recompile do jogo title-id-C depois da correcao da M1056.
+  - origem: Claude Code (amarillo)
+  - chave: recompile-ios:--name
+  - prioridade: alta
+  - categoria: iOS
