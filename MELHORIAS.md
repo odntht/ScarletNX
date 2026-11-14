@@ -3565,3 +3565,13 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
   - decisao: Implementar a mudança em snx-etapas.sh, chamando melhorias‑paralelo.sh para Scripts, com 3 workers; custo baixo, risco pequeno de regressão.
+- **M1058**, aberta: O codigo_ios_abi le o ABI do pack do indice da $TESTE quando o pack nao existe, e por isso nunca recompila o codigo de um jogo sem pack.
+  - data: 2026-11-14
+  - rodada: passada 2026-11-14 12:36 (opcao 6)
+  - arquivo: lib/historico.sh
+  - evidencia: sem $pack/built-from.txt, from fica vazio, e 'git -C "$TESTE" show "$from:src/common/cpu/aarch64/cpu.h"' vira 'git show ":src/..."'. Para o git, ':caminho' e o arquivo no indice, entao abi_pack sai igual ao abi_app (19 na wt-test-ios-switch2) e a funcao volta 0. Na passada de 2026-11-14 o Mac nao tinha pack de title-id-C, o iPhone tinha codigo do ABI 17, e o pre-voo parou. A M1056 so mudou o log: agora ele diria 'coincide' e continuaria sem recompilar.
+  - mudanca: em codigo_ios_abi, com from vazio ou sem $pack/${g}_code.snxobj, deixar abi_pack vazio, sem chamar git show, para que a funcao recompile e envie. Um teste no testa-pipeline.sh: sem pack, a funcao chama o recompile-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-ausente-le-indice
+  - prioridade: alta
+  - categoria: SW2
