@@ -86,7 +86,13 @@ while :; do
     det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log   # each step of the try, also stderr
     mkdir -p "${det%/*}"
     caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$lista" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
+    rc=$?
     linha=$(tail -1 "$det")
+    # If Ctrl+C stopped the run (exit code 130 or log line), report and exit the loop
+    if [ "$rc" -eq 130 ] || [[ "$linha" == *"parado com Ctrl+C"* ]]; then
+        diga "parou: Ctrl+C"
+        break
+    fi
     diga "$n $pega: $linha"
     diga "   as etapas: $det"
     # the entry of the run: a worker (melhorias-paralelo.sh) can take another entry than --escolhe, when a worker
