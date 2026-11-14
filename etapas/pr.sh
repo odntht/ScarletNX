@@ -76,11 +76,11 @@ base_run() {
         if [ "$TARGET" = ios ]; then
             instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
                 { echo "a base nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            d=$(ultima_run iphone)
         else
             jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||
                 { echo "a base nao rodou no $TARGET" > "$r/base-falhou.txt"; return 1; }
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+            d=$(ultima_run "$RUNSUF")
         fi
         cp "${d%/}/game.log" "$base/jogo.log" && printf '%s\n' "${d%/}/game.log" > "$base/fonte.txt"
         (RUN=$base; etapa_scan) > "$base/scan.txt" 2>&1

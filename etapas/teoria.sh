@@ -452,7 +452,7 @@ etapa_teoria() {
                     for kv in ${TEO_VARIANTES[$i]}; do extra+=("--$kv"); done
                     jogar_local "$gid" "$secs" "$TOOLS" "${extra[@]}"
                 fi
-                dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-mac/ 2>/dev/null | head -1)
+                dir=$(ultima_run mac)
             else
                 if [ "$TEO_TIPO" = recompile ]; then
                     (PACKS=$L/packs-ios-teorias/$nome/${TEO_PASTAS[$i]} "$L/iphone/push-game-ios.sh" "$gid" --code-only) > "$rd/push.txt" 2>&1 < /dev/null ||
@@ -481,7 +481,7 @@ etapa_teoria() {
                     # shellcheck disable=SC2086
                     teo_ini_ios "$gid" "$secs" ${TEO_VARIANTES[$i]}
                 fi
-                dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+                dir=$(ultima_run iphone)
             fi
             dir=${dir%/}
             if [ -n "$dir" ] && [ -s "$dir/game.log" ] && [ "$(stat -f %m "$dir/game.log")" -ge "$t_ini" ]; then

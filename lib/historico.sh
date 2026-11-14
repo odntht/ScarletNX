@@ -717,6 +717,15 @@ secs_do_teste() {
 # execucao do jogo, por eval) roda N vezes mais. O log de cada uma vai para PREFIXO-<i>.log, e REPETE_TEMPOS recebe o
 # "seconds" de cada uma, separados por espaco ("?" quando o jogo nao abriu ou o log e antigo). veredito.py le esses tempos,
 # e os logs de REPETE_LOGS (SNX_LOGS_EXTRA) para o pico do footprint
+# ultima_run iphone|SUF: a pasta mais nova de iphone/runs/ (com a "/" no fim). iphone: uma run do iPhone (sem -mac nem
+# -sim no fim do nome). SUF: uma run neste Mac (-mac ou -sim, o RUNSUF). Nada quando nao ha nenhuma
+ultima_run() {
+    if [ "$1" = iphone ]; then
+        ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1
+    else
+        ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$1"/ 2>/dev/null | head -1
+    fi
+}
 repete_tarde() {
     local n=$1 pre=$2 gid=$3 cmd=$4 i antes dir vazio s
     REPETE_TEMPOS="" REPETE_LOGS=""
@@ -729,9 +738,9 @@ repete_tarde() {
         antes=$(date +%s)
         eval "$cmd"
         if [ "$TARGET" = ios ]; then
-            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            dir=$(ultima_run iphone)
         else
-            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+            dir=$(ultima_run "$RUNSUF")
         fi
         s=""
         if [ -n "$dir" ] && [ -s "${dir%/}/game.log" ] && [ "$(stat -f %m "${dir%/}/game.log")" -ge "$antes" ]; then
