@@ -4224,3 +4224,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao antiga: Implementar lógica no aplica_melhoria.py para julgar a entrada probe-port apenas pelo seu patch; custo baixo, risco mínimo, integração automática.
   - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: em aplica_melhoria.py (perto da linha 570), quando so o caso probes-switch2 falha e a entrada so muda probes/switch2*/, julgar a entrada so pelo git apply --check dos patches dela. Uns 20 min
+- **M686**, feita (commit 9478e46 e common.sh a mao em 2026-11-15, sessao Claude Code): os comentarios velhos que o pipeline nao edita: README.md, aplica_melhoria.py e ~/snx-lab/iphone/common.sh
+  - data: 2026-11-10
+  - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#10, B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: O pipeline nao edita .md, o aplica_melhoria.py nem arquivo fora do logcls. README:44 (trava pesada), README:26-27 (jogo.sh, "both critics"), os comentarios do aplica_melhoria.py e common.sh:134. Fazer a mao numa sessao Claude Code.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
+  - chave: sessao:egm-393-686
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao antiga: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, README.md:26-27 ('both find') e :44, comentarios de aplica_melhoria.py e common.sh:134 sao .md ou arquivos que o pipeline nao edita (aplica_melhoria.py:88-89); titulo com 'decidir:' nao e pego (aplica_melhoria.py:97), so a mao numa sessao C
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: corrigir README.md:26-27 e :44, os comentarios do aplica_melhoria.py e common.sh:134 contra o codigo de hoje. Uns 30 min
