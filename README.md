@@ -23,13 +23,14 @@ The second menu has the steps:
 
 1. Get the log.
 2. Summary: `scarletnx --scan-log` writes `scan.json` and `scan.md`.
-3. Analyst: 3 light models (hermes3:8b, qwen3.5 9b, granite4:1b) classify the failure, and the majority wins. `analysis.json` keeps the votes.
-4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is claude-opus-5-5. Two critic models (qwen3.6 and Gemma4) flag the plan only when both find a contradiction with the log. Then the contradictions of both stay. When a local critic does not answer, an online model answers for it, a different model for each critic.
+3. Analyst: the rules of `classify.py` classify the failure, with no model. A summary with no failure line gives `NO_FAILURE`. A summary that no rule matches gives `UNCLASSIFIED`, and `melhorias.py` writes an entry for a new rule. The menu still offers each model. `analysis.json` keeps the answer.
+4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is Claude Code, Sonnet 5.5 and then Opus 5.5. The two critic models (qwen3.6 and Gemma4) are off by default (`SNX_CRITIC=off`). `SNX_CRITIC=on` turns them on. Then they flag the plan only when both find a contradiction with the log.
 5. Investigator: disassembles the functions of the frames (`tools/disasm.py`) and lists the conditions and the missing values (`investigacao.json`).
 6. Measure: applies a diagnostic patch from `probes/` in the test worktree, runs the game and writes the `probe:` lines to `valores.txt`. In the automatic mode, when the step-1 log already has `probe:` lines, they are the measure.
 7. Patch generator: a model writes `patch.diff` (`gen_patch.py`). `regras.py` then checks the diff against the hard rules of AGENTS.md (title ID, sleep, retry, SPDX, game data), with no model.
 8. Tester: `regras.py` again, then applies the patch, runs `check_compile.py`, builds and runs ctest. It writes `teste.txt`.
-   Then `write_test.py` writes one new test for the mechanism of the plan (`tests/lab_novo.c`, kept in `teste-novo.diff`). It must fail without the patch and pass with it (`teste-novo.txt`). A fail with the patch sends the patch back to the same generator once. Opus writes the test (`SNX_TESTADOR_MODELO` changes the model), not the local generator, which looped in this step. `SNX_TESTADOR=off` turns it off.
+   Then `write_test.py` writes one new test for the mechanism of the plan (`tests/lab_novo.c`, kept in `teste-novo.diff`). It must fail without the patch and pass with it (`teste-novo.txt`). A fail with the patch sends the patch back to the same generator once. Sonnet writes the test, and then Opus (`SNX_TESTADOR_MODELO` changes the model), not the local generator, which looped in this step. `SNX_TESTADOR=off` turns it off.
+   Before the diff, `clang -fsyntax-only` compiles the test with the flags of the neighbor test from `build/macos/compile_commands.json`. A compiler error goes back to the model with the error text, for one more answer (`teste-novo-compila.txt`). With no `compile_commands.json` or no clang, one line says that the check does not run.
 9. Install the test build on the iPhone (the game does not open).
 10. Run the game with the test build: on the iPhone with `play-ios.sh`, on macOS and the simulator locally.
 11. Evaluate the analyst models (`eval.py`).
@@ -40,18 +41,19 @@ The second menu has the steps:
 
 ## The automatic mode (menu option 0)
 
-Option 0 asks the loop mode first: Normal (at most `SNX_MAX_RODADAS`, 10 rounds), until fixed (at most 50), or exploratory (no limit, Ctrl+C stops it: failure, then warnings, then fps, and each accepted patch becomes the next base). On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
+Option 0 asks the loop mode first: Normal (at most `SNX_MAX_RODADAS`, 10 rounds), until fixed (at most 50), exploratory (no limit, Ctrl+C stops it: failure, then warnings, then fps, and each accepted patch becomes the next base), or Noite (see "The night" below). On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
 Each round writes its steps to `relatorio.md`. It waits for free memory (up to 2 minutes), and then goes on. Since 2026-11-05 no heavy-job lock exists. Only a large local model waits, at the memory gate (`memoria_mac.py`).
 
 The models climb a ladder of levels (`SNX_NIVEL`): a round that does not change the failure moves up one level.
 
 | Level | Generators | Reviewer of the plan (4v) and of each patch (7v) |
 |---|---|---|
-| 1 | qwen3.8, gpt-oss, qwen3.6 (local) | devstral-small-2:24b (local), one question |
-| 2 | nemotron-3-ultra, kimi-k3, qwen-3.8-max (free) | free opencode models, plus the "causa" question: does the change fix the cause or hide the symptom |
-| 3 | claude-opus-5-5 | Claude Code, plus the "causa" question |
+| 1 | kilo auto, OVH Qwen3.5-397B, OVH gpt-oss-120b (free, online) | free opencode models, plus the "causa" question: does the change fix the cause or hide the symptom |
+| 2 | qwen3.8, gpt-oss, qwen3.6 (local) | devstral-small-2:24b (local, `SNX_REVISOR_LOCAL`), one question |
+| 3 | Claude Code: Sonnet 5.5, then Opus 5.5 | Claude Code, plus the "causa" question |
 
-From level 2 the investigator is claude-opus-5-5 too. A reviewer PROBLEMA, or a `regras.py` fault, sends the step back to the same generator once.
+Each AI step asks the models in one order. First the free online models (opencode, OpenRouter and the others), then the local models (Ollama), then Sonnet, then Opus. A check that fails on the answer of one model asks the next model. Only Sonnet and Opus get tools. A reviewer never reviews a plan or a patch that it wrote (`online-usados.txt`). `oc-chamadas.tsv` records each call, with the step name in the sixth column (`SNX_PASSO`).
+From level 2 the investigator is Claude Code too (Sonnet, then Opus). A reviewer PROBLEMA, or a `regras.py` fault, sends the step back to the same generator once.
 A round tries up to 3 generators, with the ctest filter `memory`. Patches that passed ctest with no game verdict wait in a queue (`candidatos/`), and the next round with the same failure tests them first.
 After the game says MELHOROU or MUDOU, 3 free models review the patch at the same time (`review_patch.py`, `SNX_CONSELHO`). One RECUSA refuses it, and the round goes to the next generator. An approved patch becomes a local commit on `logcls/aceitos` (`commit_patch.py`, 1Password must be unlocked, or the patch waits in `pendentes/`).
 
@@ -64,6 +66,24 @@ The round stops when:
 
 The iPhone must be unlocked, on Wi-Fi, with LocalDevVPN on and no iOS alert on the screen. An iOS alert (for example "Apple Account Sign In Requested") stops the JIT tap, and only the user can answer it.
 Switch 2 (`SNX_SW2=1`) uses its own base (`wt-switch2`, branch `switch2/game-B-boot`), the hints of `dicas/switch2.md` (`SNX_DICAS`) and a goal of 120 fps at resolution 1 (`SNX_FPS_ALVO`), the same goal as Switch 1 on the Mac and the iPhone.
+
+## The improvement entries (`MELHORIAS.md`)
+
+An entry has the fields `arquivo:` (the files), `mudanca:` (the change), `decisao:` (the approach of a decision) and `tentativas:` (the tries). The applier (`aplica_melhoria.py`) takes one open entry, asks a model for a change, runs the checks and commits to `main` of logcls.
+
+- In the exploratory mode, the applier runs at the end of each round, in a worker worktree (`melhorias-paralelo.sh 1 --cada=3 --todas`). It stops at 3 entries or after 30 minutes (`SNX_MELHORIA_ATE`), the first limit that occurs. It does not stop an entry that runs. `aplicador.txt` in the run folder keeps its output, and `relatorio.md` gets one line. An error does not stop the round.
+- The judge is `aplica_melhoria.py` and the files of its `GATE` tuple (`commit_patch.py`, `regras.py`, `review_patch.py`, `veredito.py`, `etapas/patch-teste.sh`, `testa-pipeline.sh`). `juiz_ok` reads the file names of the diff. It refuses a diff that changes the judge, a `.md` file or a file outside logcls, when Claude did not write it. The message is "o juiz so muda pelo Claude". The entry then goes to Sonnet and Opus. A judge change also runs the `testa-pipeline.sh` of the base commit, and the other Claude model reviews it.
+- A failed entry with a `decisao:` line gets a new decision with no person (`decidir.py`). It gets the fields `decisoes: N` and `falha: <the reason of the last try>`, and the question for the new approaches includes the `falha:` text. At `decisoes: 2`, the entry goes to `MELHORIAS-DESCARTADAS.md` with its reasons. An entry with `sem abordagem:` gets one more question, and then goes there too. Only an entry with a `falta:` line waits for Fernando.
+- `SNX_CLAUDE_MAX` (300 by default) limits the calls of Claude in a night. At the limit, the Claude steps give no answer, and the night continues with the online and local models.
+
+## The night (`noite.sh`)
+
+`noite.sh [ALVO] [HH:MM|sempre] [JOGO] [--dry]` runs the exploratory pass of ALVO (`macos`, `iphone` or `simulador`) in a loop until HH:MM (08:00 by default), with no questions. With no ALVO, it runs the old night: the iPhone, with no passcode and no JIT. The Noite mode of the loop menu starts `noite.sh <alvo> 08:00` with `caffeinate`.
+
+- The default answers go to the top of `noite.log`: the games of the target, "Jogar sozinho?: Sim", "Sem senha" on the iPhone, and the end time. `--dry` prints them and the command, and stops.
+- The iPhone check runs before each game. With no answer, it waits 10 minutes and tries 3 times. Then it stops with "desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca". Set Auto-Lock to Never before the night. The Simulator check (`xcrun simctl bootstatus`) also runs before each game.
+- Each exploratory pass runs from a second worktree, `~/snx-lab/logcls-noite` (`lib/noite-wt.sh`). Before each game, it does `merge --ff-only main`, so a commit of the applier starts at the next game. A failed fast-forward keeps the old version and writes one line to `noite.log`. Links in the worktree keep the files that a pass writes (`rodadas*`, `testes/`, `noites/`, `MELHORIAS*.md`, `oc-chamadas.tsv`, the `jogo.log` files) in the main tree.
+- The report of the night is `noites/<date>_<HHMM>/RELATORIO.md`.
 
 ## The open issues (menu option 8)
 

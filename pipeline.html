@@ -56,12 +56,12 @@
 <body>
   <div class="frame">
     <p class="eyebrow">Flowchart · snx-etapas.sh · opcao 0</p>
-    <h1>Uma rodada do modo automatico, com os portoes de 2026-11-02</h1>
+    <h1>Uma rodada do modo automatico, com os portoes de 2026-11-02 e o aplicador de 2026-11-15</h1>
 
     <div class="diagram-container">
-      <svg viewBox="0 0 1100 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="snx-auto-title snx-auto-desc">
+      <svg viewBox="0 0 1100 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="snx-auto-title snx-auto-desc">
         <title id="snx-auto-title">Uma rodada do modo automatico do ScarletNX Etapas</title>
-        <desc id="snx-auto-desc">Os passos 1 a 6 levam do log ao que falta medir. O gerador escreve o patch, regras.py confere as hard rules e devolve uma falta ao gerador, o testador compila, o jogo diz se o objetivo mudou, e um conselho de 3 modelos aprova o commit ou manda ao proximo gerador.</desc>
+        <desc id="snx-auto-desc">Os passos 1 a 6 levam do log ao que falta medir. O gerador escreve o patch, regras.py confere as hard rules e devolve uma falta ao gerador, o testador compila, o jogo diz se o objetivo mudou, e um conselho de 3 modelos aprova o commit ou manda ao proximo gerador. No exploratorio, o aplicador roda no fim de cada rodada, ate 30 minutos ou 3 entradas. juiz_ok deixa so o Claude mudar o juiz, e uma entrada que falha ganha uma decisao nova (decisoes, falha).</desc>
         <defs>
           <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
@@ -112,7 +112,7 @@
 
         <rect x="560" y="96" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="660" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Planejador</text>
-        <text x="660" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">4 · 2 criticos + revisor 4v</text>
+        <text x="660" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">4 · revisor 4v, criticos off</text>
 
         <rect x="820" y="96" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="920" y="120" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Investigar e medir</text>
@@ -129,7 +129,7 @@
 
         <rect x="400" y="280" width="140" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="470" y="304" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Testador</text>
-        <text x="470" y="320" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">8 · build + ctest</text>
+        <text x="470" y="320" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">8 · clang, build, ctest</text>
 
         <rect x="580" y="280" width="140" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
         <text x="650" y="304" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Jogo</text>
@@ -143,21 +143,61 @@
         <text x="1020" y="306" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Commit</text>
         <text x="1020" y="320" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">logcls/aceitos</text>
 
+        <!-- Row 3: the applier at the end of each exploratory round (2026-11-15) -->
+        <path d="M1020 332 V448 Q1020 456 1012 456 H148 Q140 456 140 464 V476" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="240" y1="508" x2="316" y2="508" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="480" y1="508" x2="556" y2="508" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="760" y1="508" x2="956" y2="508" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- juiz_ok: a judge change that does not come from Claude goes to Sonnet and Opus -->
+        <path d="M400 548 V552 Q400 560 392 560 H178 Q170 560 170 552 V540" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- a failed entry: decidir.py gives a new decision -->
+        <path d="M660 536 V568 Q660 576 652 576 H118 Q110 576 110 568 V540" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <text x="1080" y="474" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.18em">FIM DE CADA RODADA DO EXPLORATORIO</text>
+        <rect x="504" y="486" width="28" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="518" y="495" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">OK</text>
+        <rect x="834" y="486" width="28" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="848" y="495" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">OK</text>
+        <rect x="236" y="554" width="68" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="270" y="563" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">SO CLAUDE</text>
+        <rect x="300" y="570" width="220" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="410" y="579" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">FALHA · decidir.py: decisoes, falha</text>
+
+        <rect x="40" y="480" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="140" y="504" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Aplicador</text>
+        <text x="140" y="520" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ate 30 min ou 3 entradas</text>
+
+        <polygon points="400,468 480,508 400,548 320,508" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="400" y="506" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">juiz_ok</text>
+        <text x="400" y="520" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">so o Claude muda o juiz</text>
+
+        <rect x="560" y="480" width="200" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="660" y="504" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Testes</text>
+        <text x="660" y="520" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">testa-pipeline (e o da base)</text>
+
+        <rect x="960" y="484" width="120" height="48" rx="20" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="1020" y="506" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Commit</text>
+        <text x="1020" y="520" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">main do logcls</text>
+
+        <!-- Notes: the order of models and the night -->
+        <text x="40" y="612" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace">Niveis dos geradores e dos revisores: 1 online gratis · 2 local (Ollama) · 3 Sonnet, depois Opus. So o Sonnet e o Opus tem ferramentas</text>
+        <text x="40" y="628" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace">Noite: noite.sh ALVO (macos, iphone, simulador) ate as 08:00, sem perguntas. Cada passada roda da worktree logcls-noite, com merge --ff-only main antes de cada jogo</text>
+
         <!-- Legend -->
-        <line x1="40" y1="444" x2="1060" y2="444" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
-        <text x="40" y="460" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGENDA</text>
+        <line x1="40" y1="664" x2="1060" y2="664" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="680" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGENDA</text>
 
-        <rect x="40" y="474" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
-        <text x="72" y="484" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Etapa</text>
+        <rect x="40" y="694" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="72" y="704" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Etapa</text>
 
-        <polygon points="176,480 188,474 200,480 188,486" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
-        <text x="212" y="484" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Portao novo (2026-11-02)</text>
+        <polygon points="176,700 188,694 200,700 188,706" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="212" y="704" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Portao (2026-11-02 e 2026-11-15)</text>
 
-        <line x1="380" y1="482" x2="408" y2="482" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
-        <text x="416" y="484" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Volta ao mesmo gerador, uma vez</text>
+        <line x1="380" y1="702" x2="408" y2="702" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="416" y="704" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Volta ao mesmo gerador, uma vez</text>
 
-        <line x1="604" y1="482" x2="632" y2="482" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <text x="640" y="484" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Proximo gerador (ate 3 por rodada)</text>
+        <line x1="604" y1="702" x2="632" y2="702" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="640" y="704" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Proximo gerador (ate 3 por rodada)</text>
       </svg>
     </div>
   </div>
