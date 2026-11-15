@@ -1471,6 +1471,34 @@ printf '%s\n' "aplica_melhoria: M900 feita pelo pipeline, commit H (a.sh)" \
     "- **M902**, aberta: c" "  - arquivo: c.sh" "  - tentativas: 1 (a ultima: sobre o main de agora: testa-pipeline: falhou de proposito)" \
     "MELHORIAS-FEITAS.md:1" "MELHORIAS-DESCARTADAS.md:1" > "$OUT/integra.esperado"
 compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas + 1))
+# no modo worker, a integracao que falha no main (no_main) devolve o texto velho ao arquivo fora do logcls: o COPIAS.clear()
+# de antes do no_main deixava a mudanca la, sem o commit dela no main. Um patch do Claude muda o a.sh e um arquivo de
+# FORA_OK (o HOME de rascunho), e o main que andou falha o teste de novo
+casos=$((casos + 1))
+fi5=$OUT/fi5; rm -rf "$fi5"; mkdir -p "$fi5/main" "$fi5/home/snx-lab/iphone"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$fi5/main/"
+printf '%s\n' '#!/bin/bash' '[ -f "${FALHA:-}" ] && { echo "falhou de proposito"; exit 1; }' \
+    '[ -f "${GANCHO:-}" ] && { mv "$GANCHO" "$GANCHO.feito"; bash "$GANCHO.feito"; }' 'exit 0' > "$fi5/main/testa-pipeline.sh"
+chmod +x "$fi5/main/testa-pipeline.sh"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$fi5/main/.gitignore"
+printf 'echo a\n' > "$fi5/main/a.sh"; printf 'echo b\n' > "$fi5/main/b.sh"; printf 'echo x\n' > "$fi5/home/snx-lab/iphone/x.sh"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a e x" "  - arquivo: a.sh, $fi5/home/snx-lab/iphone/x.sh" > "$fi5/main/MELHORIAS.md"
+printf '%s\n' "FILE: a.sh" "<<<<<<< OLD" "echo a" "=======" "echo a novo" ">>>>>>> NEW" \
+    "FILE: $fi5/home/snx-lab/iphone/x.sh" "<<<<<<< OLD" "echo x" "=======" "echo x novo" ">>>>>>> NEW" > "$fi5/resposta.txt"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_MAIN=$fi5/main
+    g() { git -C "$fi5/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    g worktree add -q -b melhorias/w1 "$fi5/w1"
+    printf 'echo b mais\n' > "$fi5/main/b.sh"
+    printf '%s\n' "cd '$fi5/main' && git commit -q -m mais -- b.sh && touch '$fi5/falha'" > "$fi5/gancho"
+    HOME=$fi5/home GANCHO=$fi5/gancho FALHA=$fi5/falha SNX_MELHORIA_WORKER=w1 SNX_MELHORIA_QUEM=claude/claude-sonnet-5-5 \
+        SNX_MELHORIA_RESPOSTA=$fi5/resposta.txt python3 -I "$fi5/w1/aplica_melhoria.py" "$fi5/main/MELHORIAS.md" --id 900
+    echo "x.sh: $(cat "$fi5/home/snx-lab/iphone/x.sh"), copias: [$(ls "$fi5/home/snx-lab/iphone" | grep antes | tr '\n' ' ')]"
+    echo "a.sh no main: $(cat "$fi5/main/a.sh"), main: $(g log --format=%s | tr '\n' ' ')"
+) 2>&1 | sed "s|$fi5/||g" > "$OUT/fora-integra.txt"
+printf '%s\n' "aplica_melhoria: M900: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
+    "x.sh: echo x, copias: []" "a.sh no main: echo a, main: mais base " > "$OUT/fora-integra.esperado"
+compara fora-integra "$OUT/fora-integra.txt" "$OUT/fora-integra.esperado" || falhas=$((falhas + 1))
 # plano melhorias-3workers, passo 4 (2026-11-13): melhorias-paralelo.sh --so-prepara num repositorio de rascunho. Cada
 # worktree tem os 2 jogo.log (fora do git) e os 4 links das rodadas do main, tambem na segunda vez
 casos=$((casos + 1))

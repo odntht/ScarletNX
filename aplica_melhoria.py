@@ -1082,6 +1082,8 @@ def main():
     with integra():
         falha = no_main(dentro) if WORKER and dentro else None
         if falha:
+            COPIAS.update(copias)   # the change did not reach the main tree: each file outside logcls gets its old text back
+            devolve_fora()
             kind, why = falha
             if kind == "tentativa":
                 save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, " ".join(why.split())), e["ideia"])
