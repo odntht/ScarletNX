@@ -6,6 +6,9 @@
 # Um lock (testes/.lock-ios) deixa so uma passada do iPhone por vez. A do Mac tem o testes/.lock e as pastas dela (2026-10-30).
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+# o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
+# do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
+. "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
 . "$HOME/snx-lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
 # o teto do objetivo fps nos alvos do iPhone: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 30)
@@ -68,18 +71,30 @@ fi
 "$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
 # status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa
-apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
-if printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
-    echo "== $(date +%H:%M) PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi). Desbloqueie e deixe o Bloqueio Automatico em Nunca" | tee -a "$passada/passada.log"
-    exit 1
-fi
-if ! printf '%s' "$apps" | grep -q "$BUNDLE"; then
-    echo "== $(date +%H:%M) PAROU: o iPhone nao tem o ScarletNX ($BUNDLE). Rode ~/snx-lab/iphone/install-scarletnx.sh" | tee -a "$passada/passada.log"
-    exit 1
-fi
+# o plano da sessao automatica, parte D, item 5 (2026-11-15): antes de cada jogo, e nao uma vez so antes de todos. Um
+# iPhone que nao responde tem 3 tentativas, 10 min uma da outra: uma tela que apagou no meio da noite nao para a passada
+espera_iphone() {   # espera_iphone LOG: 0 com o iPhone e o app, 1 (e uma linha PAROU no LOG) sem eles
+    local t apps
+    for t in 1 2 3; do
+        apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
+        if ! printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
+            printf '%s' "$apps" | grep -q "$BUNDLE" && return 0
+            echo "== $(date +%H:%M) PAROU: o iPhone nao tem o ScarletNX ($BUNDLE). Rode ~/snx-lab/iphone/install-scarletnx.sh" | tee -a "$1"
+            return 1
+        fi
+        [ "$t" -lt 3 ] || break
+        echo "== $(date +%H:%M) o iPhone nao responde (tentativa $t de 3): espero 10 min" | tee -a "$1"
+        sleep 600
+    done
+    echo "== $(date +%H:%M) PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi) em 3 tentativas: desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca" | tee -a "$1"
+    return 1
+}
 for g in "$@"; do
     parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     id=$(game_id "$g")
+    # D6: o main de agora antes de cada jogo (os commits do aplicador da rodada de antes). Fora da logcls-noite, nada
+    noite_avanca "$passada/passada.log"
+    espera_iphone "$passada/passada.log" || exit 1
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
     # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
     touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)

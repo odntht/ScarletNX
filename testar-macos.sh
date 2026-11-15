@@ -5,6 +5,9 @@
 # jogo. Cada passada fica em testes/<data>/. Nada entra no git.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+# o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
+# do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
+. "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
 . "$HOME/snx-lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
 # o teto do objetivo fps nos alvos do Mac: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 60). jogar_mac troca o
@@ -68,6 +71,8 @@ for id in "${jogos[@]}"; do
     parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     # um nome curto (game-A) vira o title ID: sem isso o guarda de disco e o arquivo de progresso usavam "game-A" (2026-10-30)
     id=$(game_id "$id")
+    # D6: o main de agora antes de cada jogo (os commits do aplicador da rodada de antes). Fora da logcls-noite, nada
+    noite_avanca "$passada/passada.log"
     wait_machine_free
     # disco: um jogo novo ocupa de 2 a 3,2 vezes o NSP (6 jogos em 2026-10-30), o game-M 6 vezes. O fator e 4
     # (2026-10-29). Fica um piso de 15 GiB livres. A Lixeira fica no mesmo disco: apagar com trash nao libera espaco

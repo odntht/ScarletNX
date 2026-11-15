@@ -942,6 +942,10 @@ if [ -f "$T/rodada-revisor/esperado.txt" ]; then
         printf 'plan so a pergunta geral: '; SNX_NIVEL=1 SNX_LENTES=geral rv plan
         echo x/fake > "$OUT/rv/run/online-usados.txt"
         printf 'patch do proprio revisor: '; SNX_NIVEL=1 SNX_LENTES=geral rv patch
+        # nivel 2 (2026-11-15): o gen_patch.py grava tambem o gerador local no online-usados.txt, e o revisor local pula ele
+        echo loc-a >> "$OUT/rv/run/online-usados.txt"
+        printf 'patch local de outro modelo: '; SNX_MEM_GATE=0 SNX_REVISOR_LOCAL=loc-b SNX_REVISOR_LOCAL_ALT=loc-a SNX_NIVEL=2 SNX_LENTES=geral rv patch
+        printf 'patch do proprio revisor local: '; SNX_MEM_GATE=0 SNX_REVISOR_LOCAL=loc-a SNX_REVISOR_LOCAL_ALT=loc-b SNX_NIVEL=2 SNX_LENTES=geral rv patch
     } > "$OUT/revisor.txt" 2>&1
     compara revisor "$OUT/revisor.txt" "$T/rodada-revisor/esperado.txt" || falhas=$((falhas + 1))
 fi
@@ -1473,6 +1477,106 @@ printf '%s\n' "1 M900 a.sh: aplica_melhoria: M900: o main tem mudancas sem commi
     "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M902**, aberta: c" "  - arquivo: b.sh" \
     "  - categoria: iOS" "- **M901**, aberta: decidir (2 tentativas): b" > "$OUT/worker.esperado"
 compara worker "$OUT/worker.txt" "$OUT/worker.esperado" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte D (D1, 2026-11-15): noite.sh --dry mostra as respostas da noite e o comando, e sai
+# com 0. Sem alvo, a noite de antes (o iPhone, sem senha e sem JIT)
+casos=$((casos + 1))
+{   bash "$HERE/noite.sh" macos --dry; echo "saida: $?"
+    bash "$HERE/noite.sh" 07:30 --dry; echo "saida: $?"
+} > "$OUT/noite-dry.txt" 2>&1
+printf '%s\n' "alvo: macos" "jogos: cada jogo de macOS (testar-macos.sh sem jogo)" "Jogar sozinho?: Sim" "ate: 08:00" \
+    "comando: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 caffeinate -dims ./testar-macos.sh" "saida: 0" \
+    "alvo: iphone" "jogos: game-A" "Jogar sozinho?: Sim" "Como abrir o jogo no iPhone?: Sem senha, sem JIT" "ate: 07:30" \
+    "comando: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 SNX_IOS_SEM_SENHA=1 SNX_IOS_SEM_JIT=1 caffeinate -dims ./testar-iphone.sh game-A" \
+    "saida: 0" > "$OUT/noite-dry.esperado"
+compara noite-dry "$OUT/noite-dry.txt" "$OUT/noite-dry.esperado" || falhas=$((falhas + 1))
+# parte D, item 5 (D2): a conferencia do iPhone de antes de cada jogo (espera_iphone do testar-iphone.sh). Um iPhone que
+# nao responde tem 3 tentativas, com 10 min entre elas (um sleep falso), e a passada para com a mensagem. Um iPhone que
+# responde na 2a tentativa segue
+casos=$((casos + 1))
+(   eval "$(awk '/^espera_iphone\(\) *\{/,/^}/' "$HERE/testar-iphone.sh")"
+    limite() { shift; "$@"; }; sleep() { echo "sleep $1"; }
+    UDID=x BUNDLE=org.scarletnx; rm -f "$OUT/ie.n"
+    xcrun() { echo "ERROR: CoreDeviceError error 4016"; }
+    espera_iphone "$OUT/ie.log"; echo "saida: $?"
+    # $(xcrun) e um subshell: a contagem das tentativas fica num arquivo
+    xcrun() { echo x >> "$OUT/ie.n"; if [ "$(wc -l < "$OUT/ie.n")" -eq 1 ]; then echo "not connected"; else echo "$BUNDLE"; fi; }
+    espera_iphone "$OUT/ie.log"; echo "saida: $?"
+    # antes de cada jogo: a chamada fica dentro do laco dos jogos
+    awk '/^for g in "\$@"; do/{l=1} l && /espera_iphone "\$passada\/passada.log" \|\| exit 1/{print "no laco: sim"; exit}' "$HERE/testar-iphone.sh"
+) 2>&1 | sed 's/^== [0-9:]* /== /' > "$OUT/iphone-espera.txt"
+printf '%s\n' "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" \
+    "== o iPhone nao responde (tentativa 2 de 3): espero 10 min" "sleep 600" \
+    "== PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi) em 3 tentativas: desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca" \
+    "saida: 1" "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" "saida: 0" "no laco: sim" > "$OUT/iphone-espera.esperado"
+compara iphone-espera "$OUT/iphone-espera.txt" "$OUT/iphone-espera.esperado" || falhas=$((falhas + 1))
+# decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT, no
+# lugar da ~/snx-lab/logcls-noite) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
+# as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. Sem SNX_EXPLORA, a
+# passada roda do main. Os 3 testar-*.sh entram na worktree e fazem o fast-forward antes de cada jogo
+casos=$((casos + 1))
+nw=$OUT/nw; rm -rf "$nw"; mkdir -p "$nw/main/lib" "$nw/main/probes" "$nw/main/testes-pipeline/c" "$nw/main/rodadas"
+cp "$HERE/lib/noite-wt.sh" "$nw/main/lib/"
+cat > "$nw/main/passa.sh" <<'PASSA'
+#!/bin/bash
+set -uo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
+noite_avanca "$HERE/testes/passada.log"
+echo "passada $1: de ${HERE#"$SNX_RASCUNHO"/}, $(cat "$HERE/versao.txt"), $(cat "$HERE/testes-pipeline/c/jogo.log")"
+mkdir -p "$HERE/rodadas/r$1" "$HERE/noites/n"; echo fim > "$HERE/rodadas/r$1/relatorio.md"
+echo "$1" >> "$HERE/testes/passada.log"; echo "$1" >> "$HERE/noites/n/noite.log"
+printf 'x\t%s\n' "$1" >> "$HERE/oc-chamadas.tsv"; echo "$1" >> "$HERE/tempos.tsv"
+echo "- **M90$1**, aberta: b" >> "$HERE/MELHORIAS.md"; echo "## patch $1" >> "$HERE/PATCHES.md"
+echo "nova $1" > "$HERE/probes/nova-$1.patch"; echo "$1" > "$HERE/novo-$1.txt"
+PASSA
+chmod +x "$nw/main/passa.sh"
+printf '# MELHORIAS\n' > "$nw/main/MELHORIAS.md"; printf '# PATCHES\n' > "$nw/main/PATCHES.md"; echo a > "$nw/main/probes/a.patch"
+echo v1 > "$nw/main/versao.txt"; echo e > "$nw/main/testes-pipeline/c/esperado.txt"; echo "log c" > "$nw/main/testes-pipeline/c/jogo.log"
+printf '%s\n' rodadas/ testes/ noites/ oc-chamadas.tsv tempos.tsv '*.log' __pycache__/ > "$nw/main/.gitignore"; : > "$nw/main/tempos.tsv"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_NOITE_WT=$nw/noite SNX_RASCUNHO=$nw
+    g() { git -C "$nw/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    SNX_EXPLORA=1 "$nw/main/passa.sh" 1 | grep -v "o exploratorio roda da worktree"
+    echo v2 > "$nw/main/versao.txt"; g commit -q -m "o aplicador" -- versao.txt
+    SNX_EXPLORA=1 "$nw/main/passa.sh" 2 | grep -v "o exploratorio roda da worktree"
+    "$nw/main/passa.sh" 3 | sed 's/, v2.*//'
+    echo "rodadas: $(ls "$nw/main/rodadas" | tr '\n' ' ')"
+    for f in testes/passada.log noites/n/noite.log oc-chamadas.tsv tempos.tsv MELHORIAS.md PATCHES.md; do
+        echo "$f: $(tr '\t\n' ' |' < "$nw/main/$f")"
+    done
+    echo "probes: $(ls "$nw/main/probes" | tr '\n' ' ')"
+    echo "novo-1.txt no main: $([ -f "$nw/main/novo-1.txt" ] && [ ! -L "$nw/main/novo-1.txt" ] && echo sim || echo nao)"
+    echo "a worktree: $(git -C "$nw/noite" branch --show-current), no main: $([ "$(git -C "$nw/noite" rev-parse HEAD)" = "$(g rev-parse HEAD)" ] && echo sim || echo nao), mudancas: [$(git -C "$nw/noite" status --porcelain -uno | tr '\n' ' ')]"
+    echo "o main: [$(g status --porcelain -uno | tr '\n' ' ')]"
+) > "$OUT/noite-wt.txt" 2>&1
+for f in testar-macos.sh testar-iphone.sh testar-simulador.sh; do
+    echo "$f: $(grep -c '^\. "\$HERE/lib/noite-wt.sh"; noite_entra "\$0" "\$@"$' "$HERE/$f") $(grep -c '^    noite_avanca "\$passada/passada.log"$' "$HERE/$f")"
+done >> "$OUT/noite-wt.txt"
+printf '%s\n' "passada 1: de noite, v1, log c" "passada 2: de noite, v2, log c" "passada 3: de main" "rodadas: r1 r2 r3 " \
+    "testes/passada.log: 1|2|3|" "noites/n/noite.log: 1|2|3|" "oc-chamadas.tsv: x 1|x 2|x 3|" "tempos.tsv: 1|2|3|" \
+    "MELHORIAS.md: # MELHORIAS|- **M901**, aberta: b|- **M902**, aberta: b|- **M903**, aberta: b|" \
+    "PATCHES.md: # PATCHES|## patch 1|## patch 2|## patch 3|" "probes: a.patch nova-1.patch nova-2.patch nova-3.patch " \
+    "novo-1.txt no main: sim" "a worktree: noite, no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
+    "testar-macos.sh: 1 1" "testar-iphone.sh: 1 1" "testar-simulador.sh: 1 1" > "$OUT/noite-wt.esperado"
+compara noite-wt "$OUT/noite-wt.txt" "$OUT/noite-wt.esperado" || falhas=$((falhas + 1))
+# a decisao D4 (2026-11-15): o melhorias-paralelo.sh conta o prazo antes da espera pela maquina livre, e a espera para
+# no prazo. Um wait_machine_free falso espera 5 s, e o prazo e de 1 s: nem o Ollama nem o worker sobem
+casos=$((casos + 1))
+mp=$OUT/mp; rm -rf "$mp"; mkdir -p "$mp/main" "$mp/home/snx-lab/iphone"
+cp "$HERE/melhorias-paralelo.sh" "$mp/main/"
+printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/common.sh"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$mp/wt
+    g() { git -C "$mp/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    t0=$(date +%s)
+    HOME=$mp/home SNX_MELHORIA_ATE=$((t0 + 1)) "$mp/main/melhorias-paralelo.sh" 1 --todas; echo "saida: $?"
+    echo "antes dos 5 s: $([ $(( $(date +%s) - t0 )) -lt 5 ] && echo sim || echo nao)"
+    HOME=$mp/home "$mp/main/melhorias-paralelo.sh" 1 --todas --prazo=0; echo "saida: $?"
+) > "$OUT/prazo-espera.txt" 2>&1
+printf '%s\n' "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" "saida: 0" \
+    "antes dos 5 s: sim" "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" \
+    "saida: 0" > "$OUT/prazo-espera.esperado"
+compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

@@ -17,3 +17,11 @@ FREE, CLAUDE = ["x/fake"], ["fake-claude"]
 
 def ordena(models):
     return list(models)
+
+
+# level 2 (2026-11-15): the local reviewer through pede_local. The answer names no model: the caller gives the name
+REVISOR_LOCAL_TIMEOUT = 1
+
+
+def pede_local(body, timeout, url=None):
+    return {"message": {"content": "OK"}}

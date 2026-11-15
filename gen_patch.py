@@ -445,8 +445,10 @@ else:
         _usados = open(_usados_f).read().split()
     except OSError:
         _usados = []
+    # the local generators are in the file too (below), so the retry goes back to the last online or claude/ one, as before
+    _usados_on = [u for u in _usados if u in oc.FREE or u.startswith("claude/")]
     if os.environ.get("SNX_REVISAO") and os.path.exists(os.environ["SNX_REVISAO"]):
-        text, _who = oc.online_primeiro(model, SYSTEM, user, primeiro=_usados[-1] if _usados else None)
+        text, _who = oc.online_primeiro(model, SYSTEM, user, primeiro=_usados_on[-1] if _usados_on else None)
     else:
         text, _who = oc.online_primeiro(model, SYSTEM, user, skip=set(_usados))
     if text:
@@ -463,6 +465,11 @@ else:
             text, _done = _out["message"]["content"], _out.get("done_reason")
             if not text.strip():
                 _motivo = "o modelo local deu uma resposta vazia"
+            else:
+                # the local generator goes into online-usados.txt too (2026-11-15): the local reviewer of level 2
+                # (validate_step.py, local_model) skips it, so that no local model reviews its own patch
+                with open(_usados_f, "a", encoding="utf-8") as _f:
+                    _f.write(model + "\n")
         except (OSError, ValueError, KeyError) as e:
             _motivo = "o modelo local falhou (%s)" % str(e)[:100]
     if _motivo:
@@ -475,6 +482,8 @@ else:
             open(os.path.join(run, "patch-reply.md"), "w").write("no answer from opencode or Opus\n")
             sys.exit("gen_patch.py: no answer from opencode or Opus")
         print("gen_patch: %s, respondeu %s" % (_motivo, model), flush=True)
+        with open(_usados_f, "a", encoding="utf-8") as _f:   # the author of the patch, as above: never its reviewer
+            _f.write(model + "\n")
         _c = model[len("claude/"):] if model.startswith("claude/") else ""
         oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" and not model.startswith("claude/") else user
 

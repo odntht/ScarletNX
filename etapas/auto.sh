@@ -1410,8 +1410,8 @@ PY
     if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$RUN" ] && [ -d "$RUN" ]; then
         local mprinc mfim
         mprinc=$(git -C "$HERE" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
-        SNX_MELHORIA_ATE=$(( $(date +%s) + 1800 )) "${mprinc:-$HERE}/melhorias-paralelo.sh" 1 --cada=3 --todas \
-            > "$RUN/aplicador.txt" 2>&1 < /dev/null || :
+        # --prazo=30: o melhorias-paralelo.sh conta os 30 minutos antes da espera pela maquina livre, e a espera para no prazo
+        "${mprinc:-$HERE}/melhorias-paralelo.sh" 1 --cada=3 --todas --prazo=30 > "$RUN/aplicador.txt" 2>&1 < /dev/null || :
         mfim=$(grep -E '^w1 [0-9:]+ (fim|parou):' "$RUN/aplicador.txt" | tail -1 | cut -d' ' -f3-)
         rel "aplicador: $(grep -c ' feita pelo pipeline' "$RUN/aplicador.txt") entrada(s) feita(s), $(printf '%s' "${mfim:-$(tail -1 "$RUN/aplicador.txt")}" | cut -c1-160) (aplicador.txt)"
     fi

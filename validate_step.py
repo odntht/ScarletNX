@@ -224,8 +224,8 @@ else:
 
 
 # online-usados.txt: the online models that wrote a plan or a patch in this round (gen_patch.py writes it to the run
-# folder, also the claude/ model of level 3). The reviewer skips them, so that the reviewer is not the author of the
-# patch (oc.online_primeiro, skip)
+# folder, also the claude/ model of level 3 and, since 2026-11-15, the local model of level 2). The reviewer skips them,
+# so that the reviewer is not the author of the patch (oc.online_primeiro, skip)
 try:
     USADOS = set(open(os.path.join(run, "online-usados.txt")).read().split())
 except OSError:
@@ -244,6 +244,8 @@ def ask_local(prompt, model, timeout=None):
     # level 2 (2026-11-15): only the local model. Level 1 already asked the online models. Before, the free online
     # models came first here too (oc.online_primeiro, Fernando 2026-11-05)
     # oc.REVISOR_LOCAL_TIMEOUT is read here, not in the default: the fake oc of testa-pipeline.sh has no constants
+    if not model:   # each local reviewer is an author of this round (local_model): the reviewers of fora
+        return fora(prompt)
     timeout = timeout or oc.REVISOR_LOCAL_TIMEOUT
     body = {"model": model, "stream": False, "think": False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
@@ -344,14 +346,18 @@ def refused_approved(model):
 
 
 def local_model():
+    """The local reviewer of level 2, or None when each local reviewer wrote a plan or a patch of this round."""
     first = os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b")
     others = [m for m in os.environ.get("SNX_REVISOR_LOCAL_ALT", "gpt-oss:20b").split(",") if m and m != first]
-    for m in [first] + others:
+    # 2026-11-15: gen_patch.py also writes the local generator into online-usados.txt. A local model never reviews its
+    # own patch, the same rule as levels 1 and 3
+    cands = [m for m in [first] + others if m not in USADOS]
+    for m in cands:
         bad = refused_approved(m)
         if not bad:
             return m
         print("# %s refused %d patch(es) that the game approved" % (m, len(bad)), file=sys.stderr)
-    return others[-1] if others else first
+    return cands[-1] if cands else None
 
 
 # Fernando, 2026-11-03: on 2026-11-02 glm-5.3-flash-free (level 2) refused all 4 patches of a round. A level 2 refusal

@@ -8,6 +8,9 @@
 # de um patch aceito (commit_patch.py).
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+# o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
+# do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
+. "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
 . "$HOME/snx-lab/iphone/common.sh"
 PACKS=$L/packs-sim   # o mesmo de lib/config.sh, para a conta de disco
 caffeinate -dimsu -w $$ &
@@ -57,7 +60,13 @@ atualiza_sim "$passada/passada.log" || exit 1
 for g in "$@"; do
     parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }
     id=$(game_id "$g")
+    # D6: o main de agora antes de cada jogo (os commits do aplicador da rodada de antes). Fora da logcls-noite, nada
+    noite_avanca "$passada/passada.log"
     wait_machine_free
+    # o plano da sessao automatica, parte D, item 6: o simulador do lab responde antes de cada jogo (o -b liga um
+    # simulador desligado). Uma noite sem pessoa nao tem quem veja um simulador que nao liga
+    limite 120 xcrun simctl --set "$HOME/snx-lab/sims" bootstatus "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" -b > /dev/null 2>&1 ||
+        { echo "== $(date +%H:%M) PAROU: o simulador do lab nao ligou em 120 s (xcrun simctl bootstatus)" | tee -a "$passada/passada.log"; exit 1; }
     # disco: sem o pack de iOS, a recompilacao ocupa uns 4 vezes o NSP (como no Mac), e a copia no simulador mais 1
     livre=$(( $(df -k "$HOME" | awk 'NR==2{print $4}') / 1048576 ))
     nsp=0

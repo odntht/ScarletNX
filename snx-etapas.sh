@@ -66,16 +66,22 @@ fi
 # Fernando, 2026-10-31: toda opcao automatica pergunta antes se roda no modo normal ou em loop ate corrigir -> LOOP
 # ("1" ou vazio). O loop antes so aparecia no fim, e so quando a frase dos 3 geradores saia (o simulador nunca a deu)
 # 99 = voltar (2026-11-13): "Jogar sozinho?" volta para "Quantas rodadas?", e "Quantas rodadas?" sai com 1
+# escolhe_loop ALVO (macos, iphone ou simulador): tambem o modo Noite (o plano da sessao automatica, parte D, item 3,
+# 2026-11-15) -> NOITE=ALVO. O menu roda o noite.sh ALVO 08:00 no lugar da passada, sem as outras perguntas. Sem ALVO
+# (a etapa 0 de uma rodada, o Switch 2), so os 3 modos
 escolhe_loop() {
+  local alvo=${1:-} modos=()
   while true; do
-    menu "Quantas rodadas?" "Normal: no maximo ${SNX_MAX_RODADAS:-10} rodadas, ate o nivel 3 da escala" \
+    modos=("Normal: no maximo ${SNX_MAX_RODADAS:-10} rodadas, ate o nivel 3 da escala" \
         "Ate corrigir: em loop ate o jogo passar da falha (no maximo ${SNX_MAX_RODADAS:-50} rodadas)" \
-        "Exploratorio: sem teto, ate voce parar (Ctrl+Esc ou Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte" \
-        "Voltar"
-    [ "$ESCOLHA" = 4 ] && return 1
-    LOOP="" EXPLORA=""
+        "Exploratorio: sem teto, ate voce parar (Ctrl+Esc ou Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte")
+    [ -n "$alvo" ] && modos+=("Noite: exploratorio sem perguntas ate as 08:00 (jogando sozinho$([ "$alvo" = iphone ] && echo ', sem senha'), noite.sh $alvo)")
+    menu "Quantas rodadas?" "${modos[@]}" "Voltar"
+    [ "$ESCOLHA" = $((${#modos[@]} + 1)) ] && return 1
+    LOOP="" EXPLORA="" NOITE=""
     [ "$ESCOLHA" = 2 ] && LOOP=1
     [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
+    [ "$ESCOLHA" = 4 ] && { NOITE=$alvo LOOP=1 EXPLORA=1 JOGA=1; titulo_mais Night; return 0; }
     case $ESCOLHA in 2) titulo_mais "Fix Round" ;; 3) titulo_mais "Explore Round" ;; *) titulo_mais "Normal Round" ;; esac
     # Fernando, 2026-11-02: no exploratorio, o jogo pode jogar sozinho com o roteiro (roteiros/<id>.ini: os botoes e o
     # nome), em todas as plataformas -> JOGA. Sem a pergunta (os outros modos), cada plataforma faz o de sempre
@@ -100,6 +106,8 @@ escolhe_senha() {
         "Sem senha: o link do JIT e o autorun.txt, sem driver de UI (a VPN tem de estar ligada; roda a noite toda)")
     [ "${1:-}" = sem-jit-nao ] ||
         itens+=("Sem JIT: o codigo do jogo dentro do app (sem StikDebug, sem VPN, sem senha; o app e refeito a cada patch)")
+    # o modo Noite (escolhe_loop): sem senha, sem a pergunta. O codigo 2 de passos() pula o passo
+    [ -n "${NOITE:-}" ] && { SEM_SENHA=1 SEM_JIT=""; return 2; }
     menu "Como abrir o jogo no iPhone?" "${itens[@]}" "Voltar"
     [ "$ESCOLHA" = $((${#itens[@]} + 1)) ] && return 1
     SEM_SENHA="" SEM_JIT=""
@@ -132,10 +140,11 @@ plataforma() {
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
         5) titulo_mais SW2 ;; 6) titulo_mais "SW2 iOS" ;; 7) titulo_mais PRs ;; 8) titulo_mais Issues ;; 9) titulo_mais Ideias ;; 10) titulo_mais Melhorias ;; esac
         # 99 = voltar (2026-11-13): cada pergunta volta para a anterior, e a primeira volta para este menu
-        SEM_SENHA="" SEM_JIT=""
+        SEM_SENHA="" SEM_JIT="" NOITE=""
         case $onde in
-        2) passos escolhe_jogo escolhe_loop escolhe_senha || continue ;;
-        3 | 4) passos escolhe_jogo escolhe_loop || continue ;;
+        2) passos escolhe_jogo "escolhe_loop iphone" escolhe_senha || continue ;;
+        3) passos escolhe_jogo "escolhe_loop simulador" || continue ;;
+        4) passos escolhe_jogo "escolhe_loop macos" || continue ;;
         5) passos escolhe_jogo_sw2 escolhe_loop || continue ;;
         6) passos escolhe_jogo_sw2 escolhe_loop "escolhe_senha sem-jit-nao" || continue ;;
         esac
@@ -409,6 +418,8 @@ plataforma() {
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
+        # o modo Noite: o noite.sh do alvo ate as 08:00, com o caffeinate. Ele escreve as respostas no topo do noite.log
+        if [ -n "${NOITE:-}" ]; then caffeinate -dims bash "$HERE/noite.sh" "$NOITE" 08:00 "$JOGO"; pausa; continue; fi
         SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
         # a pasta mais nova desta plataforma: as passadas rodam juntas desde 2026-11-05, e a mais nova de todas pode

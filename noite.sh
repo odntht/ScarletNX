@@ -1,37 +1,92 @@
 #!/bin/bash
-# noite.sh [HH:MM|sempre] [JOGO]: the exploratory iPhone pass in a loop until HH:MM (default 08:00 of the next morning) or until a FIM with no warning left to try, with
+# noite.sh [ALVO] [HH:MM|sempre] [JOGO] [--dry]: the exploratory pass of ALVO (macos, iphone or simulador) in a loop until
+# HH:MM (default 08:00 of the next morning) or until a FIM with no warning left to try, with
 # no person (Fernando, 2026-11-02: "rodando a exploratoria ate, pelo menos, as 8 horas"). When a pass ends before
 # that time, the loop waits 1 min, removes a lock whose owner is gone, and starts the next pass. caffeinate keeps the
 # Mac awake while it runs. The log of each pass: noites/<data>/passada-N.out, and the loop's own lines: noite.log.
+# With no ALVO, the old night: the iPhone, with no passcode and no JIT. The automatic-session plan, part D (2026-11-15):
+# the other targets, the night option of the menu (escolhe_loop), the default answers at the top of noite.log, and
+# noites/<data>/RELATORIO.md. SNX_NOITE_INICIO starts the Claude limit of the night (SNX_CLAUDE_MAX, oc.py). Each pass
+# runs from the worktree logcls-noite (testar-*.sh, lib/noite-wt.sh). --dry prints the answers and the command only.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-ate=${1:-08:00} jogo=${2:-game-A}
+dry="" args=()
+for a in "$@"; do case $a in --dry) dry=1 ;; *) args+=("$a") ;; esac; done
+set -- ${args[@]+"${args[@]}"}
+alvo=iphone velho=1
+case ${1:-} in macos | iphone | simulador) alvo=$1 velho=""; shift ;; esac
+ate=${1:-08:00}
+# the games of the target that the exploratory mode uses: with no JOGO, testar-macos.sh takes each macOS game, and
+# testar-iphone.sh and testar-simulador.sh need one game (game-A, as before)
+jogo=${2-}
+[ -z "$jogo" ] && [ "$alvo" != macos ] && jogo=game-A
+vars=(SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1)
+case $alvo in
+macos) script=testar-macos.sh lk=lock ;;
+simulador) script=testar-simulador.sh lk=lock-sim ;;
+*) script=testar-iphone.sh lk=lock-ios vars+=(SNX_IOS_SEM_SENHA=1)
+   [ -n "$velho" ] && vars+=(SNX_IOS_SEM_JIT=1) ;;
+esac
+padroes() {   # the answers that a person gives in the menu, given here by the night
+    printf '%s\n' "alvo: $alvo" "jogos: ${jogo:-cada jogo de macOS (testar-macos.sh sem jogo)}" "Jogar sozinho?: Sim"
+    [ "$alvo" = iphone ] && printf '%s\n' "Como abrir o jogo no iPhone?: Sem senha$([ -n "$velho" ] && echo ', sem JIT')"
+    printf '%s\n' "ate: $ate" "comando: ${vars[*]} caffeinate -dims ./$script${jogo:+ $jogo}"
+}
+if [ -n "$dry" ]; then padroes; exit 0; fi
 if [ "$ate" = sempre ]; then   # until a person stops it (Fernando, 2026-11-03: "segue")
     fim=$(( $(date +%s) + 365 * 86400 ))
 else
     fim=$(date -j -f "%H:%M" "$ate" +%s)
     [ "$fim" -le "$(date +%s)" ] && fim=$((fim + 86400))   # 08:00 already past today: the one of tomorrow
 fi
+export SNX_NOITE_INICIO
+SNX_NOITE_INICIO=$(date +%s)
 dir=$HERE/noites/$(date +%Y-%m-%d_%H%M)
 mkdir -p "$dir"
+touch "$dir/.inicio"
+# the state at the start, for RELATORIO.md: the patches of PATCHES.md and the ids of the done and dropped entries
+patches0=$(grep -c '^## .*, patch [0-9]' "$HERE/PATCHES.md" 2>/dev/null)
+for l in FEITAS DESCARTADAS; do grep -oE '^- \*\*M[0-9]+\*\*' "$HERE/MELHORIAS-$l.md" > "$dir/.$l" 2>/dev/null; done
 say() { printf '== %s %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$dir/noite.log"; }
-say "ate $(date -r "$fim" '+%d/%m %H:%M'), jogo $jogo"
+padroes > "$dir/noite.log"
+say "ate $(date -r "$fim" '+%d/%m %H:%M'), alvo $alvo, jogo ${jogo:-todos}"
+relatorio() {   # noites/<data>/RELATORIO.md: the rounds, the accepted patches, the entries done or dropped, each stop
+    local r l
+    {   printf '# Noite %s (%s)\n\n## Rodadas\n\n' "$(basename "$dir")" "$alvo"
+        for r in $(find "$HERE"/rodadas "$HERE"/rodadas-ios "$HERE"/rodadas-sim "$HERE"/rodadas-switch2 "$HERE"/rodadas-ios-switch2 \
+            -mindepth 1 -maxdepth 1 -type d -newer "$dir/.inicio" 2>/dev/null | sort); do
+            printf -- '- %s: %s\n' "${r#"$HERE"/}" "$(grep -E '^- .* (FIM|PAROU|PROXIMA)' "$r/relatorio.md" 2>/dev/null | tail -1 | cut -c1-200)"
+        done
+        printf '\n## Patches aceitos\n\n'
+        grep '^## .*, patch [0-9]' "$HERE/PATCHES.md" 2>/dev/null | tail -n +"$((patches0 + 1))" | sed 's/^## /- /'
+        for l in FEITAS DESCARTADAS; do
+            printf '\n## Entradas %s\n\n' "$(printf '%s' "$l" | tr 'A-Z' 'a-z')"
+            grep -E '^- \*\*M[0-9]+\*\*' "$HERE/MELHORIAS-$l.md" 2>/dev/null | grep -vF -f "$dir/.$l" | cut -c1-200
+        done
+        printf '\n## Paradas\n\n'
+        grep -ah 'PAROU' "$dir/noite.log" "$dir"/passada-*.out 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200 | sed 's/^/- /'
+    } > "$dir/RELATORIO.md"
+}
 n=0
 while [ "$(date +%s)" -lt "$fim" ]; do
     n=$((n + 1))
-    lock=$HERE/testes/.lock-ios
+    lock=$HERE/testes/.$lk
     if [ -d "$lock" ]; then
         dono=$(grep -o 'PID [0-9]*' "$lock/dono" 2>/dev/null | cut -d' ' -f2)
         if [ -n "$dono" ] && kill -0 "$dono" 2>/dev/null; then
             say "a trava e de uma passada viva (PID $dono): espero 5 min"; sleep 300; continue
         fi
         say "trava sem dono vivo (PID ${dono:-?}): vai para a Lixeira"
-        trash "$lock" || { say "PAROU: nao consegui tirar a trava $lock"; exit 1; }
+        trash "$lock" || { say "PAROU: nao consegui tirar a trava $lock"; relatorio; exit 1; }
     fi
     say "passada $n"
-    (cd "$HERE" && SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 SNX_IOS_SEM_SENHA=1 SNX_IOS_SEM_JIT=1 \
-        caffeinate -dims ./testar-iphone.sh "$jogo") > "$dir/passada-$n.out" 2>&1
+    (cd "$HERE" && env "${vars[@]}" caffeinate -dims "./$script" ${jogo:+"$jogo"}) > "$dir/passada-$n.out" 2>&1
     say "passada $n acabou (rc=$?): $(grep -a '== auto:' "$dir/passada-$n.out" | tail -1 | cut -c1-160)"
+    relatorio   # after each pass: a night that a person stops still has its report
+    # the iPhone did not answer in 3 tries (testar-iphone.sh, part D, item 5): the next pass would wait the same 30 min
+    if grep -aq 'desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca' "$dir/passada-$n.out"; then
+        say "PAROU: o iPhone nao respondeu em 3 tentativas (passada-$n.out)"; relatorio; break
+    fi
     # a FIM with no warning left to try and no fps goal for ios: the same pass again finds the same thing (rodadas-ios/
     # 2026-11-05_084049/relatorio.md:8). The game goes to concluidos.txt and the loop stops: noite.sh has only one game.
     # The text comes in the middle of the line (rel prints "\e[1m== auto: FIM: ...", testar-iphone.sh prints "- HH:MM:SS FIM: ...")
@@ -42,3 +97,4 @@ while [ "$(date +%s)" -lt "$fim" ]; do
     [ "$(date +%s)" -lt "$fim" ] && sleep 60
 done
 say "fim: $n passada(s)"
+relatorio

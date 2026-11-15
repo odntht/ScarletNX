@@ -10,6 +10,9 @@
 # --cada=K: cada worker para depois de K entradas (o N de melhorias-todas.sh). A 1a run do plano: 3 workers, --cada=2.
 # --todas: todas as categorias. So com 1 worker: os builds do ScarletNX nao rodam juntos. O fim de cada rodada do
 # exploratorio usa assim (etapas/auto.sh, o plano da sessao automatica, parte C): uma porta de probe e uma entrada SW2.
+# --prazo=M: o fim em M minutos (SNX_MELHORIA_ATE), contados aqui, antes das worktrees e da espera pela maquina livre.
+# A espera faz parte dos 30 minutos da decisao D4 (o fim de cada rodada do exploratorio usa --prazo=30), e ela para no
+# prazo. Com o prazo passado, nem o Ollama nem os workers sobem. Um SNX_MELHORIA_ATE de fora vale do mesmo jeito.
 # --so-prepara: so faz as worktrees, sem os workers (testa-pipeline.sh). SNX_MELHORIA_WT: outra pasta de worktrees.
 # Ctrl+C para todos os workers agora, e o patch de cada um e desfeito. Ctrl+Esc: cada worker para no fim da sua entrada.
 set -uo pipefail
@@ -22,7 +25,8 @@ for a in "$@"; do
     --todas) cat=() ;;
     [1-5]) n=$a ;;
     --cada=[1-9]*) cada=("${a#--cada=}") ;;
-    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas] [--so-prepara]"; exit 2 ;;
+    --prazo=[0-9]*) export SNX_MELHORIA_ATE=$(( $(date +%s) + ${a#--prazo=} * 60 )) ;;
+    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas] [--prazo=M] [--so-prepara]"; exit 2 ;;
     esac
 done
 [ ${#cat[@]} -eq 0 ] && [ "$n" != 1 ] && { echo "melhorias-paralelo: --todas so com 1 worker"; exit 2; }
@@ -46,7 +50,16 @@ prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os 
 for i in $(seq 1 "$n"); do prepara "w$i" || { echo "melhorias-paralelo: a worktree w$i falhou"; exit 1; }; done
 [ -n "$so_prepara" ] && exit 0
 . "$HOME/snx-lab/iphone/common.sh"
-wait_machine_free
+prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MELHORIA_ATE" ]; }
+if [ -n "${SNX_MELHORIA_ATE:-}" ]; then
+    # o wait_machine_free num subshell: a espera acaba no prazo, sem uma copia da conferencia do common.sh
+    wait_machine_free & espera=$!
+    while kill -0 "$espera" 2>/dev/null && ! prazo_passou; do sleep 1; done
+    kill "$espera" 2>/dev/null; wait "$espera" 2>/dev/null
+    prazo_passou && { echo "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre"; exit 0; }
+else
+    wait_machine_free
+fi
 # o Ollama uma vez aqui: sem ele, cada worker subia o seu ollama serve, e o primeiro que acabasse o parava para os outros
 ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
 if ! ollama_no_ar; then

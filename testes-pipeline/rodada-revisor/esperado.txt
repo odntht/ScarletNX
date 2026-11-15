@@ -8,3 +8,7 @@ plan so a pergunta geral: OK (fake)
 saida: 0
 patch do proprio revisor: SEM RESPOSTA: nenhum revisor do nivel 1 respondeu
 saida: 2
+patch local de outro modelo: OK (loc-b)
+saida: 0
+patch do proprio revisor local: OK (loc-b)
+saida: 0
