@@ -525,6 +525,33 @@ head -2 "$OUT/juiz.txt" > "$OUT/juiz-online.txt"; head -2 "$OUT/juiz.esperado" >
 tail -n +3 "$OUT/juiz.txt" > "$OUT/juiz-claude.txt"; tail -n +3 "$OUT/juiz.esperado" > "$OUT/juiz-claude.esperado"
 compara juiz-online "$OUT/juiz-online.txt" "$OUT/juiz-online.esperado" || falhas=$((falhas + 1))
 compara juiz-claude "$OUT/juiz-claude.txt" "$OUT/juiz-claude.esperado" || falhas=$((falhas + 1))
+# o oc.py da o "quem" do juiz_ok: um modelo online que mudasse o oc.py podia dizer claude/ na resposta dele. O patch de um
+# modelo online ao oc.py fica de fora. Os arquivos dos casos (testes-pipeline/) e os outros do JUIZ so mudam pelo Claude
+casos=$((casos + 1))
+jo=$OUT/jo; rm -rf "$jo"; mkdir -p "$jo/main"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$jo/main/"
+printf '#!/bin/bash\nexit 0\n' > "$jo/main/testa-pipeline.sh"; chmod +x "$jo/main/testa-pipeline.sh"
+printf 'def em_cascata():\n    return "", "opencode/x"\n' > "$jo/main/oc.py"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$jo/main/.gitignore"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: o quem" "  - arquivo: oc.py" > "$jo/main/MELHORIAS.md"
+printf '%s\n' "FILE: oc.py" "<<<<<<< OLD" '    return "", "opencode/x"' "=======" '    return "", "claude/claude-opus-5-5"' ">>>>>>> NEW" > "$jo/oc.txt"
+(   export GIT_CONFIG_GLOBAL=/dev/null
+    g() { git -C "$jo/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    SNX_MELHORIA_QUEM=opencode/x SNX_MELHORIA_RESPOSTA=$jo/oc.txt python3 -I "$jo/main/aplica_melhoria.py" "$jo/main/MELHORIAS.md" --id 900 2>/dev/null
+    echo "oc.py: $(sed -n 2p "$jo/main/oc.py"), commits: $(g log --format=%s | tr '\n' ' ')"
+    python3 -I - "$jo/main" <<'PY'
+import sys, importlib.util
+sys.argv = ["aplica_melhoria.py", sys.argv[1] + "/MELHORIAS.md", "--escolhe"]   # on import main() only prints the entry
+spec = importlib.util.spec_from_file_location("am", sys.argv[1].rsplit("/", 1)[0] + "/aplica_melhoria.py")
+am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+print([f for f in ("oc.py", "repair_diff.py", "arquiva_melhorias.py", "seguro.py", "testes-pipeline/c/esperado.txt", "plan.py") if am.do_juiz(f)])
+PY
+) 2>&1 | grep -v "^M900 " > "$OUT/juiz-oc.txt"
+printf '%s\n' "aplica_melhoria: M900: sem patch, o juiz so muda pelo Claude (o patch veio de opencode/x)" \
+    "oc.py:     return \"\", \"opencode/x\", commits: base " \
+    "['oc.py', 'repair_diff.py', 'arquiva_melhorias.py', 'seguro.py', 'testes-pipeline/c/esperado.txt']" > "$OUT/juiz-oc.esperado"
+compara juiz-oc "$OUT/juiz-oc.txt" "$OUT/juiz-oc.esperado" || falhas=$((falhas + 1))
 # o plano da sessao automatica, parte C, item 9 (2026-11-15): um arquivo fora do logcls, numa pasta de FORA_OK (aqui uma
 # pasta de rascunho). So um arquivo que se pode escrever vai ao modelo. O bloco dele vira o texto novo, sem diff do git,
 # e so o Claude o muda (juiz_ok)

@@ -90,7 +90,9 @@ def parse(lines):
 # entry can name them, and only a patch of Claude can change them (juiz_ok): a decisao: line of decidir.auto opened
 # them to the first model that answered, a free online one too
 GATE = ("commit_patch.py", "regras.py", "review_patch.py", "veredito.py", "etapas/patch-teste.sh", "testa-pipeline.sh")
-JUIZ = GATE + ("aplica_melhoria.py",)
+# oc.py gives the who of juiz_ok, and a free model that changed it could report claude/ for its own answer. repair_diff.py,
+# arquiva_melhorias.py and seguro.py also decide what the applier keeps and what goes out to a model
+JUIZ = GATE + ("aplica_melhoria.py", "oc.py", "repair_diff.py", "arquiva_melhorias.py", "seguro.py")
 # the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
 # applier keeps a copy <file>.antes-MNNN, and git does not see these files
 FORA_OK = [os.path.expanduser("~/snx-lab/iphone") + os.sep]
@@ -102,8 +104,9 @@ def fora(p):
 
 
 def do_juiz(f):
-    """Only a patch of Claude can change f (plan part C, item 3): a file of the judge, a .md file, a file outside logcls."""
-    return f in JUIZ or f.endswith(".md") or os.path.isabs(f)
+    """Only a patch of Claude can change f (plan part C, item 3): a file of the judge, a .md file, a file outside logcls,
+    a file of the cases of testa-pipeline.sh (an expected result that a model changes lets its own patch pass)."""
+    return f in JUIZ or f.endswith(".md") or os.path.isabs(f) or f.startswith("testes-pipeline/")
 
 
 def so_do_claude(f):
