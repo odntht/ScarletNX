@@ -2861,3 +2861,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: alta
   - categoria: iOS
   - motivo: o recompile-ios.sh ja passa o --name antes da pasta, depois de '--' (mudanca de 2026-11-13), e o driver novo aceita essa forma ('scarletnx -r -h' lista o --name). So o --name depois da pasta e recusado. A premissa veio da memoria de 2026-11-10, nao do script atual.
+- **M1054**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: wt-switch2-ios (9a0507fa9) no longer uses VMA. Memory now goes through its own allocator in devmem.c (DevMem, DevMemWant, vk_devmem_alloc, vk_devmem_image), so pDeviceMemoryCallbacks, vmaGetMemoryProp): Portar a probe vk-allocs para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:vk-allocs:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2

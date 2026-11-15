@@ -3377,127 +3377,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - origem: sessao Claude Code raleigh
   - prioridade: media
-- **M1043**, aberta: Portar a probe _lab-type para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/_lab-type.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/runtime/platform/overlay.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_lab-type.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:_lab-type:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1044**, aberta: Portar a probe _vkcaps para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/_vkcaps.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/gpu/vk/device.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_vkcaps.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:_vkcaps:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1045**, aberta: Portar a probe audio para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/audio.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/hle/services/audio.c, src/nx/hle/services/audren.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:audio:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1046**, aberta: Portar a probe jit-arena para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/jit-arena.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/jit-arena.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:jit-arena:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1047**, aberta: Portar a probe mmap-fail para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/mmap-fail.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/runtime/main.c, src/nx/runtime/platform/plat_posix.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/mmap-fail.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:mmap-fail:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1048**, aberta: Portar a probe sync para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2/sync.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/hle/kernel/sync.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync.patch. git apply --check --recount na wt-switch2 deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2:sync:99fc15a1e
-  - prioridade: alta
-  - categoria: SW2
-- **M1049**, aberta: Portar a probe _frame-time para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/_frame-time.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/gpu.c, src/nx/gpu/vk/renderer.c, src/nx/runtime/present.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/_frame-time.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:_frame-time:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 62 caso(s) com diferenca (probes-switch2 worker))
-- **M1050**, aberta: Portar a probe fs-reads para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/fs-reads.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/fs-reads.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:fs-reads:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
-- **M1051**, aberta: Portar a probe gpu-waits para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/gpu-waits.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/gpu-waits.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:gpu-waits:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
-- **M1052**, aberta: Portar a probe pipelines-metal para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/pipelines-metal.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/pipeline.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/pipelines-metal.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:pipelines-metal:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
-- **M1053**, aberta: Portar a probe shaders para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/shaders.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/compute.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/shaders.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:shaders:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
-- **M1054**, aberta: Portar a probe vk-allocs para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-14
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/switch2-ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:switch2-ios:vk-allocs:9a0507fa9
-  - prioridade: alta
-  - categoria: SW2
 - **M1055**, aberta: Portar a probe vm-faults para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -3573,5 +3452,85 @@ sai na proxima vez que ele marca uma.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1041 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1041
+  - prioridade: alta
+  - categoria: Script
+- **M1068**, aberta: Ampliar o pipeline para que a M1043 possa ser feita: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to 
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1043)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1043 respondeu NEED: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to M1048), which also do not apply on wt-switch2 99fc15a1e, or the 6 ports must land in one try, because with only _lab-type ported the "as da main falha
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1043 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1043
+  - prioridade: alta
+  - categoria: Script
+- **M1069**, aberta: Ampliar o pipeline para que a M1044 possa ser feita: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_la
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1044)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1044 respondeu NEED: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_lab-type, audio, jit-arena, mmap-fail, sync). Another way is to put all 6 ports into one try. With only _vkcaps ported, the "as da main falham na wt-swi
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1044 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1044
+  - prioridade: alta
+  - categoria: Script
+- **M1070**, aberta: Ampliar o pipeline para que a M1045 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, because the probes-switch2 case still fails while jit-arena, mmap-fail,
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1045)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1045 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, because the probes-switch2 case still fails while jit-arena, mmap-fail, sync, _lab-type and _vkcaps (open ports M1046, M1047, M1048, M1068, M1069) do not apply on wt-switch2 99fc15a1e, and aplica_melhoria.py:570 does not 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1045 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1045
+  - prioridade: alta
+  - categoria: Script
+- **M1071**, aberta: Ampliar o pipeline para que a M1046 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mm
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1046)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1046 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mmap-fail and sync (M1043, M1044, M1045, M1047, M1048) do not apply on wt-switch2 99fc15a1e. So a correct jit-arena port gets undone, as the last try wa
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1046 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1046
+  - prioridade: alta
+  - categoria: Script
+- **M1072**, aberta: Ampliar o pipeline para que a M1047 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1047)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1047 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2 case fails while _lab-type, _vkcaps, audio, jit-arena and sync still do not apply on wt-switch2 99fc15a1e (M1043 to M1048). With only mmap-fail porte
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1047 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1047
+  - prioridade: alta
+  - categoria: Script
+- **M1073**, aberta: Ampliar o pipeline para que a M1048 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only p
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1048)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1048 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only probes/switch2/. Today the probes-switch2 case fails because _lab-type, _vkcaps, audio, jit-arena and mmap-fail still do not apply on wt-switch2 99fc15
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1048 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1048
+  - prioridade: alta
+  - categoria: Script
+- **M1074**, aberta: Ampliar o pipeline para que a M1052 possa ser feita: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1052)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1052 respondeu NEED: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks only probes/switch2 on wt-switch2 and never reads probes/switch2-ios. That case still fails on other probes (M1068 to M1072 are open), so the pipelin
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1052 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1052
+  - prioridade: alta
+  - categoria: Script
+- **M1075**, aberta: Ampliar o pipeline para que a M1053 possa ser feita: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a pro
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1053)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1053 respondeu NEED: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a probe-port entry only by its own patch, because that case reads only probes/switch2 and probes/*.patch on wt-switch2, never probes/switch2-ios, and it st
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1053 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1053
   - prioridade: alta
   - categoria: Script

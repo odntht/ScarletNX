@@ -274,3 +274,146 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: Implementar o novo confere_melhoria.py e integrá‑lo ao melhorias‑todas.sh, automatizando verificação; custo: ~2 dias de dev, risco baixo.
   - tentativas: 2 (a ultima: o modelo precisa de: valid_files and the prompt code in aplica_melhoria.py must accept a new .py file in this folder that the entry names. To)
+- **M1043**, aberta: decidir (2 tentativas): Portar a probe _lab-type para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_lab-type.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/runtime/platform/overlay.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_lab-type.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_lab-type:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fa, M1068 aberta)
+  - decisao: Automatizar script que lê src/nx/runtime/platform/overlay.c, gera patch _lab-type e executa git apply --check; custo baixo, risco mínimo de erro de sintaxe.
+  - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case of testa-pipeline.sh fails until each probe of probes/ that has no port applies on wt-switch2 99)
+- **M1044**, aberta: decidir (2 tentativas): Portar a probe _vkcaps para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_vkcaps.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/gpu/vk/device.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_vkcaps.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_vkcaps:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: Criar manualmente o patch da probe _vkcaps em uma sessão Claude Code, revisando código e salvando em probes/switch2/_vkcaps.patch; custo tempo, risco baixo.
+  - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not appl, M1069 aberta)
+- **M1045**, aberta: decidir (2 tentativas): Portar a probe audio para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/audio.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/hle/services/audio.c, src/nx/hle/services/audren.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:audio:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, because the probes-switch2 case still fai, M1070 aberta)
+  - decisao: Corrigir manualmente em uma sessão Claude Code lendo os arquivos e escrevendo o patch; custo de tempo, risco baixo de erro de aplicação.
+  - tentativas: 2 (a ultima: probes/switch2/audio.patch: nao aplica na ~/snx-lab/wt-switch2: error: patch fragment without header at ~/snx-lab/logcls/probes/switch2/audio.patch:60: @@ -259,6 +293,7 @@ static int aud)
+- **M1046**, aberta: decidir (2 tentativas): Portar a probe jit-arena para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/jit-arena.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/jit-arena.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:jit-arena:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while, M1071 aberta)
+  - decisao: Use uma sessão Claude Code para inspecionar manualmente o código e criar o patch, garantindo precisão com baixo risco de falha automática.
+  - tentativas: 2 (a ultima: probes/switch2/jit-arena.patch: nao aplica na ~/snx-lab/wt-switch2: error: patch fragment without header at ~/snx-lab/logcls/probes/switch2/jit-arena.patch:223: @@ -774,6 +800,9 @@ static vo)
+- **M1047**, aberta: decidir (2 tentativas): Portar a probe mmap-fail para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/mmap-fail.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/runtime/main.c, src/nx/runtime/platform/plat_posix.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/mmap-fail.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:mmap-fail:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one, M1072 aberta)
+  - decisao: Resolver manualmente os conflitos nos arquivos citados, escrever o patch com o texto de log e gravar em probes/switch2/mmap-fail.patch; risco baixo, custo de tempo moderado.
+  - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case in testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, as M1072 asks.)
+- **M1048**, aberta: decidir (2 tentativas): Portar a probe sync para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/sync.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (99fc15a1e) deixa conflito em: src/nx/hle/kernel/sync.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:sync:99fc15a1e
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accep, M1073 aberta)
+  - decisao: Resolver manualmente o conflito em src/nx/hle/kernel/sync.c, criar o patch lendo o código e salvá‑lo em probes/switch2/sync.patch; custo: tempo de desenvolvedor, risco baixo.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+- **M1049**, aberta: decidir (2 tentativas): Portar a probe _frame-time para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/_frame-time.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/gpu.c, src/nx/gpu/vk/renderer.c, src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/_frame-time.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:_frame-time:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: Resolver o conflito manualmente em sessão Claude Code, editando o patch com base nos arquivos lidos; risco baixo, esforço moderado.
+  - tentativas: 2 (a ultima: probes/switch2-ios/_frame-time.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: corrupt patch at ~/snx-lab/logcls/probes/switch2-ios/_frame-time.patch:162)
+- **M1050**, aberta: decidir (2 tentativas): Portar a probe fs-reads para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/fs-reads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/fs-reads.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:fs-reads:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: Resolver manualmente via sessão Claude Code, editando o patch e verificando com git apply --check; custo baixo, risco mínimo porém demanda tempo.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+- **M1051**, aberta: decidir (2 tentativas): Portar a probe gpu-waits para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/gpu-waits.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/gpu-waits.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:gpu-waits:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: Corrigir manualmente o patch lendo as funções em src/... e escrevendo o patch compatível; risco baixo, custo de horas de desenvolvimento.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+- **M1052**, aberta: decidir (2 tentativas): Portar a probe pipelines-metal para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/pipelines-metal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/pipeline.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/pipelines-metal.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:pipelines-metal:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:3, M1074 aberta)
+  - decisao: Portar manualmente o patch via sessão Claude Code, lendo o código e gravando o patch; esforço moderado, risco baixo.
+  - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+- **M1053**, aberta: decidir (2 tentativas): Portar a probe shaders para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-14
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/shaders.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: src/nx/gpu/vk/compute.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/shaders.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:shaders:9a0507fa9
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (pr, M1075 aberta)
+  - decisao: Usar sessão Claude Code para ler os arquivos, criar manualmente o patch e validar com git apply; custo moderado de tempo, risco baixo.
+  - tentativas: 2 (a ultima: probes/switch2-ios/shaders.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: patch failed: src/nx/gpu/vk/pipeline.c:1583)
