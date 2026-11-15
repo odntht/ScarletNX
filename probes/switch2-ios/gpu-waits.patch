@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
-index 9e8fb1841..1f9092852 100644
+index 4904bf5d4..c56d8fe47 100644
 --- a/src/nx/gpu/vk/cmd.c
 +++ b/src/nx/gpu/vk/cmd.c
-@@ -204,6 +204,75 @@ static void dead_free(Frame* f) {
+@@ -226,6 +226,75 @@ static void dead_free(Frame* f) {
      f->ndead = 0;
  }
  
@@ -78,8 +78,8 @@ index 9e8fb1841..1f9092852 100644
  void vk_cmd_init(void) {
      VkCommandPoolCreateInfo pci = {.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
                                     .flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
-@@ -352,6 +421,10 @@ static void timeline_wait(u64 value, int kind, const char* file, int line) {
-     VK_OK(waited);
+@@ -412,6 +481,10 @@ static void timeline_wait(u64 value, int kind) {
+     vk_wait_semaphore(g_gsem, value);
      SNX_ZONE_END(z);
      gpu_wait_note(NULL, 0);
 +    /* LAB PROBE (not a fix, never commit): gpu-waits */
@@ -87,33 +87,33 @@ index 9e8fb1841..1f9092852 100644
 +                                                                                            : PROBE_WAITS_SUBMIT,
 +                     plat_ns() - t0, value);
      if (mine) {
-         u64 ns = plat_ns() - t0;
-         g_vk_wait_ns[kind] += ns;
+         g_vk_wait_ns[kind] += plat_ns() - t0;
+         g_vk_waits[kind]++;
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index f6ded8dbb..5b50cf91c 100644
+index cc9ca1f7b..7456f7c04 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
-@@ -355,6 +355,7 @@ static void cs_submit(void) {
+@@ -418,6 +418,7 @@ static void cs_submit(void) {
          VK_OK(vkSignalSemaphore(g_vk.dev, &ss));
      }
  }
 +void probe_waits_note(int kind, u64 ns, u64 value); /* LAB PROBE (not a fix, never commit): gpu-waits, cmd.c */
- /* file and line: the caller's site, for vk_wait_site */
- static void cs_wait(u64 value, const char* file, int line) {
-     VkSemaphoreWaitInfo wi = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO,
-@@ -370,6 +371,7 @@ static void cs_wait(u64 value, const char* file, int line) {
-     u64 ns = plat_ns() - t0;
-     __atomic_add_fetch(&g_vk_cs_wait_ns, ns, __ATOMIC_RELAXED);
-     if (mine) vk_wait_site(file, line, ns);
-+    probe_waits_note(3 /* PROBE_WAITS_COMPUTE */, ns, value); /* LAB PROBE (not a fix, never commit) */
+ static void cs_wait(u64 value) {
+     u64 t0 = plat_ns();
+     SNX_ZONE_C(z, "vk compute wait", 0xb05252);
+@@ -426,6 +427,7 @@ static void cs_wait(u64 value) {
+     vk_wait_semaphore(g_vk_csem, value);
+     gpu_wait_note(NULL, 0);
+     __atomic_add_fetch(&g_vk_cs_wait_ns, plat_ns() - t0, __ATOMIC_RELAXED);
++    probe_waits_note(3 /* PROBE_WAITS_COMPUTE */, plat_ns() - t0, value); /* LAB PROBE (not a fix, never commit) */
  }
  /* the arena's results into guest memory, after its batch is done: of a logged one the bytes its dispatch wrote, each
     of them and no other, its reference to the log dropped then; of another, the bytes that changed */
 diff --git a/src/nx/gpu/vk/owned.c b/src/nx/gpu/vk/owned.c
-index d5ccd3412..68cb323c3 100644
+index b45fe1654..6cbe9d0ce 100644
 --- a/src/nx/gpu/vk/owned.c
 +++ b/src/nx/gpu/vk/owned.c
-@@ -192,6 +192,9 @@ static void land_prepare(u64 size) {
+@@ -369,6 +369,9 @@ static void land_prepare(u64 size) {
  /* the submission a resource's writes are in (0: unstamped, everything submitted): own.c's writer, on a thread without
     vk_lock too */
  static u64 own_writer(void* res) { return __atomic_load_n(&((const VkOwnRes*)res)->written, __ATOMIC_ACQUIRE); }
@@ -123,13 +123,13 @@ index d5ccd3412..68cb323c3 100644
  /* own.c's land uses a private reusable command pool and host-cached buffer.
     Frame result callbacks run only once own.c has removed the landing marks. */
  static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
-@@ -273,7 +276,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
+@@ -450,7 +453,9 @@ static void own_land(const OwnRange* r, u8* const* dst, u32 n) {
+         if (apart || finished) vk_queue_unlock(queue);
          if (!VK_OK(sr)) fatal("vulkan: could not submit ownership readback");
-         u64 t0 = plat_ns();
-         int mine = gpu_wait_note("GPU-owned memory readback", 0);
+         gpu_wait_note("GPU-owned memory readback", 0);
 +        u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit): gpu-waits */
-         int ok = VK_OK(vkWaitForFences(g_vk.dev, 1, &g_owned.fence, VK_TRUE, UINT64_MAX));
+         int ok = vk_wait_fence(g_owned.fence);
 +        probe_waits_note(4 /* PROBE_WAITS_OWNED */, probe_ns() - probe_t0, total); /* LAB PROBE, cmd.c */
          gpu_wait_note(NULL, 0);
-         if (mine) vk_wait_site(__FILE__, __LINE__, plat_ns() - t0);
          if (!ok) { /* a GPU fault (Xid 109's CTX SWITCH TIMEOUT, say): name the draw that hung, from its checkpoints */
+             vk_checkpoint_dump("device lost");

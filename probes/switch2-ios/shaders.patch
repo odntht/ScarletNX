@@ -1,9 +1,9 @@
 diff --git a/src/nx/gpu/vk/compute.c b/src/nx/gpu/vk/compute.c
-index 1668e6c02..54f83f32f 100644
+index cc9ca1f7b..f9afb49fc 100644
 --- a/src/nx/gpu/vk/compute.c
 +++ b/src/nx/gpu/vk/compute.c
-@@ -717,6 +717,8 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
-     u32* spv = vk_translate_spirv(code, 0x10000 + 80, ST_CS, &p->si, &nw, read, &p->cbr);
+@@ -938,6 +938,8 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
+     u32* spv = vk_translate_spirv(code, CS_WINDOW, ST_CS, &p->si, &nw, read, &p->cbr);
      if (!spv || p->si.unsupported) {
          p->failed = 1;
 +        LOG_LIMIT(300, "probe: shader reject: compute hash %016llx: %s\n", (unsigned long long)key, /* LAB PROBE */
@@ -11,26 +11,28 @@ index 1668e6c02..54f83f32f 100644
          LOG("vulkan: compute %016llx not translated: %s\n", (unsigned long long)key,
              p->si.first_unsupported[0] ? p->si.first_unsupported : "unsupported feature or shader");
          return p;
-@@ -746,7 +748,14 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
-                                                 .module = m,
-                                                 .pName = "main"},
-                                       .layout = g_vk.cs_playout};
+@@ -961,9 +963,16 @@ static CsPipe* cs_make(const u8* code, u32 blen, u64 key, u32 flow_base, u32 lx,
+     /* subgroups of 32 for one that reads other lanes (cs_reads_lanes), whole where the block's x is whole subgroups (as
+        Vulkan asks of the flag) */
+     int warp = g_vk.has_cs_warp32 && cs_reads_lanes(spv, nw);
 +    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
-     if (!VK_OK(vkCreateComputePipelines(g_vk.dev, vk_pipeline_cache(), 1, &ci, NULL, &p->p))) p->failed = 1;
+     if (!VK_OK(snx_vk_compute_pipeline_subgroups(g_vk.dev, vk_pipeline_cache(), g_vk.cs_playout, spv, (size_t)nw * 4,
+                                                  warp ? 32 : 0, warp && lx % 32 == 0, &p->p)))
+         p->failed = 1;
 +    { /* LAB PROBE: a compute pipeline that took more than 50 ms to make */
 +        u64 took = probe_ns() - probe_t0;
 +        if (took > 50000000ull)
 +            LOG_LIMIT(300, "probe: shader compute pipeline %016llx took %llu ms%s\n", (unsigned long long)key,
 +                      (unsigned long long)(took / 1000000), p->failed ? ", failed" : "");
 +    }
-     vkDestroyShaderModule(g_vk.dev, m, NULL);
-     if (!p->failed)
-         LOG_LIMIT(12, "vulkan: compute %016llx ready: block %ux%ux%u, %d global buffers, %d textures, %d images\n",
+     free(spv);
+     /* as a draw's program says it (pipeline.c): the textures a compute program samples as none */
+     if (!p->failed && p->si.memh_none)
 diff --git a/src/nx/gpu/vk/pipeline.c b/src/nx/gpu/vk/pipeline.c
-index 2f010705d..4c19e771a 100644
+index 0d95e5ef0..bdba889e6 100644
 --- a/src/nx/gpu/vk/pipeline.c
 +++ b/src/nx/gpu/vk/pipeline.c
-@@ -643,6 +643,14 @@ static u32* sh_spirv(VkSh* s, const u8* code, u64 h, int stage, const u32 mask[2
+@@ -1004,6 +1004,14 @@ static u32* sh_spirv(VkSh* s, const u8* code, u64 h, int stage, const u32 mask[S
                       "storage image stage, feature or descriptor limit");
          }
      }
@@ -45,12 +47,12 @@ index 2f010705d..4c19e771a 100644
      return spv;
  }
  /* A draw's shader (sh_spirv's arguments, and mlen, the bytes of code the translation reads): translated, its module
-@@ -1583,6 +1591,13 @@ static VkPipeline pipe_make(const Pipe* e, int record) {
+@@ -2021,6 +2029,13 @@ static VkPipeline pipe_make(const Pipe* e, int record) {
      VkPipeline p = e->lib[0] ? gpl_fast(e, &hit) : pipe_create(e, &hit);
      SNX_ZONE_END(z);
      pipe_slow_say(e, plat_ns() - t0, hit);
 +    { /* LAB PROBE (not a fix, never commit): a graphics pipeline that took more than 50 ms to make */
-+        u64 took = probe_ns() - t0;
++        u64 took = plat_ns() - t0;
 +        if (took > 50000000ull)
 +            LOG_LIMIT(300, "probe: shader pipeline %016llx took %llu ms (%s, record %d)%s\n", (unsigned long long)e->h,
 +                      (unsigned long long)(took / 1000000), e->prewarm ? "from the file" : "for a draw", record,
@@ -58,4 +60,4 @@ index 2f010705d..4c19e771a 100644
 +    }
      pcache_note();
      if (e->prewarm)
-         __atomic_add_fetch(&g_pf.made, 1, __ATOMIC_RELAXED);
+         __atomic_add_fetch(&g_pipeline.pf.made, 1, __ATOMIC_RELAXED);

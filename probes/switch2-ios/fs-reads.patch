@@ -1,8 +1,8 @@
 diff --git a/src/nx/hle/filesystem/fs.c b/src/nx/hle/filesystem/fs.c
-index 0d0ad947e..5412547cf 100644
+index dd6fdda4d..7f8921bbe 100644
 --- a/src/nx/hle/filesystem/fs.c
 +++ b/src/nx/hle/filesystem/fs.c
-@@ -37,6 +37,8 @@
+@@ -35,6 +35,8 @@
  #include <sys/stat.h>
  #include <unistd.h>
  #endif
@@ -11,18 +11,18 @@ index 0d0ad947e..5412547cf 100644
  
  static u32 tree_result(FsTreeResult r) {
      switch (r) {
-@@ -1315,6 +1317,7 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
-     if (!data) { /* the RomFS */
-         R_UNLESS(sz <= (u64)INT64_MAX - off && romfs_in(off, sz), SNX_RC_FS_OUT_OF_RANGE);
-         R_UNLESS(buffer_valid(a, sz), SNX_RC_FS_OUT_OF_RANGE);
-+        probe_read(a, sz, off, sz, "romfs");
-         return romfs_read(off, GP(a), sz, 0) ? SNX_RC_FS_OUT_OF_RANGE : 0;
-     }
-     R_UNLESS(sz <= (u64)INT64_MAX - off && buffer_valid(a, sz), SNX_RC_FS_OUT_OF_RANGE);
-@@ -1329,6 +1332,38 @@ static int istorage_read(SvcObj* self, u64 off, u64 sz, u64 a) {
-     pm_unlock(&g_hle.fs.tree.lock);
-     return rc;
- }
+@@ -1272,6 +1274,7 @@ int romfs_read_guest(u64 off, u64 addr, u64 size) {
+     int rc;
+     if (!size) return 0;
+     if (storage_span(off, size, g_hle.fs.rtotal, addr)) return -1;
++    probe_read(addr, size, off, size, "romfs"); /* LAB PROBE (fs-reads) */
+     /* the host read can't wait on memory the GPU holds, nor fault on a write-tracked page */
+     own_acquire(addr, size);
+     plat_ww_open(GP(addr), size);
+@@ -1481,6 +1484,37 @@ static int file_truncate(FILE* f, u64 n, u64* actual) {
+ /* Every operation on the tree takes tree.lock (fs_lock), file size updates across different handles included */
+ /* the game's own file I/O: the file and the bytes, as a zone, and the bytes as a counter for the rate */
+ u64 g_fs_bytes_read, g_fs_bytes_written;
 +/* LAB PROBE (not a fix, never commit): the last reads into game memory, for ~/snx-lab/logcls. A crash names the
 +   read whose buffer holds one of its registers: which file filled the buffer that the game walked */
 +typedef struct {
@@ -54,20 +54,19 @@ index 0d0ad947e..5412547cf 100644
 +    }
 +    LOG("probe: fs reads recorded: %u\n", total);
 +}
-+
- static int nn_fssrv_sf_IStorage_Read(SvcObj* self, i64 offset, IpcBuf buffer, i64 size_in) {
-     u64 off = (u64)offset, sz = (u64)size_in, a = buffer.addr;
-     int rc = check_transfer(offset, buffer, size_in);
-@@ -1441,6 +1476,7 @@ static int nn_fssrv_sf_IFile_Read(SvcObj* self, nn_fs_ReadOption option, i64 off
+ 
+ u32 fs_file_read(FileData* f, u64 off, u64 a, u64 sz, u64* bytes_read) {
+     *bytes_read = 0;
+@@ -1509,6 +1543,7 @@ u32 fs_file_read(FileData* f, u64 off, u64 a, u64 sz, u64* bytes_read) {
      plat_ww_close(GP(a), sz);
-     if (rc) return rc;
+     if (rc) return (u32)rc;
      __atomic_add_fetch(&g_fs_bytes_read, n, __ATOMIC_RELAXED);
-+    probe_read(a, sz, off, n, f->node->name);
-     *bytes_read = (i64)n;
++    probe_read(a, sz, off, n, f->node->name); /* LAB PROBE (fs-reads) */
+     *bytes_read = n;
      R_SUCCEED();
  }
 diff --git a/src/nx/hle/filesystem/fs.h b/src/nx/hle/filesystem/fs.h
-index e455a953e..3531745a5 100644
+index e47a7d04a..a77431b8e 100644
 --- a/src/nx/hle/filesystem/fs.h
 +++ b/src/nx/hle/filesystem/fs.h
 @@ -15,6 +15,8 @@ void fs_init(const char* keys, const char* title_keys);
@@ -80,10 +79,10 @@ index e455a953e..3531745a5 100644
     folder's save/user.<uid>/ (save_layout=global's, every title's) and this game's own save/user.<uid> (game's). Their
     host paths into paths, max of them; how many */
 diff --git a/src/nx/runtime/crash.c b/src/nx/runtime/crash.c
-index 67c4e748d..8b86aa64b 100644
+index 33978104e..3bf063450 100644
 --- a/src/nx/runtime/crash.c
 +++ b/src/nx/runtime/crash.c
-@@ -169,6 +169,10 @@ void crash_report(void* host_pc, void* fault, int sig) {
+@@ -170,6 +170,10 @@ void crash_report(void* host_pc, void* fault, int sig) {
          kernel_dump_regs(&t->cpu);
      } else
          WARN("  on one of the runtime's threads, not the game's\n");
