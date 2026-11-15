@@ -107,10 +107,13 @@ plan = {}
 # one had 7 of 9 right and no missed contradiction. They read the final plan one time: the first generator that reads
 # plano.json runs them and writes their problems into its check, and the next generators find "critic" in it. Until
 # 2026-11-07 plan.py ran them in each plan (4, 4b, 4c), and they repeated the 4v
+# off by default since 2026-11-15 (the automatic-session plan, part B): 50 plans had the critics, and they kept 0
+# contradictions. SNX_CRITIC=on turns these two on again
 CRITIC = "qwen3.6:35b-a3b-coding,hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M"
 if os.path.exists(os.path.join(run, "plano.json")):
     p = json.load(open(os.path.join(run, "plano.json")))
-    _critic = os.environ.get("SNX_CRITIC", CRITIC)
+    _critic = os.environ.get("SNX_CRITIC") or "off"
+    _critic = CRITIC if _critic == "on" else _critic
     if _critic != "off" and "critic" not in p and not os.environ.get("SNX_PASSO") and not os.environ.get("SNX_GEN_RESPOSTA"):
         from critic import critique_all  # noqa: E402
         print("the critics (%s) read the final plan" % _critic, flush=True)

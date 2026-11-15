@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# classify.py MODEL SCAN...: one scan-log JSON in, one classification JSON out, through Ollama.
+# classify.py MODEL SCAN...: one scan-log JSON in, one classification JSON out, through Ollama. MODEL "regras": the
+# rules only, and UNCLASSIFIED when no rule matches.
 # classify.py --morte SCAN LOG [RUN_DIR]: when the log stops before the end of the run with no failure line, writes the
 # death into SCAN as the failure (outcome "killed by system") and prints it. RUN_DIR is the folder of the run.
 import json, os, re, sys, time, urllib.request
@@ -273,6 +274,22 @@ def rule_null_callback(scan, scan_path):
             "lr": lr}
 
 
+# NO_FAILURE with no model (2026-11-15, the automatic-session plan, part B): hermes3:8b gave the 5 answers that no
+# rule gave in 104 analyses, and all 5 were NO_FAILURE for a summary with no failure line
+def rule_no_failure(scan, scan_path):
+    if scan.get("outcome") != "no failure logged":
+        return None
+    return {"category": "NO_FAILURE", "evidence": [scan.get("signature") or "no failure logged"],
+            "rule": "the summary has no failure line, with no model"}
+
+
+# the answer when no rule matches and no model runs (the model "regras", the default of the analyst since 2026-11-15).
+# Not in CATS: a model never picks it. melhorias.py writes an entry for a new rule from it
+def unclassified(scan):
+    return {"category": "UNCLASSIFIED", "evidence": [scan.get("signature") or scan.get("outcome") or ""],
+            "rule": "no rule of classify.py matched, and no model ran"}
+
+
 def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num_predict=1024, timeout=600):
     """The answer of a model (Ollama, or a prefix of oc.chat) and its seconds. The analyst sends a summary. Another step
     (melhorias.py) gives its own system, schema and user text."""
@@ -337,6 +354,8 @@ def main():
         im = {"outcome": "image wrong", "signature": "image wrong: almost all white", "failure": {"fatal": "x"}, "image": {"kind": "white"}}
         assert rule_image(im, "")["category"] == "IMAGE_WRONG" and rule_image(l, "") is None and "IMAGE_WRONG" in CATS
         assert rule_image({"outcome": "image differs", "failure": {"fatal": "x"}}, "")["category"] == "IMAGE_WRONG"
+        assert rule_no_failure({"outcome": "no failure logged", "signature": "s"}, "")["category"] == "NO_FAILURE"
+        assert rule_no_failure(h, "") is None and "UNCLASSIFIED" not in CATS
         print("self-test OK")
         return
     if sys.argv[1] == "--morte":
@@ -346,12 +365,14 @@ def main():
     for path in sys.argv[2:]:
         try:
             scan = json.load(open(path))
-            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_image(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path)):
+            if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_image(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path) or rule_no_failure(scan, path)):
                 print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                                  ensure_ascii=False))
                 continue
-            if os.environ.get("SNX_SO_REGRAS"):   # testa-pipeline.sh: the rules only, never a model
-                print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "error": "no rule matched (SNX_SO_REGRAS)"}))
+            # the rules only, never a model: the model "regras" (the analyst) or SNX_SO_REGRAS (testa-pipeline.sh)
+            if model == "regras" or os.environ.get("SNX_SO_REGRAS"):
+                print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": unclassified(scan)},
+                                 ensure_ascii=False))
                 continue
             try:
                 text, s = ask(model, scan)

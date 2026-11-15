@@ -1,11 +1,10 @@
 # etapas/analista-plano.sh: steps 3 and 4: the analyst and the planner, and the lists of models. snx-etapas.sh sources this file at this place, so its code runs in the same order as before the split
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 
-# ---- etapa 3: analista (as regras do classify.py classificam; se nenhuma serve, um modelo leve roda)
-# Pra adicionar um modelo de reserva: ponha o nome do Ollama nesta lista, do mais confiavel pro menos.
-# granite4:1b in place of qwen3.5-abliterated:4B (2026-11-03, eval.py on the 24 labeled logs): 22/24 in 1.1 s against
-# 20/24 in 4.4 s. Its two errors gave GUEST_CRASH for GPU_DRIVER_CRASH
-ANALISTAS=(hermes3:8b huihui_ai/qwen3.5-abliterated:9b granite4:1b)
+# ---- etapa 3: analista (as regras do classify.py classificam; se nenhuma serve, UNCLASSIFIED e uma entrada para uma
+# regra nova no MELHORIAS.md). Rules only by default since 2026-11-15 (the automatic-session plan, part B): 86 of 104
+# analyses came from a rule, and the model (hermes3:8b) gave only NO_FAILURE, which a rule gives now. The menu still
+# offers each model
 # Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode, OpenRouter, apinex,
 # kilo, ovh e google (os gratis deles) e o Claude Code Opus 5.5. Os modelos online recebem o texto inteiro, com o log e o
 # disassembly (SNX_FILTRA_JOGO=1 filtra). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
@@ -51,14 +50,15 @@ escolhe_modelo() {
 }
 remoto() { case $1 in claude/* | opencode/* | openrouter/* | apinex/* | moonmath-zro/* | kilo-free/* | ovh-free/* | google/*) return 0 ;; esac; return 1; }
 etapa_analista() {
-    titulo "Etapa 3: analista (${#ANALISTAS[@]} modelos leves)"
+    titulo "Etapa 3: analista (as regras do classify.py)"
     tem scan.json || { aviso "Faca a etapa 2 antes."; pausa; return; }
     # Fernando, 2026-10-30: cada etapa com IA mostra os modelos locais e o Claude Code Opus 5.5. O opencode fica fora
     # das etapas cujo prompt tem linhas do log ou disassembly (o analista, o planejador e o investigador)
-    local lista=("${ANALISTAS[0]}")
-    escolhe_modelo "Modelo do analista:" 0 "Regras do classify.py; se nenhuma serve, ${ANALISTAS[0]}  -  padrao" || return
+    local lista=(regras)
+    escolhe_modelo "Modelo do analista:" 0 "So as regras do classify.py; se nenhuma serve, UNCLASSIFIED  -  padrao" || return
     [ -n "$MODELO" ] && lista=("$MODELO")
-    remoto "${lista[0]}" || precisa_ollama || { pausa; return; }
+    # the model "regras" calls no model, so it needs no Ollama
+    [ "${lista[0]}" = regras ] || remoto "${lista[0]}" || precisa_ollama || { pausa; return; }
     mkdir -p "$RUN/analistas"
     local m f
     for m in "${lista[@]}"; do

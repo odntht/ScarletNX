@@ -112,6 +112,31 @@ if [ -s "$T/gpu-oom/jogo.log" ] && [ -s "$T/morte-silenciosa/jogo.log" ]; then
     casos=$((casos + 1))
     compara cruzado "$OUT/cruzado.txt" "$T/cruzado.esperado.txt" || falhas=$((falhas + 1))
 fi
+# B1 (plano da sessao automatica, parte B, 2026-11-15): o analista so com as regras. Um resumo sem linha de falha da
+# NO_FAILURE sem modelo, um resumo que nenhuma regra classifica da UNCLASSIFIED, e o melhorias.py escreve uma entrada
+# para uma regra nova. Um claude e um opencode falsos e o registro do oc.py (SNX_OC_CHAMADAS) contam as chamadas
+casos=$((casos + 1))
+b1=$OUT/b1; mkdir -p "$b1/bin" "$b1/nf" "$b1/uc/rodadas/r1"
+for b in claude opencode; do printf '#!/bin/sh\necho %s >> "%s/chamou"\n' "$b" "$b1" > "$b1/bin/$b"; chmod +x "$b1/bin/$b"; done
+printf '{"outcome": "no failure logged", "signature": "no failure logged"}\n' > "$b1/nf/scan.json"
+printf '{"outcome": "guest abort", "signature": "nn::x abort at 0x10"}\n' > "$b1/uc/rodadas/r1/scan.json"
+{   for s in "$b1/nf/scan.json" "$b1/uc/rodadas/r1/scan.json"; do
+        PATH=$b1/bin:$PATH SNX_OC_CHAMADAS=$b1/ch python3 -I "$HERE/classify.py" regras "$s" | python3 -I -c '
+import json, sys
+a = json.loads(sys.stdin.readline())["answer"]
+print("%s: %s" % (a["category"], a["evidence"][0]))
+'
+    done
+    printf '{"category": "UNCLASSIFIED", "evidence": ["nn::x abort at 0x10"]}\n' > "$b1/uc/rodadas/r1/analysis.json"
+    SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$b1/uc/rodadas/r1" "$b1/uc/MELHORIAS.md" "$b1/uc/rodadas" |
+        sed -E 's/^M[0-9]+ /MNNN /'
+    grep -c 'arquivo: classify.py' "$b1/uc/MELHORIAS.md"
+    echo "chamadas de modelo: $(cat "$b1/chamou" "$b1/ch" 2> /dev/null | wc -l | tr -d ' ')"
+} > "$OUT/b1.txt" 2>&1
+printf '%s\n' "NO_FAILURE: no failure logged" "UNCLASSIFIED: nn::x abort at 0x10" \
+    "MNNN (regra analista): nenhuma regra do classify.py classificou a falha: nn::x abort at 0x10" "1" "chamadas de modelo: 0" \
+    > "$OUT/b1.esperado"
+compara analista-so-regras "$OUT/b1.txt" "$OUT/b1.esperado" || falhas=$((falhas + 1))
 # o veredito pela medida (2026-11-03): o pico do footprint nos 10 s antes da morte da base, numa run e em 3 runs (2 de 3)
 if [ -d "$T/rodada-medida" ]; then
     casos=$((casos + 1))

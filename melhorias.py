@@ -214,6 +214,22 @@ def rule_reviewer(rep):
                   "e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou", "regra revisor")]
 
 
+# UNCLASSIFIED (2026-11-15, the automatic-session plan, part B): the analyst runs the rules only, so a failure that no
+# rule matches needs a new rule in classify.py. One entry for each signature
+def rule_unclassified():
+    try:
+        a = json.load(open(os.path.join(run, "analysis.json")))
+    except (OSError, ValueError):
+        return []
+    if a.get("category") != "UNCLASSIFIED":
+        return []
+    sig = failure_sig(run) or "?"
+    return [entry("regra-analista:" + norm(sig)[:60], "nenhuma regra do classify.py classificou a falha: %s" % sig[:140],
+                  "classify.py", "%s:1 (category UNCLASSIFIED)" % rel(os.path.join(run, "analysis.json")),
+                  "escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a "
+                  "regra no main antes do rules-only", "regra analista")]
+
+
 def rule_slow():
     path = os.path.join(HERE, "tempos.tsv")
     rows = [l.split("\t") for l in read_lines(path)]
@@ -513,7 +529,7 @@ def main():
     rep = report(run)
     cands = []
     for name, f in (("lab", lambda: rule_lab(rep)), ("plano", rule_same_plan), ("patches", rule_patches_off_plan),
-                    ("revisor", lambda: rule_reviewer(rep)), ("lenta", rule_slow), ("repetido", rule_repeat)):
+                    ("revisor", lambda: rule_reviewer(rep)), ("analista", rule_unclassified), ("lenta", rule_slow), ("repetido", rule_repeat)):
         try:
             cands += f()
         except Exception as ex:  # one rule never stops the others

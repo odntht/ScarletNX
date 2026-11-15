@@ -441,7 +441,7 @@ while true; do
     MENU_MIN=0 menu "Qual etapa? (0 = tudo automatico)" \
         "$(marca jogo.log 'Pegar o log')" \
         "$(marca scan.json 'Resumo do log (--scan-log)')" \
-        "$(marca analysis.json 'Analista: os modelos leves classificam o erro')" \
+        "$(marca analysis.json 'Analista: as regras classificam o erro')" \
         "$(marca plano.json 'Planejador: onde mexer no codigo e o plano')" \
         "$(marca investigacao.json 'Investigador: o que o codigo do jogo confere')" \
         "$(marca valores.txt "Medir: os valores que faltam, no $(alvo_nome)")" \

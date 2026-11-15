@@ -771,7 +771,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     ask = lambda prompt, models, timeout=300: (None, None)
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
                                                        espera=lambda m, j: False)
-    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None: (prompt, models[0])
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (prompt, models[0])
     assert em_cascata("big", "s", "u", lambda t: None, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
     # the check runs on the answer of Opus too
     assert em_cascata("big", "s", "u", _no, claude_user="cu") == (None, None)
@@ -784,7 +784,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # settings goes to ask_claude, and ask_claude puts --settings PATH on the command line
     ask = lambda prompt, models, timeout=300: (None, None)
     got = {}
-    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None: (got.update(s=settings) or "good", models[0])
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (got.update(s=settings) or "good", models[0])
     assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + OPUS) and got["s"] == "/x.json"
     # the local body takes think, format, num_predict, keep_alive and temperature, and a 501 asks again without the
     # format, with shape in the system text

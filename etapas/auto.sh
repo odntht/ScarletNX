@@ -492,7 +492,7 @@ PY
         elif python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='no failure logged')" "$RUN/scan.json"; then
             rel "FIM: o log nao tem falha. Nada a corrigir."; exit 0
         fi
-        painel 3 "3 modelos leves classificam o que o log mostra"
+        painel 3 "as regras do classify.py classificam o que o log mostra"
         local cat
         if [ "$obj" = aviso ] && python3 -I -c "import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get('outcome')=='no failure logged' else 1)" "$RUN/scan.json"; then
             python3 -I -c "import json,sys;json.dump({'category':'NO_FAILURE','model':'skip','seconds':0,'votes':{'NO_FAILURE':0},'agree':0,'answered':0},open(sys.argv[1],'w'),ensure_ascii=False,indent=1)" "$RUN/analysis.json"
