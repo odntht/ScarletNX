@@ -47,13 +47,19 @@ prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os 
     done
     return 0
 }
+# uma run por vez: o prepara faz o reset --hard de cada wN, e uma segunda run apagava o trabalho dos workers da primeira.
+# O macOS nao tem o flock(1): o python3 trava o fd 9 do shell, e a trava fica com esse fd (e com o de cada worker)
+mkdir -p "$HERE/testes"
+exec 9> "$HERE/testes/.melhorias-paralelo.lock"
+python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)' 2> /dev/null ||
+    { echo "melhorias-paralelo: outra run ja roda (testes/.melhorias-paralelo.lock), esta sai sem fazer nada"; exit 0; }
 for i in $(seq 1 "$n"); do prepara "w$i" || { echo "melhorias-paralelo: a worktree w$i falhou"; exit 1; }; done
 [ -n "$so_prepara" ] && exit 0
 . "$HOME/snx-lab/iphone/common.sh"
 prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MELHORIA_ATE" ]; }
 if [ -n "${SNX_MELHORIA_ATE:-}" ]; then
     # o wait_machine_free num subshell: a espera acaba no prazo, sem uma copia da conferencia do common.sh
-    wait_machine_free & espera=$!
+    wait_machine_free 9>&- & espera=$!   # sem o fd 9: um sleep da espera fica vivo depois do kill, e a trava com ele
     while kill -0 "$espera" 2>/dev/null && ! prazo_passou; do sleep 1; done
     kill "$espera" 2>/dev/null; wait "$espera" 2>/dev/null
     prazo_passou && { echo "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre"; exit 0; }
@@ -64,13 +70,13 @@ fi
 ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
 if ! ollama_no_ar; then
     echo "subindo ollama serve"
-    OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 &
+    OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 9>&- &   # sem o fd 9: o ollama fica no ar depois da run, e a trava nao
     subi_ollama=$!
     for _ in $(seq 1 30); do ollama_no_ar && break; sleep 1; done
     ollama_no_ar || echo "aviso: o ollama serve nao subiu em 30 s (~/lab-ollama/serve.log), sigo sem o modelo local"
 fi
 . "$HERE/lib/parar.sh"
-parar_vigia entrada="no fim da entrada"   # exporta PARAR_ARQ: os workers leem esse arquivo, sem leitor proprio
+parar_vigia entrada="no fim da entrada" 9>&-   # o leitor sem o fd 9 (a trava). exporta PARAR_ARQ: os workers leem esse arquivo, sem leitor proprio
 pids=()
 para() { for p in ${pids[@]+"${pids[@]}"}; do kill -TERM -- "-$p" 2>/dev/null; done; }
 trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; para' INT TERM

@@ -1468,6 +1468,21 @@ printf '%s\n' "prepara: ok" "w1: melhorias/w1, log gpu-oom, log morte-silenciosa
     "w2: melhorias/w2, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
     "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" "3" > "$OUT/paralelo.esperado"
 compara paralelo "$OUT/paralelo.txt" "$OUT/paralelo.esperado" || falhas=$((falhas + 1))
+# duas runs do melhorias-paralelo.sh ao mesmo tempo: a segunda fazia o reset --hard da w1 da primeira. Com a trava de
+# testes/.melhorias-paralelo.lock na mao de outra run, a run escreve uma linha e sai com 0, sem tocar nas worktrees
+casos=$((casos + 1))
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$pp/wt
+    echo "trabalho da primeira" > "$pp/wt/w1/testes-pipeline/gpu-oom/esperado.txt"
+    exec 8> "$pp/main/testes/.melhorias-paralelo.lock"
+    python3 -I -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)'   # a trava fica com o fd 8 deste subshell, a "primeira run"
+    "$pp/main/melhorias-paralelo.sh" 2 --so-prepara; echo "saida: $?"
+    echo "w1: $(cat "$pp/wt/w1/testes-pipeline/gpu-oom/esperado.txt")"
+    exec 8>&-
+    "$pp/main/melhorias-paralelo.sh" 1 --so-prepara; echo "sem a trava: $?, w1: $(cat "$pp/wt/w1/testes-pipeline/gpu-oom/esperado.txt")"
+) > "$OUT/paralelo-trava.txt" 2>&1
+printf '%s\n' "melhorias-paralelo: outra run ja roda (testes/.melhorias-paralelo.lock), esta sai sem fazer nada" "saida: 0" \
+    "w1: trabalho da primeira" "sem a trava: 0, w1: e" > "$OUT/paralelo-trava.esperado"
+compara paralelo-trava "$OUT/paralelo-trava.txt" "$OUT/paralelo-trava.esperado" || falhas=$((falhas + 1))
 # plano melhorias-3workers, passo 5 (2026-11-13): o laco de um worker de ponta a ponta. O melhorias-todas.sh de uma
 # worktree de rascunho roda com --lista do main e --categoria Script, com um curl falso (o Ollama "no ar", sem subir
 # nada) e um testa-pipeline.sh falso. A M900 tem o arquivo sujo no main: fica para outra passada, e o laco pula a
