@@ -543,10 +543,12 @@ def adiciona(md, cands):
                 if t2 is not None and t2 != d:
                     arquiva_melhorias.escreve(dec, t2)
         if changed:
-            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(md)), prefix=".melhorias.")
+            # the night worktree has a link in place of the list (lib/noite-wt.sh): os.replace on the link puts a file there
+            real = os.path.realpath(md)
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".melhorias.")
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 f.write(text)
-            os.replace(tmp, md)
+            os.replace(tmp, real)
     return added
 
 

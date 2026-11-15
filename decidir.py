@@ -50,7 +50,9 @@ def junta(head, bl):
 
 
 def escreve(path, text):
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)), prefix=".decidir.")
+    # the night worktree has a link in place of the list (lib/noite-wt.sh): os.replace on the link puts a file there
+    path = os.path.realpath(path)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".decidir.")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)
     os.replace(tmp, path)

@@ -56,9 +56,10 @@ def preenche(md):
             conta[cat] = conta.get(cat, 0) + 1
             out += bloco
             i = j
-        tmp = md + ".categoria"
+        real = os.path.realpath(md)   # the night worktree has a link in place of the list: os.replace on it puts a file there
+        tmp = real + ".categoria"
         open(tmp, "w", encoding="utf-8").write("\n".join(out))
-        os.replace(tmp, md)
+        os.replace(tmp, real)
     print(" ".join("%s %d" % (c, conta.get(c, 0)) for c in CATEGORIAS))
 
 

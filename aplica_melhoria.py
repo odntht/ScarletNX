@@ -342,10 +342,12 @@ def mark(lines, e, state, note):
 
 
 def write(lines):
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(md), prefix=".melhorias.")
+    # the night worktree has a link in place of the list (lib/noite-wt.sh): os.replace on the link puts a file there
+    real = os.path.realpath(md)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".melhorias.")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-    os.replace(tmp, md)
+    os.replace(tmp, real)
 
 
 def round_context(rodada):

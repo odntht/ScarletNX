@@ -1557,7 +1557,7 @@ echo "- **M90$1**, aberta: b" >> "$HERE/MELHORIAS.md"; echo "## patch $1" >> "$H
 echo "nova $1" > "$HERE/probes/nova-$1.patch"; echo "$1" > "$HERE/novo-$1.txt"
 PASSA
 chmod +x "$nw/main/passa.sh"
-printf '# MELHORIAS\n' > "$nw/main/MELHORIAS.md"; printf '# PATCHES\n' > "$nw/main/PATCHES.md"; echo a > "$nw/main/probes/a.patch"
+printf '# MELHORIAS\n' > "$nw/main/MELHORIAS.md"; printf '# PATCHES\n' > "$nw/main/PATCHES.md"; printf '# DECIDIR\n' > "$nw/main/MELHORIAS-DECIDIR.md"; echo a > "$nw/main/probes/a.patch"
 echo v1 > "$nw/main/versao.txt"; echo e > "$nw/main/testes-pipeline/c/esperado.txt"; echo "log c" > "$nw/main/testes-pipeline/c/jogo.log"
 printf '%s\n' rodadas/ testes/ noites/ oc-chamadas.tsv tempos.tsv '*.log' __pycache__/ > "$nw/main/.gitignore"; : > "$nw/main/tempos.tsv"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_NOITE_WT=$nw/noite SNX_RASCUNHO=$nw
@@ -1586,6 +1586,31 @@ printf '%s\n' "passada 1: de noite, v1, log c" "passada 2: de noite, v2, log c" 
     "novo-1.txt no main: sim" "a worktree: noite, no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
     "testar-macos.sh: 1 1" "testar-iphone.sh: 1 1" "testar-simulador.sh: 1 1" > "$OUT/noite-wt.esperado"
 compara noite-wt "$OUT/noite-wt.txt" "$OUT/noite-wt.esperado" || falhas=$((falhas + 1))
+# a lista da worktree da noite e um link para o main: cada escritor de uma lista grava pelo link com um os.replace, e o
+# arquivo do main muda, e o link fica link (o os.replace no link punha um arquivo no lugar dele, e o main nao mudava)
+casos=$((casos + 1))
+python3 -I - "$nw/noite" "$HERE" 2>&1 <<'PY' > "$OUT/noite-link.txt"
+import sys, os, importlib.util
+w, here = sys.argv[1], sys.argv[2]
+sys.path.insert(0, here)
+import arquiva_melhorias, decidir, categoria, melhorias
+md = w + "/MELHORIAS.md"
+arquiva_melhorias.escreve(md, open(md).read() + "- **M910**, aberta: arquiva\n")
+decidir.escreve(w + "/MELHORIAS-DECIDIR.md", "# DECIDIR\n- **M911**, aberta: decidir (x): decidir\n")
+os.environ["SNX_MELHORIAS_MODELO"] = "nenhum"
+melhorias.adiciona(md, [{"chave": "t:912", "arquivo": "x.sh", "evidencia": "e", "render": lambda i: "- **M%03d**, aberta: melhorias\n" % i}])
+categoria.preenche(md)
+sys.argv = ["aplica_melhoria.py", md, "--escolhe"]   # on import main() only prints the entry
+spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")
+am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+am.write(open(md).read().rstrip("\n").split("\n") + ["- **M914**, aberta: aplica", ""])
+for f in ("MELHORIAS.md", "MELHORIAS-DECIDIR.md"):
+    print("%s: link %s, %s" % (f, os.path.islink(w + "/" + f), open(os.path.realpath(w + "/" + f)).read().replace("\n", "|")))
+PY
+printf '%s\n' "iOS 0 MacOS 0 SW2 0 Simulador 0 Mini 0 Script 5" "aplica_melhoria: nenhuma entrada aberta para o pipeline" \
+    "MELHORIAS.md: link True, # MELHORIAS|- **M901**, aberta: b|  - categoria: Script|- **M902**, aberta: b|  - categoria: Script|- **M903**, aberta: b|  - categoria: Script|- **M910**, aberta: arquiva|  - categoria: Script|- **M912**, aberta: melhorias|  - categoria: Script|- **M914**, aberta: aplica|" \
+    "MELHORIAS-DECIDIR.md: link True, # DECIDIR|- **M911**, aberta: decidir (x): decidir|" > "$OUT/noite-link.esperado"
+compara noite-link "$OUT/noite-link.txt" "$OUT/noite-link.esperado" || falhas=$((falhas + 1))
 # a decisao D4 (2026-11-15): o melhorias-paralelo.sh conta o prazo antes da espera pela maquina livre, e a espera para
 # no prazo. Um wait_machine_free falso espera 5 s, e o prazo e de 1 s: nem o Ollama nem o worker sobem
 casos=$((casos + 1))
