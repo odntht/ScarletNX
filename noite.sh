@@ -7,7 +7,7 @@
 # With no ALVO, the old night: the iPhone, with no passcode and no JIT. The automatic-session plan, part D (2026-11-15):
 # the other targets, the night option of the menu (escolhe_loop), the default answers at the top of noite.log, and
 # noites/<data>/RELATORIO.md. SNX_NOITE_INICIO starts the Claude limit of the night (SNX_CLAUDE_MAX, oc.py). Each pass
-# runs from the worktree logcls-noite (testar-*.sh, lib/noite-wt.sh). --dry prints the answers and the command only.
+# runs from the worktree logcls-noite-ALVO (testar-*.sh, lib/noite-wt.sh). --dry prints the answers and the command only.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 dry="" args=()

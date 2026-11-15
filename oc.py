@@ -387,8 +387,8 @@ def ask(prompt, models=None, timeout=300):
 # Sonnet first, then Opus (the automatic-session plan, decision D1 of 2026-11-15: the cheaper model first)
 CLAUDE = ["claude-sonnet-5-5", "claude-opus-5-5"]
 # the trees that a pipeline pass runs from: a model must never edit them (plan part A, item 8). Edit is for a scratch
-# worktree only
-LIVE = [os.path.expanduser("~/snx-lab/logcls"), os.path.expanduser("~/snx-lab/logcls-noite")]
+# worktree, and each target has its own night worktree (lib/noite-wt.sh)
+LIVE = [os.path.expanduser("~/snx-lab/logcls")] + [os.path.expanduser("~/snx-lab/logcls-noite-" + a) for a in ("macos", "iphone", "simulador")]
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 
 

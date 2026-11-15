@@ -1551,9 +1551,10 @@ printf '%s\n' "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "slee
     "== PAROU: o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi) em 3 tentativas: desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca" \
     "saida: 1" "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" "saida: 0" "no laco: sim" > "$OUT/iphone-espera.esperado"
 compara iphone-espera "$OUT/iphone-espera.txt" "$OUT/iphone-espera.esperado" || falhas=$((falhas + 1))
-# decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT, no
-# lugar da ~/snx-lab/logcls-noite) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
-# as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. Sem SNX_EXPLORA, a
+# decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT-passa,
+# no lugar da ~/snx-lab/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
+# as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. O link de um arquivo
+# que esse commit poe no git (nova.txt) sai, e o fast-forward passa. Sem SNX_EXPLORA, a
 # passada roda do main. Os 3 testar-*.sh entram na worktree e fazem o fast-forward antes de cada jogo
 casos=$((casos + 1))
 nw=$OUT/nw; rm -rf "$nw"; mkdir -p "$nw/main/lib" "$nw/main/probes" "$nw/main/testes-pipeline/c" "$nw/main/rodadas"
@@ -1573,14 +1574,15 @@ echo "nova $1" > "$HERE/probes/nova-$1.patch"; echo "$1" > "$HERE/novo-$1.txt"
 PASSA
 chmod +x "$nw/main/passa.sh"
 printf '# MELHORIAS\n' > "$nw/main/MELHORIAS.md"; printf '# PATCHES\n' > "$nw/main/PATCHES.md"; printf '# DECIDIR\n' > "$nw/main/MELHORIAS-DECIDIR.md"; echo a > "$nw/main/probes/a.patch"
-echo v1 > "$nw/main/versao.txt"; echo e > "$nw/main/testes-pipeline/c/esperado.txt"; echo "log c" > "$nw/main/testes-pipeline/c/jogo.log"
+echo v1 > "$nw/main/versao.txt"; echo nova > "$nw/main/nova.txt"; echo e > "$nw/main/testes-pipeline/c/esperado.txt"; echo "log c" > "$nw/main/testes-pipeline/c/jogo.log"
 printf '%s\n' rodadas/ testes/ noites/ oc-chamadas.tsv tempos.tsv '*.log' __pycache__/ > "$nw/main/.gitignore"; : > "$nw/main/tempos.tsv"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_NOITE_WT=$nw/noite SNX_RASCUNHO=$nw
     g() { git -C "$nw/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
     SNX_EXPLORA=1 "$nw/main/passa.sh" 1 | grep -v "o exploratorio roda da worktree"
-    echo v2 > "$nw/main/versao.txt"; g commit -q -m "o aplicador" -- versao.txt
+    echo v2 > "$nw/main/versao.txt"; g add versao.txt nova.txt; g commit -q -m "o aplicador"
     SNX_EXPLORA=1 "$nw/main/passa.sh" 2 | grep -v "o exploratorio roda da worktree"
+    echo "nova.txt na worktree: $([ -f "$nw/noite-passa/nova.txt" ] && [ ! -L "$nw/noite-passa/nova.txt" ] && echo arquivo do git || echo link)"
     "$nw/main/passa.sh" 3 | sed 's/, v2.*//'
     echo "rodadas: $(ls "$nw/main/rodadas" | tr '\n' ' ')"
     for f in testes/passada.log noites/n/noite.log oc-chamadas.tsv tempos.tsv MELHORIAS.md PATCHES.md; do
@@ -1588,23 +1590,24 @@ printf '%s\n' rodadas/ testes/ noites/ oc-chamadas.tsv tempos.tsv '*.log' __pyca
     done
     echo "probes: $(ls "$nw/main/probes" | tr '\n' ' ')"
     echo "novo-1.txt no main: $([ -f "$nw/main/novo-1.txt" ] && [ ! -L "$nw/main/novo-1.txt" ] && echo sim || echo nao)"
-    echo "a worktree: $(git -C "$nw/noite" branch --show-current), no main: $([ "$(git -C "$nw/noite" rev-parse HEAD)" = "$(g rev-parse HEAD)" ] && echo sim || echo nao), mudancas: [$(git -C "$nw/noite" status --porcelain -uno | tr '\n' ' ')]"
+    echo "a worktree: $(git -C "$nw/noite-passa" branch --show-current), no main: $([ "$(git -C "$nw/noite-passa" rev-parse HEAD)" = "$(g rev-parse HEAD)" ] && echo sim || echo nao), mudancas: [$(git -C "$nw/noite-passa" status --porcelain -uno | tr '\n' ' ')]"
     echo "o main: [$(g status --porcelain -uno | tr '\n' ' ')]"
 ) > "$OUT/noite-wt.txt" 2>&1
 for f in testar-macos.sh testar-iphone.sh testar-simulador.sh; do
     echo "$f: $(grep -c '^\. "\$HERE/lib/noite-wt.sh"; noite_entra "\$0" "\$@"$' "$HERE/$f") $(grep -c '^    noite_avanca "\$passada/passada.log"$' "$HERE/$f")"
 done >> "$OUT/noite-wt.txt"
-printf '%s\n' "passada 1: de noite, v1, log c" "passada 2: de noite, v2, log c" "passada 3: de main" "rodadas: r1 r2 r3 " \
+printf '%s\n' "passada 1: de noite-passa, v1, log c" "passada 2: de noite-passa, v2, log c" "nova.txt na worktree: arquivo do git" \
+    "passada 3: de main" "rodadas: r1 r2 r3 " \
     "testes/passada.log: 1|2|3|" "noites/n/noite.log: 1|2|3|" "oc-chamadas.tsv: x 1|x 2|x 3|" "tempos.tsv: 1|2|3|" \
     "MELHORIAS.md: # MELHORIAS|- **M901**, aberta: b|- **M902**, aberta: b|- **M903**, aberta: b|" \
     "PATCHES.md: # PATCHES|## patch 1|## patch 2|## patch 3|" "probes: a.patch nova-1.patch nova-2.patch nova-3.patch " \
-    "novo-1.txt no main: sim" "a worktree: noite, no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
+    "novo-1.txt no main: sim" "a worktree: noite-passa, no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
     "testar-macos.sh: 1 1" "testar-iphone.sh: 1 1" "testar-simulador.sh: 1 1" > "$OUT/noite-wt.esperado"
 compara noite-wt "$OUT/noite-wt.txt" "$OUT/noite-wt.esperado" || falhas=$((falhas + 1))
 # a lista da worktree da noite e um link para o main: cada escritor de uma lista grava pelo link com um os.replace, e o
 # arquivo do main muda, e o link fica link (o os.replace no link punha um arquivo no lugar dele, e o main nao mudava)
 casos=$((casos + 1))
-python3 -I - "$nw/noite" "$HERE" 2>&1 <<'PY' > "$OUT/noite-link.txt"
+python3 -I - "$nw/noite-passa" "$HERE" 2>&1 <<'PY' > "$OUT/noite-link.txt"
 import sys, os, importlib.util
 w, here = sys.argv[1], sys.argv[2]
 sys.path.insert(0, here)
@@ -1626,6 +1629,35 @@ printf '%s\n' "iOS 0 MacOS 0 SW2 0 Simulador 0 Mini 0 Script 5" "aplica_melhoria
     "MELHORIAS.md: link True, # MELHORIAS|- **M901**, aberta: b|  - categoria: Script|- **M902**, aberta: b|  - categoria: Script|- **M903**, aberta: b|  - categoria: Script|- **M910**, aberta: arquiva|  - categoria: Script|- **M912**, aberta: melhorias|  - categoria: Script|- **M914**, aberta: aplica|" \
     "MELHORIAS-DECIDIR.md: link True, # DECIDIR|- **M911**, aberta: decidir (x): decidir|" > "$OUT/noite-link.esperado"
 compara noite-link "$OUT/noite-link.txt" "$OUT/noite-link.esperado" || falhas=$((falhas + 1))
+# cada alvo tem a sua worktree (logcls-noite-<alvo>, branch noite-<alvo>): o fast-forward da passada de um alvo nao muda
+# os scripts da passada do outro no meio de um jogo. Na sincronizacao, um link num caminho que o main nao poe no git fica
+# (sair e voltar deixava uma escrita entre os dois passos fazer um arquivo de verdade). Um arquivo de verdade no lugar de
+# um link esconde o arquivo do main: uma linha AVISO em cada sincronizacao (a do noite_entra e a do noite_avanca)
+casos=$((casos + 1))
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_NOITE_WT=$nw/noite SNX_RASCUNHO=$nw
+    g() { git -C "$nw/main" "$@"; }
+    cp "$nw/main/passa.sh" "$nw/main/testar-a.sh"; cp "$nw/main/passa.sh" "$nw/main/testar-b.sh"
+    g add testar-a.sh testar-b.sh; g commit -q -m alvos
+    SNX_EXPLORA=1 "$nw/main/testar-a.sh" 4 | grep -v "o exploratorio roda da worktree"
+    SNX_EXPLORA=1 "$nw/main/testar-b.sh" 5 | grep -v "o exploratorio roda da worktree"
+    echo v3 > "$nw/main/versao.txt"; g commit -q -m "o aplicador 2" -- versao.txt
+    SNX_EXPLORA=1 "$nw/main/testar-a.sh" 6 | grep -v "o exploratorio roda da worktree"
+    echo "a worktree b: $(git -C "$nw/noite-b" branch --show-current), $(cat "$nw/noite-b/versao.txt")"
+    echo "a worktree a: $(git -C "$nw/noite-a" branch --show-current), $(cat "$nw/noite-a/versao.txt")"
+    i=$(stat -f %i "$nw/noite-a/oc-chamadas.tsv")
+    rm "$nw/noite-a/tempos.tsv"; echo real > "$nw/noite-a/tempos.tsv"   # uma escrita entre a saida e a volta do link
+    SNX_EXPLORA=1 "$nw/main/testar-a.sh" 7 | grep -v "o exploratorio roda da worktree"
+    echo "o link de oc-chamadas.tsv ficou: $([ -L "$nw/noite-a/oc-chamadas.tsv" ] && [ "$(stat -f %i "$nw/noite-a/oc-chamadas.tsv")" = "$i" ] && echo sim || echo nao)"
+    echo "AVISO no passada.log: $(grep -c 'AVISO: o arquivo .*/noite-a/tempos.tsv esconde o .*/main/tempos.tsv' "$nw/main/testes/passada.log")"
+    echo "worktrees: $(g worktree list --porcelain | sed -n 's|^worktree .*/||p' | tr '\n' ' ')"
+) 2>&1 | sed -e 's/^== [0-9:]* /== /' -e "s|$nw/||g" -e "s|/private||g" > "$OUT/noite-alvos.txt"
+printf '%s\n' "passada 4: de noite-a, v2, log c" "passada 5: de noite-b, v2, log c" "passada 6: de noite-a, v3, log c" \
+    "a worktree b: noite-b, v2" "a worktree a: noite-a, v3" \
+    "== AVISO: o arquivo noite-a/tempos.tsv esconde o main/tempos.tsv, a passada nao escreve no main" \
+    "== AVISO: o arquivo noite-a/tempos.tsv esconde o main/tempos.tsv, a passada nao escreve no main" \
+    "passada 7: de noite-a, v3, log c" "o link de oc-chamadas.tsv ficou: sim" "AVISO no passada.log: 1" \
+    "worktrees: main noite-a noite-b noite-passa " > "$OUT/noite-alvos.esperado"
+compara noite-alvos "$OUT/noite-alvos.txt" "$OUT/noite-alvos.esperado" || falhas=$((falhas + 1))
 # a decisao D4 (2026-11-15): o melhorias-paralelo.sh conta o prazo antes da espera pela maquina livre, e a espera para
 # no prazo. Um wait_machine_free falso espera 5 s, e o prazo e de 1 s: nem o Ollama nem o worker sobem
 casos=$((casos + 1))
