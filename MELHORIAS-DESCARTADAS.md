@@ -2871,3 +2871,269 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: porta:switch2-ios:vk-allocs:9a0507fa9
   - prioridade: alta
   - categoria: SW2
+- **M989**, descartada (pelo Fernando, no menu Decidir melhorias): Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_115823 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
+  - mudanca: Inserir, antes da chamada ao planejador, uma rotina que executa o jogo com possíveis flags de depuração ou ajustes de alocação (ex.: SNX_MEM_DEBUG=0, SNX_GC_DISABLE=1). Se a execução resultante não contém mais o aviso, registrar sucesso e pular as etapas de plano, investigação e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
+  - categoria: Script
+  - decisao antiga: Tente suprimir o aviso usando flags ou variáveis de ambiente antes do planejador; custo baixo, risco mínimo de regressão.
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) suprimir o aviso com flags inventadas (SNX_MEM_DEBUG) vai contra a regra de achar o mecanismo e contra a regra de settings sem variavel de ambiente
+- **M1024**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1023 possa ser feita: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.con
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1023)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1023 respondeu NEED: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.config. He must then run its discovery test and save two results in this folder: the list of discovered models, and the result for a provider that remove
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1023 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1023
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `oc.py:84-95` builds `_removidos` from `descoberta-modelo-removido.txt`, but no code ever reads it. The removed models stay in `FREE` and in `REMOTOS`, so this part of the change does nothing for the entry. I checked the other reviewer's report against the files. Half of it is right. 1. **R)
+  - decisao antiga: Instalar manualmente o plugin opencode-models-discovery, executar o teste de descoberta e adaptar aplica_melhoria.py para ler `_removidos`, garantindo remoção correta; risco baixo, esforço manual curto.
+  - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `oc.py:84` reads `removidos-modelos.txt`, but no script in the folder writes that file. The filter at `oc.py:96-97` never runs, so the change does nothing for the entry. The other reviewer is right. Here is what I checked: 1. I searched the folder for `removidos` and `REMOVIDOS`. The only m)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) a M1023 ja esta feita (6ef70d4). O filtro _removidos sem uso nao muda o resultado, e instalar o plugin precisa de OK do Fernando
+- **M1025**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M553 possa ser feita: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in t
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M553)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M553 respondeu NEED: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in this folder installs it, calls it or checks that it exists. The pipeline must not install tools without his approval. After that, a later try can wrap 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M553 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M553
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it w, M1026 aberta)
+  - decisao antiga: Fernando instala manualmente o downshift (brew install) e adiciona ao aplica_melhoria.py o comando e parser; baixo custo e risco mínimo.
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install downshift on this Mac. He must then put a file in this folder that shows how downshift wraps a com)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) precisa instalar o downshift no Mac, e o pipeline ja corta a saida longa com grep e tail
+- **M1028**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1027 possa ser feita: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phon
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1027)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1027 respondeu NEED: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phone_rm` in ~/snx-lab/iphone/common.sh. This pipeline can only read ~/snx-lab/iphone. With the helper, `sem_save` and `save: novo` can clear the iPhone's
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1027 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1027
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `, M1029 aberta)
+  - decisao antiga: Implementar o helper no pipeline, concedendo write access ao common.sh; custo moderado de desenvolvimento, risco baixo se testado.
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: a person must give the pipeline write access to ~/snx-lab/iphone/common.sh. The owner chose to add pho)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) a M1027 ja esta feita (eab0089)
+- **M1034**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M674 possa ser feita: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M674)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M674 respondeu NEED: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local model fails ("fora 2"). oc.em_cascata calls oc.ask_claude in that case, so the expected line in testa-pipeline.sh must change together with critic.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M674 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M674
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Criar patch automático em aplica_melhoria.py que altera critic.py e testa-pipeline.sh simultaneamente, validar com testes; custo baixo de desenvolvimento, risco moderado de regressão.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) a decisao da M674 ja abre a trava, e o arquivo da M674 ja lista testa-pipeline.sh
+- **M1067**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1041 possa ser feita: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1041)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1041 respondeu NEED: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/<dir>/*.patch), so that a block with an empty OLD text for confere_melhoria.py is a file of the entry and not "a block for confere_melhoria.py, which 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1041 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1041
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that , M1083 aberta)
+  - decisao antiga: atualizar valid_files em aplica_melhoria.py para aceitar arquivos .py novos na pasta, testando com casos unitários; custo baixo, risco de regressão mínima.
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: a person must edit valid_files in aplica_melhoria.py, because the pipeline never edits that file (valid_files and travad)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) a M1041 vai ser feita numa sessao Claude Code, sem arquivo .py novo
+- **M1068**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1043 possa ser feita: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to 
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1043)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1043 respondeu NEED: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to M1048), which also do not apply on wt-switch2 99fc15a1e, or the 6 ports must land in one try, because with only _lab-type ported the "as da main falha
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1043 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1043
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Implementar nas etapas do pipeline um ajuste automático no aplica_melhoria.py para incluir os quatro ports e áudio, testando em CI; risco moderado de regressão.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1069**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1044 possa ser feita: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_la
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1044)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1044 respondeu NEED: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_lab-type, audio, jit-arena, mmap-fail, sync). Another way is to put all 6 ports into one try. With only _vkcaps ported, the "as da main falham na wt-swi
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1044 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1044
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Modificar aplica_melhoria.py para agrupar os seis probes em um único bloco try, reduzindo falhas; custo moderado, risco baixo de regressão.
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhori, M1086 aberta)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1071**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1046 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mm
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1046)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1046 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mmap-fail and sync (M1043, M1044, M1045, M1047, M1048) do not apply on wt-switch2 99fc15a1e. So a correct jit-arena port gets undone, as the last try wa
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1046 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1046
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Atualizar o aplica_melhoria.py para suportar a entrada probe‑port e reabrir M1046 automaticamente; custo moderado de desenvolvimento, risco de regressão nos testes existentes.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1072**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1047 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1047)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1047 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2 case fails while _lab-type, _vkcaps, audio, jit-arena and sync still do not apply on wt-switch2 99fc15a1e (M1043 to M1048). With only mmap-fail porte
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1047 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1047
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Atualizar aplica_melhoria.py para julgar cada probe‑port por seu próprio patch e reexecutar o pipeline; custo moderado, risco baixo.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1073**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1048 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only p
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1048)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1048 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only probes/switch2/. Today the probes-switch2 case fails because _lab-type, _vkcaps, audio, jit-arena and mmap-fail still do not apply on wt-switch2 99fc15
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1048 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1048
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Atualizar aplica_melhoria.py para aceitar entradas que alteram apenas probes/switch2/, custo moderado e risco de regressões em outros testes.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1074**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M1052 possa ser feita: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1052)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1052 respondeu NEED: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks only probes/switch2 on wt-switch2 and never reads probes/switch2-ios. That case still fails on other probes (M1068 to M1072 are open), so the pipelin
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1052 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1052
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Modificar aplica_melhoria.py para aceitar entradas em probes/switch2-ios, adicionando verificação e testes; custo baixo, risco moderado de regressão futura.
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) repete a M1070, que vai ser feita numa sessao Claude Code
+- **M1076**, descartada (pelo Fernando, no menu Decidir melhorias): Antes de abortar a rodada por erro de compilação, validar se o arquivo que falhou está entre os arquivos modificados pelo passo da feature; se não, registrar o erro como não‑relevante e pular o passo.
+  - data: 2026-11-14
+  - rodada: 2026-11-14_231211 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-14_231211/relatorio.md:19
+  - mudanca: Adicionar, após a compilação, um filtro que compara o caminho do arquivo reportado no erro com a lista de arquivos alterados pelo patch; se não houver coincidência, logar o erro como fora do escopo da feature e encerrar o passo ao invés de parar a rodada inteira.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de abortar a rodada por erro de compilação, validar se o arquivo
+  - categoria: Script
+  - decisao antiga: Modificar aplica_melhoria.py adicionando filtro que compara o arquivo de erro com a lista de arquivos alterados; custo baixo, risco mínimo de regressão.
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) pular o erro esconde uma base que nao compila. A M1081 trata a causa (o passo feito com i64)
+- **M1078**, descartada (pelo Fernando, no menu Decidir melhorias): Se um passo da feature registrar tempo de execução zero (ex.: "desenho levou 0 s"), sinalizar como falha de execução e pular os passos subsequentes da mesma feature.
+  - data: 2026-11-14
+  - rodada: 2026-11-14_231211 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-14_231211/relatorio.md:13
+  - mudanca: Após registrar o tempo de um passo, verificar se o valor é zero; caso seja, emitir um aviso no relatório, marcar o passo como não executado e interromper a sequência de passos da feature até que o problema seja revisado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um passo da feature registrar tempo de execução zero (ex.: "desenho
+  - categoria: Script
+  - decisao antiga: Alterar aplica_melhoria.py para detectar tempo zero, registrar aviso, marcar passo como falho e interromper os passos subsequentes; baixo custo de implementação e risco mínimo.
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) o desenho levou 0 s porque ja estava pronto (12 passos, 2 feitos). Nao e uma falha
+- **M1079**, descartada (pelo Fernando, no menu Decidir melhorias): Ignorar a compilação quando a resposta do passo da feature não contém diff (0 linhas).
+  - data: 2026-11-15
+  - rodada: 2026-11-14_235335 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-14_235335/relatorio.md:15
+  - mudanca: Adicionar verificação antes da chamada de compilação que verifica o tamanho do diff; se for zero, registrar o passo como "resposta vazia" e pular o build, evitando erro de compilação desnecessário.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ignorar a compilação quando a resposta do passo da feature não contém 
+  - categoria: Script
+  - decisao antiga: Adicionar verificação de diff no aplica_melhoria.py e pular o build quando vazio; custo baixo, risco mínimo, implementação em um dia.
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) o 0 linhas e so a contagem do relatorio (grep '^[-+][^-+]'). O patch.diff aplicou, e o build falhou pela base (M1081)
+- **M194**, descartada (pelo Fernando, no menu Decidir melhorias): Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
+  - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
+  - categoria: Script
+  - prioridade: baixa
+  - auditoria: 2026-11-10, aplica_melhoria.py:226, 466 e 489-493 cortam o motivo em 120 a 200 caracteres, e melhorias-resposta.txt (linha 224) guarda so a ultima resposta, sobrescrita a cada entrada. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
+  - decisao antiga: Modificar o script para gravar o motivo completo em um arquivo por melhoria e referenciá‑lo no relatório; custo moderado de desenvolvimento, risco de introduzir bugs.
+  - decisao antiga: Modificar o script para gravar o motivo completo em arquivo por melhoria e referenciá‑lo no relatório; custo moderado, risco médio de bugs.
+  - motivo do descarte: (Claude pelo Fernando, 2026-11-15) o MELHORIAS-DESCARTADAS.md ja guarda o motivo inteiro (por exemplo a M1029)
+- **M1082**, descartada ((Claude pelo Fernando, 2026-11-15) a M1063 vai ser feita numa sessao Claude Code): Ampliar o pipeline para que a M1063 possa ser feita: a one-time git step in ~/snx-lab/wt-commits-switch2, run by the owner (no script in this folder renames or resets a branch, and this change edits no f
+  - data: 2026-11-15
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1063)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1063 respondeu NEED: a one-time git step in ~/snx-lab/wt-commits-switch2, run by the owner (no script in this folder renames or resets a branch, and this change edits no file): `git -C ~/snx-lab/wt-commits-switch2 branch -m switch2/aceitos switch2/aceitos-antes-2026-11-14 && git -C ~/snx-lab/wt-commits-switch2 checkout 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1063 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1063
+  - prioridade: alta
+  - categoria: Script
+- **M1083**, descartada ((Claude pelo Fernando, 2026-11-15) a M1067 foi descartada): Ampliar o pipeline para que a M1067 possa ser feita: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that this entry must change. Fernan
+  - data: 2026-11-15
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1067)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1067 respondeu NEED: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that this entry must change. Fernando must make the change by hand, or allow aplica_melhoria.py in valid_files for an entry that has a "decisao" line. The change: a new_py(rel) check ne
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1067 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1067
+  - prioridade: alta
+  - categoria: Script
+- **M1086**, descartada ((Claude pelo Fernando, 2026-11-15) a M1069 foi descartada): Ampliar o pipeline para que a M1069 possa ser feita: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhoria.py:242) stop the pipeline fr
+  - data: 2026-11-15
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1069)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1069 respondeu NEED: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhoria.py:242) stop the pipeline from changing that file. The chosen fix goes there: put the six probe ports (_vkcaps, _lab-type, audio, jit-arena, mmap-fail, sync) into one try, or acc
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1069 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1069
+  - prioridade: alta
+  - categoria: Script
+- **M553**, descartada ((Claude pelo Fernando, 2026-11-15) precisa instalar o downshift no Mac, e o pipeline ja corta a saida longa com grep e tail): usar o downshift para compactar a saida longa de build e de teste
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: lib/jogar.sh, oc.py
+  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Ver se ele compacta log de jogo ou so saida de teste e build. Medir os tokens de uma etapa com e sem ele.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-downshift
+  - categoria: Script
+  - decisao: Integrar o downshift ao pipeline, executar medições de tokens em builds e testes, custo baixo de implementação e risco limitado de regressão.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line, M1025 aberta)
+  - decisao: Integrar o downshift ao pipeline, medir tokens antes e depois; custo baixo de implementação e risco limitado de regressão.
+- **M1075**, descartada ((Claude pelo Fernando, 2026-11-15) a M1053 vai ser feita numa sessao Claude Code): Ampliar o pipeline para que a M1053 possa ser feita: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a pro
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1053)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1053 respondeu NEED: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a probe-port entry only by its own patch, because that case reads only probes/switch2 and probes/*.patch on wt-switch2, never probes/switch2-ios, and it st
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1053 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1053
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao: Atualizar aplica_melhoria.py para aceitar arquivos em probes/switch2-ios/ e ajustar testa-pipeline.sh; esforço baixo, risco mínimo.

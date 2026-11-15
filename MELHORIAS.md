@@ -3414,16 +3414,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir a espera pré‑jogo (vpn, jit, menu) quando já se sabe que a exe
   - categoria: Script
-- **M1075**, aberta: Ampliar o pipeline para que a M1053 possa ser feita: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a pro
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1053)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1053 respondeu NEED: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (probes-switch2) must judge a probe-port entry only by its own patch, because that case reads only probes/switch2 and probes/*.patch on wt-switch2, never probes/switch2-ios, and it st
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1053 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1053
-  - prioridade: alta
-  - categoria: Script
 - **M1077**, aberta: Implementar parada precoce da medição de FPS quando, após duas execuções, a métrica já atende ao objetivo, evitando a terceira execução desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_231211 (macos)
@@ -3442,26 +3432,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tempo total da medição de fps a um valor máximo configurável
   - categoria: Script
-- **M1082**, aberta: Ampliar o pipeline para que a M1063 possa ser feita: a one-time git step in ~/snx-lab/wt-commits-switch2, run by the owner (no script in this folder renames or resets a branch, and this change edits no f
-  - data: 2026-11-15
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1063)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1063 respondeu NEED: a one-time git step in ~/snx-lab/wt-commits-switch2, run by the owner (no script in this folder renames or resets a branch, and this change edits no file): `git -C ~/snx-lab/wt-commits-switch2 branch -m switch2/aceitos switch2/aceitos-antes-2026-11-14 && git -C ~/snx-lab/wt-commits-switch2 checkout 
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1063 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1063
-  - prioridade: alta
-  - categoria: Script
-- **M1083**, aberta: Ampliar o pipeline para que a M1067 possa ser feita: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that this entry must change. Fernan
-  - data: 2026-11-15
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1067)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1067 respondeu NEED: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that this entry must change. Fernando must make the change by hand, or allow aplica_melhoria.py in valid_files for an entry that has a "decisao" line. The change: a new_py(rel) check ne
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1067 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1067
-  - prioridade: alta
-  - categoria: Script
 - **M1084**, aberta: Durante a medição de FPS, registrar estatísticas completas (mínimo, máximo, média, desvio) de cada execução e os intervalos de tempo em que o FPS ficou abaixo de 60, em vez de apenas contar quedas.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
@@ -3479,16 +3449,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar ao processo de verificação de compilação a detecção de mensagens "unknown type name"; ao identificar 'i64', inserir automaticamente a linha `typedef int64_t i64;` no cabeçalho ou arquivo afetado antes de re‑executar o build.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o compilador aponta um tipo desconhecido como 'iN', o pipeline 
-  - categoria: Script
-- **M1086**, aberta: Ampliar o pipeline para que a M1069 possa ser feita: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhoria.py:242) stop the pipeline fr
-  - data: 2026-11-15
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1069)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1069 respondeu NEED: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhoria.py:242) stop the pipeline from changing that file. The chosen fix goes there: put the six probe ports (_vkcaps, _lab-type, audio, jit-arena, mmap-fail, sync) into one try, or acc
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1069 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1069
-  - prioridade: alta
   - categoria: Script
 - **M1087**, aberta: Abortar a medição de fps após a primeira execução se a métrica já satisfaz o objetivo ou não mostra melhora, evitando as duas execuções restantes.
   - data: 2026-11-15
@@ -3532,18 +3492,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Modificar teoria.sh, testar-teorias.sh e snx-etapas.sh para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/teoria.sh:287-290 and :380. The diff removes the Mac-only check for Switch 2, but a `tipo: runtime` theory on iOS still sets `SNX_IOS_SEM_JIT=1 SNX_IOS_SEM_SENHA=1` at teoria.sh:380. The pipeline forbids that for Switch 2: testar-iphone.sh:24 exits with "o Switch 2 no iOS roda so com)
   - decisao: Implementar as três alterações nos arquivos para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
-- **M553**, aberta: usar o downshift para compactar a saida longa de build e de teste
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: lib/jogar.sh, oc.py
-  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Ver se ele compacta log de jogo ou so saida de teste e build. Medir os tokens de uma etapa com e sem ele.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-downshift
-  - categoria: Script
-  - decisao: Integrar o downshift ao pipeline, executar medições de tokens em builds e testes, custo baixo de implementação e risco limitado de regressão.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line, M1025 aberta)
-  - decisao: Integrar o downshift ao pipeline, medir tokens antes e depois; custo baixo de implementação e risco limitado de regressão.
 - **M560**, aberta: investigar a pausa de ~80 s do processo inteiro no iPhone com o JIT (StikDebug) ligado, logo depois do primeiro quadro
   - data: 2026-11-07
   - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e)
@@ -3665,3 +3613,56 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, investigate.py:197-225 e critic.py montam a cascata a mao, mas oc.em_cascata (oc.py:479) ainda nao aceita think, format, num_predict e keep_alive (a M673 segue aberta), entao depende dela.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to c, M1034 aberta)
   - decisao: Realizar refactor grande na sessão Claude Code, centralizando a lógica e padronizando JSON; custo: tempo considerável e risco de quebrar o pipeline temporariamente.
+- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisao antiga: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 107. The log-only branch prints `PENDENTE: ...`, and `etapas/auto.sh` lines 1279-1284 treat every non-COMMIT line as "the commit waits for 1Password". The log-only patch then stays in the base of every later pass as an accepted fix, and nothing ever removes it. 1. **Wha)
+  - decisao: (Claude pelo Fernando, 2026-11-15) commit_patch.py imprime SO_LOG: <motivo> (um prefixo novo, nao PENDENTE) para um diff cujas linhas novas sao so chamadas de log. O etapas/auto.sh trata SO_LOG como fix recusado: o diff vai para aceitos/rejeitados/ e sai da base das passadas seguintes. O PENDENTE continua so para a espera do 1Password
+- **M675**, aberta: write_test.py e gen_patch.py usam oc.em_cascata
+  - data: 2026-11-10
+  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - mudanca: Depende da M673 (oc.em_cascata com think, format, num_predict e keep_alive). Depois dela, write_test.py:90-110 e gen_patch.py:370-475 usam oc.em_cascata no lugar da cascata montada a mao.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
+  - chave: sessao:egm-392-675
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao antiga: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
+  - prioridade: baixa
+  - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
+  - decisao: (Claude pelo Fernando, 2026-11-15) usar o oc.em_cascata, mas manter os 1800 s que o caminho antigo dava ao Opus: um timeout proprio para o Opus no em_cascata, ou o valor de 1800 nesta chamada. Um assert confere que o Opus recebe 1800 s
+- **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: lib/historico.sh
+  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
+  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-nao-enviado
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Implementar script que grava pushed-from.txt após push bem-sucedido e compara o ABI do commit com o do app; baixo custo, risco moderado de regressão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/historico.sh:641. O `pushed-from.txt` fica velho porque só o `codigo_ios_abi` grava esse arquivo. O return 0 confia nele e pula um caso que o código antigo recompilava e enviava. **O achado do outro revisor não é real.** Com `abi_pack = abi_app`, a linha 643 pula só a recompilação, e o)
+  - decisao: (Claude pelo Fernando, 2026-11-15) gravar pushed-from.txt (o ABI do pack) so na funcao que envia o codigo ao iPhone, logo depois de um envio que deu certo. O codigo_ios_abi so le o arquivo. Sem o arquivo, ou com outro ABI, envia de novo
+- **M1081**, aberta: Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
+  - data: 2026-11-15
+  - rodada: 2026-11-14_235335 (macos)
+  - arquivo: lib/experimentos.sh, feature.py (antes: aplica_melhoria.py)
+  - evidencia: rodadas/2026-11-14_235335/relatorio.md:16
+  - mudanca: Parsear a mensagem de erro de compilação, extrair o nome do tipo ausente, buscar sua definição nos arquivos de cabeçalho e acrescentá‑la ao prompt do modelo antes de re‑executar o passo, permitindo que o modelo corrija o erro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao falhar a compilação de um passo da feature por tipo desconhecido (e
+  - categoria: Script
+  - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
+  - decisao: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada

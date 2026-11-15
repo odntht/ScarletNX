@@ -11,97 +11,10 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - chave: sessao:egm-393-686
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
+  - decisao antiga: Fazer manualmente em sessao Claude Code, corrigindo cada inconsistencia no lugar; preciso, porem demanda horas de revisao.
   - prioridade: baixa
   - auditoria: 2026-11-10, README.md:26-27 ('both find') e :44, comentarios de aplica_melhoria.py e common.sh:134 sao .md ou arquivos que o pipeline nao edita (aplica_melhoria.py:88-89); titulo com 'decidir:' nao e pego (aplica_melhoria.py:97), so a mao numa sessao C
-- **M989**, aberta: decidir (toca aplica_melhoria.py): Antes de invocar o planejador em sessões cujo objetivo é apenas remover um aviso, tentar suprimir o aviso via flags ou parâmetros de runtime (por exemplo, variáveis de ambiente ou opções de configuração) e só gerar código se a supressão falhar.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_115823 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-13_115823/relatorio.md:7
-  - mudanca: Inserir, antes da chamada ao planejador, uma rotina que executa o jogo com possíveis flags de depuração ou ajustes de alocação (ex.: SNX_MEM_DEBUG=0, SNX_GC_DISABLE=1). Se a execução resultante não contém mais o aviso, registrar sucesso e pular as etapas de plano, investigação e geração de patches.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:antes de invocar o planejador em sessões cujo objetivo é apenas remove
-  - categoria: Script
-  - decisao: Tente suprimir o aviso usando flags ou variáveis de ambiente antes do planejador; custo baixo, risco mínimo de regressão.
-- **M965**, aberta: decidir (2 tentativas): A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_010501 (switch2, macos)
-  - arquivo: commit_patch.py, veredito.py
-  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
-  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
-  - prioridade: alta
-  - categoria: Script
-  - decisao: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
-  - tentativas: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 107. The log-only branch prints `PENDENTE: ...`, and `etapas/auto.sh` lines 1279-1284 treat every non-COMMIT line as "the commit waits for 1Password". The log-only patch then stays in the base of every later pass as an accepted fix, and nothing ever removes it. 1. **Wha)
-- **M1024**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1023 possa ser feita: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.con
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1023)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1023 respondeu NEED: Fernando must install the opencode-models-discovery plugin in ~/.config/opencode by hand, because the pipeline cannot install packages or write ~/.config. He must then run its discovery test and save two results in this folder: the list of discovered models, and the result for a provider that remove
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1023 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1023
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: revisao: PROBLEM: `oc.py:84-95` builds `_removidos` from `descoberta-modelo-removido.txt`, but no code ever reads it. The removed models stay in `FREE` and in `REMOTOS`, so this part of the change does nothing for the entry. I checked the other reviewer's report against the files. Half of it is right. 1. **R)
-  - decisao: Instalar manualmente o plugin opencode-models-discovery, executar o teste de descoberta e adaptar aplica_melhoria.py para ler `_removidos`, garantindo remoção correta; risco baixo, esforço manual curto.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `oc.py:84` reads `removidos-modelos.txt`, but no script in the folder writes that file. The filter at `oc.py:96-97` never runs, so the change does nothing for the entry. The other reviewer is right. Here is what I checked: 1. I searched the folder for `removidos` and `REMOVIDOS`. The only m)
-- **M1025**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M553 possa ser feita: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in t
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M553)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M553 respondeu NEED: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac and tell the pipeline its command line and output form. No file in this folder installs it, calls it or checks that it exists. The pipeline must not install tools without his approval. After that, a later try can wrap 
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M553 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M553
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: Fernando must install downshift (github.com/tiagovilasboas/downshift) on this Mac, then write its command line (how it w, M1026 aberta)
-  - decisao: Fernando instala manualmente o downshift (brew install) e adiciona ao aplica_melhoria.py o comando e parser; baixo custo e risco mínimo.
-  - tentativas: 1 (a ultima: o modelo precisa de: Fernando must install downshift on this Mac. He must then put a file in this folder that shows how downshift wraps a com)
-- **M1028**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1027 possa ser feita: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phon
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1027)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1027 respondeu NEED: a tested helper that can list, move and delete a whole folder in the ScarletNX container on the iPhone, for example a `phone_mv` and a recursive `phone_rm` in ~/snx-lab/iphone/common.sh. This pipeline can only read ~/snx-lab/iphone. With the helper, `sem_save` and `save: novo` can clear the iPhone's
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1027 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1027
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `, M1029 aberta)
-  - decisao: Implementar o helper no pipeline, concedendo write access ao common.sh; custo moderado de desenvolvimento, risco baixo se testado.
-  - tentativas: 1 (a ultima: o modelo precisa de: a person must give the pipeline write access to ~/snx-lab/iphone/common.sh. The owner chose to add pho)
-- **M1034**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M674 possa ser feita: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M674)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M674 respondeu NEED: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local model fails ("fora 2"). oc.em_cascata calls oc.ask_claude in that case, so the expected line in testa-pipeline.sh must change together with critic.py
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M674 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M674
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Criar patch automático em aplica_melhoria.py que altera critic.py e testa-pipeline.sh simultaneamente, validar com testes; custo baixo de desenvolvimento, risco moderado de regressão.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M675**, aberta: decidir (2 tentativas): write_test.py e gen_patch.py usam oc.em_cascata
-  - data: 2026-11-10
-  - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
-  - arquivo: oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
-  - mudanca: Depende da M673 (oc.em_cascata com think, format, num_predict e keep_alive). Depois dela, write_test.py:90-110 e gen_patch.py:370-475 usam oc.em_cascata no lugar da cascata montada a mao.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
-  - chave: sessao:egm-392-675
-  - categoria: Script
-  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
-  - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
-  - prioridade: baixa
-  - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
-  - tentativas: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: corrigir README.md:26-27 e :44, os comentarios do aplica_melhoria.py e common.sh:134 contra o codigo de hoje. Uns 30 min
 - **M1039**, aberta: decidir (toca aplica_melhoria.py): o aplica_melhoria.py aceita uma opcao no lugar do caminho da lista, e cria a trava "--escolhe.lock" na pasta de onde rodou
   - data: 2026-11-14
   - rodada: nenhuma (sessao Claude Code geneva, revisao do logcls)
@@ -111,7 +24,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: sessao Claude Code geneva (Fernando, 2026-11-14: "registra")
   - categoria: Script
   - prioridade: baixa
-  - decisao: Modificar aplica_melhoria.py para validar <md> no início, abortar se começa com '-' ou não existe, e remover '--escolhe.lock'; baixo custo e risco.
+  - decisao antiga: Modificar aplica_melhoria.py para validar <md> no início, abortar se começa com '-' ou não existe, e remover '--escolhe.lock'; baixo custo e risco.
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: o aplica_melhoria.py para com erro quando o caminho da lista comeca com '-' ou nao existe, e a trava fica ao lado do MELHORIAS.md. Uns 10 min
 - **M1041**, aberta: decidir (2 tentativas): o pipeline aplica uma entrada sem conferir antes se o codigo ja faz o que ela pede, ou se o codigo que ela cita mudou
   - data: 2026-11-14
   - rodada: nenhuma (sessao Claude Code raleigh, revisao das 350 entradas abertas em .context/rev/revisao-melhorias.md)
@@ -122,8 +36,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: alta
   - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Implementar o novo confere_melhoria.py e integrá‑lo ao melhorias‑todas.sh, automatizando verificação; custo: ~2 dias de dev, risco baixo.
+  - decisao antiga: Implementar o novo confere_melhoria.py e integrá‑lo ao melhorias‑todas.sh, automatizando verificação; custo: ~2 dias de dev, risco baixo.
   - tentativas: 2 (a ultima: o modelo precisa de: valid_files and the prompt code in aplica_melhoria.py must accept a new .py file in this folder that the entry names. To)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code, sem script novo: o prompt do aplica_melhoria.py aceita a resposta FEITA: <arquivo:linha>, quando o codigo ja faz o que a entrada pede, e a entrada vai para descartada com essa prova. Uns 30 min
 - **M1043**, aberta: decidir (2 tentativas): Portar a probe _lab-type para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -135,8 +50,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fa, M1068 aberta)
-  - decisao: Automatizar script que lê src/nx/runtime/platform/overlay.c, gera patch _lab-type e executa git apply --check; custo baixo, risco mínimo de erro de sintaxe.
+  - decisao antiga: Automatizar script que lê src/nx/runtime/platform/overlay.c, gera patch _lab-type e executa git apply --check; custo baixo, risco mínimo de erro de sintaxe.
   - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case of testa-pipeline.sh fails until each probe of probes/ that has no port applies on wt-switch2 99)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1044**, aberta: decidir (2 tentativas): Portar a probe _vkcaps para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -148,8 +64,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
-  - decisao: Criar manualmente o patch da probe _vkcaps em uma sessão Claude Code, revisando código e salvando em probes/switch2/_vkcaps.patch; custo tempo, risco baixo.
+  - decisao antiga: Criar manualmente o patch da probe _vkcaps em uma sessão Claude Code, revisando código e salvando em probes/switch2/_vkcaps.patch; custo tempo, risco baixo.
   - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not appl, M1069 aberta)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1045**, aberta: decidir (2 tentativas): Portar a probe audio para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -161,8 +78,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, because the probes-switch2 case still fai, M1070 aberta)
-  - decisao: Corrigir manualmente em uma sessão Claude Code lendo os arquivos e escrevendo o patch; custo de tempo, risco baixo de erro de aplicação.
+  - decisao antiga: Corrigir manualmente em uma sessão Claude Code lendo os arquivos e escrevendo o patch; custo de tempo, risco baixo de erro de aplicação.
   - tentativas: 2 (a ultima: probes/switch2/audio.patch: nao aplica na ~/snx-lab/wt-switch2: error: patch fragment without header at ~/snx-lab/logcls/probes/switch2/audio.patch:60: @@ -259,6 +293,7 @@ static int aud)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1046**, aberta: decidir (2 tentativas): Portar a probe jit-arena para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -174,8 +92,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while, M1071 aberta)
-  - decisao: Use uma sessão Claude Code para inspecionar manualmente o código e criar o patch, garantindo precisão com baixo risco de falha automática.
+  - decisao antiga: Use uma sessão Claude Code para inspecionar manualmente o código e criar o patch, garantindo precisão com baixo risco de falha automática.
   - tentativas: 2 (a ultima: probes/switch2/jit-arena.patch: nao aplica na ~/snx-lab/wt-switch2: error: patch fragment without header at ~/snx-lab/logcls/probes/switch2/jit-arena.patch:223: @@ -774,6 +800,9 @@ static vo)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1047**, aberta: decidir (2 tentativas): Portar a probe mmap-fail para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -187,8 +106,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one, M1072 aberta)
-  - decisao: Resolver manualmente os conflitos nos arquivos citados, escrever o patch com o texto de log e gravar em probes/switch2/mmap-fail.patch; risco baixo, custo de tempo moderado.
+  - decisao antiga: Resolver manualmente os conflitos nos arquivos citados, escrever o patch com o texto de log e gravar em probes/switch2/mmap-fail.patch; risco baixo, custo de tempo moderado.
   - tentativas: 2 (a ultima: o modelo precisa de: the probes-switch2 case in testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, as M1072 asks.)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1048**, aberta: decidir (2 tentativas): Portar a probe sync para a wt-switch2 (99fc15a1e), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -200,8 +120,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accep, M1073 aberta)
-  - decisao: Resolver manualmente o conflito em src/nx/hle/kernel/sync.c, criar o patch lendo o código e salvá‑lo em probes/switch2/sync.patch; custo: tempo de desenvolvedor, risco baixo.
+  - decisao antiga: Resolver manualmente o conflito em src/nx/hle/kernel/sync.c, criar o patch lendo o código e salvá‑lo em probes/switch2/sync.patch; custo: tempo de desenvolvedor, risco baixo.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1049**, aberta: decidir (2 tentativas): Portar a probe _frame-time para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -213,8 +134,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
-  - decisao: Resolver o conflito manualmente em sessão Claude Code, editando o patch com base nos arquivos lidos; risco baixo, esforço moderado.
+  - decisao antiga: Resolver o conflito manualmente em sessão Claude Code, editando o patch com base nos arquivos lidos; risco baixo, esforço moderado.
   - tentativas: 2 (a ultima: probes/switch2-ios/_frame-time.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: corrupt patch at ~/snx-lab/logcls/probes/switch2-ios/_frame-time.patch:162)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1050**, aberta: decidir (2 tentativas): Portar a probe fs-reads para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -226,8 +148,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
-  - decisao: Resolver manualmente via sessão Claude Code, editando o patch e verificando com git apply --check; custo baixo, risco mínimo porém demanda tempo.
+  - decisao antiga: Resolver manualmente via sessão Claude Code, editando o patch e verificando com git apply --check; custo baixo, risco mínimo porém demanda tempo.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1051**, aberta: decidir (2 tentativas): Portar a probe gpu-waits para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -239,8 +162,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
-  - decisao: Corrigir manualmente o patch lendo as funções em src/... e escrevendo o patch compatível; risco baixo, custo de horas de desenvolvimento.
+  - decisao antiga: Corrigir manualmente o patch lendo as funções em src/... e escrevendo o patch compatível; risco baixo, custo de horas de desenvolvimento.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1052**, aberta: decidir (2 tentativas): Portar a probe pipelines-metal para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -252,8 +176,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:3, M1074 aberta)
-  - decisao: Portar manualmente o patch via sessão Claude Code, lendo o código e gravando o patch; esforço moderado, risco baixo.
+  - decisao antiga: Portar manualmente o patch via sessão Claude Code, lendo o código e gravando o patch; esforço moderado, risco baixo.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1053**, aberta: decidir (2 tentativas): Portar a probe shaders para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -265,28 +190,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: aplica_melhoria.py:570 must accept an entry whose files are all in probes/switch2-ios/, or testa-pipeline.sh:334-355 (pr, M1075 aberta)
-  - decisao: Usar sessão Claude Code para ler os arquivos, criar manualmente o patch e validar com git apply; custo moderado de tempo, risco baixo.
+  - decisao antiga: Usar sessão Claude Code para ler os arquivos, criar manualmente o patch e validar com git apply; custo moderado de tempo, risco baixo.
   - tentativas: 2 (a ultima: probes/switch2-ios/shaders.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: patch failed: src/nx/gpu/vk/pipeline.c:1583)
-- **M1076**, aberta: decidir (toca aplica_melhoria.py): Antes de abortar a rodada por erro de compilação, validar se o arquivo que falhou está entre os arquivos modificados pelo passo da feature; se não, registrar o erro como não‑relevante e pular o passo.
-  - data: 2026-11-14
-  - rodada: 2026-11-14_231211 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-14_231211/relatorio.md:19
-  - mudanca: Adicionar, após a compilação, um filtro que compara o caminho do arquivo reportado no erro com a lista de arquivos alterados pelo patch; se não houver coincidência, logar o erro como fora do escopo da feature e encerrar o passo ao invés de parar a rodada inteira.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:antes de abortar a rodada por erro de compilação, validar se o arquivo
-  - categoria: Script
-  - decisao: Modificar aplica_melhoria.py adicionando filtro que compara o arquivo de erro com a lista de arquivos alterados; custo baixo, risco mínimo de regressão.
-- **M1078**, aberta: decidir (toca aplica_melhoria.py): Se um passo da feature registrar tempo de execução zero (ex.: "desenho levou 0 s"), sinalizar como falha de execução e pular os passos subsequentes da mesma feature.
-  - data: 2026-11-14
-  - rodada: 2026-11-14_231211 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-14_231211/relatorio.md:13
-  - mudanca: Após registrar o tempo de um passo, verificar se o valor é zero; caso seja, emitir um aviso no relatório, marcar o passo como não executado e interromper a sequência de passos da feature até que o problema seja revisado.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:se um passo da feature registrar tempo de execução zero (ex.: "desenho
-  - categoria: Script
-  - decisao: Alterar aplica_melhoria.py para detectar tempo zero, registrar aviso, marcar passo como falho e interromper os passos subsequentes; baixo custo de implementação e risco mínimo.
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1055**, aberta: decidir (2 tentativas): Portar a probe vm-faults para a wt-switch2-ios (9a0507fa9), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
@@ -298,21 +204,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: SW2
   - tentativas antes da decisao: 2 (a ultima: probes/switch2-ios/vm-faults.patch: nao aplica na ~/snx-lab/wt-switch2-ios: error: corrupt patch at ~/snx-lab/logcls/probes/switch2-ios/vm-faults.patch:121)
-  - decisao: Resolver manualmente o conflito lendo as funções e criando o patch no Claude Code; risco: alto esforço manual, porém garante correção precisa.
+  - decisao antiga: Resolver manualmente o conflito lendo as funções e criando o patch no Claude Code; risco: alto esforço manual, porém garante correção precisa.
   - tentativas: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 62 caso(s) com diferenca (probes-switch2))
-- **M1061**, aberta: decidir (2 tentativas): O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
-  - data: 2026-11-14
-  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
-  - arquivo: lib/historico.sh
-  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
-  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
-  - origem: Claude Code (amarillo)
-  - chave: abi:ios:pack-nao-enviado
-  - prioridade: alta
-  - categoria: SW2
-  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Implementar script que grava pushed-from.txt após push bem-sucedido e compara o ABI do commit com o do app; baixo custo, risco moderado de regressão.
-  - tentativas: 2 (a ultima: revisao: PROBLEM: lib/historico.sh:641. O `pushed-from.txt` fica velho porque só o `codigo_ios_abi` grava esse arquivo. O return 0 confia nele e pula um caso que o código antigo recompilava e enviava. **O achado do outro revisor não é real.** Com `abi_pack = abi_app`, a linha 643 pula só a recompilação, e o)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: git apply -3 da probe na worktree, resolver o conflito lendo o codigo, gravar o patch novo em probes/switch2*/ e conferir com git apply --check. Os modelos deram patch corrompido 2 vezes. Junto com as outras probes que falham na mesma worktree
 - **M1063**, aberta: decidir (2 tentativas): a passada do Switch 2 no Mac faz o rebase de switch2/aceitos (16 commits de 2026-11-02 a 11-05, da branch velha do Ounce) na sw2-macos nova, e nada aplica
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 16:37 (opcao 5, title-id-C)
@@ -322,67 +216,9 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: Claude Code (amarillo)
   - prioridade: alta
   - categoria: SW2
-  - decisao: guardar switch2/aceitos como switch2/aceitos-antes-2026-11-14 e criar switch2/aceitos de novo na sw2-macos atual, vazia. Os patches velhos ficam so na branch guardada
+  - decisao antiga: guardar switch2/aceitos como switch2/aceitos-antes-2026-11-14 e criar switch2/aceitos de novo na sw2-macos atual, vazia. Os patches velhos ficam so na branch guardada
   - tentativas: 2 (a ultima: o modelo precisa de: a one-time git step in ~/snx-lab/wt-commits-switch2, run by the owner (no script in this folder renames or resets a bran, M1082 aberta)
-- **M1079**, aberta: decidir (toca aplica_melhoria.py): Ignorar a compilação quando a resposta do passo da feature não contém diff (0 linhas).
-  - data: 2026-11-15
-  - rodada: 2026-11-14_235335 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-14_235335/relatorio.md:15
-  - mudanca: Adicionar verificação antes da chamada de compilação que verifica o tamanho do diff; se for zero, registrar o passo como "resposta vazia" e pular o build, evitando erro de compilação desnecessário.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:ignorar a compilação quando a resposta do passo da feature não contém 
-  - categoria: Script
-  - decisao: Adicionar verificação de diff no aplica_melhoria.py e pular o build quando vazio; custo baixo, risco mínimo, implementação em um dia.
-- **M1081**, aberta: decidir (toca aplica_melhoria.py): Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
-  - data: 2026-11-15
-  - rodada: 2026-11-14_235335 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas/2026-11-14_235335/relatorio.md:16
-  - mudanca: Parsear a mensagem de erro de compilação, extrair o nome do tipo ausente, buscar sua definição nos arquivos de cabeçalho e acrescentá‑la ao prompt do modelo antes de re‑executar o passo, permitindo que o modelo corrija o erro.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:ao falhar a compilação de um passo da feature por tipo desconhecido (e
-  - categoria: Script
-  - decisao: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
-- **M1067**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1041 possa ser feita: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1041)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1041 respondeu NEED: valid_files in aplica_melhoria.py must accept a new .py file in this folder that the entry names (today it accepts only existing files and new probes/<dir>/*.patch), so that a block with an empty OLD text for confere_melhoria.py is a file of the entry and not "a block for confere_melhoria.py, which 
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1041 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1041
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: valid_files rejects aplica_melhoria.py by name (aplica_melhoria.py:119), so the pipeline can never change the file that , M1083 aberta)
-  - decisao: atualizar valid_files em aplica_melhoria.py para aceitar arquivos .py novos na pasta, testando com casos unitários; custo baixo, risco de regressão mínima.
-  - tentativas: 1 (a ultima: o modelo precisa de: a person must edit valid_files in aplica_melhoria.py, because the pipeline never edits that file (valid_files and travad)
-- **M1068**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1043 possa ser feita: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to 
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1043)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1043 respondeu NEED: the testa-pipeline gate must stop failing the probes-switch2 case on the other 4 open ports (_vkcaps, jit-arena, mmap-fail, sync) and audio (M1044 to M1048), which also do not apply on wt-switch2 99fc15a1e, or the 6 ports must land in one try, because with only _lab-type ported the "as da main falha
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1043 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1043
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Implementar nas etapas do pipeline um ajuste automático no aplica_melhoria.py para incluir os quatro ports e áudio, testando em CI; risco moderado de regressão.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M1069**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1044 possa ser feita: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_la
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1044)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1044 respondeu NEED: the probes-switch2 case in testa-pipeline.sh:345-351 must stop failing on the other 5 main probes that still do not apply on wt-switch2 99fc15a1e (_lab-type, audio, jit-arena, mmap-fail, sync). Another way is to put all 6 ports into one try. With only _vkcaps ported, the "as da main falham na wt-swi
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1044 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1044
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Modificar aplica_melhoria.py para agrupar os seis probes em um único bloco try, reduzindo falhas; custo moderado, risco baixo de regressão.
-  - tentativas: 1 (a ultima: o modelo precisa de: a person must edit aplica_melhoria.py by hand, because valid_files (aplica_melhoria.py:119) and travados (aplica_melhori, M1086 aberta)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer numa sessao Claude Code, so local: git branch -m switch2/aceitos switch2/aceitos-antes-2026-11-14 em ~/snx-lab/wt-commits-switch2, e criar switch2/aceitos de novo na ponta da sw2-macos. Nada vai para o GitHub. Uns 5 min
 - **M1070**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1045 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, because the probes-switch2 case still fails while jit-arena, mmap-fail,
   - data: 2026-11-14
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1045)
@@ -394,70 +230,6 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: alta
   - categoria: Script
   - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Implementar lógica no aplica_melhoria.py para julgar a entrada probe-port apenas pelo seu patch; custo baixo, risco mínimo, integração automática.
+  - decisao antiga: Implementar lógica no aplica_melhoria.py para julgar a entrada probe-port apenas pelo seu patch; custo baixo, risco mínimo, integração automática.
   - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M1071**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1046 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mm
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1046)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1046 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry by its own patch only. The probes-switch2 case still fails while _lab-type, _vkcaps, audio, mmap-fail and sync (M1043, M1044, M1045, M1047, M1048) do not apply on wt-switch2 99fc15a1e. So a correct jit-arena port gets undone, as the last try wa
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1046 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1046
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Atualizar o aplica_melhoria.py para suportar a entrada probe‑port e reabrir M1046 automaticamente; custo moderado de desenvolvimento, risco de regressão nos testes existentes.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M1072**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1047 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1047)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1047 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch. Another way is to land all 6 ports in one try. Today the probes-switch2 case fails while _lab-type, _vkcaps, audio, jit-arena and sync still do not apply on wt-switch2 99fc15a1e (M1043 to M1048). With only mmap-fail porte
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1047 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1047
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Atualizar aplica_melhoria.py para julgar cada probe‑port por seu próprio patch e reexecutar o pipeline; custo moderado, risco baixo.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M1073**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1048 possa ser feita: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only p
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1048)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1048 respondeu NEED: testa-pipeline.sh:345-351 must judge a probe-port entry only by its own patch, or aplica_melhoria.py:570 must also accept an entry that changes only probes/switch2/. Today the probes-switch2 case fails because _lab-type, _vkcaps, audio, jit-arena and mmap-fail still do not apply on wt-switch2 99fc15
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1048 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1048
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Atualizar aplica_melhoria.py para aceitar entradas que alteram apenas probes/switch2/, custo moderado e risco de regressões em outros testes.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M194**, aberta: decidir (toca aplica_melhoria.py): Gravar o motivo completo do descarte de uma melhoria, porque a linha do relatório corta o motivo no meio da frase.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_000707 (macos)
-  - arquivo: aplica_melhoria.py
-  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:14
-  - mudanca: Escrever a resposta inteira do modelo num arquivo por melhoria, por exemplo aplica-M114.txt. Na linha do relatório, mostrar a primeira frase do motivo e o caminho desse arquivo.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:gravar o motivo completo do descarte de uma melhoria, porque a linha d
-  - categoria: Script
-  - prioridade: baixa
-  - auditoria: 2026-11-10, aplica_melhoria.py:226, 466 e 489-493 cortam o motivo em 120 a 200 caracteres, e melhorias-resposta.txt (linha 224) guarda so a ultima resposta, sobrescrita a cada entrada. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
-  - decisao: Modificar o script para gravar o motivo completo em um arquivo por melhoria e referenciá‑lo no relatório; custo moderado de desenvolvimento, risco de introduzir bugs.
-  - decisao: Modificar o script para gravar o motivo completo em arquivo por melhoria e referenciá‑lo no relatório; custo moderado, risco médio de bugs.
-- **M1074**, aberta: decidir (toca aplica_melhoria.py): Ampliar o pipeline para que a M1052 possa ser feita: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks
-  - data: 2026-11-14
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1052)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1052 respondeu NEED: aplica_melhoria.py:570 must also accept an entry whose files are all in probes/switch2-ios/, because testa-pipeline.sh:334-353 (probes-switch2) checks only probes/switch2 on wt-switch2 and never reads probes/switch2-ios. That case still fails on other probes (M1068 to M1072 are open), so the pipelin
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1052 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1052
-  - prioridade: alta
-  - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Modificar aplica_melhoria.py para aceitar entradas em probes/switch2-ios, adicionando verificação e testes; custo baixo, risco moderado de regressão futura.
-  - tentativas: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: em aplica_melhoria.py (perto da linha 570), quando so o caso probes-switch2 falha e a entrada so muda probes/switch2*/, julgar a entrada so pelo git apply --check dos patches dela. Uns 20 min
