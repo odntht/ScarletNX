@@ -8,3 +8,5 @@ entrada | aplica_melhoria: M275: sem patch, o lugar certo (base_main.sh) tem mud
 sistema | aplica_melhoria: M200: sem patch, Command '['claude', '-p']' timed out after 600 seconds
 entrada | aplica_melhoria: M201: desfeito, o patch muda arquivos fora da entrada (a.sh)
 sistema | aplica_melhoria: M202: o commit falhou (index.lock exists), desfeito
+entrada | aplica_melhoria: M203: sem patch, o juiz so muda pelo Claude (o patch veio de opencode/x)
+entrada | aplica_melhoria: M204: desfeito, os casos do commit base falham: a

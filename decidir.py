@@ -22,7 +22,9 @@ SYSTEM = """You help a person decide an open improvement of a lab pipeline. The 
 or a phone, reads the log, plans a fix, asks models for patches and tests them. The entry below waits for a decision.
 Give 2 to 4 different approaches. Each approach is one sentence in Portuguese of at most 30 words: what to do, and its
 cost or risk. Put the approach that you recommend first. One approach can be to do it by hand in a Claude Code
-session, when a script cannot do it. Answer with one JSON object and nothing else: {"opcoes": ["...", "..."]}"""
+session, when a script cannot do it. When the entry has a "falha:" line, the approach of its "decisao:" line was tried
+and failed for that reason: give other approaches, which do not fail the same way.
+Answer with one JSON object and nothing else: {"opcoes": ["...", "..."]}"""
 
 
 def arquivo(md):
@@ -91,8 +93,9 @@ def opcoes(md, mid, ask=None):
         lock.close()
 
 
-def escolhe(md, mid, k):
-    """Approach k (1, 2, ...) or "descartar". -> the line for the menu."""
+def escolhe(md, mid, k, porque=None):
+    """Approach k (1, 2, ...) or "descartar". porque: the reason of a discard of the pipeline (auto), in place of the
+    menu. -> the line for the menu."""
     lock = open(md + ".lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     try:
@@ -103,10 +106,12 @@ def escolhe(md, mid, k):
         ops = [l[len("  - opcao: "):] for l in b if l.startswith("  - opcao: ")]
         # a decision starts the tries again (Fernando, 2026-11-13): the old count stays as history, out of "tentativas:"
         resto = [l.replace("  - tentativas: ", "  - tentativas antes da decisao: ", 1) for l in b[1:] if not l.startswith("  - opcao: ")]
+        if k != "descartar":   # a new decision (auto, plan part C, item 7): the old one stays as history
+            resto = [l.replace("  - decisao: ", "  - decisao antes: ", 1) for l in resto]
         m = HEAD.match(b[0])
         ideia = m.group(2) if m else b[0]
         if k == "descartar":
-            novo = ["- **%s**, descartada (pelo Fernando, no menu Decidir melhorias): %s" % (mid, ideia)] + resto
+            novo = ["- **%s**, descartada (%s): %s" % (mid, porque or "pelo Fernando, no menu Decidir melhorias", ideia)] + resto
             destino, msg = arquiva_melhorias.ARQUIVOS["descartada"], "%s descartada" % mid
         else:
             op = ops[int(k) - 1]
@@ -127,22 +132,58 @@ def sugeridas(md):
     return [escolhe(md, i, 1) for i, b in le(md)[1] if any(l.startswith("  - opcao: ") for l in b)]
 
 
+def campo(b, nome):
+    """The text of the field "  - nome: " of the block b, or ""."""
+    return next((l[len("  - %s: " % nome):] for l in b if l.startswith("  - %s: " % nome)), "")
+
+
+def falha_de(b):
+    """The reason of the last failure of the entry: "a ultima:" of its tentativas, else the reason of its head."""
+    t = campo(b, "tentativas")
+    if "a ultima:" in t:
+        return t.split("a ultima:", 1)[1].strip().rstrip(")")
+    m = re.match(r"^- \*\*M\d+\*\*, aberta: decidir \(([^)]*)\)", b[0])
+    return m.group(1) if m else "?"
+
+
 def auto(md, ask=None):
     """Fernando, 2026-11-13: no entry waits in MELHORIAS-DECIDIR.md for a choice that a model can make. Each entry gets its
     first (recommended) approach and goes back to MELHORIAS.md. The model gives the approaches when the entry has none.
-    This includes the entries that touch a GATE file: the decisao: line opens the gate (Fernando chose this).
-    An entry with a decisao: line failed after one decision, and waits for Fernando: without this rule it goes around
-    with no end. An entry with no approach from any model gets "sem abordagem:", and auto does not ask again.
+    This includes the entries that touch a GATE file: since 2026-11-15 juiz_ok of aplica_melhoria.py lets only Claude
+    change them.
+    Plan part C, item 7 (2026-11-15): an entry with a decisao: line failed after a decision. It gets the fields
+    "decisoes: N" and "falha: <the reason>", and the model gives new approaches with that text. An entry that comes
+    back at "decisoes: 2" goes to MELHORIAS-DESCARTADAS.md with its reasons. Before, it waited for Fernando.
+    An entry with no approach from any model gets "sem abordagem:". It gets one more question on the next run, and then
+    goes to MELHORIAS-DESCARTADAS.md. An entry with a falta: line waits for Fernando (aplica_melhoria.py, item 9).
     aplica_melhoria.py calls this at the start of each run. -> the lines."""
     out = []
-    fila = [(i, b) for i, b in le(md)[1] if not any(l.startswith(("  - decisao: ", "  - sem abordagem: ")) for l in b)]
+    fila = [(i, b) for i, b in le(md)[1] if not campo(b, "falta")]
     for k, (i, b) in enumerate(fila, 1):
         # each entry on stderr as it ends (Fernando, 2026-11-13: the lines of the model did not name the entry)
         print("# decidir [%d de %d] %s: decidindo..." % (k, len(fila), i), file=sys.stderr, flush=True)
+        n = int(campo(b, "decisoes") or 1) if campo(b, "decisao") else 0
+        if n >= 2:
+            porque = "pelo pipeline, %d decisoes falharam: %s, antes: %s" % (n, falha_de(b), campo(b, "falha"))
+            out.append(escolhe(md, i, "descartar", porque))
+            print("# decidir [%d de %d] %s: descartada (%s)" % (k, len(fila), i, porque[:110]), file=sys.stderr, flush=True)
+            continue
+        if n:   # a new decision: the reason of the failure goes into the entry, and into the question of the model
+            with open(md + ".lock", "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                head, bl = le(md)
+                x = next((x for j, x in bl if j == i), None)
+                if x is not None:
+                    x[:] = [l for l in x if not l.startswith(("  - decisoes: ", "  - falha: "))] + [
+                        "  - decisoes: %d" % (n + 1), "  - falha: %s" % falha_de(x)]
+                    escreve(arquivo(md), junta(head, bl))
         if opcoes(md, i, ask):
             out.append(escolhe(md, i, 1))
             print("# decidir [%d de %d] %s: decidida, volta para a fila: %s" % (k, len(fila), i, out[-1].split(": ", 1)[-1][:110]),
                   file=sys.stderr, flush=True)
+            continue
+        if campo(b, "sem abordagem"):   # the second question with no approach
+            out.append(escolhe(md, i, "descartar", "pelo pipeline, nenhum modelo deu abordagens, duas vezes"))
             continue
         with open(md + ".lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -180,10 +221,23 @@ def teste():
     open(arquivo(md), "a").write("- **M004**, aberta: decidir (toca veredito.py): quatro\n  - arquivo: veredito.py\n"
                                  "- **M005**, aberta: decidir (2 tentativas): cinco\n  - decisao: z\n"
                                  "- **M006**, aberta: seis\n")
-    assert auto(md, ask=lambda u: [] if "seis" in u else ["p", "q"]) == [
-        "M004 volta para o MELHORIAS.md com a abordagem: p", "M006 fica no Decidir melhorias: nenhum modelo deu abordagens"]
-    assert "- **M004**, aberta: quatro\n  - arquivo: veredito.py\n  - decisao: p\n" in open(md).read()
-    assert auto(md, ask=lambda u: 1 / 0) == []   # M005 (decided) and M006 (sem abordagem) are not asked again
+    # plan part C, item 7 (2026-11-15): M005 (decided once) gets a second decision with its falha:
+    asked = []
+    assert auto(md, ask=lambda u: asked.append(u) or ([] if "seis" in u else ["p", "q"])) == [
+        "M004 volta para o MELHORIAS.md com a abordagem: p", "M005 volta para o MELHORIAS.md com a abordagem: p",
+        "M006 fica no Decidir melhorias: nenhum modelo deu abordagens"]
+    assert "  - decisoes: 2" in asked[1] and "  - falha: 2 tentativas" in asked[1], asked
+    t = open(md).read()
+    assert "- **M004**, aberta: quatro\n  - arquivo: veredito.py\n  - decisao: p\n" in t
+    assert "- **M005**, aberta: cinco\n  - decisao antes: z\n  - decisoes: 2\n  - falha: 2 tentativas\n  - decisao: p\n" in t, t
+    # M006 (sem abordagem) gets one more question, and with no approach again it goes to MELHORIAS-DESCARTADAS.md.
+    # M007 comes back at decisoes: 2, and goes there too
+    open(arquivo(md), "a").write("- **M007**, aberta: decidir (2 tentativas): sete\n  - decisao: a\n  - decisoes: 2\n"
+                                 "  - falha: x\n  - tentativas: 2 (a ultima: y)\n")
+    assert auto(md, ask=lambda u: []) == ["M006 descartada", "M007 descartada"]
+    t = open(os.path.join(d, "MELHORIAS-DESCARTADAS.md")).read()
+    assert "M006**, descartada (pelo pipeline, nenhum modelo deu abordagens, duas vezes): seis" in t
+    assert "M007**, descartada (pelo pipeline, 2 decisoes falharam: y, antes: x): sete" in t, t
     print("decidir: ok")
 
 

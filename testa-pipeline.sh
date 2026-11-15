@@ -480,11 +480,104 @@ git -C "$HERE" worktree remove --force "$OUT/dn/wt"
 printf '%s\n' "aplica_melhoria: M900: descartada, o codigo ja faz o que ela pede: plan.py:10, the check is there" \
     "- **M900**, descartada (pelo pipeline, o codigo ja faz o que ela pede: plan.py:10, the check is there): a ideia de teste" > "$OUT/aplica-done.esperado"
 compara aplica-done "$OUT/aplica-done.txt" "$OUT/aplica-done.esperado" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte C (C1 e C2, 2026-11-15), num repositorio de rascunho com um testa-pipeline.sh falso
+# (o caso a confere o a.sh, e cada run grava o nome do script em $MARCA). C1: o patch de um modelo online ao juiz fica de
+# fora. C2: o mesmo patch do Claude passa, e o testa-pipeline.sh do commit base roda tambem. Um patch do Claude que tira o
+# caso a, com o a.sh quebrado, passa nos casos novos e falha nos do commit base
+casos=$((casos + 2))
+jz=$OUT/jz; rm -rf "$jz"; mkdir -p "$jz/main"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$jz/main/"
+printf '%s\n' '#!/bin/bash' 'echo "$(basename "$0")" >> "$MARCA"' \
+    '[ "$(bash "$(dirname "$0")/a.sh")" = a ] || { echo "FALHOU a: a.sh"; exit 1; }   # caso a' 'exit 0' > "$jz/main/testa-pipeline.sh"
+chmod +x "$jz/main/testa-pipeline.sh"; echo 'echo a' > "$jz/main/a.sh"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$jz/main/.gitignore"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: online" "  - arquivo: testa-pipeline.sh" "- **M901**, aberta: tira o caso a" \
+    "  - arquivo: testa-pipeline.sh" "- **M902**, aberta: claude" "  - arquivo: testa-pipeline.sh" > "$jz/main/MELHORIAS.md"
+printf '%s\n' "FILE: testa-pipeline.sh" "<<<<<<< OLD" "exit 0" "=======" "exit 0   # fim" ">>>>>>> NEW" > "$jz/bom.txt"
+printf '%s\n' "FILE: testa-pipeline.sh" "<<<<<<< OLD" \
+    '[ "$(bash "$(dirname "$0")/a.sh")" = a ] || { echo "FALHOU a: a.sh"; exit 1; }   # caso a' "=======" "" ">>>>>>> NEW" > "$jz/tira.txt"
+(   export GIT_CONFIG_GLOBAL=/dev/null MARCA=$jz/marca
+    g() { git -C "$jz/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste
+    g add -A; g commit -q -m base
+    aplica() { SNX_MELHORIA_QUEM=$1 SNX_MELHORIA_RESPOSTA=$jz/$2 python3 -I "$jz/main/aplica_melhoria.py" "$jz/main/MELHORIAS.md" --id "$3" 2>/dev/null | sed 's/commit [0-9a-f]\{7,\}/commit H/'; }
+    aplica opencode/x bom.txt 900
+    echo "marca depois do online: $(cat "$MARCA" 2>/dev/null | tr '\n' ' ')"
+    echo 'echo b' > "$jz/main/a.sh"
+    aplica claude/claude-sonnet-5-5 tira.txt 901
+    echo "marca: $(tr '\n' ' ' < "$MARCA")"; rm -f "$MARCA"; g checkout -q -- a.sh
+    aplica claude/claude-sonnet-5-5 bom.txt 902
+    echo "marca: $(tr '\n' ' ' < "$MARCA")"
+    g log --format=%s | head -2 | sed 's/([0-9a-f]*)/(H)/'
+    grep -h '^  - tentativas' "$jz/main/MELHORIAS.md"
+    echo "sem commit: [$(g status --porcelain | tr '\n' ' ')]"
+) > "$OUT/juiz.txt" 2>&1
+printf '%s\n' "aplica_melhoria: M900: sem patch, o juiz so muda pelo Claude (o patch veio de opencode/x)" \
+    "marca depois do online: " \
+    "aplica_melhoria: M901: desfeito, os casos do commit base falham: a" \
+    "marca: testa-pipeline.sh .testa-pipeline-base.sh " \
+    "aplica_melhoria: M902 feita pelo pipeline, commit H (testa-pipeline.sh)" \
+    "marca: testa-pipeline.sh .testa-pipeline-base.sh " \
+    "melhorias: M902 feita (H)" "melhorias: M902 by the pipeline, claude" \
+    "  - tentativas: 1 (a ultima: o juiz so muda pelo Claude (o patch veio de opencode/x))" \
+    "  - tentativas: 1 (a ultima: os casos do commit base falham: a)" "sem commit: []" > "$OUT/juiz.esperado"
+head -2 "$OUT/juiz.txt" > "$OUT/juiz-online.txt"; head -2 "$OUT/juiz.esperado" > "$OUT/juiz-online.esperado"
+tail -n +3 "$OUT/juiz.txt" > "$OUT/juiz-claude.txt"; tail -n +3 "$OUT/juiz.esperado" > "$OUT/juiz-claude.esperado"
+compara juiz-online "$OUT/juiz-online.txt" "$OUT/juiz-online.esperado" || falhas=$((falhas + 1))
+compara juiz-claude "$OUT/juiz-claude.txt" "$OUT/juiz-claude.esperado" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte C, item 9 (2026-11-15): um arquivo fora do logcls, numa pasta de FORA_OK (aqui uma
+# pasta de rascunho). So um arquivo que se pode escrever vai ao modelo. O bloco dele vira o texto novo, sem diff do git,
+# e so o Claude o muda (juiz_ok)
+casos=$((casos + 1))
+rm -rf "$OUT/fo"; mkdir -p "$OUT/fo"; printf 'echo a\n' > "$OUT/fo/x.sh"; printf 'echo r\n' > "$OUT/fo/ro.sh"; chmod 444 "$OUT/fo/ro.sh"
+printf '%s\n' "# x" "- **M005**, aberta: um" "  - arquivo: plan.py" > "$OUT/fo/MELHORIAS.md"
+python3 -I - "$OUT/fo" "$HERE" 2>&1 <<'PY' | sed "s#$OUT/fo#FO#g" > "$OUT/fora.txt"
+import sys, os, importlib.util
+d, here = sys.argv[1], sys.argv[2]
+sys.argv = ["aplica_melhoria.py", d + "/MELHORIAS.md", "--escolhe"]   # on import main() only prints the entry
+spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")
+am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+am.FORA_OK[:] = [d + os.sep]
+print(am.valid_files("%s/x.sh, %s/ro.sh, plan.py" % (d, d)), am.so_leitura({"arquivo": d + "/ro.sh"}))
+diff = am.blocks_to_diff("FILE: %s/x.sh\n<<<<<<< OLD\necho a\n=======\necho b\n>>>>>>> NEW\n" % d, [d + "/x.sh"])
+print(repr(diff), list(am.BODIES.values()), "online:", am.juiz_ok(diff, "opencode/x"), "claude:", am.juiz_ok(diff, "claude/claude-opus-5-5"))
+PY
+printf '%s\n' "M005 plan.py" "['FO/x.sh', 'plan.py'] ['FO/ro.sh']" "'' ['echo b\\n'] online: False claude: True" > "$OUT/fora.esperado"
+compara fora-do-logcls "$OUT/fora.txt" "$OUT/fora.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): o decidir.py auto da a cada entrada a decidir a abordagem recomendada, sem pergunta
 casos=$((casos + 1))
 python3 -I "$HERE/decidir.py" --teste 2>&1 | grep -v "^# decidir " > "$OUT/decidir.txt"
 echo "decidir: ok" > "$OUT/decidir.esperado"
 compara decidir "$OUT/decidir.txt" "$OUT/decidir.esperado" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte C, item 7 (C3, 2026-11-15): uma entrada com decisao: que falhou ganha decisoes: 2,
+# a falha: e uma abordagem nova. Quando ela volta ao Decidir melhorias, vai para as descartadas, com os motivos
+casos=$((casos + 1))
+rm -rf "$OUT/dd"; mkdir -p "$OUT/dd"; printf '# x\n' > "$OUT/dd/MELHORIAS.md"
+printf '%s\n' "# d" "" "- **M900**, aberta: decidir (2 tentativas): a ideia" "  - arquivo: plan.py" "  - decisao: fazer A" \
+    "  - tentativas: 2 (a ultima: revisao: PROBLEM: A quebra o plano)" > "$OUT/dd/MELHORIAS-DECIDIR.md"
+python3 -I - "$OUT/dd/MELHORIAS.md" "$HERE" 2>&1 <<'PY' | grep -v "^# decidir " > "$OUT/decidir-2.txt"
+import sys
+md, here = sys.argv[1], sys.argv[2]
+sys.path.insert(0, here)
+import decidir
+perguntas = []
+print(decidir.auto(md, ask=lambda u: perguntas.append(u) or ["fazer B", "fazer C"]))
+print("a pergunta tem a falha:", "falha: revisao: PROBLEM: A quebra o plano" in perguntas[0])
+t = open(md).read()
+print([l for l in t.split("\n") if l.startswith(("- **M900", "  - decis", "  - falha"))])
+# two more failed tries: the entry comes back to MELHORIAS-DECIDIR.md, as aplica_melhoria.py moves it
+b = t[t.index("- **M900**"):].replace("- **M900**, aberta: ", "- **M900**, aberta: decidir (2 tentativas): ")
+open(md, "w").write(t[:t.index("- **M900**")])
+open(decidir.arquivo(md), "a").write(b + "  - tentativas: 2 (a ultima: revisao: PROBLEM: B tambem)\n")
+print(decidir.auto(md, ask=lambda u: 1 / 0))
+print([l for l in open(md.replace("MELHORIAS.md", "MELHORIAS-DESCARTADAS.md")).read().split("\n") if l.startswith("- **M900")])
+PY
+printf '%s\n' "['M900 volta para o MELHORIAS.md com a abordagem: fazer B']" "a pergunta tem a falha: True" \
+    "['- **M900**, aberta: a ideia', '  - decisao antes: fazer A', '  - decisoes: 2', '  - falha: revisao: PROBLEM: A quebra o plano', '  - decisao: fazer B']" \
+    "['M900 descartada']" \
+    "['- **M900**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: B tambem, antes: revisao: PROBLEM: A quebra o plano): a ideia']" \
+    > "$OUT/decidir-2.esperado"
+compara decidir-2 "$OUT/decidir-2.txt" "$OUT/decidir-2.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): uma entrada com mais de 3 arquivos vira partes de 1 a 3 arquivos, pela divisao do modelo. Sem uma
 # divisao que cubra todos os arquivos, uma entrada por arquivo
 casos=$((casos + 1))
@@ -562,16 +655,18 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia do script" "  - arquivo
 } > "$OUT/categorias.txt" 2>&1
 printf '%s\n' "classificador: ok" "iOS: M901 critic.py" "Script: M900 plan.py" "SW2: aplica_melhoria: nenhuma entrada aberta para o pipeline" > "$OUT/categorias.esperado"
 compara categorias "$OUT/categorias.txt" "$OUT/categorias.esperado" || falhas=$((falhas + 1))
-# M365 (2026-11-07): um arquivo do portao do commit (veredito.py) so entra numa entrada com "decisao:" do Fernando
+# M365 (2026-11-07): um arquivo do portao do commit (veredito.py) so entrava numa entrada com "decisao:" do Fernando.
+# Desde 2026-11-15 (o plano da sessao automatica, parte C, item 4) toda entrada pode nomear o portao, e o juiz_ok deixa
+# so o Claude mudar o arquivo (os casos juiz-online e juiz-claude, abaixo)
 casos=$((casos + 1))
 rm -rf "$OUT/gate"; mkdir -p "$OUT/gate"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: sem decisao" "  - arquivo: veredito.py" \
     "- **M901**, aberta: com decisao" "  - arquivo: veredito.py, plan.py" "  - decisao: x" > "$OUT/gate/MELHORIAS.md"
 python3 -I "$HERE/aplica_melhoria.py" "$OUT/gate/MELHORIAS.md" --escolhe > "$OUT/gate.txt" 2>&1
-printf '%s\n' "M901 veredito.py plan.py" > "$OUT/gate.esperado"
+printf '%s\n' "M900 veredito.py" > "$OUT/gate.esperado"
 compara portao "$OUT/gate.txt" "$OUT/gate.esperado" || falhas=$((falhas + 1))
-# a linha DOC (Fernando, 2026-11-07): o modelo nao muda doc. Uma doc desatualizada vira entrada nova, e um .md nao vai
-# ao modelo
+# a linha DOC (Fernando, 2026-11-07): o modelo nao muda doc. Uma doc desatualizada vira entrada nova. Desde 2026-11-15
+# (o plano da sessao automatica, parte C, item 4) um .md vai ao modelo como arquivo da entrada, e so o Claude o muda
 casos=$((casos + 1))
 rm -rf "$OUT/doc"; mkdir -p "$OUT/doc"
 printf '%s\n' "# x" "" "- **M005**, aberta: um" "  - arquivo: plan.py" > "$OUT/doc/MELHORIAS.md"
@@ -587,7 +682,7 @@ am.md = md
 print(am.DOCS, am.doc_entries({"id": 5}, "abc1234"), am.valid_files("README.md, plan.py"))
 print([l for l in open(md).read().split("\n") if l.startswith(("- **M006", "  - arquivo: README"))])
 PY
-printf '%s\n' "M005 plan.py" "['README.md: o passo do plano'] [6] ['plan.py']" \
+printf '%s\n' "M005 plan.py" "['README.md: o passo do plano'] [6] ['README.md', 'plan.py']" \
     "['- **M006**, aberta: a documentacao ficou desatualizada: o passo do plano', '  - arquivo: README.md']" > "$OUT/doc.esperado"
 compara doc "$OUT/doc.txt" "$OUT/doc.esperado" || falhas=$((falhas + 1))
 # a ordem do aplica_melhoria.py (2026-11-03): as entradas das regras e das sessoes antes das ideias do modelo local
@@ -833,17 +928,20 @@ if [ -f "$T/rodada-memoria-rings/esperado.txt" ]; then
     compara memoria-rings "$OUT/rings.txt" "$T/rodada-memoria-rings/esperado.txt" || falhas=$((falhas + 1))
 fi
 # o revisor (validate_step.py): as lentes rodam juntas, e os problemas de todas entram num veredito so. Um oc falso
-# responde no lugar dos modelos, e o nivel 1 usa so a pergunta geral (SNX_LENTES=geral, sem Ollama)
+# responde no lugar dos modelos. Desde 2026-11-15 o nivel 1 e o dos modelos online (antes o 2), e o nivel 2 o do modelo
+# local. O modelo que escreveu o patch (online-usados.txt) nao revisa: sem outro modelo online, nenhum revisor responde
 if [ -f "$T/rodada-revisor/esperado.txt" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/rv"; cp -R "$T/rodada-revisor" "$OUT/rv"
     cp "$HERE/validate_step.py" "$HERE/memoria_mac.py" "$OUT/rv/"
     mv "$OUT/rv/run/patch.txt" "$OUT/rv/run/patch.diff"   # .gitignore takes every *.diff
     rv() { SNX_FILA=$OUT/rv/fila SNX_RECUSAS=$OUT/rv/recusas.txt python3 -I "$OUT/rv/validate_step.py" "$1" "$OUT/rv/run" "$OUT/rv/src" 2> /dev/null; echo "saida: $?"; }
-    {   printf 'plan nivel 2: '; SNX_NIVEL=2 rv plan
-        printf 'patch nivel 2: '; SNX_NIVEL=2 rv patch
-        printf 'patch geral com problema: '; MOCK_GERAL="PROBLEM: wrong place" SNX_NIVEL=2 rv patch
-        printf 'plan nivel 1: '; SNX_NIVEL=2 SNX_LENTES=geral rv plan
+    {   printf 'plan nivel 1: '; SNX_NIVEL=1 rv plan
+        printf 'patch nivel 1: '; SNX_NIVEL=1 rv patch
+        printf 'patch geral com problema: '; MOCK_GERAL="PROBLEM: wrong place" SNX_NIVEL=1 rv patch
+        printf 'plan so a pergunta geral: '; SNX_NIVEL=1 SNX_LENTES=geral rv plan
+        echo x/fake > "$OUT/rv/run/online-usados.txt"
+        printf 'patch do proprio revisor: '; SNX_NIVEL=1 SNX_LENTES=geral rv patch
     } > "$OUT/revisor.txt" 2>&1
     compara revisor "$OUT/revisor.txt" "$T/rodada-revisor/esperado.txt" || falhas=$((falhas + 1))
 fi
@@ -861,9 +959,36 @@ aplica_melhoria: M275: sem patch, o lugar certo (base_main.sh) tem mudancas sem 
 aplica_melhoria: M200: sem patch, Command '['claude', '-p']' timed out after 600 seconds
 aplica_melhoria: M201: desfeito, o patch muda arquivos fora da entrada (a.sh)
 aplica_melhoria: M202: o commit falhou (index.lock exists), desfeito
+aplica_melhoria: M203: sem patch, o juiz so muda pelo Claude (o patch veio de opencode/x)
+aplica_melhoria: M204: desfeito, os casos do commit base falham: a
 LINHAS
 ) > "$OUT/melhorias-trava.txt" 2>&1
 compara melhorias-trava "$OUT/melhorias-trava.txt" "$T/melhorias-trava.esperado.txt" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte C, item 2 (C4, 2026-11-15): com o SNX_MELHORIA_ATE no passado, o melhorias-todas.sh
+# aplica 0 entradas, e nao sobe o Ollama. A copia do script roda numa pasta de rascunho, e o log fica la
+casos=$((casos + 1))
+rm -rf "$OUT/pz"; mkdir -p "$OUT/pz"; cp "$HERE/melhorias-todas.sh" "$OUT/pz/"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: plan.py" > "$OUT/pz/MELHORIAS.md"; cp "$OUT/pz/MELHORIAS.md" "$OUT/pz/antes.md"
+{   SNX_MELHORIA_ATE=$(( $(date +%s) - 1 )) "$OUT/pz/melhorias-todas.sh" --lista "$OUT/pz/MELHORIAS.md" 3 | sed 's/^[0-9:]* //'
+    echo "saida: ${PIPESTATUS[0]}, a lista igual: $(cmp -s "$OUT/pz/MELHORIAS.md" "$OUT/pz/antes.md" && echo sim || echo nao)"
+} > "$OUT/prazo.txt" 2>&1
+printf '%s\n' "fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE ja passou" "saida: 0, a lista igual: sim" > "$OUT/prazo.esperado"
+compara prazo "$OUT/prazo.txt" "$OUT/prazo.esperado" || falhas=$((falhas + 1))
+# o plano da sessao automatica, parte C, item 11 (C5, 2026-11-15): o melhorias.py confere cada entrada nova por script.
+# Um arquivo que nao existe, ou um nome entre crases que nao esta nos arquivos, da prioridade baixa e a linha triagem:
+casos=$((casos + 1))
+python3 -I - "$HERE" > "$OUT/triagem.txt" 2>&1 <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import melhorias
+melhorias.run = "/x/2026-11-15_000000"
+for arq, mud in (("nao_ha.py", "x"), ("plan.py", "mudar a `funcao_que_nao_existe`"), ("plan.py", "mudar a `hang_places`")):
+    b = melhorias.render(900, melhorias.entry("k", "a ideia", arq, "e", mud, "regra"))
+    print(arq, [l for l in b.split("\n") if l.startswith(("  - prioridade", "  - triagem"))])
+PY
+printf '%s\n' "nao_ha.py ['  - prioridade: baixa', '  - triagem: nao_ha.py nao existe']" \
+    "plan.py ['  - prioridade: baixa', '  - triagem: \`funcao_que_nao_existe\` nao esta em plan.py']" "plan.py []" > "$OUT/triagem.esperado"
+compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas + 1))
 # o alvo de cada passada (Switch 2 no iOS, revisao EGM 2026-11-06): lib/config.sh num HOME e num HERE de mentira, com o
 # common.sh de verdade. Confere as pastas, a trava, a base, a branch e os 240 s do Switch 2 no iOS, que o iPhone do
 # Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB

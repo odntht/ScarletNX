@@ -417,12 +417,18 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
     if model.startswith("claude/"):
         # level 3: the named Claude model first, then the other one
         _c = model[len("claude/"):]
-        text, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user, [_c] + [m for m in oc.CLAUDE if m != _c])
+        text, _who = oc.ask_claude(SYSTEM + "\n\n" + oc_user, [_c] + [m for m in oc.CLAUDE if m != _c])
+        _who = _who and "claude/" + _who
     else:
-        text, _ = oc.ask(SYSTEM + "\n\n" + oc_user, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        text, _who = oc.ask(SYSTEM + "\n\n" + oc_user, [model] + [m for m in oc.FREE if m != model], timeout=900)
     if not text:
         open(os.path.join(run, "patch-reply.md"), "w").write("no answer from %s\n" % model)
         sys.exit("gen_patch.py: no answer from %s" % model)
+    # the model that answered goes into online-usados.txt, as for a local generator below: the reviewer of the round
+    # (validate_step.py, USADOS) is never the author of the patch (2026-11-15: the reviewer levels are the generator levels)
+    if _who:
+        with open(os.path.join(run, "online-usados.txt"), "a", encoding="utf-8") as _f:
+            _f.write(_who + "\n")
 else:
     body = {"model": model, "stream": False, "think": "low" if model.startswith("gpt-oss") else False,
             "options": {"temperature": float(os.environ.get("SNX_TEMPERATURA", "0.2")), "num_ctx": 32768, "num_predict": 4096},

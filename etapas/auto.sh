@@ -199,8 +199,9 @@ etapa_auto() {
 # Nivel 3: o Claude Opus. Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
 # Desde 2026-11-15 (o plano da sessao automatica, decisao D1): nivel 1 os online, nivel 2 os locais, nivel 3 o Sonnet e
 # depois o Opus (geradores_do_nivel, lib/experimentos.sh)
-    # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores:
-    # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
+    # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores. Desde
+    # 2026-11-15 a mesma ordem dos geradores: 1 os gratis do opencode, 2 um modelo local de outra familia, 3 o Claude
+    # Code, e nunca o modelo que escreveu o patch (validate_step.py, SNX_NIVEL)
     VALIDA_OC=1
     NIVEL=$((falhas % 3 + 1))
     # o nome de cada gerador vem da lista MODELOS_NOME, para a mensagem seguir geradores_do_nivel
@@ -752,7 +753,7 @@ PY
         local v plano_obj=""
         if [ -n "${VALIDA_OC:-}" ]; then
             painel 4 "o revisor (nivel $NIVEL) confere o plano"
-            [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+            [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
             v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
             rel "4v. revisor nivel $NIVEL, plano: $v"
             case $v in PROBLEMA*)
@@ -979,7 +980,7 @@ PY
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
             if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
                 painel 7 "o revisor (nivel $NIVEL) confere o patch do $modelo" "$nger"
-                [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
                 rel "7v. revisor nivel $NIVEL, patch do $modelo: $v"
                 # SEM PROVA (Fernando, 2026-11-01): o patch segue a dica de outro emulador, e so o jogo prova esse passo.
@@ -1004,7 +1005,7 @@ PY
                         cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
                         rel "7c. $modelo: patch revisto de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas"
                         # 7v de novo com o patch revisto e com a objeção anterior: so segue para a etapa 8 se responder OK
-                        [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                        [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
                         v=$(SNX_NIVEL=$NIVEL SNX_REVISAO_ANTERIOR=$RUN/valida-patch.txt python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
                         rel "7v. revisor nivel $NIVEL, patch revisto do $modelo: $v"
                         case $v in PROBLEMA*)
@@ -1119,7 +1120,7 @@ PY
             # podem ter trocado o patch que o 7v de antes viu. Um PROBLEMA nao vai ao jogo
             if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
                 painel 7 "o revisor (nivel $NIVEL) confere o patch final do $modelo" "$nger"
-                [ "$NIVEL" = 1 ] && solta_modelos   # o gerador sai da memoria antes do revisor local
+                [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
                 rel "7v final. revisor nivel $NIVEL, patch final do $modelo: $v"
                 case $v in PROBLEMA*)
@@ -1401,6 +1402,18 @@ PY
         [ -s "$RUN/melhorias.txt" ] && ! grep -q '^melhorias: erro' "$RUN/melhorias.txt" &&
             rel "melhorias: $(grep -c '^M[0-9]' "$RUN/melhorias.txt") entrada(s) nova(s) em MELHORIAS.md"
 
+    fi
+    # o plano da sessao automatica, parte C (decisao D4, 2026-11-15): no exploratorio, o aplicador roda no fim de cada
+    # rodada, no maximo 30 minutos (SNX_MELHORIA_ATE) ou 3 entradas, o que vier antes, num worker de melhorias-paralelo.sh.
+    # O commit vai ao main da arvore principal do logcls (a primeira de git worktree list), tambem quando a passada roda de
+    # outra worktree. Antes, nenhuma etapa da rodada chamava o aplicador. Um erro vira uma linha, e a rodada segue
+    if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$RUN" ] && [ -d "$RUN" ]; then
+        local mprinc mfim
+        mprinc=$(git -C "$HERE" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+        SNX_MELHORIA_ATE=$(( $(date +%s) + 1800 )) "${mprinc:-$HERE}/melhorias-paralelo.sh" 1 --cada=3 --todas \
+            > "$RUN/aplicador.txt" 2>&1 < /dev/null || :
+        mfim=$(grep -E '^w1 [0-9:]+ (fim|parou):' "$RUN/aplicador.txt" | tail -1 | cut -d' ' -f3-)
+        rel "aplicador: $(grep -c ' feita pelo pipeline' "$RUN/aplicador.txt") entrada(s) feita(s), $(printf '%s' "${mfim:-$(tail -1 "$RUN/aplicador.txt")}" | cut -c1-160) (aplicador.txt)"
     fi
     # depois de SNX_FPS_RODADAS (SNX_SEM_PATCH, 5) rodadas de fps seguidas sem patch aceito, a passada deste jogo acaba (status 0), e o
     # testar-macos.sh passa ao jogo seguinte, em vez de outra rodada igual

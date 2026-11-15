@@ -376,14 +376,39 @@ def parse(text):
     return out
 
 
+def triagem(e):
+    """The automatic-session plan, part C, item 11 (2026-11-15): a script checks a new entry, with no model. Each file of
+    arquivo: exists (a new probe, probes/<dir>/<name>.patch in a dir that exists, too), and each name in backticks of
+    mudanca: is in one of these files as a whole word (as grep -w). -> the first name that is not there, with the reason,
+    or ""."""
+    fs = sorted(files_of(e))
+    for f in fs:
+        p = os.path.join(HERE, os.path.expanduser(f))
+        if not os.path.isfile(p) and not (re.fullmatch(r"probes/[\w.-]+/[\w.-]+\.patch", f) and os.path.isdir(os.path.dirname(p))):
+            return "%s nao existe" % f
+    textos = []
+    for f in fs:
+        try:
+            textos.append(open(os.path.join(HERE, os.path.expanduser(f)), encoding="utf-8", errors="replace").read())
+        except OSError:
+            pass
+    for n in re.findall(r"`([^`\n]+)`", str(e.get("mudanca") or "")):
+        if textos and not any(re.search(r"(?<!\w)%s(?!\w)" % re.escape(n), t) for t in textos):
+            return "`%s` nao esta em %s" % (n, ", ".join(fs))
+    return ""
+
+
 def render(i, e):
     # the category (categoria.py, Fernando 2026-11-06): from the idea, the files and the change
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     cat = __import__("categoria").de("\n".join((e["ideia"], e["arquivo"], e["mudanca"])))
+    # an entry that fails the triage goes after the others, and the MOVE answer of the applier fixes its file
+    tri = triagem(e)
     return ("- **M%03d**, aberta: %s\n  - data: %s\n  - rodada: %s (%s)\n  - arquivo: %s\n  - evidencia: %s\n"
-            "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n  - categoria: %s\n" % (
+            "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n  - categoria: %s\n%s" % (
                 i, e["ideia"], time.strftime("%Y-%m-%d"), os.path.basename(run), platform_of(run) or "?",
-                e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"], cat))
+                e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"], cat,
+                "  - prioridade: baixa\n  - triagem: %s\n" % tri if tri else ""))
 
 
 # one function for the ID of every entry (Fernando, 2026-11-14): porta_probes.py and decidir_sem_jogo.py call it too.

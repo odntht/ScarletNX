@@ -15,6 +15,8 @@
 #     it for a person (Fernando, 2026-11-06: before, 2 tries of one bad entry stopped the whole loop)
 #   - on a run that changes nothing (an entry with changes that are not in a commit, or another application runs)
 #   - when the disk has less than 2 GiB free (testa-pipeline.sh and the model's tools write files)
+#   - before the next entry when the time SNX_MELHORIA_ATE (a Unix time) is past. An entry that runs ends first. The end
+#     of an exploratory round sets it to 30 minutes (etapas/auto.sh, the automatic-session plan, part C, decision D4)
 # It does not wait for other sessions (Fernando, 2026-11-07: "nao quero que ele pare por conta de outro"). When the files
 # of an entry have changes that are not in a commit, aplica_melhoria.py leaves the entry, and the loop skips it (--pula)
 # and takes the next one. The commits name their files, so they do not take the work of another session.
@@ -44,11 +46,14 @@ tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or siste
     case $1 in
     *" feita pelo pipeline"*) echo ok ;;
     *testa-pipeline* | *"o commit falhou"*) echo sistema ;;
-    *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"*) echo entrada ;;
+    *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"* | *"sem patch, o juiz so muda pelo Claude"*) echo entrada ;;
     *"sem patch, "*) echo sistema ;;
     *) echo entrada ;;
     esac
 }
+prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MELHORIA_ATE" ]; }
+# before the Ollama start too: with the time past, the run starts nothing
+prazo_passou && { diga "fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE ja passou"; exit 0; }
 # Ollama up before the first entry, like precisa_ollama of lib/menu.sh (this script does not source it). From the menu,
 # option 10 already started it. If it is not up in 30 s, the loop continues: the online models and the Opus still work.
 # This script stops the ollama serve that it started when it exits
@@ -66,6 +71,7 @@ parar_vigia entrada="no fim da entrada"
 n=0 k=0 pulas="" falhas=" "   # falhas: the ids of the entries with a sistema failure since the last commit
 while :; do
     parar_pedido && { diga "parou: Ctrl+Esc, no fim da entrada"; break; }
+    prazo_passou && { diga "fim: $n entrada(s), o prazo SNX_MELHORIA_ATE passou"; break; }
     [ "$max" -gt 0 ] && [ "$n" -ge "$max" ] && { diga "fim: $n entrada(s), o limite pedido"; break; }
     if [ ${#ids[@]} -gt 0 ]; then
         [ "$k" -ge ${#ids[@]} ] && { diga "fim: as ${#ids[@]} entrada(s) pedidas"; break; }

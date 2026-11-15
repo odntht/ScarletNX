@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # validate_step.py plan|patch RUN_DIR SRC: a reviewer checks the plan or the patch of a generator model. The reviewer
-# follows the level of the round (SNX_NIVEL, Fernando, 2026-10-31): 1 a local model of another family than the
-# generators (SNX_REVISOR_LOCAL, default devstral-small-2:24b), 2 the free models of opencode (oc.ask), 3 Claude Code
-# (oc.ask_claude). A round that does not change the failure goes up one level. The reviewer only says OK or PROBLEM,
-# and the step runs one more time with the problem in its prompt (SNX_REVISAO, read by plan.py and gen_patch.py).
+# follows the level of the round (SNX_NIVEL, Fernando, 2026-10-31). Since 2026-11-15 the levels are the levels of the
+# generators (the automatic-session plan, decision D1): 1 the free models of opencode (oc.ask), 2 a local model of
+# another family than the generators (SNX_REVISOR_LOCAL, default devstral-small-2:24b), 3 Claude Code (oc.ask_claude).
+# Before, 1 was the local model and 2 the online models. The reviewer is never a model that wrote a plan or a patch of
+# the round (online-usados.txt, USADOS). A round that does not change the failure goes up one level. The reviewer only
+# says OK or PROBLEM, and the step runs one more time with the problem in its prompt (SNX_REVISAO, read by plan.py and
+# gen_patch.py).
 #
-# What leaves the machine at level 2 and 3, as in review_patch.py: the goal line, the plan or the diff, the runtime
+# What leaves the machine at level 1 and 3, as in review_patch.py: the goal line, the plan or the diff, the runtime
 # source around each place (a public repository) and the facts of fatos.txt. No game log, no file of the game, no
-# disassembly. Level 1 sends the same prompt to Ollama on this machine.
+# disassembly. Level 2 sends the same prompt to Ollama on this machine.
 # Prints "OK", "PROBLEMA: why" or "SEM PROVA: step", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA,
 # 2 when no model answered, 3 for SEM PROVA (a step of the prior art that only the game can prove, with SNX_DICAS).
 import hashlib, json, os, re, subprocess, sys
@@ -221,20 +224,27 @@ else:
 
 
 # online-usados.txt: the online models that wrote a plan or a patch in this round (gen_patch.py writes it to the run
-# folder). The reviewer skips them, so that the reviewer is not the author of the patch (oc.online_primeiro, skip)
+# folder, also the claude/ model of level 3). The reviewer skips them, so that the reviewer is not the author of the
+# patch (oc.online_primeiro, skip)
 try:
     USADOS = set(open(os.path.join(run, "online-usados.txt")).read().split())
 except OSError:
     USADOS = set()
 
 
+def fora(prompt):
+    """The reviewer in place of the local one: the free online models that wrote nothing in this round, then Claude."""
+    text, who = oc.online_primeiro("revisor", "", prompt, skip=USADOS)
+    if not text:
+        text, who = oc.claude_em_ordem(prompt, timeout=1800, models=[m for m in oc.CLAUDE if "claude/" + m not in USADOS])
+    return (text.strip(), who) if text else (None, None)
+
+
 def ask_local(prompt, model, timeout=None):
-    # the free online models before a large local reviewer (oc.online_primeiro, Fernando 2026-11-05)
+    # level 2 (2026-11-15): only the local model. Level 1 already asked the online models. Before, the free online
+    # models came first here too (oc.online_primeiro, Fernando 2026-11-05)
     # oc.REVISOR_LOCAL_TIMEOUT is read here, not in the default: the fake oc of testa-pipeline.sh has no constants
     timeout = timeout or oc.REVISOR_LOCAL_TIMEOUT
-    text, who = oc.online_primeiro(model, "", prompt, skip=USADOS)
-    if text:
-        return text.strip(), who
     body = {"model": model, "stream": False, "think": False,
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
             "messages": [{"role": "user", "content": prompt}]}
@@ -242,10 +252,9 @@ def ask_local(prompt, model, timeout=None):
     if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
         # M112: no room for the local reviewer in MAX_JANELAS windows: the free opencode models, then Opus. The caller
         # sees the name of the one that answered
-        mm.log("revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Opus" % model)
-        mm.na_tela("Revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Opus" % model)
-        text, who = oc.ask_fora(prompt)
-        return (text.strip(), who) if text else (None, None)
+        mm.log("revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Claude" % model)
+        mm.na_tela("Revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Claude" % model)
+        return fora(prompt)
     try:
         # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
         text = oc.pede_local(body, timeout, "http://127.0.0.1:11434/api/chat").get("message", {}).get("content", "").strip()
@@ -254,10 +263,9 @@ def ask_local(prompt, model, timeout=None):
         text = ""
     if text:
         return text, model
-    # the local model failed or gave nothing: opencode, then Opus (Fernando, 2026-11-04)
-    print("# %s falhou: revisa um modelo online do opencode, ou o Opus" % model, file=sys.stderr)
-    text, who = oc.ask_fora(prompt)
-    return (text.strip(), who) if text else (None, None)
+    # the local model failed or gave nothing: opencode, then Claude (Fernando, 2026-11-04), never an author (USADOS)
+    print("# %s falhou: revisa um modelo online do opencode, ou o Claude" % model, file=sys.stderr)
+    return fora(prompt)
 
 
 # The lenses (from the goldfish reviewers of Google's elephant-goldfish-model, 2026-11-02 and 2026-11-04): each lens is a
@@ -310,8 +318,9 @@ def lens_q(lens):
 
 
 level = os.environ.get("SNX_NIVEL", "1")
-# level 1 is a local model, so only the general question (a lens costs one more Ollama run of minutes)
-lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "1" else "geral,causa,simples,claro").split(",")
+# level 2 is a local model, so only the general question (a lens costs one more Ollama run of minutes). The comments
+# below from before 2026-11-15 use the old numbers: their level 1 is the local reviewer, and their level 2 the online one
+lenses = [l for l in os.environ.get("SNX_LENTES", "geral" if level == "2" else "geral,causa,simples,claro").split(",")
           if l == "geral" or (l in LENS and step in LENS[l])] or ["geral"]
 
 # Fernando, 2026-11-03: on 2026-11-02 devstral-small-2:24b refused all 3 patches of a round. Each patch that a level 1
@@ -361,9 +370,21 @@ def record_refusal(model):
             f.write("%s\t%s\n" % (model, sha(read(os.path.join(run, "patch.diff")))))
 
 
+def ask_online(q):
+    """Level 1: the free online models, with no model that wrote a plan or a patch of this round (USADOS)."""
+    models = [m for m in oc.ordena(oc.FREE) if m not in USADOS]
+    return oc.ask(q, models) if models else (None, None)
+
+
+def ask_claude(q):
+    """Level 3: Sonnet, then Opus, with no model that wrote the patch (the generator 14 is claude/claude-sonnet-5-5)."""
+    models = [m for m in oc.CLAUDE if "claude/" + m not in USADOS]
+    return oc.ask_claude(q, models) if models else (None, None)
+
+
 def ask_level(q):
-    if level in ("2", "3"):
-        ask = oc.ask_claude if level == "3" else oc.ask
+    if level in ("1", "3"):
+        ask = ask_claude if level == "3" else ask_online
         text, model = ask(q)
         if text and model and problem(text) and refused_approved(model):
             print("# %s refused %d patch(es) that the game approved: ask again with STRICT"

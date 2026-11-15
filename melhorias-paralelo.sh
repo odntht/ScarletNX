@@ -8,20 +8,24 @@
 # links para rodadas, rodadas-ios, rodadas-sim e rodadas-switch2 do main (o aplica_melhoria.py le a rodada da entrada).
 # As categorias iOS, MacOS e SW2 ficam de fora: os testes delas fazem build do ScarletNX. Elas seguem uma por vez.
 # --cada=K: cada worker para depois de K entradas (o N de melhorias-todas.sh). A 1a run do plano: 3 workers, --cada=2.
+# --todas: todas as categorias. So com 1 worker: os builds do ScarletNX nao rodam juntos. O fim de cada rodada do
+# exploratorio usa assim (etapas/auto.sh, o plano da sessao automatica, parte C): uma porta de probe e uma entrada SW2.
 # --so-prepara: so faz as worktrees, sem os workers (testa-pipeline.sh). SNX_MELHORIA_WT: outra pasta de worktrees.
 # Ctrl+C para todos os workers agora, e o patch de cada um e desfeito. Ctrl+Esc: cada worker para no fim da sua entrada.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
-n=3 so_prepara="" cada=()
+n=3 so_prepara="" cada=() cat=(--categoria Script)
 for a in "$@"; do
     case $a in
     --so-prepara) so_prepara=1 ;;
+    --todas) cat=() ;;
     [1-5]) n=$a ;;
     --cada=[1-9]*) cada=("${a#--cada=}") ;;
-    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--so-prepara]"; exit 2 ;;
+    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas] [--so-prepara]"; exit 2 ;;
     esac
 done
+[ ${#cat[@]} -eq 0 ] && [ "$n" != 1 ] && { echo "melhorias-paralelo: --todas so com 1 worker"; exit 2; }
 prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os links das rodadas
     local w=$WT/$1 c
     git -C "$HERE" worktree prune
@@ -60,7 +64,7 @@ trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; para' INT TERM
 set -m   # cada worker no seu grupo de processos: o kill do grupo chega tambem ao aplica_melhoria.py e ao caffeinate
 for i in $(seq 1 "$n"); do
     SNX_MELHORIA_WORKER=w$i SNX_MELHORIA_MAIN=$HERE SNX_OC_ESGOTADOS=$HERE/cota-esgotada.tsv \
-        SNX_OC_CHAMADAS=$HERE/oc-chamadas.tsv "$WT/w$i/melhorias-todas.sh" --categoria Script --lista "$HERE/MELHORIAS.md" \
+        SNX_OC_CHAMADAS=$HERE/oc-chamadas.tsv "$WT/w$i/melhorias-todas.sh" ${cat[@]+"${cat[@]}"} --lista "$HERE/MELHORIAS.md" \
         ${cada[@]+"${cada[@]}"} < /dev/null > >(sed -u "s/^/w$i /") 2>&1 &
     pids+=($!)
 done

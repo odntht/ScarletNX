@@ -24,8 +24,12 @@
 # an entry whose files no other worker holds. Its commit goes to the main tree by a fast-forward, one worker at a time
 # (testes/.melhorias-integra.lock), and only after testa-pipeline.sh passed on top of the main tree of that moment.
 # Then the list of the main tree gets its commit there.
+# The judge (the automatic-session plan, part C, decision D3 of 2026-11-15): the GATE files, this file, a .md file and a
+# file outside logcls (FORA_OK) change only by a patch of Claude (juiz_ok). Such an entry goes to Claude directly, and
+# Sonnet reviews a judge change of Opus, Opus one of Sonnet. A change to testa-pipeline.sh also runs the cases of the
+# base commit (testes_antigos). Env: SNX_MELHORIA_QUEM, the model of SNX_MELHORIA_RESPOSTA (the self-test).
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import contextlib, fcntl, hashlib, os, re, signal, subprocess, sys, tempfile, time
+import contextlib, fcntl, hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
@@ -81,19 +85,50 @@ def parse(lines):
     return out
 
 
-# the files that decide a commit (M365, Fernando 2026-11-07): a model changes them only for an entry that Fernando
-# decided ("  - decisao:", from decidir.py). Without it, a patch can make its own judge pass
+# the files that decide a commit (M365, Fernando 2026-11-07). Before 2026-11-15 a model changed them only for an entry
+# that Fernando decided ("  - decisao:"). Since the automatic-session plan (part C, items 3 and 4, decision D3) any
+# entry can name them, and only a patch of Claude can change them (juiz_ok): a decisao: line of decidir.auto opened
+# them to the first model that answered, a free online one too
 GATE = ("commit_patch.py", "regras.py", "review_patch.py", "veredito.py", "etapas/patch-teste.sh", "testa-pipeline.sh")
+JUIZ = GATE + ("aplica_melhoria.py",)
+# the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
+# applier keeps a copy <file>.antes-MNNN, and git does not see these files
+FORA_OK = [os.path.expanduser("~/snx-lab/iphone") + os.sep]
+
+
+def fora(p):
+    """p (absolute) is a file of a FORA_OK folder."""
+    return any(os.path.realpath(p).startswith(os.path.realpath(d) + os.sep) for d in FORA_OK)
+
+
+def do_juiz(f):
+    """Only a patch of Claude can change f (plan part C, item 3): a file of the judge, a .md file, a file outside logcls."""
+    return f in JUIZ or f.endswith(".md") or os.path.isabs(f)
+
+
+def so_do_claude(f):
+    """The try of f goes to Claude directly: a file of do_juiz, or a probe that the tree of its platform decides (M837,
+    and the probe ports of porta_probes.py, plan part C, item 8: only Claude reads the tree, PROBE_TREES)."""
+    m = NEW_PROBE.fullmatch(f)
+    return do_juiz(f) or bool(m and m.group(1) in PROBE_TREES)
+
+
+def juiz_ok(diff, who):
+    """Plan part C, item 3: False when the diff (its file names, not the arquivo: field) changes a file of do_juiz, and
+    who does not start with claude/. The files outside logcls are in BODIES, not in the diff."""
+    nomes = re.findall(r"^\+\+\+ b/(\S+)", diff, re.M) + re.findall(r"^--- a/(\S+)", diff, re.M)
+    nomes += [f for f in BODIES if os.path.isabs(f)]
+    return str(who).startswith("claude/") or not any(do_juiz(f) for f in nomes)
 
 
 def files_of(e):
-    """The files of the entry that exist in logcls, never the tests' expected results, git or this file."""
-    return gate_ok(e, valid_files(e.get("arquivo", "")))
+    """The files of the entry that exist in logcls or in FORA_OK, never the tests' expected results, git or the list."""
+    return valid_files(e.get("arquivo", ""))
 
 
 def too_big(e):
     """2026-11-07: M360 has 6 files and the cut to 3 failed both tries (a block for the 5th is "not a file of the entry")."""
-    return len(gate_ok(e, valid_files(e.get("arquivo", ""), None))) > 3
+    return len(valid_files(e.get("arquivo", ""), None)) > 3
 
 
 LIMPA = []   # the files of this try. They had no change before it (main checks it), so a failure sets them back
@@ -105,23 +140,44 @@ def desfaz():
         for f in dict.fromkeys(LIMPA):   # M837: a new probe has no HEAD version, so the undo removes it
             if NEW_PROBE.fullmatch(f) and not git("ls-files", "--", f).stdout.strip() and os.path.isfile(os.path.join(HERE, f)):
                 os.remove(os.path.join(HERE, f))
-        git("checkout", "--", *[f for f in dict.fromkeys(LIMPA) if git("ls-files", "--", f).stdout.strip()])
+        git("checkout", "--", *[f for f in dict.fromkeys(LIMPA) if not os.path.isabs(f) and git("ls-files", "--", f).stdout.strip()])
         git("checkout", "--", "testes-pipeline")
+    devolve_fora()
 
 
-def gate_ok(e, files):
-    return files if e.get("decisao") else [f for f in files if f not in GATE]
+def devolve_fora():
+    """Plan part C, item 9: each file outside logcls that this try wrote gets its copy back."""
+    for f, copia in COPIAS.items():
+        if os.path.isfile(copia):
+            os.replace(copia, f)
+    COPIAS.clear()
+
+
+COPIAS = {}   # the files outside logcls that this try wrote: path -> its copy <path>.antes-MNNN
 
 
 def valid_files(text, cap=3):
     out = []
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
-        p = os.path.normpath(os.path.join(HERE, f))
-        if (f and (os.path.isfile(p) or new_probe(os.path.relpath(p, HERE))) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
-                and not p.endswith(".md")   # the pipeline never edits a doc (Fernando, 2026-11-07): DOC lines, below
-                and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "aplica_melhoria.py")):
+        p = os.path.normpath(os.path.join(HERE, os.path.expanduser(f)))
+        # a file of FORA_OK goes with its absolute path, and only when it is writable (plan part C, item 9: falta:)
+        if f and fora(p) and os.path.isfile(p) and os.access(p, os.W_OK):
+            out.append(p)
+        # .md files and this file since 2026-11-15 (plan part C, item 4): only Claude writes them (so_do_claude)
+        elif (f and (os.path.isfile(p) or new_probe(os.path.relpath(p, HERE))) and p.startswith(HERE + os.sep) and "/.git/" not in p and "esperado" not in p
+                and os.path.basename(p) not in ("MELHORIAS.md", "MELHORIAS-FEITAS.md", "MELHORIAS-DESCARTADAS.md", "MELHORIAS-DECIDIR.md")):
             out.append(os.path.relpath(p, HERE))
     return list(dict.fromkeys(out))[:cap]
+
+
+def so_leitura(e):
+    """The files of FORA_OK that the entry names and that are not writable (plan part C, item 9)."""
+    out = []
+    for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", e.get("arquivo", ""))):
+        p = os.path.normpath(os.path.join(HERE, os.path.expanduser(f)))
+        if f and fora(p) and os.path.isfile(p) and not os.access(p, os.W_OK):
+            out.append(p)
+    return out
 
 
 def claim(files):
@@ -159,8 +215,9 @@ def pick(entries):
             return e, int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         return None, 0
     # an entry with "  - prioridade: alta" goes first (2026-11-03: an important entry waited behind 14), then the entries
-    # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each
-    for e in sorted(entries, key=lambda x: (x.get("prioridade", "").strip() != "alta",
+    # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each.
+    # "prioridade: baixa" goes last (2026-11-15: an entry that fails the triage of melhorias.py, plan part C, item 11)
+    for e in sorted(entries, key=lambda x: ({"alta": 0, "baixa": 2}.get(x.get("prioridade", "").strip(), 1),
                                             x.get("origem", "").startswith("modelo"), x["id"])):
         if only_cat and e.get("categoria", "Script").strip().lower() != only_cat:
             continue
@@ -239,29 +296,25 @@ def commit_lista(msg):
     git("commit", "-q", "-m", msg, "--", *a, d=MAIN)
 
 
-def travados(e):
-    """The files of the entry that only Fernando opens: a GATE file with no decisao, and this file."""
-    nomes = [f for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", e.get("arquivo", ""))) if f]
-    return [f for f in dict.fromkeys(nomes) if os.path.basename(f) == "aplica_melhoria.py" or (f in GATE and not e.get("decisao"))]
-
-
 def para_decidir(e, note):
     """Fernando, 2026-11-13: an entry that needs him goes to MELHORIAS-DECIDIR.md (decidir.py), and does not wait as an
-    open entry with its tries. -> the reason, or "". note is the new tentativas field, or None (no try)."""
+    open entry with its tries. -> the reason, or "". note is the new tentativas field, or None (no try).
+    Since 2026-11-15 (plan part C, item 4) a GATE file is no reason: juiz_ok protects it. A falta: line (a file outside
+    logcls that is read-only, item 9) is one: only Fernando can make the file writable."""
     if e["ideia"].lower().startswith("decidir"):
         return ""
+    if e.get("falta") and not files_of(e):
+        return "falta: " + e["falta"][:80]
     tent = note if note is not None else e.get("tentativas", "")
     gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= MAX_TRIES
-    t = travados(e)
-    if t and (note is not None or gastas or not files_of(e)):
-        return "toca " + " e ".join(t)
     if "da trava" in tent or "decisao:" in tent:
         return "pede uma decisao"
     return "%d tentativas" % MAX_TRIES if gastas else ""
 
 
-assert para_decidir({"ideia": "x", "arquivo": "veredito.py"}, "1 (a ultima: y)") == "toca veredito.py"
+assert para_decidir({"ideia": "x", "arquivo": "veredito.py"}, "1 (a ultima: y)") == ""
 assert para_decidir({"ideia": "x", "arquivo": "veredito.py", "decisao": "z"}, "1 (a ultima: y)") == ""
+assert para_decidir({"ideia": "x", "arquivo": "/nao/ha", "falta": "/nao/ha is read-only"}, None) == "falta: /nao/ha is read-only"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: y)") == "2 tentativas"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "1 (a ultima: y)") == ""
 assert para_decidir({"ideia": "decidir: x", "arquivo": "veredito.py"}, "2 (a ultima: y)") == ""
@@ -318,15 +371,29 @@ def round_context(rodada):
     return out[:20000]
 
 
-def diff_of(e, files, erro=""):
+QUEM = [""]   # the model of the last answer of diff_of (juiz_ok, and the reviewer of a judge change)
+
+
+def sem_cota():
+    """The reason when Claude gave no answer for its limit (oc.CLAUDE_SEM_COTA: SNX_CLAUDE_MAX or the limit of the plan),
+    else "". Plan part C, item 10: then the try does not count."""
+    oc = sys.modules.get("oc")
+    return getattr(oc, "CLAUDE_SEM_COTA", "") if oc else ""
+
+
+def diff_of(e, files, erro="", claude=False):
+    """claude: go to Claude directly (oc.em_cascata so_claude), as for a file of so_do_claude (plan part C)."""
     if os.environ.get("SNX_MELHORIA_PATCH"):
+        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_PATCH")
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
     if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
+        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_RESPOSTA")
         t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
         if t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need, "DONE:": Done}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
         return blocks_to_diff(t, files)
     import oc
+    oc.CLAUDE_SEM_COTA = ""   # only the limit of this try
     code = ""
     for f in files:
         if not os.path.isfile(os.path.join(HERE, f)):   # M837: a new probe
@@ -351,7 +418,7 @@ def diff_of(e, files, erro=""):
               "must get so that a later try can make the change. If the files already do what the entry asks, answer only "
               "with one line: DONE: path:line, the code that does it. Use SKIP only when the change is not worth it or "
               "cannot be made at all. Never change a "
-              "doc. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
+              "doc that is not one of the files below. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
               "DOC: path: what is now out of date")
     # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
     try:
@@ -388,9 +455,12 @@ def diff_of(e, files, erro=""):
     text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=claude_ok,
                               claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
                               # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
-                              # models wrote a corrupt patch on the first try)
-                              so_claude=bool(antes) or any(not os.path.isfile(os.path.join(HERE, f)) for f in files),
+                              # models wrote a corrupt patch on the first try). Since 2026-11-15 also each file that
+                              # only Claude can change (plan part C, items 3, 4, 8 and 9: so_do_claude)
+                              so_claude=claude or bool(antes) or any(not os.path.isfile(os.path.join(HERE, f)) or
+                                                                    so_do_claude(f) for f in files),
                               dirs=TREES)
+    QUEM[0] = who or ""
     if not text:
         raise RuntimeError("no answer from opencode, %s or Claude (%s)" % (LOCAL, ", ".join(oc.CLAUDE)))
     print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
@@ -442,7 +512,11 @@ def review(e, files):
     before the Opus answers and before the memory gate lets a model run."""
     import oc
     def diff(*ctx):
-        return git("diff", *ctx, "--", *files).stdout[:60000]
+        import difflib   # a file outside logcls (plan part C, item 9): git does not see it, its copy is the old text
+        fora_d = "".join("".join(difflib.unified_diff(open(c, encoding="utf-8").readlines(), open(f, encoding="utf-8").readlines(),
+                                                      f, f, n=100000 if ctx else 3)) for f, c in COPIAS.items() if f in files)
+        d = [f for f in files if not os.path.isabs(f)]   # "git diff --" with no path is the diff of the whole tree
+        return ((git("diff", *ctx, "--", *d).stdout if d else "") + fora_d)[:60000]
     q = ("You review a change to the scripts of a test pipeline in this folder. The self-test passed. Find a defect "
          "that the self-test does not see. Read the callers and the other files of the folder with your tools.\n"
          "These are defects:\n- The change reads a file, a field or a format that no script writes.\n"
@@ -455,6 +529,16 @@ def review(e, files):
     def first_ok(t):
         if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
             raise ValueError("no OK or PROBLEM in the first line")
+    if any(do_juiz(f) for f in files):
+        # plan part C, item 6: a judge change gets the other Claude model as its reviewer, with the read tools. The two
+        # are both Claude, so their errors can be the same: the old cases of testes_antigos are the second control
+        text, who = oc.claude_em_ordem(q.replace("\0DIFF\0", diff()), check=first_ok, timeout=1200, tools="Read,Grep,Glob",
+                                       cwd=HERE, models=revisor_do_juiz(QUEM[0]))
+        if not text:
+            return "revisao: sem resposta do revisor"
+        print("# aplica_melhoria: a revisao do juiz veio de %s" % who, file=sys.stderr)
+        first = text.strip().split("\n")[0].strip()
+        return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
     # the models with no tools get each changed file whole in the diff: with 3 lines of context, a reviewer said 3 times on
     # 2026-11-07 that WT of commit_patch.py was not defined (line 13 defines it), and undid a good M370 patch
     no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
@@ -485,6 +569,11 @@ def review(e, files):
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 
 
+def revisor_do_juiz(who):
+    """The Claude models that can review a judge change of who: never the model that wrote it."""
+    return [m for m in __import__("oc").CLAUDE if "claude/" + m != who]
+
+
 DOCS = []    # the "DOC: path: what" lines of the last answer: docs that the change makes out of date
 BODIES = {}   # the new text of each file of the last blocks: written directly when git apply refuses their diff
 
@@ -493,12 +582,22 @@ def blocks_to_diff(text, files):
     """The blocks of the answer as one unified diff of the files, for git apply (repair_diff.blocks_to_diff, which the
     generators of the rounds also use). Raises with the reason of a block whose OLD text is not in its file exactly one
     time."""
-    from repair_diff import blocks_to_diff as to_diff
-    diff, bodies = to_diff(text, HERE, files)
+    from repair_diff import BLOCK, blocks_to_diff as to_diff
+    # a file outside logcls (FORA_OK, plan part C, item 9) has an absolute path, and repair_diff takes only paths under
+    # its root. Its blocks apply here, with the OLD text exactly one time, and they give a body but no diff
+    fora_b = {}
+    for f, old, rep in BLOCK.findall(text):
+        if os.path.isabs(f) and f in files:
+            cur = fora_b.get(f) if f in fora_b else open(f, encoding="utf-8").read()
+            if cur.count(old) != 1:
+                raise ValueError("the OLD text of a block of %s is there %d times, not 1: %s" % (f, cur.count(old), old[:80]))
+            fora_b[f] = cur.replace(old, rep, 1)
+    diff, bodies = to_diff(BLOCK.sub(lambda m: "" if m.group(1) in fora_b else m.group(0), text), HERE, files)
     DOCS[:] = [l[4:].strip() for l in text.split("\n") if l.startswith("DOC:") and l[4:].strip()]
     BODIES.clear()
     BODIES.update(bodies)
-    if not bodies:
+    BODIES.update(fora_b)
+    if not BODIES:
         raise ValueError("the answer has no block")
     return diff
 
@@ -567,13 +666,14 @@ def checks(files):
             return "%s: %s" % (f, (r.stderr.strip().split("\n") or ["?"])[-1][:160])
     # 2026-11-10: the M293 commit (560ac3b) left a "=======" line of a change block in etapas/auto.sh, and bash -n
     # passes on it. A new line that is only a block marker is a part of the answer, not of the change
-    added = git("diff", "-U0", "--", *files).stdout
+    d = [f for f in files if not os.path.isabs(f)]   # "git diff --" with no path is the diff of the whole tree
+    added = git("diff", "-U0", "--", *d).stdout if d else ""
     m = re.search(r"^\+(=======|<<<<<<< ?\w*|>>>>>>> ?\w*)\s*$", added, re.M)
     if m:
         return "o patch deixa uma linha de marcador de bloco (%s)" % m.group(1)
     r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)
     if r.returncode == 0:
-        return None
+        return testes_antigos(files)
     # the names of the cases that failed: a case that fails for each entry is a fault of the test, not of the entry
     # (2026-11-06: 6 entries failed on "1 de 34", and no line said which case)
     casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
@@ -594,9 +694,34 @@ def checks(files):
         casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
         if r.returncode == 0 or set(casos) <= {"probes-switch2"}:
             print("aplica_melhoria: o caso probes-switch2 falha por uma base que mudou, nao pela entrada", flush=True)
-            return None
+            return testes_antigos(files)
     return "testa-pipeline: %s%s" % ((r.stdout.strip().split("\n") or ["?"])[-1][:160],
                                      " (%s)" % " ".join(casos) if casos else "")
+
+
+def testes_antigos(files):
+    """Plan part C, item 5: a change to testa-pipeline.sh also runs the testa-pipeline.sh of the base commit on the
+    changed tree, so a change that removes or weakens a case fails. Another judge file needs no second run: the cases of
+    the base commit are the cases of now. -> the failure as text, or None."""
+    if "testa-pipeline.sh" not in files:
+        return None
+    base = BASE or "HEAD"   # worker mode: the main tree when this apply started, also after a cherry-pick in no_main
+    velho = git("show", "%s:testa-pipeline.sh" % base).stdout
+    if not velho.strip():
+        return "os casos do commit base: sem testa-pipeline.sh em %s" % base
+    p = os.path.join(HERE, ".testa-pipeline-base.sh")   # in HERE: the script finds its folder by its own path
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(velho)
+    os.chmod(p, 0o755)
+    try:
+        r = subprocess.run([p], capture_output=True, text=True, timeout=900)
+    finally:
+        os.remove(p)
+    if r.returncode == 0:
+        return None
+    casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
+    # no "testa-pipeline" in the text: melhorias-todas.sh (tipo_falha) counts that as a failure of the system
+    return "os casos do commit base falham: %s" % (" ".join(casos) or "saida %d" % r.returncode)
 
 
 def arquiva(md):
@@ -661,7 +786,7 @@ def divide(e):
     without the others. A model gives the parts (oc.em_cascata). With no answer that passes parts_of, one entry for each
     file. Before, the entry waited for a person ("divida a entrada"), and M967 waited the whole night.
     SNX_MELHORIA_DIVISAO: a file with the answer, in place of the model (testa-pipeline.sh). -> (parts, who)."""
-    files = gate_ok(e, valid_files(e.get("arquivo", ""), None))
+    files = valid_files(e.get("arquivo", ""), None)
     if os.environ.get("SNX_MELHORIA_DIVISAO"):
         text, who = open(os.environ["SNX_MELHORIA_DIVISAO"], encoding="utf-8").read(), "SNX_MELHORIA_DIVISAO"
     else:
@@ -736,6 +861,16 @@ def main():
     with open(md + ".lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")
+        # plan part C, item 9: a file outside logcls that is read-only stays, and the entry gets a falta: line, once
+        faltas = [x for x in parse(lines) if x["estado"] == "aberta" and not x.get("falta") and so_leitura(x)]
+        for x in reversed(faltas):
+            k = x["at"] + 1
+            while k < len(lines) and lines[k].startswith("  - "):
+                k += 1
+            lines.insert(k, "  - falta: %s is read-only" % ", ".join(so_leitura(x)))
+        if faltas and not only_pick:
+            write(lines)
+            lines = open(md, encoding="utf-8").read().split("\n")
         # an open entry with only files that Fernando opens is never picked: it goes to decidir now (para_decidir)
         travadas = [x for x in parse(lines) if x["estado"] == "aberta" and para_decidir(x, None)]
         if travadas and not only_pick:
@@ -751,7 +886,7 @@ def main():
         return
     files = files_of(e)
     if only_pick:
-        print("M%03d %s" % (e["id"], " ".join(gate_ok(e, valid_files(e.get("arquivo", ""), None)) if e.get("dividir") else files)))
+        print("M%03d %s" % (e["id"], " ".join(valid_files(e.get("arquivo", ""), None) if e.get("dividir") else files)))
         return
     if e.get("dividir"):
         parts, who = divide(e)
@@ -781,10 +916,7 @@ def main():
                     diff = diff_of(e, files)
                     break
                 except Move as mv:
-                    novos = gate_ok(e, valid_files(str(mv), None))
-                    if not novos and any(g in str(mv) for g in GATE):   # 2026-11-08: M622 named patch-teste.sh
-                        raise RuntimeError("o modelo apontou um arquivo da trava (%s), que so muda com uma linha decisao:"
-                                           % str(mv)[:120])
+                    novos = valid_files(str(mv), None)   # a GATE file too since 2026-11-15: juiz_ok protects it
                     if not novos or (novos == files and len(vistos) == 1):
                         raise RuntimeError("o modelo apontou outro lugar que nao existe aqui: %s" % str(mv)[:120])
                     if novos in vistos:
@@ -809,6 +941,14 @@ def main():
                     vistos.append(novos)
         except ValueError as ex:   # a block that does not apply: one more try with the reason
             diff = diff_of(e, files, str(ex))
+        # plan part C, item 3 (decision D3): only a patch of Claude changes the judge, a .md file or a file outside
+        # logcls. Another model's patch goes once more to the ladder, with Claude directly
+        if not juiz_ok(diff, QUEM[0]):
+            print("# aplica_melhoria: o juiz so muda pelo Claude, e o patch veio de %s: pergunta o Claude" % QUEM[0],
+                  file=sys.stderr)
+            diff = diff_of(e, files, claude=True)
+            if not juiz_ok(diff, QUEM[0]):
+                raise RuntimeError("o juiz so muda pelo Claude (o patch veio de %s)" % QUEM[0])
     except Move as ex:
         why = str(ex)[:160] if str(ex).startswith("o modelo apontou") else "o modelo apontou outro lugar: %s" % str(ex)[:120]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
@@ -841,6 +981,10 @@ def main():
         print("aplica_melhoria: M%03d: descartada pelo modelo, %s" % (e["id"], ex))
         return
     except Exception as ex:
+        if sem_cota():   # plan part C, item 10: no answer for the Claude limit is not a try of the entry
+            desfaz()
+            print("aplica_melhoria: M%03d: o Claude esta sem cota (%s), fica para outra passada" % (e["id"], sem_cota()))
+            return
         why = " ".join(str(ex).split())[:160]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         desfaz()
@@ -861,18 +1005,27 @@ def main():
                 ctx = [] if not git("apply", "--check", "--recount", pf).returncode else ["-C1"]
             except Exception:
                 pass
-    touched = [l[6:].strip() for l in diff.split("\n") if l.startswith("+++ b/")]
-    why = None
+    # the files outside logcls (plan part C, item 9) are in BODIES only, with their absolute path
+    fora_t = [f for f in BODIES if os.path.isabs(f)]
+    touched = [l[6:].strip() for l in diff.split("\n") if l.startswith("+++ b/")] + fora_t
+    why, cota = None, ""
     if not touched or any(t not in files for t in touched):
         why = "o patch muda arquivos fora da entrada (%s)" % " ".join(touched)[:120]
+    elif not juiz_ok(diff, QUEM[0]):   # also after the second answer for git apply, above
+        why = "o juiz so muda pelo Claude (o patch veio de %s)" % QUEM[0]
     elif "testa-pipeline.sh" in touched and len(touched) > 1:   # M368: the patch cannot change the test that judges it
         why = "o patch muda o testa-pipeline.sh junto com outro arquivo (%s)" % " ".join(touched)[:120]
     elif git("apply", "--check", "--recount", *ctx, pf).returncode and not BODIES:
         why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", *ctx, pf).stderr.strip()[:140]
     else:
+        for f in fora_t:   # a copy first, which the undo puts back and a commit keeps (<file>.antes-MNNN)
+            COPIAS[f] = "%s.antes-M%03d" % (f, e["id"])
+            shutil.copy2(f, COPIAS[f])
+            open(f, "w", encoding="utf-8").write(BODIES[f])
         if git("apply", "--check", "--recount", *ctx, pf).returncode:
             for f, body in BODIES.items():   # the blocks applied in memory: their text goes in, the checks decide
-                open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
+                if not os.path.isabs(f):
+                    open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
         else:
             git("apply", "--recount", *ctx, pf)
         why = checks(touched)
@@ -893,26 +1046,36 @@ def main():
                 why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
         if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
             why = review(e, touched)
+            cota = why == "revisao: sem resposta do revisor" and sem_cota()
         if why:
             for t in touched:   # M837: a new probe has no HEAD version
                 if NEW_PROBE.fullmatch(t) and not git("ls-files", "--", t).stdout.strip() and os.path.isfile(os.path.join(HERE, t)):
                     os.remove(os.path.join(HERE, t))
             git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
+            devolve_fora()
+    if why and cota:   # plan part C, item 10: no review for the Claude limit is not a try of the entry
+        print("aplica_melhoria: M%03d: o Claude esta sem cota (%s), fica para outra passada" % (e["id"], cota))
+        return
     if why:
         why = " ".join(why.split())   # one line in MELHORIAS.md
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])
         print("aplica_melhoria: M%03d: desfeito, %s" % (e["id"], why))
         return
-    git("add", "--", *touched)
-    c = git("commit", "-q", "-m", "melhorias: M%03d by the pipeline, %s" % (e["id"], e["ideia"][:70]), "--", *touched)
-    if c.returncode:
-        git("reset", "-q", "--", *touched)
-        git("checkout", "--", *touched)
-        print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], c.stderr.strip()[:120]))
-        return
+    dentro = [t for t in touched if not os.path.isabs(t)]   # git has only the files of logcls
+    if dentro:
+        git("add", "--", *dentro)
+        c = git("commit", "-q", "-m", "melhorias: M%03d by the pipeline, %s" % (e["id"], e["ideia"][:70]), "--", *dentro)
+        if c.returncode:
+            git("reset", "-q", "--", *dentro)
+            git("checkout", "--", *dentro)
+            devolve_fora()
+            print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], c.stderr.strip()[:120]))
+            return
+    copias = dict(COPIAS)
+    COPIAS.clear()   # the change stays: the copies stay too, and the undo of an error below does not take them
     with integra():
-        falha = no_main(touched) if WORKER else None
+        falha = no_main(dentro) if WORKER and dentro else None
         if falha:
             kind, why = falha
             if kind == "tentativa":
@@ -923,9 +1086,10 @@ def main():
             else:
                 print("aplica_melhoria: M%03d: o commit falhou (%s), desfeito" % (e["id"], why))
             return
-        h = git("log", "-1", "--format=%h").stdout.strip()   # in worker mode, the commit as the main tree has it
+        h = git("log", "-1", "--format=%h").stdout.strip() if dentro else "nenhum"   # worker mode: as the main tree has it
         docs = doc_entries(e, h)
-        save(e["id"], "feita", "commit %s, pelo pipeline" % h, e["ideia"])
+        save(e["id"], "feita", "commit %s, pelo pipeline%s" % (h, "".join(", fora do logcls: %s (a copia: %s)" % (f, c)
+                                                                       for f, c in copias.items())), e["ideia"])
         commit_lista("melhorias: M%03d feita (%s)" % (e["id"], h))
     print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)%s" % (e["id"], h, " ".join(touched),
           "".join(", doc desatualizada: M%03d" % i for i in docs)))

@@ -11,3 +11,9 @@ def ask(q, *a):
 
 
 ask_claude = ask
+# level 1 asks the models of FREE that wrote no patch (validate_step.py, USADOS)
+FREE, CLAUDE = ["x/fake"], ["fake-claude"]
+
+
+def ordena(models):
+    return list(models)

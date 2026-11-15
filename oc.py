@@ -398,6 +398,42 @@ def _vivo(path):
     return any(p == os.path.realpath(t) or p.startswith(os.path.realpath(t) + os.sep) for t in LIVE)
 
 
+# plan part C, item 10: at most SNX_CLAUDE_MAX (default 300) calls of Claude in a night, the claude/ lines of
+# oc-chamadas.tsv since SNX_NOITE_INICIO (a Unix time, noite.sh). At the limit, ask_claude answers nothing, and the night
+# goes on with the online and local models. CLAUDE_SEM_COTA: the reason of the last refusal, or "" (aplica_melhoria.py:
+# then the try of the entry does not count). A quota message of Claude Code itself sets it too
+CLAUDE_SEM_COTA = ""
+COTA_CLAUDE = re.compile(r"usage limit|limit reached|rate.?limit|quota|credit balance|out of (extra )?usage", re.I)
+
+
+def claude_na_noite():
+    """The claude/ calls of CHAMADAS since SNX_NOITE_INICIO, or 0 with no SNX_NOITE_INICIO."""
+    ini = os.environ.get("SNX_NOITE_INICIO", "")
+    if not ini.isdigit():
+        return 0
+    n = 0
+    try:
+        # shortcut: reads the whole file on each call of Claude, as ordena() does. Fine up to ~100k lines
+        for line in open(CHAMADAS, encoding="utf-8"):
+            c = line.split("\t")
+            if len(c) >= 5 and c[2].startswith("claude/"):
+                try:
+                    if time.mktime(time.strptime(c[0] + " " + c[1], "%Y-%m-%d %H:%M:%S")) >= int(ini):
+                        n += 1
+                except ValueError:
+                    continue
+    except OSError:
+        pass
+    return n
+
+
+def limite_claude():
+    """The reason when this night already used SNX_CLAUDE_MAX calls of Claude, else ""."""
+    teto = int(os.environ.get("SNX_CLAUDE_MAX", "300") or 300)
+    n = claude_na_noite()
+    return "SNX_CLAUDE_MAX: %d chamadas do Claude nesta noite" % n if os.environ.get("SNX_NOITE_INICIO") and n >= teto else ""
+
+
 def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=None, dirs=()):
     """tools: "" for none, or a list such as "Read,Grep,Glob" with cwd the tree that they read (the reviewers of a
     feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03).
@@ -416,7 +452,13 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
              "--setting-sources", "project"] + (["--settings", settings] if settings else [])
     for d in dirs:
         flags += ["--add-dir", d]
+    global CLAUDE_SEM_COTA
     for model in models or CLAUDE:
+        lim = limite_claude()
+        if lim:
+            CLAUDE_SEM_COTA = lim
+            print("# %s: sem resposta, %s" % (model, lim), file=sys.stderr)
+            break
         # each call goes in oc-chamadas.tsv as claude/<model>, so a count of the night has the Opus too (2026-11-09)
         t0 = time.time()
         try:
@@ -427,7 +469,9 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
             continue
         text = r.stdout.strip()
         if r.returncode or not text:
-            registra("claude/" + model, t0, "erro")
+            if COTA_CLAUDE.search(r.stderr + " " + text[:400]):
+                CLAUDE_SEM_COTA = "o limite do Claude Code: " + " ".join((r.stderr or text).split())[:120]
+            registra("claude/" + model, t0, "cota" if COTA_CLAUDE.search(r.stderr + " " + text[:400]) else "erro")
             print("# %s: rc %d, %s" % (model, r.returncode, r.stderr.strip()[-200:].replace("\n", " ")), file=sys.stderr)
             continue
         registra("claude/" + model, t0, "ok")
@@ -435,10 +479,11 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
     return None, None
 
 
-def claude_em_ordem(prompt, check=None, timeout=900, tools="", cwd=None, settings=None, dirs=()):
+def claude_em_ordem(prompt, check=None, timeout=900, tools="", cwd=None, settings=None, dirs=(), models=None):
     """Each model of CLAUDE in turn (plan part A, item 2): an answer that fails check(text) goes to the next model, as
-    an error or an empty answer. -> (text, "claude/<model>") or (None, None)."""
-    for m in CLAUDE:
+    an error or an empty answer. models: only these models of CLAUDE (aplica_melhoria.py: the reviewer of a judge
+    change is never its author, plan part C, item 6). -> (text, "claude/<model>") or (None, None)."""
+    for m in [x for x in CLAUDE if x in (models or CLAUDE)]:
         text, _ = ask_claude(prompt, [m], timeout=timeout, tools=tools, cwd=cwd, settings=settings, dirs=dirs)
         if not text:
             continue
@@ -890,6 +935,26 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert ask_claude("p", ["m"], tools="Read,Grep,Glob", cwd=LIVE[0]) == ("ok", "m")
     assert ask_claude("p", ["m"], tools="Edit", cwd=_tmp) == ("ok", "m")
     assert open(CHAMADAS).read().split("\n")[-2].split("\t")[2:5:2] == ["claude/m", "ok"], open(CHAMADAS).read()
+    # plan part C, item 10: at SNX_CLAUDE_MAX claude/ calls since SNX_NOITE_INICIO, no call and CLAUDE_SEM_COTA. An old
+    # line and a line of another model do not count, and with no SNX_NOITE_INICIO there is no limit
+    assert claude_na_noite() == 0
+    os.environ["SNX_NOITE_INICIO"] = str(int(time.time()) - 3600)
+    _k = claude_na_noite()
+    with open(CHAMADAS, "a") as f:
+        f.write("2000-01-01\t00:00:00\tclaude/m\t1\tok\tx\n" + "%s\tgroq/x\t1\tok\tx\n" % time.strftime("%Y-%m-%d\t%H:%M:%S"))
+    os.environ["SNX_CLAUDE_MAX"] = str(_k)
+    _n = len(seen)
+    assert _k > 0 and claude_na_noite() == _k and ask_claude("p", ["m"]) == (None, None) and len(seen) == _n
+    assert CLAUDE_SEM_COTA.startswith("SNX_CLAUDE_MAX: %d" % _k), CLAUDE_SEM_COTA
+    os.environ["SNX_CLAUDE_MAX"] = str(_k + 1)
+    CLAUDE_SEM_COTA = ""
+    assert ask_claude("p", ["m"]) == ("ok", "m") and not CLAUDE_SEM_COTA
+    del os.environ["SNX_NOITE_INICIO"], os.environ["SNX_CLAUDE_MAX"]
+    # a quota message of Claude Code itself: no answer, and CLAUDE_SEM_COTA
+    _run = lambda cmd, timeout, input=None, cwd=None: subprocess.CompletedProcess(cmd, 1, "", "Claude AI usage limit reached|1763200000")
+    assert ask_claude("p", ["m"]) == (None, None) and CLAUDE_SEM_COTA.startswith("o limite do Claude Code"), CLAUDE_SEM_COTA
+    CLAUDE_SEM_COTA = ""
+    _run = lambda cmd, timeout, input=None, cwd=None: (seen.append(cmd) or subprocess.CompletedProcess(cmd, 0, "ok", ""))
     # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
     for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
                 "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day",
