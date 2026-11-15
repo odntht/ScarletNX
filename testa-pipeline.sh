@@ -920,6 +920,33 @@ if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/snx-lab/wt-main/tests
     printf '%s\n' "saida: 0" "aplica: sim" "snx-test-lab-novo" > "$OUT/testador.esperado"
     compara testador "$OUT/testador.txt" "$OUT/testador.esperado" || falhas=$((falhas + 1))
 fi
+# B2 (plano 2026-11-15, parte B, linha 9): o clang -fsyntax-only compila o teste com as flags do vizinho, na arvore
+# falsa tt2. A primeira resposta tem um erro de sintaxe, e a segunda resposta recebe o texto do erro. Sem o
+# compile_commands.json, uma linha diz que a checagem nao roda
+if [ -f "$T/rodada-testador/resposta.txt" ] && command -v clang > /dev/null; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/tt2"; mkdir -p "$OUT/tt2/run" "$OUT/tt2/tree/tests" "$OUT/tt2/tree/build/macos"
+    cp "$T/rodada-testador/plano.json" "$OUT/tt2/run/"; cp "$T/rodada-testador/patch.txt" "$OUT/tt2/run/patch.diff"
+    printf '// mem.c\nint main(void) { return 0; }\n' > "$OUT/tt2/tree/tests/vizinho.c"
+    printf 'add_executable(snx-test-vizinho vizinho.c)\nadd_test(NAME vizinho COMMAND snx-test-vizinho)\n' > "$OUT/tt2/tree/tests/CMakeLists.txt"
+    printf '[{"directory": "%s", "file": "%s", "command": "clang -std=c99 -Wall -Werror -o x.o -c %s"}]\n' "$OUT/tt2/tree/build/macos" \
+        "$OUT/tt2/tree/tests/vizinho.c" "$OUT/tt2/tree/tests/vizinho.c" > "$OUT/tt2/tree/build/macos/compile_commands.json"
+    sed 's/return 0; }/return 0 }/' "$T/rodada-testador/resposta.txt" > "$OUT/tt2/ruim.txt"
+    wt2() { SNX_TESTADOR_RESPOSTA=$1 python3 -I "$HERE/write_test.py" nenhum "$OUT/tt2/run" "$OUT/tt2/tree" 2>&1; echo "saida: $?"; }
+    {   echo "== erro, depois a resposta boa"; wt2 "$OUT/tt2/ruim.txt:$T/rodada-testador/resposta.txt" | sed 's/ (vizinho.*//'
+        ls "$OUT/tt2/run" | grep -c '^teste-novo-reply-'
+        grep -c "tests/lab_novo.c:2:.*error:" "$OUT/tt2/run/teste-novo-pedido-compila.md"
+        rm -f "$OUT/tt2/run/teste-novo"*
+        echo "== erro duas vezes"; wt2 "$OUT/tt2/ruim.txt"
+        echo "== sem compile_commands.json"; rm "$OUT/tt2/tree/build/macos/compile_commands.json"
+        wt2 "$OUT/tt2/ruim.txt" | sed -e "s#$OUT/tt2/tree#TREE#" -e 's/ (vizinho.*//'
+    } > "$OUT/testador-compila.txt"
+    printf '%s\n' "== erro, depois a resposta boa" "teste novo: tests/lab_novo.c" "saida: 0" 2 1 \
+        "== erro duas vezes" "write_test.py: the test does not compile after one more answer (teste-novo-compila.txt)" "saida: 1" \
+        "== sem compile_commands.json" "write_test.py: no TREE/build/macos/compile_commands.json, the compile check of the test is skipped" \
+        "teste novo: tests/lab_novo.c" "saida: 0" > "$OUT/testador-compila.esperado"
+    compara testador-compila "$OUT/testador-compila.txt" "$OUT/testador-compila.esperado" || falhas=$((falhas + 1))
+fi
 # a memoria dos rings e das imagens (memoria.py): o uso da memoria do VMA e cada ring que cresceu nos ultimos 30 s
 if [ -f "$T/rodada-memoria-rings/esperado.txt" ]; then
     casos=$((casos + 1))
