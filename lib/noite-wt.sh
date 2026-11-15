@@ -39,6 +39,9 @@ noite_sincroniza() {   # noite_sincroniza [LOG]: the links that stop the fast-fo
         tee -a "${1:-/dev/null}"
     for p in rodadas rodadas-ios rodadas-sim rodadas-switch2 rodadas-ios-switch2 testes noites; do mkdir -p "$m/$p"; done
     [ -e "$m/oc-chamadas.tsv" ] || : > "$m/oc-chamadas.tsv"
+    # the list writers lock MD.lock beside the path that they get: with no lock file in main, the worktree made its own,
+    # and the two trees did not lock each other
+    [ -e "$m/MELHORIAS.md.lock" ] || : > "$m/MELHORIAS.md.lock"
     { for p in "${NOITE_FORA[@]}"; do p=${p#/}; printf '%s\0' "${p%/}"; done; git -C "$m" ls-files -o --directory -z; } |
         while IFS= read -r -d '' p; do
             p=${p%/}
