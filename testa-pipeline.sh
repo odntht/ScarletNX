@@ -799,7 +799,7 @@ got = []
 oc.ask_fora = lambda p, **k: (got.append(1) or '{"contradictions": []}', "opencode/x")
 print("local caiu: critico", critic.ask_patch("big:35b", "u", True), "analista", classify.ask("big:35b", {}, user="u")[0], "fora", len(got))
 PY
-    printf '%s\n' "plano: leram ['big:35b'] opus ['claude-opus-5-5'] contradicoes 1" "patch: votaram ['big:35b'] opus 2" \
+    printf '%s\n' "plano: leram ['big:35b'] opus ['claude-sonnet-5-5'] contradicoes 1" "patch: votaram ['big:35b'] opus 2" \
         "modo programa: limite [None]" "fora: respondeu True tentou 2 opus 0 log vai True" "com SNX_FILTRA_JOGO=1, log fora: True" \
         "local caiu: critico {'contradictions': []} analista {\"contradictions\": []} fora 2" > "$OUT/criticos.esperado"
     compara criticos "$OUT/criticos.txt" "$OUT/criticos.esperado" || falhas=$((falhas + 1))

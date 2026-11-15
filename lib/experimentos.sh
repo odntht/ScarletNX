@@ -201,12 +201,13 @@ PY
     fi
     return 0
 }
-# os geradores do nivel da rodada, pelos numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2
-# kilo-free (kilo-auto), ovh-free Qwen3.5-397B e ovh-free gpt-oss-120b, os online que mais respondem certo (Fernando,
-# 2026-11-10: o nemotron-3-ultra, o kimi-k3 e o qwen-3.8-max deram uns 1% de MUDOU ou MELHOROU); nivel 3 o
-# Claude Code Opus 5.5
-geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "22 23 24" ;; 3) echo 14 ;; *) echo "5 6 4" ;; esac; }
-# geradores_da_feature: os geradores do nivel para um passo da feature. O nivel 3 tem so o Opus (14), e um build que
+# os geradores do nivel da rodada, pelos numeros da lista MODELOS: nivel 1 kilo-free (kilo-auto), ovh-free
+# Qwen3.5-397B e ovh-free gpt-oss-120b, os online que mais respondem certo (Fernando, 2026-11-10: o nemotron-3-ultra, o
+# kimi-k3 e o qwen-3.8-max deram uns 1% de MUDOU ou MELHOROU); nivel 2 qwen3.8, gpt-oss, qwen3.6 locais; nivel 3 o
+# Claude Code, Sonnet 5.5 e depois Opus 5.5. Online antes de local desde 2026-11-15 (o plano da sessao automatica,
+# decisao D1: online, local, Sonnet, Opus)
+geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "5 6 4" ;; 3) echo 14 ;; *) echo "22 23 24" ;; esac; }
+# geradores_da_feature: os geradores do nivel para um passo da feature. O nivel 3 tem so o Claude (14), e um build que
 # falhava nele terminava a rodada com um unico modelo (rodadas-ios/2026-11-05_063921/relatorio.md:13). Ali o 22
 # (kilo-free) e o segundo modelo, com o mesmo passo e o erro do compilador. Os niveis 1 e 2 ficam como estao
 geradores_da_feature() { case ${NIVEL:-1} in 3) echo "14 22" ;; *) geradores_do_nivel ;; esac; }
@@ -250,7 +251,7 @@ rodada_feature() {
     # nada no relatorio (rodadas-ios/2026-11-05_050021/relatorio.md:13). O modelo e o de feature.py (SNX_FEATURE_MODELO)
     local t_desenho
     t_desenho=$(date +%s)
-    rel "4f. feature #$issue: o desenho comeca, com ${SNX_FEATURE_MODELO:-claude/claude-opus-5-5}"
+    rel "4f. feature #$issue: o desenho comeca, com ${SNX_FEATURE_MODELO:-claude/claude-sonnet-5-5}"
     local desenho=(desenho "$issue" "$cat" "$RUN" "$FEATWT")
     [ "$cat" = ISSUE ] && desenho=(desenho-issue "${issue#i}" "$SNX_ISSUE_RUN/issue.md" "$RUN" "$FEATWT")
     if ! python3 -I "$HERE/feature.py" "${desenho[@]}" > "$RUN/feature-desenho.txt" 2>&1; then

@@ -7,7 +7,7 @@
 #   With no tools, the request is ~8k tokens smaller (11k to 2.4k for a short prompt), so groq's 8000 TPM fits.
 #   SNX_OC_AGENT picks another agent.
 # - An empty folder is the working folder: the agent must not read the repository or the lab.
-# - Each call goes to oc-chamadas.tsv (date, time, model, seconds, result). ordena() puts last the models that
+# - Each call goes to oc-chamadas.tsv (date, time, model, seconds, result, step). ordena() puts last the models that
 #   failed most of their recent calls.
 # - "@name" in a prompt makes opencode look for a file of that name. On 2026-10-30 "@stub" of a .swipc file made it
 #   search the disk, and the run hung. The full-width sign reads the same to the model.
@@ -215,12 +215,20 @@ SUMIDO = re.compile(r"Model unavailable: |model[^.]{0,40}not (found|exist)|no su
 CHAMADAS = os.environ.get("SNX_OC_CHAMADAS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "oc-chamadas.tsv")
 
 
+# the step of a call, the sixth column (the automatic-session plan, part A, 2026-11-15: the record shows the order of
+# the models for each step). SNX_ETAPA names it, else the script that runs. Not SNX_PASSO: gen_patch.py reads that one
+# as the file of a feature step
+def etapa():
+    return os.environ.get("SNX_ETAPA") or os.path.basename(sys.argv[0] if sys.argv and sys.argv[0] else "").replace(".py", "") or "?"
+
+
 def registra(model, t0, res):
     """One line in oc-chamadas.tsv. res: ok, timeout, erro, cota, sumido, or sem-uso (online_primeiro: the check
     refused the text)."""
     try:
         with open(CHAMADAS, "a", encoding="utf-8") as f:
-            f.write("%s\t%s\t%d\t%s\n" % (time.strftime("%Y-%m-%d\t%H:%M:%S"), model, time.time() - t0, res))
+            f.write("%s\t%s\t%d\t%s\t%s\n" % (time.strftime("%Y-%m-%d\t%H:%M:%S"), model, time.time() - t0, res,
+                                              etapa()))
     except OSError:
         pass
 
@@ -237,7 +245,7 @@ def ordena(models, dias=7, minimo=5):
         # shortcut: reads the whole file on each call, fine up to ~100k lines. Rotate the file when it grows past that
         for line in open(CHAMADAS, encoding="utf-8"):
             c = line.rstrip("\n").split("\t")
-            if len(c) != 5 or c[0] < desde:
+            if len(c) not in (5, 6) or c[0] < desde:   # 6: the step column, since 2026-11-15
                 continue
             if c[4] not in ("sem-uso", "cota"):
                 n[c[2]] = n.get(c[2], 0) + 1
@@ -376,14 +384,28 @@ def ask(prompt, models=None, timeout=300):
 # the prompt goes through stdin. The same prompt rules apply as for opencode: game log lines and disassembly can go,
 # a game file never (Fernando, 2026-11-05).
 # --bare is not usable: it skips the OAuth login ("Not logged in").
-CLAUDE = ["claude-opus-5-5", "claude-sonnet-5-5"]
+# Sonnet first, then Opus (the automatic-session plan, decision D1 of 2026-11-15: the cheaper model first)
+CLAUDE = ["claude-sonnet-5-5", "claude-opus-5-5"]
+# the trees that a pipeline pass runs from: a model must never edit them (plan part A, item 8). Edit is for a scratch
+# worktree only
+LIVE = [os.path.expanduser("~/snx-lab/logcls"), os.path.expanduser("~/snx-lab/logcls-noite")]
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+
+
+def _vivo(path):
+    """True when path is a live tree of LIVE or a folder in one."""
+    p = os.path.realpath(path)
+    return any(p == os.path.realpath(t) or p.startswith(os.path.realpath(t) + os.sep) for t in LIVE)
 
 
 def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=None, dirs=()):
     """tools: "" for none, or a list such as "Read,Grep,Glob" with cwd the tree that they read (the reviewers of a
     feature design: the defects of the first #731 design were in files that it did not name, 2026-11-03).
     settings: a --settings file (seguro.settings(): the secret places that the read tools must not read).
-    dirs: more folders that the tools can read (--add-dir), as the ScarletNX trees for aplica_melhoria.py (2026-11-10)."""
+    dirs: more folders that the tools can read (--add-dir), as the ScarletNX trees for aplica_melhoria.py (2026-11-10).
+    Raises ValueError for a write tool with cwd in a live tree (LIVE)."""
+    if cwd and EDIT_TOOLS & set(t.strip() for t in tools.split(",")) and _vivo(cwd):
+        raise ValueError("oc.ask_claude: no write tool (%s) in the live tree %s" % (tools, cwd))
     prompt = prompt.replace("@", "\uff20")   # no file mention
     work = cwd or tempfile.mkdtemp(prefix="snx-claude-")
     # --setting-sources project: no user settings, so no ~/.claude/CLAUDE.md and no user plugins or hooks. With them, the
@@ -412,6 +434,22 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
         return text.replace("\uff20", "@"), model
     return None, None
 
+
+def claude_em_ordem(prompt, check=None, timeout=900, tools="", cwd=None, settings=None, dirs=()):
+    """Each model of CLAUDE in turn (plan part A, item 2): an answer that fails check(text) goes to the next model, as
+    an error or an empty answer. -> (text, "claude/<model>") or (None, None)."""
+    for m in CLAUDE:
+        text, _ = ask_claude(prompt, [m], timeout=timeout, tools=tools, cwd=cwd, settings=settings, dirs=dirs)
+        if not text:
+            continue
+        try:
+            if check:
+                check(text)
+        except Exception as e:
+            print("# %s: resposta sem uso (%s): %s" % (m, str(e)[:100], " ".join(text.split())[:300]), file=sys.stderr)
+            continue
+        return text, "claude/" + m
+    return None, None
 
 
 # the lines of a game log that tell a model what went wrong: the words of plan.py's "wanted" lines, the crash and probes
@@ -459,12 +497,9 @@ def filtra_jogo(text):
     return sem_jogo(text) if os.environ.get("SNX_FILTRA_JOGO") == "1" else text
 
 
-OPUS = "claude-opus-5-5"
-
-
 def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
     """The answer in place of a local model that had no memory for 2 windows (Fernando, 2026-11-04): first the free
-    online models of opencode, one at a time, for at most budget seconds in all, then Opus. Both get the whole text, as
+    online models of opencode, one at a time, for at most budget seconds in all, then Sonnet and Opus (CLAUDE). Both get the whole text, as
     oc.chat gives it to an opencode model when SNX_FILTRA_JOGO is not 1 (Fernando, 2026-11-04: a critic with no log
     lines cannot compare the plan with the log). SNX_FILTRA_JOGO=1 sends sem_jogo() to opencode, as in oc.chat.
     -> (text, "provider/model") or (None, None)"""
@@ -479,8 +514,7 @@ def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
         text, _ = ask(safe, [m], timeout=int(min(per, left)))
         if text:
             return text, m
-    text, _ = ask_claude(prompt, [OPUS], timeout=1800)
-    return (text, "claude/" + OPUS) if text else (None, None)
+    return claude_em_ordem(prompt, timeout=1800)
 
 
 # True after online_primeiro() asked every free online model and none answered: the step goes to the large local
@@ -489,8 +523,8 @@ _ONLINE_FALHOU = False
 
 
 def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None):
-    """The free online models of opencode before a large local model (Fernando, 2026-11-05: online first, the local
-    model last). A model of 9B or less stays local: it is fast and the memory gate does not stop it. check(text) raises
+    """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
+    last). Since 2026-11-15 also before a model of 9B or less (decision D1: online, local, Sonnet, Opus). check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
     skip: the online models that already answered in this round. They wait, so that each generator of level 1 gets
     another model (Fernando, 2026-11-05: 3 patches of one OVH model are no 3 attempts). primeiro: the model that wrote
@@ -498,13 +532,6 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
     -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
     global _ONLINE_FALHOU
     if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
-        return None, None
-    import memoria_mac
-    try:
-        info = memoria_mac.modelo(model)
-    except OSError:
-        info = None   # Ollama does not answer: online is the only way
-    if info and info[0] <= memoria_mac.MAX_B:
         return None, None
     if _ONLINE_FALHOU:   # this step asked them all already (a retry without the schema, or with randomness)
         return None, None
@@ -560,17 +587,32 @@ def um_local(model):
         yield
 
 
+def pede_local(body, timeout=900, url="http://localhost:11434/api/chat"):
+    """One call of a local Ollama model, with its line in oc-chamadas.tsv (plan part A, items 10 and 11: the local
+    calls go into the record too, and the steps call Ollama only here). -> the JSON of the answer. Raises as urlopen
+    and json.load do (an HTTPError 501 too: the caller asks again without the schema)."""
+    import json, urllib.request
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            out = json.load(r)
+    except Exception as e:
+        registra(body.get("model", "?"), t0, "timeout" if isinstance(e, TimeoutError) else "erro")
+        raise
+    registra(body.get("model", "?"), t0, "ok" if str((out.get("message") or {}).get("content") or "").strip() else "erro")
+    return out
+
+
 def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
     """The large local model after online_primeiro() (it waits for memory), and Claude Code when the local model fails
     or gives an empty answer (Fernando, 2026-11-05). -> the text. Raises when Claude Code does not answer either."""
-    import json, urllib.request, memoria_mac
+    import memoria_mac
     with um_local(body.get("model", "")):
         livre = memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS)
         if livre:
             try:
-                req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=timeout) as r:
-                    text = json.load(r)["message"]["content"]
+                text = pede_local(body, timeout, url)["message"]["content"]
                 if str(text).strip():
                     return text
                 err = "resposta vazia"
@@ -596,29 +638,32 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
                skip=(), settings=None, so_claude=False, claude_check=None, dirs=(), think=False, format=None,
                num_predict=4096, keep_alive=None, temperature=0, shape=""):
-    """so_claude: go to Opus directly (the second try of aplica_melhoria.py, 2026-11-07: the patch of a model with
-    no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando, 2026-11-06, for melhorias.py and aplica_melhoria.py):
-    the free online models of opencode, then the large local model (after the memory gate), then Opus. check(text)
-    raises on an answer that the caller cannot use, and the next one answers. Opus gets claude_user in place of user
-    (with tools, it can read the folder). The answer of Opus goes through check too, and a failed check is no answer.
+    """so_claude: go to Claude directly, Sonnet first (the second try of aplica_melhoria.py, 2026-11-07: the patch of a
+    model with no tools failed the review 31 times of 31). The order of the other steps for one question (Fernando,
+    2026-11-06, for melhorias.py and aplica_melhoria.py, and decision D1 of 2026-11-15): the free online models of
+    opencode, then the local model (after the memory gate), then Sonnet, then Opus (CLAUDE). check(text) raises on an
+    answer that the caller cannot use, and the next one answers. Claude gets claude_user in place of user (with tools,
+    it can read the folder). The answer of each Claude model goes through check too, and a failed check asks the next
+    Claude model.
     skip: the online models that already answered (the goldfish reviewers of an issue, each one another model).
     settings: the --settings file of Claude Code (seguro.settings()).
-    claude_check: the check of the answer of Opus, when it is not check (aplica_melhoria.py: a SKIP or a MOVE counts
-    only from Opus. With check alone, a SKIP of Opus was "no answer" 3 times on 2026-11-07, and no log had its text).
+    claude_check: the check of the answer of Claude, when it is not check (aplica_melhoria.py: a SKIP or a MOVE counts
+    only from Claude, which has the tools. With check alone, a SKIP of Opus was "no answer" 3 times on 2026-11-07, and
+    no log had its text).
     think, num_predict, keep_alive and temperature: the fields of the body of the local model (keep_alive None: no
     field). format: the JSON schema of the local model. On a 501 (the MLX runner has no xgrammar, so it refuses a
     schema), the local model is asked again without it, with shape in its system text.
     shape: the text that asks for the JSON (jsonfix.shape()). It goes after system for the online models and Opus,
     and for the local model when it gets no format.
     -> (text, "provider/model"), or (None, None) when no answer passes check."""
-    import json, urllib.error, urllib.request, memoria_mac
+    import urllib.error, memoria_mac
     global _ONLINE_FALHOU
     _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
     text, who = (None, None) if so_claude else online_primeiro(local, system + shape, user, check=check, skip=skip)
     if text:
         return text, who
     if so_claude:
-        print("# a tentativa antes falhou: pergunta o Opus direto", file=sys.stderr)
+        print("# a tentativa antes falhou: pergunta o Claude direto (Sonnet, depois Opus)", file=sys.stderr)
     else:
         with um_local(local):
             if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
@@ -632,10 +677,7 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                     body["keep_alive"] = keep_alive
 
                 def _pede():
-                    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                                 {"Content-Type": "application/json"})
-                    with urllib.request.urlopen(req, timeout=timeout) as r:
-                        return json.load(r)["message"]["content"]
+                    return pede_local(body, timeout)["message"]["content"]
                 try:
                     try:
                         text = _pede()
@@ -651,20 +693,11 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                     print("# %s: respondeu o modelo local" % local, file=sys.stderr)
                     return text, local
                 except Exception as e:
-                    print("# %s: o modelo local falhou (%s), pergunta o Opus" % (local, str(e)[:100]), file=sys.stderr)
+                    print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
             else:
-                print("# %s: sem memoria em %d janelas, pergunta o Opus" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
-    text, _ = ask_claude(system + shape + "\n\n" + (claude_user or user), [OPUS], timeout=timeout, tools=tools, cwd=cwd,
-                         settings=settings, dirs=dirs)
-    if not text:
-        return None, None
-    try:
-        (claude_check or check)(text)
-    except Exception as e:
-        print("# %s: resposta sem uso (%s): %s" % (OPUS, str(e)[:100], " ".join(text.split())[:300]),
-              file=sys.stderr)
-        return None, None
-    return text, "claude/" + OPUS
+                print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+    return claude_em_ordem(system + shape + "\n\n" + (claude_user or user), claude_check or check, timeout=timeout,
+                           tools=tools, cwd=cwd, settings=settings, dirs=dirs)
 
 
 def chat(model, system, user, timeout=900):
@@ -673,7 +706,9 @@ def chat(model, system, user, timeout=900):
     game log lines and disassembly: Claude Code (the tool of this project's own sessions) gets them, and an opencode
     model gets the text of sem_jogo(). Raises when the model gives no answer."""
     if model.startswith("claude/"):
-        text, _ = ask_claude(system + "\n\n" + user, [model[len("claude/"):]], timeout=timeout)
+        # the named Claude model first, then the other one (plan part A, item 2), as gen_patch.py and write_test.py do
+        _c = model[len("claude/"):]
+        text, _ = ask_claude(system + "\n\n" + user, [_c] + [m for m in CLAUDE if m != _c], timeout=timeout)
     elif remoto(model):
         text, _ = ask(sem_jogo(system + "\n\n" + user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else system + "\n\n" + user, [model], timeout=timeout)
     else:
@@ -689,6 +724,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
     import types
     _tmp = tempfile.mkdtemp(prefix="oc-teste-")
+    os.environ.pop("SNX_ETAPA", None)   # the step column below is the name of this script
     CHAMADAS, ESGOTADOS = os.path.join(_tmp, "ch.tsv"), os.path.join(_tmp, "esg.tsv")
     # ordena: 5 calls with 0 used go last, 4 calls with 0 used (under minimo) and old calls keep their place
     hoje, velho = time.strftime("%Y-%m-%d"), "2000-01-01"
@@ -703,6 +739,14 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
         f.write("".join("%s\t10:00:00\te/5\t3\tcota\n" % hoje for _ in range(9)))   # cota is no call
     _o = ordena(["a/1", "b/2", "c/3", "d/4", "e/5", "apinex/x"])
     assert _o == ["apinex/x", "e/5", "b/2", "c/3", "a/1", "d/4"], _o
+    # the same file with the sixth column (the step, 2026-11-15) gives the same order
+    _l5 = open(CHAMADAS).read().splitlines()
+    with open(CHAMADAS, "w") as f:
+        f.write("".join(l + "\tplan\n" for l in _l5))
+    assert ordena(["a/1", "b/2", "c/3", "d/4", "e/5", "apinex/x"]) == _o
+    with open(CHAMADAS, "w") as f:
+        f.write("".join(l + ("\tplan\n" if i % 2 else "\n") for i, l in enumerate(_l5)))
+    assert ordena(["a/1", "b/2", "c/3", "d/4", "e/5", "apinex/x"]) == _o
     # the apinex mark lasts 1 h, the mark of another provider the whole day, and an old line of 2 fields still reads
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
@@ -751,6 +795,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     _run = _fake("resposta", "", 0)
     assert ask("p", ["m/3"]) == ("resposta", "m/3")
     assert [l.split("\t")[4].strip() for l in open(CHAMADAS)] == ["sumido", "erro", "erro", "ok"]
+    assert {l.rstrip("\n").split("\t")[5] for l in open(CHAMADAS)} == {"oc"}   # the step: the script, with no SNX_ETAPA
     _run = _run_real
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
     asked = []
@@ -772,11 +817,32 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
                                                        espera=lambda m, j: False)
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (prompt, models[0])
-    assert em_cascata("big", "s", "u", lambda t: None, claude_user="cu") == ("s\n\ncu", "claude/" + OPUS)
-    # the check runs on the answer of Opus too
+    assert em_cascata("big", "s", "u", lambda t: None, claude_user="cu") == ("s\n\ncu", "claude/" + CLAUDE[0])
+    # the check runs on the answer of each Claude model too
     assert em_cascata("big", "s", "u", _no, claude_user="cu") == (None, None)
-    # claude_check replaces check for the answer of Opus only
-    assert em_cascata("big", "s", "u", _no, claude_user="cu", claude_check=lambda t: None) == ("s\n\ncu", "claude/" + OPUS)
+    # claude_check replaces check for the answer of Claude only
+    assert em_cascata("big", "s", "u", _no, claude_user="cu", claude_check=lambda t: None) == ("s\n\ncu", "claude/" + CLAUDE[0])
+    # plan part A (D1): online, then local, then Sonnet, then Opus. A failed check of Sonnet asks Opus
+    order = []
+    ask = lambda prompt, models, timeout=300: (order.append(models[0]) or "bad", models[0])
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (4, 0), MAX_B=9, MAX_JANELAS=2,
+                                                       espera=lambda m, j: True)
+    ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (
+        order.append(models[0]) or ("good" if models[0] == "claude-opus-5-5" else "bad"), models[0])
+    import io, json, urllib.request
+    _urlopen0 = urllib.request.urlopen
+    urllib.request.urlopen = lambda req, timeout=None: (order.append(json.loads(req.data)["model"]) or
+                                                        io.BytesIO(b'{"message": {"content": "bad"}}'))
+    assert em_cascata("small:4b", "s", "u", _no) == ("good", "claude/claude-opus-5-5")
+    urllib.request.urlopen = _urlopen0
+    assert order == FREE + ["small:4b", "claude-sonnet-5-5", "claude-opus-5-5"], order[-4:]
+    assert open(CHAMADAS).read().split("\n")[-2].split("\t")[2:5:2] == ["small:4b", "ok"]   # the local call is recorded
+    order.clear()
+    assert ask_fora("p") == ("bad", "claude/claude-sonnet-5-5") and order[-1] == "claude-sonnet-5-5"   # no check
+    _ONLINE_FALHOU = False
+    order.clear()
+    assert em_cascata("small:4b", "s", "u", _no, so_claude=True) == ("good", "claude/claude-opus-5-5")
+    assert order == ["claude-sonnet-5-5", "claude-opus-5-5"], order
     # skip goes to online_primeiro, and each call starts with _ONLINE_FALHOU reset
     ask = lambda prompt, models, timeout=300: ("good", models[0])
     _ONLINE_FALHOU = True
@@ -785,7 +851,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     ask = lambda prompt, models, timeout=300: (None, None)
     got = {}
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (got.update(s=settings) or "good", models[0])
-    assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + OPUS) and got["s"] == "/x.json"
+    assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + CLAUDE[0]) and got["s"] == "/x.json"
     # the local body takes think, format, num_predict, keep_alive and temperature, and a 501 asks again without the
     # format, with shape in the system text
     import io, json, urllib.error, urllib.request
@@ -812,6 +878,17 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     ask_claude = globals()["_ask_claude_real"]
     assert ask_claude("p", ["m"], settings="/s.json") == ("ok", "m") and seen[-1][-4:-2] == ["--settings", "/s.json"]
     assert ask_claude("p", ["m"]) == ("ok", "m") and "--settings" not in seen[-1]
+    # a write tool in a live tree raises before a call (plan part A, item 8). The read tools and a scratch tree are OK
+    _n = len(seen)
+    for _t, _cwd in (("Edit", LIVE[0]), ("Read,Write", os.path.join(LIVE[1], "testes"))):
+        try:
+            ask_claude("p", ["m"], tools=_t, cwd=_cwd)
+            raise AssertionError("no refusal of %s in %s" % (_t, _cwd))
+        except ValueError:
+            pass
+    assert len(seen) == _n
+    assert ask_claude("p", ["m"], tools="Read,Grep,Glob", cwd=LIVE[0]) == ("ok", "m")
+    assert ask_claude("p", ["m"], tools="Edit", cwd=_tmp) == ("ok", "m")
     assert open(CHAMADAS).read().split("\n")[-2].split("\t")[2:5:2] == ["claude/m", "ok"], open(CHAMADAS).read()
     # the error texts of the providers in opencode.db, 2026-10-28 to 2026-11-06
     for err in ["Free usage limit reached. Connect a provider or subscribe to OpenCode Go",
@@ -839,4 +916,35 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     # remoto: claude and every provider of FREE, and no local Ollama model
     assert remoto("claude/claude-opus-5-5") and remoto("groq/openai/gpt-oss-120b") and remoto("vireonix/auto")
     assert not remoto("qwen3.8:27b") and not remoto("huihui_ai/qwen3.5-abliterated:4B") and not remoto("hf.co/x/y:Q4")
+    # --ask-claude: the prompt on stdin, the answer on stdout, the read tools and --settings, Sonnet first. A write tool
+    # stops before a call
+    _bin = os.path.join(_tmp, "bin")
+    os.makedirs(_bin)
+    with open(os.path.join(_bin, "claude"), "w") as f:
+        f.write('#!/bin/sh\ncat > /dev/null; echo "$@" >> %s/args; echo resposta\n' % _tmp)
+    os.chmod(os.path.join(_bin, "claude"), 0o755)
+    _env = dict(os.environ, PATH=_bin + os.pathsep + os.environ["PATH"], SNX_OC_CHAMADAS=os.path.join(_tmp, "ch2.tsv"))
+    _r = subprocess.run([sys.executable, "-I", __file__, "--ask-claude", "--tools", "Read,Grep,Glob", "--cwd", _tmp],
+                        input="p", capture_output=True, text=True, env=_env)
+    _args = open(os.path.join(_tmp, "args")).read()
+    assert _r.returncode == 0 and _r.stdout == "resposta\n", _r
+    assert "--tools Read,Grep,Glob" in _args and "--settings" in _args and _args.split()[-1] == CLAUDE[0], _args
+    _r = subprocess.run([sys.executable, "-I", __file__, "--ask-claude", "--tools", "Read,Edit"], input="p",
+                        capture_output=True, text=True, env=_env)
+    assert _r.returncode == 1 and open(os.path.join(_tmp, "args")).read() == _args, _r
     print("self-test OK")
+
+# oc.py --ask-claude [--tools T] [--cwd TREE] (plan part A, item 9): the prompt on stdin, the answer of Sonnet, then Opus
+# (CLAUDE) on stdout, with the secret places closed (seguro.settings()). For the shell scripts that called claude -p
+# (rebase_alvo of base_main.sh). Never a write tool: the script writes the file. Exit 1 with no answer
+if __name__ == "__main__" and sys.argv[1:2] == ["--ask-claude"]:
+    _a = dict(zip(sys.argv[2::2], sys.argv[3::2]))
+    _tools = _a.get("--tools", "")
+    if EDIT_TOOLS & set(_tools.split(",")):
+        sys.exit("oc.py --ask-claude: no write tool (%s)" % _tools)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import seguro
+    _text, _ = ask_claude(sys.stdin.read(), CLAUDE, tools=_tools, cwd=_a.get("--cwd"), settings=seguro.settings())
+    if not _text:
+        sys.exit(1)
+    print(_text)

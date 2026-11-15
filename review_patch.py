@@ -195,13 +195,13 @@ with ThreadPoolExecutor(max_workers=want) as pool:
         batch, left = left[:want - len(votes)], left[want - len(votes):]
         votes += [v for v in pool.map(vote, batch) if v]
 if not votes and ISSUE_RUN:   # R9: Claude Code is the last model, with its read tools in SRC
-    from oc import ask_claude, REVISAO_OPUS_TIMEOUT  # noqa: E402
+    from oc import ask_claude, CLAUDE, REVISAO_OPUS_TIMEOUT  # noqa: E402   # Sonnet, then Opus (plan part A)
     _t, _m = ask_claude(prompt.replace("Answer with one line", "You can read and search the source tree with your "
-                                       "tools. Answer with one line"), ["claude-opus-5-5"], timeout=REVISAO_OPUS_TIMEOUT,
+                                       "tools. Answer with one line"), CLAUDE, timeout=REVISAO_OPUS_TIMEOUT,
                         tools="Read,Grep,Glob", cwd=src, settings=seguro.settings())
     _v = re.search(r"^\s*(APROVA|RECUSA)\b[:\s-]*(.*)", _t or "", re.S | re.M)
     if _v:
-        votes = [(_v.group(1), " ".join(_v.group(2).split()).lstrip(".:;- ")[:400], "claude-opus-5-5")]
+        votes = [(_v.group(1), " ".join(_v.group(2).split()).lstrip(".:;- ")[:400], _m)]
 if not votes:
     print("SEM REVISAO: nenhum modelo do opencode respondeu")
     sys.exit(2)

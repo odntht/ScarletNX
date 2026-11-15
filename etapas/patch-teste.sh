@@ -122,8 +122,9 @@ testador_novo() {
     if patch_so_log "$RUN/patch.diff"; then
         printf 'sem teste novo (patch so de LOG: o jogo mede)\n' > "$RUN/teste-novo.txt"; return 0
     fi
-    # Opus writes the test, not the generator's local model: qwen3.6 looped before === CMAKE (Fernando, 2026-11-04)
-    local modelo=${SNX_TESTADOR_MODELO:-claude/claude-opus-5-5} alvo sem com
+    # Claude writes the test, not the generator's local model: qwen3.6 looped before === CMAKE (Fernando, 2026-11-04).
+    # Sonnet, then Opus (write_test.py asks the named Claude model first, plan part A, 2026-11-15)
+    local modelo=${SNX_TESTADOR_MODELO:-claude/claude-sonnet-5-5} alvo sem com
     if [ -z "${SNX_TESTADOR_REUSA:-}" ] || [ ! -s "$RUN/teste-novo.diff" ]; then
         rm -f "$RUN/teste-novo.diff"
         if ! python3 -I -B "$HERE/write_test.py" "$modelo" "$RUN" "$TESTE" > "$RUN/teste-novo-gera.txt" 2>&1; then

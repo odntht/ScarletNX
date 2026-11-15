@@ -30,9 +30,6 @@ SCHEMA = {"type": "object", "properties": {"contradictions": {"type": "array", "
 EXAMPLE = '{"contradictions": [{"item": "step 2", "line": "L3", "why": "text"}]}'
 
 
-OPUS = "claude-opus-5-5"
-
-
 class Skip(Exception):
     """A critic with no room for its model, after another critic of the same plan already went to Opus."""
 
@@ -58,7 +55,7 @@ def choose(model, box):
 
 
 def ask_opus(system, user, example):
-    """The critic in place of the local model: the free opencode models, then Opus (oc.ask_fora)."""
+    """The critic in place of the local model: the free opencode models, then Sonnet and Opus (oc.ask_fora)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import oc
     from jsonfix import loads

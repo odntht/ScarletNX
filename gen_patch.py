@@ -8,7 +8,7 @@
 # read (repair_diff.blocks_to_diff), and a ```diff block is the fallback.
 # Env: SNX_TEMPERATURA (the temperature of a local model, 0.2), SNX_GEN_RESPOSTA (a file with an answer, in place of
 # the model, for testa-pipeline.sh), SNX_GERADOR_LIMITE (the time limit of this generator in seconds, 900, 0 for none).
-import json, os, re, signal, subprocess, sys, urllib.request
+import json, os, re, signal, subprocess, sys
 
 # M149, M217: one time limit for the whole generator, all its calls and retries. On 2026-11-05 each call of qwen3.8
 # took more than 1 hour, and 3 calls took more than 3 hours with no patch. The limit is a BaseException, so the
@@ -452,18 +452,15 @@ else:
     elif not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
         _motivo = "sem memoria para o modelo local em 2 janelas"
     else:
-        req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=1800) as r:
-                _out = json.load(r)
+            _out = oc.pede_local(body, 1800)   # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
             text, _done = _out["message"]["content"], _out.get("done_reason")
             if not text.strip():
                 _motivo = "o modelo local deu uma resposta vazia"
         except (OSError, ValueError, KeyError) as e:
             _motivo = "o modelo local falhou (%s)" % str(e)[:100]
     if _motivo:
-        # M108, and the local model that fails (Fernando, 2026-11-04): the free opencode models, then Opus
+        # M108, and the local model that fails (Fernando, 2026-11-04): the free opencode models, then Sonnet and Opus
         # (oc.ask_fora). _call_again then asks the same model
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc
@@ -493,11 +490,8 @@ def _call_again(extra, messages=None):
     b = dict(body)
     b["messages"] = messages or [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
     (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
-    rq = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(b).encode(),
-                                {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(rq, timeout=1800) as r:
-            t = json.load(r)["message"]["content"]
+        t = __import__("oc").pede_local(b, 1800)["message"]["content"]   # through oc.py (plan part A, item 11)
         if t.strip():
             return t
     except (OSError, ValueError, KeyError) as e:

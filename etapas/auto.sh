@@ -197,6 +197,8 @@ etapa_auto() {
     # Fernando, 2026-10-30 (substitui a conferencia depois de 3 rodadas): a escala dos geradores. Nivel 1: qwen3.8, gpt-oss
 # e qwen3.6 locais (um modelo online gratis responde antes, auto.sh:204). Nivel 2: nemotron-3-ultra, kimi-k3 e qwen-3.8-max.
 # Nivel 3: o Claude Opus. Depois o ciclo recomeca. Uma rodada que muda a falha volta ao nivel 1
+# Desde 2026-11-15 (o plano da sessao automatica, decisao D1): nivel 1 os online, nivel 2 os locais, nivel 3 o Sonnet e
+# depois o Opus (geradores_do_nivel, lib/experimentos.sh)
     # Fernando, 2026-10-31: o revisor confere o plano e cada patch em toda rodada, no mesmo nivel dos geradores:
     # 1 um modelo local de outra familia, 2 os gratis do opencode, 3 o Claude Code (validate_step.py, SNX_NIVEL)
     VALIDA_OC=1
@@ -205,8 +207,8 @@ etapa_auto() {
     local gnomes="" gn
     for gn in $(geradores_do_nivel); do gnomes="${gnomes:+$gnomes, }${MODELOS_NOME[$((gn - 1))]}"; done
     case $NIVEL in
-    1) info "== nivel 1: $gnomes. Para um modelo acima de 9B, um modelo online gratis responde antes, um diferente para cada tentativa (online-usados.txt). O local so roda se nenhum responder ==" ;;
-    2) info "== nivel 2, a rodada de antes nao mudou a falha: $gnomes ==" ;;
+    1) info "== nivel 1: $gnomes ==" ;;
+    2) info "== nivel 2, a rodada de antes nao mudou a falha: $gnomes. Um modelo online gratis responde antes, um diferente para cada tentativa (online-usados.txt). O local so roda se nenhum responder ==" ;;
     3) info "== nivel 3, duas rodadas sem mudanca: $gnomes ==" ;;
     esac
     (
@@ -646,7 +648,7 @@ PY
         fi
         if [ "$(cat "$RUN/objetivo.txt")" = falha ]; then
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
-        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
         novo investigacao.json || { rel "PAROU: o investigador nao respondeu"; exit 1; }
         rel "5. investigacao: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]))" "$RUN/investigacao.json")"
         # 6. todos os diagnosticos cuja descricao cita a categoria, juntos
@@ -688,7 +690,7 @@ PY
         fi
         # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
-        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
         rel "5b. investigacao com os valores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
         # 6b: o que a investigacao ainda pede vira uma probe nova, escrita por um modelo gratis do opencode
         # (write_probe.py, opcao C do Fernando, 2026-10-30). Uma probe nova por rodada, e a medicao roda de novo com ela
@@ -711,7 +713,7 @@ PY
                     rel "6c. a probe $nova nao registrou nada na primeira run: ela sai da categoria $cat (probes/$nova.txt)"
                 fi
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
-        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
                 rel "5c. investigacao com os valores novos: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
             else
                 rel "6b. sem probe nova: $(printf '%s' "$nova" | cut -c1-200)"
@@ -734,7 +736,7 @@ PY
             if novo valores.txt; then
                 rel "6d. registradores em enderecos ($pcs): $(grep -c -E '^- (these listed addresses|the instruction at|registers before)' "$RUN/valores.txt") fatos do caminho"
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
-                AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-opus-5-5) AUTO_PICK=1 etapa_investigar
+                AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
                 rel "5d. investigacao com os registradores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
             else
                 rel "6d. a medicao com o gancho nao gravou valores (veja recompile-pcs.txt e medicao.log)"
@@ -824,8 +826,8 @@ PY
         # os geradores locais distintos que voltaram sem patch: com 3 e nenhum patch na rodada, o planejador revisa o
         # plano, e os geradores rodam de novo com o plano revisto, uma vez (rodadas-switch2/2026-11-06_202140/relatorio.md:18)
         local sem_patch="" replano=""
-        # os numeros da lista MODELOS: nivel 1 qwen3.8, gpt-oss, qwen3.6; nivel 2 kilo-free (kilo-auto), ovh-free
-        # Qwen3.5-397B e ovh-free gpt-oss-120b (2026-11-10); nivel 3 o Claude Code Opus 5.5
+        # os numeros da lista MODELOS: nivel 1 kilo-free (kilo-auto), ovh-free Qwen3.5-397B e ovh-free gpt-oss-120b;
+        # nivel 2 qwen3.8, gpt-oss, qwen3.6 (2026-11-15); nivel 3 o Claude Code, Sonnet e depois Opus
         local geradores
         geradores=$(geradores_do_nivel)
         # AUTO_PATCH=<diff> (Fernando, 2026-10-31): a rodada usa esse diff no lugar de um gerador, e segue da etapa 8. Para

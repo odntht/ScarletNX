@@ -184,14 +184,17 @@ rebase_alvo() {
                 printf '\nThe diff of the commit:\n'; cat "$one"
                 printf '\nThe file %s with the conflict markers ("<<<<<<< ours" is the main, ">>>>>>> theirs" is the commit):\n' "$f"
                 cat "$w/$f"; } > "$pr"
-            echo "== rebase: $nome, conflito em $f: o Opus resolve" >> "$log"
-            if ! limite 900 claude -p --model claude-opus-5-5 --setting-sources project < "$pr" > "$res" 2>> "$log" || [ ! -s "$res" ]; then
-                REBASE_PAROU="$nome ($f: o Opus nao respondeu)"; break 2
+            echo "== rebase: $nome, conflito em $f: o Claude resolve (Sonnet, depois Opus)" >> "$log"
+            # through oc.py (plan part A, item 9, 2026-11-15): Sonnet then Opus, the read tools in the worktree, the
+            # secret places closed, and a line in oc-chamadas.tsv. 1800 s: 900 s for each model
+            if ! SNX_ETAPA=rebase limite 1800 python3 -I "$HOME/snx-lab/logcls/oc.py" --ask-claude --tools Read,Grep,Glob \
+                    --cwd "$w" < "$pr" > "$res" 2>> "$log" || [ ! -s "$res" ]; then
+                REBASE_PAROU="$nome ($f: o Claude nao respondeu)"; break 2
             fi
-            if grep -qx 'NAO RESOLVE' "$res"; then REBASE_PAROU="$nome ($f: o Opus nao resolve o conflito)"; break 2; fi
+            if grep -qx 'NAO RESOLVE' "$res"; then REBASE_PAROU="$nome ($f: o Claude nao resolve o conflito)"; break 2; fi
             sed -e '1{/^```/d;}' -e '${/^```/d;}' "$res" > "$w/$f"
             if grep -qE '^(<<<<<<< |=======$|>>>>>>> )' "$w/$f"; then
-                REBASE_PAROU="$nome ($f: o Opus deixou marcas de conflito)"; break 2
+                REBASE_PAROU="$nome ($f: o Claude deixou marcas de conflito)"; break 2
             fi
             git -C "$w" add -- "$f"
         done

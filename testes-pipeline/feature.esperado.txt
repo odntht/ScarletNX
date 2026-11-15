@@ -43,7 +43,7 @@ saida: 0
 - jogos sem veredito: 1
 ## historico
 
-- DATA desenho: 2 passos (claude/claude-opus-5-5)
+- DATA desenho: 2 passos (claude/claude-sonnet-5-5)
 - DATA passo 1 feito (m5)
 - DATA passo 2 feito (m6)
 - DATA todos os 2 passos feitos: o jogo roda com a feature

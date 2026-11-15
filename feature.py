@@ -16,7 +16,7 @@
 #   passo ISSUE SRC              the next step, "N|FILE|SPEC|CHECK" (SPEC for gen_patch.py), nothing at the end
 #   prompt ISSUE N [ERRO]        the text of step N for gen_patch.py (SNX_PASSO), with the error of the last try
 #   marca ISSUE ok N MODEL | falhou N TEXT | lab N EXCEPTION | jogo VERDICT    one line in the history, and the state
-# Env: SNX_FEATURE_MODELO (claude/claude-opus-5-5), SNX_FEATURE_RESPOSTA (a file with a design, in place of the model,
+# Env: SNX_FEATURE_MODELO (claude/claude-sonnet-5-5: Sonnet, then Opus), SNX_FEATURE_RESPOSTA (a file with a design, in place of the model,
 # or a folder: then each model call reads the next file 1.txt, 2.txt, ... and a missing file is no answer).
 import datetime, json, os, re, subprocess, sys
 
@@ -29,7 +29,10 @@ MAX_JOGO = 2            # ends with no verdict of the game
 # parameters of tex_create and left the call at texture.c:1400 for a later step, and the feature stopped after 3 rounds
 # of "too few arguments" (2026-11-03). A reviewer with no context reads only the design and the code that it names
 REVISORES = ("implementation_readiness", "codebase_details", "design_critic")
-REVISOR_MODELO = "claude/claude-opus-5-5"
+# Sonnet, then Opus (oc.CLAUDE, the automatic-session plan, part A, 2026-11-15)
+REVISOR_MODELO = "claude (Sonnet, depois Opus)"
+# the default model of the design: oc.chat asks the named Claude model first, then the other one
+FEATURE_MODELO = os.environ.get("SNX_FEATURE_MODELO", "claude/claude-sonnet-5-5")
 REVISOR_DIR = os.path.expanduser("~/.claude/plugins/marketplaces/egm/agents")
 FIELD = re.compile(r"^- ([a-z][a-z ]*): (.*)$")
 STEP = re.compile(r"^STEP (\d+)\b.*$", re.M)
@@ -137,7 +140,7 @@ def ask(system, user):
     if os.environ.get("SNX_FEATURE_RESPOSTA"):
         return resposta_pronta() or ""
     import oc
-    return oc.chat(os.environ.get("SNX_FEATURE_MODELO", "claude/claude-opus-5-5"), system, user, timeout=1800)
+    return oc.chat(FEATURE_MODELO, system, user, timeout=1800)
 
 
 SYSTEM = """You design a change to ScarletNX, a recompiler and runtime for Switch games, in strict C99 (Clang only).
@@ -188,7 +191,7 @@ def review(issue, text, src, issue_md=None):
             # not name (the shaders, render.c and a test of the first #731 design)
             text, _ = oc.ask_claude(system + "\n\n" + user + "\n\nYou can read and search the source tree with your "
                                     "tools: look also at the code that the design does not name.",
-                                    [REVISOR_MODELO.split("/", 1)[1]], timeout=1800, tools="Read,Grep,Glob", cwd=src)
+                                    oc.CLAUDE, timeout=1800, tools="Read,Grep,Glob", cwd=src)
             if not text:
                 raise RuntimeError("no answer from %s" % REVISOR_MODELO)
             return name, text.strip()
@@ -269,7 +272,7 @@ def design(issue, cat, run, src):
     st = {"head": "# Feature #%s: %s" % (issue, f["title"]), "design": text, "history": (st or {}).get("history", []),
           "fields": {"categoria": cat, "estado": "passos", "passos feitos": "0", "falhas do passo": "0",
                      "jogos sem veredito": "0"}}
-    save(issue, st, "desenho: %d passos (%s)%s" % (len(steps(text)), os.environ.get("SNX_FEATURE_MODELO", "claude/claude-opus-5-5"),
+    save(issue, st, "desenho: %d passos (%s)%s" % (len(steps(text)), FEATURE_MODELO,
                                                    rev_note))
     print("%d passos" % len(steps(text)))
     return 0

@@ -6,13 +6,13 @@
 # analyses came from a rule, and the model (hermes3:8b) gave only NO_FAILURE, which a rule gives now. The menu still
 # offers each model
 # Fernando, 2026-10-30: cada etapa com IA mostra a mesma lista: os 7 modelos locais, os do opencode, OpenRouter, apinex,
-# kilo, ovh e google (os gratis deles) e o Claude Code Opus 5.5. Os modelos online recebem o texto inteiro, com o log e o
+# kilo, ovh e google (os gratis deles) e o Claude Code (Sonnet 5.5, depois Opus 5.5). Os modelos online recebem o texto inteiro, com o log e o
 # disassembly (SNX_FILTRA_JOGO=1 filtra). No modo automatico, AUTO_MODELO escolhe o modelo, ou o padrao da etapa
 MODELOS=(hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M huihui_ai/qwen3.5-abliterated:27b
     devstral-small-2:24b qwen3.6:35b-a3b-coding qwen3.8:27b gpt-oss:20b qwen3-coder:30b
     opencode/glm-5.3-flash-free opencode/deepseek-v4.1-flash-free opencode/nemotron-3.5-lightning-free
     openrouter/nvidia/nemotron-3-ultra-550b-a55b:free openrouter/thinkingmachines/inkling:free openrouter/openrouter/free
-    claude/claude-opus-5-5
+    claude/claude-sonnet-5-5
     apinex/free/kimi-k3 apinex/free/qwen-3.8-max apinex/free/gpt-6-luna apinex/free/glm-5.3 apinex/free/deepseek-v4.1-flash
     apinex/free/minimax-m3.1-flash moonmath-zro/deepseek-v4.1-flash
     kilo-free/kilo-auto/free ovh-free/Qwen3.5-397B-A17B ovh-free/gpt-oss-120b google/gemini-3.5-flash
@@ -22,7 +22,7 @@ MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (
     "opencode glm-5.3-flash (gratis, fora da maquina)" "opencode deepseek-v4.1-flash (gratis, fora da maquina)"
     "opencode nemotron-3.5-lightning (gratis, fora da maquina)" "OpenRouter nemotron-3-ultra-550b (gratis, fora da maquina)"
     "OpenRouter inkling (gratis, fora da maquina)" "OpenRouter free, o roteador escolhe (gratis, fora da maquina)"
-    "Claude Code claude-opus-5-5 (fora da maquina)"
+    "Claude Code Sonnet 5.5, depois Opus 5.5 (fora da maquina)"
     "apinex kimi-k3 (gratis, fora da maquina)" "apinex qwen-3.8-max (gratis, fora da maquina)"
     "apinex gpt-6-luna (gratis, fora da maquina)" "apinex glm-5.3 (gratis, fora da maquina)"
     "apinex deepseek-v4.1-flash (gratis, fora da maquina)" "apinex minimax-m3.1-flash (gratis, fora da maquina)"

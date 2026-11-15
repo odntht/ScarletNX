@@ -10,7 +10,7 @@
 # disassembly. Level 1 sends the same prompt to Ollama on this machine.
 # Prints "OK", "PROBLEMA: why" or "SEM PROVA: step", and writes RUN_DIR/valida-<step>.txt. Exit 0 for OK, 1 for PROBLEMA,
 # 2 when no model answered, 3 for SEM PROVA (a step of the prior art that only the game can prove, with SNX_DICAS).
-import hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
+import hashlib, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oc
@@ -246,11 +246,9 @@ def ask_local(prompt, model, timeout=None):
         mm.na_tela("Revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Opus" % model)
         text, who = oc.ask_fora(prompt)
         return (text.strip(), who) if text else (None, None)
-    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            text = json.load(r).get("message", {}).get("content", "").strip()
+        # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
+        text = oc.pede_local(body, timeout, "http://127.0.0.1:11434/api/chat").get("message", {}).get("content", "").strip()
     except (OSError, ValueError) as e:
         print("# %s: %s" % (model, e), file=sys.stderr)
         text = ""

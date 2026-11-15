@@ -13,9 +13,10 @@
 # the model is asked again with them (M124). Before, 7 entries of 2026-11-06 were discarded for that reason.
 # One run at a time: testes/.aplica-melhoria.lock (a round and option 8 can start it together).
 # The patch and the review: the order of the other steps (Fernando, 2026-11-06, oc.em_cascata). First the free online
-# models of opencode, then LOCAL, with only the text of the files. Opus is the last one, with its tools in the folder.
+# models of opencode, then LOCAL, with only the text of the files. Claude is the last one (Sonnet, then Opus, oc.CLAUDE),
+# with its tools in the folder.
 # Before 2026-11-06 only Opus answered (Fernando, 2026-11-04: "sempre o Opus").
-# A SKIP or a MOVE comes only from Opus: from the other models it is no answer, and the next model answers.
+# A SKIP or a MOVE comes only from Claude: from the other models it is no answer, and the next model answers.
 # Env: SNX_MELHORIA_PATCH (a diff file in place of the model),
 # SNX_MELHORIA_RESPOSTA (a file with the blocks of an answer, in place of the model).
 # Worker mode (melhorias-paralelo.sh, plan melhorias-3workers, 2026-11-13): SNX_MELHORIA_WORKER names the worker, and this
@@ -27,7 +28,6 @@
 import contextlib, fcntl, hashlib, os, re, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OPUS = "claude-opus-5-5"
 LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
 sys.path.insert(0, HERE)
 import arquiva_melhorias  # noqa: E402
@@ -380,17 +380,19 @@ def diff_of(e, files, erro=""):
              "ScarletNX trees and lab scripts that the pipeline uses: %s. Read them when the change needs their code, "
              "for example the functions under a probe patch, a log line that a script greps, or a command line." %
              ", ".join(TREES))
-    def opus_ok(t):   # a SKIP, a MOVE, a NEED or a DONE counts only from Opus (it can read the folder)
+    # a SKIP, a MOVE, a NEED or a DONE counts only from Claude: Sonnet has the same read tools as Opus (plan part A,
+    # item 3, 2026-11-15)
+    def claude_ok(t):
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             blocks_to_diff(t, files)
-    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=opus_ok,
+    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=claude_ok,
                               claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
-                              # M837: a new probe needs the tree, and only Opus reads it (M824 and M838: the free
+                              # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
                               # models wrote a corrupt patch on the first try)
                               so_claude=bool(antes) or any(not os.path.isfile(os.path.join(HERE, f)) for f in files),
                               dirs=TREES)
     if not text:
-        raise RuntimeError("no answer from opencode, %s or %s" % (LOCAL, OPUS))
+        raise RuntimeError("no answer from opencode, %s or Claude (%s)" % (LOCAL, ", ".join(oc.CLAUDE)))
     print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):
@@ -470,13 +472,13 @@ def review(e, files):
         again, _ = oc.ask_claude(q.replace("\0DIFF\0", diff()) + "\n\nAnother reviewer, with no tools, found this "
                                  "defect. Read the files and check it. If the defect is not real, and you find no other "
                                  "defect, the first line is OK:\n" + " ".join(text.split())[:2000],
-                                 [oc.OPUS], timeout=1200, tools="Read,Grep,Glob", cwd=HERE)
+                                 oc.CLAUDE, timeout=1200, tools="Read,Grep,Glob", cwd=HERE)   # Sonnet, then Opus
         again_first = (again or "").strip().split("\n")[0].strip().upper()
         if again_first.startswith("OK"):
-            print("# aplica_melhoria: o Opus conferiu e nao viu o defeito: %s" % first[:200], file=sys.stderr)
+            print("# aplica_melhoria: o Claude conferiu e nao viu o defeito: %s" % first[:200], file=sys.stderr)
             return None
         if again_first.startswith("PROBLEM"):
-            print("# aplica_melhoria: o Opus confirmou o defeito", file=sys.stderr)
+            print("# aplica_melhoria: o Claude confirmou o defeito", file=sys.stderr)
             text = again
         # no answer from Opus: the PROBLEM of the first reviewer stands
     first = text.strip().split("\n")[0].strip()
