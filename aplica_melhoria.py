@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# aplica_melhoria.py MELHORIAS_MD [--escolhe]: after melhorias.py, the pipeline implements one open entry by itself
+# aplica_melhoria.py MELHORIAS_MD [--escolhe] [--id N] [--categoria X] [--pula N,...]: after melhorias.py, the pipeline implements one open entry by itself
 # (Fernando, 2026-11-02: "deixa o script mesmo implementar as melhorias"). It takes the oldest open entry, asks a model
 # for a unified diff of the files that the entry names, applies it, checks the syntax, runs testa-pipeline.sh, and
 # commits only when every case passes. Otherwise it restores the files and counts the try in the entry: after 2 tries
@@ -31,6 +31,9 @@ OPUS = "claude-opus-5-5"
 LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
 sys.path.insert(0, HERE)
 import arquiva_melhorias  # noqa: E402
+# M1039: "aplica_melhoria.py --escolhe" took the option as the list and made the lock "--escolhe.lock" in the cwd
+if len(sys.argv) < 2 or sys.argv[1].startswith("-") or not os.path.isfile(sys.argv[1]):
+    sys.exit("uso: aplica_melhoria.py MELHORIAS_MD [--escolhe] [--id N] [--categoria X] [--pula N,...]")
 md = os.path.abspath(sys.argv[1])
 only_pick = "--escolhe" in sys.argv[2:]
 _ida = sys.argv.index("--id") if "--id" in sys.argv else -1
@@ -320,8 +323,8 @@ def diff_of(e, files, erro=""):
         return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
     if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
         t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
-        if t.strip().startswith(("SKIP:", "MOVE:", "NEED:")):
-            raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
+        if t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
+            raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need, "DONE:": Done}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
         return blocks_to_diff(t, files)
     import oc
     code = ""
@@ -345,7 +348,8 @@ def diff_of(e, files, erro=""):
               "below (the entry named the wrong file), answer only with one line: MOVE: path, path (at most 3 "
               "paths, relative to this folder). If the change needs a thing that this pipeline cannot give you (a "
               "tool, a build, a place to read or write, a step), answer only with one line: NEED: what the pipeline "
-              "must get so that a later try can make the change. Use SKIP only when the change is not worth it or "
+              "must get so that a later try can make the change. If the files already do what the entry asks, answer only "
+              "with one line: DONE: path:line, the code that does it. Use SKIP only when the change is not worth it or "
               "cannot be made at all. Never change a "
               "doc. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
               "DOC: path: what is now out of date")
@@ -376,8 +380,8 @@ def diff_of(e, files, erro=""):
              "ScarletNX trees and lab scripts that the pipeline uses: %s. Read them when the change needs their code, "
              "for example the functions under a probe patch, a log line that a script greps, or a command line." %
              ", ".join(TREES))
-    def opus_ok(t):   # a SKIP, a MOVE or a NEED counts only from Opus (it can read the folder)
-        if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:")):
+    def opus_ok(t):   # a SKIP, a MOVE, a NEED or a DONE counts only from Opus (it can read the folder)
+        if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             blocks_to_diff(t, files)
     text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=opus_ok,
                               claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
@@ -393,6 +397,8 @@ def diff_of(e, files, erro=""):
         raise Skip(" ".join(text.strip()[5:].split())[:200])
     if text.strip().startswith("MOVE:"):
         raise Move(text.strip()[5:].split("\n")[0])
+    if text.strip().startswith("DONE:"):
+        raise Done(" ".join(text.strip()[5:].split("\n")[0].split())[:300])
     if text.strip().startswith("NEED:"):
         raise Need(" ".join(text.strip()[5:].split("\n")[0].split())[:300])
     return blocks_to_diff(text, files)
@@ -410,6 +416,10 @@ assert falha_antes({}) == "" and falha_antes({"tentativas": "0"}) == ""
 
 class Skip(Exception):
     """The model found the entry too vague to change the files with no guess."""
+
+
+class Done(Exception):
+    """M1041: the code already does what the entry asks. The argument: the place (path:line) that does it."""
 
 
 class Need(Exception):
@@ -565,6 +575,12 @@ def checks(files):
     # the names of the cases that failed: a case that fails for each entry is a fault of the test, not of the entry
     # (2026-11-06: 6 entries failed on "1 de 34", and no line said which case)
     casos = re.findall(r"^FALHOU ([^:\s]+)", r.stdout, re.M)
+    # M1070: the port of one probe failed on the other probes that still do not apply, 2 times for each of 12 ports.
+    # The loop at the top of checks() applied each probe of the entry in its own tree, so that is its whole judge
+    so_portes = files and all(NEW_PROBE.fullmatch(f) and f.startswith("probes/switch2") for f in files)
+    if casos and set(casos) <= {"probes-switch2"} and so_portes:
+        print("aplica_melhoria: o caso probes-switch2 falha por outras probes. As desta entrada aplicam", flush=True)
+        return None
     # 2026-11-10: a base that moved broke the probes of probes/switch2, and that case undid M423 and M426, which do not
     # touch probes. Such a failure is not the entry's: the probes get their port (porta_probes.py), and the test runs again
     if casos and set(casos) <= {"probes-switch2"} and not any(f.startswith("probes/") for f in files):
@@ -807,6 +823,13 @@ def main():
     except Busy as ex:
         desfaz()
         print("aplica_melhoria: M%03d: %s, fica para outra passada" % (e["id"], ex))
+        return
+    except Done as ex:   # M1041: an old entry whose change is already in the code, with the place as its proof
+        desfaz()
+        with integra():
+            save(e["id"], "descartada", "pelo pipeline, o codigo ja faz o que ela pede: %s" % ex, e["ideia"])
+            commit_lista("melhorias: M%03d descartada, o codigo ja faz" % e["id"])
+        print("aplica_melhoria: M%03d: descartada, o codigo ja faz o que ela pede: %s" % (e["id"], ex))
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()

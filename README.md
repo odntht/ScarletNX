@@ -23,8 +23,8 @@ The second menu has the steps:
 
 1. Get the log.
 2. Summary: `scarletnx --scan-log` writes `scan.json` and `scan.md`.
-3. Analyst: 3 light models (hermes3:8b, qwen3.5 9b, qwen3.5 4B) classify the failure, and the majority wins. `analysis.json` keeps the votes.
-4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is claude-opus-5-5. Two critic models (qwen3.6 and Gemma4) flag the plan only when both find a contradiction with the log.
+3. Analyst: 3 light models (hermes3:8b, qwen3.5 9b, granite4:1b) classify the failure, and the majority wins. `analysis.json` keeps the votes.
+4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is claude-opus-5-5. Two critic models (qwen3.6 and Gemma4) flag the plan only when both find a contradiction with the log. Then the contradictions of both stay. When a local critic does not answer, an online model answers for it, a different model for each critic.
 5. Investigator: disassembles the functions of the frames (`tools/disasm.py`) and lists the conditions and the missing values (`investigacao.json`).
 6. Measure: applies a diagnostic patch from `probes/` in the test worktree, runs the game and writes the `probe:` lines to `valores.txt`. In the automatic mode, when the step-1 log already has `probe:` lines, they are the measure.
 7. Patch generator: a model writes `patch.diff` (`gen_patch.py`). `regras.py` then checks the diff against the hard rules of AGENTS.md (title ID, sleep, retry, SPDX, game data), with no model.
@@ -41,7 +41,7 @@ The second menu has the steps:
 ## The automatic mode (menu option 0)
 
 Option 0 asks the loop mode first: Normal (at most `SNX_MAX_RODADAS`, 10 rounds), until fixed (at most 50), or exploratory (no limit, Ctrl+C stops it: failure, then warnings, then fps, and each accepted patch becomes the next base). On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
-Each round writes its steps to `relatorio.md`. It waits for the heavy-job lock and for free memory (up to 2 minutes), and then goes on.
+Each round writes its steps to `relatorio.md`. It waits for free memory (up to 2 minutes), and then goes on. Since 2026-11-05 no heavy-job lock exists. Only a large local model waits, at the memory gate (`memoria_mac.py`).
 
 The models climb a ladder of levels (`SNX_NIVEL`): a round that does not change the failure moves up one level.
 

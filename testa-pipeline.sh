@@ -442,6 +442,19 @@ printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read t
     "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
     "  - prioridade: alta" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
+# M1041 (2026-11-15): um DONE do modelo descarta a entrada com o lugar do codigo que ja faz o que ela pede
+casos=$((casos + 1))
+rm -rf "$OUT/dn"; mkdir -p "$OUT/dn"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" > "$OUT/dn/MELHORIAS.md"
+printf 'DONE: plan.py:10, the check is there\n' > "$OUT/dn/resposta.txt"
+git -C "$HERE" worktree add -q --detach "$OUT/dn/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/dn/wt/"
+{   SNX_MELHORIA_RESPOSTA=$OUT/dn/resposta.txt python3 -I "$OUT/dn/wt/aplica_melhoria.py" "$OUT/dn/MELHORIAS.md" --id 900
+    grep -h '^- \*\*M900' "$OUT/dn"/MELHORIAS*.md; } > "$OUT/aplica-done.txt" 2>&1
+git -C "$HERE" worktree remove --force "$OUT/dn/wt"
+printf '%s\n' "aplica_melhoria: M900: descartada, o codigo ja faz o que ela pede: plan.py:10, the check is there" \
+    "- **M900**, descartada (pelo pipeline, o codigo ja faz o que ela pede: plan.py:10, the check is there): a ideia de teste" > "$OUT/aplica-done.esperado"
+compara aplica-done "$OUT/aplica-done.txt" "$OUT/aplica-done.esperado" || falhas=$((falhas + 1))
 # 2026-11-13 (Fernando): o decidir.py auto da a cada entrada a decidir a abordagem recomendada, sem pergunta
 casos=$((casos + 1))
 python3 -I "$HERE/decidir.py" --teste 2>&1 | grep -v "^# decidir " > "$OUT/decidir.txt"
