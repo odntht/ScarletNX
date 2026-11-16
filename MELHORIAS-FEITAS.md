@@ -4299,3 +4299,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M653:LICOES.md
   - categoria: Script
+- **M893**, feita (commit b98caea, pelo pipeline): o revisor recusou todos os 3 patches da rodada (deepseek-v4.1-flash-free, gpt-oss-120b, gpt-oss-120b, simples)
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:23
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:deepseek-v4.1-flash-free,gpt-oss-120b,gpt-oss-120b, simples
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:408`. The STRICT retry calls `ask_local(q + STRICT, model_ret)` with whatever model answered the first call. That model is not always local. `ask_local` falls back to `fora()` (lines 247-259 and 268-270) when the local model is missing, has no memory, or fails. `model_ret`)
