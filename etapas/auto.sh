@@ -661,7 +661,11 @@ PY
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
         novo investigacao.json || { rel "PAROU: o investigador nao respondeu"; exit 1; }
-        rel "5. investigacao: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]))" "$RUN/investigacao.json")"
+        rel "5. investigacao: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+        # faltam: nada (Fernando, 2026-11-16): a lista vazia pula a 5b e a 4b quando a etapa 6 nao grava um valores.txt novo
+        local nada5="" vsum5="" pula5b=""
+        python3 -I -c "import json,sys;sys.exit(1 if json.load(open(sys.argv[1])).get('values_needed') else 0)" "$RUN/investigacao.json" && nada5=1
+        vsum5=$(cksum < "$RUN/valores.txt" 2>/dev/null)
         # 6. todos os diagnosticos cuja descricao cita a categoria, juntos
         local i=0 pick=0 f probes=""
         for f in "$HERE"/probes/*.patch; do
@@ -701,9 +705,14 @@ PY
         fi
         vsum4=$(cksum < "$RUN/valores.txt" 2>/dev/null)   # os valores que a etapa 4 recebeu: a 6c e a 6d so contam se mudarem
         # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
+        if [ -n "$nada5" ] && [ "$vsum4" = "$vsum5" ]; then
+            pula5b=1
+            rel "5b. investigacao de antes: a etapa 5 nao pediu valores, e a etapa 6 nao gravou um valores.txt novo"
+        else
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
         rel "5b. investigacao com os valores: faltam: $(python3 -I -c "import json,sys;print(', '.join(json.load(open(sys.argv[1])).get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+        fi
         # 6b: o que a investigacao ainda pede vira uma probe nova, escrita por um modelo gratis do opencode
         # (write_probe.py, opcao C do Fernando, 2026-10-30). Uma probe nova por rodada, e a medicao roda de novo com ela
         # 2026-11-07: tambem quando o investigador nao pede nada, mas o "missing" do plano pede uma medicao. Em 29
@@ -759,6 +768,8 @@ PY
         # 4b: o plano de novo, com os valores: uma chamada que falhou na medicao vira lugar e evidencia
         if [ -n "$pre4" ] && [ -z "$vmud" ]; then
             rel "4b. plano de antes: a etapa 4 ja recebeu os valores, e a 6c e a 6d nao mudaram o valores.txt"
+        elif [ -n "$pula5b" ] && [ -z "$vmud" ]; then
+            rel "4b. plano de antes: a etapa 5 nao pediu valores, e a etapa 6, a 6c e a 6d nao gravaram um valores.txt novo"
         else
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
