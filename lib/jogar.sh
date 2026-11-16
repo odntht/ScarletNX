@@ -695,9 +695,14 @@ ios_vpn() {
     fi
     case $out in *"has Connected to yes"*) return 0 ;; esac
     # o pior Connect das 5 medicoes de 2026-10-30 levou 12 s: 6 s de espera e ate 10 s de checagem
-    out=$(UDID=$UDID limite 180 "$t" "tapif|$LDV|Connect|3;wait|6;has|$LDV|Connected to|10" 2>&1)
-    case $out in *"has Connected to yes"*) info "iPhone: o LocalDevVPN estava desligado, e o pipeline o ligou"; return 0 ;; esac
-    IOS_PAROU="o LocalDevVPN esta desligado no iPhone, e o toque em Connect nao o ligou. Ligue o LocalDevVPN e rode de novo"
+    local tentativas=1
+    while [ $tentativas -le 3 ]; do
+        out=$(UDID=$UDID limite 180 "$t" "tapif|$LDV|Connect|3;wait|6;has|$LDV|Connected to|10" 2>&1)
+        case $out in *"has Connected to yes"*) info "iPhone: o LocalDevVPN estava desligado, e o pipeline o ligou (tentativa $tentativas de 3)"; return 0 ;; esac
+        [ $tentativas -lt 3 ] && info "iPhone: o LocalDevVPN nao conectou na tentativa $tentativas, tentando de novo..."
+        tentativas=$((tentativas + 1))
+    done
+    IOS_PAROU="o LocalDevVPN esta desligado no iPhone, e o toque em Connect nao o ligou apos 3 tentativas. Ligue o LocalDevVPN e rode de novo"
     return 1
 }
 
