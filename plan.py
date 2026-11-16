@@ -1064,6 +1064,19 @@ for j, text in enumerate(plan.get("steps", [])):
             break
 if len(plan.get("hypothesis", "")) > 1200:
     problems.append("the hypothesis has %d characters: the model put the whole plan in it" % len(plan["hypothesis"]))
+    # 2026-11-10 (round 133304, 4r): the hypothesis had 2031 characters and the check failed again. When this is the only
+    # problem, ask one more time for a short hypothesis. Only the hypothesis changes
+    if len(problems) == 1:
+        user += "\n\nYour hypothesis has %d characters: give it in at most 600 characters, without the steps or the places" % len(plan["hypothesis"])
+        try:
+            _again = ask(0)
+        except Exception as e:  # no second answer: the plan stays, with the problem
+            print("no answer for a short hypothesis (%s)" % str(e)[:80], flush=True)
+            _again = {}
+        _hyp = _again.get("hypothesis") if isinstance(_again, dict) else None
+        if isinstance(_hyp, str) and 0 < len(_hyp) <= 1200:
+            plan["hypothesis"] = _hyp
+            problems.pop()
 # a place of a refuted plan, again, with no new fact: the evidence must have a line that the refuted plan did not cite
 for _d, _o in earlier:
     _old_ev = {_same(e) for e in _o.get("evidence", [])}
