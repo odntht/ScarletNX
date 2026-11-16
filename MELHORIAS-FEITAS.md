@@ -4336,3 +4336,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M626:README.md
   - categoria: Script
+- **M1117**, feita (commit 5094740, pelo pipeline): Ampliar o pipeline para que a M961 possa ser feita: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each step is a new Python process.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M961)
+  - arquivo: melhorias-todas.sh, memoria_mac.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M961 respondeu NEED: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each step is a new Python process. `memoria_mac.py` and `oc.py` have no way to tell that a previous wait gave up in the same run of `melhorias-todas`. With that id, `memoria_mac.espera
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M961 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M961
+  - prioridade: alta
+  - categoria: Script
