@@ -92,6 +92,7 @@ while :; do
     n=$((n + 1))
     det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log   # each step of the try, also stderr
     mkdir -p "${det%/*}"
+    diga "$n $pega: comeca (as etapas: $det)"
     caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$lista" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
     rc=$?
     linha=$(tail -1 "$det")
