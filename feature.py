@@ -309,7 +309,7 @@ def next_step(issue, src):
     print("%d|%s|%s|%s" % (s["n"], s["file"], spec, s.get("check", "compile")))
 
 
-def prompt(issue, n, erro):
+def prompt(issue, n, erro, wt=None):
     st = load(issue)
     sts = steps(st["design"])
     s = sts[n - 1]
@@ -321,6 +321,12 @@ def prompt(issue, n, erro):
     # #731 failed 3 rounds on "too few arguments" at a call in the same file (2026-11-03)
     out += ("\n\nIf this step changes the parameters of a function, also change each call of that function in this file,"
             " in the same step, so that the step compiles alone.")
+    # the file of the step as it is now, in the worktree of the feature (the caller passes it): with no code, the models
+    # gave 0 lines of diff for step 3 of #388, the test in tests/CMakeLists.txt (2026-11-10)
+    p = os.path.join(wt, s["file"]) if wt else ""
+    if p and os.path.isfile(p):
+        lines = open(p, encoding="utf-8", errors="replace").read().split("\n")[:3000]
+        out += "\n\nThe file of this step, as it is now:\n=== %s (%d lines)\n%s" % (s["file"], len(lines), "\n".join(lines))
     if erro:
         out += "\n\nThe last try of this step failed:\n%s\nWrite the step again, so that it does not fail." % erro
     print(out)
@@ -634,7 +640,7 @@ def main(a):
         next_step(a[1], a[2])
     elif cmd == "prompt":
         prompt(a[1], int(a[2]), open(a[3], encoding="utf-8", errors="replace").read().strip()
-               if len(a) > 3 and os.path.exists(a[3]) else "")
+               if len(a) > 3 and os.path.exists(a[3]) else "", a[4] if len(a) > 4 else None)
     elif cmd == "pendente":
         print(pendente(a[1]))
     elif cmd == "marca":
