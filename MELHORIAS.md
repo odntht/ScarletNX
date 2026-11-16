@@ -3667,17 +3667,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
-- **M435**, aberta: A janela da opcao 10 (Melhorias) deve mostrar a entrada e a etapa de agora, e nao ficar muda ate o fim de cada entrada
-  - data: 2026-11-07
-  - rodada: nenhuma (pedido do Fernando, 01:15)
-  - arquivo: melhorias-todas.sh, aplica_melhoria.py
-  - evidencia: a passada das 01:09 escreveu "esperando: outra sessao tem mudancas sem commit" as 01:10 e mais nada ate 01:15. O aplica_melhoria.py ja rodava a primeira entrada (o opencode/glm-5.3-flash-free respondia), mas a janela so escreve a linha "N Mxxx: resultado" no fim. O Fernando achou que ela estava travada.
-  - mudanca: Antes de cada entrada, escrever o numero, o titulo e a categoria, e "entrada N de M". Depois escrever uma linha com a hora em cada etapa do aplica_melhoria.py: o modelo que responde (opencode, local ou Opus) e a tentativa, o patch aplicado ou recusado, a sintaxe, o testa-pipeline.sh e o commit. Cada linha diz o tempo da etapa e o tempo previsto, como o painel de etapas/auto.sh. Escrever tambem quando a espera de espera_outros acaba.
-  - origem: sessao nukualofa (Claude Code), pedido do Fernando
-  - chave: sessao:melhorias-progresso
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) melhorias-todas.sh: antes do caffeinate de cada entrada, uma linha diga "$n $pega: comeca (as etapas: $det)". Hoje a janela so escreve no fim da entrada
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry mixes several changes, and one part is stale. `espera_outros` no longer exists, because me
 - **M541**, aberta: o titulo da janela do Terminal deve dizer o que roda agora em todas as opcoes e etapas, como ja faz a rodada automatica do SW2 iOS
   - data: 2026-11-07
   - rodada: nenhuma (pedido do Fernando, 10:10, sessao Claude Code, seattle)
@@ -3761,3 +3750,12 @@ sai na proxima vez que ele marca uma.
   - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, codigo_ios_abi: gravar um pushed-from.txt so depois que o push-game-ios.sh deu certo, e mandar o codigo de novo quando ele falta ou tem outro ABI. Hoje o built-from.txt sai na recompilacao, e um push que falhou nao se repete
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já com
+- **M1124**, aberta: a documentacao ficou desatualizada: the header comment says "The lines of each run" and does not list the new "comeca" line before each entry.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M435)
+  - arquivo: melhorias-todas.sh
+  - evidencia: commit fd5af6b, da M435
+  - mudanca: the header comment says "The lines of each run" and does not list the new "comeca" line before each entry.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M435:melhorias-todas.sh
+  - categoria: Script
