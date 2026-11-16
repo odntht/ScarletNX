@@ -1875,15 +1875,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o devicectl não responde, o pré-voo deve gravar o estado do apa
   - categoria: Script
-- **M914**, aberta: Quando o iPhone está fora de alcance, a rodada noturna deve passar para outra plataforma disponível, como o Mac, em vez de gastar a noite em rodadas do iPhone que param no primeiro segundo.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_231028 (?)
-  - arquivo: noite.sh
-  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
-  - mudanca: Ao receber um PAROU do pré-voo do iPhone, marcar a plataforma como indisponível por um tempo, por exemplo 30 min, e escolher na fila a próxima rodada de outra plataforma. Voltar ao iPhone só quando o pré-voo responder de novo.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:quando o iphone está fora de alcance, a rodada noturna deve passar par
-  - categoria: iOS
 - **M915**, aberta: Detectar um diff cortado no meio (resposta que parou no limite de saída) logo depois do gerador e pedir ao mesmo modelo a continuação ou a resposta inteira de novo, em vez de mandar ao revisor 7v um patch que não compila.
   - data: 2026-11-12
   - rodada: 2026-11-12_223205 (macos)
@@ -3346,4 +3337,13 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1093
   - prioridade: alta
+  - categoria: Script
+- **M1136**, aberta: a documentacao ficou desatualizada: it says the loop runs only one ALVO. It does not yet say that an iPhone loop goes to macos for 30 min after a pre-flight PAROU.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M914)
+  - arquivo: noite.sh header comment
+  - evidencia: commit 877ed67, da M914
+  - mudanca: it says the loop runs only one ALVO. It does not yet say that an iPhone loop goes to macos for 30 min after a pre-flight PAROU.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M914:noite.sh header comment
   - categoria: Script

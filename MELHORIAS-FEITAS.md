@@ -4875,3 +4875,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/jogar.sh:716. O laço `for esp in 30 60 120 ""` roda 4 vezes, não "até 3". O `""` no fim acrescenta uma quarta chamada ao devicectl. Com a falha total, o relatório grava "(4 tentativa(s))". Isso contradiz o pedido ("até 3 vezes") e o comentário da linha 712. O self-test não vê isso, porq)
   - decisao: Corrigir o laço para percorrer apenas 30, 60, 120 segundos, removendo o elemento vazio, garantindo no máximo 3 tentativas; risco baixo, custo de código pequeno.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh` (as changed in `confere_iphone`, the `info "Conferencia do iPhone: ..."` calls inside the retry loop): the new messages are captured as a failure report. I found this by reading the caller. It is not the defect the other reviewer reported. - **Cause:** `etapas/auto.sh:236` ru)
+- **M914**, feita (commit 877ed67, pelo pipeline): Quando o iPhone está fora de alcance, a rodada noturna deve passar para outra plataforma disponível, como o Mac, em vez de gastar a noite em rodadas do iPhone que param no primeiro segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Ao receber um PAROU do pré-voo do iPhone, marcar a plataforma como indisponível por um tempo, por exemplo 30 min, e escolher na fila a próxima rodada de outra plataforma. Voltar ao iPhone só quando o pré-voo responder de novo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o iphone está fora de alcance, a rodada noturna deve passar par
+  - categoria: iOS
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **night.sh**, line where the iPhone‑unavailable branch is added (the `if [ "$alvo" = iphone ] && [ "$(date +%s)" -lt "$ios_ate" ]; then` block). The code sets `lk=lock` (the macOS lock) while the iPhone lock (`lock-ios`) may still exist. When the iPhone becomes reachable again the stale `lo)
+  - decisao: Corrija night.sh para usar lock‑ios separado e liberar lk somente após validar que o iPhone está novamente acessível, evitando bloqueio mútuo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:92-97` never switches platform, so it does nothing for the entry's main goal. The goal is to move to another available platform when the iPhone is out of range. - `alvo`, `script`, `lk` and `vars` are set once, at lines 16-29. Nothing in the loop changes them. - The new branch onl)
