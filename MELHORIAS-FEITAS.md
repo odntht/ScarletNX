@@ -4766,3 +4766,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `, M1130 aberta)
   - decisao: Implementar no script a inclusão do conteúdo atual de tests/CMakeLists.txt no prompt antes de chamar o modelo; custo baixo, risco de regressão mínimo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 321 reads the target file from `os.getcwd()`, not from the worktree that the caller passes. So it reads the wrong file or none. - **Caller:** `lib/experimentos.sh:284` runs `python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" "$FEATWT"`. `$FEATWT` is)
+- **M1131**, feita (commit 7cc99b4, pelo pipeline): a documentacao ficou desatualizada: the header line "prompt ISSUE N [ERRO]" does not show the new optional argument WT (the feature worktree)
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M693)
+  - arquivo: feature.py
+  - evidencia: commit 6a5f761, da M693
+  - mudanca: the header line "prompt ISSUE N [ERRO]" does not show the new optional argument WT (the feature worktree)
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M693:feature.py
+  - categoria: Script
