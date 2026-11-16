@@ -4281,3 +4281,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: regra lab
   - chave: lab:parou: o revisor recusou o plano revisto (NvN)
   - categoria: Script
+- **M750**, feita (commit a3323e5, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: 8t. gpt-oss: nota: o teste novo usa um nome novo do patch e nao compila sem ele
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: check_compile.py
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17 | rodadas/2026-11-15_221442/relatorio.md:17 | rodadas/2026-11-15_231353/relatorio.md:20 | rodadas/2026-11-16_002504/relatorio.md:17
+  - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
+  - origem: regra lab
+  - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
+  - categoria: Script
