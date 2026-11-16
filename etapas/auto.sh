@@ -772,7 +772,12 @@ PY
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
                 rel "4v2. revisor nivel $NIVEL, plano: $v"
                 case $v in OK*) ;; *) plano_obj=$(printf '%s' "${v:-sem resposta do revisor}" | cut -c1-120) ;; esac
-                case $v in PROBLEMA*) rel "PAROU: o revisor recusou o plano revisto (4v2)"; exit 1 ;; esac ;;
+                case $v in PROBLEMA*)
+                    if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                        rel "PROXIMA: o revisor recusou o plano revisto (4v2). A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                    fi
+                    rel "PAROU: o revisor recusou o plano revisto (4v2)"; exit 1 ;;
+                esac ;;
             esac
             # M227: um SEM PROVA que duvida que um objeto do runtime exista. validate_step.py procurou os nomes em src/
             # (valida-plan-busca.txt). Um nome que existe: o planejador revisa com a busca (4c). Nenhum existe: os
