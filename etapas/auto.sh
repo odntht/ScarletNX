@@ -658,6 +658,9 @@ PY
             rel "PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
         fi
         if [ "$(cat "$RUN/objetivo.txt")" = falha ]; then
+        # as condicoes que as tentativas de antes com a mesma falha nao mediram (diario_junta): o investigador nao as pede
+        # de novo. Em um arquivo a parte: o fatos.txt so tem fatos medidos, e o investigate.py descarta o que ele cobre
+        grep -h '^- nao medido: ' "$RUN/tentativas.txt" 2>/dev/null | tail -5 > "$RUN/nao-medido.txt"
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
         novo investigacao.json || { rel "PAROU: o investigador nao respondeu"; exit 1; }

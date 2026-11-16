@@ -220,6 +220,16 @@ user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
                                 disasm))
 
 
+# the conditions that earlier tries with this failure could not measure (nao-medido.txt, etapas/auto.sh): not facts, so
+# they stay out of fatos.txt and its filter below. The model must not ask for them again
+npath = os.path.join(run, "nao-medido.txt")
+unmeasured = open(npath, encoding="utf-8", errors="replace").read().strip() if os.path.exists(npath) else ""
+if unmeasured:
+    SYSTEM += ("\n- Earlier tries with this failure could not measure the values listed as \"nao medido\". "
+               "Do not list them in values_needed again.")
+    user += "\n\nNot measured in earlier tries (do not ask for these again):\n" + unmeasured
+
+
 def ask(schema, temperature=0):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python3 -I (etapas/investigar.sh): no script folder
     schema = schema and not __import__("oc").remoto(model)   # Claude Code takes no schema

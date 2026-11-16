@@ -423,7 +423,7 @@ diario_herda() {
     stat -f %z "$RUN/tentativas.txt" 2>/dev/null > "$RUN/.herdado" || echo 0 > "$RUN/.herdado"
 }
 diario_junta() {
-    local d h
+    local d h nm_motivo nm_valores
     [ -s "$RUN/.diario" ] && [ -s "$RUN/tentativas.txt" ] || return 0
     d=$(cat "$RUN/.diario"); h=$(cat "$RUN/.herdado" 2>/dev/null || echo 0)
     mkdir -p "$(dirname "$d")"
@@ -444,6 +444,20 @@ diario_junta() {
           printf -- '- objecao aberta do 4v ao plano da rodada %s, que o patch em %s nao resolveu: %s\n' "$(basename "$RUN")" \
               "$(awk '/^\+\+\+ b\//{f=substr($0,7)} /^@@/{split($3,a,",");printf "%s:%s ",f,substr(a[1],2)}' "$RUN/patch.diff")" \
               "$(tr '\n' ' ' < "$RUN/valida-plan.txt")"
+      fi
+      # as condicoes que a medicao desta rodada nao mediu (a etapa 6 ou a 6c sem valores): a rodada seguinte com a mesma
+      # falha nao as pede de novo (etapas/auto.sh as leva ao investigador, em nao-medido.txt, fora do fatos.txt)
+      if [ -s "$RUN/investigacao.json" ]; then
+          nm_motivo=$(grep -m1 -E '^- [0-9:]+ (PAROU: a medicao nao gravou|6\. a medicao nao gravou)' "$RUN/relatorio.md" 2>/dev/null |
+              sed -E 's/^- [0-9:]+ //' | cut -c1-120)
+          if [ -z "$nm_motivo" ] && grep -q '6b\. probe nova' "$RUN/relatorio.md" 2>/dev/null &&
+              ! grep -q '6c\. medicao com' "$RUN/relatorio.md" 2>/dev/null; then
+              nm_motivo="6c sem valores"
+          fi
+          nm_valores=$(python3 -I -c "import json,sys;print(' | '.join(str(v) for v in json.load(open(sys.argv[1])).get('values_needed',[])))" "$RUN/investigacao.json" 2>/dev/null)
+          if [ -n "$nm_motivo" ] && [ -n "$nm_valores" ]; then
+              printf -- '- nao medido: %s (motivo: %s)\n' "$nm_valores" "$nm_motivo"
+          fi
       fi
       # guardar resumo curto da resposta dos geradores que não produziram patch
       if [ ! -s "$RUN/patch.diff" ] && [ -s "$RUN/patch-reply.md" ]; then
