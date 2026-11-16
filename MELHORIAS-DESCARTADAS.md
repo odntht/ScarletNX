@@ -3298,3 +3298,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:noite-qwen38-local-128k
   - categoria: Script
   - decisao: Ajustar SNX_LOCAL_PRIMEIRO=1, aumentar num_ctx para 65536/131072, definir OLLAMA_KV_CACHE_TYPE=q8_0 e FLASH_ATTENTION=1, medir pico; baixo risco e custo.
+- **M1120**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for Ghidra 12.1.4 and JDK 21 to be installed on the machine, and the global rule says Fernando must approve any install first. A patch to aplica_melhoria.py or oc.py cannot install them): Ampliar o pipeline para que a M978 possa ser feita: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `analyzeHeadless` on the game bina
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M978)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M978 respondeu NEED: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `analyzeHeadless` on the game binary and read the decompiled C of a named function (for example StandardAllocator::Initialize). With that, investigate.py can pass the decompiled text t
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M978 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M978
+  - prioridade: alta
+  - categoria: Script

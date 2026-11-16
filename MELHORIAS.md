@@ -11,15 +11,6 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
-- **M966**, aberta: o check_compile.py da falso erro quando a base muda muito, porque usa os headers gerados (ui.h, a64_decode.h, snx_settings.h) da build velha da arvore de teste
-  - data: 2026-11-13
-  - rodada: sessao Claude Code singapore, base nova 2d5ec80b5 (main de 11-13) na wt-test-ios, que tinha a build da base de 11-07
-  - arquivo: check_compile.py (a escolha de src e das flags), lib/historico.sh:616
-  - evidencia: 'UI_MENU_ENTRIES_LOAD_GBA_MULTI_BOOT_ROM undeclared' e 'a64_decode.h file not found' em rodadas-ios/base-instalada.txt de 05:21 e 05:24. Uma build inteira da wt-test-ios (ninja) resolveu
-  - mudanca: antes da checagem, gerar os headers da arvore de teste (os alvos CUSTOM_COMMAND .h e .inc do ninja), ou pular a checagem quando a build da arvore e de outro commit que a base
-  - categoria: Script
-  - prioridade: media
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `check_compile.py:19-21` ignora o caso que a entrada pede e pula a checagem em casos em que ela rodava antes. **Ele compara o commit errado.** Os headers gerados vêm do `build/macos` de `src` (a wt-main). Quem diz de qual commit essa build é o `build/macos/.base-main`, que o `base_main.sh:2)
 - **M887**, aberta: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
   - data: 2026-11-12
   - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
@@ -3032,16 +3023,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
   - categoria: Script
   - decisao: Automatizar o review_patch.py para inserir objeções, diff e validar respostas por linha; custo de desenvolvimento moderado, risco baixo de regressão.
-- **M978**, aberta: o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
-  - data: 2026-11-13
-  - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
-  - arquivo: investigate.py, tools/disasm.py
-  - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
-  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
-  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
-  - chave: sessao:investigador-ghidra-decompilado
-  - categoria: Script
-  - decisao: Instalar Ghidra 12.1.4 e JDK 21, rodar decompilação headless e validar StandardAllocator::Initialize; custo moderado de configuração, risco baixo após aprovação do Fernando.
 - **M1001**, aberta: testar FSR 1 e MetalFX spatial no present do iPhone, para ver se um deles da ganho real de FPS ou de memoria
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, ideia futura apos ler o Apex Neural Rendering)
@@ -3659,17 +3640,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
-- **M1116**, aberta: Um passo de feature que so cria ou muda um header passa na checagem sem compilar o header: o build so compila os .c que o incluem
-  - data: 2026-11-16
-  - rodada: 2026-11-16_065004 (macos)
-  - arquivo: lib/experimentos.sh
-  - evidencia: features/estado/388.md:143 (passo 2 PASSOU com 1345 arquivos compilados, mas time_map.h usava i64 e u64 de cpu.h e nenhum .c o incluia; o passo 3 parou 14 vezes na noite de 2026-11-15 com 'unknown type name i64')
-  - mudanca: Em lib/experimentos.sh, na checagem do passo: para cada .h novo ou mudado no diff do passo, rodar 'clang -std=c99 -fsyntax-only -Isrc -Itests' num .c de uma linha que inclui o header. Uma falha conta como build que falhou, com o erro para o gerador
-  - origem: Claude (sessao raleigh, 2026-11-16)
-  - chave: pipeline:passo-header-sem-compilar
-  - prioridade: alta
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:345. A header that includes a build-generated header or needs the real compile flags fails this check, and the failure is reported as a build failure of the step. - **What the change does:** it compiles the header in `$FEATWT` with only `-Isrc -Itests`. `lib/config.sh:63)
-  - decisao: Compilar o header com as flags completas do projeto em vez de apenas -Isrc -Itests, garantindo que headers gerados sejam encontrados; risco moderado, custo de configuração maior.
 - **M1118**, aberta: rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0 (parte 1 de 2 da M977)
   - data: 2026-11-13
   - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
@@ -3692,3 +3662,43 @@ sai na proxima vez que ele marca uma.
   - mudanca: definir OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1 nas chamadas ao Ollama, com reinicio do servico para aplicar as configuracoes de cache e atencao. (a mudanca toda da M977: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.)
   - parte: 2 de 2, junto com M1118
   - chave: sessao:noite-qwen38-local-128k:parte2
+- **M966**, aberta: o check_compile.py da falso erro quando a base muda muito, porque usa os headers gerados (ui.h, a64_decode.h, snx_settings.h) da build velha da arvore de teste
+  - data: 2026-11-13
+  - rodada: sessao Claude Code singapore, base nova 2d5ec80b5 (main de 11-13) na wt-test-ios, que tinha a build da base de 11-07
+  - arquivo: check_compile.py (a escolha de src e das flags), lib/historico.sh:616
+  - evidencia: 'UI_MENU_ENTRIES_LOAD_GBA_MULTI_BOOT_ROM undeclared' e 'a64_decode.h file not found' em rodadas-ios/base-instalada.txt de 05:21 e 05:24. Uma build inteira da wt-test-ios (ninja) resolveu
+  - mudanca: antes da checagem, gerar os headers da arvore de teste (os alvos CUSTOM_COMMAND .h e .inc do ninja), ou pular a checagem quando a build da arvore e de outro commit que a base
+  - categoria: Script
+  - prioridade: media
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `check_compile.py:32` reads `build/macos/.base-main` from `src`, but only `atualiza_main` writes that file, and only in `wt-main` (`base_main.sh:29`). For any other `SRC` the file does not exist. - **Other bases.** `atualiza_branch` writes `.base-<branch>` with a 9-character hash (`base_mai)
+  - decisao: Atualizar check_compile.py para, se .base‑<branch> não existir, invocar ninja e gerar os headers antes da checagem.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: check_compile.py lines 13-16: the change looks for the marker and runs ninja in the wrong place, so it does nothing for the entry. - **Wrong marker path:** `base_main.sh:25,29,83,87,136,140` writes the marker at `$w/build/macos/.base-<branch>`, not at `$wt/.base-<branch>`. The marker holds)
+- **M1116**, aberta: Um passo de feature que so cria ou muda um header passa na checagem sem compilar o header: o build so compila os .c que o incluem
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: lib/experimentos.sh
+  - evidencia: features/estado/388.md:143 (passo 2 PASSOU com 1345 arquivos compilados, mas time_map.h usava i64 e u64 de cpu.h e nenhum .c o incluia; o passo 3 parou 14 vezes na noite de 2026-11-15 com 'unknown type name i64')
+  - mudanca: Em lib/experimentos.sh, na checagem do passo: para cada .h novo ou mudado no diff do passo, rodar 'clang -std=c99 -fsyntax-only -Isrc -Itests' num .c de uma linha que inclui o header. Uma falha conta como build que falhou, com o erro para o gerador
+  - origem: Claude (sessao raleigh, 2026-11-16)
+  - chave: pipeline:passo-header-sem-compilar
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:345. A header that includes a build-generated header or needs the real compile flags fails this check, and the failure is reported as a build failure of the step. - **What the change does:** it compiles the header in `$FEATWT` with only `-Isrc -Itests`. `lib/config.sh:63)
+  - decisao antes: Compilar o header com as flags completas do projeto em vez de apenas -Isrc -Itests, garantindo que headers gerados sejam encontrados; risco moderado, custo de configuração maior.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co
+  - decisao: Modificar o script para obter flags específicas de cada header pesquisando a entrada correta em compile_commands.json, ao invés da primeira .c; risco baixo, esforço moderado.
+- **M978**, aberta: o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
+  - data: 2026-11-13
+  - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
+  - arquivo: investigate.py, tools/disasm.py
+  - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
+  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
+  - chave: sessao:investigador-ghidra-decompilado
+  - categoria: Script
+  - decisao antes: Instalar Ghidra 12.1.4 e JDK 21, rodar decompilação headless e validar StandardAllocator::Initialize; custo moderado de configuração, risco baixo após aprovação do Fernando.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
+  - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
