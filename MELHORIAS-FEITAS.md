@@ -4797,3 +4797,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a etapa Nb deve abortar cedo quando o diff da probe não aplica na base
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `write_probe.py` line 286. O novo `git apply --check --recount` não tem o fallback `-C1`, então a etapa 6b passa a abortar diffs que antes eram aceitos. - **Comportamento removido.** `checks()` (linhas 232 e 243) e o passo que salva a probe (linha 295) aplicam o diff com `-C1` quando a apli)
+- **M710**, feita (commit 0339aea, pelo pipeline): Após o revisor 4v dar SEM PROVA, o pipeline deve exigir um plano revisto (4c) que passe de novo pela checagem e pela revisão antes de chamar os geradores, pois aqui 7 geradores rodaram sobre um plano cuja premissa central foi contestada.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_213025 (macos)
+  - arquivo: etapas/auto.sh, validate_step.py (antes: plan.py)
+  - evidencia: rodadas/2026-11-10_213025/relatorio.md:19
+  - mudanca: Em plan.py, quando o 4v retornar SEM PROVA, tratar essa resposta como bloqueante e disparar uma revisão do plano (4c) que responda à objeção antes da etapa dos geradores, reapresentando o plano revisado ao 4v.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:após o revisor Nv dar sem prova, o pipeline deve exigir um plano revis
+  - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: expected an indented block (plan.py, line 810))
