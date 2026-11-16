@@ -216,13 +216,22 @@ else:
             "writes the C dispatcher and the <Interface>_register macro of each interface. These generated files are not "
             "in the tree. Do not ask the patch to include them or to regenerate them. The .swipc files are the inputs of "
             "the generator. A patch can change a .swipc file, and that change belongs in the diff.")
+    # the numbered steps of the plan, for the reviewer to check which ones the diff covers
+    steps_list = plan.get("steps") or []
+    steps_text = ""
+    if steps_list:
+        steps_text = "\n\nPlan steps (numbered):\n" + "\n".join("%d. %s" % (i + 1, s) for i, s in enumerate(steps_list))
+    step_check = ("\n\nFor each numbered step above, say if the diff covers it (FEITO) or if it is absent (AUSENTE). "
+                  "Refuse with PROBLEM: when a mandatory step that modifies code is AUSENTE. A step is mandatory when "
+                  "it changes a file, a function or a value. Do not refuse for steps that only add measures or logs.%s"
+                  % steps_text)
     question = ("Another model wrote this patch for ScarletNX, a C99 runtime for Switch games, from the plan below.\n\n"
                 "Goal: %s\n\nFacts that measures proved:\n%s\n\nThe plan:\n%s\n\nThe patch:\n%s\n\nThe runtime code "
                 "around the places:\n%s\n\nCheck the patch. %s a change that real "
                 "hardware would also make? Does it break other callers? Answer OK, or PROBLEM: and one to three sentences "
-                "that say what is wrong and what the patch must do instead.%s%s" % (goal, facts or "none", plan_text,
-                                                                                    diff, code or "none", follow, obj,
-                                                                                    UNPROVEN))
+                "that say what is wrong and what the patch must do instead.%s%s%s" % (goal, facts or "none", plan_text,
+                                                                                      diff, code or "none", follow, obj,
+                                                                                      step_check, UNPROVEN))
 
 
 # online-usados.txt: the online models that wrote a plan or a patch in this round (gen_patch.py writes it to the run
