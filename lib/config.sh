@@ -175,10 +175,11 @@ jogo_curto() {
     done
     printf '%s\n' "$(printf '%s' "${2:-$1}" | cut -c1-24)"
 }
-# titulo: o cabecalho de uma etapa na tela. "Etapa 8: testador (...)" tambem vai ao titulo da janela, sem o parenteses
+# titulo: o cabecalho de uma etapa na tela. Todo cabecalho tambem vai ao titulo da janela, sem o parenteses. So o do menu
+# ("ScarletNX Etapas") fica de fora: o titulo_janela ja o usa como base, e ele sairia duas vezes
 titulo() {
     printf '\n%s== %s ==%s\n' "$B" "$*" "$N"
-    case $* in Etapa*) titulo_janela "${*%% (*}" ;; esac
+    case $* in "ScarletNX Etapas") ;; *) titulo_janela "${*%% (*}" ;; esac
 }
 
 # No modo automatico (AUTO=1, opcao 0 do menu) as perguntas se respondem sozinhas:

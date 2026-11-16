@@ -102,6 +102,7 @@ etapa_pr() {
         ghx pr diff "$pr" -R scarletnx/ScarletNX > "$RUN/patch.diff" && [ -s "$RUN/patch.diff" ] ||
         { echo "o gh nao deu o PR ou o diff dele" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
     titulo "PR #$pr: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUN/pr.json")"
+    TITULO_RODADA="PR #$pr"; titulo_janela
     if [ "$TARGET" = mini ]; then pr_mini "$pr" "$(git -C "$SRC" rev-parse HEAD)"; return 0; fi
     base_run "$RUN" || { cp "$RUN/base-falhou.txt" "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
     # o veredito de um PR: a falha da base, ou nenhuma falha nova (veredito.py com obj falha)

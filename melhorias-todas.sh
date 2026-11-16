@@ -27,6 +27,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 export SNX_MELHORIAS_RUN=$$
 log=$HERE/melhorias-todas.log
 diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
+# titulo_mel TEXTO: o titulo da janela do Terminal, com o caminho do menu (SNX_TITULO) e a entrada que roda (este script nao le lib/config.sh)
+titulo_mel() { { printf '\033]0;%s\007' "${SNX_TITULO:-Melhorias} · $1" > /dev/tty; } 2>/dev/null || :; }
 max=0 ids=() cat=() lista=$HERE/MELHORIAS.md
 uso() { echo "uso: melhorias-todas.sh [--categoria X] [--lista PATH] [N | MNNN...]"; exit 2; }
 while :; do
@@ -93,6 +95,8 @@ while :; do
     det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log   # each step of the try, also stderr
     mkdir -p "${det%/*}"
     diga "$n $pega: comeca (as etapas: $det)"
+    # o "de N" so entra quando ha um limite pedido: sem limite, max e 0 e o titulo diria "de 0"
+    if [ "$max" -gt 0 ]; then titulo_mel "${pega%% *} · $n de $max"; else titulo_mel "${pega%% *} · $n"; fi
     caffeinate -ims python3 -I "$HERE/aplica_melhoria.py" "$lista" ${extra[@]+"${extra[@]}"} >"$det" 2>&1
     rc=$?
     linha=$(tail -1 "$det")
