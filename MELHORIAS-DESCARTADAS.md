@@ -3145,3 +3145,31 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - parte: 2 de 2, junto com M1118
   - chave: sessao:noite-qwen38-local-128k:parte2
   - tentativas: 1 (a ultima: o modelo precisa de: the Ollama env vars (OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0) are already set at every `ollama serve` start , M1122 aberta)
+- **M965**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: the saved probe is not in the format the probe machinery reads, so it measures nothing. It is also left in the base. The defect is in `etapas/auto.sh:1317-1321`. 1. **Wrong log format.** The probe loader at `etapas/auto.sh:667-686` and `write_probe.py:44,218` use only lines that start with, antes: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt): A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: quando o log_patch_facts.py da saida (etapa 9f), nao chamar commit_patch.py. Guardar o patch em probes/ e escrever isso no relatorio. A M833 so transforma o patch em fato, e a etapa 10 ainda commita um patch que so poe linhas de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: test
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the saved probe is not in the format the probe machinery reads, so it measures nothing. It is also left in the base. The defect is in `etapas/auto.sh:1317-1321`. 1. **Wrong log format.** The probe loader at `etapas/auto.sh:667-686` and `write_probe.py:44,218` use only lines that start with)
+- **M387**, descartada (pelo pipeline, o codigo ja faz o que ela pede: testar-macos.sh:20, `LK=lock-sw2 suf=-sw2` (a passada só com jogos de Switch 2 já usa a `.lock-sw2`). testar-teorias.sh:21 faz o mesmo com `trava=sw2`, e testar-issues.sh:108 passa `sw2` para `toma_trava`. O único chamador de Switch 2 que usa outra trava é o testar-iphone.sh, com a `.lock-ios`, de p): um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-387
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) comecar por um passo pequeno: as chamadas dos scripts de Switch 2 usam a trava .lock-sw2 que lib/trava.sh ja tem (hoje nenhum chamador a usa). Depois, um testar.sh para cada alvo, numa entrada por passo (o aplicador divide)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The chosen approach is a redesign across many scripts, not a small change. It adds a single testar.s
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/trava.sh:9` does nothing for the entry, and the other reviewer's defect is not real. **The other reviewer's claim is wrong.** - The new line only fires when `SNX_SW2=1`. A macOS pass leaves it unset, so its lock stays `testes/.lock`. - `testar-macos.sh` does not call `toma_trava`. It h)
