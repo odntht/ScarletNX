@@ -4587,3 +4587,18 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o teto de 600 s de `jogar_mac` corta o roteiro novo antes do bloco L, em `lib/jogar.sh:284-288`, e o self-test não vê isso. - **O que muda:** o `script=` de `roteiros/title-id-A.ini` passou do frame 2745 para o frame 13000. O `jogar_mac` calcula a duração como `último frame / fps + 20)
   - decisao: Aumentar o timeout de `jogar_mac` para >13000 frames ou dividir o roteiro em duas execuções, garantindo que o bloco L seja alcançado; risco: tempo de CI maior.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `roteiros/title-id-A.ini:12` (the `script=` line) ends at frame 13000, and the 600 s cap in `lib/jogar.sh:282-289` cuts the run before the taps happen in the normal 15 fps runs. I read the code and did not run it. The other reviewer's claim is false. The new line has `A` (`1`) every 6)
+- **M118**, feita (commit 2109143, pelo pipeline): Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: validate_step.py (antes: review_patch.py)
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
+  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p
+  - decisao: Alterar `validate_step.py` para recusar apenas quando passos obrigatórios que modificam código estejam ausentes, usando metadados do plano. Baixo risco, esforço de desenvolvimento moderado.

@@ -3565,17 +3565,6 @@ sai na proxima vez que ele marca uma.
   - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
   - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1031: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
-  - data: 2026-11-04
-  - rodada: 2026-11-03_183641 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
-  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, rel(): numa linha que comeca com PAROU, acrescentar a etapa (PAINEL_ETAPA) e a hora de inicio dela (PAINEL_T). Hoje o relatorio nao diz qual etapa parou
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatóri
 - **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -3645,21 +3634,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
-  - data: 2026-11-04
-  - rodada: 2026-11-04_184005 (ios)
-  - arquivo: validate_step.py (antes: review_patch.py)
-  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
-  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
-  - categoria: Script
-  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p
-  - decisao: Alterar `validate_step.py` para recusar apenas quando passos obrigatórios que modificam código estejam ausentes, usando metadados do plano. Baixo risco, esforço de desenvolvimento moderado.
 - **M1126**, aberta: a documentacao ficou desatualizada: the 600 s cap of a game with a roteiro (Fernando, 2026-11-10) is now 900 s. The text "ate 10 min" is out of date.
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, depois da M1005)
@@ -3669,3 +3643,19 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M1005:lib/jogar.sh header
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/jogar.sh:525. The change rewrites the `fps_jogo` comment to "900 s", but the code does not run 900 s, so the comment is now false. - **The 900 s cap already existed.** Line 289, `[ "$secs" -gt 900 ] && secs=900`, was not touched by the diff. Its own comment cites 2026-11-16. The diff on)
+- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: lib/historico.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, rel(): numa linha que comeca com PAROU, acrescentar a etapa (PAINEL_ETAPA) e a hora de inicio dela (PAINEL_T). Hoje o relatorio nao diz qual etapa parou
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatóri
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/historico.sh:58-64`. O defeito do outro revisor é real: a mudança não grava a linha `HH:MM:SS N. inicio` antes de cada etapa. - **O que falta:** `painel()` (linhas 97-113) é o ponto onde cada etapa começa. Ele só atualiza `PAINEL_ETAPA` e `PAINEL_T` e grava em `tempos.tsv`. Ele não cha)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `lib/historico.sh:58-64`. O defeito do outro revisor é real: a mudança não grava a linha `HH:MM:SS N. inicio` antes de cada etapa. - **O que falta:** `painel()` (linhas 97-113) é o ponto onde cada etapa começa. Ele só atualiza `PAINEL_ETAPA` e `PAINEL_T` e grava em `tempos.tsv`. Ele não cha
+  - decisao: Revisar e alterar a função painel() para imprimir no relatório a linha 'HH:MM:SS N. inicio' antes de iniciar cada etapa; risco baixo, implementação direta.
