@@ -4716,3 +4716,21 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, plan.py:984-985 ja marca 'the hypothesis has N characters' acima de 1200 na checagem; falta so refazer a pergunta ao mesmo modelo uma vez quando so esse problema aparece (rodadas-switch2/2026-11-10_133304/relatorio.md:15).
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1074` calls `ask(0)` with no `try/except`. If the call fails, the whole of `plan.py` dies and the plan the script already holds is lost. - `ask_once` raises `RuntimeError("no answer from the online models, the local model or Opus")` at line 861. A bad JSON answer or an `OSError` fr)
+- **M139**, feita (commit 7f22081, pelo pipeline): O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: lib/historico.sh, etapas/auto.sh, investigate.py (antes: lib/historico.sh, etapas/auto.sh (antes: lib/historico.sh, etapas/auto.sh, investigate.py))
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:6
+  - mudanca: Em lib/historico.sh, no diario da falha (diario_de e diario_junta, linhas 372-440), gravar uma linha 'nao medido: <values_needed da investigacao> (motivo: <a linha PAROU ou 6c sem valores>)' quando a etapa 6 ou a 6c nao grava valores. Em etapas/auto.sh, na chamada da etapa 5 (linha ~580), levar essas linhas ao historico que o investigador ja recebe. So essas duas partes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `investigate.py:276-277` treats the new `nao medido antes:` lines as measured facts. In `etapas/auto.sh:662`, the change appends them to `fatos.txt`. - **Filter:** `investigate.py` skips only lines that start with `reject diff:` or `hipotese aberta, nao medida:` when it builds `fact_text`.)
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, Nenhum arquivo grava as condicoes nao medidas: etapas/auto.sh:582 so imprime 'faltam' na linha 5 e lib/historico.sh nao tem campo para isso; a ultima falha foi 3 casos do testa-pipeline por a mudanca ser grande (3 arquivos, investigate.py i
+  - decisao antes: Alterar investigate.py para ignorar linhas iniciadas por 'nao medido:' ao montar fact_text, evitando que sejam tratadas como fatos medidos.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).
+  - decisao: modificar etapas/auto.sh para incluir as linhas “nao medido:” no facts.txt que investiga lê, garantindo que sejam consideradas; custo baixo, risco mínimo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:705` and `:737` write `nao medido: ...` lines to `$RUN/fatos.txt`, and the pipeline reads that file as proven facts. The self-test doesn't catch this. - **Investigator:** `investigate.py:278-291` builds `fact_text` from `fatos.txt` and drops every `values_needed` item whose)
