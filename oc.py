@@ -59,11 +59,15 @@ AIHUBMIX = ["aihubmix/coding-glm-5.3-free", "aihubmix/coding-kimi-k3-free", "aih
 # 2026-11-07: ShareLLM (an unofficial relay), on its "Free" route. These 4 answered a short probe. Its free bonus is
 # only $0.015 each 5 hours (about 300 short calls), so it comes last
 SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/step-5", "sharellm/Ling-3.1-flash"]
+# 2026-11-16: OrcaRouter (orcarouter.ai), a gateway with a few $0 models. The free models need a GitHub account linked
+# in its profile. That day hy4-preview answered the C probe in about 20 s (about 900 reasoning tokens). The other free
+# models (orcarouter/free, deepseek v4 and v4.1 flash, glm-5.3-flash, hy3) gave "Free model capacity is limited" 3 times
+ORCAROUTER = ["orcarouter/tencent/hy4-preview-free"]
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + SHARELLM + VIREONIX
+FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + SHARELLM + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
