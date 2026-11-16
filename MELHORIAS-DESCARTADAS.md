@@ -3265,3 +3265,20 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M150
   - prioridade: alta
   - categoria: Script
+- **M234**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `l, M1128 aberta, antes: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -): A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: pcs_facts.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
+  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -
+  - decisao: Alterar pcs_facts.py para agrupar linhas de mesma PC por passagem, identificar a linha com x30 correto e salvar lr; custo moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `l, M1128 aberta)

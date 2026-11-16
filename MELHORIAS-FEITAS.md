@@ -4639,3 +4639,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `investigate.py:270-283` drops a value if any one of its tokens appears anywhere in `fatos.txt`, and `fatos.txt` also holds lines that are not measured facts. - `lib/historico.sh:419` appends `hipotese aberta, nao medida: <objecao do 4v>` to `fatos.txt`. That line is an open hypothesis that)
   - prioridade: media
   - auditoria: 2026-11-10, investigate.py:230-232 so filtra pelos valores desta run (valores.txt e returns) e nunca le fatos.txt, entao o historico ainda volta a pedir o mesmo.
+- **M267**, feita (commit 4f51747, pelo pipeline): O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_173625 (macos)
+  - arquivo: veredito.py
+  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:23
+  - mudanca: Guardar o endereço e o lr do fatal antes de trocar os números por N. Dar MUDOU quando o endereço ou o lr mudam entre a base e o patch. Quando a morte vem antes de 2 s, não usar a regra de 1,5 vezes o tempo, porque diferenças de décimos de segundo são ruído.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito de um fatal de código não pego deve comparar o endereço e o
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, veredito.py:60-66 so compara sa/sb ja normalizados (scan.json); endereco e lr do fatal nao sao lidos. Atencao: veredito.py esta na GATE de aplica_melhoria.py:56 e a entrada nao tem campo 'decisao', entao files_of fica vazio e ela nunca roda O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Atualizar veredito.py para armazenar e comparar endereço e lr, e excluir regra de 1,5× tempo para mortes <2 s; custo de desenvolvimento moderado, risco baixo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: veredito.py:258. `FATAL_AT` needs `(lr` to come right after the address. The fatal text that the scripts parse from the real game.log has "that the recompiler missed" after the address: `lib/jogar.sh:1121` and `ios_sem_jit_hints.sh:5,46` use `'reached code at [0-9a-f]* that the recompiler m)

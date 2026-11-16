@@ -21,18 +21,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: medir o gpuprof no iPhone
   - prioridade: media
-- **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
-  - data: 2026-11-05
-  - rodada: 2026-11-04_232336 (macos)
-  - arquivo: lib/historico.sh, etapas/auto.sh (antes: lib/historico.sh, etapas/auto.sh, investigate.py)
-  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:6
-  - mudanca: Em lib/historico.sh, no diario da falha (diario_de e diario_junta, linhas 372-440), gravar uma linha 'nao medido: <values_needed da investigacao> (motivo: <a linha PAROU ou 6c sem valores>)' quando a etapa 6 ou a 6c nao grava valores. Em etapas/auto.sh, na chamada da etapa 5 (linha ~580), levar essas linhas ao historico que o investigador ja recebe. So essas duas partes.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 32 caso(s) com diferenca))
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, Nenhum arquivo grava as condicoes nao medidas: etapas/auto.sh:582 so imprime 'faltam' na linha 5 e lib/historico.sh nao tem campo para isso; a ultima falha foi 3 casos do testa-pipeline por a mudanca ser grande (3 arquivos, investigate.py i
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -2674,18 +2662,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: baixa
   - auditoria: 2026-11-10, veredito.py:103-135 compara os picos das runs com o patch contra um so pico da base (pa, 'numa run'), sem mediana de varias runs da base. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar o script veredito.py para coletar múltiplas runs base, calcular a mediana e registrar contagens; custo moderado de desenvolvimento, risco baixo.
-- **M267**, aberta: O veredito de um fatal de código não pego deve comparar o endereço e o lr reais do fatal entre a base e o patch, e não só o texto normalizado com N.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_173625 (macos)
-  - arquivo: veredito.py
-  - evidencia: rodadas-switch2/2026-11-05_173625/relatorio.md:23
-  - mudanca: Guardar o endereço e o lr do fatal antes de trocar os números por N. Dar MUDOU quando o endereço ou o lr mudam entre a base e o patch. Quando a morte vem antes de 2 s, não usar a regra de 1,5 vezes o tempo, porque diferenças de décimos de segundo são ruído.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o veredito de um fatal de código não pego deve comparar o endereço e o
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, veredito.py:60-66 so compara sa/sb ja normalizados (scan.json); endereco e lr do fatal nao sao lidos. Atencao: veredito.py esta na GATE de aplica_melhoria.py:56 e a entrada nao tem campo 'decisao', entao files_of fica vazio e ela nunca roda O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
-  - decisao: Atualizar veredito.py para armazenar e comparar endereço e lr, e excluir regra de 1,5× tempo para mortes <2 s; custo de desenvolvimento moderado, risco baixo.
 - **M545**, aberta: instalar o plugin opencode-dynamic-context-pruning no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -3580,19 +3556,27 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: pcs_facts.py (antes: pcs_facts.py)
-  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
-  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+- **M1128**, aberta: Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
+  - arquivo: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M234
+  - prioridade: alta
   - categoria: Script
-  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -
-  - decisao: Alterar pcs_facts.py para agrupar linhas de mesma PC por passagem, identificar a linha com x30 correto e salvar lr; custo moderado, risco baixo.
+- **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232336 (macos)
+  - arquivo: lib/historico.sh, etapas/auto.sh, investigate.py (antes: lib/historico.sh, etapas/auto.sh (antes: lib/historico.sh, etapas/auto.sh, investigate.py))
+  - evidencia: rodadas-switch2/2026-11-04_232336/relatorio.md:6
+  - mudanca: Em lib/historico.sh, no diario da falha (diario_de e diario_junta, linhas 372-440), gravar uma linha 'nao medido: <values_needed da investigacao> (motivo: <a linha PAROU ou 6c sem valores>)' quando a etapa 6 ou a 6c nao grava valores. Em etapas/auto.sh, na chamada da etapa 5 (linha ~580), levar essas linhas ao historico que o investigador ja recebe. So essas duas partes.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o histórico deve guardar as condições que a medição não conseguiu medi
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `investigate.py:276-277` treats the new `nao medido antes:` lines as measured facts. In `etapas/auto.sh:662`, the change appends them to `fatos.txt`. - **Filter:** `investigate.py` skips only lines that start with `reject diff:` or `hipotese aberta, nao medida:` when it builds `fact_text`.)
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, Nenhum arquivo grava as condicoes nao medidas: etapas/auto.sh:582 so imprime 'faltam' na linha 5 e lib/historico.sh nao tem campo para isso; a ultima falha foi 3 casos do testa-pipeline por a mudanca ser grande (3 arquivos, investigate.py i
+  - decisao: Alterar investigate.py para ignorar linhas iniciadas por 'nao medido:' ao montar fact_text, evitando que sejam tratadas como fatos medidos.
+  - tentativas: 1 (a ultima: lib/historico.sh: ~/snx-lab/logcls-wt/w3/lib/historico.sh: line 438: `<<<<<<< OLD')
