@@ -4787,3 +4787,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `plan.py:437` — a nova condição `if hints and "nn::audio" in _fsum:` não faz nada na falha que motivou a entrada, então a mudança não resolve o caso. - **Causa.** `hints` só tem arquivos quando a categoria tem sugestão em `sugestao()` (`etapas/auto.sh:1522-1541`). Qualquer categoria fora da)
   - decisao: Alterar plan.py para incluir sempre os fontes de áudio quando o resumo citar 'nn::audio', ignorando a verificação de hints; custo baixo, risco moderado de regressão.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 4 de 81 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria plano-alvos))
+- **M709**, feita (commit b0d1eb1, pelo pipeline): A etapa 6b deve abortar cedo quando o diff da probe não aplica na base, em vez de gastar cerca de 48 minutos para concluir que nenhuma probe passou.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_201701 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:13
+  - mudanca: Fazer a etapa 6b aplicar o diff da probe no início e, se o git apply falhar (como em am.c:472), encerrar a etapa imediatamente com 'sem probe nova', em vez de gastar ~48 minutos tentando probes antes de concluir que nenhuma aplica.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a etapa Nb deve abortar cedo quando o diff da probe não aplica na base
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `write_probe.py` line 286. O novo `git apply --check --recount` não tem o fallback `-C1`, então a etapa 6b passa a abortar diffs que antes eram aceitos. - **Comportamento removido.** `checks()` (linhas 232 e 243) e o passo que salva a probe (linha 295) aplicam o diff com `-C1` quando a apli)

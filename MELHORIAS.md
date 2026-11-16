@@ -513,15 +513,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M694**, aberta: Quando a resposta do passo da feature tem 0 linhas de diff, a linha de FALHOU deve dizer 'resposta vazia' e não 'o patch nao aplicou', porque não há patch para aplicar.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_165220 (macos)
-  - arquivo: feature.py
-  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:16
-  - mudanca: Detecte respostas com 0 linhas de diff antes de tentar aplicar, e rotule a falha como resposta vazia, separando-a de um patch que existe mas não aplica.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
-  - categoria: Script
 - **M695**, aberta: Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
   - data: 2026-11-10
   - rodada: 2026-11-10_165220 (macos)
@@ -531,25 +522,16 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
-- **M709**, aberta: A etapa 6b deve abortar cedo quando o diff da probe não aplica na base, em vez de gastar cerca de 48 minutos para concluir que nenhuma probe passou.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_201701 (macos)
-  - arquivo: write_probe.py
-  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:13
-  - mudanca: Fazer a etapa 6b aplicar o diff da probe no início e, se o git apply falhar (como em am.c:472), encerrar a etapa imediatamente com 'sem probe nova', em vez de gastar ~48 minutos tentando probes antes de concluir que nenhuma aplica.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:a etapa Nb deve abortar cedo quando o diff da probe não aplica na base
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `write_probe.py` line 286. O novo `git apply --check --recount` não tem o fallback `-C1`, então a etapa 6b passa a abortar diffs que antes eram aceitos. - **Comportamento removido.** `checks()` (linhas 232 e 243) e o passo que salva a probe (linha 295) aplicam o diff com `-C1` quando a apli)
 - **M710**, aberta: Após o revisor 4v dar SEM PROVA, o pipeline deve exigir um plano revisto (4c) que passe de novo pela checagem e pela revisão antes de chamar os geradores, pois aqui 7 geradores rodaram sobre um plano cuja premissa central foi contestada.
   - data: 2026-11-10
   - rodada: 2026-11-10_213025 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh, validate_step.py (antes: plan.py)
   - evidencia: rodadas/2026-11-10_213025/relatorio.md:19
   - mudanca: Em plan.py, quando o 4v retornar SEM PROVA, tratar essa resposta como bloqueante e disparar uma revisão do plano (4c) que responda à objeção antes da etapa dos geradores, reapresentando o plano revisado ao 4v.
   - origem: modelo inception/mercury-3
   - chave: modelo:após o revisor Nv dar sem prova, o pipeline deve exigir um plano revis
   - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: expected an indented block (plan.py, line 810))
 - **M711**, aberta: O prompt de cada gerador deve incluir a objeção do revisor 4v, para o gerador não reproduzir o passo criticado (como o qwen3.8 fez com o fallback format-0) e evitar o retrabalho do 7c.
   - data: 2026-11-10
   - rodada: 2026-11-10_213025 (macos)
@@ -3469,3 +3451,14 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
+- **M694**, aberta: Quando a resposta do passo da feature tem 0 linhas de diff, a linha de FALHOU deve dizer 'resposta vazia' e não 'o patch nao aplicou', porque não há patch para aplicar.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh, etapas/patch-teste.sh (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:16
+  - mudanca: Detecte respostas com 0 linhas de diff antes de tentar aplicar, e rotule a falha como resposta vazia, separando-a de um patch que existe mas não aplica.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:200`. The new check never runs in the feature step, so the entry's FALHOU line does not change. It also adds a regression for PRs. **Why it never runs in the feature step** (`lib/experimentos.sh`): 1. **Line 301:** the "0 linhas de diff" in the report counts `^[-+][^-)
+  - decisao: Inserir a verificação de 0 linhas de diff logo após gerar o diff em lib/experimentos.sh, marcando falha como 'resposta vazia'.
