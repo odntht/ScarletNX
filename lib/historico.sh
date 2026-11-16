@@ -351,7 +351,12 @@ PY
         fi
         rm -f "$diff.cabecalhos"
     fi
-    git -C "$src" apply --check --recount -C1 "$diff" 2> /dev/null || return 1
+    if ! git -C "$src" apply --check --recount -C1 "$diff" 2> "$diff.hunk-erro"; then
+        # qual hunk falhou: o git diz "error: patch failed: <arquivo>:<linha>" (2026-11-16). Antes, so "nao aplica"
+        sed -nE 's/^error: patch failed: (.*)/hunk falhou em \1/p' "$diff.hunk-erro"
+        rm -f "$diff.hunk-erro"
+        return 1
+    fi
     tmp=$(mktemp -d)
     git -C "$tmp" init -q && git -C "$tmp" config user.email lab@localhost && git -C "$tmp" config user.name lab || { rm -rf "$tmp"; return 1; }
     while IFS= read -r f; do
