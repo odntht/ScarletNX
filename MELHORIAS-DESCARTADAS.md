@@ -3174,3 +3174,18 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
   - decisao: Forçar recompilação e envio sempre que o ABI do pack (built-from.txt) não coincidir com o ABI da app; baixo custo, risco baixo de regressão.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))
+- **M648**, descartada (dividida em M1092, M1093 pelo pipeline, mais de 3 arquivos, divisao de ovh-free/Qwen3.5-397B-A17B): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - arquivo: etapas/auto.sh, etapas/jogo.sh, veredito.py (antes: etapas/auto.sh (a decisao do objetivo, linhas ~288-322), lib/jogar.sh (o fps do iPhone), roteiros/ (um roteiro que chega)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-cutscene-fps
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.

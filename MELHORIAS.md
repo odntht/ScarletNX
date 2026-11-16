@@ -3493,21 +3493,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, amostrar o processo no iPhone durante a pausa (sample ou spindump) para achar onde para. Sem patch antes do mecanismo.
   - decisao: Executar sessão Claude Code amostrando o iPhone com spindump durante a pausa para identificar o ponto de bloqueio; custo baixo, risco mínimo.
-- **M648**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir
-  - data: 2026-11-09
-  - rodada: nenhuma (pedido do Fernando, sessao singapore)
-  - arquivo: etapas/auto.sh, etapas/jogo.sh, veredito.py (antes: etapas/auto.sh (a decisao do objetivo, linhas ~288-322), lib/jogar.sh (o fps do iPhone), roteiros/ (um roteiro que chega)
-  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
-  - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:ios-cutscene-fps
-  - categoria: iOS
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
 - **M662**, aberta: um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -3639,3 +3624,35 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
   - categoria: Script
+- **M1092**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 1 de 2 da M648)
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - origem: sessao Claude Code (pedido do Fernando)
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
+  - arquivo: etapas/auto.sh, lib/jogar.sh
+  - mudanca: Adicionar o objetivo "fps-cutscene" ao auto.sh e as funcoes de medicao de fps da cutscene ao jogar.sh (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - parte: 1 de 2, junto com M1093
+  - chave: sessao:ios-cutscene-fps:parte1
+- **M1093**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 2 de 2 da M648)
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - origem: sessao Claude Code (pedido do Fernando)
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
+  - arquivo: etapas/jogo.sh, veredito.py
+  - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - parte: 2 de 2, junto com M1092
+  - chave: sessao:ios-cutscene-fps:parte2
