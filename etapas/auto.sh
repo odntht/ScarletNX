@@ -943,6 +943,12 @@ PY
                     causa="resposta sem diff"
                 fi
                 rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md$pinfo)"
+                # M557: o 1o gerador diz que os arquivos nao mostram a causa. Os outros recebem os mesmos arquivos e recusam
+                # igual (2026-11-07: 239 'sem patch' em 25 rodadas). Os geradores da rodada param, e a rodada segue sem patch
+                if [ "$causa" = "recusa do modelo" ] && [ "${execs7:-0}" -eq 1 ] && grep -qi 'do not show the cause' "$RUN/patch-reply.md"; then
+                    rel "7. M557: o 1o gerador recusou por falta de causa nos arquivos (patch-reply-$modelo.md): os outros geradores da rodada ficam de fora"
+                    break
+                fi
                 case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
                 [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
                 continue
