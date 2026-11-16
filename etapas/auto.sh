@@ -186,7 +186,9 @@ etapa_auto() {
         if instala_base_ios "$SRC" "$acum"; then
             BASE_NOVA="o app da base foi refeito antes desta rodada, porque $por (probes $(cat "$RODADAS/.probes-base"))"
         else
-            BASE_NOVA="$por, mas o app da base nao instalou de novo ($RODADAS/base-instalada.txt)"
+            erro "O app da base nao instalou de novo antes da rodada $volta ($por): $RODADAS/base-instalada.txt."
+            rel "PAROU: antes da rodada $volta, $por, e o app da base nao instalou de novo. confira $RODADAS/base-instalada.txt e tente de novo."
+            pausa; return 1
         fi
     fi
     # an experiment that a stop cut leaves its key in the game ini, and the etapa 1 ran with it (2026-11-03: a stop of
