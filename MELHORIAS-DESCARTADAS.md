@@ -3216,3 +3216,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: plano-repetido:image differs from the reference video
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py line 580 appends a 3-tuple `(_d, _plano, _veredito)` to `earlier`. The loops that read `earlier` still unpack 2 values: `for _d, _o in earlier` at plan.py:785, plan.py:892 and plan.py:1071. When an earlier run with the same signature exists, these loops raise `ValueError: too many v)
+- **M752**, descartada (pelo pipeline, o codigo ja faz o que ela pede: validate_step.py:395, `if text and model and problem(text) and refused_approved(model):` compara as recusas do revisor, gravadas em RECUSAS, com os diffs de `aceitos/` da fila (`refused_approved`, linha 340). Quando há recusa de patch que o jogo aprovou, a pergunta roda de novo com STRICT. No nível ): o revisor recusou todos os 2 patches da rodada (Qwen3.5-397B-A17B, free)
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:21
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: validate_step.py line 362. The change removes the old fallback `return cands[-1] if cands else None`. The other reviewer's crash is not real. At lines 431-433, `if not text: continue` runs before `model.split` at line 434. `fora` returns `(None, None)` together, so `model` is never None whe)

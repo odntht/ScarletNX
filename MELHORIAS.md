@@ -1012,15 +1012,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
   - categoria: Script
-- **M752**, aberta: o revisor recusou todos os 2 patches da rodada (Qwen3.5-397B-A17B, free)
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020600 (macos)
-  - arquivo: validate_step.py
-  - evidencia: rodadas/2026-11-11_020600/relatorio.md:21
-  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
-  - origem: regra revisor
-  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
-  - categoria: Script
 - **M754**, aberta: Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_020600 (macos)
@@ -3658,3 +3649,23 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M662:gen_patch.py header comment
   - categoria: Script
+- **M1102**, aberta: Separar o tempo gasto na construção da base com a probe do tempo real de medição de FPS, reportando-os como métricas distintas.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_014445 (macos)
+  - arquivo: bench_gen.py
+  - evidencia: rodadas/2026-11-16_014445/relatorio.md:7
+  - mudanca: Modificar a função que executa a medição para cronometrar separadamente a fase de build (incluindo a probe) e a fase de execução dos jogos; no relatório, imprimir "tempo de build" e "tempo de medição" em vez de somá‑los, permitindo diagnóstico preciso dos gargalos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar o tempo gasto na construção da base com a probe do tempo real 
+  - categoria: Script
+- **M1103**, aberta: Ao falhar a compilação de um passo da feature, reverter automaticamente as alterações aplicadas antes de abortar a rodada, mantendo o workspace limpo.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_014445 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-16_014445/relatorio.md:17
+  - mudanca: Inserir, após detectar erro de compilação, um comando `git reset --hard HEAD` (ou equivalente de rollback) que desfaz qualquer patch parcial aplicado pelo passo; registrar no relatório que o rollback foi efetuado antes de encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao falhar a compilação de um passo da feature, reverter automaticament
+  - categoria: Script
+  - prioridade: baixa
+  - triagem: `git reset --hard HEAD` nao esta em aplica_melhoria.py
