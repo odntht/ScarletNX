@@ -4452,3 +4452,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
   - prioridade: media
   - auditoria: 2026-11-10, candidato_guarda (lib/historico.sh:443-449) guarda so o diff e o .assin, e validate_step.py:150 le sempre o plano.json da rodada de agora; a mudanca antiga nao dizia onde guardar o plano de origem.
+- **M1123**, feita (commit 43530f3, pelo pipeline): A linha de cada entrada no modo paralelo mostra a entrada que o --escolhe previu, nao a que o worker fez: 'w3 1 M1116 lib/experimentos.sh: aplica_melhoria: M935 feita'
+  - data: 2026-11-16
+  - rodada: nenhuma (tela do menu 10)
+  - arquivo: melhorias-todas.sh
+  - evidencia: a tela da rodada de melhorias de 2026-11-16 07:57 (w3): o rotulo dizia M1116 lib/experimentos.sh, e o worker fez a M935 (README.md), porque o w1 reservou a M1116 entre o --escolhe e a execucao
+  - mudanca: Em melhorias-todas.sh, depois da execucao, montar o rotulo da linha 'diga "$n $pega: $linha"' com o id que o script ja le de $linha (a variavel id, logo abaixo) e os arquivos dessa entrada. Quando o id da linha for outro que o de $pega, mostrar so o id feito
+  - origem: Claude (sessao raleigh, pedido do Fernando, 2026-11-16)
+  - chave: pipeline:rotulo-entrada-prevista-paralelo
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 80 caso(s) com diferenca (worker))
