@@ -4734,3 +4734,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).
   - decisao: modificar etapas/auto.sh para incluir as linhas “nao medido:” no facts.txt que investiga lê, garantindo que sejam consideradas; custo baixo, risco mínimo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:705` and `:737` write `nao medido: ...` lines to `$RUN/fatos.txt`, and the pipeline reads that file as proven facts. The self-test doesn't catch this. - **Investigator:** `investigate.py:278-291` builds `fact_text` from `fatos.txt` and drops every `values_needed` item whose)
+- **M1130**, feita (commit faad249, pelo pipeline): Ampliar o pipeline para que a M693 possa ser feita: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `feature.py prompt "$issue" "$n
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M693)
+  - arquivo: lib/experimentos.sh, feature.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M693 respondeu NEED: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `feature.py prompt "$issue" "$n" "$RUN/feature-erro.txt" "$FEATWT"`. `feature.py` can then read the target file as `os.path.join(src, s["file"])`. Today the `prompt` command gets no `src`. `FEATWT` is a shell variable that is not exported (`lib/config.sh:63`), so `feature.py` cannot find the tree. A relative path would read the wrong place, and that is why the last try was undone.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M693 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M693
+  - prioridade: alta
+  - categoria: Script

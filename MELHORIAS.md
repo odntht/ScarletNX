@@ -3484,20 +3484,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
-  - data: 2026-11-07
-  - rodada: 2026-11-05_121635 (ios)
-  - arquivo: etapas/auto.sh (antes: gen_patch.py)
-  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
-  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
-  - decisao: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1137`. `nomes8n_seguidos` only goes up and nothing resets it, so it counts the total of 8n failures in the round, not consecutive ones. The other reviewer's claim is wrong. Line 857 declares `nomes8n_seguidos=0 plano_novo=""` in the same `local`, so `set -u` does not abort.)
 - **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
   - data: 2026-11-10
   - rodada: 2026-11-10_165220 (macos)
@@ -3510,16 +3496,6 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M1130**, aberta: Ampliar o pipeline para que a M693 possa ser feita: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `feature.py prompt "$issue" "$n
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M693)
-  - arquivo: lib/experimentos.sh, feature.py (antes: aplica_melhoria.py, oc.py)
-  - evidencia: o modelo da M693 respondeu NEED: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `feature.py prompt "$issue" "$n" "$RUN/feature-erro.txt" "$FEATWT"`. `feature.py` can then read the target file as `os.path.join(src, s["file"])`. Today the `prompt` command gets no `src`. `FEATWT` is a shell variable that is not exported (`lib/config.sh:63`), so `feature.py` cannot find the tree. A relative path would read the wrong place, and that is why the last try was undone.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M693 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M693
-  - prioridade: alta
-  - categoria: Script
 - **M693**, aberta: O prompt do passo da feature deve incluir o conteúdo atual do arquivo que o passo modifica, porque os 3 modelos voltaram com 0 linhas de diff para o passo 3 que registra o teste em tests/CMakeLists.txt.
   - data: 2026-11-10
   - rodada: 2026-11-10_165220 (macos)
@@ -3531,3 +3507,20 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `, M1130 aberta)
   - decisao: Implementar no script a inclusão do conteúdo atual de tests/CMakeLists.txt no prompt antes de chamar o modelo; custo baixo, risco de regressão mínimo.
+- **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
+  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
+  - decisao antes: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes
+  - decisao: Adicionar checagem de falhas dentro do laço e, ao chegar a três, usar `break` seguido de chamada explícita à rotina “plano novo” fora do laço; risco baixo, custo pequeno.
