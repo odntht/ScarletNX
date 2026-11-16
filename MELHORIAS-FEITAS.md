@@ -4537,3 +4537,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: doc:M435:melhorias-todas.sh
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: the new comment in melhorias-todas.sh line 23 is wrong, so the change makes the documentation less accurate. The reviewer who found the "comeca" defect was wrong that the entry was left undone, but it missed this error. - **No separate line:** the script writes no "comeca" line before each)
+- **M388**, feita (commit 4a4b643, pelo pipeline): as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: lib/menu.sh, etapas/auto.sh (antes: snx-etapas.sh, etapas/log-scan.sh, etapas/medir.sh (antes: lib/menu.sh, etapas/auto.sh, etapas/pr.sh))
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F4
+  - mudanca: O modo automatico escolhe itens de menu pela posicao e pelo texto da pergunta. Reordenar o menu muda o que ele faz.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-388
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/menu.sh, menu(): quando AUTO_PICK nao e um numero, escolher a primeira opcao cujo texto o contem. Em etapas/auto.sh, trocar os AUTO_PICK=2 e AUTO_PICK=3 do etapa_log pelo texto da opcao
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a mudança passa de 3 arquivos fora da lista. Os AUTO_PICK estão em etapas/auto.sh (log, plano, inves
+  - tentativas: 1 (a ultima: lib/menu.sh: ~/snx-lab/logcls-wt/w3/lib/menu.sh: line 57: `<<<<<<< OLD')
