@@ -415,7 +415,12 @@ PY
                 if grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
                     local berr
                     cp "$RUN/build.txt" "$RUN/feature-build-$n-$m.txt" 2>/dev/null || :
-                    berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null | sed 's/^[[:space:]]*//' | cut -c1-200)
+                    # a causa do linker no lugar de "linker command failed": o primeiro erro que nao e essa linha, e sem ele o
+                    # "Undefined symbols" ou "ld: " com o simbolo da linha seguinte (rodadas/2026-11-07_143130/relatorio.md:20)
+                    berr=$(grep 'error:' "$RUN/build.txt" 2>/dev/null | grep -v -m1 'linker command failed')
+                    [ -n "$berr" ] || berr=$(grep -m1 -A1 -E 'Undefined symbols|ld: ' "$RUN/build.txt" 2>/dev/null | tr '\n' ' ')
+                    [ -n "$berr" ] || berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null)
+                    berr=$(printf '%s\n' "$berr" | sed 's/^[[:space:]]*//' | cut -c1-200)
                     rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
                     # o primeiro erro num arquivo fora do diff do passo e da base com os passos feitos, nao do modelo
                     # (rodadas-ios/2026-11-05_070015/relatorio.md:13). O caminho do erro e absoluto (a worktree do teste) e
