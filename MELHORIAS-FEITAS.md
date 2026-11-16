@@ -4346,3 +4346,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: need:M961
   - prioridade: alta
   - categoria: Script
+- **M961**, feita (commit bd9ef73, pelo pipeline): A trava de memoria do modelo local espera 10 minutos em cada entrada e depois desiste
+  - data: 2026-11-13
+  - rodada: nenhuma (melhorias-todas, opcao 10, 2026-11-12 20:04 a 2026-11-13 05:00)
+  - arquivo: memoria_mac.py, oc.py
+  - evidencia: quando nenhum modelo online respondeu (14 vezes), o qwen3.8:27b (18.2 GB) esperou 2 janelas de 300 s em 13 delas, com pico de 21.9 a 22.6 GB contra o limite de 19 GB, e depois o chamador passou para o Opus. Na outra vez, "o modelo local falhou". O local nao gerou nenhum patch na noite. Exemplo: testes/melhorias/2026-11-12_200437-M701.log, 20:14:37 a 20:24:38.
+  - mudanca: guardar o resultado da ultima espera. Quando a espera anterior da mesma execucao de melhorias-todas desistiu e a memoria ainda esta acima do limite, pular o local na hora e ir direto para o Opus. Fazer uma espera nova somente quando a memoria cair abaixo do limite.
+  - origem: sessao Claude Code raleigh, analise da rodada da noite
+  - chave: memoria:espera do local desiste toda vez
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each, M1117 aberta)

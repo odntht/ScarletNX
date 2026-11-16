@@ -19,6 +19,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: antes da checagem, gerar os headers da arvore de teste (os alvos CUSTOM_COMMAND .h e .inc do ninja), ou pular a checagem quando a build da arvore e de outro commit que a base
   - categoria: Script
   - prioridade: media
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `check_compile.py:19-21` ignora o caso que a entrada pede e pula a checagem em casos em que ela rodava antes. **Ele compara o commit errado.** Os headers gerados vêm do `build/macos` de `src` (a wt-main). Quem diz de qual commit essa build é o `build/macos/.base-main`, que o `base_main.sh:2)
 - **M887**, aberta: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
   - data: 2026-11-12
   - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
@@ -2434,16 +2435,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número total de chamadas de geradores (incluindo todas as va
   - categoria: Script
-- **M961**, aberta: A trava de memoria do modelo local espera 10 minutos em cada entrada e depois desiste
-  - data: 2026-11-13
-  - rodada: nenhuma (melhorias-todas, opcao 10, 2026-11-12 20:04 a 2026-11-13 05:00)
-  - arquivo: memoria_mac.py, oc.py
-  - evidencia: quando nenhum modelo online respondeu (14 vezes), o qwen3.8:27b (18.2 GB) esperou 2 janelas de 300 s em 13 delas, com pico de 21.9 a 22.6 GB contra o limite de 19 GB, e depois o chamador passou para o Opus. Na outra vez, "o modelo local falhou". O local nao gerou nenhum patch na noite. Exemplo: testes/melhorias/2026-11-12_200437-M701.log, 20:14:37 a 20:24:38.
-  - mudanca: guardar o resultado da ultima espera. Quando a espera anterior da mesma execucao de melhorias-todas desistiu e a memoria ainda esta acima do limite, pular o local na hora e ir direto para o Opus. Fazer uma espera nova somente quando a memoria cair abaixo do limite.
-  - origem: sessao Claude Code raleigh, analise da rodada da noite
-  - chave: memoria:espera do local desiste toda vez
-  - categoria: Script
-  - tentativas: 1 (a ultima: o modelo precisa de: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each, M1117 aberta)
 - **M962**, aberta: Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
@@ -3687,4 +3678,5 @@ sai na proxima vez que ele marca uma.
   - origem: Claude (sessao raleigh, 2026-11-16)
   - chave: pipeline:passo-header-sem-compilar
   - prioridade: alta
-  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:324-326. The check never fails, because `mktemp` makes a file with no `.c` extension and clang is called without `-x c`. - **Mechanism:** clang picks the language from the extension. For an unknown extension it treats the file as linker input, not as C++ as the other rev)
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:345. A header that includes a build-generated header or needs the real compile flags fails this check, and the failure is reported as a build failure of the step. - **What the change does:** it compiles the header in `$FEATWT` with only `-Isrc -Itests`. `lib/config.sh:63)
+  - decisao: Compilar o header com as flags completas do projeto em vez de apenas -Isrc -Itests, garantindo que headers gerados sejam encontrados; risco moderado, custo de configuração maior.
