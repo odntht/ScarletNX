@@ -477,7 +477,9 @@ def diff_of(e, files, erro="", claude=False):
     if text.strip().startswith("DONE:"):
         raise Done(" ".join(text.strip()[5:].split("\n")[0].split())[:300])
     if text.strip().startswith("NEED:"):
-        raise Need(" ".join(text.strip()[5:].split("\n")[0].split())[:300])
+        # 2026-11-16: no [:300] here. need_entry writes the NEED into a new entry, and a cut text made Claude drop that
+        # entry as "cortada" (M1122, M1129)
+        raise Need(" ".join(text.strip()[5:].split("\n")[0].split()))
     return blocks_to_diff(text, files)
 
 

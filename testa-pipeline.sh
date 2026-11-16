@@ -462,7 +462,8 @@ compara aplica-move4 "$OUT/aplica-move4.txt" "$OUT/aplica-move4.esperado" || fal
 casos=$((casos + 1))
 rm -rf "$OUT/nd"; mkdir -p "$OUT/nd"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo: plan.py" "  - mudanca: x" > "$OUT/nd/MELHORIAS.md"
-printf 'NEED: read the ScarletNX tree\n' > "$OUT/nd/resposta.txt"
+nd_need="read the ScarletNX tree$(printf ' because%.0s' $(seq 40)) FIM"   # mais de 300 caracteres, nada cortado (2026-11-16)
+printf 'NEED: %s\n' "$nd_need" > "$OUT/nd/resposta.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/nd/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
 {   for i in 1 2; do SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 900; done
@@ -470,9 +471,9 @@ cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
     grep -E '^- \*\*M9' "$OUT/nd/MELHORIAS-DECIDIR.md"   # 2 tries: M900 waits for Fernando (para_decidir)
     python3 -I "$HERE/porta_probes.py" --self-test | tail -1; } > "$OUT/aplica-need.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/nd/wt"
-printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree (M901)" \
-    "aplica_melhoria: M900: fica aberta, o pipeline precisa de: read the ScarletNX tree" "1" \
-    "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: read the ScarletNX tree" \
+printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: $nd_need (M901)" \
+    "aplica_melhoria: M900: fica aberta, o pipeline precisa de: $nd_need" "1" \
+    "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: ${nd_need:0:150}" \
     "  - prioridade: alta" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
 # M1041 (2026-11-15): um DONE do modelo descarta a entrada com o lugar do codigo que ja faz o que ela pede
