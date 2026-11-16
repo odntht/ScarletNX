@@ -3321,3 +3321,52 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:pular a escrita da probe (Nb) e a medição (Nd) quando a investigação N
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:723 — o novo `[ -z "$pula5b" ]` apaga o comportamento de 2026-11-07, que o comentário das linhas 721-722 descreve. - **Efeito do gate:** `pula5b=1` só é definido na linha 712, quando `values_needed` está vazio e o `valores.txt` não mudou. Nesse caso `investigacao.json` contin)
+- **M694**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: lib/experimentos.sh, around the `if [ -e "$RUN/patch.diff.empty" ]; then …; else …; fi` block (lines ≈ 371‑376). The change adds a special “resposta vazia” message when `patch.diff.empty` exists, but it then `continue`s without setting any success flag. If **all** generators produce an empt, antes: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white): Quando a resposta do passo da feature tem 0 linhas de diff, a linha de FALHOU deve dizer 'resposta vazia' e não 'o patch nao aplicou', porque não há patch para aplicar.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh, etapas/patch-teste.sh (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:16
+  - mudanca: Detecte respostas com 0 linhas de diff antes de tentar aplicar, e rotule a falha como resposta vazia, separando-a de um patch que existe mas não aplica.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:200`. The new check never runs in the feature step, so the entry's FALHOU line does not change. It also adds a regression for PRs. **Why it never runs in the feature step** (`lib/experimentos.sh`): 1. **Line 301:** the "0 linhas de diff" in the report counts `^[-+][^-)
+  - decisao antes: Inserir a verificação de 0 linhas de diff logo após gerar o diff em lib/experimentos.sh, marcando falha como 'resposta vazia'.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white
+  - decisao: Alterar lib/experimentos.sh para verificar se "$RUN/patch.diff.empty" existe e, nesse caso, registrar falha como “resposta vazia”.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh, around the `if [ -e "$RUN/patch.diff.empty" ]; then …; else …; fi` block (lines ≈ 371‑376). The change adds a special “resposta vazia” message when `patch.diff.empty` exists, but it then `continue`s without setting any success flag. If **all** generators produce an empt)
+- **M1002**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3, antes: probes/ios/vk-allocs.patch: nao aplica na ~/snx-lab/wt-iphone: error: corrupt patch at ~/snx-lab/logcls/probes/ios/vk-allocs.patch:92): Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) primeiro comparar o que a probe vk-allocs da com os logs do ledger.c da wt-iphone (memoria por dono e alocacoes do driver, M1009). Se o ledger cobre, responder DONE com o lugar. Se nao, reescrever probes/ios/vk-allocs.patch sobre devmem.c (vk_ledger_allocate e vk_ledger_free) com o mesmo texto de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na ~/snx-lab/wt-iphone: error: corrupt patch at ~/snx-lab/logcls/probes/ios/vk-allocs.patch:92)
+  - decisoes: 2
+  - falha: probes/ios/vk-allocs.patch: nao aplica na ~/snx-lab/wt-iphone: error: corrupt patch at ~/snx-lab/logcls/probes/ios/vk-allocs.patch:92
+  - decisao: Reescrever manualmente a probe vk-allocs em uma sessão Claude Code, usando o código fonte como referência, evitando patches corrompidos; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3)
+- **M284**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta, antes: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5): o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
+  - evidencia: raleigh 2026-11-05: o log do app estatico das 08:02 diz "the module calls every function it exports through its dispatch slot (it has no route list)". O main.c (load_module) so carrega a route list no caminho do pack (load_pack, snx_code_lookup "snx_routes"), e o caminho estatico (snx_module_static) devolve o modulo sem ela. Com a mudanca na ~/snx-lab/wt-caminhos, o log diz "the functions of the 545 symbols ... and every other function directly"
+  - mudanca: um patch de lab probes/_ios-static-routes.patch com o git diff do main.c e do src/nx/CMakeLists.txt da wt-caminhos, so as linhas de snx_routes_static (a declaracao weak, o routes_load no ramo de snx_module_static e o LINKER:-U,_snx_routes_static). O ios_sem_jit.sh ja exporta snx_routes_static na entrada.c (commit desta sessao). Conferir com o log de uma corrida do app estatico
+  - origem: sessao Claude Code
+  - chave: sessao:static-route-list
+  - categoria: iOS
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5))
+  - decisoes: 2
+  - falha: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5
+  - decisao: Ajustar permissões de leitura ao diretório ~/snx-lab/wt-caminhos e aplicar o patch _ios-static-routes.patch; risco: exposição de arquivos sensíveis.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta)

@@ -535,12 +535,13 @@ sai na proxima vez que ele marca uma.
 - **M713**, aberta: Não aumentar o nível dos geradores quando a rodada termina porque o plano revisto ainda tem problemas na checagem, pois o aumento de nível não corrige falhas do plano.
   - data: 2026-11-11
   - rodada: 2026-11-10_233949 (macos)
-  - arquivo: decidir.py
+  - arquivo: etapas/auto.sh (antes: decidir.py)
   - evidencia: rodadas/2026-11-10_233949/relatorio.md:21
   - mudanca: Ao definir a próxima rodada, detectar que a parada ocorreu por problema de checagem no plano (4/4b/4c) sem execução de geradores e manter o mesmo nível. Só incrementar o nível quando a tentativa anterior tiver executado geradores e falhado por falta de correção da falha no jogo.
   - origem: modelo kilo-free/kilo-auto/free
   - chave: modelo:não aumentar o nível dos geradores quando a rodada termina porque o pl
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1427` reseta o nível em vez de mantê-lo. Isso não é o defeito que o outro revisor descreveu. - **Alegação do outro revisor:** não procede. O bloco "4r" não incrementa `falhas`. O incremento só acontece em `etapas/auto.sh:1427`, e a mudança já o bloqueia quando `plano-checage)
 - **M714**, aberta: Limitar o tamanho da hipótese enviada ao planejador, rejeitando planos cuja hipótese exceda um número razoável de caracteres (por exemplo 500) e solicitando re‑prompt.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
@@ -2080,15 +2081,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
   - categoria: iOS
-- **M936**, aberta: uma etapa falhou por causa do lab, nao do jogo: base: o app do iPhone era o de um teste, mas o app da base nao instalou de novo (~/snx-lab/logcls/rodadas-ios/base-instalada.txt)
-  - data: 2026-11-13
-  - rodada: 2026-11-13_012326 (ios)
-  - arquivo: lib/historico.sh
-  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:6
-  - mudanca: parar a rodada com o motivo quando uma probe ou o app da base fica de fora, em vez de seguir sem ela
-  - origem: regra lab
-  - chave: lab:base: o app do iphone era o de um teste, mas o app da base nao instalo
-  - categoria: iOS
 - **M938**, aberta: Adicionar verificação da instalação correta do app da base antes de iniciar a rodada e abortar ou reinstalar se faltar.
   - data: 2026-11-13
   - rodada: 2026-11-13_012326 (ios)
@@ -2921,16 +2913,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - origem: sessao Claude Code raleigh
   - prioridade: media
-- **M1062**, aberta: O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
-  - data: 2026-11-14
-  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
-  - arquivo: ../iphone/common.sh (fora do logcls: o aplica_melhoria.py nao edita, so uma sessao Claude Code)
-  - evidencia: o push-game-ios.sh das 15:36 nao escreveu nenhuma linha. 'bash -c "set -euo pipefail; . ./common.sh; UDID=0000...; need_phone_wifi; echo depois"' sai com rc 1 e nenhuma saida. A linha 95 faz t=$(limite 30 xcrun devicectl ... | grep -i "Transport Type" | head -1): sem match, o pipe da 1 e o set -e para ali, antes do case que da 'the iPhone is not reachable'. A recompilacao levou 70 min, e o iPhone provavelmente estava bloqueado.
-  - mudanca: na linha 95, '|| true' depois do pipe, para o case dar a mensagem. Fazer o mesmo nas outras funcoes need_* que atribuem um pipe com grep. No codigo_ios_abi, antes do push, esperar o iPhone (desbloqueado e no Wi-Fi) com um aviso, como o pre-voo faz.
-  - origem: Claude Code (amarillo)
-  - chave: ios:need_phone_wifi-calado
-  - prioridade: alta
-  - categoria: iOS
 - **M1064**, aberta: Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
@@ -3375,29 +3357,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
-- **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
-  - data: 2026-11-06
-  - rodada: nenhuma (sessao Claude Code, raleigh)
-  - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
-  - evidencia: raleigh 2026-11-05: o log do app estatico das 08:02 diz "the module calls every function it exports through its dispatch slot (it has no route list)". O main.c (load_module) so carrega a route list no caminho do pack (load_pack, snx_code_lookup "snx_routes"), e o caminho estatico (snx_module_static) devolve o modulo sem ela. Com a mudanca na ~/snx-lab/wt-caminhos, o log diz "the functions of the 545 symbols ... and every other function directly"
-  - mudanca: um patch de lab probes/_ios-static-routes.patch com o git diff do main.c e do src/nx/CMakeLists.txt da wt-caminhos, so as linhas de snx_routes_static (a declaracao weak, o routes_load no ramo de snx_module_static e o LINKER:-U,_snx_routes_static). O ios_sem_jit.sh ja exporta snx_routes_static na entrada.c (commit desta sessao). Conferir com o log de uma corrida do app estatico
-  - origem: sessao Claude Code
-  - chave: sessao:static-route-list
-  - categoria: iOS
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
-- **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-11-13
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:ios:vk-allocs:f31c13d85
-  - prioridade: alta
-  - categoria: iOS
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) primeiro comparar o que a probe vk-allocs da com os logs do ledger.c da wt-iphone (memoria por dono e alocacoes do driver, M1009). Se o ledger cobre, responder DONE com o lugar. Se nao, reescrever probes/ios/vk-allocs.patch sobre devmem.c (vk_ledger_allocate e vk_ledger_free) com o mesmo texto de log
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
 - **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
@@ -3433,19 +3392,23 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M694**, aberta: Quando a resposta do passo da feature tem 0 linhas de diff, a linha de FALHOU deve dizer 'resposta vazia' e não 'o patch nao aplicou', porque não há patch para aplicar.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_165220 (macos)
-  - arquivo: lib/experimentos.sh, etapas/patch-teste.sh (antes: feature.py)
-  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:16
-  - mudanca: Detecte respostas com 0 linhas de diff antes de tentar aplicar, e rotule a falha como resposta vazia, separando-a de um patch que existe mas não aplica.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
+- **M1132**, aberta: Ampliar o pipeline para que a M1002 possa ser feita: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1002)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1002 respondeu NEED: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and a decision on what the probe does with the new allocator. wt-iphone no longer uses VMA. `device.c` has no `vmaCreateAllocator` call, so the VMA memory callbacks have no place to attach. `vk_buffer_create` takes a `DevMemWant*`, not a `VmaAllocationCreateInfo*`. The functions `vk_image_create_r`, `image_in_pieces` and `vk_image_destroy` now use `DevMem` and an `owner` argument. A rewrite by hand therefore needs new probe points in the `DevMem` allocator, and I cannot check the hunk offsets without applying them.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1002 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1002
+  - prioridade: alta
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:200`. The new check never runs in the feature step, so the entry's FALHOU line does not change. It also adds a regression for PRs. **Why it never runs in the feature step** (`lib/experimentos.sh`): 1. **Line 301:** the "0 linhas de diff" in the report counts `^[-+][^-)
-  - decisao antes: Inserir a verificação de 0 linhas de diff logo após gerar o diff em lib/experimentos.sh, marcando falha como 'resposta vazia'.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white
-  - decisao: Alterar lib/experimentos.sh para verificar se "$RUN/patch.diff.empty" existe e, nesse caso, registrar falha como “resposta vazia”.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:302` e `lib/experimentos.sh:314` contam as linhas de diff no `patch-reply.md`, mas a resposta pode ter outro formato. O novo ramo "resposta vazia" então descarta respostas válidas. - **Formato da resposta:** o prompt de `gen_patch.py:212-219` pede blocos `FILE: ... <<<<)
+- **M1133**, aberta: Ampliar o pipeline para que a M284 possa ser feita: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limit
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M284)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M284 respondeu NEED: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limited to the `snx_routes_static` lines, into `probes/_ios-static-routes.patch`. Until that file exists, the apply loop in `ios_sem_jit.sh` must not name it, because `git apply` would fail with `die` on every run without `--keep`.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M284 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M284
+  - prioridade: alta
+  - categoria: Script

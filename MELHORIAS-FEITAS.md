@@ -4817,3 +4817,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o prompt de cada gerador deve incluir a objeção do revisor Nv, para o 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: gen_patch.py:373 and 375. The change reads `plan["4v objection"]`, and no script writes that key, so the new code never runs. - Line 134 builds `plan` as a dict with only these keys: `hypothesis`, `evidence`, `places`, `steps`, `edge_cases`, `verify`, `missing`, `diagnostic`. `"4v objection)
+- **M936**, feita (commit 7d9c6a4, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: base: o app do iPhone era o de um teste, mas o app da base nao instalou de novo (~/snx-lab/logcls/rodadas-ios/base-instalada.txt)
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: etapas/auto.sh (antes: lib/historico.sh)
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:6
+  - mudanca: parar a rodada com o motivo quando uma probe ou o app da base fica de fora, em vez de seguir sem ela
+  - origem: regra lab
+  - chave: lab:base: o app do iphone era o de um teste, mas o app da base nao instalo
+  - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:186-190` still runs the round when `instala_base_ios` fails, so the change does nothing for the entry's case. The diff only touches `lib/historico.sh:691-695`. - **The entry's case is not stopped.** The entry is the "o app da base nao instalou de novo" case, from `etapas/aut)
