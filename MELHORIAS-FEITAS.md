@@ -4775,3 +4775,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M693:feature.py
   - categoria: Script
+- **M708**, feita (commit 73cde1f, pelo pipeline): Incluir os fontes do serviço de áudio entre os arquivos enviados ao planejador quando o resumo da falha citar nn::audio, porque o plano só tocou AM/HID e nunca o áudio onde a falha está.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_201701 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:8
+  - mudanca: Filtrar a lista de arquivos de código enviados ao planejador pelo subsistema da falha: quando o resumo citar nn::audio::detail::IAudioOut, incluir os fontes do serviço de áudio na lista, em vez de mandar sempre o mesmo conjunto fixo de 18 arquivos, para o plano poder apontar para o código do áudio e o revisor 4v não repetir a objeção.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:incluir os fontes do serviço de áudio entre os arquivos enviados ao pl
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `plan.py:437` — a nova condição `if hints and "nn::audio" in _fsum:` não faz nada na falha que motivou a entrada, então a mudança não resolve o caso. - **Causa.** `hints` só tem arquivos quando a categoria tem sugestão em `sugestao()` (`etapas/auto.sh:1522-1541`). Qualquer categoria fora da)
+  - decisao: Alterar plan.py para incluir sempre os fontes de áudio quando o resumo citar 'nn::audio', ignorando a verificação de hints; custo baixo, risco moderado de regressão.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 4 de 81 caso(s) com diferenca (gpu-oom morte-silenciosa probe-memoria plano-alvos))

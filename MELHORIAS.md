@@ -540,6 +540,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:a etapa Nb deve abortar cedo quando o diff da probe não aplica na base
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `write_probe.py` line 286. O novo `git apply --check --recount` não tem o fallback `-C1`, então a etapa 6b passa a abortar diffs que antes eram aceitos. - **Comportamento removido.** `checks()` (linhas 232 e 243) e o passo que salva a probe (linha 295) aplicam o diff com `-C1` quando a apli)
 - **M710**, aberta: Após o revisor 4v dar SEM PROVA, o pipeline deve exigir um plano revisto (4c) que passe de novo pela checagem e pela revisão antes de chamar os geradores, pois aqui 7 geradores rodaram sobre um plano cuja premissa central foi contestada.
   - data: 2026-11-10
   - rodada: 2026-11-10_213025 (macos)
@@ -3468,14 +3469,3 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M708**, aberta: Incluir os fontes do serviço de áudio entre os arquivos enviados ao planejador quando o resumo da falha citar nn::audio, porque o plano só tocou AM/HID e nunca o áudio onde a falha está.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_201701 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:8
-  - mudanca: Filtrar a lista de arquivos de código enviados ao planejador pelo subsistema da falha: quando o resumo citar nn::audio::detail::IAudioOut, incluir os fontes do serviço de áudio na lista, em vez de mandar sempre o mesmo conjunto fixo de 18 arquivos, para o plano poder apontar para o código do áudio e o revisor 4v não repetir a objeção.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:incluir os fontes do serviço de áudio entre os arquivos enviados ao pl
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `plan.py:437` — a nova condição `if hints and "nn::audio" in _fsum:` não faz nada na falha que motivou a entrada, então a mudança não resolve o caso. - **Causa.** `hints` só tem arquivos quando a categoria tem sugestão em `sugestao()` (`etapas/auto.sh:1522-1541`). Qualquer categoria fora da)
-  - decisao: Alterar plan.py para incluir sempre os fontes de áudio quando o resumo citar 'nn::audio', ignorando a verificação de hints; custo baixo, risco moderado de regressão.
