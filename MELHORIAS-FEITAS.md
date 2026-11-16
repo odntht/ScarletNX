@@ -4431,3 +4431,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M662:gen_patch.py header comment
   - categoria: Script
+- **M1121**, feita (commit 1544f10, pelo pipeline): a documentacao ficou desatualizada: the header comment of jogar_mac does not list SNX_KOSMIC=1. The image step that compares the captures of the two drivers at the same present is not in
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1006)
+  - arquivo: lib/jogar.sh
+  - evidencia: commit cf89190, da M1006
+  - mudanca: the header comment of jogar_mac does not list SNX_KOSMIC=1. The image step that compares the captures of the two drivers at the same present is not in this file, so it is not done.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1006:lib/jogar.sh
+  - categoria: Script
