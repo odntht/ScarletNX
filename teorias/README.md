@@ -28,6 +28,8 @@ corridas: 5
 - `segundos` (opcional): a duracao de cada corrida, de 20 a 1800. Sem ele, 60 ou 90 s.
 - `sinal` (opcional): uma regex. Cada corrida conta as linhas do game.log que casam, e o relatorio compara a conta com
   a da base. Serve para medir progresso, como as texturas e os shaders novos de uma cena depois do loading.
+- `screenshots` (opcional, so no Mac): N, um numero de presents (1 ou mais). Cada corrida roda com `--shot_every=N`, e
+  as capturas ficam na pasta da corrida (`rN/`).
 
 - `roteiro` (opcional, 2026-11-06): o nome de um `roteiros/NOME.ini` (os campos `script=`, `press=` e `tipo=`), no
   lugar do roteiro do jogo. Serve para uma teoria que precisa da propria entrada, como chegar na cutscene a partir de um
