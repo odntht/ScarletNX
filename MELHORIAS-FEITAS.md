@@ -4744,3 +4744,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: need:M693
   - prioridade: alta
   - categoria: Script
+- **M705**, feita (commit a4095d4, pelo pipeline): Tornar a checagem do plano determinística: o mesmo plano com os mesmos lugares não pode dar '0 problemas' na primeira chamada e '1 problema' depois da revisão.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_195720 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_195720/relatorio.md:9
+  - mudanca: Gravar junto do resultado da checagem os insumos usados (arquivo, versão da base e lista de lugares) e compará-los entre execuções; se os insumos são iguais, o resultado deve ser idêntico, e se diferem, reportar a regra que mudou, para que os 0 e 1 problema não divirjam sem mudança real.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:tornar a checagem do plano determinística: o mesmo plano com os mesmos
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1175-1177` calls `sys.exit(1)` when the inputs match and `problems` differs from the saved result. That exit happens before `plano.json` is written at line 1253, so a model run that gives a new answer kills the whole plan step. **The other reviewer's claim is wrong.** The diff does)
