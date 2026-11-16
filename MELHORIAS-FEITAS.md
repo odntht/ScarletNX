@@ -4664,3 +4664,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, build_names.py:15 ja acha 'no member named X in Y' mas so imprime o nome (build_names.py:49-62), sem a definicao da struct; gen_patch.py nao trata esse erro.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `build_names.py:44`. `struct_def` abre o arquivo com `open(path)`, e esse `path` está errado. O `git grep` roda com `-C src`, então ele devolve caminhos relativos a `$SRC`, como `src/kernel.h`. `etapas/auto.sh:1134` não faz `cd` para `$SRC`, então o diretório de trabalho do script é outro.)
+- **M591**, feita (commit 66bbe29, pelo pipeline): Quando um erro de linker falha, o relatório deve citar a causa específica do erro (símbolo não resolvido, biblioteca faltando) e não apenas 'linker command failed'.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_143130 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas/2026-11-07_143130/relatorio.md:20
+  - mudanca: Em lib/experimentos.sh:372, escolher berr como a primeira linha de build.txt que casa 'error:' e nao contem 'linker command failed'; se nao ha, a primeira com 'Undefined symbols' ou 'ld: ' (mais o simbolo da linha seguinte); so entao 'error:' como hoje.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um erro de linker falha, o relatório deve citar a causa específ
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/experimentos.sh:372 usa 'grep -m1 error:' e pega 'clang: error: linker command failed' (rodadas/2026-11-07_143130/relatorio.md:20), nao o 'Undefined symbols' antes dele; feature.py nao monta essa linha.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:420-421 and 435. The change removes the old `sed 's/^[[:space:]]*//'` trim from the main path, which is a skipped older behavior. Only the final fallback at line 432 still trims. - **Cause:** `berr` from step 1 (lines 420-421) is no longer stripped of leading whitespace.)

@@ -280,18 +280,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: baixa
   - auditoria: 2026-11-10, nas rodadas de feature a linha PROXIMA de etapas/auto.sh:1169/1176 ainda diz que 0 geradores nao mudaram a falha, e so depois lista Nao rodaram (a rodada de feature nao chama geradores).
-- **M591**, aberta: Quando um erro de linker falha, o relatório deve citar a causa específica do erro (símbolo não resolvido, biblioteca faltando) e não apenas 'linker command failed'.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_143130 (macos)
-  - arquivo: lib/experimentos.sh (antes: feature.py)
-  - evidencia: rodadas/2026-11-07_143130/relatorio.md:20
-  - mudanca: Em lib/experimentos.sh:372, escolher berr como a primeira linha de build.txt que casa 'error:' e nao contem 'linker command failed'; se nao ha, a primeira com 'Undefined symbols' ou 'ld: ' (mais o simbolo da linha seguinte); so entao 'error:' como hoje.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:quando um erro de linker falha, o relatório deve citar a causa específ
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, lib/experimentos.sh:372 usa 'grep -m1 error:' e pega 'clang: error: linker command failed' (rodadas/2026-11-07_143130/relatorio.md:20), nao o 'Undefined symbols' antes dele; feature.py nao monta essa linha.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:420-421 and 435. The change removes the old `sed 's/^[[:space:]]*//'` trim from the main path, which is a skipped older behavior. Only the final fallback at line 432 still trims. - **Cause:** `berr` from step 1 (lines 420-421) is no longer stripped of leading whitespace.)
 - **M597**, aberta: A linha do passo 1 diz 0 linhas de diff e depois diz 29 linhas no diff, o que é contraditório e impede diagnóstico.
   - data: 2026-11-07
   - rodada: 2026-11-07_152750 (macos)
@@ -3574,5 +3562,8 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_, M1129 aberta)
-  - decisao: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 81 caso(s) com diferenca (logsink))
+  - decisao antes: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE
+  - decisao: Criar um passo pré‑processamento que lê a saída PROBE, extrai o endereço do chamador e grava em investigacao.json antes de lib/jogar.sh; custo moderado, risco de parsing incorreto.
