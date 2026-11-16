@@ -4562,3 +4562,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: rodar valores_da_medicao antes do etapa_plano da etapa 4 quando o jogo.log tem linhas probe:. Na 4b, chamar etapa_plano so quando a 6c ou a 6d mudou o valores.txt (o plan.py nao le investigacao.json)
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:741-743` appends every `probe:` line of `jogo.log` to `facts` with no cap and no filter, so a log with thousands of probe lines inflates the planner prompt. - **Why the cap matters:** the 72 lines in the entry are one run's count, not a limit. - `lib/jogar.sh:1159-1160` records tha)
+- **M115**, feita (commit 06bfe19, pelo pipeline): Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: etapas/auto.sh (antes: investigate.py)
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:16
+  - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, etapa_auto: pular a 5b e a 4b quando o values_needed da etapa 5 esta vazio e a etapa 6 nao gravou um valores.txt novo. A entrada delas e a mesma, e a saida tambem
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.p
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:694` (also 667-691 and 748). No caller reads the new signal, so the entry's goal is not met: steps 6, 5b and 4b still run. - The diff changes only `investigate.py`. After the early exit, `auto.sh` still goes on to step 6 (`etapa_medir`, line 681), to 5b (`etapa_investigar`,)

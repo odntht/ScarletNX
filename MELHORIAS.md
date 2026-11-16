@@ -3565,18 +3565,6 @@ sai na proxima vez que ele marca uma.
   - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
   - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1031: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-- **M115**, aberta: Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
-  - data: 2026-11-04
-  - rodada: 2026-11-04_184005 (ios)
-  - arquivo: investigate.py
-  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:16
-  - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, etapa_auto: pular a 5b e a 4b quando o values_needed da etapa 5 esta vazio e a etapa 6 nao gravou um valores.txt novo. A entrada delas e a mesma, e a saida tambem
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.p
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:694` (also 667-691 and 748). No caller reads the new signal, so the entry's goal is not met: steps 6, 5b and 4b still run. - The diff changes only `investigate.py`. After the early exit, `auto.sh` still goes on to step 6 (`etapa_medir`, line 681), to 5b (`etapa_investigar`,)
 - **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -3588,6 +3576,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
+  - tentativas: 1 (a ultima: revisao: PROBLEM: validate_step.py:165 – `steps_enum` is defined but nothing reads it. A grep of every `.py` file in the folder finds it only on that line, and `_steps` only on line 164. The 7v prompt never gets the numbered plan steps. Nothing asks the reviewer for a done/absent state per step, and no code)
 - **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -3671,7 +3660,7 @@ sai na proxima vez que ele marca uma.
 - **M1005**, aberta: O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
-  - arquivo: roteiros/title-id-A.ini
+  - arquivo: lib/jogar.sh, roteiros/title-id-A.ini (antes: roteiros/title-id-A.ini)
   - evidencia: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini
   - mudanca: Depois do A a cada 60 frames ate o frame 10440, apertar o analogico direito para a direita (bit 46, 0x400000000000, a tecla L do teclado) a cada 50 presents do 10500 ao 13000. O L do roteiro antes do balao "area-1 City! We made it!" nao gira a camera, e o present em que o jogo chega na plataforma muda de run para run, por isso os toques espalhados. A fase de imagem usa capturas a cada 250 presents nesse trecho (--shot_every=250).
   - origem: sessao Claude Code (singapore)
