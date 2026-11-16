@@ -3282,3 +3282,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -
   - decisao: Alterar pcs_facts.py para agrupar linhas de mesma PC por passagem, identificar a linha com x30 correto e salvar lr; custo moderado, risco baixo.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `l, M1128 aberta)
+- **M1129**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada está cortada e não diz de onde vem o "cited caller address". Nenhum arquivo da pasta mostra se ele vem do `(lr X)` do fatal, do frame 1 ou de uma citação do modelo. A M234 também não está em): Ampliar o pipeline para que a M1128 possa ser feita: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_needed`, `functions` and `how_
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1128)
+  - arquivo: investigate.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M1128 respondeu NEED: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_needed`, `functions` and `how_to_get_them`, and nothing else in the folder sets a caller. The pipeline must first get a field in `investigate.py` that holds the cited caller addres
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1128 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1128
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 1 (a ultima: investigate.py: SyntaxError: cannot assign to operator)

@@ -258,6 +258,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, build_names.py:15 ja acha 'no member named X in Y' mas so imprime o nome (build_names.py:49-62), sem a definicao da struct; gen_patch.py nao trata esse erro.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `build_names.py:44`. `struct_def` abre o arquivo com `open(path)`, e esse `path` está errado. O `git grep` roda com `-C src`, então ele devolve caminhos relativos a `$SRC`, como `src/kernel.h`. `etapas/auto.sh:1134` não faz `cd` para `$SRC`, então o diretório de trabalho do script é outro.)
 - **M581**, aberta: O relatório deve gravar quantos passos da feature foram completados quando a rodada para, porque a linha inicial diz '9 passos, 0 feitos' mas não atualiza esse número.
   - data: 2026-11-07
   - rodada: 2026-11-07_130740 (macos)
@@ -302,6 +303,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, lib/experimentos.sh:372 usa 'grep -m1 error:' e pega 'clang: error: linker command failed' (rodadas/2026-11-07_143130/relatorio.md:20), nao o 'Undefined symbols' antes dele; feature.py nao monta essa linha.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:420-421 and 435. The change removes the old `sed 's/^[[:space:]]*//'` trim from the main path, which is a skipped older behavior. Only the final fallback at line 432 still trims. - **Cause:** `berr` from step 1 (lines 420-421) is no longer stripped of leading whitespace.)
 - **M597**, aberta: A linha do passo 1 diz 0 linhas de diff e depois diz 29 linhas no diff, o que é contraditório e impede diagnóstico.
   - data: 2026-11-07
   - rodada: 2026-11-07_152750 (macos)
@@ -3556,16 +3558,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M1128**, aberta: Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
-  - arquivo: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
-  - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M234
-  - prioridade: alta
-  - categoria: Script
 - **M139**, aberta: O histórico deve guardar as condições que a medição não conseguiu medir nas tentativas anteriores com a mesma falha, para a investigação não pedir as mesmas de novo.
   - data: 2026-11-05
   - rodada: 2026-11-04_232336 (macos)
@@ -3578,5 +3570,20 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, Nenhum arquivo grava as condicoes nao medidas: etapas/auto.sh:582 so imprime 'faltam' na linha 5 e lib/historico.sh nao tem campo para isso; a ultima falha foi 3 casos do testa-pipeline por a mudanca ser grande (3 arquivos, investigate.py i
-  - decisao: Alterar investigate.py para ignorar linhas iniciadas por 'nao medido:' ao montar fact_text, evitando que sejam tratadas como fatos medidos.
-  - tentativas: 1 (a ultima: lib/historico.sh: ~/snx-lab/logcls-wt/w3/lib/historico.sh: line 438: `<<<<<<< OLD')
+  - decisao antes: Alterar investigate.py para ignorar linhas iniciadas por 'nao medido:' ao montar fact_text, evitando que sejam tratadas como fatos medidos.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).
+  - decisao: modificar etapas/auto.sh para incluir as linhas “nao medido:” no facts.txt que investiga lê, garantindo que sejam consideradas; custo baixo, risco mínimo.
+- **M1128**, aberta: Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
+  - arquivo: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M234
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_, M1129 aberta)
+  - decisao: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
