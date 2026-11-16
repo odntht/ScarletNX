@@ -4412,3 +4412,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M429:teorias/README.md
   - categoria: Script
+- **M1022**, feita (commit 72c508d, pelo pipeline): a documentacao ficou desatualizada: o comentário da linha 6 manda passar `--shot_every=300` à mão, e agora o campo `screenshots: 300` faz isso
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, depois da M429)
+  - arquivo: teorias/game-A-xfb-stores-cpu-writes.txt
+  - evidencia: commit 19f3d11, da M429
+  - mudanca: o comentário da linha 6 manda passar `--shot_every=300` à mão, e agora o campo `screenshots: 300` faz isso
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M429:teorias/game-A-xfb-stores-cpu-writes.txt
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/game-A-xfb-stores-cpu-writes.txt`, line 6. O comentário diz que o campo `screenshots: 300` faz as capturas, mas o arquivo da teoria não tem esse campo. Nenhuma linha de campo `screenshots:` aparece entre as linhas 8 e 17. O outro revisor errou numa parte. O pipeline lê o campo: `teoria)
