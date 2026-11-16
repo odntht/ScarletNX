@@ -565,6 +565,16 @@ PY
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         # o modelo (plan.py grava "model") e os segundos da etapa 4 vao na linha e no plano.json: qual planejador volta
         # com 0 lugares para um aviso (rodadas/2026-11-05_135521/relatorio.md:10)
+        # os valores do log da etapa 1 (probes sempre ligadas) vao ao planejador ja nesta chamada (Fernando, 2026-11-16):
+        # o valores.txt tem teto de linhas (valores_da_medicao), e o plano 4b so roda se a 6c ou a 6d o mudar
+        local pre4="" vmud="" vsum4=""
+        if [ "$obj" = falha ] && grep -a -q 'probe:' "$RUN/jogo.log" 2>/dev/null; then
+            cp "$RUN/jogo.log" "$RUN/medicao.log"
+            if valores_da_medicao "$g" "$(git -C "$SRC" rev-parse HEAD)" "sempre:$(probes_sempre | tr '\n' ' ')"; then
+                pre4=1
+                rel "4. valores do log da etapa 1 antes do planejador: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
+            fi
+        fi
         local t4a
         t4a=$(date +%s)
         AUTO_PICK=1 etapa_plano
@@ -689,6 +699,7 @@ PY
         fi
         fi
         fi
+        vsum4=$(cksum < "$RUN/valores.txt" 2>/dev/null)   # os valores que a etapa 4 recebeu: a 6c e a 6d so contam se mudarem
         # 5 de novo: o investigador relê o codigo com os valores medidos, e a lista do que falta encolhe
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
         AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
@@ -706,6 +717,7 @@ PY
                 local t6b
                 t6b=$(date +%s)
                 AUTO_PROBE=$nova AUTO_PROBES="$probes $nova" etapa_medir
+                [ "$(cksum < "$RUN/valores.txt" 2>/dev/null)" != "$vsum4" ] && vmud=1
                 novo valores.txt && rel "6c. medicao com$probes $nova: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe"
                 # uma probe da 6b que nao registra nada na run dela sai da categoria: na rodada seguinte a etapa 6 a
                 # pegava de novo, e ela de novo nao registrava nada (2026-10-30, uma probe de crash.c para um travamento)
@@ -734,6 +746,7 @@ PY
             printf '%s\n' "$pcs" > "$RUN/pcs-at.txt"
             painel 6 "os registradores do jogo antes de $(printf '%s' "$pcs" | tr ',' '\n' | wc -l | tr -d ' ') enderecos (o jogo recompilado com o gancho)"
             AUTO_PROBE=pcs-at AUTO_PROBES="$probes pcs-at" PROBE_PCS=$pcs etapa_medir
+            [ "$(cksum < "$RUN/valores.txt" 2>/dev/null)" != "$vsum4" ] && vmud=1
             if novo valores.txt; then
                 rel "6d. registradores em enderecos ($pcs): $(grep -c -E '^- (these listed addresses|the instruction at|registers before)' "$RUN/valores.txt") fatos do caminho"
                 painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
@@ -744,9 +757,13 @@ PY
             fi
         fi
         # 4b: o plano de novo, com os valores: uma chamada que falhou na medicao vira lugar e evidencia
+        if [ -n "$pre4" ] && [ -z "$vmud" ]; then
+            rel "4b. plano de antes: a etapa 4 ja recebeu os valores, e a 6c e a 6d nao mudaram o valores.txt"
+        else
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         AUTO_PICK=1 etapa_plano
         rel "4b. plano com os valores: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+        fi
         # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
         # plano_obj: o 4v deu PROBLEMA e o 4v2 nao deu OK (sem resposta, SEM PROVA): a linha PROXIMA culpa o plano, e nao
         # os geradores (rodadas-switch2/2026-11-07_030020/relatorio.md:20)
