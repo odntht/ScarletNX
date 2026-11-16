@@ -284,7 +284,7 @@ jogar_mac() {
         nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
         dur=$((nf / fps + 20))
         [ "$dur" -gt "$secs" ] && secs=$dur
-        # com roteiro, um jogo vai ate 10 min (Fernando, 2026-11-10), tambem o Switch 2, que sem roteiro para em 5 min
+        # com roteiro, um jogo vai ate 15 min (Fernando, 2026-11-10), tambem o Switch 2, que sem roteiro para em 5 min
         # O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o teto sobe para 900 s (2026-11-16)
         [ "$secs" -gt 900 ] && secs=900
     fi
