@@ -1173,6 +1173,25 @@ open(os.path.join(run, "relatorio.md"), "a", encoding="utf-8").write(
 if not plan.get("steps") and not str(plan.get("hypothesis") or "").strip() and not EXPECTED:
     print("plano sem passos e sem hipotese", flush=True)
     sys.exit(1)
+# the inputs of the check, saved with its result (2026-11-10, round 195720: the same plan gave "0 problemas" and then 1).
+# The same inputs must give the same result: when they differ, the note names the rule that changed. It never stops the step
+_base = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+plan["check_inputs"] = {"file": "plano.json", "base": _base,
+                        "places": sorted("%s:%s-%s" % (x["file"], x["first"], x["last"]) for x in plan.get("places", []))}
+try:
+    _old = json.load(open(os.path.join(run, "plano.json")))
+    _old_in, _old_check = _old.get("check_inputs"), _old.get("check") or []
+except (OSError, ValueError, AttributeError):
+    _old_in, _old_check = None, []
+if _old_in:
+    if _old_in == plan["check_inputs"]:
+        _rules = lambda l: {str(p).split(":")[0][:60] for p in l}
+        if _rules(_old_check) != _rules(problems):
+            print("check: same inputs (base, places), other result: the rules that changed: %s" % ", ".join(
+                sorted(_rules(_old_check) ^ _rules(problems))), flush=True)
+    else:
+        print("check: the inputs changed: %s" % ", ".join(
+            k for k in plan["check_inputs"] if plan["check_inputs"][k] != _old_in.get(k)), flush=True)
 json.dump(plan, open(os.path.join(run, "plano.json"), "w"), ensure_ascii=False, indent=1)
 print("plano.json written")
 # plano-4c-objecoes.md: each objection of 4v and the answer of this plan, for the 4v2 reviewer (validate_step.py). A
