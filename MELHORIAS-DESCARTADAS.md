@@ -3137,3 +3137,40 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: Atualizar aplica_melhoria.py para aceitar arquivos em probes/switch2-ios/ e ajustar testa-pipeline.sh; esforço baixo, risco mínimo.
+- **M965**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt): A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisao antiga: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 107. The log-only branch prints `PENDENTE: ...`, and `etapas/auto.sh` lines 1279-1284 treat every non-COMMIT line as "the commit waits for 1Password". The log-only patch then stays in the base of every later pass as an accepted fix, and nothing ever removes it. 1. **Wha)
+  - decisao antes: (Claude pelo Fernando, 2026-11-15) commit_patch.py imprime SO_LOG: <motivo> (um prefixo novo, nao PENDENTE) para um diff cujas linhas novas sao so chamadas de log. O etapas/auto.sh trata SO_LOG como fix recusado: o diff vai para aceitos/rejeitados/ e sai da base das passadas seguintes. O PENDENTE continua so para a espera do 1Password
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt
+  - decisao: Implementar no auto.sh uma verificação prévia que, ao detectar diff contendo somente LOG, LOG_LIMIT, WARN ou comentários, salva o patch em probes/ e não o envia ao commit.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt))
+- **M1061**, descartada (pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já compara o ABI do `built-from.txt` do pack com o do app, e recompila e envia quando eles diferem. Não mudei nada, porque a abordagem escolhida pelo dono é essa lógica.): O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: lib/historico.sh
+  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
+  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-nao-enviado
+  - prioridade: alta
+  - categoria: SW2
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antiga: Implementar script que grava pushed-from.txt após push bem-sucedido e compara o ABI do commit com o do app; baixo custo, risco moderado de regressão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/historico.sh:641. O `pushed-from.txt` fica velho porque só o `codigo_ios_abi` grava esse arquivo. O return 0 confia nele e pula um caso que o código antigo recompilava e enviava. **O achado do outro revisor não é real.** Com `abi_pack = abi_app`, a linha 643 pula só a recompilação, e o)
+  - decisao antes: (Claude pelo Fernando, 2026-11-15) gravar pushed-from.txt (o ABI do pack) so na funcao que envia o codigo ao iPhone, logo depois de um envio que deu certo. O codigo_ios_abi so le o arquivo. Sem o arquivo, ou com outro ABI, envia de novo
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
+  - decisao: Forçar recompilação e envio sempre que o ABI do pack (built-from.txt) não coincidir com o ABI da app; baixo custo, risco baixo de regressão.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))

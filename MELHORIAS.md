@@ -1043,7 +1043,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
@@ -3046,24 +3046,6 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - prioridade: alta
   - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
-- **M1016**, aberta: o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: ~/snx-lab/iphone/play-ios.sh (o passo do driver de UI, esquema Driver)
-  - evidencia: play-ios.sh game-A 90 deu no-frames: "Cannot test target Driver ... Missing test product", exit 70. O StikDebug ficou na tela Enable JIT sem toque, e o Fernando teve que tocar na mao
-  - mudanca: fazer o build-for-testing do Driver antes do test-without-building quando o produto de teste falta, e parar com uma mensagem clara (em vez de no-frames) quando o xcodebuild sai com 70
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:play-ios-driver-missing-test-product
-  - categoria: Script
-- **M1017**, aberta: o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: ~/snx-lab/iphone/logs-ios.sh, play-ios.sh
-  - evidencia: com renderdoc= preenchido, o runtime do iOS grava Documents/<stem>_capture[_N].gputrace (uma pasta). Hoje copiar e feito a mao com xcrun devicectl device copy from
-  - mudanca: para cada Documents/*.gputrace da listagem do devicectl, copiar a pasta com xcrun devicectl device copy from --domain-type appDataContainer --source Documents/<nome> para a pasta do run, e mostrar o caminho e o tamanho no resumo. Nunca mandar o bundle para fora da maquina (dados do jogo). Apagar no iPhone so depois da copia
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:ios-pull-gputrace
-  - categoria: Script
 - **M1018**, aberta: testar depois: ligar a camada de captura Metal no iPhone desde o inicio do app, porque o setenv no vk_renderdoc_load chega tarde
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, teste da captura Metal)
@@ -3418,7 +3400,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-14
   - rodada: 2026-11-14_231211 (macos)
   - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-14_231211/relatorio.md:7
+  - evidencia: rodadas/2026-11-14_231211/relatorio.md:7 | rodadas/2026-11-15_185939/relatorio.md:7
   - mudanca: Inserir, ao final de cada execução de medição, um cálculo da mediana/frequência de quedas; se a meta de FPS já for atingida, quebrar o loop de execuções restantes e registrar que a medição foi concluída antecipadamente.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar parada precoce da medição de fps quando, após duas execuçõ
@@ -3454,7 +3436,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
   - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-15_015040/relatorio.md:7
+  - evidencia: rodadas/2026-11-15_015040/relatorio.md:7 | rodadas/2026-11-15_195940/relatorio.md:7
   - mudanca: Adicionar ao script medir.sh um checagem após a primeira execução que calcula a mediana de fps; se a mediana já estiver abaixo do limite definido ou a variação for pequena, pular as execuções subsequentes e registrar que a medição foi abortada por estabilidade.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a medição de fps após a primeira execução se a métrica já sati
@@ -3613,19 +3595,6 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, investigate.py:197-225 e critic.py montam a cascata a mao, mas oc.em_cascata (oc.py:479) ainda nao aceita think, format, num_predict e keep_alive (a M673 segue aberta), entao depende dela.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to c, M1034 aberta)
   - decisao: Realizar refactor grande na sessão Claude Code, centralizando a lógica e padronizando JSON; custo: tempo considerável e risco de quebrar o pipeline temporariamente.
-- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_010501 (switch2, macos)
-  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
-  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
-  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
-  - prioridade: alta
-  - categoria: Script
-  - decisao antiga: Atualizar commit_patch.py para detectar diffs contendo somente linhas de LOG e salvar como probe, evitando commit; esforço moderado, risco baixo.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: commit_patch.py line 107. The log-only branch prints `PENDENTE: ...`, and `etapas/auto.sh` lines 1279-1284 treat every non-COMMIT line as "the commit waits for 1Password". The log-only patch then stays in the base of every later pass as an accepted fix, and nothing ever removes it. 1. **Wha)
-  - decisao: (Claude pelo Fernando, 2026-11-15) commit_patch.py imprime SO_LOG: <motivo> (um prefixo novo, nao PENDENTE) para um diff cujas linhas novas sao so chamadas de log. O etapas/auto.sh trata SO_LOG como fix recusado: o diff vai para aceitos/rejeitados/ e sai da base das passadas seguintes. O PENDENTE continua so para a espera do 1Password
 - **M675**, aberta: write_test.py e gen_patch.py usam oc.em_cascata
   - data: 2026-11-10
   - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
@@ -3641,20 +3610,6 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
   - decisao: (Claude pelo Fernando, 2026-11-15) usar o oc.em_cascata, mas manter os 1800 s que o caminho antigo dava ao Opus: um timeout proprio para o Opus no em_cascata, ou o valor de 1800 nesta chamada. Um assert confere que o Opus recebe 1800 s
-- **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
-  - data: 2026-11-14
-  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
-  - arquivo: lib/historico.sh
-  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
-  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
-  - origem: Claude Code (amarillo)
-  - chave: abi:ios:pack-nao-enviado
-  - prioridade: alta
-  - categoria: SW2
-  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao antiga: Implementar script que grava pushed-from.txt após push bem-sucedido e compara o ABI do commit com o do app; baixo custo, risco moderado de regressão.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/historico.sh:641. O `pushed-from.txt` fica velho porque só o `codigo_ios_abi` grava esse arquivo. O return 0 confia nele e pula um caso que o código antigo recompilava e enviava. **O achado do outro revisor não é real.** Com `abi_pack = abi_app`, a linha 643 pula só a recompilação, e o)
-  - decisao: (Claude pelo Fernando, 2026-11-15) gravar pushed-from.txt (o ABI do pack) so na funcao que envia o codigo ao iPhone, logo depois de um envio que deu certo. O codigo_ios_abi so le o arquivo. Sem o arquivo, ou com outro ABI, envia de novo
 - **M1081**, aberta: Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
   - data: 2026-11-15
   - rodada: 2026-11-14_235335 (macos)
@@ -3666,3 +3621,21 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
   - decisao: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada
+- **M1090**, aberta: Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_180531 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-15_180531/relatorio.md:7
+  - mudanca: Modificar o script de medição para executar apenas duas runs de 600 s (ou uma run configurável) quando o objetivo é FPS, atualizando o cálculo da métrica e anotando no relatório que a medição foi abreviada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número padrão de execuções da medição de fps de três para du
+  - categoria: Script
+- **M1091**, aberta: Se o analista classifica a rodada como NO_FAILURE, encerrar imediatamente a rodada sem avançar para planeamento, investigação ou passos da feature.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_195940 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-15_195940/relatorio.md:10
+  - mudanca: Adicionar no decidir.py uma verificação logo após a classificação; se o resultado for NO_FAILURE, registrar o encerramento da rodada e pular as etapas 4‑9, evitando trabalho desnecessário.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
+  - categoria: Script
