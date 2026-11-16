@@ -3685,3 +3685,11 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
   - categoria: Script
+- **M1097**, aberta: o noite.sh mostra na tela so 'ainda rodando, sem saida ha N min', e nao mostra as etapas da passada
+  - data: 2026-11-15
+  - rodada: noite noites/2026-11-15_1758 (macos)
+  - arquivo: noite.sh
+  - evidencia: das 17:58 as 21:58 a tela teve so as linhas 'ainda rodando'. As etapas ficaram so em noites/2026-11-15_1758/passada-1.out (47 KB)
+  - mudanca: mostrar na tela as linhas '== auto:' e as linhas de etapa da passada (tee de passada-N.out com um filtro), e manter o arquivo inteiro
+  - origem: Fernando, 2026-11-15
+  - categoria: Script
