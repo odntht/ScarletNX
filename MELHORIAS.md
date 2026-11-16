@@ -3605,6 +3605,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: exportar SNX_LOCAL_PRIMEIRO=1 e adicionar variavel do modo noite que define num_ctx para 65536 ou 131072 no investigador e gerador. (a mudanca toda da M977: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.)
   - parte: 1 de 2, junto com M1119
   - chave: sessao:noite-qwen38-local-128k:parte1
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 80 caso(s) com diferenca (noite-dry))
 - **M1119**, aberta: rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0 (parte 2 de 2 da M977)
   - data: 2026-11-13
   - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
@@ -3612,10 +3613,11 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando: ele pede o teste depois
   - categoria: Script
   - decisao: Ajustar SNX_LOCAL_PRIMEIRO=1, aumentar num_ctx para 65536/131072, definir OLLAMA_KV_CACHE_TYPE=q8_0 e FLASH_ATTENTION=1, medir pico; baixo risco e custo.
-  - arquivo: oc.py, critic.py, classify.py
+  - arquivo: noite.sh, etapas/patch-teste.sh (antes: oc.py, critic.py, classify.py)
   - mudanca: definir OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1 nas chamadas ao Ollama, com reinicio do servico para aplicar as configuracoes de cache e atencao. (a mudanca toda da M977: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.)
   - parte: 2 de 2, junto com M1118
   - chave: sessao:noite-qwen38-local-128k:parte2
+  - tentativas: 1 (a ultima: o modelo precisa de: the Ollama env vars (OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0) are already set at every `ollama serve` start , M1122 aberta)
 - **M978**, aberta: o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
   - data: 2026-11-13
   - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)

@@ -3308,3 +3308,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M978
   - prioridade: alta
   - categoria: Script
+- **M1122**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the NEED text in the evidence is cut off at "The num_ctx raise needs a ni", so it doesn't say what M1119 is missing, and neither file shows what to add.): Ampliar o pipeline para que a M1119 possa ser feita: the Ollama env vars (OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0) are already set at every `ollama serve` start (lib/menu.sh:142, melhorias-to
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1119)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1119 respondeu NEED: the Ollama env vars (OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0) are already set at every `ollama serve` start (lib/menu.sh:142, melhorias-todas.sh:64, melhorias-paralelo.sh:73), so only the SNX_LOCAL_PRIMEIRO=1 export in noite.sh and the num_ctx raise are left. The num_ctx raise needs a ni
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1119 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1119
+  - prioridade: alta
+  - categoria: Script
