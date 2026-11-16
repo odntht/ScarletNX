@@ -473,18 +473,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: baixa
   - auditoria: 2026-11-10, a mensagem 'a etapa 1 nao pegou um log novo' esta em etapas/auto.sh:284, e junta so .parou e a conferencia, sem o caminho nem as datas do log.
-- **M656**, aberta: A checagem do plano deve validar o tamanho e o formato da hipótese e re-promptar o revisor quando ela estourar, porque a revisão 4r voltou com a hipótese de 2031 caracteres (o modelo embutiu o plano inteiro nela) e ainda assim falhou na checagem.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_133304 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-10_133304/relatorio.md:15
-  - mudanca: Em plan.py, depois da checagem (linha 984-985), se o unico problema e 'the hypothesis has N characters', acrescentar ao prompt 'Your hypothesis has N characters: give it in at most 600 characters, without the steps or the places' e chamar ask(0) uma vez; se a nova hipotese tem ate 1200 caracteres, trocar so a hipotese e tirar o problema; senao deixar como esta. A regra de tamanho ja existe, nao mudar o limite.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:a checagem do plano deve validar o tamanho e o formato da hipótese e r
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, plan.py:984-985 ja marca 'the hypothesis has N characters' acima de 1200 na checagem; falta so refazer a pergunta ao mesmo modelo uma vez quando so esse problema aparece (rodadas-switch2/2026-11-10_133304/relatorio.md:15).
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1074` calls `ask(0)` with no `try/except`. If the call fails, the whole of `plan.py` dies and the plan the script already holds is lost. - `ask_once` raises `RuntimeError("no answer from the online models, the local model or Opus")` at line 861. A bad JSON answer or an `OSError` fr)
 - **M689**, aberta: o laco do pergunta_jogo que nunca repete, e paradas vira local
   - data: 2026-11-10
   - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
@@ -525,15 +513,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: baixa
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_165220 (macos)
-  - arquivo: feature.py
-  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
-  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
-  - categoria: Script
 - **M693**, aberta: O prompt do passo da feature deve incluir o conteúdo atual do arquivo que o passo modifica, porque os 3 modelos voltaram com 0 linhas de diff para o passo 3 que registra o teste em tests/CMakeLists.txt.
   - data: 2026-11-10
   - rodada: 2026-11-10_165220 (macos)
@@ -3530,6 +3509,7 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).
   - decisao: modificar etapas/auto.sh para incluir as linhas “nao medido:” no facts.txt que investiga lê, garantindo que sejam consideradas; custo baixo, risco mínimo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:705` and `:737` write `nao medido: ...` lines to `$RUN/fatos.txt`, and the pipeline reads that file as proven facts. The self-test doesn't catch this. - **Investigator:** `investigate.py:278-291` builds `fact_text` from `fatos.txt` and drops every `values_needed` item whose)
 - **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
   - data: 2026-11-07
   - rodada: 2026-11-05_121635 (ios)
@@ -3543,3 +3523,15 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
   - decisao: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1137`. `nomes8n_seguidos` only goes up and nothing resets it, so it counts the total of 8n failures in the round, not consecutive ones. The other reviewer's claim is wrong. Line 857 declares `nomes8n_seguidos=0 plano_novo=""` in the same `local`, so `set -u` does not abort.)
+- **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
+  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
+  - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.

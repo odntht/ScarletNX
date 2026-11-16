@@ -4704,3 +4704,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE
   - decisao: Criar um passo pré‑processamento que lê a saída PROBE, extrai o endereço do chamador e grava em investigacao.json antes de lib/jogar.sh; custo moderado, risco de parsing incorreto.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:1154` passes `"$CALLER"`, but no script ever sets that variable. `grep CALLER` finds it only on that line. The caller address from the entry (c15b460) therefore never reaches `pcs_facts.py`. The shell expands `"$CALLER"` to an empty string, so `sys.argv[3]` is `""`, not missin)
+- **M656**, feita (commit 0bf6642, pelo pipeline): A checagem do plano deve validar o tamanho e o formato da hipótese e re-promptar o revisor quando ela estourar, porque a revisão 4r voltou com a hipótese de 2031 caracteres (o modelo embutiu o plano inteiro nela) e ainda assim falhou na checagem.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_133304 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_133304/relatorio.md:15
+  - mudanca: Em plan.py, depois da checagem (linha 984-985), se o unico problema e 'the hypothesis has N characters', acrescentar ao prompt 'Your hypothesis has N characters: give it in at most 600 characters, without the steps or the places' e chamar ask(0) uma vez; se a nova hipotese tem ate 1200 caracteres, trocar so a hipotese e tirar o problema; senao deixar como esta. A regra de tamanho ja existe, nao mudar o limite.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a checagem do plano deve validar o tamanho e o formato da hipótese e r
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, plan.py:984-985 ja marca 'the hypothesis has N characters' acima de 1200 na checagem; falta so refazer a pergunta ao mesmo modelo uma vez quando so esse problema aparece (rodadas-switch2/2026-11-10_133304/relatorio.md:15).
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1074` calls `ask(0)` with no `try/except`. If the call fails, the whole of `plan.py` dies and the plan the script already holds is lost. - `ask_once` raises `RuntimeError("no answer from the online models, the local model or Opus")` at line 861. A bad JSON answer or an `OSError` fr)
