@@ -4272,3 +4272,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: regra lab
   - chave: lab:veja a saida da etapa N). a rodada segue sem eles
   - categoria: Script
+- **M707**, feita (commit 7a30bcf, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o revisor recusou o plano revisto (4v2)
+  - data: 2026-11-10
+  - rodada: 2026-11-10_201701 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:23
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o revisor recusou o plano revisto (NvN)
+  - categoria: Script
