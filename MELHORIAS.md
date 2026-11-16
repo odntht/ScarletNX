@@ -1043,7 +1043,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17 | rodadas/2026-11-15_221442/relatorio.md:17 | rodadas/2026-11-15_231353/relatorio.md:20
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
@@ -3427,7 +3427,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas/2026-11-15_004237/relatorio.md:18
+  - evidencia: rodadas/2026-11-15_004237/relatorio.md:18 | rodadas/2026-11-15_231353/relatorio.md:19
   - mudanca: Adicionar ao processo de verificação de compilação a detecção de mensagens "unknown type name"; ao identificar 'i64', inserir automaticamente a linha `typedef int64_t i64;` no cabeçalho ou arquivo afetado antes de re‑executar o build.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o compilador aponta um tipo desconhecido como 'iN', o pipeline 
@@ -3436,7 +3436,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
   - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-15_015040/relatorio.md:7 | rodadas/2026-11-15_195940/relatorio.md:7
+  - evidencia: rodadas/2026-11-15_015040/relatorio.md:7 | rodadas/2026-11-15_195940/relatorio.md:7 | rodadas/2026-11-15_221442/relatorio.md:7
   - mudanca: Adicionar ao script medir.sh um checagem após a primeira execução que calcula a mediana de fps; se a mediana já estiver abaixo do limite definido ou a variação for pequena, pular as execuções subsequentes e registrar que a medição foi abortada por estabilidade.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a medição de fps após a primeira execução se a métrica já sati
@@ -3581,19 +3581,6 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
   - decisao: (Claude pelo Fernando, 2026-11-15) usar o oc.em_cascata, mas manter os 1800 s que o caminho antigo dava ao Opus: um timeout proprio para o Opus no em_cascata, ou o valor de 1800 nesta chamada. Um assert confere que o Opus recebe 1800 s
-- **M1081**, aberta: Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
-  - data: 2026-11-15
-  - rodada: 2026-11-14_235335 (macos)
-  - arquivo: lib/experimentos.sh, feature.py (antes: aplica_melhoria.py)
-  - evidencia: rodadas/2026-11-14_235335/relatorio.md:16
-  - mudanca: Parsear a mensagem de erro de compilação, extrair o nome do tipo ausente, buscar sua definição nos arquivos de cabeçalho e acrescentá‑la ao prompt do modelo antes de re‑executar o passo, permitindo que o modelo corrija o erro.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:ao falhar a compilação de um passo da feature por tipo desconhecido (e
-  - categoria: Script
-  - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
-  - decisao: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada
-  - prioridade: alta
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))
 - **M1090**, aberta: Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_180531 (macos)
@@ -3671,21 +3658,39 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
   - categoria: Script
-- **M662**, aberta: um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
-  - data: 2026-11-10
-  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
-  - arquivo: oc.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
-  - mudanca: Constantes de orcamento em oc.py (por exemplo ORCAMENTO_GERADOR=900, ORCAMENTO_OPUS=1800), budget= no oc.ask, e o tempo que resta passa ao ask_fora (oc.py:376). Hoje gen_patch.py:19 usa 900 s para o limite do gerador, :404 e :473 usam timeout=900 e :440 e :481 usam 1800. gen_patch.py usa as constantes. Primeira parte: M663 a M666 usam estas constantes.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
-  - chave: sessao:egm-358-662
+- **M1098**, aberta: Separar o tempo gasto na medição do tempo total da rodada para que grandes durações de medição não inflacionem o limite de timeout da rodada.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_221442 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-15_221442/relatorio.md:7
+  - mudanca: Introduzir uma variável MEASUREMENT_TIME que registre apenas o tempo usado na etapa de medição; ao calcular o tempo total da rodada, subtrair MEASUREMENT_TIME ou contabilizá‑lo separadamente, permitindo que outras etapas ainda sejam avaliadas contra limites de tempo independentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar o tempo gasto na medição do tempo total da rodada para que gra
   - categoria: Script
-  - decisao antes: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
-  - prioridade: media
-  - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
-  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao antes: Consolidar todas as constantes de orçamento em oc.py, definir teto global e usar SIGALRM em plan.py e investigate.py; risco moderado de refatoração ampla.
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (juiz-claude juiz-oc noite-wt))
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (juiz-claude juiz-oc noite-wt
-  - decisao: Criar funções accessor em oc.py que retornam os valores de orçamento, substituindo números mágicos nos scripts; risco baixo, refatoração limitada.
+- **M1099**, aberta: Enriquecer a mensagem de parada (PAROU) com detalhes do passo da feature e do modelo que causaram a falha de compilação, facilitando diagnóstico rápido.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_221442 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas/2026-11-15_221442/relatorio.md:17
+  - mudanca: Modificar a função que gera a mensagem de parada para receber o número do passo da feature e o identificador do modelo (ex.: "free"); formatar a saída como "PAROU: passo 3 da feature #388 (modelo free) falhou ao compilar …", mantendo o caminho do arquivo e do log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enriquecer a mensagem de parada (parou) com detalhes do passo da featu
+  - categoria: Script
+- **M1100**, aberta: Reordenar o fluxo para classificar a falha imediatamente após a captura do log, de modo que a medição só seja executada se a classificação indicar que há falha.
+  - data: 2026-11-16
+  - rodada: 2026-11-15_231353 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-15_231353/relatorio.md:7
+  - mudanca: Mover a chamada ao analista (passo 3) para logo depois do passo 1, avaliando o resumo antes de iniciar a medição (passo 2). Se o analista retornar NO_FAILURE, pular a etapa de medição e todas as subsequentes, encerrando a rodada cedo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reordenar o fluxo para classificar a falha imediatamente após a captur
+  - categoria: Script
+- **M1101**, aberta: a documentacao ficou desatualizada: still says the generator limit default is "900"; it now comes from oc.ORCAMENTO_GERADOR.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M662)
+  - arquivo: gen_patch.py header comment
+  - evidencia: commit 2b46ee2, da M662
+  - mudanca: still says the generator limit default is "900"; it now comes from oc.ORCAMENTO_GERADOR.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M662:gen_patch.py header comment
+  - categoria: Script

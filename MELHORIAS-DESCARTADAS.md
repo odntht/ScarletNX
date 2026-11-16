@@ -3189,3 +3189,20 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
   - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
+- **M1081**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `lib/experimentos.sh:392` and `:403`. The change does nothing for the real failure, and it removes the abort that caught it. The other reviewer's claim is false. The diff uses `deftipo` in every place: declared at line 383, set at 388, tested at 392 and used at 403. `deftype` does not appea, antes: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt): Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
+  - data: 2026-11-15
+  - rodada: 2026-11-14_235335 (macos)
+  - arquivo: lib/experimentos.sh, feature.py (antes: aplica_melhoria.py)
+  - evidencia: rodadas/2026-11-14_235335/relatorio.md:16
+  - mudanca: Parsear a mensagem de erro de compilação, extrair o nome do tipo ausente, buscar sua definição nos arquivos de cabeçalho e acrescentá‑la ao prompt do modelo antes de re‑executar o passo, permitindo que o modelo corrija o erro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao falhar a compilação de um passo da feature por tipo desconhecido (e
+  - categoria: Script
+  - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
+  - decisao antes: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
+  - decisao: Implementar extração automática do tipo ausente e incluí-lo no prompt antes de reexecutar; custo de desenvolvimento moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:392` and `:403`. The change does nothing for the real failure, and it removes the abort that caught it. The other reviewer's claim is false. The diff uses `deftipo` in every place: declared at line 383, set at 388, tested at 392 and used at 403. `deftype` does not appea)
