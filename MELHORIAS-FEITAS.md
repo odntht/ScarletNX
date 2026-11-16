@@ -4840,3 +4840,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, so commit_patch.py:54 confere a branch (no commit, tarde); grep de symbolic-ref em etapas/ e lib/ nao acha conferencia no comeco da rodada.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:7-10` removes an older behavior. A missing or off-branch `$ACEITOS_WT` used to be tolerated, and now it stops the whole round. - **Old behavior:** `aceitos_diff` (`lib/historico.sh:501`) returns 1 when the branch or worktree is missing, and the round goes on without accepted)
+- **M206**, feita (commit 9a13a4d, pelo pipeline): Não pôr nos fatos a memória antes da falha nem as linhas do iOS quando o analista dá NO_FAILURE, porque esses dados descrevem uma morte que não aconteceu e levam o plano a mexer na memória.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_082855 (ios)
+  - arquivo: etapas/analista-plano.sh (antes: lib/experimentos.sh, etapas/analista-plano.sh)
+  - revisao de 2026-11-07: os fatos de memoria entram por memoria_nos_fatos (lib/experimentos.sh:14-37, chamada em etapas/analista-plano.sh:123). Com objetivo falha, uma run sem falha ja faz FIM (etapas/auto.sh:340-342). Sobra so o objetivo aviso.
+  - evidencia: rodadas-ios/2026-11-05_082855/relatorio.md:14
+  - mudanca: Em etapa_plano (etapas/analista-plano.sh:122) trocar a chamada memoria_nos_fatos por: [ "$cat" = NO_FAILURE ] || memoria_nos_fatos, e no ramo pulado, com AUTO, chamar rel com uma linha dizendo que a memoria e as linhas [system] ficaram de fora porque a run nao teve falha. $cat ja e lido de analysis.json na linha anterior.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:não pôr nos fatos a memória antes da falha nem as linhas do ios quando
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/analista-plano.sh:122 chama memoria_nos_fatos sem olhar a classe; auto.sh:434 grava category NO_FAILURE no analysis.json, entao o objetivo aviso ainda leva fatos de uma morte que nao houve.
