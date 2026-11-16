@@ -4422,3 +4422,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: doc:M429:teorias/game-A-xfb-stores-cpu-writes.txt
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/game-A-xfb-stores-cpu-writes.txt`, line 6. O comentário diz que o campo `screenshots: 300` faz as capturas, mas o arquivo da teoria não tem esse campo. Nenhuma linha de campo `screenshots:` aparece entre as linhas 8 e 17. O outro revisor errou numa parte. O pipeline lê o campo: `teoria)
+- **M1101**, feita (commit 29f6563, pelo pipeline): a documentacao ficou desatualizada: still says the generator limit default is "900"; it now comes from oc.ORCAMENTO_GERADOR.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M662)
+  - arquivo: gen_patch.py header comment
+  - evidencia: commit 2b46ee2, da M662
+  - mudanca: still says the generator limit default is "900"; it now comes from oc.ORCAMENTO_GERADOR.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M662:gen_patch.py header comment
+  - categoria: Script
