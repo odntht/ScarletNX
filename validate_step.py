@@ -399,7 +399,17 @@ def ask_level(q):
             if t2:
                 return t2, m2
         return text, model
-    return ask_local(q, local_model())
+    # level 2: when each local model is an author, ask_local gives the question to the online reviewers (fora). That
+    # reviewer can also have refused a patch that the game approved (2026-11-12: gpt-oss-120b refused 3 of 3). The retry
+    # runs the same path again, not the model that answered, because that model may be online
+    text, model = ask_local(q, local_model())
+    if text and model and problem(text) and refused_approved(model):
+        print("# %s refused %d patch(es) that the game approved: ask again with STRICT"
+              % (model, len(refused_approved(model))), file=sys.stderr)
+        t2, m2 = ask_local(q + STRICT, local_model())
+        if t2:
+            return t2, m2
+    return text, model
 
 
 def problem(text):
