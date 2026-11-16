@@ -3565,18 +3565,6 @@ sai na proxima vez que ele marca uma.
   - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
   - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1031: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
-  - data: 2026-11-04
-  - rodada: 2026-11-04_184005 (ios)
-  - arquivo: validate_step.py (antes: review_patch.py)
-  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
-  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
-  - tentativas: 1 (a ultima: revisao: PROBLEM: validate_step.py:165 – `steps_enum` is defined but nothing reads it. A grep of every `.py` file in the folder finds it only on that line, and `_steps` only on line 164. The 7v prompt never gets the numbered plan steps. Nothing asks the reviewer for a done/absent state per step, and no code)
 - **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
@@ -3657,16 +3645,27 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M1005**, aberta: O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: lib/jogar.sh, roteiros/title-id-A.ini (antes: roteiros/title-id-A.ini)
-  - evidencia: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini
-  - mudanca: Depois do A a cada 60 frames ate o frame 10440, apertar o analogico direito para a direita (bit 46, 0x400000000000, a tecla L do teclado) a cada 50 presents do 10500 ao 13000. O L do roteiro antes do balao "area-1 City! We made it!" nao gira a camera, e o present em que o jogo chega na plataforma muda de run para run, por isso os toques espalhados. A fase de imagem usa capturas a cada 250 presents nesse trecho (--shot_every=250).
-  - origem: sessao Claude Code (singapore)
-  - chave: sessao:game-A-roteiro-camera
+- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: validate_step.py (antes: review_patch.py)
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
+  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
   - categoria: Script
-  - prioridade: media
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o teto de 600 s de `jogar_mac` corta o roteiro novo antes do bloco L, em `lib/jogar.sh:284-288`, e o self-test não vê isso. - **O que muda:** o `script=` de `roteiros/title-id-A.ini` passou do frame 2745 para o frame 13000. O `jogar_mac` calcula a duração como `último frame / fps + 20)
-  - decisao: Aumentar o timeout de `jogar_mac` para >13000 frames ou dividir o roteiro em duas execuções, garantindo que o bloco L seja alcançado; risco: tempo de CI maior.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `roteiros/title-id-A.ini:12` (the `script=` line) ends at frame 13000, and the 600 s cap in `lib/jogar.sh:282-289` cuts the run before the taps happen in the normal 15 fps runs. I read the code and did not run it. The other reviewer's claim is false. The new line has `A` (`1`) every 6)
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `validate_step.py:222-227` pede ao 7v que recuse o patch quando qualquer passo do plano está "absent", mas nem todo passo do plano é uma mudança de código. O auto-teste não vê isso. - **Passos que um diff não pode cobrir.** `plan.py:1088-1090` (`measure_step`) mostra que um plano pode ter p
+  - decisao: Alterar `validate_step.py` para recusar apenas quando passos obrigatórios que modificam código estejam ausentes, usando metadados do plano. Baixo risco, esforço de desenvolvimento moderado.
+- **M1126**, aberta: a documentacao ficou desatualizada: the 600 s cap of a game with a roteiro (Fernando, 2026-11-10) is now 900 s. The text "ate 10 min" is out of date.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1005)
+  - arquivo: lib/jogar.sh header
+  - evidencia: commit 2656d7b, da M1005
+  - mudanca: the 600 s cap of a game with a roteiro (Fernando, 2026-11-10) is now 900 s. The text "ate 10 min" is out of date.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1005:lib/jogar.sh header
+  - categoria: Script
