@@ -42,7 +42,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
   - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 34 caso(s) com diferenca))
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `investigate.py:270-283` drops a value if any one of its tokens appears anywhere in `fatos.txt`, and `fatos.txt` also holds lines that are not measured facts. - `lib/historico.sh:419` appends `hipotese aberta, nao medida: <objecao do 4v>` to `fatos.txt`. That line is an open hypothesis that)
   - prioridade: media
   - auditoria: 2026-11-10, investigate.py:230-232 so filtra pelos valores desta run (valores.txt e returns) e nunca le fatos.txt, entao o historico ainda volta a pedir o mesmo.
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
@@ -3634,16 +3634,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M1126**, aberta: a documentacao ficou desatualizada: the 600 s cap of a game with a roteiro (Fernando, 2026-11-10) is now 900 s. The text "ate 10 min" is out of date.
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, depois da M1005)
-  - arquivo: lib/jogar.sh header
-  - evidencia: commit 2656d7b, da M1005
-  - mudanca: the 600 s cap of a game with a roteiro (Fernando, 2026-11-10) is now 900 s. The text "ate 10 min" is out of date.
-  - origem: pipeline (linha DOC do modelo)
-  - chave: doc:M1005:lib/jogar.sh header
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/jogar.sh:525. The change rewrites the `fps_jogo` comment to "900 s", but the code does not run 900 s, so the comment is now false. - **The 900 s cap already existed.** Line 289, `[ "$secs" -gt 900 ] && secs=900`, was not touched by the diff. Its own comment cites 2026-11-16. The diff on)
 - **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
   - data: 2026-11-04
   - rodada: 2026-11-03_183641 (macos)
