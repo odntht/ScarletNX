@@ -1921,16 +1921,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano Nb deve mostrar o modelo, o tempo e os problemas da c
   - categoria: Script
-- **M879**, aberta: Um gerador deve rodar uma vez so por rodada, dentro do SNX_GERADOR_LIMITE, porque o kimi-k3 rodou duas vezes e levou 1749 s com o limite de 900 s.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_024832 (macos)
-  - arquivo: etapas/auto.sh, gen_patch.py
-  - evidencia: log da passada, 03:20 a 03:49: "Gerando com apinex/free/kimi-k3" duas vezes (03:20 e 03:34), cada uma com o 2o pedido "asking again with ...". A resposta da 1a vez foi o texto de outra tarefa ("The grep is a read-only inspection of a local file ... Verdict: allow.", rodadas/2026-11-12_024832/patch-reply.md). A linha 7 diz "1749s". O apinex ja estava marcado sem cota ate 04:20 (03:20).
-  - mudanca: Em etapas/auto.sh, contar o tempo do gerador desde a 1a chamada de gen_patch.py e nao chamar de novo o mesmo gerador quando a soma passa do SNX_GERADOR_LIMITE. Em gen_patch.py, tratar como sem resposta um texto sem FILE: nem diff que nao cita nenhum arquivo do prompt.
-  - origem: sessao Claude Code (worcester, leitura do log da noite)
-  - chave: sessao:gerador-duas-vezes-limite
-  - categoria: Script
-  - prioridade: media
 - **M882**, aberta: Quando o 7c devolve 'sem patch revisto' por uma objeção de correção de código, não testar o patch original.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -3540,7 +3530,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-15
   - rodada: 2026-11-15_195940 (macos)
   - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-15_195940/relatorio.md:10
+  - evidencia: rodadas/2026-11-15_195940/relatorio.md:10 | rodadas/2026-11-16_033210/relatorio.md:10
   - mudanca: Adicionar no decidir.py uma verificação logo após a classificação; se o resultado for NO_FAILURE, registrar o encerramento da rodada e pular as etapas 4‑9, evitando trabalho desnecessário.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
@@ -3704,4 +3694,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Envolver a execução de cada passo da feature em um cronômetro (time.time()) dentro de feature.py; ao concluir, calcular a diferença e escrever "<passo> levou X.Y s" no log. Atualizar o relatório para usar esse valor.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:medir e registrar o tempo real gasto em cada passo da feature (ex.: de
+  - categoria: Script
+- **M1109**, aberta: Pular a medição de FPS quando a classificação foi NO_FAILURE, já que não há falha a medir, reduzindo tempo de execução da rodada.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_033210 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-16_033210/relatorio.md:7
+  - mudanca: Inserir no início do script de medição uma verificação do status da classificação (disponível como variável ou arquivo) e, se for 'NO_FAILURE', registrar que a medição foi omitida e encerrar o script com sucesso, sem executar build nem execuções do jogo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:pular a medição de fps quando a classificação foi no_failure, já que n
   - categoria: Script

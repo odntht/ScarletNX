@@ -3236,3 +3236,16 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: lab:parou: ctrl+esc, no fim da etapa N. a etapa N (gerador) nao comecou.
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:19 — the change removes the older behavior from M544, the Ctrl+Esc "no fim da etapa" stop, and does not fix a lab fault. The "PAROU: Ctrl+Esc, no fim da etapa 7" message comes from `lib/historico.sh:102`. `painel()` prints it only when `parar_pedido etapa` is true, which mean)
+- **M879**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: o dono escolheu interromper a 2ª chamada à mão numa sessão Claude Code, sem alterar scripts. Por isso não há mudança em etapas/auto.sh nem em gen_patch.py.): Um gerador deve rodar uma vez so por rodada, dentro do SNX_GERADOR_LIMITE, porque o kimi-k3 rodou duas vezes e levou 1749 s com o limite de 900 s.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_024832 (macos)
+  - arquivo: etapas/auto.sh, gen_patch.py
+  - evidencia: log da passada, 03:20 a 03:49: "Gerando com apinex/free/kimi-k3" duas vezes (03:20 e 03:34), cada uma com o 2o pedido "asking again with ...". A resposta da 1a vez foi o texto de outra tarefa ("The grep is a read-only inspection of a local file ... Verdict: allow.", rodadas/2026-11-12_024832/patch-reply.md). A linha 7 diz "1749s". O apinex ja estava marcado sem cota ate 04:20 (03:20).
+  - mudanca: Em etapas/auto.sh, contar o tempo do gerador desde a 1a chamada de gen_patch.py e nao chamar de novo o mesmo gerador quando a soma passa do SNX_GERADOR_LIMITE. Em gen_patch.py, tratar como sem resposta um texto sem FILE: nem diff que nao cita nenhum arquivo do prompt.
+  - origem: sessao Claude Code (worcester, leitura do log da noite)
+  - chave: sessao:gerador-duas-vezes-limite
+  - categoria: Script
+  - prioridade: media
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **gen_patch.py:589-592** removes the older "ask again with the code it names" behavior (`_code_it_asks_for`, gen_patch.py:593-608). The new early exit uses only `any(g[0] in text for g in given)`. That checks whether the text contains a prompt file path. `_code_it_asks_for` works from funct)
+  - decisao: Use uma sessão Claude Code para interromper manualmente a segunda chamada do gerador, evitando alterações no script; risco baixo, esforço manual moderado.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:876` lê `$LIMITE`, e nenhum script shell define essa variável. Por isso o limite de tempo acumulado nunca é aplicado. - `LIMITE` só existe como variável Python em `gen_patch.py:21`. Ela não chega ao shell. O shell só tem `SNX_GERADOR_LIMITE`, e `auto.sh` não a lê. - `[ "$LIM)
