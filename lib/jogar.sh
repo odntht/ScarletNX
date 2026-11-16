@@ -285,7 +285,8 @@ jogar_mac() {
         dur=$((nf / fps + 20))
         [ "$dur" -gt "$secs" ] && secs=$dur
         # com roteiro, um jogo vai ate 10 min (Fernando, 2026-11-10), tambem o Switch 2, que sem roteiro para em 5 min
-        [ "$secs" -gt 600 ] && secs=600
+        # O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o teto sobe para 900 s (2026-11-16)
+        [ "$secs" -gt 900 ] && secs=900
     fi
     # o exploratorio compara as capturas com um video de gameplay (referencia.py, etapa 2): uma captura a cada 15
     # presents (1 s a 15 fps) tambem nos jogos de Switch 1. O Switch 2 ja as tem (acima)
