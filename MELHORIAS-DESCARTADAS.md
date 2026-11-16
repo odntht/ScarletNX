@@ -3370,3 +3370,45 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5
   - decisao: Ajustar permissões de leitura ao diretório ~/snx-lab/wt-caminhos e aplicar o patch _ios-static-routes.patch; risco: exposição de arquivos sensíveis.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta)
+- **M1092**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime, M1134 aberta, antes: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 1 de 2 da M648)
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - origem: sessao Claude Code (pedido do Fernando)
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
+  - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
+  - arquivo: etapas/auto.sh, lib/jogar.sh
+  - mudanca: Adicionar o objetivo "fps-cutscene" ao auto.sh e as funcoes de medicao de fps da cutscene ao jogar.sh (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - parte: 1 de 2, junto com M1093
+  - chave: sessao:ios-cutscene-fps:parte1
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix
+  - decisao: Instrumentar o runtime iOS para emitir timestamps no início e fim da cutscene, medir fps entre eles via script; custo moderado, risco baixo de quebrar pipeline.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime, M1134 aberta)
+- **M1093**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o game-A sem save chegar à cutscene, antes: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 2 de 2 da M648)
+  - data: 2026-11-09
+  - rodada: nenhuma (pedido do Fernando, sessao singapore)
+  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
+  - origem: sessao Claude Code (pedido do Fernando)
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
+  - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
+  - arquivo: etapas/jogo.sh, veredito.py, etapas/auto.sh (antes: etapas/auto.sh, lib/jogar.sh (antes: etapas/jogo.sh, veredito.py))
+  - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - parte: 2 de 2, junto com M1092
+  - chave: sessao:ios-cutscene-fps:parte2
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta
+  - decisao: Executar manualmente a sequência da cutscene em sessão Claude Code e registrar os toques, custo baixo, risco de erro humano.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o game-A sem save chegar à cutscene)

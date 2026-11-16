@@ -4827,3 +4827,16 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: lab:base: o app do iphone era o de um teste, mas o app da base nao instalo
   - categoria: iOS
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:186-190` still runs the round when `instala_base_ios` fails, so the change does nothing for the entry's case. The diff only touches `lib/historico.sh:691-695`. - **The entry's case is not stopped.** The entry is the "o app da base nao instalou de novo" case, from `etapas/aut)
+- **M184**, feita (commit 4c498f8, pelo pipeline): Checar no começo da rodada se o workspace está na branch iphone, em vez de descobrir isso só na etapa 10, depois de 53 min de trabalho.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: etapas/auto.sh (antes: etapas/auto.sh, commit_patch.py, lib/config.sh)
+  - revisao de 2026-11-07: commit_patch.py:54 confere a branch so no commit. O comeco da rodada e etapa_auto (etapas/auto.sh). A branch vem de branch-alvo-<alvo>.conf (lib/config.sh:65-68), e nao e fixa em "iphone".
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:33
+  - mudanca: No inicio de etapa_auto (etapas/auto.sh), antes de qualquer etapa, conferir com git -C $ACEITOS_WT symbolic-ref -q --short HEAD se a branch do workspace e $ACEITOS_BRANCH (lib/config.sh:65-68, vem de branch-alvo-<alvo>.conf, nao e fixa em iphone). Se for outra, escrever PAROU e a causa no relatorio e sair com exit 1.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:checar no começo da rodada se o workspace está na branch iphone, em ve
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, so commit_patch.py:54 confere a branch (no commit, tarde); grep de symbolic-ref em etapas/ e lib/ nao acha conferencia no comeco da rodada.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:7-10` removes an older behavior. A missing or off-branch `$ACEITOS_WT` used to be tolerated, and now it stops the whole round. - **Old behavior:** `aceitos_diff` (`lib/historico.sh:501`) returns 1 when the branch or worktree is missing, and the round goes on without accepted)

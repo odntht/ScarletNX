@@ -45,18 +45,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: feature.py: SyntaxError: invalid syntax))
   - prioridade: baixa
   - auditoria: 2026-11-10, Nada em lib/experimentos.sh:250-257 nem feature.py guarda a morte de antes do passo 1; feature.py compila hoje, a falha anterior foi so SyntaxError do modelo.
-- **M184**, aberta: Checar no começo da rodada se o workspace está na branch iphone, em vez de descobrir isso só na etapa 10, depois de 53 min de trabalho.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_070708 (ios)
-  - arquivo: etapas/auto.sh (antes: etapas/auto.sh, commit_patch.py, lib/config.sh)
-  - revisao de 2026-11-07: commit_patch.py:54 confere a branch so no commit. O comeco da rodada e etapa_auto (etapas/auto.sh). A branch vem de branch-alvo-<alvo>.conf (lib/config.sh:65-68), e nao e fixa em "iphone".
-  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:33
-  - mudanca: No inicio de etapa_auto (etapas/auto.sh), antes de qualquer etapa, conferir com git -C $ACEITOS_WT symbolic-ref -q --short HEAD se a branch do workspace e $ACEITOS_BRANCH (lib/config.sh:65-68, vem de branch-alvo-<alvo>.conf, nao e fixa em iphone). Se for outra, escrever PAROU e a causa no relatorio e sair com exit 1.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:checar no começo da rodada se o workspace está na branch iphone, em ve
-  - categoria: iOS
-  - prioridade: media
-  - auditoria: 2026-11-10, so commit_patch.py:54 confere a branch (no commit, tarde); grep de symbolic-ref em etapas/ e lib/ nao acha conferencia no comeco da rodada.
 - **M187**, aberta: O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com o crescimento da memória antes da morte, para um plano que explica 190 de 1390 MiB não passar na checagem.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -3143,38 +3131,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
   - categoria: Script
-- **M1092**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 1 de 2 da M648)
-  - data: 2026-11-09
-  - rodada: nenhuma (pedido do Fernando, sessao singapore)
-  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
-  - origem: sessao Claude Code (pedido do Fernando)
-  - categoria: iOS
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
-  - arquivo: etapas/auto.sh, lib/jogar.sh
-  - mudanca: Adicionar o objetivo "fps-cutscene" ao auto.sh e as funcoes de medicao de fps da cutscene ao jogar.sh (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
-  - parte: 1 de 2, junto com M1093
-  - chave: sessao:ios-cutscene-fps:parte1
-- **M1093**, aberta: No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 2 de 2 da M648)
-  - data: 2026-11-09
-  - rodada: nenhuma (pedido do Fernando, sessao singapore)
-  - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
-  - origem: sessao Claude Code (pedido do Fernando)
-  - categoria: iOS
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
-  - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
-  - arquivo: etapas/jogo.sh, veredito.py
-  - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
-  - parte: 2 de 2, junto com M1092
-  - chave: sessao:ios-cutscene-fps:parte2
 - **M1094**, aberta: Remover sugestões de issues duplicadas antes de enviá‑las ao planejador.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
@@ -3410,5 +3366,25 @@ sai na proxima vez que ele marca uma.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M284 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M284
+  - prioridade: alta
+  - categoria: Script
+- **M1134**, aberta: Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/title-id-A.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1092 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1092
+  - prioridade: alta
+  - categoria: Script
+- **M1135**, aberta: Ampliar o pipeline para que a M1093 possa ser feita: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os a
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1093)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1093 respondeu NEED: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os arquivos lib/jogar.sh e lib/fps.sh, para ver como `fps_runs` e `fps_jogo` recebem o roteiro e como o tempo de frame é medido. Nenhum dos três arquivos mostra esse roteiro, nem o formato que ele tem. Sem eles, o objetivo "fps-cutscene" e a faixa da base em 3 corridas seriam um palpite.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1093 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1093
   - prioridade: alta
   - categoria: Script
