@@ -522,15 +522,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
-- **M711**, aberta: O prompt de cada gerador deve incluir a objeção do revisor 4v, para o gerador não reproduzir o passo criticado (como o qwen3.8 fez com o fallback format-0) e evitar o retrabalho do 7c.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_213025 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas/2026-11-10_213025/relatorio.md:20
-  - mudanca: Em gen_patch.py, anexar ao prompt de cada gerador o texto da objeção do 4v (e qualquer objeção não resolvida do plano), para o modelo responder à crítica em vez de reescrever o mesmo passo que o revisor já contestou.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:o prompt de cada gerador deve incluir a objeção do revisor Nv, para o 
-  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
 - **M712**, aberta: O pipeline deve detectar timeouts consecutivos de geradores (quatro chamadas de 900 s) e parar ou reduzir o limite da etapa 7, em vez de gastar ~1 h com prompts quase idênticos que não produzem patch.
   - data: 2026-11-10
   - rodada: 2026-11-10_213025 (macos)
@@ -3451,4 +3443,9 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando a resposta do passo da feature tem N linhas de diff, a linha de
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/patch-teste.sh:200`. The new check never runs in the feature step, so the entry's FALHOU line does not change. It also adds a regression for PRs. **Why it never runs in the feature step** (`lib/experimentos.sh`): 1. **Line 301:** the "0 linhas de diff" in the report counts `^[-+][^-)
-  - decisao: Inserir a verificação de 0 linhas de diff logo após gerar o diff em lib/experimentos.sh, marcando falha como 'resposta vazia'.
+  - decisao antes: Inserir a verificação de 0 linhas de diff logo após gerar o diff em lib/experimentos.sh, marcando falha como 'resposta vazia'.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white
+  - decisao: Alterar lib/experimentos.sh para verificar se "$RUN/patch.diff.empty" existe e, nesse caso, registrar falha como “resposta vazia”.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:302` e `lib/experimentos.sh:314` contam as linhas de diff no `patch-reply.md`, mas a resposta pode ter outro formato. O novo ramo "resposta vazia" então descarta respostas válidas. - **Formato da resposta:** o prompt de `gen_patch.py:212-219` pede blocos `FILE: ... <<<<)

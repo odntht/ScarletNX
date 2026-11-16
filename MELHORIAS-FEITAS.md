@@ -4807,3 +4807,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:após o revisor Nv dar sem prova, o pipeline deve exigir um plano revis
   - categoria: Script
   - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: expected an indented block (plan.py, line 810))
+- **M711**, feita (commit 035bcce, pelo pipeline): O prompt de cada gerador deve incluir a objeção do revisor 4v, para o gerador não reproduzir o passo criticado (como o qwen3.8 fez com o fallback format-0) e evitar o retrabalho do 7c.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_213025 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-10_213025/relatorio.md:20
+  - mudanca: Em gen_patch.py, anexar ao prompt de cada gerador o texto da objeção do 4v (e qualquer objeção não resolvida do plano), para o modelo responder à crítica em vez de reescrever o mesmo passo que o revisor já contestou.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o prompt de cada gerador deve incluir a objeção do revisor Nv, para o 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: gen_patch.py:373 and 375. The change reads `plan["4v objection"]`, and no script writes that key, so the new code never runs. - Line 134 builds `plan` as a dict with only these keys: `hypothesis`, `evidence`, `places`, `steps`, `edge_cases`, `verify`, `missing`, `diagnostic`. `"4v objection)
