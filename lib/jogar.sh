@@ -305,6 +305,16 @@ jogar_mac() {
         nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
             { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
     fi
+    # SNX_KOSMIC=1: the game runs on KosmicKrisp in place of MoltenVK, set by environment variables only, no build. It
+    # tells a MoltenVK bug from a bug of the runtime when an image fails (investigacoes/2026-11-13-game-A-paredes-moltenvk.md)
+    local vk_lib=$L/lab/mvk-macos/libMoltenVK.dylib vk_dyld=$L/lab/mvk-macos vk_icd="" vk_nome=MoltenVK
+    if [ "${SNX_KOSMIC:-}" = 1 ]; then
+        vk_dyld=$HOME/VulkanSDK/1.4.363.0/macOS/lib
+        vk_lib=$vk_dyld/libvulkan.1.dylib
+        vk_icd=$HOME/VulkanSDK/1.4.363.0/macOS/share/vulkan/icd.d/libkosmickrisp_icd.json
+        vk_nome=KosmicKrisp
+        [ -f "$vk_lib" ] && [ -f "$vk_icd" ] || { erro "Sem o KosmicKrisp em $vk_dyld."; return 1; }
+    fi
     dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
     mkdir -p "$dir"
     export JOGO_DIR=$dir
@@ -326,7 +336,8 @@ jogar_mac() {
     [ -n "$fpsrun" ] && wait_machine_free
     antes_de_pesar "o jogo"
     info "Rodando $gid no Mac por $secs s com $rt..."
-    ( cd "$g" && HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$L/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$L/lab/mvk-macos \
+    ( cd "$g" && { [ -z "$vk_icd" ] || export VK_DRIVER_FILES=$vk_icd; } &&
+        HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$vk_lib DYLD_LIBRARY_PATH=$vk_dyld \
         limite $((secs + 120)) nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
             ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 ) || {
         erro "O jogo estourou o limite de $((secs + 120)) s no Mac"
@@ -336,6 +347,7 @@ jogar_mac() {
     rm -f "$RODADAS/.runtime-trocado"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
     [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
+    [ "$vk_nome" = KosmicKrisp ] && printf 'the driver that runs: %s\n' "$vk_nome" >> "$dir/game.log"
     info "Resultado no Mac: $(grep -c . "$dir/game.log") linhas de log (pasta $dir)"
     return 0
 }
