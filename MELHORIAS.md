@@ -313,6 +313,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:889` only sets `missing_name_cnt=0`. Nothing increments or reads it, so the change does nothing for the entry. The grep for `missing_name_cnt` finds only that one line. There is no count of consecutive failures from `build_names.py` and no `break` after the 3rd. There is als)
 - **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -473,17 +474,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, lib/jogar.sh:470-474 (ios_vpn) toca em Connect uma vez, espera 6 s e da PAROU; nao repete 3 vezes; ios_sem_jit.sh nao e o arquivo.
-- **M642**, aberta: Quando uma rodada para por causa do lab no primeiro minuto, sem jogo e sem plano, o loop noturno deve pausar e esperar a condição (VPN) voltar com limite de tempo, em vez de começar logo outra rodada que vai parar do mesmo jeito.
-  - data: 2026-11-09
-  - rodada: 2026-11-09_140604 (?)
-  - arquivo: noite.sh
-  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:3
-  - mudanca: Em noite.sh, depois de 'passada N acabou' (linha 34): se passada-$n.out tem 'PAROU: o jogo nao rodou no iPhone' ou 'LocalDevVPN' e a passada durou menos de 120 s, esperar com backoff (2, 4, 8 ... ate 30 min) em vez de sleep 60, ate o fim da noite.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:quando uma rodada para por causa do lab no primeiro minuto, sem jogo e
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, noite.sh:40-41 so espera 60 s entre passadas e nao olha por que a passada acabou; um PAROU de lab no primeiro minuto (VPN) abre outra passada igual.
 - **M646**, aberta: O PAROU da etapa 1 deve dizer qual arquivo de log foi esperado e sua última modificação em relação ao horário de início da rodada, para o operador saber se é log velho, ausente ou de outro dispositivo.
   - data: 2026-11-09
   - rodada: 2026-11-09_142602 (?)
@@ -3567,3 +3557,4 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE
   - decisao: Criar um passo pré‑processamento que lê a saída PROBE, extrai o endereço do chamador e grava em investigacao.json antes de lib/jogar.sh; custo moderado, risco de parsing incorreto.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:1154` passes `"$CALLER"`, but no script ever sets that variable. `grep CALLER` finds it only on that line. The caller address from the entry (c15b460) therefore never reaches `pcs_facts.py`. The shell expands `"$CALLER"` to an empty string, so `sys.argv[3]` is `""`, not missin)

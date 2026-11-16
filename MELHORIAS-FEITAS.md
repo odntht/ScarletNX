@@ -4676,3 +4676,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, lib/experimentos.sh:372 usa 'grep -m1 error:' e pega 'clang: error: linker command failed' (rodadas/2026-11-07_143130/relatorio.md:20), nao o 'Undefined symbols' antes dele; feature.py nao monta essa linha.
   - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:420-421 and 435. The change removes the old `sed 's/^[[:space:]]*//'` trim from the main path, which is a skipped older behavior. Only the final fallback at line 432 still trims. - **Cause:** `berr` from step 1 (lines 420-421) is no longer stripped of leading whitespace.)
+- **M642**, feita (commit 1945a54, pelo pipeline): Quando uma rodada para por causa do lab no primeiro minuto, sem jogo e sem plano, o loop noturno deve pausar e esperar a condição (VPN) voltar com limite de tempo, em vez de começar logo outra rodada que vai parar do mesmo jeito.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: noite.sh
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:3
+  - mudanca: Em noite.sh, depois de 'passada N acabou' (linha 34): se passada-$n.out tem 'PAROU: o jogo nao rodou no iPhone' ou 'LocalDevVPN' e a passada durou menos de 120 s, esperar com backoff (2, 4, 8 ... ate 30 min) em vez de sleep 60, ate o fim da noite.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:quando uma rodada para por causa do lab no primeiro minuto, sem jogo e
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, noite.sh:40-41 so espera 60 s entre passadas e nao olha por que a passada acabou; um PAROU de lab no primeiro minuto (VPN) abre outra passada igual.
