@@ -24,6 +24,7 @@
 # the patch, of the review, the checks): testes/melhorias/DATE-MNNN.log.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+export SNX_MELHORIAS_RUN=$$
 log=$HERE/melhorias-todas.log
 diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
 max=0 ids=() cat=() lista=$HERE/MELHORIAS.md
