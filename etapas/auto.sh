@@ -245,7 +245,7 @@ etapa_auto() {
         fi
         local trun=""
         if [ -n "${PROX_LOG:-}" ]; then
-            AUTO_PICK=3 AUTO_REPLY=$PROX_LOG etapa_log   # o log do jogo com o patch da rodada anterior
+            AUTO_PICK="De um arquivo" AUTO_REPLY=$PROX_LOG etapa_log   # o log do jogo com o patch da rodada anterior
         elif [ "$TARGET" != ios ]; then
             # duas vezes: no Mac o crash do game-A mudou de lugar entre duas execucoes sem patch (2026-10-29). Com a
             # assinatura instavel, a comparacao da etapa 9 usa so o tipo e o modulo (estavel.txt)
@@ -258,7 +258,7 @@ etapa_auto() {
             trun=$(date +%s)
             jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
-            AUTO_PICK=2 etapa_log
+            AUTO_PICK="Da ultima execucao" etapa_log
             if [ "$(cat "$est")" = 1 ]; then
                 printf '1\n' > "$RUN/instavel.txt"
                 rel "a falha muda de lugar sem patch (as 2 execucoes da 1a rodada desta passada, $est): a etapa 9 compara so o tipo e o modulo"
@@ -277,7 +277,7 @@ etapa_auto() {
                 aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
                 rm -rf "$segundo"; unico=1
             fi
-            AUTO_PICK=2 etapa_log
+            AUTO_PICK="Da ultima execucao" etapa_log
             local s1 s2
             s1=$("$SCAN_BIN" --scan-log "${primeiro}game.log" 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin).get('signature') or '')")
             s2=$("$SCAN_BIN" --scan-log "$RUN/jogo.log" 2>/dev/null | python3 -I -c "import json,sys;print(json.load(sys.stdin).get('signature') or '')")
@@ -295,7 +295,7 @@ etapa_auto() {
             jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" ||
                 { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
-            AUTO_PICK=2 etapa_log
+            AUTO_PICK="Da ultima execucao" etapa_log
         fi
         novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         # o nome do jogo ao lado do id, como nos menus: o Switch 2 por sw2_nome, o resto pelo nome do NSP em $GAMES
@@ -333,7 +333,7 @@ etapa_auto() {
                     { base_rt && jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
                     [ "$BASE_RT" = "$TESTE" ] && limpa_teste
                 fi
-                AUTO_PICK=2 etapa_log
+                AUTO_PICK="Da ultima execucao" etapa_log
                 etapa_scan
                 obj=$(objetivo)
                 printf '%s\n' "$obj" > "$RUN/objetivo.txt"
@@ -361,7 +361,7 @@ etapa_auto() {
             rel "1c. a imagem: a base roda 600 s com o roteiro e uma captura por segundo (fps_jogo imagem)"
             { base_rt && fps_jogo "$gid" "$BASE_RT" imagem; } || { rel "FIM adiado: o jogo nao rodou com a base para a imagem"; exit 1; }
             [ "$BASE_RT" = "$TESTE" ] && limpa_teste
-            AUTO_PICK=2 etapa_log
+            AUTO_PICK="Da ultima execucao" etapa_log
             etapa_scan
             if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='image differs')" "$RUN/scan.json"; then
                 rel "FIM: o objetivo fps esta feito, e a imagem nao difere do video de referencia (ou o jogo nao tem referencias/<id>/). Nada a corrigir."; exit 0

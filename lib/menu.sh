@@ -31,7 +31,22 @@ menu() {
         if [ "$i" = "$ult" ]; then printf '  %s99%s) %s\n' "$B" "$N" "$o"; else printf '  %s%d%s) %s\n' "$B" "$i" "$N" "$o"; fi
         i=$((i + 1))
     done
-    if [ -n "$AUTO" ]; then ESCOLHA=${AUTO_PICK:-1}; printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0; fi
+    if [ -n "$AUTO" ]; then
+        ESCOLHA=${AUTO_PICK:-1}
+        # AUTO_PICK que nao e um numero: a primeira opcao cujo texto o contem (Fernando, 2026-11-16)
+        case $ESCOLHA in
+        *[!0-9]*)
+            i=1; ESCOLHA=0
+            for o in "$@"; do
+                case $o in *"$AUTO_PICK"*) ESCOLHA=$i; break ;; esac
+                i=$((i + 1))
+            done
+            printf 'Escolha: %s (auto)\n' "$ESCOLHA"
+            [ "$ESCOLHA" != 0 ] || { erro "Nenhuma opcao tem o texto: $AUTO_PICK"; return 1; }
+            return 0 ;;
+        esac
+        printf 'Escolha: %s (auto)\n' "$ESCOLHA"; return 0
+    fi
     faixa="1-$#"; [ "$ult" != 0 ] && faixa="1-$(($# - 1)) ou 99"
     while true; do
         parar_pausa; read -r -p "Escolha ($faixa): " ESCOLHA || { erro 'Sem entrada'; exit 2; }; parar_volta
