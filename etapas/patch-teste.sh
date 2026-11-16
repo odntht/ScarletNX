@@ -249,17 +249,25 @@ etapa_teste() {
         else
             # cada teste que falhou roda de novo no build do main (sem patch): em 2026-10-29 o unit_cache falhava no
             # main e barrava um patch que nao tinha relacao com ele
-            local falhos novos="" antigos="" t
+            local falhos novos="" antigos="" t difs="" lp lm
             falhos=$(sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$RUN/ctest.txt")  # o ctest poe um tab antes
             for t in $falhos; do
                 # ctest -N -R ^teste$ no $SRC tem de listar 1 teste. Senao a falha e nova.
                 if [ "$(ctest --test-dir "$SRC/build/macos" -N -R "^${t}\$" 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')" = "1" ]; then
-                    if ctest --test-dir "$SRC/build/macos" -R "^${t}\$" > /dev/null 2>&1; then novos="$novos $t"; else antigos="$antigos $t"; fi
+                    if ctest --test-dir "$SRC/build/macos" -R "^${t}\$" --output-on-failure > "$RUN/ctest-main-$t.txt" 2>&1; then novos="$novos $t"
+                    else
+                        # a mesma falha: a linha do assert, sem o caminho e sem o numero de linha, igual no main e no patch
+                        lp=$(awk -v t="$t" '$0 ~ "Test +#[0-9]+: " t "( |$)" {on=1; next} /^[[:space:]]*Start +[0-9]+:/ {on=0} on' "$RUN/ctest.txt" | grep -m1 -E '\.c:[0-9]+: ' | sed -E 's/^[[:space:]]+//; s|^[^ ]*/||; s|:[0-9]+||')
+                        lm=$(grep -m1 -E '\.c:[0-9]+: ' "$RUN/ctest-main-$t.txt" | sed -E 's/^[[:space:]]+//; s|^[^ ]*/||; s|:[0-9]+||')
+                        if [ "$lp" = "$lm" ]; then antigos="$antigos $t"
+                        else novos="$novos $t"; difs="$difs$t: main: $lm | patch: $lp"$'\n'; fi
+                    fi
                 else
                     novos="$novos $t"
                 fi
             done
             printf 'falhas novas com o patch:%s\nfalhas que ja existem no main:%s\n' "${novos:- nenhuma}" "${antigos:- nenhuma}" > "$RUN/ctest-falhas.txt"
+            if [ -n "$difs" ]; then printf 'mesmo teste, outra mensagem de falha:\n%s' "$difs" >> "$RUN/ctest-falhas.txt"; fi
             # uma falha nova que so confere o valor que o patch mudou (o assert cita um nome das linhas "+" do
             # patch) e esperada: o teste fixa o comportamento antigo. O patch segue para o jogo como experimento, e
             # o teste fica para atualizar. Em 2026-10-29 o memory_accounting fixava o heap de 8 GiB do layout_for
