@@ -871,16 +871,18 @@ jogar_com_toques() {
         # a queda de conexao do devicectl (CoreDeviceError 7000, "The connection to the remote device was interrupted",
         # 2026-11-04 15:07) parou a rodada na primeira falha. Agora: 30 s, o iPhone conferido (devicectl-info.txt) e mais
         # 2 tentativas. O .parou leva a ultima linha do erro do devicectl (autorun.err)
-        local tent_a erro_a
-        for tent_a in 1 2 3; do
+        # ate 5 tentativas, com a espera dobrando a cada uma (30, 60, 120 e 240 s). O erro de cada tentativa fica em autorun.err
+        local tent_a erro_a espera_a=30
+        for tent_a in 1 2 3 4 5; do
             phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" && break
-            if [ "$tent_a" -eq 3 ]; then
+            if [ "$tent_a" -eq 5 ]; then
                 erro_a=$(grep -v -E '^[[:space:]-]*$' "$dir/autorun.err" | tail -1 | sed 's/^[[:space:]]*//')
-                printf '%s\n' "o autorun.txt nao foi para o iPhone depois de 3 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$HOME/snx-lab/iphone/runs/.parou"
+                printf '%s\n' "falha ao transferir autorun.txt depois de 5 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$HOME/snx-lab/iphone/runs/.parou"
                 return 1
             fi
-            aviso "O autorun.txt nao foi para o iPhone (tentativa $tent_a de 3): espero 30 s e confiro o iPhone."
-            sleep 30
+            aviso "O autorun.txt nao foi para o iPhone (tentativa $tent_a de 5): espero $espera_a s e confiro o iPhone."
+            sleep "$espera_a"
+            espera_a=$((espera_a * 2))
             limite 30 xcrun devicectl device info details --device "$UDID" >> "$dir/devicectl-info.txt" 2>&1 || :
         done
         # ta de novo: sem isso o duracao.txt conta a espera das tentativas, e a rodada parece uma morte do app
