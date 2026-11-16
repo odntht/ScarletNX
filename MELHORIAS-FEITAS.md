@@ -4403,3 +4403,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M337:LICOES.md
   - categoria: Script
+- **M1021**, feita (commit bacb0ff, pelo pipeline): a documentacao ficou desatualizada: a lista de campos não tem o campo opcional `screenshots: N` (só Mac, `--shot_every=N`, capturas em `rN/`)
+  - data: 2026-11-14
+  - rodada: nenhuma (aplica_melhoria.py, depois da M429)
+  - arquivo: teorias/README.md
+  - evidencia: commit 19f3d11, da M429
+  - mudanca: a lista de campos não tem o campo opcional `screenshots: N` (só Mac, `--shot_every=N`, capturas em `rN/`)
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M429:teorias/README.md
+  - categoria: Script
