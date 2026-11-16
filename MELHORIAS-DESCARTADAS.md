@@ -3239,3 +3239,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
   - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+- **M150**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta, antes: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento): Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: veredito.py, etapas/jogo.sh (antes: gen_patch.py (antes: veredito.py))
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento
+  - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta)
+- **M1127**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede um veredito REGRESSAO (ou o uso de PIOROU), que é uma decisão sobre vereditos e sobre o gen_patch.py, e nada disso está em aplica_melhoria.py ou oc.py. Não há formato nem comportamento ): Ampliar o pipeline para que a M150 possa ser feita: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU e IGUAL, e a pasta não tem ge
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M150)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M150 respondeu NEED: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU e IGUAL, e a pasta não tem gen_patch.py. Defina uma destas duas saídas: (a) o veredito para regressão do patch é o PIOROU, que os chamadores já tratam, ou (b) a lista de vereditos
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M150 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M150
+  - prioridade: alta
+  - categoria: Script

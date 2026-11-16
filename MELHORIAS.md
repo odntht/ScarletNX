@@ -3545,19 +3545,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
-- **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: pcs_facts.py (antes: pcs_facts.py)
-  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
-  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
-  - tentativas: 1 (a ultima: pcs_facts.py: Sorry: IndentationError: unexpected indent (pcs_facts.py, line 19))
 - **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-13
   - rodada: nenhuma (porta_probes.py)
@@ -3593,18 +3580,19 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+- **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
   - data: 2026-11-05
-  - rodada: 2026-11-04_232541 (ios)
-  - arquivo: gen_patch.py (antes: veredito.py)
-  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
-  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: pcs_facts.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
+  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
   - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
   - categoria: Script
-  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento)
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -)
   - decisoes: 2
-  - falha: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento
-  - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
+  - falha: revisao: PROBLEM: pcs_facts.py:19-22 and :27 treat each log line as a separate pass. The probe writes five lines per pass, so the script keeps only one fifth of the registers and never finds x0 for the caller's call. `probes/pcs-at.patch:74-82` (`probe_at_pc`) logs each pass as five lines with the same pc: -
+  - decisao: Alterar pcs_facts.py para agrupar linhas de mesma PC por passagem, identificar a linha com x30 correto e salvar lr; custo moderado, risco baixo.
