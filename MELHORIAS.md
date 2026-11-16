@@ -2699,16 +2699,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:game-A-roteiro-camera
   - categoria: Script
   - prioridade: media
-- **M1006**, aberta: Numa falha de imagem no macOS, rodar a mesma cena no KosmicKrisp para separar um bug do MoltenVK de um bug do runtime
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: lib/jogar.sh (jogar_mac)
-  - evidencia: investigacoes/2026-11-13-game-A-paredes-moltenvk.md (o KosmicKrisp provou em uma run que o bug das paredes era do MoltenVK)
-  - mudanca: Uma opcao de jogar_mac que troca o driver so por variaveis de ambiente, sem build: SDL_VULKAN_LIBRARY=~/VulkanSDK/1.4.363.0/macOS/lib/libvulkan.1.dylib, VK_DRIVER_FILES=~/VulkanSDK/1.4.363.0/macOS/share/vulkan/icd.d/libkosmickrisp_icd.json e DYLD_LIBRARY_PATH=~/VulkanSDK/1.4.363.0/macOS/lib. O log confirma com "the driver that runs: KosmicKrisp". A etapa de imagem compara as capturas dos dois drivers no mesmo present.
-  - origem: sessao Claude Code (singapore)
-  - chave: sessao:kk-ab-imagem
-  - categoria: Script
-  - prioridade: media
 - **M1007**, aberta: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
@@ -3676,3 +3666,12 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
   - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
+- **M1121**, aberta: a documentacao ficou desatualizada: the header comment of jogar_mac does not list SNX_KOSMIC=1. The image step that compares the captures of the two drivers at the same present is not in
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1006)
+  - arquivo: lib/jogar.sh
+  - evidencia: commit cf89190, da M1006
+  - mudanca: the header comment of jogar_mac does not list SNX_KOSMIC=1. The image step that compares the captures of the two drivers at the same present is not in this file, so it is not done.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1006:lib/jogar.sh
+  - categoria: Script

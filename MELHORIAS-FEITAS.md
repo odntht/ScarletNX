@@ -4383,3 +4383,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co
   - decisao: Modificar o script para obter flags específicas de cada header pesquisando a entrada correta em compile_commands.json, ao invés da primeira .c; risco baixo, esforço moderado.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:334-335` reads `compile_commands.json` at `$FEATWT/` and `$SRC/`, and no script writes it there. The new check therefore never runs. - **Where the file is:** every other script reads `build/macos/compile_commands.json`. That includes `check_compile.py:12-14`, `write_tes)
+- **M1006**, feita (commit cf89190, pelo pipeline): Numa falha de imagem no macOS, rodar a mesma cena no KosmicKrisp para separar um bug do MoltenVK de um bug do runtime
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: lib/jogar.sh (jogar_mac)
+  - evidencia: investigacoes/2026-11-13-game-A-paredes-moltenvk.md (o KosmicKrisp provou em uma run que o bug das paredes era do MoltenVK)
+  - mudanca: Uma opcao de jogar_mac que troca o driver so por variaveis de ambiente, sem build: SDL_VULKAN_LIBRARY=~/VulkanSDK/1.4.363.0/macOS/lib/libvulkan.1.dylib, VK_DRIVER_FILES=~/VulkanSDK/1.4.363.0/macOS/share/vulkan/icd.d/libkosmickrisp_icd.json e DYLD_LIBRARY_PATH=~/VulkanSDK/1.4.363.0/macOS/lib. O log confirma com "the driver that runs: KosmicKrisp". A etapa de imagem compara as capturas dos dois drivers no mesmo present.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:kk-ab-imagem
+  - categoria: Script
+  - prioridade: media
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:339`. A flag `--driver=kosmic` não muda o driver. O defeito que o outro revisor apontou é real. - **Variáveis não exportadas:** nas linhas 252-254 elas são atribuições de shell simples, sem `export`. Elas não chegam ao processo filho. - **Lançamento do jogo:** a linha 339 fixa)
