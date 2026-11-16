@@ -4852,3 +4852,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, etapas/analista-plano.sh:122 chama memoria_nos_fatos sem olhar a classe; auto.sh:434 grava category NO_FAILURE no analysis.json, entao o objetivo aviso ainda leva fatos de uma morte que nao houve.
+- **M641**, feita (commit 9cc8f56, pelo pipeline): Tentar reconectar o LocalDevVPN automaticamente, via comando no aparelho, repetindo algumas vezes antes de declarar PAROU, em vez de dar um único toque em Connect que não liga.
+  - data: 2026-11-09
+  - rodada: 2026-11-09_140604 (?)
+  - arquivo: lib/jogar.sh (antes: ios_sem_jit.sh)
+  - evidencia: rodadas-ios/2026-11-09_140604/relatorio.md:3
+  - mudanca: No pré-voo do iPhone, além de verificar o estado da VPN, acionar a conexão por comando, aguardar e reverificar, repetindo até 3 tentativas; só emitir PAROU se continuar desligado.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:tentar reconectar o localdevvpn automaticamente, via comando no aparel
+  - categoria: iOS
+  - prioridade: media
+  - auditoria: 2026-11-10, lib/jogar.sh:470-474 (ios_vpn) toca em Connect uma vez, espera 6 s e da PAROU; nao repete 3 vezes; ios_sem_jit.sh nao e o arquivo.
