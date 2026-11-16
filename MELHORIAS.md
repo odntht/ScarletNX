@@ -2164,15 +2164,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
   - categoria: Script
-- **M921**, aberta: a documentacao ficou desatualizada: the header comment does not say that the script exits with 2 when llvm-objdump is missing or tools/disasm.py fails
-  - data: 2026-11-13
-  - rodada: nenhuma (aplica_melhoria.py, depois da M352)
-  - arquivo: investigate.py
-  - evidencia: commit 505658d, da M352
-  - mudanca: the header comment does not say that the script exits with 2 when llvm-objdump is missing or tools/disasm.py fails
-  - origem: pipeline (linha DOC do modelo)
-  - chave: doc:M352:investigate.py
-  - categoria: Script
 - **M922**, aberta: Abortar a rodada imediatamente ao detectar resumo "killed by system" com log sem linha de falha, evitando etapas desnecessárias.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -3685,4 +3676,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Gravar uma linha de progresso após cada passo (sucesso ou falha) mostrando 'X passos feitos de Y', atualizando o contador em vez de repetir apenas o cabeçalho inicial da feature.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve atualizar o número de passos feitos após cada passo t
+  - categoria: Script
+- **M1113**, aberta: Antes de iniciar a medição de FPS, comparar as estatísticas da run base com o objetivo e, se já atendido, pular a medição para economizar tempo.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas/2026-11-16_065004/relatorio.md:9
+  - mudanca: Inserir, no início da função que realiza a medição de FPS, um cálculo das quedas atuais (ex.: medianas) e compará‑las com o objetivo definido; se o objetivo já for satisfeito, registrar no relatório que a medição foi omitida e retornar sem executar as execuções de 600 s.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a medição de fps, comparar as estatísticas da run bas
   - categoria: Script

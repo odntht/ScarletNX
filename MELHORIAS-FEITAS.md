@@ -4318,3 +4318,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M332:LICOES.md
   - categoria: Script
+- **M921**, feita (commit 216524a, pelo pipeline): a documentacao ficou desatualizada: the header comment does not say that the script exits with 2 when llvm-objdump is missing or tools/disasm.py fails
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M352)
+  - arquivo: investigate.py
+  - evidencia: commit 505658d, da M352
+  - mudanca: the header comment does not say that the script exits with 2 when llvm-objdump is missing or tools/disasm.py fails
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M352:investigate.py
+  - categoria: Script
