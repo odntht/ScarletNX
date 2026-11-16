@@ -105,6 +105,8 @@ painel() {
         sair parar
     fi
     PAINEL_ETAPA=$e PAINEL_T=$agora
+    # a hora do inicio de cada etapa no relatorio, para uma parada mostrar qual ficou presa (2026-11-16)
+    rel "$e. inicio"
     [ "$e" = fim ] && return 0
     # o que falta: as etapas depois desta. Com um aviso como objetivo, a 5 e a 6 nao rodam
     s=$(painel_tempo "$e")
