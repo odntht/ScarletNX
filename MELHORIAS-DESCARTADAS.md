@@ -3412,3 +3412,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta
   - decisao: Executar manualmente a sequência da cutscene em sessão Claude Code e registrar os toques, custo baixo, risco de erro humano.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o game-A sem save chegar à cutscene)
+- **M911**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `etapas/auto.sh:316` blames the pre-flight in the wrong case, so the change misses the entry. The other reviewer's accent claim is wrong, but this is a real defect. **The accent claim is false.** `confere_iphone` (`lib/jogar.sh:716` and `:718`) emits "o iPhone nao respondeu ao devicectl em, antes: revisao: PROBLEM: `etapas/auto.sh`, linha 312 (a nova mensagem `rel "PAROU no pre-voo: $conf. ..."`). A mensagem quebra dois leitores que casam com o prefixo `PAROU:`, com dois-pontos logo depois de `PAROU`. O novo texto é `PAROU no pre-voo:`, e nenhum dos dois casa com ele. - **`etapas/issue.sh:80-81`:** o): Quando a conferência do iPhone antes da rodada falha, a parada deve culpar o pré-voo e não a etapa 1, porque o jogo nem chegou a ser aberto e a mensagem começa dizendo que a etapa 1 não pegou um log novo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: etapas/auto.sh (antes: parar.py)
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Criar um motivo de parada próprio para a falha do pré-voo do iPhone, por exemplo 'PAROU no pré-voo: o iPhone não respondeu ao devicectl', e usá-lo quando a conferência falha. Assim a frase sobre a etapa 1 sai da mensagem, e a primeira frase deixa de ficar vazia antes do texto da conferência.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a conferência do iphone antes da rodada falha, a parada deve cu
+  - categoria: iOS
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh, line around the modified `novo jogo.log` check – the change removes the original stop message that included the phrase **“Conferencia do iPhone antes da rodada: $conf.”** and replaces it with **“PAROU no pre-voo: $conf.”** While this satisfies the entry’s wording, other part)
+  - decisao antes: Alterar auto.sh para, ao detectar falha na conferência do iPhone, definir motivo 'PAROU no pré‑voo' e omitir a frase da etapa 1; risco moderado de regressão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh`, linha 312 (a nova mensagem `rel "PAROU no pre-voo: $conf. ..."`). A mensagem quebra dois leitores que casam com o prefixo `PAROU:`, com dois-pontos logo depois de `PAROU`. O novo texto é `PAROU no pre-voo:`, e nenhum dos dois casa com ele. - **`etapas/issue.sh:80-81`:** o)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/auto.sh`, linha 312 (a nova mensagem `rel "PAROU no pre-voo: $conf. ..."`). A mensagem quebra dois leitores que casam com o prefixo `PAROU:`, com dois-pontos logo depois de `PAROU`. O novo texto é `PAROU no pre-voo:`, e nenhum dos dois casa com ele. - **`etapas/issue.sh:80-81`:** o
+  - decisao: Alterar auto.sh para usar prefixo "PAROU:" seguido do motivo, por ex. "PAROU: pré‑voo – iPhone não respondeu", risco baixo de quebra de leitores.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:316` blames the pre-flight in the wrong case, so the change misses the entry. The other reviewer's accent claim is wrong, but this is a real defect. **The accent claim is false.** `confere_iphone` (`lib/jogar.sh:716` and `:718`) emits "o iPhone nao respondeu ao devicectl em)

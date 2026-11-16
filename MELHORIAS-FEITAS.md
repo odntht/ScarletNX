@@ -4863,3 +4863,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: iOS
   - prioridade: media
   - auditoria: 2026-11-10, lib/jogar.sh:470-474 (ios_vpn) toca em Connect uma vez, espera 6 s e da PAROU; nao repete 3 vezes; ios_sem_jit.sh nao e o arquivo.
+- **M912**, feita (commit 09d2138, pelo pipeline): O pré-voo deve tentar o devicectl algumas vezes, com espera crescente, antes de parar a rodada, porque uma única falta de resposta em 30 s pode ser o aparelho bloqueado ou o Wi-Fi acordando.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: lib/jogar.sh, etapas/auto.sh (antes: testar-iphone.sh)
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: Na conferência do iPhone, repetir a chamada ao devicectl até 3 vezes, com esperas de 30, 60 e 120 s, e só declarar a falha depois da última. Gravar no relatório quantas tentativas foram feitas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o pré-voo deve tentar o devicectl algumas vezes, com espera crescente,
+  - categoria: iOS
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/jogar.sh:716. O laço `for esp in 30 60 120 ""` roda 4 vezes, não "até 3". O `""` no fim acrescenta uma quarta chamada ao devicectl. Com a falha total, o relatório grava "(4 tentativa(s))". Isso contradiz o pedido ("até 3 vezes") e o comentário da linha 712. O self-test não vê isso, porq)
+  - decisao: Corrigir o laço para percorrer apenas 30, 60, 120 segundos, removendo o elemento vazio, garantindo no máximo 3 tentativas; risco baixo, custo de código pequeno.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh` (as changed in `confere_iphone`, the `info "Conferencia do iPhone: ..."` calls inside the retry loop): the new messages are captured as a failure report. I found this by reading the caller. It is not the defect the other reviewer reported. - **Cause:** `etapas/auto.sh:236` ru)
