@@ -4263,3 +4263,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (juiz-claude juiz-oc noite-wt
   - decisao: Criar funções accessor em oc.py que retornam os valores de orçamento, substituindo números mágicos nos scripts; risco baixo, refatoração limitada.
+- **M706**, feita (commit dce4ed0, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: 6. a medicao nao gravou valores (um diagnostico que nao aplica ou nao compila na base, ou o jogo que nao abriu: veja a saida da etapa 6). A rodada segue sem ele
+  - data: 2026-11-10
+  - rodada: 2026-11-10_201701 (macos)
+  - arquivo: lib/historico.sh
+  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:11
+  - mudanca: refazer o contexto do patch (ajusta_contexto) contra a base desta rodada antes de aplicar, e dizer qual hunk falhou
+  - origem: regra lab
+  - chave: lab:veja a saida da etapa N). a rodada segue sem eles
+  - categoria: Script
