@@ -5,6 +5,7 @@
 # game's code before anyone writes a patch:
 #   1. (no model) disassembles the named functions of the failure's frames with tools/disasm.py, and marks the call
 #      that each frame's return address comes after.
+#   - exits with status 2 if llvm-objdump is missing from PATH or if tools/disasm.py fails
 #   2. (model) lists the conditions that reach the failing call, the value that each one tests and where the value
 #      comes from, and says which values of this run it would need to know to choose among them.
 #   3. (no model) checks that each address that the model cites is in the disassembly.
