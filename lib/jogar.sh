@@ -236,6 +236,7 @@ jogar_mac() {
     fi
     # SNX_JOGA=1 (o exploratorio jogando sozinho): o roteiro do jogo, os botoes e o nome, como no iPhone (2026-11-02)
     # SNX_ROTEIRO (a theory's roteiro: field, 2026-11-06): that file in place of the game's own
+    # SNX_KOSMIC=1: the game runs on KosmicKrisp in place of MoltenVK, set by environment variables only, no build.
     local rot=${SNX_ROTEIRO:-$HERE/roteiros/$1.ini}
     if [ "${SNX_JOGA:-}" = 1 ] && [ -s "$rot" ]; then
         toques=$(grep -m1 '^script=' "$rot" | cut -d= -f2-)
