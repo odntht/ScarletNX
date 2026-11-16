@@ -3493,21 +3493,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, amostrar o processo no iPhone durante a pausa (sample ou spindump) para achar onde para. Sem patch antes do mecanismo.
   - decisao: Executar sessão Claude Code amostrando o iPhone com spindump durante a pausa para identificar o ponto de bloqueio; custo baixo, risco mínimo.
-- **M662**, aberta: um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
-  - data: 2026-11-10
-  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
-  - arquivo: oc.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
-  - mudanca: Constantes de orcamento em oc.py (por exemplo ORCAMENTO_GERADOR=900, ORCAMENTO_OPUS=1800), budget= no oc.ask, e o tempo que resta passa ao ask_fora (oc.py:376). Hoje gen_patch.py:19 usa 900 s para o limite do gerador, :404 e :473 usam timeout=900 e :440 e :481 usam 1800. gen_patch.py usa as constantes. Primeira parte: M663 a M666 usam estas constantes.
-  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
-  - chave: sessao:egm-358-662
-  - categoria: Script
-  - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
-  - prioridade: media
-  - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
-  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-  - decisao: Consolidar todas as constantes de orçamento em oc.py, definir teto global e usar SIGALRM em plan.py e investigate.py; risco moderado de refatoração ampla.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 6 de 80 caso(s) com diferenca (blocos juiz-claude juiz-oc limite-gerador passo-sem-diff noite-wt))
 - **M663**, aberta: plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -3608,6 +3593,7 @@ sai na proxima vez que ele marca uma.
   - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
   - decisao: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada
   - prioridade: alta
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt))
 - **M1090**, aberta: Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_180531 (macos)
@@ -3685,11 +3671,21 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
   - categoria: Script
-- **M1097**, aberta: o noite.sh mostra na tela so 'ainda rodando, sem saida ha N min', e nao mostra as etapas da passada
-  - data: 2026-11-15
-  - rodada: noite noites/2026-11-15_1758 (macos)
-  - arquivo: noite.sh
-  - evidencia: das 17:58 as 21:58 a tela teve so as linhas 'ainda rodando'. As etapas ficaram so em noites/2026-11-15_1758/passada-1.out (47 KB)
-  - mudanca: mostrar na tela as linhas '== auto:' e as linhas de etapa da passada (tee de passada-N.out com um filtro), e manter o arquivo inteiro
-  - origem: Fernando, 2026-11-15
+- **M662**, aberta: um conjunto so de constantes de orcamento em oc.py, e o gen_patch.py usa elas
+  - data: 2026-11-10
+  - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
+  - arquivo: oc.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - mudanca: Constantes de orcamento em oc.py (por exemplo ORCAMENTO_GERADOR=900, ORCAMENTO_OPUS=1800), budget= no oc.ask, e o tempo que resta passa ao ask_fora (oc.py:376). Hoje gen_patch.py:19 usa 900 s para o limite do gerador, :404 e :473 usam timeout=900 e :440 e :481 usam 1800. gen_patch.py usa as constantes. Primeira parte: M663 a M666 usam estas constantes.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
+  - chave: sessao:egm-358-662
   - categoria: Script
+  - decisao antes: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
+  - prioridade: media
+  - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
+  - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
+  - decisao antes: Consolidar todas as constantes de orçamento em oc.py, definir teto global e usar SIGALRM em plan.py e investigate.py; risco moderado de refatoração ampla.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (juiz-claude juiz-oc noite-wt))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (juiz-claude juiz-oc noite-wt
+  - decisao: Criar funções accessor em oc.py que retornam os valores de orçamento, substituindo números mágicos nos scripts; risco baixo, refatoração limitada.

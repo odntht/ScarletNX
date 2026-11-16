@@ -4237,3 +4237,11 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: baixa
   - auditoria: 2026-11-10, README.md:26-27 ('both find') e :44, comentarios de aplica_melhoria.py e common.sh:134 sao .md ou arquivos que o pipeline nao edita (aplica_melhoria.py:88-89); titulo com 'decidir:' nao e pego (aplica_melhoria.py:97), so a mao numa sessao C
   - decisao: (Claude pelo Fernando, 2026-11-15) fazer a mao numa sessao Claude Code: corrigir README.md:26-27 e :44, os comentarios do aplica_melhoria.py e common.sh:134 contra o codigo de hoje. Uns 30 min
+- **M1097**, feita (commit 8628e0e, sessao Claude Code): o noite.sh mostra na tela so 'ainda rodando, sem saida ha N min', e nao mostra as etapas da passada
+  - data: 2026-11-15
+  - rodada: noite noites/2026-11-15_1758 (macos)
+  - arquivo: noite.sh
+  - evidencia: das 17:58 as 21:58 a tela teve so as linhas 'ainda rodando'. As etapas ficaram so em noites/2026-11-15_1758/passada-1.out (47 KB)
+  - mudanca: mostrar na tela as linhas '== auto:' e as linhas de etapa da passada (tee de passada-N.out com um filtro), e manter o arquivo inteiro
+  - origem: Fernando, 2026-11-15
+  - categoria: Script
