@@ -68,6 +68,28 @@ def log(text):
 # the gate off while this file exists (Fernando, 2026-11-04: "pode ignorar a trava de memoria"): a pass that runs
 # already keeps its environment, so SNX_MEM_GATE=0 cannot reach it. The wait checks it again at each window
 DESLIGA = os.path.join(HERE, ".trava-memoria-desligada")
+# the run of melhorias-todas.sh (SNX_MELHORIAS_RUN) whose wait gave up: the next call of the same run skips the local
+# model at once while the memory is still above PISO, so that the 10 min of waiting do not repeat on each entry
+DESISTIU = os.path.join(HERE, ".memoria-desistiu")
+RUN = os.environ.get("SNX_MELHORIAS_RUN", "")
+
+
+def _desistiu():
+    try:
+        return bool(RUN) and open(DESISTIU, encoding="utf-8").read().strip() == RUN
+    except OSError:
+        return False
+
+
+def _marca_desistiu(sim):
+    try:
+        if sim:
+            with open(DESISTIU, "w", encoding="utf-8") as f:
+                f.write(RUN + "\n")
+        elif os.path.exists(DESISTIU):
+            os.remove(DESISTIU)
+    except OSError:
+        pass
 # the key j: the gate off for the rest of the script that the person started (snx-etapas.sh exports this file, one for
 # each start of the script). Fernando, 2026-11-04: "a letra j sirva para pular todos os checks de memoria"
 PULA = os.environ.get("SNX_MEM_PULA", "")
@@ -171,7 +193,12 @@ def espera(name, max_janelas=None):
         # no window when the Mac has room now, or Ollama has the model already
         log("%s (%.0fB, %.1f GB%s): usa %.1f GB agora, abaixo de %.0f GB, roda" % (
             name, b, size / GB, ", ja carregado" if loaded else "", agora / GB, PISO / GB))
+        _marca_desistiu(False)   # the memory fell: the next wait is a new one
         return True
+    if max_janelas is not None and _desistiu():
+        log("%s (%.0fB, %.1f GB): usa %.1f GB, acima de %.0f GB, e a espera anterior desta execucao desistiu: nao espera, o chamador usa outro modelo" % (
+            name, b, size / GB, agora / GB, PISO / GB))
+        return False
     desde = time.time()
     destaque(name, desde)
     log("%s (%.0fB): espera a memoria (pico abaixo de %.0f GB em %.0f s). Aperte i para ignorar a trava nesta espera, ou j para todas ate o script terminar" % (
@@ -214,6 +241,7 @@ def espera(name, max_janelas=None):
         if max_janelas is not None and janelas >= max_janelas:
             log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, e ja foram %d janelas: desiste, o chamador usa outro modelo" % (
                 name, b, size / GB, pico / GB, JANELA, janelas))
+            _marca_desistiu(True)
             return False
         log("%s (%.0fB, %.1f GB): pico de %.1f GB em %.0f s, de %.0f GB ou mais, espera mais %.0f s" % (
             name, b, size / GB, pico / GB, JANELA, PISO / GB, JANELA))
