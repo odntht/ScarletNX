@@ -7,7 +7,7 @@
 # diffs of the generators did not apply in the night of 11-02. The blocks become the unified diff that the next steps
 # read (repair_diff.blocks_to_diff), and a ```diff block is the fallback.
 # Env: SNX_TEMPERATURA (the temperature of a local model, 0.2), SNX_GEN_RESPOSTA (a file with an answer, in place of
-# the model, for testa-pipeline.sh), SNX_GERADOR_LIMITE (the time limit of this generator in seconds, 900, 0 for none).
+# the model, for testa-pipeline.sh), SNX_GERADOR_LIMITE (the time limit of this generator in seconds, default from oc.ORCAMENTO_GERADOR, 0 for none).
 import json, os, re, signal, subprocess, sys
 
 # M149, M217: one time limit for the whole generator, all its calls and retries. On 2026-11-05 each call of qwen3.8
