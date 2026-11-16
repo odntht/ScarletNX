@@ -459,9 +459,11 @@ candidato_guarda() {
     mkdir -p "$(cand_dir)"
     f="$(cand_dir)/$(basename "$RUN")-$1.diff"
     cp "$RUN/patch.diff" "$f" && assin_de "$RUN/scan.json" > "${f%.diff}.assin"
+    # o plano da rodada que gerou o candidato: o 7v da fila julga o candidato por ele, e nao pelo plano novo
+    [ ! -s "$RUN/plano.json" ] || cp "$RUN/plano.json" "${f%.diff}.plano.json"
     printf '%s\n' "$f"
 }
-candidato_tira() { [ -n "${1:-}" ] && rm -f "$1" "${1%.diff}.assin"; return 0; }
+candidato_tira() { [ -n "${1:-}" ] && rm -f "$1" "${1%.diff}.assin" "${1%.diff}.plano.json"; return 0; }
 candidatos_da_falha() {
     local f a lista=""
     a=$(assin_de "$RUN/scan.json")

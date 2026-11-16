@@ -151,7 +151,9 @@ if _und:
 # oc.texto_do_env is called only with SNX_DICAS set: the fake oc of testa-pipeline.sh (rodada-revisor) has no helpers
 _dp = os.environ.get("SNX_DICAS", "")
 dicas = oc.texto_do_env("SNX_DICAS", 6000, strip=True) if _dp else ""
-plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
+# SNX_PLANO: the plan of the round that wrote a queue candidate (etapas/auto.sh), in place of RUN_DIR/plano.json
+_plano = os.environ.get("SNX_PLANO") or os.path.join(run, "plano.json")
+plan = json.load(open(_plano)) if os.path.exists(_plano) else {}
 places = plan.get("places") or []
 code = "\n\n".join(code_at(p["file"], p.get("first", 1), p.get("last", p.get("first", 1) + 20)) for p in places[:4])
 # the 7v reviewer gets the plan without its steps that regenerate the generated output: the build runs the swipc

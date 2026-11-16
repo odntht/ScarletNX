@@ -983,7 +983,9 @@ PY
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas$pinfo"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
-            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
+            # um candidato da fila e julgado pelo plano da rodada que o gerou (.plano.json): sem ele, o 7v fica de fora
+            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ] && { [ -z "$cand_file" ] || [ -s "${cand_file%.diff}.plano.json" ]; }; then
+                if [ -n "$cand_file" ]; then export SNX_PLANO=${cand_file%.diff}.plano.json; else unset SNX_PLANO; fi
                 painel 7 "o revisor (nivel $NIVEL) confere o patch do $modelo" "$nger"
                 [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
@@ -1123,7 +1125,8 @@ PY
             fi
             # 7v final: o revisor confere uma vez o patch.diff que passou no build e no ctest, depois de 8a, 8t e 8n, que
             # podem ter trocado o patch que o 7v de antes viu. Um PROBLEMA nao vai ao jogo
-            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ]; then
+            if [ -n "${VALIDA_OC:-}" ] && [ -z "$feat_file" ] && { [ -z "$cand_file" ] || [ -s "${cand_file%.diff}.plano.json" ]; }; then
+                if [ -n "$cand_file" ]; then export SNX_PLANO=${cand_file%.diff}.plano.json; else unset SNX_PLANO; fi
                 painel 7 "o revisor (nivel $NIVEL) confere o patch final do $modelo" "$nger"
                 [ "$NIVEL" = 2 ] && solta_modelos   # o gerador sai da memoria antes do revisor local (nivel 2 desde 2026-11-15)
                 v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" patch "$RUN" "$SRC" 2>> "$RUN/valida.err")
