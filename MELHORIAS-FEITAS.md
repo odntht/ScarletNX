@@ -4511,3 +4511,19 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: melhorias-todas.sh:97 — `max` starts as `0` at line 30 (no limit), so `${max:+ de $max}` is always set. Without a numeric limit, the window title reads "M327, 24 de 0" instead of showing no total. The reviewer's claim is not real. `titulo()` strips the `TITULO_RODADA` prefix on purpose, and
   - decisao: Corrigir melhorias-todas.sh para definir `max` somente quando houver limite, evitando “de 0” no título da janela.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/config.sh:179-184` — `titulo()` agora manda ao título da janela todo cabeçalho, inclusive o do menu. Isso quebra o título em dois lugares que o self-test não vê. **Duplicação no menu.** `titulo_zera` deixa `TITULO_JANELA` vazio. `titulo_janela` então usa o padrão `ScarletNX Etapas`. Lo)
+- **M558**, feita (commit e6fd56b, pelo pipeline): quando o primeiro gerador recusa com 'the files do not show the cause', pular os outros geradores da rodada e ir para a medicao
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: etapas/auto.sh, gen_patch.py
+  - evidencia: log da opcao 5 de 2026-11-07: 239 'sem patch' em 25 rodadas, ate 9 geradores por rodada, uns 3 min cada. Com os mesmos arquivos, os outros modelos tambem nao dao patch
+  - mudanca: detectar a recusa por falta de causa (resposta sem diff que pede outros arquivos) e parar os geradores dessa rodada. Registrar o pedido (M557) e seguir para a etapa 6b
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:pula-geradores-apos-recusa
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, o laco da etapa 7 (perto da linha 946): quando a causa e "recusa do modelo" e patches=0, fazer replano=1 e break. Hoje o sem_patch so conta os modelos locais, e com geradores online o replano 7q nunca comeca
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 6b step runs before the generators, once per round (`probe-auto.txt`), and `write_probe.py` read
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:949`: a mudança não leva à medição (etapa 6b), e o M557 não é registrado em nenhum lugar. - **Mecanismo errado:** a mudança só faz `replano=1; break`. Esse é o caminho da etapa 7q (linhas 1217-1229). Ele chama o planejador (`etapa_plano`) e depois faz `geradores=$reais sem_p)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/auto.sh:949`: a mudança não leva à medição (etapa 6b), e o M557 não é registrado em nenhum lugar. - **Mecanismo errado:** a mudança só faz `replano=1; break`. Esse é o caminho da etapa 7q (linhas 1217-1229). Ele chama o planejador (`etapa_plano`) e depois faz `geradores=$reais sem_p
+  - decisao: Alterar auto.sh para registrar M557 em log e chamar diretamente a etapa 6b ao detectar recusa sem patch, evitando o loop dos geradores.
+  - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w3/etapas/auto.sh: line 922: ` faltam=$(grep -E '^--- a/' "$RUN/patch.diff" | sed -E 's|^--- a/||; s|[[:space:])

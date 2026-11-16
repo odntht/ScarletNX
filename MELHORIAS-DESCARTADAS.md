@@ -3189,3 +3189,18 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `etapas/issue.sh:72-92` (the new step 4) picks the goal `aviso` without checking that the base scan has no failure. The self-test does not see this. `objetivo()` in `lib/jogar.sh:366-369` picks `aviso` only when `scan.json` has `outcome == "no failure logged"`. If the base game fails, the g
   - decisao: Inserir verificação pré‑via de `scan.json.outcome=="no failure logged"` antes de escolher aviso, abortando se houver falha; risco baixo, custo pequeno de código.
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a entrada pede uma regra que case o texto que a issue cita com um aviso do scan. Nenhum arquivo da pasta define essa reg)
+- **M978**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the owner chose to decompile by hand in a Claude Code session and not to install Ghidra in the pipeline, so no change to, antes: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta): o investigador (etapa 5) deve ler o codigo decompilado pelo Ghidra headless, e descer ao assembly do tools/disasm.py so onde o decompilador nao e confiavel
+  - data: 2026-11-13
+  - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
+  - arquivo: investigate.py, tools/disasm.py
+  - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
+  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
+  - chave: sessao:investigador-ghidra-decompilado
+  - categoria: Script
+  - decisao antes: Instalar Ghidra 12.1.4 e JDK 21, rodar decompilação headless e validar StandardAllocator::Initialize; custo moderado de configuração, risco baixo após aprovação do Fernando.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
+  - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the owner chose to decompile by hand in a Claude Code session and not to install Ghidra in the pipeline, so no change to)
