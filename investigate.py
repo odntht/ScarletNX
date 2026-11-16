@@ -267,6 +267,23 @@ out = ask_any()
 # a return value that the 6d measured is not still unknown
 out["values_needed"] = [v for v in out.get("values_needed", [])
                         if not any(c in str(v).lower() and "return" in str(v).lower() for c, _ in returns)]
+# a condition that the 20 facts of the history already hold is not still unknown (fatos.txt). Only the measured lines
+# count: "reject diff:" and "hipotese aberta, nao medida:" are not facts. An item goes only if every address and
+# every function name that it cites is in one fact line
+fpath = os.path.join(run, "fatos.txt")
+fact_text = ""
+if os.path.exists(fpath):
+    fact_text = "\n".join(l for l in open(fpath, encoding="utf-8", errors="replace").read().lower().split("\n")
+                          if not l.startswith(("reject diff:", "hipotese aberta, nao medida:")))
+_cite = re.compile(r"\b(?:0x)?(?=[0-9a-f]*\d)[0-9a-f]{6,}\b|\b\w+(?:::\w+)+")
+kept, dropped = [], 0
+for v in out.get("values_needed", []):
+    cited = [t.removeprefix("0x") for t in _cite.findall(str(v).lower())]
+    if cited and all(t in fact_text for t in cited):
+        dropped += 1
+    else:
+        kept.append(v)
+out["values_needed"] = kept
 known = set(re.findall(r"^\s*([0-9a-f]+):", disasm, re.M))
 problems = []
 for c in out.get("conditions", []):
@@ -276,4 +293,5 @@ for c in out.get("conditions", []):
         problems.append("address not in the disassembly: %s" % a)
 out.update(model=model, functions=names, check=problems)
 json.dump(out, open(os.path.join(run, "investigacao.json"), "w"), ensure_ascii=False, indent=1)
-print("investigacao.json written, %d conditions, %d problems" % (len(out.get("conditions", [])), len(problems)))
+print("investigacao.json written, %d conditions, %d problems, %d values_needed dropped (in fatos.txt)"
+      % (len(out.get("conditions", [])), len(problems), dropped))
