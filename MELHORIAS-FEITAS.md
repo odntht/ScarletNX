@@ -4290,3 +4290,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: regra lab
   - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
   - categoria: Script
+- **M892**, feita (commit 1445171, pelo pipeline): a documentacao ficou desatualizada: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
+  - data: 2026-11-12
+  - rodada: nenhuma (aplica_melhoria.py, depois da M653)
+  - arquivo: LICOES.md
+  - evidencia: commit 9a6996b, da M653
+  - mudanca: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M653:LICOES.md
+  - categoria: Script

@@ -1966,15 +1966,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar os arquivos enviados ao planejador para incluir somente aquele
   - categoria: Script
-- **M892**, aberta: a documentacao ficou desatualizada: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
-  - data: 2026-11-12
-  - rodada: nenhuma (aplica_melhoria.py, depois da M653)
-  - arquivo: LICOES.md
-  - evidencia: commit 9a6996b, da M653
-  - mudanca: line 488 says each local generator gives up to 3 answers, at 0.2, 0.5 and 0.8. Now it gives 2 answers, the 1st and one variant at 0.5.
-  - origem: pipeline (linha DOC do modelo)
-  - chave: doc:M653:LICOES.md
-  - categoria: Script
 - **M893**, aberta: o revisor recusou todos os 3 patches da rodada (deepseek-v4.1-flash-free, gpt-oss-120b, gpt-oss-120b, simples)
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -3327,7 +3318,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-14
   - rodada: 2026-11-14_231211 (macos)
   - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-14_231211/relatorio.md:7 | rodadas/2026-11-15_185939/relatorio.md:7
+  - evidencia: rodadas/2026-11-14_231211/relatorio.md:7 | rodadas/2026-11-15_185939/relatorio.md:7 | rodadas/2026-11-16_042915/relatorio.md:7
   - mudanca: Inserir, ao final de cada execução de medição, um cálculo da mediana/frequência de quedas; se a meta de FPS já for atingida, quebrar o loop de execuções restantes e registrar que a medição foi concluída antecipadamente.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar parada precoce da medição de fps quando, após duas execuçõ
@@ -3694,4 +3685,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Inserir no início do script de medição uma verificação do status da classificação (disponível como variável ou arquivo) e, se for 'NO_FAILURE', registrar que a medição foi omitida e encerrar o script com sucesso, sem executar build nem execuções do jogo.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:pular a medição de fps quando a classificação foi no_failure, já que n
+  - categoria: Script
+- **M1110**, aberta: Cachear os resultados de medição de FPS por commit da base; se a mesma base (mesmo hash) já foi medida numa rodada anterior, reutilizar os valores armazenados em vez de refazer a medição completa.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_042915 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas/2026-11-16_042915/relatorio.md:7
+  - mudanca: Adicionar ao módulo de memória um dicionário persistente (por exemplo, JSON em .cache/fps_measures.json) que mapeia o hash da base para as métricas de FPS; antes de iniciar a medição, verificar se o hash já existe no cache e, em caso positivo, carregar os valores e pular a etapa de medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear os resultados de medição de fps por commit da base; se a mesma
   - categoria: Script
