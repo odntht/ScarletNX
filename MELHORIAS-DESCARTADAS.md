@@ -3278,3 +3278,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: revisor-recusa-tudo:Qwen3.8-27B,free,nemotron-3-nano-omni-30b-a3b-reasoning:free
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:419-422`. The change removes the old fallback to the original answer, so a refusal can turn into no verdict. The other reviewer's claim is not about the change. `RECUSAS` (line 332) is not in the diff. `record_refusal` appends to that same path at line 375, and `refused_ap)
+- **M937**, descartada (pelo pipeline, o codigo ja faz o que ela pede: validate_step.py:395, `if text and model and problem(text) and refused_approved(model):` asks again with STRICT. `refused_approved` (line 340) compares each reviewer's refusals in `RECUSAS` with the diffs in `fila/aceitos`.): o revisor recusou todos os 4 patches da rodada (Qwen3.5-397B-A17B, mercury-3, nemotron-3-ultra-550b-a55b)
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:27
+  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
+  - origem: regra revisor
+  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,mercury-3,nemotron-3-ultra-550b-a55b
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:408` and `:426`. The change makes the retry repeat the failed reviewer, and it then skips the older STRICT retry. The other reviewer's finding (the question stays unchanged) is not the real defect. - **Level 3, line 408:** `oc.CLAUDE` holds plain names such as `claude-sonn)

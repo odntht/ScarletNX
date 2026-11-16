@@ -2281,15 +2281,6 @@ sai na proxima vez que ele marca uma.
   - origem: regra lab
   - chave: lab:base: o app do iphone era o de um teste, mas o app da base nao instalo
   - categoria: iOS
-- **M937**, aberta: o revisor recusou todos os 4 patches da rodada (Qwen3.5-397B-A17B, mercury-3, nemotron-3-ultra-550b-a55b)
-  - data: 2026-11-13
-  - rodada: 2026-11-13_012326 (ios)
-  - arquivo: validate_step.py
-  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:27
-  - mudanca: comparar as recusas deste revisor com os vereditos do jogo dos mesmos patches (a fila de candidatos), e trocar o revisor ou a pergunta quando ele recusa patches que o jogo aprovou
-  - origem: regra revisor
-  - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,mercury-3,nemotron-3-ultra-550b-a55b
-  - categoria: Script
 - **M938**, aberta: Adicionar verificação da instalação correta do app da base antes de iniciar a rodada e abortar ou reinstalar se faltar.
   - data: 2026-11-13
   - rodada: 2026-11-13_012326 (ios)
@@ -2452,6 +2443,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code raleigh, analise da rodada da noite
   - chave: memoria:espera do local desiste toda vez
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each, M1117 aberta)
 - **M962**, aberta: Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
@@ -3695,3 +3687,14 @@ sai na proxima vez que ele marca uma.
   - origem: Claude (sessao raleigh, 2026-11-16)
   - chave: pipeline:passo-header-sem-compilar
   - prioridade: alta
+  - tentativas: 1 (a ultima: revisao: PROBLEM: lib/experimentos.sh:324-326. The check never fails, because `mktemp` makes a file with no `.c` extension and clang is called without `-x c`. - **Mechanism:** clang picks the language from the extension. For an unknown extension it treats the file as linker input, not as C++ as the other rev)
+- **M1117**, aberta: Ampliar o pipeline para que a M961 possa ser feita: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each step is a new Python process.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M961)
+  - arquivo: melhorias-todas.sh, memoria_mac.py (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M961 respondeu NEED: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each step is a new Python process. `memoria_mac.py` and `oc.py` have no way to tell that a previous wait gave up in the same run of `melhorias-todas`. With that id, `memoria_mac.espera
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M961 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M961
+  - prioridade: alta
+  - categoria: Script
