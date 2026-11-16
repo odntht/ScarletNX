@@ -100,12 +100,14 @@ while :; do
         diga "parou: Ctrl+C"
         break
     fi
-    diga "$n $pega: $linha"
-    diga "   as etapas: $det"
     # the entry of the run: a worker (melhorias-paralelo.sh) can take another entry than --escolhe, when a worker
     # claimed that one in between
     id=$(sed -n 's/^aplica_melhoria: \(M[0-9]*\)[: ].*/\1/p' <<< "$linha")
     id=${id:-${pega%% *}}
+    rotulo=$pega
+    [ "$id" != "${pega%% *}" ] && rotulo=$id   # the label shows the entry that ran, not the one of --escolhe
+    diga "$n $rotulo: $linha"
+    diga "   as etapas: $det"
     case $linha in
     *"tem mudancas sem commit, fica para depois"*)
         [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, os arquivos tem mudancas de outra sessao"; }
