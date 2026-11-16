@@ -18,6 +18,9 @@ for pat in (r"use of undeclared identifier '(\w+)'", r"call to undeclared functi
             names.append(n)
 if not names:
     sys.exit(1)
+members = {}
+for m, s in re.findall(r"no member named '(\w+)' in '(?:struct )?(\w+)'", text):
+    members.setdefault(m, s)
 errors = [l.strip() for l in text.splitlines() if re.search(r"error:|referenced from:", l)][:8]
 
 
@@ -35,6 +38,25 @@ def declared(name):
            re.match(r"\s*(typedef\b|struct\s+%s\s*\{|[\w\s\*]+\b%s\s*\()" % (name, name), line):
             out.append("%s:%s: %s" % (path, num, line.strip()))
     return out[:3]
+
+
+def struct_def(name):
+    """the members of the struct name, up to 60 lines: 'struct name {' or 'typedef struct ... name;' in src/*.h"""
+    for args, tail in ((["-A", "59", "-E", r"^\s*(typedef\s+)?struct\s+%s\s*\{" % name], False),
+                       (["-B", "59", "-E", r"^\s*\}\s*%s\s*;" % name], True)):
+        group = []
+        for l in grep(args + ["--", "src/*.h"]):
+            if l == "--":
+                if group:
+                    break
+                continue
+            group.append(l)
+        if tail:
+            starts = [i for i, l in enumerate(group) if re.search(r"typedef\s+struct\b", l)]
+            group = group[starts[-1]:] if starts else []
+        if group:
+            return group[:60]
+    return []
 
 
 def look_alike(name):
@@ -66,4 +88,10 @@ for n in names:
         like = look_alike(n)
         print("- %s does not exist in the tree. %s" % (n, "Names that look like it: " + "; ".join(like)
                                                         if like else "No name in src/ looks like it."))
+    if n in members:
+        sd = struct_def(members[n])
+        if sd:
+            print("  The struct %s now has these members:" % members[n])
+            for l in sd:
+                print("    " + l)
 print("Write the diff again with names that exist. Give only one unified diff.")
