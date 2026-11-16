@@ -1043,7 +1043,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
@@ -3507,6 +3507,7 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, oc.py:313, 376, 393, 449 e 479 ainda tem 900, 1800 e 600 soltos e gen_patch.py:19, 404, 440, 473 e 481 repetem os numeros; M663 a M666 dependem desta.
   - tentativas antes da decisao: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: Consolidar todas as constantes de orçamento em oc.py, definir teto global e usar SIGALRM em plan.py e investigate.py; risco moderado de refatoração ampla.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 6 de 80 caso(s) com diferenca (blocos juiz-claude juiz-oc limite-gerador passo-sem-diff noite-wt))
 - **M663**, aberta: plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de oc.py
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
@@ -3606,6 +3607,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao antiga: Implementar no script a extração automática do tipo faltante e sua inclusão no prompt antes de reexecutar, custo de desenvolvimento moderado e risco baixo.
   - decisao: (Claude pelo Fernando, 2026-11-15) a causa medida: o passo 2 da feature #388 criou src/nx/gpu/vk/time_map.h com i64, e nenhum build compilou o header antes do passo 3. Quando a base com os passos feitos nao compila (o PAROU de lib/experimentos.sh:388), reabrir o passo feito que criou ou mudou o arquivo do erro (feature.py mark: passos feitos = esse passo - 1) e seguir a feature, em vez de parar a rodada
+  - prioridade: alta
 - **M1090**, aberta: Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_180531 (macos)
@@ -3656,3 +3658,30 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
   - parte: 2 de 2, junto com M1092
   - chave: sessao:ios-cutscene-fps:parte2
+- **M1094**, aberta: Remover sugestões de issues duplicadas antes de enviá‑las ao planejador.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_211619 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-15_211619/relatorio.md:11
+  - mudanca: Em issues.py, após coletar as issues semelhantes, criar um conjunto de IDs já vistos e filtrar a lista mantendo apenas a primeira ocorrência de cada ID. Assim o prompt enviado ao planejador não contém avisos repetidos que não acrescentam informação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover sugestões de issues duplicadas antes de enviá‑las ao planejado
+  - categoria: Script
+- **M1095**, aberta: Encerrar a rodada imediatamente quando o objetivo já está satisfeito pela medição da base, evitando etapas desnecessárias.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_211619 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-15_211619/relatorio.md:9
+  - mudanca: No decidir.py, após ler os resultados da medição, comparar as métricas com o limite definido para o objetivo. Se a condição estiver atendida, registrar "objetivo já alcançado" e pular as fases de planejamento, investigação, geração de patches e teste, finalizando a rodada como concluída.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:encerrar a rodada imediatamente quando o objetivo já está satisfeito p
+  - categoria: Script
+- **M1096**, aberta: Executar as três execuções de medição de FPS em paralelo para reduzir o tempo total da etapa.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_211619 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-15_211619/relatorio.md:7
+  - mudanca: Modificar medir.sh para lançar cada corrida do jogo com '&' em segundo plano, limitar o número de processos simultâneos ao número de CPUs disponíveis e usar 'wait' para aguardar a conclusão de todas antes de gerar o relatório de FPS. Isso reduz o wall‑time de ~30 min para cerca de o tempo de uma única execução.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
+  - categoria: Script
