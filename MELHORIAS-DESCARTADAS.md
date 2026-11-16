@@ -3258,3 +3258,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M652:README.md
   - categoria: Script
+- **M910**, descartada (pelo pipeline, o codigo ja faz o que ela pede: lib/jogar.sh:693, `confere_iphone` já confere o iPhone (responde ao devicectl, desbloqueado e no Wi-Fi pelo erro 4016, app ScarletNX instalado, app da base). `etapas/auto.sh:224` chama a função, e o PAROU da etapa 1 leva a conferência que falhou (`${conf:+ Conferencia do iPhone antes da rodada: $con): uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo.  Conferencia do iPhone antes da rodada: o iPhone nao respondeu ao devicectl em 30 s.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_231028 (?)
+  - arquivo: lib/jogar.sh, etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
+  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
+  - origem: regra lab
+  - chave: lab:parou: a etapa N nao pegou um log novo. conferencia do iphone antes da
+  - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:231-238` reads a format that no script writes, so the new check does nothing for the entry. - **No known format.** The new block greps the output of `devicectl device info details` for `state: locked` and `wifi: off`. No script in the folder produces or parses that text. `li)

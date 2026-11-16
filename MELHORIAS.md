@@ -818,7 +818,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
   - arquivo: classify.py
-  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:7
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:7 | rodadas/2026-11-16_055334/relatorio.md:10
   - mudanca: Alterar o código do analista para lançar paralelamente três modelos diferentes, coletar suas predições e usar votação majoritária ou consenso; se houver discordância, registrar todas as classificações e prosseguir com a mais confiável.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar o analista com múltiplos modelos e combinar seus resultados e
@@ -2092,15 +2092,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a duração do jogo deve sair das marcas de tempo do próprio game.log e 
   - categoria: Script
-- **M910**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a etapa 1 nao pegou um log novo.  Conferencia do iPhone antes da rodada: o iPhone nao respondeu ao devicectl em 30 s.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_231028 (?)
-  - arquivo: lib/jogar.sh, etapas/auto.sh
-  - evidencia: rodadas-ios/2026-11-12_231028/relatorio.md:3
-  - mudanca: conferir o iPhone (desbloqueado, Wi-Fi, app da base) antes da rodada, e dizer no relatorio qual conferencia falhou
-  - origem: regra lab
-  - chave: lab:parou: a etapa N nao pegou um log novo. conferencia do iphone antes da
-  - categoria: iOS
 - **M911**, aberta: Quando a conferência do iPhone antes da rodada falha, a parada deve culpar o pré-voo e não a etapa 1, porque o jogo nem chegou a ser aberto e a mensagem começa dizendo que a etapa 1 não pegou um log novo.
   - data: 2026-11-12
   - rodada: 2026-11-12_231028 (?)
@@ -3685,4 +3676,22 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar ao módulo de memória um dicionário persistente (por exemplo, JSON em .cache/fps_measures.json) que mapeia o hash da base para as métricas de FPS; antes de iniciar a medição, verificar se o hash já existe no cache e, em caso positivo, carregar os valores e pular a etapa de medição.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear os resultados de medição de fps por commit da base; se a mesma
+  - categoria: Script
+- **M1111**, aberta: Quando um passo da feature devolve 0 linhas de diff, pular a compilação e registrar a causa como 'resposta vazia' em vez de tentar o build.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_055334 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-16_055334/relatorio.md:15
+  - mudanca: Adicionar uma verificação após receber a resposta do modelo: se o diff tiver 0 linhas, não chamar a compilação e registrar a falha como 'resposta vazia' no relatório, pulando para o próximo modelo ou passo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um passo da feature devolve N linhas de diff, pular a compilaçã
+  - categoria: Script
+- **M1112**, aberta: O relatório deve atualizar o número de passos feitos após cada passo tentado, em vez de mostrar apenas o cabeçalho inicial.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_055334 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-16_055334/relatorio.md:14
+  - mudanca: Gravar uma linha de progresso após cada passo (sucesso ou falha) mostrando 'X passos feitos de Y', atualizando o contador em vez de repetir apenas o cabeçalho inicial da feature.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve atualizar o número de passos feitos após cada passo t
   - categoria: Script
