@@ -20,8 +20,9 @@
 # It does not wait for other sessions (Fernando, 2026-11-07: "nao quero que ele pare por conta de outro"). When the files
 # of an entry have changes that are not in a commit, aplica_melhoria.py leaves the entry, and the loop skips it (--pula)
 # and takes the next one. The commits name their files, so they do not take the work of another session.
-# The lines of each run: melhorias-todas.log. Each line goes to stdout too. All the output of each try (the model of
-# the patch, of the review, the checks): testes/melhorias/DATE-MNNN.log.
+# The lines of each run: melhorias-todas.log. Each line goes to stdout too. Before each entry: a "comeca" line with the
+# path of its log. After it: the last line of the run, and a line with the path of its log. All the output of each try
+# (the model of the patch, of the review, the checks): testes/melhorias/DATE-MNNN.log.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 export SNX_MELHORIAS_RUN=$$
