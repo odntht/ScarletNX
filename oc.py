@@ -106,6 +106,18 @@ TESTADOR_ONLINE_TIMEOUT = 900
 REVISOR_LOCAL_TIMEOUT = 900
 # Per-request timeout (in seconds) of the last Opus reviewer of an issue patch (review_patch.py used 1800 before)
 REVISAO_OPUS_TIMEOUT = 1800
+# The budget constants of the generator (in seconds), with one accessor for each (M663 to M666): the time limit of a
+# generator in gen_patch.py, and the per-request timeout of its Opus and local calls
+ORCAMENTO_GERADOR = 900
+ORCAMENTO_OPUS = 1800
+
+
+def orcamento_gerador():
+    return ORCAMENTO_GERADOR
+
+
+def orcamento_opus():
+    return ORCAMENTO_OPUS
 
 
 def remoto(model):

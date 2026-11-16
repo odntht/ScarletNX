@@ -16,7 +16,9 @@ import json, os, re, signal, subprocess, sys
 # its child (opencode, claude) when the exception goes through it.
 # shortcut: subprocess.run is used with ``start_new_session=True`` and ``oc.py`` (lines 215‑221) calls ``killpg``,
 # which terminates the entire process group, so the timeout applies to all grandchildren as well.
-LIMITE = int(os.environ.get("SNX_GERADOR_LIMITE", "900") or 0)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oc  # noqa: E402
+LIMITE = int(os.environ.get("SNX_GERADOR_LIMITE", str(oc.orcamento_gerador())) or 0)
 LIMITE_TEXTO = "no answer: the generator time limit of %d s (SNX_GERADOR_LIMITE)"
 
 
@@ -420,7 +422,7 @@ elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "
         text, _who = oc.ask_claude(SYSTEM + "\n\n" + oc_user, [_c] + [m for m in oc.CLAUDE if m != _c])
         _who = _who and "claude/" + _who
     else:
-        text, _who = oc.ask(SYSTEM + "\n\n" + oc_user, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        text, _who = oc.ask(SYSTEM + "\n\n" + oc_user, [model] + [m for m in oc.FREE if m != model], timeout=oc.orcamento_gerador())
     if not text:
         open(os.path.join(run, "patch-reply.md"), "w").write("no answer from %s\n" % model)
         sys.exit("gen_patch.py: no answer from %s" % model)
@@ -461,7 +463,7 @@ else:
         _motivo = "sem memoria para o modelo local em 2 janelas"
     else:
         try:
-            _out = oc.pede_local(body, 1800)   # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
+            _out = oc.pede_local(body, oc.orcamento_opus())   # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
             text, _done = _out["message"]["content"], _out.get("done_reason")
             if not text.strip():
                 _motivo = "o modelo local deu uma resposta vazia"
@@ -500,13 +502,13 @@ def _call_again(extra, messages=None):
         return t or ""
     # model in oc.FREE: an online model that answered first (groq/, tokenharbor/...) asks again online, not the local one
     if model in oc.FREE or model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
-        t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=900)
+        t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=oc.orcamento_gerador())
         return t or ""
     b = dict(body)
     b["messages"] = messages or [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
     (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
     try:
-        t = __import__("oc").pede_local(b, 1800)["message"]["content"]   # through oc.py (plan part A, item 11)
+        t = __import__("oc").pede_local(b, oc.orcamento_opus())["message"]["content"]   # through oc.py (plan part A, item 11)
         if t.strip():
             return t
     except (OSError, ValueError, KeyError) as e:
