@@ -1615,15 +1615,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o número de arquivos enviados e a contagem de t
   - categoria: Script
-- **M839**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: Ctrl+Esc, no fim da etapa 7. A etapa 7 (Gerador) nao comecou.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_181758 (macos)
-  - arquivo: etapas/auto.sh
-  - evidencia: rodadas-switch2/2026-11-11_181758/relatorio.md:34
-  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
-  - origem: regra lab
-  - chave: lab:parou: ctrl+esc, no fim da etapa N. a etapa N (gerador) nao comecou.
-  - categoria: Script
 - **M840**, aberta: Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -3669,3 +3660,48 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: baixa
   - triagem: `git reset --hard HEAD` nao esta em aplica_melhoria.py
+- **M1104**, aberta: Antes de compilar o passo da feature, verificar se o erro de compilação se refere a um arquivo que o passo realmente modificou e abortar a feature se não for o caso, evitando compilações desnecessárias da base.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_023946 (macos)
+  - arquivo: check_compile.py
+  - evidencia: rodadas/2026-11-16_023946/relatorio.md:17
+  - mudanca: Adicionar ao check_compile.py a análise da saída do compilador; cruzar o caminho do arquivo que falhou com a lista de arquivos alterados pelo passo da feature. Se o arquivo não estiver na lista, interromper a execução da feature, registrar a causa e pular as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de compilar o passo da feature, verificar se o erro de compilaçã
+  - categoria: Script
+- **M1105**, aberta: Registrar detalhadamente quais arquivos foram compilados e o tempo gasto em cada um durante o build da feature, facilitando a identificação rápida de falhas.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_023946 (macos)
+  - arquivo: check_compile.py
+  - evidencia: rodadas/2026-11-16_023946/relatorio.md:16
+  - mudanca: Modificar o script de compilação usado pelo check_compile.py para, ao compilar, imprimir para cada arquivo o nome e o tempo de compilação (usando time -p ou similar). Capturar essa saída em um log estruturado e incluí‑la no relatório da rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente quais arquivos foram compilados e o tempo gas
+  - categoria: Script
+- **M1106**, aberta: Filtrar a lista de issues parecidas mostrada ao usuário, exibindo apenas as relevantes ao objetivo da rodada (por exemplo, performance/FPS), reduzindo ruído e distrações.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_023946 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas/2026-11-16_023946/relatorio.md:11
+  - mudanca: Alterar issues.py para receber o tipo de objetivo (fps, crash, imagem, etc.) e aplicar um filtro de palavras‑chave nas descrições das issues. Quando o objetivo for fps, manter apenas issues que contenham termos como "fps", "frame", "performance"; descartar as demais.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar a lista de issues parecidas mostrada ao usuário, exibindo apen
+  - categoria: Script
+- **M1107**, aberta: Separar o histórico de tentativas por plataforma (macOS, iPhone, etc.) para permitir análises de reincidência específicas por OS.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_023946 (macos)
+  - arquivo: crash_history.py
+  - evidencia: rodadas/2026-11-16_023946/relatorio.md:6
+  - mudanca: Atualizar crash_history.py para armazenar, junto com cada tentativa, o campo "platform" extraído da linha de início da rodada. No relatório resumir contagens total e por plataforma, permitindo detectar quando a mesma falha ocorre repetidamente em um único SO.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar o histórico de tentativas por plataforma (macos, iphone, etc.)
+  - categoria: Script
+- **M1108**, aberta: Medir e registrar o tempo real gasto em cada passo da feature (ex.: desenho) ao invés de sempre mostrar 0 s, melhorando a visibilidade do progresso.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_023946 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas/2026-11-16_023946/relatorio.md:13
+  - mudanca: Envolver a execução de cada passo da feature em um cronômetro (time.time()) dentro de feature.py; ao concluir, calcular a diferença e escrever "<passo> levou X.Y s" no log. Atualizar o relatório para usar esse valor.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:medir e registrar o tempo real gasto em cada passo da feature (ex.: de
+  - categoria: Script

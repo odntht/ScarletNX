@@ -3226,3 +3226,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: revisor-recusa-tudo:Qwen3.5-397B-A17B,free
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: validate_step.py line 362. The change removes the old fallback `return cands[-1] if cands else None`. The other reviewer's crash is not real. At lines 431-433, `if not text: continue` runs before `model.split` at line 434. `fora` returns `(None, None)` together, so `model` is never None whe)
+- **M839**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: "PAROU: Ctrl+Esc, no fim da etapa 7" não é uma falha do lab. A pessoa pediu a parada com Ctrl+Esc (M544), e `painel()` em `lib/historico.sh` a cumpre no fim da etapa. Mudar `etapas/auto.sh` para a rod): uma etapa falhou por causa do lab, nao do jogo: PAROU: Ctrl+Esc, no fim da etapa 7. A etapa 7 (Gerador) nao comecou.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_181758 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-11_181758/relatorio.md:34
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: ctrl+esc, no fim da etapa N. a etapa N (gerador) nao comecou.
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:19 — the change removes the older behavior from M544, the Ctrl+Esc "no fim da etapa" stop, and does not fix a lab fault. The "PAROU: Ctrl+Esc, no fim da etapa 7" message comes from `lib/historico.sh:102`. `painel()` prints it only when `parar_pedido etapa` is true, which mean)
