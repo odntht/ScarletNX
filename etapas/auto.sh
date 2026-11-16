@@ -826,7 +826,30 @@ PY
                 else
                     rel "PAROU: o revisor do plano duvida que $nomes4c exista(m), e nenhum arquivo de src/ tem esse nome (valida-plan-busca.txt)"; exit 1
                 fi
-            fi ;; esac
+            else
+                # um SEM PROVA sem busca em src/ tambem bloqueia (rodadas/2026-11-10_213025/relatorio.md:19: 7 geradores
+                # rodaram sobre um plano cuja premissa central o 4v contestou): o planejador revisa o plano com a objecao
+                export SNX_REVISAO=$RUN/valida-plan.txt
+                AUTO_PICK=1 etapa_plano
+                unset SNX_REVISAO
+                rel "4c. plano revisto com a objecao do 4v (SEM PROVA): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+            fi
+            # o plano do 4c passa de novo pela checagem e pelo 4v antes dos geradores, como depois de um PROBLEMA
+            if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
+                if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                    rel "PROXIMA: o 4v deu SEM PROVA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                fi
+                rel "PAROU: o 4v deu SEM PROVA, e o plano revisto (4c) ainda tem problemas na checagem (checagem-plano.txt)"; exit 1
+            fi
+            v=$(SNX_NIVEL=$NIVEL python3 -I "$HERE/validate_step.py" plan "$RUN" "$SRC" 2>> "$RUN/valida.err")
+            rel "4v2. revisor nivel $NIVEL, plano: $v"
+            case $v in OK*) ;; *) plano_obj=$(printf '%s' "${v:-sem resposta do revisor}" | cut -c1-120) ;; esac
+            case $v in PROBLEMA* | SEM\ PROVA*)
+                if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
+                    rel "PROXIMA: o revisor nao aprovou o plano revisto depois do SEM PROVA (4v2). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                fi
+                rel "PAROU: o revisor nao aprovou o plano revisto depois do SEM PROVA (4v2)"; exit 1 ;;
+            esac ;; esac
         fi
         if [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # no modo ate corrigir, um plano sem lugar e uma tentativa que falhou, nao o fim
