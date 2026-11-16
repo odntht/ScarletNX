@@ -435,6 +435,12 @@ if HANG:   # only the SVC handlers, and the places that the last plan asked for 
 for h in hints:
     if len(places) < MAX_PLACES + len(hints) and not any(p["file"] == h for p in places):
         places.append({"file": h, "line": 0, "why": "file that the category suggests"})
+# a summary that names nn::audio: the audio service sources are places, with no check of the hints. On 2026-11-10 the
+# plan of "loading stuck: nn::audio::detail::IAudioOut cmd 8" had only the am and hid files
+if "nn::audio" in str(scan.get("signature") or ""):
+    for _a in ("src/nx/hle/services/audio.c", "src/nx/hle/services/audio.swipc"):
+        if os.path.isfile(os.path.join(src, _a)) and not any(p["file"] == _a for p in places):
+            places.append({"file": _a, "line": 0, "why": "the audio service: the summary names nn::audio"})
 # the files that a proven fact rules out: on 2026-10-30 the startup line "memory: no traps on this host" pulled own.c
 # and 4 of its functions into the Mac's game-A plan, and 4 measures had shown no GPU-owned range at the crash
 RULED_FILES = {r"no GPU-owned range": "src/nx/memory/own.c"}
