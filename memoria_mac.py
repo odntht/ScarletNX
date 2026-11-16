@@ -124,6 +124,13 @@ def tecla(segundos):
         os.close(fd)
         time.sleep(segundos)
         return ""
+    # 2026-11-16: a worker of melhorias-paralelo.sh runs in its own process group, in the background. Its setcbreak
+    # stopped it (SIGTTOU), with .llm-local.lock held, and the other two workers waited for 4 hours. The keys are only
+    # for the process in the foreground
+    if os.tcgetpgrp(fd) != os.getpgrp():
+        os.close(fd)
+        time.sleep(segundos)
+        return ""
     try:
         tty.setcbreak(fd)
         fim = time.time() + segundos
