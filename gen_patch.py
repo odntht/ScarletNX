@@ -366,6 +366,16 @@ if _inex:
     _recusa += ("\n\nThese names do not exist in the runtime: %s. Earlier patches of this round used them, and the "
                 "build failed. Do not use them. For each one, the names in the tree that look like it:\n%s"
                 % (", ".join(dict.fromkeys(l.split()[1] for l in _inex)), "\n".join(_inex)))
+# the objection of the plan reviewer 4v (2026-11-10: qwen3.8 wrote the format-0 fallback that the 4v had refused, and
+# the 7c cost a round). plano-4c-objecoes.md lists each objection and how the revised plan answers it (plan.py). A
+# valida-plan.txt that is not OK is an objection that no later review cleared (validate_step.py writes it again at the 4v2)
+_obj4v = _read("plano-4c-objecoes.md")
+_veredito = _read("valida-plan.txt")
+if _obj4v:
+    _recusa += ("\n\nThe plan reviewer (4v) objected to this plan. Do not repeat a step that it objected to. Your patch "
+                "must answer each objection:\n" + _obj4v)
+if _veredito and not _veredito.startswith("OK"):
+    _recusa += "\n\nThe last verdict of the plan reviewer (4v) was not OK. Your patch must answer it:\n" + _veredito[:1200]
 user += _recusa
 # the size of the prompt and the code that it sends, for the line of this generator in relatorio.md (auto.sh reads
 # prompt-gerador.txt). On 2026-11-06 three large models came back with no patch in 13 to 37 s, and nobody knew if
