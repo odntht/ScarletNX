@@ -3206,3 +3206,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
   - decisao: Implementar extração automática do tipo ausente e incluí-lo no prompt antes de reexecutar; custo de desenvolvimento moderado, risco baixo.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:392` and `:403`. The change does nothing for the real failure, and it removes the abort that caught it. The other reviewer's claim is false. The diff uses `deftipo` in every place: declared at line 383, set at 388, tested at 392 and used at 403. `deftype` does not appea)
+- **M747**, descartada (pelo pipeline, o codigo ja faz o que ela pede: plan.py:580, `earlier.append((_d, json.load(open(os.path.join(_pd, "plano.json")))))`. Plan.py already gives the planner the earlier plans for the same failure, and it asks for a new fact when a plan returns to a refuted place.): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/svc/svc_mem.c)
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_014437/plano.json:1 (places[0] e [1] nas rodadas 2026-11-11_004240, 2026-11-11_012754, 2026-11-11_014437)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:image differs from the reference video
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py line 580 appends a 3-tuple `(_d, _plano, _veredito)` to `earlier`. The loops that read `earlier` still unpack 2 values: `for _d, _o in earlier` at plan.py:785, plan.py:892 and plan.py:1071. When an earlier run with the same signature exists, these loops raise `ValueError: too many v)

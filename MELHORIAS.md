@@ -994,15 +994,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
   - categoria: Script
-- **M747**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/hle/svc/svc_mem.c)
-  - data: 2026-11-11
-  - rodada: 2026-11-11_014437 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_014437/plano.json:1 (places[0] e [1] nas rodadas 2026-11-11_004240, 2026-11-11_012754, 2026-11-11_014437)
-  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
-  - origem: regra plano repetido
-  - chave: plano-repetido:image differs from the reference video
-  - categoria: Script
 - **M748**, aberta: Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
   - data: 2026-11-11
   - rodada: 2026-11-11_014437 (macos)
@@ -1025,7 +1016,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17 | rodadas/2026-11-15_221442/relatorio.md:17 | rodadas/2026-11-15_231353/relatorio.md:20
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:26 | rodadas/2026-11-14_231211/relatorio.md:19 | rodadas/2026-11-14_235335/relatorio.md:17 | rodadas/2026-11-15_004237/relatorio.md:19 | rodadas/2026-11-15_015040/relatorio.md:17 | rodadas/2026-11-15_180531/relatorio.md:17 | rodadas/2026-11-15_185939/relatorio.md:17 | rodadas/2026-11-15_195940/relatorio.md:17 | rodadas/2026-11-15_211619/relatorio.md:17 | rodadas/2026-11-15_221442/relatorio.md:17 | rodadas/2026-11-15_231353/relatorio.md:20 | rodadas/2026-11-16_002504/relatorio.md:17
   - mudanca: conferir com o check_compile.py antes do build longo, e dar a primeira linha do erro no relatorio
   - origem: regra lab
   - chave: lab:nota: o teste novo usa um nome novo do patch e nao compila sem ele
@@ -3409,7 +3400,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
   - arquivo: check_compile.py
-  - evidencia: rodadas/2026-11-15_004237/relatorio.md:18 | rodadas/2026-11-15_231353/relatorio.md:19
+  - evidencia: rodadas/2026-11-15_004237/relatorio.md:18 | rodadas/2026-11-15_231353/relatorio.md:19 | rodadas/2026-11-16_002504/relatorio.md:16
   - mudanca: Adicionar ao processo de verificação de compilação a detecção de mensagens "unknown type name"; ao identificar 'i64', inserir automaticamente a linha `typedef int64_t i64;` no cabeçalho ou arquivo afetado antes de re‑executar o build.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o compilador aponta um tipo desconhecido como 'iN', o pipeline 
