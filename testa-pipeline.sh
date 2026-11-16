@@ -10,6 +10,14 @@
 # Os trechos dos logs (*.log) ficam fora do git (.gitignore). Cada um tem menos de 2 MB. Um log escrito a mao, sem nada
 # do jogo, e jogo-sintetico.txt, e esse vai para o git.
 set -uo pipefail
+# 2026-11-15: the applier runs this test inside an exploratory round. The variables of the round and of the worker
+# (SNX_EXPLORA, SNX_NOITE_INICIO, SNX_MELHORIA_WORKER, TARGET, ...) changed the cases noite-wt and juiz-claude, and
+# each entry of the first night failed. The test runs in a clean environment, as from a terminal
+if [ -z "${SNX_TESTA_LIMPO:-}" ]; then
+    exec env -i HOME="$HOME" PATH="$PATH" TMPDIR="${TMPDIR:-/tmp}" USER="${USER:-}" LOGNAME="${LOGNAME:-}" \
+        LANG="${LANG:-en_US.UTF-8}" TERM="${TERM:-dumb}" SHELL="${SHELL:-/bin/bash}" ${SCAN_BIN:+SCAN_BIN="$SCAN_BIN"} \
+        SNX_TESTA_LIMPO=1 /bin/bash "$0" "$@"
+fi
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/lib/parar.sh"   # parar_pedido: the cases eval etapa_teoria, and it checks the Ctrl+Esc (M544)
 T=$HERE/testes-pipeline
