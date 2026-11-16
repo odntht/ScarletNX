@@ -4887,3 +4887,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **night.sh**, line where the iPhone‑unavailable branch is added (the `if [ "$alvo" = iphone ] && [ "$(date +%s)" -lt "$ios_ate" ]; then` block). The code sets `lk=lock` (the macOS lock) while the iPhone lock (`lock-ios`) may still exist. When the iPhone becomes reachable again the stale `lo)
   - decisao: Corrija night.sh para usar lock‑ios separado e liberar lk somente após validar que o iPhone está novamente acessível, evitando bloqueio mútuo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:92-97` never switches platform, so it does nothing for the entry's main goal. The goal is to move to another available platform when the iPhone is out of range. - `alvo`, `script`, `lk` and `vars` are set once, at lines 16-29. Nothing in the loop changes them. - The new branch onl)
+- **M932**, feita (commit e72802f, pelo pipeline): Adicionar um mecanismo de retries com back‑off exponencial ao copiar autorun.txt para o iPhone e abortar com mensagem clara após o número máximo de tentativas.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: lib/jogar.sh (antes: etapas/jogo.sh)
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Inserir um laço que tenta copiar autorun.txt usando devicectl até N vezes (ex.: 5), dobrando o intervalo de espera entre tentativas e verificando o código de saída; se ainda falhar, registrar o erro em um log específico e encerrar a rodada com "PAROU: falha ao transferir autorun.txt".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um mecanismo de retries com back‑off exponencial ao copiar a
+  - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/jogo.sh:114-118`. O laço copia `$RUN/autorun.txt`, e nenhum script grava esse arquivo. Os scripts que gravam um autorun, `lib/jogar.sh:870` e `so-lab/toques-rapidos.sh:21`, escrevem em `$dir/` ou `$O/`, não em `$RUN`. O `devicectl cp` usa o arquivo sem conferir se ele existe, então)
