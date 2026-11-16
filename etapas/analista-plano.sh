@@ -119,7 +119,13 @@ etapa_plano() {
     local m=$MODELO t4 t4p t4f segunda=""
     t4=$(date +%s)
     precisa_ollama || { pausa; return 1; }
-    memoria_nos_fatos
+    # Skip adding memory facts and the iOS log lines when the analyst reported NO_FAILURE.
+    # In automatic runs (AUTO) also log that these data were omitted because there was no failure.
+    if [ -n "$AUTO" ] && [ "$cat" = NO_FAILURE ]; then
+        rel "memória e linhas [system] ficaram de fora porque a run não teve falha"
+    else
+        [ "$cat" = NO_FAILURE ] || memoria_nos_fatos
+    fi
     t4p=$(date +%s)
     info "Procurando no codigo as linhas que imprimem o log, perguntando ao $m e depois ao critico..."
     # shellcheck disable=SC2046
