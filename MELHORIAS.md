@@ -302,18 +302,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: baixa
   - auditoria: 2026-11-10, etapas/auto.sh:482 usa head -1 de feature-erro, que em lib/experimentos.sh:390-394 e a frase Your last answer did not compile e em :364 e FALHOU (o build falhou), nao o erro do compilador; feature.py nao escreve essa linha.
-- **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
-  - data: 2026-11-07
-  - rodada: 2026-11-05_121635 (ios)
-  - arquivo: etapas/auto.sh (antes: gen_patch.py)
-  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
-  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:889` only sets `missing_name_cnt=0`. Nothing increments or reads it, so the change does nothing for the entry. The grep for `missing_name_cnt` finds only that one line. There is no count of consecutive failures from `build_names.py` and no `break` after the 3rd. There is als)
 - **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
@@ -496,6 +484,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, plan.py:984-985 ja marca 'the hypothesis has N characters' acima de 1200 na checagem; falta so refazer a pergunta ao mesmo modelo uma vez quando so esse problema aparece (rodadas-switch2/2026-11-10_133304/relatorio.md:15).
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1074` calls `ask(0)` with no `try/except`. If the call fails, the whole of `plan.py` dies and the plan the script already holds is lost. - `ask_once` raises `RuntimeError("no answer from the online models, the local model or Opus")` at line 861. A bad JSON answer or an `OSError` fr)
 - **M689**, aberta: o laco do pergunta_jogo que nunca repete, e paradas vira local
   - data: 2026-11-10
   - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
@@ -3541,20 +3530,16 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: revisao: PROBLEM: **etapas/auto.sh:662** (with `investigate.py:273-277`). The change does nothing for the entry, because the investigator never reads the added lines. I checked the other reviewer's claim and it is wrong. `diario_junta` writes the `- nao medido:` line into the diary (`lib/historico.sh:452`).
   - decisao: modificar etapas/auto.sh para incluir as linhas “nao medido:” no facts.txt que investiga lê, garantindo que sejam consideradas; custo baixo, risco mínimo.
-- **M1128**, aberta: Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
-  - arquivo: investigate.py, pcs_facts.py, lib/jogar.sh (antes: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py))
-  - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M234
-  - prioridade: alta
+- **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
+  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_, M1129 aberta)
-  - decisao antes: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE
-  - decisao: Criar um passo pré‑processamento que lê a saída PROBE, extrai o endereço do chamador e grava em investigacao.json antes de lib/jogar.sh; custo moderado, risco de parsing incorreto.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:1154` passes `"$CALLER"`, but no script ever sets that variable. `grep CALLER` finds it only on that line. The caller address from the entry (c15b460) therefore never reaches `pcs_facts.py`. The shell expands `"$CALLER"` to an empty string, so `sys.argv[3]` is `""`, not missin)
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
+  - decisao: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.

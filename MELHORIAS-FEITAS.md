@@ -4687,3 +4687,20 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, noite.sh:40-41 so espera 60 s entre passadas e nao olha por que a passada acabou; um PAROU de lab no primeiro minuto (VPN) abre outra passada igual.
+- **M1128**, feita (commit 883ca41, pelo pipeline): Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
+  - arquivo: investigate.py, pcs_facts.py, lib/jogar.sh (antes: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py))
+  - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M234
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_, M1129 aberta)
+  - decisao antes: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: pcs_facts.py:28 (`if caller is not None and caller in pcs`) and pcs_needed.py:13-19 together mean the caller line almost never prints. The other reviewer's finding is not real. lib/jogar.sh:1154-1155 does pass the caller as the third argument. The real defect is that `pcs` comes from `PROBE
+  - decisao: Criar um passo pré‑processamento que lê a saída PROBE, extrai o endereço do chamador e grava em investigacao.json antes de lib/jogar.sh; custo moderado, risco de parsing incorreto.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:1154` passes `"$CALLER"`, but no script ever sets that variable. `grep CALLER` finds it only on that line. The caller address from the entry (c15b460) therefore never reaches `pcs_facts.py`. The shell expands `"$CALLER"` to an empty string, so `sys.argv[3]` is `""`, not missin)
