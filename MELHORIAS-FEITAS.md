@@ -4527,3 +4527,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: `etapas/auto.sh:949`: a mudança não leva à medição (etapa 6b), e o M557 não é registrado em nenhum lugar. - **Mecanismo errado:** a mudança só faz `replano=1; break`. Esse é o caminho da etapa 7q (linhas 1217-1229). Ele chama o planejador (`etapa_plano`) e depois faz `geradores=$reais sem_p
   - decisao: Alterar auto.sh para registrar M557 em log e chamar diretamente a etapa 6b ao detectar recusa sem patch, evitando o loop dos geradores.
   - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w3/etapas/auto.sh: line 922: ` faltam=$(grep -E '^--- a/' "$RUN/patch.diff" | sed -E 's|^--- a/||; s|[[:space:])
+- **M1124**, feita (commit 278fe89, pelo pipeline): a documentacao ficou desatualizada: the header comment says "The lines of each run" and does not list the new "comeca" line before each entry.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M435)
+  - arquivo: melhorias-todas.sh
+  - evidencia: commit fd5af6b, da M435
+  - mudanca: the header comment says "The lines of each run" and does not list the new "comeca" line before each entry.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M435:melhorias-todas.sh
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the new comment in melhorias-todas.sh line 23 is wrong, so the change makes the documentation less accurate. The reviewer who found the "comeca" defect was wrong that the entry was left undone, but it missed this error. - **No separate line:** the script writes no "comeca" line before each)
