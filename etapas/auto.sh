@@ -3,6 +3,16 @@
 etapa_auto() {
     titulo "Tudo automatico (etapas 1 a 10, no $(alvo_nome))"
     pergunta_jogo || { rel "PAROU: sem jogo escolhido. escolha o jogo e tente de novo."; return 1; }
+    # a branch do workspace de aceitos confere no comeco da rodada, e nao so na etapa 10, depois de uns 53 min de trabalho
+    # (rodadas-ios/2026-11-05_070708/relatorio.md:33). Sem o worktree (aceitos_diff ja tolera isso), nao ha o que conferir
+    if [ -n "${ACEITOS_BRANCH:-}" ] && [ -e "${ACEITOS_WT:-/nonexistent}/.git" ]; then
+        local wtb
+        wtb=$(git -C "$ACEITOS_WT" symbolic-ref -q --short HEAD)
+        if [ "$wtb" != "$ACEITOS_BRANCH" ]; then
+            rel "PAROU: $ACEITOS_WT nao esta na branch $ACEITOS_BRANCH (esta em ${wtb:-HEAD solto}). o commit da etapa 10 nao sai assim. troque para a branch e tente de novo."
+            return 1
+        fi
+    fi
     local g=$JOGO gid
     gid=$(game_id "$g")
     case $TARGET in
