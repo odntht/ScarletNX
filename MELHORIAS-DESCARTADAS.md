@@ -3311,3 +3311,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes
   - decisao: Adicionar checagem de falhas dentro do laço e, ao chegar a três, usar `break` seguido de chamada explícita à rotina “plano novo” fora do laço; risco baixo, custo pequeno.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1161`. O novo `break` pula o teste de `lab-build-falhou` (linha 1166) e o registro em `tentativas.txt` (linha 1170). Isso remove um comportamento antigo. - O build do 8n roda `etapa_teste` (linha 1149). `etapas/patch-teste.sh:243` pode criar `lab-build-falhou` nessa chamada.)
+- **M704**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a 6b só roda com "faltam: nada" quando o campo "missing" do plano pede uma medição (a regra de 2026-11-07, linhas 721-722 de etapas/auto.sh). Pular nesse caso desfaz essa decisão, e a 6d já fica de fo): Pular a escrita da probe (6b) e a medição (6d) quando a investigação 5b/5c retorna 'faltam: nada', para não gastar ~12 minutos escrevendo uma probe sem condições a medir.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_195720 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-10_195720/relatorio.md:13
+  - mudanca: No orquestrador da rodada, antes de chamar o write_probe.py (6b) e as medições (6d), conferir o resultado da investigação 5b/5c; se ela retornou 'faltam: nada', pular a 6b e a 6d e seguir direto ao próximo passo, evitando escrever uma probe sem objetivo.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:pular a escrita da probe (Nb) e a medição (Nd) quando a investigação N
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:723 — o novo `[ -z "$pula5b" ]` apaga o comportamento de 2026-11-07, que o comentário das linhas 721-722 descreve. - **Efeito do gate:** `pula5b=1` só é definido na linha 712, quando `values_needed` está vazio e o `valores.txt` não mudou. Nesse caso `investigacao.json` contin)

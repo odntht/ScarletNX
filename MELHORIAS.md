@@ -531,25 +531,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
-- **M704**, aberta: Pular a escrita da probe (6b) e a medição (6d) quando a investigação 5b/5c retorna 'faltam: nada', para não gastar ~12 minutos escrevendo uma probe sem condições a medir.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_195720 (macos)
-  - arquivo: etapas/auto.sh
-  - evidencia: rodadas-switch2/2026-11-10_195720/relatorio.md:13
-  - mudanca: No orquestrador da rodada, antes de chamar o write_probe.py (6b) e as medições (6d), conferir o resultado da investigação 5b/5c; se ela retornou 'faltam: nada', pular a 6b e a 6d e seguir direto ao próximo passo, evitando escrever uma probe sem objetivo.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:pular a escrita da probe (Nb) e a medição (Nd) quando a investigação N
-  - categoria: Script
-- **M708**, aberta: Incluir os fontes do serviço de áudio entre os arquivos enviados ao planejador quando o resumo da falha citar nn::audio, porque o plano só tocou AM/HID e nunca o áudio onde a falha está.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_201701 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:8
-  - mudanca: Filtrar a lista de arquivos de código enviados ao planejador pelo subsistema da falha: quando o resumo citar nn::audio::detail::IAudioOut, incluir os fontes do serviço de áudio na lista, em vez de mandar sempre o mesmo conjunto fixo de 18 arquivos, para o plano poder apontar para o código do áudio e o revisor 4v não repetir a objeção.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:incluir os fontes do serviço de áudio entre os arquivos enviados ao pl
-  - categoria: Script
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 81 caso(s) com diferenca (gpu-oom))
 - **M709**, aberta: A etapa 6b deve abortar cedo quando o diff da probe não aplica na base, em vez de gastar cerca de 48 minutos para concluir que nenhuma probe passou.
   - data: 2026-11-10
   - rodada: 2026-11-10_201701 (macos)
@@ -3496,3 +3477,14 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M693:feature.py
   - categoria: Script
+- **M708**, aberta: Incluir os fontes do serviço de áudio entre os arquivos enviados ao planejador quando o resumo da falha citar nn::audio, porque o plano só tocou AM/HID e nunca o áudio onde a falha está.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_201701 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_201701/relatorio.md:8
+  - mudanca: Filtrar a lista de arquivos de código enviados ao planejador pelo subsistema da falha: quando o resumo citar nn::audio::detail::IAudioOut, incluir os fontes do serviço de áudio na lista, em vez de mandar sempre o mesmo conjunto fixo de 18 arquivos, para o plano poder apontar para o código do áudio e o revisor 4v não repetir a objeção.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:incluir os fontes do serviço de áudio entre os arquivos enviados ao pl
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `plan.py:437` — a nova condição `if hints and "nn::audio" in _fsum:` não faz nada na falha que motivou a entrada, então a mudança não resolve o caso. - **Causa.** `hints` só tem arquivos quando a categoria tem sugestão em `sugestao()` (`etapas/auto.sh:1522-1541`). Qualquer categoria fora da)
+  - decisao: Alterar plan.py para incluir sempre os fontes de áudio quando o resumo citar 'nn::audio', ignorando a verificação de hints; custo baixo, risco moderado de regressão.
