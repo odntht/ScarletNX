@@ -4440,3 +4440,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M1006:lib/jogar.sh
   - categoria: Script
+- **M147**, feita (commit 01926f0, pelo pipeline): O candidato da fila deve ser julgado pelo plano da rodada que o gerou, e não pelo plano novo, porque ele já passou no ctest e só falta o veredito do jogo.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: etapas/auto.sh, validate_step.py, lib/historico.sh (antes: review_patch.py)
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:28
+  - mudanca: Em lib/historico.sh candidato_guarda (linha ~443), copiar tambem $RUN/plano.json para ${f%.diff}.plano.json, e em candidato_tira apagar esse arquivo. Em etapas/auto.sh, quando cand_file existe (linha ~805) e o .plano.json existe, exportar SNX_PLANO=<esse arquivo> antes do 7v; se nao existe, pular o 7v desse candidato. Em validate_step.py:150 ler SNX_PLANO no lugar de RUN/plano.json quando a variavel existe.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o candidato da fila deve ser julgado pelo plano da rodada que o gerou,
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
+  - prioridade: media
+  - auditoria: 2026-11-10, candidato_guarda (lib/historico.sh:443-449) guarda so o diff e o .assin, e validate_step.py:150 le sempre o plano.json da rodada de agora; a mudanca antiga nao dizia onde guardar o plano de origem.

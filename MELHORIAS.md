@@ -45,18 +45,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 34 caso(s) com diferenca))
   - prioridade: media
   - auditoria: 2026-11-10, investigate.py:230-232 so filtra pelos valores desta run (valores.txt e returns) e nunca le fatos.txt, entao o historico ainda volta a pedir o mesmo.
-- **M147**, aberta: O candidato da fila deve ser julgado pelo plano da rodada que o gerou, e não pelo plano novo, porque ele já passou no ctest e só falta o veredito do jogo.
-  - data: 2026-11-05
-  - rodada: 2026-11-04_232541 (ios)
-  - arquivo: etapas/auto.sh, validate_step.py, lib/historico.sh (antes: review_patch.py)
-  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:28
-  - mudanca: Em lib/historico.sh candidato_guarda (linha ~443), copiar tambem $RUN/plano.json para ${f%.diff}.plano.json, e em candidato_tira apagar esse arquivo. Em etapas/auto.sh, quando cand_file existe (linha ~805) e o .plano.json existe, exportar SNX_PLANO=<esse arquivo> antes do 7v; se nao existe, pular o 7v desse candidato. Em validate_step.py:150 ler SNX_PLANO no lugar de RUN/plano.json quando a variavel existe.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o candidato da fila deve ser julgado pelo plano da rodada que o gerou,
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 34 caso(s) com diferenca))
-  - prioridade: media
-  - auditoria: 2026-11-10, candidato_guarda (lib/historico.sh:443-449) guarda so o diff e o .assin, e validate_step.py:150 le sempre o plano.json da rodada de agora; a mudanca antiga nao dizia onde guardar o plano de origem.
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -3620,3 +3608,11 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
   - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
+- **M1123**, aberta: A linha de cada entrada no modo paralelo mostra a entrada que o --escolhe previu, nao a que o worker fez: 'w3 1 M1116 lib/experimentos.sh: aplica_melhoria: M935 feita'
+  - data: 2026-11-16
+  - rodada: nenhuma (tela do menu 10)
+  - arquivo: melhorias-todas.sh
+  - evidencia: a tela da rodada de melhorias de 2026-11-16 07:57 (w3): o rotulo dizia M1116 lib/experimentos.sh, e o worker fez a M935 (README.md), porque o w1 reservou a M1116 entre o --escolhe e a execucao
+  - mudanca: Em melhorias-todas.sh, depois da execucao, montar o rotulo da linha 'diga "$n $pega: $linha"' com o id que o script ja le de $linha (a variavel id, logo abaixo) e os arquivos dessa entrada. Quando o id da linha for outro que o de $pega, mostrar so o id feito
+  - origem: Claude (sessao raleigh, pedido do Fernando, 2026-11-16)
+  - chave: pipeline:rotulo-entrada-prevista-paralelo
