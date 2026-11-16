@@ -14,7 +14,7 @@
 #                                oc.em_cascata. Exit 3: no place in the code, 5: PRECISA DE DECISAO, 6: a sensitive
 #                                text (seguro.py), 7: no answer, 1: two failed designs. The reason is in RUN/feature-fim.txt
 #   passo ISSUE SRC              the next step, "N|FILE|SPEC|CHECK" (SPEC for gen_patch.py), nothing at the end
-#   prompt ISSUE N [ERRO]        the text of step N for gen_patch.py (SNX_PASSO), with the error of the last try
+#   prompt ISSUE N [ERRO] [WT]        the text of step N for gen_patch.py (SNX_PASSO), with the error of the last try; WT is an optional worktree path
 #   marca ISSUE ok N MODEL | falhou N TEXT | lab N EXCEPTION | jogo VERDICT    one line in the history, and the state
 # Env: SNX_FEATURE_MODELO (claude/claude-sonnet-5-5: Sonnet, then Opus), SNX_FEATURE_RESPOSTA (a file with a design, in place of the model,
 # or a folder: then each model call reads the next file 1.txt, 2.txt, ... and a missing file is no answer).
