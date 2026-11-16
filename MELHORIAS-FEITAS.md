@@ -4309,3 +4309,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: revisor-recusa-tudo:deepseek-v4.1-flash-free,gpt-oss-120b,gpt-oss-120b, simples
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py:408`. The STRICT retry calls `ask_local(q + STRICT, model_ret)` with whatever model answered the first call. That model is not always local. `ask_local` falls back to `fora()` (lines 247-259 and 268-270) when the local model is missing, has no memory, or fails. `model_ret`)
+- **M920**, feita (commit cab7de8, pelo pipeline): a documentacao ficou desatualizada: line 319 says that steps 6b and 6d pick their probe by its menu number with idx_probe. They now pick it by name with AUTO_PROBE.
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M332)
+  - arquivo: LICOES.md
+  - evidencia: commit 6e76e6d, da M332
+  - mudanca: line 319 says that steps 6b and 6d pick their probe by its menu number with idx_probe. They now pick it by name with AUTO_PROBE.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M332:LICOES.md
+  - categoria: Script
