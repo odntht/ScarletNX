@@ -4394,3 +4394,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: media
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/jogar.sh:339`. A flag `--driver=kosmic` não muda o driver. O defeito que o outro revisor apontou é real. - **Variáveis não exportadas:** nas linhas 252-254 elas são atribuições de shell simples, sem `export`. Elas não chegam ao processo filho. - **Lançamento do jogo:** a linha 339 fixa)
+- **M1008**, feita (commit 1b3e57f, pelo pipeline): a documentacao ficou desatualizada: the 2026-11-04 line says a live app after the 90 s wait is a pause. It does not say that the run now reads the log again until the end of its time, an
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M337)
+  - arquivo: LICOES.md
+  - evidencia: commit 8368963, da M337
+  - mudanca: the 2026-11-04 line says a live app after the 90 s wait is a pause. It does not say that the run now reads the log again until the end of its time, and writes parado.txt if the log stops again.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M337:LICOES.md
+  - categoria: Script
