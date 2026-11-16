@@ -6,8 +6,46 @@
 #
 # To move wt-main by hand: git -C ~/snx-lab/wt-main checkout --detach origin/main, with no pass running.
 # The patches that the rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of wt-main.
+# limpa_runs LOG [DIR...] (M275, 2026-11-16: iphone/runs tinha 153 GB, e o disco 97%): cada pasta de DIR (por padrao
+# iphone/runs e shots) com mais de 7 dias sai inteira, e uma com mais de 1 dia fica so com 3 shot_N.ppm (o primeiro, o do
+# meio e o ultimo). Uma run tem uns 200 .ppm de 6 MB, e nenhuma etapa le os shots de uma run de outro dia. Fica a pasta que
+# o MELHORIAS.md ou um arquivo de aceitos/ cita. Uma vez por processo: a passada chama atualiza_main ou atualiza_branch
+limpa_runs() {
+    local log=$1 d p n cit velhas=0 finas=0 kb0 kb1
+    shift
+    [ -n "${LIMPA_FEITO:-}" ] && return 0
+    LIMPA_FEITO=1
+    # o teste so limpa as pastas que ele mesmo da: sem DIR, o testa-pipeline.sh nao toca nas runs de verdade
+    [ $# -gt 0 ] || { [ -n "${SNX_TESTA_LIMPO:-}" ] && return 0; set -- "$HOME/snx-lab/iphone/runs" "$HOME/snx-lab/shots"; }
+    cit=$(cat "$HOME/snx-lab/logcls/MELHORIAS.md" "$HOME/snx-lab/logcls/aceitos/"* 2>/dev/null)
+    for d in "$@"; do
+        [ -d "$d" ] || continue
+        kb0=$(du -sk "$d" | cut -f1)
+        while IFS= read -r p; do
+            n=${p##*/}
+            [ -n "$n" ] && [ "${p%/*}" = "$d" ] || continue   # so uma pasta direto em DIR
+            case $cit in *"$n"*) continue ;; esac
+            if [ -n "$(find "$p" -maxdepth 0 -mtime +7)" ]; then
+                rm -rf -- "$p" && velhas=$((velhas + 1))
+            else
+                local shots=() i
+                while IFS= read -r i; do shots+=("$i"); done < <(find "$p" -maxdepth 1 -name 'shot_*.ppm' | sort)
+                [ ${#shots[@]} -gt 3 ] || continue
+                for i in "${!shots[@]}"; do
+                    [ "$i" -eq 0 ] || [ "$i" -eq $(( ${#shots[@]} / 2 )) ] || [ "$i" -eq $(( ${#shots[@]} - 1 )) ] || rm -f -- "${shots[$i]}"
+                done
+                finas=$((finas + 1))
+            fi
+        done < <(find "$d" -mindepth 1 -maxdepth 1 -type d -mtime +1)
+        kb1=$(du -sk "$d" | cut -f1)
+        [ $((velhas + finas)) -gt 0 ] && echo "== $(date +%H:%M) limpeza de $d: $velhas pasta(s) com mais de 7 dias, $finas com so 3 shots, $(( (kb0 - kb1) / 1024 )) MB livres" | tee -a "$log"
+        velhas=0 finas=0
+    done
+    return 0
+}
 atualiza_main() {
     local log=$1 w=$HOME/snx-lab/wt-main t=$HOME/snx-lab/logcls/testes depois atras
+    limpa_runs "$log"
     depois=$(git -C "$w" rev-parse --short=8 HEAD)
     # a fetch only moves origin/main, not the checkout, so it is safe while another pass runs
     if git -C "$w" fetch -q origin 2>> "$log"; then
@@ -59,6 +97,7 @@ porta_probes_de() {
 }
 atualiza_branch() {
     local log=$1 w=$2 b=$3 t=$HOME/snx-lab/logcls/testes n alvo agora
+    limpa_runs "$log"
     n=$(basename "$w")
     alvo=$(git -C "$HOME/Documents/ScarletNX" rev-parse --short=9 "$b" 2>/dev/null) || { echo "== $(date +%H:%M) $b: a branch $b nao existe, a passada usa a $n como esta" | tee -a "$log"; return 0; }
     if [ ! -e "$w/.git" ]; then

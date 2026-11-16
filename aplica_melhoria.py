@@ -980,6 +980,11 @@ def main():
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()
+        if e.get("decisao"):   # 2026-11-16: 16 entries with a good idea went out as vague. With the approach of
+            # Fernando, a SKIP is one try, and the entry stays open with the reason for the next try
+            save(e["id"], None, "%d (a ultima: SKIP com a abordagem do Fernando: %s)" % (tries + 1, str(ex)[:120]), e["ideia"])
+            print("aplica_melhoria: M%03d: fica aberta, SKIP com a abordagem do Fernando: %s" % (e["id"], ex))
+            return
         with integra():
             save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
             commit_lista("melhorias: M%03d descartada pelo modelo" % e["id"])

@@ -1443,7 +1443,8 @@ chmod +x "$ig/main/testa-pipeline.sh"
 printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$ig/main/.gitignore"
 for f in a b c; do printf 'echo %s\n' "$f" > "$ig/main/$f.sh"; done
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: a.sh" "- **M901**, aberta: b" "  - arquivo: b.sh" \
-    "- **M902**, aberta: c" "  - arquivo: c.sh" "- **M903**, aberta: d" "  - arquivo: a.sh" > "$ig/main/MELHORIAS.md"
+    "- **M902**, aberta: c" "  - arquivo: c.sh" "- **M903**, aberta: d" "  - arquivo: a.sh" \
+    "- **M904**, aberta: e" "  - arquivo: b.sh" "  - decisao: z" > "$ig/main/MELHORIAS.md"
 patch_de() { printf -- '--- a/%s.sh\n+++ b/%s.sh\n@@ -1 +1 @@\n-echo %s\n+echo %s novo\n' "$1" "$1" "$1" "$1" > "$ig/$1.diff"; }
 for f in a b c; do patch_de "$f"; done
 printf 'SKIP: vaga demais\n' > "$ig/skip.txt"
@@ -1460,6 +1461,7 @@ printf 'SKIP: vaga demais\n' > "$ig/skip.txt"
     SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
     g checkout -q -- c.sh
     SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 903
+    SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 904   # 2026-11-16: com a abordagem do Fernando, o SKIP e uma tentativa
     printf 'echo b mais\n' > "$ig/main/b.sh"
     printf '%s\n' "cd '$ig/main' && git commit -q -m mais -- b.sh && touch '$ig/falha'" > "$ig/gancho"
     GANCHO=$ig/gancho FALHA=$ig/falha SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
@@ -1472,11 +1474,13 @@ printf '%s\n' "aplica_melhoria: M900 feita pelo pipeline, commit H (a.sh)" \
     "aplica_melhoria: M901: desfeito, o patch nao aplica sobre o main de agora (conflito em b.sh)" \
     "aplica_melhoria: M902: o main tem mudancas sem commit em c.sh, fica para outra passada" \
     "aplica_melhoria: M903: descartada pelo modelo, vaga demais" \
+    "aplica_melhoria: M904: fica aberta, SKIP com a abordagem do Fernando: vaga demais" \
     "aplica_melhoria: M902: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
     "mais" "melhorias: M903 descartada pelo modelo" "outro" "melhorias: M900 feita (H)" "melhorias: M900 by the pipeline, a" "base" \
     "a.sh: echo a novo, b.sh: echo b mais, c.sh: echo c, sem commit: [ M MELHORIAS.md ]" \
     "- **M901**, aberta: b" "  - arquivo: b.sh" "  - tentativas: 1 (a ultima: o patch nao aplica sobre o main de agora (conflito em b.sh))" \
     "- **M902**, aberta: c" "  - arquivo: c.sh" "  - tentativas: 1 (a ultima: sobre o main de agora: testa-pipeline: falhou de proposito)" \
+    "- **M904**, aberta: e" "  - arquivo: b.sh" "  - decisao: z" "  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: vaga demais)" \
     "MELHORIAS-FEITAS.md:1" "MELHORIAS-DESCARTADAS.md:1" > "$OUT/integra.esperado"
 compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas + 1))
 # no modo worker, a integracao que falha no main (no_main) devolve o texto velho ao arquivo fora do logcls: o COPIAS.clear()
@@ -1739,6 +1743,37 @@ printf '%s\n' "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE p
     "antes dos 5 s: sim" "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" \
     "saida: 0" > "$OUT/prazo-espera.esperado"
 compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || falhas=$((falhas + 1))
+# M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
+# fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada
+casos=$((casos + 1))
+lr=$OUT/lr; rm -rf "$lr"; mkdir -p "$lr/home/snx-lab/logcls" "$lr/runs" "$lr/shots"
+printf -- '- **M1**, aberta: x\n  - evidencia: runs/2026-01-01_000000-citada\n' > "$lr/home/snx-lab/logcls/MELHORIAS.md"
+for n in 2026-01-01_000000-velha 2026-01-01_000000-citada 2026-01-02_000000-fina 2026-01-03_000000-nova; do
+    mkdir -p "$lr/runs/$n"
+    for i in 1 2 3 4 5; do printf 'P6\n' > "$lr/runs/$n/shot_000$i.ppm"; done
+    printf 'log\n' > "$lr/runs/$n/game.log"
+done
+mkdir -p "$lr/shots/ab-velha"
+touch -t "$(date -v-8d +%Y%m%d%H%M)" "$lr/runs/2026-01-01_000000-velha" "$lr/runs/2026-01-01_000000-citada" "$lr/shots/ab-velha"
+touch -t "$(date -v-2d +%Y%m%d%H%M)" "$lr/runs/2026-01-02_000000-fina"
+(   . "$HERE/base_main.sh"
+    HOME=$lr/home limpa_runs "$lr/log" "$lr/runs" "$lr/shots" > /dev/null
+    HOME=$lr/home limpa_runs "$lr/log" "$lr/runs" > /dev/null; echo "segunda chamada: $?"
+    (cd "$lr" && find runs shots -mindepth 1 | sort)
+    sed 's/[0-9][0-9]:[0-9][0-9] limpeza/HH:MM limpeza/; s/, [0-9]* MB livres/, N MB livres/' "$lr/log" | sed "s|$lr/||"
+) > "$OUT/limpa-runs.txt" 2>&1
+printf '%s\n' "segunda chamada: 0" runs/2026-01-01_000000-citada runs/2026-01-01_000000-citada/game.log \
+    runs/2026-01-01_000000-citada/shot_0001.ppm runs/2026-01-01_000000-citada/shot_0002.ppm \
+    runs/2026-01-01_000000-citada/shot_0003.ppm runs/2026-01-01_000000-citada/shot_0004.ppm \
+    runs/2026-01-01_000000-citada/shot_0005.ppm runs/2026-01-02_000000-fina runs/2026-01-02_000000-fina/game.log \
+    runs/2026-01-02_000000-fina/shot_0001.ppm runs/2026-01-02_000000-fina/shot_0003.ppm \
+    runs/2026-01-02_000000-fina/shot_0005.ppm runs/2026-01-03_000000-nova runs/2026-01-03_000000-nova/game.log \
+    runs/2026-01-03_000000-nova/shot_0001.ppm runs/2026-01-03_000000-nova/shot_0002.ppm \
+    runs/2026-01-03_000000-nova/shot_0003.ppm runs/2026-01-03_000000-nova/shot_0004.ppm \
+    runs/2026-01-03_000000-nova/shot_0005.ppm \
+    "== HH:MM limpeza de runs: 1 pasta(s) com mais de 7 dias, 1 com so 3 shots, N MB livres" \
+    "== HH:MM limpeza de shots: 1 pasta(s) com mais de 7 dias, 0 com so 3 shots, N MB livres" > "$OUT/limpa-runs.esperado"
+compara limpa-runs "$OUT/limpa-runs.txt" "$OUT/limpa-runs.esperado" || falhas=$((falhas + 1))
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0
