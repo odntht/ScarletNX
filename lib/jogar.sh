@@ -710,10 +710,17 @@ ios_vpn() {
 # erro 4016 do CoreDevice e um iPhone bloqueado, com a tela apagada ou fora do Wi-Fi, e a lista de apps sem o ScarletNX
 # e um iPhone sem o app. O .app-ios diz se o app e o da base. Nunca para a rodada: o relatorio diz a conferencia
 confere_iphone() {
-    local apps
-    apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
+    local apps espera tent=0
+    # ate 3 tentativas, com esperas de 30 e 60 s entre elas: um iPhone bloqueado ou um Wi-Fi que acorda pode
+    # perder uma so chamada (rodadas-ios/2026-11-12_231028). Sem info aqui: a saida da funcao e o texto da conferencia
+    for espera in 30 60 120; do
+        tent=$((tent + 1))
+        apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
+        [ -n "$apps" ] && break
+        [ "$espera" -lt 120 ] && sleep "$espera"
+    done
     if [ -z "$apps" ]; then
-        echo "o iPhone nao respondeu ao devicectl em 30 s"
+        echo "o iPhone nao respondeu ao devicectl em 30 s ($tent tentativas, com esperas de 30 e 60 s entre elas)"
     elif printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
         echo "o iPhone nao responde (bloqueado, tela apagada ou fora do Wi-Fi)"
     elif ! printf '%s' "$apps" | grep -q "$BUNDLE"; then
