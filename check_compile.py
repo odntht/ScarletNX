@@ -26,6 +26,19 @@ def text(p):
 new_settings = text(os.path.join(wt, settings)) != text(os.path.join(src, settings)) or settings in changed
 def settings_error(line):
     return new_settings and "in 'Settings'" in line and "no member named" in line
+# the generated headers (ui.h, a64_decode.h, snx_settings.h) are the ones of the build of SRC. For another tree with a
+# build of its own, that build can be of an older commit: 'undeclared' and 'file not found' that are not the patch's
+# (2026-11-16, wt-test-ios). So ninja makes the .h and .inc of the CUSTOM_COMMAND rules in the build of that tree, and
+# its flags point to them. Without ninja or without that build, the headers stay the ones of SRC
+gen = False
+build = os.path.join(wt, "build/macos")
+if wt != src and any(p.endswith(".c") for p in changed) and os.path.exists(os.path.join(build, "build.ninja")):
+    try:
+        t = subprocess.run(["ninja", "-C", build, "-t", "targets", "all"], capture_output=True, text=True).stdout
+        heads = [l.split(": ")[0] for l in t.splitlines() if l.endswith(": CUSTOM_COMMAND") and l.split(": ")[0].endswith((".h", ".inc"))]
+        gen = bool(heads) and subprocess.run(["ninja", "-C", build] + heads, capture_output=True).returncode == 0
+    except OSError:
+        pass
 bad = 0
 for path in changed:
     if not path.endswith(".c"):
@@ -38,6 +51,9 @@ for path in changed:
     a = [x for i, x in enumerate(a) if x not in ("-c", "-o") and not (i and a[i - 1] in ("-o", "-c"))]
     a = [x for x in a if not x.endswith(path)]
     a = [x.replace(src + "/src", wt + "/src") if x.startswith("-I" + src + "/src") else x for x in a]
+    if gen:
+        a = [x.replace(src + "/build/macos", build) if x.startswith("-I" + src + "/build/macos/") and "/openssl/" not in x else x
+             for x in a]
     for extra in ([], ["-DSNX_IOS"]):
         r = subprocess.run(a + extra + ["-fsyntax-only", os.path.join(wt, path)], cwd=e["directory"],
                            capture_output=True, text=True)
