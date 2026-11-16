@@ -281,6 +281,9 @@ for attempt in range(3):
     diff = fixed or diff
     why = checks(diff)
     print("# %s: %s" % (model.split("/")[-1], why or "passed"), file=sys.stderr)
+    # the diff does not apply, even with -C1 (am.c:472 in 2026-11-10_201701): stop at once, no new try of 48 minutes
+    if why and why.startswith("it does not apply"):
+        break
     if why:
         continue
     # the saved probe: one line of context, so that it applies next to the others (2026-10-30)
