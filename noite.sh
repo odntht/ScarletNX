@@ -80,8 +80,12 @@ while [ "$(date +%s)" -lt "$fim" ]; do
         trash "$lock" || { say "PAROU: nao consegui tirar a trava $lock"; relatorio; exit 1; }
     fi
     say "passada $n"
-    (cd "$HERE" && env "${vars[@]}" caffeinate -dims "./$script" ${jogo:+"$jogo"}) > "$dir/passada-$n.out" 2>&1
-    say "passada $n acabou (rc=$?): $(grep -a '== auto:' "$dir/passada-$n.out" | tail -1 | cut -c1-160)"
+    # M1097: the screen showed only "ainda rodando" for 4 hours. The file keeps all the output, and the screen gets the
+    # lines of the steps, the rounds and the stops
+    (cd "$HERE" && env "${vars[@]}" caffeinate -dims "./$script" ${jogo:+"$jogo"}) 2>&1 | tee "$dir/passada-$n.out" |
+        grep --line-buffered -aE '== auto:|Etapa [0-9]+ de [0-9]+|rodada [0-9]+ de|PAROU|FIM|AVISO|Encerro'
+    rc=${PIPESTATUS[0]}
+    say "passada $n acabou (rc=$rc): $(grep -a '== auto:' "$dir/passada-$n.out" | tail -1 | cut -c1-160)"
     relatorio   # after each pass: a night that a person stops still has its report
     # the iPhone did not answer in 3 tries (testar-iphone.sh, part D, item 5): the next pass would wait the same 30 min
     if grep -aq 'desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca' "$dir/passada-$n.out"; then
