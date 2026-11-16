@@ -3293,3 +3293,21 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: investigate.py: SyntaxError: cannot assign to operator)
+- **M605**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `etapas/auto.sh:1161`. O novo `break` pula o teste de `lab-build-falhou` (linha 1166) e o registro em `tentativas.txt` (linha 1170). Isso remove um comportamento antigo. - O build do 8n roda `etapa_teste` (linha 1149). `etapas/patch-teste.sh:243` pode criar `lab-build-falhou` nessa chamada., antes: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes): Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
+  - data: 2026-11-07
+  - rodada: 2026-11-05_121635 (ios)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py)
+  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
+  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
+  - decisao antes: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes
+  - decisao: Adicionar checagem de falhas dentro do laço e, ao chegar a três, usar `break` seguido de chamada explícita à rotina “plano novo” fora do laço; risco baixo, custo pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1161`. O novo `break` pula o teste de `lab-build-falhou` (linha 1166) e o registro em `tentativas.txt` (linha 1170). Isso remove um comportamento antigo. - O build do 8n roda `etapa_teste` (linha 1149). `etapas/patch-teste.sh:243` pode criar `lab-build-falhou` nessa chamada.)

@@ -4754,3 +4754,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:tornar a checagem do plano determinística: o mesmo plano com os mesmos
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:1175-1177` calls `sys.exit(1)` when the inputs match and `problems` differs from the saved result. That exit happens before `plano.json` is written at line 1253, so a model run that gives a new answer kills the whole plan step. **The other reviewer's claim is wrong.** The diff does)
+- **M693**, feita (commit 6a5f761, pelo pipeline): O prompt do passo da feature deve incluir o conteúdo atual do arquivo que o passo modifica, porque os 3 modelos voltaram com 0 linhas de diff para o passo 3 que registra o teste em tests/CMakeLists.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: feature.py
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:17
+  - mudanca: Ao montar o prompt de um passo, leia e inclua o conteúdo atual do(s) arquivo(s)-alvo do passo (ex.: tests/CMakeLists.txt), além da descrição, para o modelo ter contexto para produzir um diff.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o prompt do passo da feature deve incluir o conteúdo atual do arquivo 
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `, M1130 aberta)
+  - decisao: Implementar no script a inclusão do conteúdo atual de tests/CMakeLists.txt no prompt antes de chamar o modelo; custo baixo, risco de regressão mínimo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 321 reads the target file from `os.getcwd()`, not from the worktree that the caller passes. So it reads the wrong file or none. - **Caller:** `lib/experimentos.sh:284` runs `python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" "$FEATWT"`. `$FEATWT` is)

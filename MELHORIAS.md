@@ -549,6 +549,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:incluir os fontes do serviço de áudio entre os arquivos enviados ao pl
   - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 81 caso(s) com diferenca (gpu-oom))
 - **M709**, aberta: A etapa 6b deve abortar cedo quando o diff da probe não aplica na base, em vez de gastar cerca de 48 minutos para concluir que nenhuma probe passou.
   - data: 2026-11-10
   - rodada: 2026-11-10_201701 (macos)
@@ -3486,31 +3487,12 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M693**, aberta: O prompt do passo da feature deve incluir o conteúdo atual do arquivo que o passo modifica, porque os 3 modelos voltaram com 0 linhas de diff para o passo 3 que registra o teste em tests/CMakeLists.txt.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_165220 (macos)
+- **M1131**, aberta: a documentacao ficou desatualizada: the header line "prompt ISSUE N [ERRO]" does not show the new optional argument WT (the feature worktree)
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M693)
   - arquivo: feature.py
-  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:17
-  - mudanca: Ao montar o prompt de um passo, leia e inclua o conteúdo atual do(s) arquivo(s)-alvo do passo (ex.: tests/CMakeLists.txt), além da descrição, para o modelo ter contexto para produzir um diff.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:o prompt do passo da feature deve incluir o conteúdo atual do arquivo 
+  - evidencia: commit 6a5f761, da M693
+  - mudanca: the header line "prompt ISSUE N [ERRO]" does not show the new optional argument WT (the feature worktree)
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M693:feature.py
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `lib/experimentos.sh:284` must pass the feature worktree (`$FEATWT`) to `feature.py prompt`. For example, it could run `, M1130 aberta)
-  - decisao: Implementar no script a inclusão do conteúdo atual de tests/CMakeLists.txt no prompt antes de chamar o modelo; custo baixo, risco de regressão mínimo.
-- **M605**, aberta: Quando três patches consecutivos falham no build pelo mesmo tipo de erro (nome que não existe), parar os geradores restantes da rodada e pedir revisão do plano.
-  - data: 2026-11-07
-  - rodada: 2026-11-05_121635 (ios)
-  - arquivo: etapas/auto.sh (antes: gen_patch.py)
-  - evidencia: rodadas-ios/2026-11-05_121635/relatorio.md:27
-  - mudanca: No laco dos geradores da etapa 7 de etapas/auto.sh, perto do passo 8n (linha 1005-1012), contar os builds seguidos que falharam em nome que nao existe (build_names.py); no 3o seguido sair do laco e seguir para a PROXIMA 'plano novo' que ja existe nas linhas 1149-1155, sem chamar os geradores que faltam.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:quando três patches consecutivos falham no build pelo mesmo tipo de er
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, etapas/auto.sh:1149-1155 so pede plano novo depois de todos os geradores rodarem (nomes8n repetidos), e gen_patch.py nao ve os builds.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 1141 (the new `break`) does not always lead to "PROXIMA: plano novo", so the entry's plan-review request can be lost. The other reviewer's claim is wrong. The change never reads `build_names.txt`. Line 1135 redirects the stdout of `build_names.py` into `$RUN/nomes.txt`)
-  - decisao antes: Inserir contagem de falhas e, ao atingir 3, definir variável e, ao sair do laço, chamar rotina “plano novo” garantindo execução; risco baixo, custo de código pequeno.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: `etapas/auto.sh:1157` stops the loop even when the 8n retry builds and passes, so a good patch never reaches the game. The other reviewer's claim is false. `build_names.py` exists in the folder, and `auto.sh:1138` already called it before this change. The real defect is that `nome_seg` goes
-  - decisao: Adicionar checagem de falhas dentro do laço e, ao chegar a três, usar `break` seguido de chamada explícita à rotina “plano novo” fora do laço; risco baixo, custo pequeno.
