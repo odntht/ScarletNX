@@ -20,13 +20,17 @@ ate=${1:-08:00}
 # testar-iphone.sh and testar-simulador.sh need one game (game-A, as before)
 jogo=${2-}
 [ -z "$jogo" ] && [ "$alvo" != macos ] && jogo=game-A
-vars=(SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1)
-case $alvo in
-macos) script=testar-macos.sh lk=lock ;;
-simulador) script=testar-simulador.sh lk=lock-sim ;;
-*) script=testar-iphone.sh lk=lock-ios vars+=(SNX_IOS_SEM_SENHA=1)
-   [ -n "$velho" ] && vars+=(SNX_IOS_SEM_JIT=1) ;;
-esac
+alvo_ini=$alvo velho_ini=$velho jogo_ini=$jogo
+define_alvo() {   # the script, the lock and the variables of the pass for the target $1
+    vars=(SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1)
+    case $1 in
+    macos) script=testar-macos.sh lk=lock ;;
+    simulador) script=testar-simulador.sh lk=lock-sim ;;
+    *) script=testar-iphone.sh lk=lock-ios vars+=(SNX_IOS_SEM_SENHA=1)
+       [ -n "$velho" ] && vars+=(SNX_IOS_SEM_JIT=1) ;;
+    esac
+}
+define_alvo "$alvo"
 padroes() {   # the answers that a person gives in the menu, given here by the night
     printf '%s\n' "alvo: $alvo" "jogos: ${jogo:-cada jogo de macOS (testar-macos.sh sem jogo)}" "Jogar sozinho?: Sim"
     [ "$alvo" = iphone ] && printf '%s\n' "Como abrir o jogo no iPhone?: Sem senha$([ -n "$velho" ] && echo ', sem JIT')"
@@ -67,9 +71,28 @@ relatorio() {   # noites/<data>/RELATORIO.md: the rounds, the accepted patches, 
         grep -ah 'PAROU' "$dir/noite.log" "$dir"/passada-*.out 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200 | sed 's/^/- /'
     } > "$dir/RELATORIO.md"
 }
+# the iPhone did not answer the pre-flight of a pass (PAROU): until ios_fora (epoch) the passes go to macos, each with its own
+# lock (lock, not lock-ios). The iPhone comes back only when devicectl answers again (the same test as confere_iphone)
+ios_fora=0
+udid_ios=$(grep -m1 '^UDID=' "$HOME/snx-lab/iphone/common.sh" 2>/dev/null | cut -d= -f2)
+usa_alvo() {
+    [ "$alvo_ini" = iphone ] || return 0
+    if [ "$ios_fora" -gt 0 ] && [ "$(date +%s)" -ge "$ios_fora" ]; then
+        local apps
+        apps=$(xcrun devicectl device info apps --device "$udid_ios" --timeout 30 2>&1)
+        if [ -n "$apps" ] && ! printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
+            ios_fora=0; say "o iPhone respondeu: volto ao iPhone"
+        else
+            ios_fora=$(( $(date +%s) + 1800 )); say "o iPhone ainda nao respondeu: macOS por mais 30 min"
+        fi
+    fi
+    if [ "$ios_fora" -gt 0 ]; then alvo=macos velho="" jogo=""; else alvo=$alvo_ini velho=$velho_ini jogo=$jogo_ini; fi
+    define_alvo "$alvo"
+}
 n=0
 while [ "$(date +%s)" -lt "$fim" ]; do
     n=$((n + 1))
+    usa_alvo
     lock=$HERE/testes/.$lk
     if [ -d "$lock" ]; then
         dono=$(grep -o 'PID [0-9]*' "$lock/dono" 2>/dev/null | cut -d' ' -f2)
@@ -91,6 +114,11 @@ while [ "$(date +%s)" -lt "$fim" ]; do
     # the iPhone did not answer in 3 tries (testar-iphone.sh, part D, item 5): the next pass would wait the same 30 min
     if grep -aq 'desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca' "$dir/passada-$n.out"; then
         say "PAROU: o iPhone nao respondeu em 3 tentativas (passada-$n.out)"; relatorio; break
+    fi
+    # the pre-flight of the iPhone said PAROU (rodadas-ios/2026-11-12_231028): the iPhone is out for 30 min, the next pass is macos
+    if [ "$alvo" = iphone ] && grep -aq 'Conferencia do iPhone antes da rodada: o iPhone nao respondeu ao devicectl' "$dir/passada-$n.out"; then
+        ios_fora=$(( $(date +%s) + 1800 ))
+        say "PAROU: o iPhone nao respondeu ao pre-voo (passada-$n.out): macOS por 30 min"; continue
     fi
     # a FIM with no warning left to try and no fps goal for ios: the same pass again finds the same thing (rodadas-ios/
     # 2026-11-05_084049/relatorio.md:8). The game goes to concluidos.txt and the loop stops: noite.sh has only one game.
