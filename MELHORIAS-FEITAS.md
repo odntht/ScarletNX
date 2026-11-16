@@ -4327,3 +4327,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M352:investigate.py
   - categoria: Script
+- **M935**, feita (commit 926c664, pelo pipeline): a documentacao ficou desatualizada: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
+  - data: 2026-11-13
+  - rodada: nenhuma (aplica_melhoria.py, depois da M626)
+  - arquivo: README.md
+  - evidencia: commit f2e6635, da M626
+  - mudanca: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M626:README.md
+  - categoria: Script

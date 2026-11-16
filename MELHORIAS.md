@@ -2272,15 +2272,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
   - categoria: iOS
-- **M935**, aberta: a documentacao ficou desatualizada: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
-  - data: 2026-11-13
-  - rodada: nenhuma (aplica_melhoria.py, depois da M626)
-  - arquivo: README.md
-  - evidencia: commit f2e6635, da M626
-  - mudanca: line 32 says that write_test.py always writes a new test. A patch that only adds LOG lines now skips the new test.
-  - origem: pipeline (linha DOC do modelo)
-  - chave: doc:M626:README.md
-  - categoria: Script
 - **M936**, aberta: uma etapa falhou por causa do lab, nao do jogo: base: o app do iPhone era o de um teste, mas o app da base nao instalou de novo (~/snx-lab/logcls/rodadas-ios/base-instalada.txt)
   - data: 2026-11-13
   - rodada: 2026-11-13_012326 (ios)
@@ -3677,3 +3668,30 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de iniciar a medição de fps, comparar as estatísticas da run bas
   - categoria: Script
+- **M1114**, aberta: Cachear o binário da probe compilado entre execuções quando a probe e a base não mudaram, reduzindo o tempo da medição de FPS.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-16_065004/relatorio.md:7
+  - mudanca: Em write_probe.py, gerar um hash a partir do conteúdo da probe e do commit da base; se um binário previamente compilado com o mesmo hash existir, reutilizá‑lo em vez de recompilar. Persistir os artefatos em um diretório de cache e limpar o cache apenas quando a probe ou a base forem alteradas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o binário da probe compilado entre execuções quando a probe e 
+  - categoria: Script
+- **M1115**, aberta: Aplicar automaticamente as melhorias registradas em MELHORIAS.md ao final de cada rodada.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-16_065004/relatorio.md:18
+  - mudanca: Modificar o fluxo de orquestração (por ex., base_main.sh ou snx-etapas.sh) para, após detectar novas linhas em MELHORIAS.md, chamar imediatamente aplica_melhoria.py, que lerá as entradas e aplicará as mudanças nos arquivos corretos antes de iniciar a próxima rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
+  - categoria: Script
+- **M1116**, aberta: Um passo de feature que so cria ou muda um header passa na checagem sem compilar o header: o build so compila os .c que o incluem
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: lib/experimentos.sh
+  - evidencia: features/estado/388.md:143 (passo 2 PASSOU com 1345 arquivos compilados, mas time_map.h usava i64 e u64 de cpu.h e nenhum .c o incluia; o passo 3 parou 14 vezes na noite de 2026-11-15 com 'unknown type name i64')
+  - mudanca: Em lib/experimentos.sh, na checagem do passo: para cada .h novo ou mudado no diff do passo, rodar 'clang -std=c99 -fsyntax-only -Isrc -Itests' num .c de uma linha que inclui o header. Uma falha conta como build que falhou, com o erro para o gerador
+  - origem: Claude (sessao raleigh, 2026-11-16)
+  - chave: pipeline:passo-header-sem-compilar
+  - prioridade: alta
