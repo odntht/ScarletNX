@@ -4627,3 +4627,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisoes: 2
   - falha: revisao: PROBLEM: `lib/historico.sh:58-64`. O defeito do outro revisor é real: a mudança não grava a linha `HH:MM:SS N. inicio` antes de cada etapa. - **O que falta:** `painel()` (linhas 97-113) é o ponto onde cada etapa começa. Ele só atualiza `PAINEL_ETAPA` e `PAINEL_T` e grava em `tempos.tsv`. Ele não cha
   - decisao: Revisar e alterar a função painel() para imprimir no relatório a linha 'HH:MM:SS N. inicio' antes de iniciar cada etapa; risco baixo, implementação direta.
+- **M141**, feita (commit 3d34bf0, pelo pipeline): A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_000707 (macos)
+  - arquivo: investigate.py (antes: investigate.py, etapas/auto.sh)
+  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:5
+  - mudanca: Em investigate.py, logo depois de out = ask_any() e do filtro de values_needed, ler RUN/fatos.txt (se existir) e tirar de values_needed cada item que cita um endereco hex ou um nome de funcao que ja aparece numa linha de fatos.txt; gravar no print final quantos itens foram tirados. Nao mexer em etapas/auto.sh.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `investigate.py:270-283` drops a value if any one of its tokens appears anywhere in `fatos.txt`, and `fatos.txt` also holds lines that are not measured facts. - `lib/historico.sh:419` appends `hipotese aberta, nao medida: <objecao do 4v>` to `fatos.txt`. That line is an open hypothesis that)
+  - prioridade: media
+  - auditoria: 2026-11-10, investigate.py:230-232 so filtra pelos valores desta run (valores.txt e returns) e nunca le fatos.txt, entao o historico ainda volta a pedir o mesmo.

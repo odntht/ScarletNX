@@ -3220,3 +3220,22 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `gen_patch.py:21` and `gen_patch.py:44`. The generator's 900 s alarm now cuts off the local qwen3.8:27b call, which `noite.sh:44` makes the first call. - **Local-first path:** with `SNX_LOCAL_PRIMEIRO=1`, `oc.online_primeiro` returns `(None, None)` (`oc.py:591`). `gen_patch.py:453` and `gen
   - decisao: Diminuir num_ctx para 32768, mantendo q8_0, para reduzir uso de memória e evitar timeout; risco baixo, custo mínimo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:17`. `export OLLAMA_NUM_CTX=32768` does nothing, because no script reads `OLLAMA_NUM_CTX`. The other reviewer was right that 32768 doesn't match the 65536 or 131072 the entry asks for. The bigger defect is that the variable has no effect at all: - `investigate.py:222` and `gen_pat)
+- **M229**, descartada (pelo pipeline, 2 decisoes falharam: etapas/auto.sh: ~/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s, antes: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s): Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: etapas/auto.sh, check_compile.py (antes: etapas/auto.sh)
+  - revisao de 2026-11-07: check_compile.py ja compila os .c mudados e roda na etapa 8 (patch-teste.sh:167). A chamada nova vai em etapas/auto.sh, antes do 7v (~649).
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
+  - mudanca: Em etapas/auto.sh, antes do bloco 7v (if VALIDA_OC e feat_file vazio, perto do rel 7. patch de linhas), aplicar RUN/patch.diff numa copia descartavel de SRC (git worktree add --detach em testes/ ou cp), rodar python3 check_compile.py nessa copia e, se sair com 1, gravar a saida em RUN/compila-7v.txt e mandar a primeira linha de erro ao mesmo gerador como SNX_REVISAO, uma vez, como o bloco 7r faz. Remover a copia no fim. Nao mudar nenhum outro bloco.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1033: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - prioridade: media
+  - auditoria: 2026-11-10, check_compile.py so roda dentro de etapa_teste (etapas/patch-teste.sh:177), depois do 7v em etapas/auto.sh:904-940, entao o revisor ainda ve erros de sintaxe que o compilador acharia.
+  - decisao antes: Criar um worktree descartável, aplicar o patch, compilar com check_compile.py e, se falhar, enviar a primeira linha de erro ao revisor antes do bloco 7v.
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - decisoes: 2
+  - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
+  - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)

@@ -33,18 +33,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: media
   - auditoria: 2026-11-10, Nenhum arquivo grava as condicoes nao medidas: etapas/auto.sh:582 so imprime 'faltam' na linha 5 e lib/historico.sh nao tem campo para isso; a ultima falha foi 3 casos do testa-pipeline por a mudanca ser grande (3 arquivos, investigate.py i
-- **M141**, aberta: A investigação deve tirar da lista de faltam as condições que já estão nos 20 fatos medidos antes, para a medição não pedir de novo o que o histórico já tem.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_000707 (macos)
-  - arquivo: investigate.py (antes: investigate.py, etapas/auto.sh)
-  - evidencia: rodadas-switch2/2026-11-05_000707/relatorio.md:5
-  - mudanca: Em investigate.py, logo depois de out = ask_any() e do filtro de values_needed, ler RUN/fatos.txt (se existir) e tirar de values_needed cada item que cita um endereco hex ou um nome de funcao que ja aparece numa linha de fatos.txt; gravar no print final quantos itens foram tirados. Nao mexer em etapas/auto.sh.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:a investigação deve tirar da lista de faltam as condições que já estão
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `investigate.py:270-283` drops a value if any one of its tokens appears anywhere in `fatos.txt`, and `fatos.txt` also holds lines that are not measured facts. - `lib/historico.sh:419` appends `hipotese aberta, nao medida: <objecao do 4v>` to `fatos.txt`. That line is an open hypothesis that)
-  - prioridade: media
-  - auditoria: 2026-11-10, investigate.py:230-232 so filtra pelos valores desta run (valores.txt e returns) e nunca le fatos.txt, entao o historico ainda volta a pedir o mesmo.
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -3546,37 +3534,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
-- **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: etapas/auto.sh, check_compile.py (antes: etapas/auto.sh)
-  - revisao de 2026-11-07: check_compile.py ja compila os .c mudados e roda na etapa 8 (patch-teste.sh:167). A chamada nova vai em etapas/auto.sh, antes do 7v (~649).
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
-  - mudanca: Em etapas/auto.sh, antes do bloco 7v (if VALIDA_OC e feat_file vazio, perto do rel 7. patch de linhas), aplicar RUN/patch.diff numa copia descartavel de SRC (git worktree add --detach em testes/ ou cp), rodar python3 check_compile.py nessa copia e, se sair com 1, gravar a saida em RUN/compila-7v.txt e mandar a primeira linha de erro ao mesmo gerador como SNX_REVISAO, uma vez, como o bloco 7r faz. Remover a copia no fim. Nao mudar nenhum outro bloco.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1033: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-  - prioridade: media
-  - auditoria: 2026-11-10, check_compile.py so roda dentro de etapa_teste (etapas/patch-teste.sh:177), depois do 7v em etapas/auto.sh:904-940, entao o revisor ainda ve erros de sintaxe que o compilador acharia.
-  - decisao antes: Criar um worktree descartável, aplicar o patch, compilar com check_compile.py e, se falhar, enviar a primeira linha de erro ao revisor antes do bloco 7v.
-  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-  - decisoes: 2
-  - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
-  - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
-  - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1031: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
-  - data: 2026-11-05
-  - rodada: 2026-11-04_232541 (ios)
-  - arquivo: veredito.py
-  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
-  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
-  - tentativas: 1 (a ultima: veredito.py: SyntaxError: invalid syntax)
 - **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, raleigh)
@@ -3600,6 +3557,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
+  - tentativas: 1 (a ultima: pcs_facts.py: Sorry: IndentationError: unexpected indent (pcs_facts.py, line 19))
 - **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-13
   - rodada: nenhuma (porta_probes.py)
@@ -3635,3 +3593,18 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
+- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: gen_patch.py (antes: veredito.py)
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: o crash do patch na função que o patch muda agora sai como `PIOROU: crash novo em uma funcao...` (`veredito.py:306`). Mas `gen_patch.py:348` só reconhece um crash de patch pelo padrão `## ...: MUDOU: antes .*, com o patch crash`, então o gerador seguinte perde esse aviso. **O comportamento
+  - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
