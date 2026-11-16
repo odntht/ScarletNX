@@ -41,8 +41,9 @@ if shutil.which("llvm-objdump", path=env["PATH"]) is None:
     print("llvm-objdump is not on PATH (%s): tools/disasm.py cannot run" % env["PATH"])
     sys.exit(2)
 texts, names = [], []
+callers = []  # the address of the call that each frame after frame 0 returns to (pcs_facts.py CALLER)
 calls = []  # return code, stdout lines and the last 2 stderr lines of each call of tools/disasm.py
-for f in frames:
+for k, f in enumerate(frames):
     sym = f.get("symbol") or {}
     name = sym.get("demangled") or ""
     if not name or SKIP.search(name) or name in names or len(names) >= 3:
@@ -58,6 +59,8 @@ for f in frames:
     # the frame's offset is a return address inside this function: the call before it is the one that failed
     start = int(re.match(r"\s*([0-9a-f]+):", lines[1]).group(1), 16)
     ret = start + int(sym.get("offset") or "0", 16)
+    if k > 0:
+        callers.append("%x" % (ret - 4))
     marked = []
     for l in lines[:MAX_LINES]:
         m = re.match(r"\s*([0-9a-f]+):", l)
@@ -109,6 +112,8 @@ if not texts:
         sym = f.get("symbol") or {}
         name = "function at %x (%s+%s)" % (st, sym.get("name", "?"), sym.get("offset", "?"))
         names.append(name)
+        if k > 0:
+            callers.append("%x" % mark)
         texts.append(name + ":\n" + "\n".join(out))
 disasm = "\n\n".join(texts)
 # the names of the PLT stubs that the code calls (plt_names.py): tools/disasm.py shows them as "?"
@@ -291,7 +296,7 @@ for c in out.get("conditions", []):
     c["address"] = a
     if a not in known:
         problems.append("address not in the disassembly: %s" % a)
-out.update(model=model, functions=names, check=problems)
+out.update(model=model, functions=names, check=problems, caller=callers[0] if callers else "")
 json.dump(out, open(os.path.join(run, "investigacao.json"), "w"), ensure_ascii=False, indent=1)
 print("investigacao.json written, %d conditions, %d problems, %d values_needed dropped (in fatos.txt)"
       % (len(out.get("conditions", [])), len(problems), dropped))

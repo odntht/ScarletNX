@@ -1151,7 +1151,8 @@ valores_da_medicao() {
         grep -E 'probe: reg x' "$RUN/medicao.log" | head -160
         # a etapa 6d (pcs-at) como fatos: o caminho que o codigo fez e o que cada instrucao escreveu (pcs_facts.py). Em
         # 2026-10-30 a investigacao recebeu 30 linhas de registradores crus e pediu os mesmos valores de novo
-        [ -n "${PROBE_PCS:-}" ] && python3 -I "$HERE/pcs_facts.py" "$RUN/medicao.log" "$PROBE_PCS"
+        [ -n "${PROBE_PCS:-}" ] && python3 -I "$HERE/pcs_facts.py" "$RUN/medicao.log" "$PROBE_PCS" \
+            "$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('caller',''))" "$RUN/investigacao.json" 2>/dev/null)"
         # as regioes de memoria que o runtime informa ao jogo, com os nomes da Switchbrew (region_facts.py, 2026-10-30)
         python3 -I "$HERE/region_facts.py" "$RUN/medicao.log"
         grep -E 'probe:' "$RUN/medicao.log" | grep -v 'probe: reg x' | grep -v 'probe: at pc' | tail -60
