@@ -3576,6 +3576,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
+  - tentativas: 1 (a ultima: veredito.py: SyntaxError: invalid syntax)
 - **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, raleigh)
@@ -3634,18 +3635,3 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
-  - data: 2026-11-04
-  - rodada: 2026-11-03_183641 (macos)
-  - arquivo: lib/historico.sh (antes: snx-etapas.sh)
-  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
-  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
-  - categoria: Script
-  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, rel(): numa linha que comeca com PAROU, acrescentar a etapa (PAINEL_ETAPA) e a hora de inicio dela (PAINEL_T). Hoje o relatorio nao diz qual etapa parou
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatóri
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/historico.sh:58-64`. O defeito do outro revisor é real: a mudança não grava a linha `HH:MM:SS N. inicio` antes de cada etapa. - **O que falta:** `painel()` (linhas 97-113) é o ponto onde cada etapa começa. Ele só atualiza `PAINEL_ETAPA` e `PAINEL_T` e grava em `tempos.tsv`. Ele não cha)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: `lib/historico.sh:58-64`. O defeito do outro revisor é real: a mudança não grava a linha `HH:MM:SS N. inicio` antes de cada etapa. - **O que falta:** `painel()` (linhas 97-113) é o ponto onde cada etapa começa. Ele só atualiza `PAINEL_ETAPA` e `PAINEL_T` e grava em `tempos.tsv`. Ele não cha
-  - decisao: Revisar e alterar a função painel() para imprimir no relatório a linha 'HH:MM:SS N. inicio' antes de iniciar cada etapa; risco baixo, implementação direta.
