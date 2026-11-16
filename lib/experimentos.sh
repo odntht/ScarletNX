@@ -335,6 +335,47 @@ rodada_feature() {
                 cf=$(stat -f %m "$RUN/ctest.txt" 2>/dev/null || echo 0)
                 [ "$cf" -ge "$bf" ] && tempos="$tempos, ctest $((cf - bf)) s"
             fi
+            # um passo que so cria ou muda um .h passa sem o header compilar: o build so compila os .c que o incluem (#388,
+            # passo 2, 2026-11-15: time_map.h usava i64 e u64 de cpu.h, nenhum .c o incluia, e o passo 3 parou 14 vezes). Cada
+            # .h do diff do passo vai num .c de uma linha, com as flags da entrada do compile_commands.json da base (SRC, ou
+            # a TESTE) do .c mais perto dele. Uma falha conta como build que falhou, com o erro para o gerador
+            if grep -q '^PASSOU' "$RUN/teste.txt"; then
+                if ! python3 -I - "$FEATWT" "$SRC" "$TESTE" > "$RUN/header-erro.txt" 2>&1 <<'PY'
+import json, os, shlex, subprocess, sys, tempfile
+wt, src, teste = sys.argv[1:4]
+changed = [p for p in subprocess.run(["git", "-C", wt, "diff", "--name-only"], capture_output=True, text=True).stdout.split()
+           if p.endswith(".h") and os.path.exists(os.path.join(wt, p))]
+db = next((os.path.join(d, "build/macos/compile_commands.json") for d in (src, teste)
+           if d and os.path.exists(os.path.join(d, "build/macos/compile_commands.json"))), None)
+if not changed or not db:
+    sys.exit(0)
+root = os.path.dirname(os.path.dirname(os.path.dirname(db)))
+es = [e for e in json.load(open(db)) if e["file"].endswith(".c")]
+if not es:
+    sys.exit(0)
+bad = 0
+for p in changed:
+    h = os.path.join(root, os.path.dirname(p))
+    e = max(es, key=lambda x: len(os.path.commonpath([h, os.path.dirname(x["file"])])))
+    a = shlex.split(e["command"]) if "command" in e else list(e["arguments"])
+    a = [x for i, x in enumerate(a) if x not in ("-c", "-o") and not (i and a[i - 1] in ("-o", "-c"))]
+    a = [x for x in a if x != e["file"]]
+    a = [x.replace(root + "/src", wt + "/src") if x.startswith("-I" + root + "/src") else x for x in a]
+    with tempfile.TemporaryDirectory() as t:
+        f = os.path.join(t, "header.c")
+        open(f, "w").write('#include "%s"\n' % os.path.join(wt, p))
+        r = subprocess.run(a + ["-fsyntax-only", f], cwd=e["directory"], capture_output=True, text=True)
+    if r.returncode:
+        bad += 1
+        print("\n".join([l for l in r.stderr.splitlines() if "error:" in l][:3] or
+                        ["%s: error: %s" % (p, (r.stderr.strip().splitlines() or ["clang failed"])[-1])]))
+sys.exit(1 if bad else 0)
+PY
+                then
+                    printf 'FALHOU (o build falhou)\num .h do passo nao compila sozinho (clang -fsyntax-only num .c que o inclui)\n' > "$RUN/teste.txt"
+                    cat "$RUN/header-erro.txt" >> "$RUN/build.txt"
+                fi
+            fi
             if grep -q '^PASSOU' "$RUN/teste.txt"; then
                 cp "$RUN/patch.diff" "$est.diff"
                 rm -f "$est-erro-$n.txt"
