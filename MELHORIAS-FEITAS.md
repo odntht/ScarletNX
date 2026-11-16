@@ -4652,3 +4652,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - auditoria: 2026-11-10, veredito.py:60-66 so compara sa/sb ja normalizados (scan.json); endereco e lr do fatal nao sao lidos. Atencao: veredito.py esta na GATE de aplica_melhoria.py:56 e a entrada nao tem campo 'decisao', entao files_of fica vazio e ela nunca roda O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar veredito.py para armazenar e comparar endereço e lr, e excluir regra de 1,5× tempo para mortes <2 s; custo de desenvolvimento moderado, risco baixo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: veredito.py:258. `FATAL_AT` needs `(lr` to come right after the address. The fatal text that the scripts parse from the real game.log has "that the recompiler missed" after the address: `lib/jogar.sh:1121` and `ios_sem_jit_hints.sh:5,46` use `'reached code at [0-9a-f]* that the recompiler m)
+- **M575**, feita (commit 7bcbe5d, pelo pipeline): O passo da feature que falha no build por membro inexistente deve mostrar ao modelo a definição atual da struct.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_121440 (macos)
+  - arquivo: build_names.py (antes: gen_patch.py)
+  - evidencia: rodadas/2026-11-07_121440/relatorio.md:14
+  - mudanca: Em build_names.py, quando o erro e "no member named 'X' in 'S'", achar com git grep a definicao 'struct S {' ou 'typedef struct ... S;' em src/*.h e imprimir seus membros (ate 60 linhas) depois do aviso do nome.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o passo da feature que falha no build por membro inexistente deve most
+  - categoria: Script
+  - prioridade: media
+  - auditoria: 2026-11-10, build_names.py:15 ja acha 'no member named X in Y' mas so imprime o nome (build_names.py:49-62), sem a definicao da struct; gen_patch.py nao trata esse erro.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `build_names.py:44`. `struct_def` abre o arquivo com `open(path)`, e esse `path` está errado. O `git grep` roda com `-C src`, então ele devolve caminhos relativos a `$SRC`, como `src/kernel.h`. `etapas/auto.sh:1134` não faz `cd` para `$SRC`, então o diretório de trabalho do script é outro.)

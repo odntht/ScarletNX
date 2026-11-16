@@ -247,18 +247,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: baixa
   - auditoria: 2026-11-10, O laco de geradores da feature esta em lib/experimentos.sh:274-283 (volta 1 2) e so repete a resposta com 'pendente'; uma resposta com 0 linhas de diff (:297) vai direto ao proximo modelo; feature.py nao tem esse laco.
-- **M575**, aberta: O passo da feature que falha no build por membro inexistente deve mostrar ao modelo a definição atual da struct.
-  - data: 2026-11-07
-  - rodada: 2026-11-07_121440 (macos)
-  - arquivo: build_names.py (antes: gen_patch.py)
-  - evidencia: rodadas/2026-11-07_121440/relatorio.md:14
-  - mudanca: Em build_names.py, quando o erro e "no member named 'X' in 'S'", achar com git grep a definicao 'struct S {' ou 'typedef struct ... S;' em src/*.h e imprimir seus membros (ate 60 linhas) depois do aviso do nome.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:o passo da feature que falha no build por membro inexistente deve most
-  - categoria: Script
-  - prioridade: media
-  - auditoria: 2026-11-10, build_names.py:15 ja acha 'no member named X in Y' mas so imprime o nome (build_names.py:49-62), sem a definicao da struct; gen_patch.py nao trata esse erro.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `build_names.py:44`. `struct_def` abre o arquivo com `open(path)`, e esse `path` está errado. O `git grep` roda com `-C src`, então ele devolve caminhos relativos a `$SRC`, como `src/kernel.h`. `etapas/auto.sh:1134` não faz `cd` para `$SRC`, então o diretório de trabalho do script é outro.)
 - **M581**, aberta: O relatório deve gravar quantos passos da feature foram completados quando a rodada para, porque a linha inicial diz '9 passos, 0 feitos' mas não atualiza esse número.
   - data: 2026-11-07
   - rodada: 2026-11-07_130740 (macos)
@@ -3578,7 +3566,7 @@ sai na proxima vez que ele marca uma.
 - **M1128**, aberta: Ampliar o pipeline para que a M234 possa ser feita: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M234)
-  - arquivo: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
+  - arquivo: investigate.py, pcs_facts.py, lib/jogar.sh (antes: pcs_facts.py, lib/jogar.sh (antes: aplica_melhoria.py, oc.py))
   - evidencia: o modelo da M234 respondeu NEED: `pcs_facts.py` must receive the cited caller address, for example as an optional third argument CALLER (c15b460), and `lib/jogar.sh:1154` must pass it from the investigation. The script gets only the log and the list of addresses, so it cannot tell which listed address is the caller or the function 
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M234 depois
   - origem: pipeline (linha NEED do modelo)
@@ -3587,3 +3575,4 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: `investigacao.json` has no caller address. `investigate.py` (schema at lines 144-167) writes only `conditions`, `values_, M1129 aberta)
   - decisao: Atualizar investigate.py para extrair e gravar o endereço do chamador em investigacao.json, permitindo que lib/jogar.sh o encaminhe ao pcs_facts.py.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 81 caso(s) com diferenca (logsink))
