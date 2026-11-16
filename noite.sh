@@ -82,6 +82,7 @@ while [ "$(date +%s)" -lt "$fim" ]; do
     say "passada $n"
     # M1097: the screen showed only "ainda rodando" for 4 hours. The file keeps all the output, and the screen gets the
     # lines of the steps, the rounds and the stops
+    start=$(date +%s)
     (cd "$HERE" && env "${vars[@]}" caffeinate -dims "./$script" ${jogo:+"$jogo"}) 2>&1 | tee "$dir/passada-$n.out" |
         grep --line-buffered -aE '== auto:|Etapa [0-9]+ de [0-9]+|rodada [0-9]+ de|PAROU|FIM|AVISO|Encerro'
     rc=${PIPESTATUS[0]}
@@ -98,7 +99,18 @@ while [ "$(date +%s)" -lt "$fim" ]; do
         printf '%s\n' "$jogo" >> "$dir/concluidos.txt"
         say "$jogo concluido no ios (FIM sem aviso para tentar, concluidos.txt): sem outra passada"; break
     fi
-    [ "$(date +%s)" -lt "$fim" ] && sleep 60
+    # decide waiting before next pass
+    elapsed=$(( $(date +%s) - start ))
+    if [ "$elapsed" -lt 120 ] && grep -aq -e 'PAROU: o jogo nao rodou no iPhone' -e 'LocalDevVPN' "$dir/passada-$n.out"; then
+        backoff=2
+        while [ "$backoff" -le 1800 ] && [ "$(date +%s)" -lt "$fim" ]; do
+            say "esperando $backoff seg por causa do VPN"
+            sleep "$backoff"
+            backoff=$(( backoff * 2 ))
+        done
+    else
+        [ "$(date +%s)" -lt "$fim" ] && sleep 60
+    fi
 done
 say "fim: $n passada(s)"
 relatorio
