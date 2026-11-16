@@ -4356,3 +4356,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: memoria:espera do local desiste toda vez
   - categoria: Script
   - tentativas: 1 (a ultima: o modelo precisa de: `melhorias-todas.sh` must export one id per run (for example `SNX_MELHORIAS_RUN=$$`). Today it exports nothing, and each, M1117 aberta)
+- **M966**, feita (commit 997b443, pelo pipeline): o check_compile.py da falso erro quando a base muda muito, porque usa os headers gerados (ui.h, a64_decode.h, snx_settings.h) da build velha da arvore de teste
+  - data: 2026-11-13
+  - rodada: sessao Claude Code singapore, base nova 2d5ec80b5 (main de 11-13) na wt-test-ios, que tinha a build da base de 11-07
+  - arquivo: check_compile.py (a escolha de src e das flags), lib/historico.sh:616
+  - evidencia: 'UI_MENU_ENTRIES_LOAD_GBA_MULTI_BOOT_ROM undeclared' e 'a64_decode.h file not found' em rodadas-ios/base-instalada.txt de 05:21 e 05:24. Uma build inteira da wt-test-ios (ninja) resolveu
+  - mudanca: antes da checagem, gerar os headers da arvore de teste (os alvos CUSTOM_COMMAND .h e .inc do ninja), ou pular a checagem quando a build da arvore e de outro commit que a base
+  - categoria: Script
+  - prioridade: media
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `check_compile.py:32` reads `build/macos/.base-main` from `src`, but only `atualiza_main` writes that file, and only in `wt-main` (`base_main.sh:29`). For any other `SRC` the file does not exist. - **Other bases.** `atualiza_branch` writes `.base-<branch>` with a 9-character hash (`base_mai)
+  - decisao: Atualizar check_compile.py para, se .base‑<branch> não existir, invocar ninja e gerar os headers antes da checagem.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: check_compile.py lines 13-16: the change looks for the marker and runs ninja in the wrong place, so it does nothing for the entry. - **Wrong marker path:** `base_main.sh:25,29,83,87,136,140` writes the marker at `$w/build/macos/.base-<branch>`, not at `$wt/.base-<branch>`. The marker holds)
