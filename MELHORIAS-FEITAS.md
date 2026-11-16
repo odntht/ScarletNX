@@ -4550,3 +4550,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/menu.sh, menu(): quando AUTO_PICK nao e um numero, escolher a primeira opcao cujo texto o contem. Em etapas/auto.sh, trocar os AUTO_PICK=2 e AUTO_PICK=3 do etapa_log pelo texto da opcao
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a mudança passa de 3 arquivos fora da lista. Os AUTO_PICK estão em etapas/auto.sh (log, plano, inves
   - tentativas: 1 (a ultima: lib/menu.sh: ~/snx-lab/logcls-wt/w3/lib/menu.sh: line 57: `<<<<<<< OLD')
+- **M114**, feita (commit 10c8f5f, pelo pipeline): Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:17
+  - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: rodar valores_da_medicao antes do etapa_plano da etapa 4 quando o jogo.log tem linhas probe:. Na 4b, chamar etapa_plano so quando a 6c ou a 6d mudou o valores.txt (o plan.py nao le investigacao.json)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:741-743` appends every `probe:` line of `jogo.log` to `facts` with no cap and no filter, so a log with thousands of probe lines inflates the planner prompt. - **Why the cap matters:** the 72 lines in the entry are one run's count, not a limit. - `lib/jogar.sh:1159-1160` records tha)

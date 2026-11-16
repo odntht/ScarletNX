@@ -3565,17 +3565,6 @@ sai na proxima vez que ele marca uma.
   - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
   - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1031: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
-- **M114**, aberta: Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
-  - data: 2026-11-04
-  - rodada: 2026-11-04_184005 (ios)
-  - arquivo: plan.py
-  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:17
-  - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: rodar valores_da_medicao antes do etapa_plano da etapa 4 quando o jogo.log tem linhas probe:. Na 4b, chamar etapa_plano so quando a 6c ou a 6d mudou o valores.txt (o plan.py nao le investigacao.json)
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan
 - **M115**, aberta: Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
@@ -3587,10 +3576,11 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, etapa_auto: pular a 5b e a 4b quando o values_needed da etapa 5 esta vazio e a etapa 6 nao gravou um valores.txt novo. A entrada delas e a mesma, e a saida tambem
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.p
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:694` (also 667-691 and 748). No caller reads the new signal, so the entry's goal is not met: steps 6, 5b and 4b still run. - The diff changes only `investigate.py`. After the early exit, `auto.sh` still goes on to step 6 (`etapa_medir`, line 681), to 5b (`etapa_investigar`,)
 - **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
   - data: 2026-11-04
   - rodada: 2026-11-04_184005 (ios)
-  - arquivo: review_patch.py
+  - arquivo: validate_step.py (antes: review_patch.py)
   - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
   - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
   - origem: modelo claude/claude-opus-5-5
@@ -3690,3 +3680,4 @@ sai na proxima vez que ele marca uma.
   - prioridade: media
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o teto de 600 s de `jogar_mac` corta o roteiro novo antes do bloco L, em `lib/jogar.sh:284-288`, e o self-test não vê isso. - **O que muda:** o `script=` de `roteiros/title-id-A.ini` passou do frame 2745 para o frame 13000. O `jogar_mac` calcula a duração como `último frame / fps + 20)
   - decisao: Aumentar o timeout de `jogar_mac` para >13000 frames ou dividir o roteiro em duas execuções, garantindo que o bloco L seja alcançado; risco: tempo de CI maior.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `roteiros/title-id-A.ini:12` (the `script=` line) ends at frame 13000, and the 600 s cap in `lib/jogar.sh:282-289` cuts the run before the taps happen in the normal 15 fps runs. I read the code and did not run it. The other reviewer's claim is false. The new line has `A` (`1`) every 6)
