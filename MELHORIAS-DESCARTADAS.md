@@ -3173,3 +3173,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) comecar por um passo pequeno: as chamadas dos scripts de Switch 2 usam a trava .lock-sw2 que lib/trava.sh ja tem (hoje nenhum chamador a usa). Depois, um testar.sh para cada alvo, numa entrada por passo (o aplicador divide)
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The chosen approach is a redesign across many scripts, not a small change. It adds a single testar.s
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/trava.sh:9` does nothing for the entry, and the other reviewer's defect is not real. **The other reviewer's claim is wrong.** - The new line only fires when `SNX_SW2=1`. A macOS pass leaves it unset, so its lock stays `testes/.lock`. - `testar-macos.sh` does not call `toma_trava`. It h)
+- **M543**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: a entrada pede uma regra que case o texto que a issue cita com um aviso do scan. Nenhum arquivo da pasta define essa reg, antes: revisao: PROBLEM: `etapas/issue.sh:72-92` (the new step 4) picks the goal `aviso` without checking that the base scan has no failure. The self-test does not see this. `objetivo()` in `lib/jogar.sh:366-369` picks `aviso` only when `scan.json` has `outcome == "no failure logged"`. If the base game fails, the g): o objetivo aviso para a opcao Issues abertas (versao 2): uma linha de log que a issue cita deve sumir com a mudanca
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, seattle)
+  - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
+  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
+  - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
+  - origem: sessao Claude Code
+  - chave: sessao:issues-objetivo-aviso
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) etapas/issue.sh, etapa_issue (linhas 66-68 forcam o objetivo falha): pegar o primeiro aviso do scan.json cujo texto cortado (as regras name() e cut() de alvo_aviso em lib/jogar.sh) aparece no issue.md, e gravar aviso e alvo.txt no lugar de falha
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry leaves the matching rule open ("escolher a regra"), and no file in this folder matches the
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/issue.sh:72-92` (the new step 4) picks the goal `aviso` without checking that the base scan has no failure. The self-test does not see this. `objetivo()` in `lib/jogar.sh:366-369` picks `aviso` only when `scan.json` has `outcome == "no failure logged"`. If the base game fails, the g)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/issue.sh:72-92` (the new step 4) picks the goal `aviso` without checking that the base scan has no failure. The self-test does not see this. `objetivo()` in `lib/jogar.sh:366-369` picks `aviso` only when `scan.json` has `outcome == "no failure logged"`. If the base game fails, the g
+  - decisao: Inserir verificação pré‑via de `scan.json.outcome=="no failure logged"` antes de escolher aviso, abortando se houver falha; risco baixo, custo pequeno de código.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a entrada pede uma regra que case o texto que a issue cita com um aviso do scan. Nenhum arquivo da pasta define essa reg)

@@ -4495,3 +4495,19 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) melhorias-todas.sh: antes do caffeinate de cada entrada, uma linha diga "$n $pega: comeca (as etapas: $det)". Hoje a janela so escreve no fim da entrada
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry mixes several changes, and one part is stale. `espera_outros` no longer exists, because me
+- **M541**, feita (commit ac51046, pelo pipeline): o titulo da janela do Terminal deve dizer o que roda agora em todas as opcoes e etapas, como ja faz a rodada automatica do SW2 iOS
+  - data: 2026-11-07
+  - rodada: nenhuma (pedido do Fernando, 10:10, sessao Claude Code, seattle)
+  - arquivo: lib/config.sh, melhorias-todas.sh, etapas/pr.sh
+  - evidencia: a rodada automatica do SW2 iOS mostra "SW2 iOS · game-B · Explore Round · AutoPlay · No Passcode · R1 · 1/10 Rodar o jogo e pegar o log" (titulo_mais em snx-etapas.sh e lib/menu.sh, mais TITULO_RODADA e titulo_janela em lib/historico.sh:109-110). Fora disso o titulo fica parado no caminho do menu. (1) titulo() em lib/config.sh:157-160 so manda ao titulo da janela o texto que comeca com "Etapa", entao "PR #N: ..." (etapas/pr.sh:104), "Issue #N no ..." (etapas/issue.sh:49) e "Rodadas" (etapas/jogo.sh:158) so aparecem na tela. (2) melhorias-todas.sh (opcao 10) nunca muda o titulo: ele fica em "Melhorias" a noite toda, sem a entrada nem a etapa. (3) O pre-voo de etapas/auto.sh:105-112 (uns 2 a 5 min) nao entra no titulo.
+  - mudanca: titulo() manda ao titulo da janela todo cabecalho, nao so "Etapa*" (sem o parenteses, como hoje). melhorias-todas.sh poe "M327 · 24 de 175" em TITULO_RODADA antes de cada entrada e chama titulo_janela com a etapa do aplica_melhoria.py (modelo, patch, testa-pipeline, commit), e "esperando outra sessao" na espera de espera_outros. etapas/pr.sh poe "PR #N" em TITULO_RODADA. A M542 faz o mesmo em etapas/issue.sh e no pre-voo de etapas/auto.sh. Junto com a M435, que faz o mesmo no corpo da janela da opcao 10.
+  - origem: sessao Claude Code (seattle), pedido do Fernando
+  - chave: sessao:titulo-janela-todas
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) lib/config.sh, titulo(): mandar todo cabecalho para titulo_janela, nao so os Etapa*. Em melhorias-todas.sh, um printf OSC 0 com "MNNN, i de N" antes de cada aplica_melhoria.py. A M542 ja fez a parte da issue
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias-todas.sh has no espera_outros, and it has not waited for other sessions since 2026-11-07. 
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: melhorias-todas.sh:97 — `max` starts as `0` at line 30 (no limit), so `${max:+ de $max}` is always set. Without a numeric limit, the window title reads "M327, 24 de 0" instead of showing no total. The reviewer's claim is not real. `titulo()` strips the `TITULO_RODADA` prefix on purpose, and)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: melhorias-todas.sh:97 — `max` starts as `0` at line 30 (no limit), so `${max:+ de $max}` is always set. Without a numeric limit, the window title reads "M327, 24 de 0" instead of showing no total. The reviewer's claim is not real. `titulo()` strips the `TITULO_RODADA` prefix on purpose, and
+  - decisao: Corrigir melhorias-todas.sh para definir `max` somente quando houver limite, evitando “de 0” no título da janela.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/config.sh:179-184` — `titulo()` agora manda ao título da janela todo cabeçalho, inclusive o do menu. Isso quebra o título em dois lugares que o self-test não vê. **Duplicação no menu.** `titulo_zera` deixa `TITULO_JANELA` vazio. `titulo_janela` então usa o padrão `ScarletNX Etapas`. Lo)

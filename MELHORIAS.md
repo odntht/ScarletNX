@@ -3667,28 +3667,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
-- **M541**, aberta: o titulo da janela do Terminal deve dizer o que roda agora em todas as opcoes e etapas, como ja faz a rodada automatica do SW2 iOS
-  - data: 2026-11-07
-  - rodada: nenhuma (pedido do Fernando, 10:10, sessao Claude Code, seattle)
-  - arquivo: lib/config.sh, melhorias-todas.sh, etapas/pr.sh
-  - evidencia: a rodada automatica do SW2 iOS mostra "SW2 iOS · game-B · Explore Round · AutoPlay · No Passcode · R1 · 1/10 Rodar o jogo e pegar o log" (titulo_mais em snx-etapas.sh e lib/menu.sh, mais TITULO_RODADA e titulo_janela em lib/historico.sh:109-110). Fora disso o titulo fica parado no caminho do menu. (1) titulo() em lib/config.sh:157-160 so manda ao titulo da janela o texto que comeca com "Etapa", entao "PR #N: ..." (etapas/pr.sh:104), "Issue #N no ..." (etapas/issue.sh:49) e "Rodadas" (etapas/jogo.sh:158) so aparecem na tela. (2) melhorias-todas.sh (opcao 10) nunca muda o titulo: ele fica em "Melhorias" a noite toda, sem a entrada nem a etapa. (3) O pre-voo de etapas/auto.sh:105-112 (uns 2 a 5 min) nao entra no titulo.
-  - mudanca: titulo() manda ao titulo da janela todo cabecalho, nao so "Etapa*" (sem o parenteses, como hoje). melhorias-todas.sh poe "M327 · 24 de 175" em TITULO_RODADA antes de cada entrada e chama titulo_janela com a etapa do aplica_melhoria.py (modelo, patch, testa-pipeline, commit), e "esperando outra sessao" na espera de espera_outros. etapas/pr.sh poe "PR #N" em TITULO_RODADA. A M542 faz o mesmo em etapas/issue.sh e no pre-voo de etapas/auto.sh. Junto com a M435, que faz o mesmo no corpo da janela da opcao 10.
-  - origem: sessao Claude Code (seattle), pedido do Fernando
-  - chave: sessao:titulo-janela-todas
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/config.sh, titulo(): mandar todo cabecalho para titulo_janela, nao so os Etapa*. Em melhorias-todas.sh, um printf OSC 0 com "MNNN, i de N" antes de cada aplica_melhoria.py. A M542 ja fez a parte da issue
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias-todas.sh has no espera_outros, and it has not waited for other sessions since 2026-11-07. 
-- **M543**, aberta: o objetivo aviso para a opcao Issues abertas (versao 2): uma linha de log que a issue cita deve sumir com a mudanca
-  - data: 2026-11-07
-  - rodada: nenhuma (sessao Claude Code, seattle)
-  - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
-  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
-  - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
-  - origem: sessao Claude Code
-  - chave: sessao:issues-objetivo-aviso
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/issue.sh, etapa_issue (linhas 66-68 forcam o objetivo falha): pegar o primeiro aviso do scan.json cujo texto cortado (as regras name() e cut() de alvo_aviso em lib/jogar.sh) aparece no issue.md, e gravar aviso e alvo.txt no lugar de falha
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry leaves the matching rule open ("escolher a regra"), and no file in this folder matches the
 - **M558**, aberta: quando o primeiro gerador recusa com 'the files do not show the cause', pular os outros geradores da rodada e ir para a medicao
   - data: 2026-11-07
   - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
@@ -3700,6 +3678,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, o laco da etapa 7 (perto da linha 946): quando a causa e "recusa do modelo" e patches=0, fazer replano=1 e break. Hoje o sem_patch so conta os modelos locais, e com geradores online o replano 7q nunca comeca
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 6b step runs before the generators, once per round (`probe-auto.txt`), and `write_probe.py` read
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:950`: `replano=1; break` does not go to the measurement step (6b). It sends the round to the 7q replan path, and that path does not match the entry. - **Wrong target.** After the `break`, the code at lines 1220-1232 sets `replano=2` and runs `etapa_plano` with `replano.txt`.)
 - **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -3758,4 +3737,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: the header comment says "The lines of each run" and does not list the new "comeca" line before each entry.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M435:melhorias-todas.sh
+  - categoria: Script
+- **M1125**, aberta: a documentacao ficou desatualizada: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not d
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M541)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit ac51046, da M541
+  - mudanca: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not done.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M541:MELHORIAS.md
   - categoria: Script
