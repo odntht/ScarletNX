@@ -3204,3 +3204,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
   - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the owner chose to decompile by hand in a Claude Code session and not to install Ghidra in the pipeline, so no change to)
+- **M1118**, descartada (pelo pipeline, o codigo ja faz o que ela pede: investigate.py:222 e gen_patch.py:436, os dois já fixam `"num_ctx": 32768`, que é o valor da abordagem escolhida. O q8_0 e o `SNX_LOCAL_PRIMEIRO` ficam fora destes arquivos (são do Ollama e do `noite.sh`).): rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0 (parte 1 de 2 da M977)
+  - data: 2026-11-13
+  - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
+  - evidencia: o video usa o mesmo modelo (Qwen3.8-27B-Q4_K_M) com 128K de contexto e KV cache q8_0 em 21,3 GB, e ele quebra 2 binarios sem simbolos (github.com/network-tocoder/Local-AI-Reverse-Engineering-Qwen-27B-Hermes-REA). Na noite de 2026-11-12 o qwen3.8:27b nao rodou nenhuma vez: pico de 21,9 a 22,6 GB contra o limite de 19 GB (MELHORIAS.md, evidencia de 2026-11-12, testes/melhorias/2026-11-12_200437-M701.log).
+  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando: ele pede o teste depois
+  - categoria: Script
+  - decisao antes: Ajustar SNX_LOCAL_PRIMEIRO=1, aumentar num_ctx para 65536/131072, definir OLLAMA_KV_CACHE_TYPE=q8_0 e FLASH_ATTENTION=1, medir pico; baixo risco e custo.
+  - arquivo: investigate.py, gen_patch.py (antes: noite.sh)
+  - mudanca: exportar SNX_LOCAL_PRIMEIRO=1 e adicionar variavel do modo noite que define num_ctx para 65536 ou 131072 no investigador e gerador. (a mudanca toda da M977: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.)
+  - parte: 1 de 2, junto com M1119
+  - chave: sessao:noite-qwen38-local-128k:parte1
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `gen_patch.py:21` and `gen_patch.py:44`. The generator's 900 s alarm now cuts off the local qwen3.8:27b call, which `noite.sh:44` makes the first call. - **Local-first path:** with `SNX_LOCAL_PRIMEIRO=1`, `oc.online_primeiro` returns `(None, None)` (`oc.py:591`). `gen_patch.py:453` and `gen)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `gen_patch.py:21` and `gen_patch.py:44`. The generator's 900 s alarm now cuts off the local qwen3.8:27b call, which `noite.sh:44` makes the first call. - **Local-first path:** with `SNX_LOCAL_PRIMEIRO=1`, `oc.online_primeiro` returns `(None, None)` (`oc.py:591`). `gen_patch.py:453` and `gen
+  - decisao: Diminuir num_ctx para 32768, mantendo q8_0, para reduzir uso de memória e evitar timeout; risco baixo, custo mínimo.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:17`. `export OLLAMA_NUM_CTX=32768` does nothing, because no script reads `OLLAMA_NUM_CTX`. The other reviewer was right that 32768 doesn't match the 65536 or 131072 the entry asks for. The bigger defect is that the variable has no effect at all: - `investigate.py:222` and `gen_pat)

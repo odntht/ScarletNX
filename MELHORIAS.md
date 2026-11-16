@@ -2664,17 +2664,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:game-A-paredes-moltenvk
   - categoria: MacOS
   - prioridade: alta
-- **M1005**, aberta: O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
-  - data: 2026-11-13
-  - rodada: nenhuma (sessao singapore)
-  - arquivo: roteiros/title-id-A.ini
-  - evidencia: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini
-  - mudanca: Depois do A a cada 60 frames ate o frame 10440, apertar o analogico direito para a direita (bit 46, 0x400000000000, a tecla L do teclado) a cada 50 presents do 10500 ao 13000. O L do roteiro antes do balao "area-1 City! We made it!" nao gira a camera, e o present em que o jogo chega na plataforma muda de run para run, por isso os toques espalhados. A fase de imagem usa capturas a cada 250 presents nesse trecho (--shot_every=250).
-  - origem: sessao Claude Code (singapore)
-  - chave: sessao:game-A-roteiro-camera
-  - categoria: Script
-  - prioridade: media
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `roteiros/title-id-A.ini:12` (the `script=` line) adds the L taps (`10500f` to `13000f`) but not the "A every 60 frames until frame 10440" part of the entry. The last A tap is still `2745f:1`. Between frame 2745 and frame 10500 the script presses nothing. So the game stays in the dial)
 - **M1007**, aberta: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
@@ -3557,18 +3546,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
-- **M1118**, aberta: rodar o qwen3.8:27b local primeiro, com 128K de contexto e o cache de contexto em q8_0 (parte 1 de 2 da M977)
-  - data: 2026-11-13
-  - rodada: nenhuma (video "This Tiny Local AI Is Getting Scary Good at REA", NetworkCoder, 2026-10-22, sessao Claude Code, dar-es-salaam)
-  - evidencia: o video usa o mesmo modelo (Qwen3.8-27B-Q4_K_M) com 128K de contexto e KV cache q8_0 em 21,3 GB, e ele quebra 2 binarios sem simbolos (github.com/network-tocoder/Local-AI-Reverse-Engineering-Qwen-27B-Hermes-REA). Na noite de 2026-11-12 o qwen3.8:27b nao rodou nenhuma vez: pico de 21,9 a 22,6 GB contra o limite de 19 GB (MELHORIAS.md, evidencia de 2026-11-12, testes/melhorias/2026-11-12_200437-M701.log).
-  - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando: ele pede o teste depois
-  - categoria: Script
-  - decisao: Ajustar SNX_LOCAL_PRIMEIRO=1, aumentar num_ctx para 65536/131072, definir OLLAMA_KV_CACHE_TYPE=q8_0 e FLASH_ATTENTION=1, medir pico; baixo risco e custo.
-  - arquivo: noite.sh
-  - mudanca: exportar SNX_LOCAL_PRIMEIRO=1 e adicionar variavel do modo noite que define num_ctx para 65536 ou 131072 no investigador e gerador. (a mudanca toda da M977: com todos os apps fechados, (1) exportar SNX_LOCAL_PRIMEIRO=1 no noite.sh, (2) uma variavel do modo noite que sobe o num_ctx do investigador e do gerador para 65536 ou 131072, (3) OLLAMA_KV_CACHE_TYPE=q8_0 e OLLAMA_FLASH_ATTENTION=1, com o Ollama reiniciado (e a ideia 2 de project_local_models_memory_ideas_todo). Medir o pico no memoria_mac.log e comparar os patches e o oc-chamadas.tsv com uma noite anterior. O foco e a qualidade das respostas, nao a velocidade.)
-  - parte: 1 de 2, junto com M1119
-  - chave: sessao:noite-qwen38-local-128k:parte1
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 80 caso(s) com diferenca (noite-dry))
 - **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
@@ -3722,3 +3699,15 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
+- **M1005**, aberta: O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: roteiros/title-id-A.ini
+  - evidencia: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini
+  - mudanca: Depois do A a cada 60 frames ate o frame 10440, apertar o analogico direito para a direita (bit 46, 0x400000000000, a tecla L do teclado) a cada 50 presents do 10500 ao 13000. O L do roteiro antes do balao "area-1 City! We made it!" nao gira a camera, e o present em que o jogo chega na plataforma muda de run para run, por isso os toques espalhados. A fase de imagem usa capturas a cada 250 presents nesse trecho (--shot_every=250).
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-roteiro-camera
+  - categoria: Script
+  - prioridade: media
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o teto de 600 s de `jogar_mac` corta o roteiro novo antes do bloco L, em `lib/jogar.sh:284-288`, e o self-test não vê isso. - **O que muda:** o `script=` de `roteiros/title-id-A.ini` passou do frame 2745 para o frame 13000. O `jogar_mac` calcula a duração como `último frame / fps + 20)
+  - decisao: Aumentar o timeout de `jogar_mac` para >13000 frames ou dividir o roteiro em duas execuções, garantindo que o bloco L seja alcançado; risco: tempo de CI maior.
