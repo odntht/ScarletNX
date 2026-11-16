@@ -48,7 +48,7 @@ for path in changed:
             continue
         if r.returncode:
             bad += 1
-            print("%s%s does not compile:\n  %s" % (path, " (with SNX_IOS)" if extra else "", "\n  ".join(errs)))
+            print("%s%s does not compile:\n  %s" % (path, " (with SNX_IOS)" if extra else "", errs[0]))
             break
     else:
         print("%s compiles (macOS and SNX_IOS)" % path)
