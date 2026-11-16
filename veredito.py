@@ -61,6 +61,22 @@ ra, rb = (bad_range(a), bad_range(b)) if img else (None, None)
 img_down = bool(img and ra and rb is not None and rb < ra / 2)
 
 
+# the address and the lr of a code fatal, before the numbers become N (2026-11-16: the text with N hid a patch that moved
+# the fatal to another address). Two fatals of the same text are MUDOU when the address or the lr differ. The lr is
+# compared only when both fatals have it
+def fatal_at(s):
+    txt = (s.get("failure") or {}).get("fatal") or ""
+    m = re.search(r"reached code at (?:0x)?([0-9a-f]+)", txt, re.I)
+    if not m:
+        return None
+    lr = re.search(r"\(lr (?:0x)?([0-9a-f]+)\)", txt, re.I)
+    return int(m.group(1), 16), int(lr.group(1), 16) if lr else None
+
+
+_fa, _fb = fatal_at(a), fatal_at(b)
+fatal_moved = bool(_fa and _fb and (_fa[0] != _fb[0] or (_fa[1] is not None and _fb[1] is not None and _fa[1] != _fb[1])))
+
+
 # the scan.json of the mini has "seconds": null (2026-11-04, the 7 verdicts said "None s de jogo"). The seconds of game
 # are then the sum of the "over 5.0 s" of the "perf: N frames a second over 5.0 s" lines of the game log
 def perf_seconds(log):
@@ -185,6 +201,10 @@ elif obj == "fps":
 elif img_down:
     say("MUDOU: a faixa de capturas ruins caiu de %d para %d (antes %s, com o patch %s, %s s)" % (
         ra, rb, sa, sb, b.get("seconds")))
+elif sb == sa and fatal_moved and not mem and not img:
+    say("MUDOU: o fatal esta em outro endereco ou lr (base %s lr %s, com o patch %s lr %s): %s" % (
+        "%x" % _fa[0], "%x" % _fa[1] if _fa[1] is not None else "?",
+        "%x" % _fb[0], "%x" % _fb[1] if _fb[1] is not None else "?", sb))
 elif sb == sa or mem or img:
     # the measure first: the peak footprint in the 10 s before the death of the base. One run gives a verdict "numa run",
     # and the caller runs the game 2 more times (M032): then 2 of the 3 runs must agree
@@ -255,7 +275,8 @@ elif sb == sa or mem or img:
     ta, tb = a.get("seconds"), b.get("seconds")
     if medida:
         say(medida)
-    elif isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta > 0 and tb >= ta * 1.5:
+    # a death before 2 s has no 1.5 times rule: a difference of tenths of a second is noise
+    elif isinstance(ta, (int, float)) and isinstance(tb, (int, float)) and ta >= 2 and tb >= ta * 1.5:
         # one run is not enough (2026-11-03: the same key lived 141 s in one run and 78 s in another, and the base died
         # between 70 and 84 s). SNX_TEMPOS_EXTRA has the "seconds" of 2 more runs with the same patch or key ("?" for a
         # run with no log). MUDOU only when at least 2 of the 3 runs pass 1.5 times the base
