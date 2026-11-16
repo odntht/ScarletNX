@@ -3249,3 +3249,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **gen_patch.py:589-592** removes the older "ask again with the code it names" behavior (`_code_it_asks_for`, gen_patch.py:593-608). The new early exit uses only `any(g[0] in text for g in given)`. That checks whether the text contains a prompt file path. `_code_it_asks_for` works from funct)
   - decisao: Use uma sessão Claude Code para interromper manualmente a segunda chamada do gerador, evitando alterações no script; risco baixo, esforço manual moderado.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:876` lê `$LIMITE`, e nenhum script shell define essa variável. Por isso o limite de tempo acumulado nunca é aplicado. - `LIMITE` só existe como variável Python em `gen_patch.py:21`. Ela não chega ao shell. O shell só tem `SNX_GERADOR_LIMITE`, e `auto.sh` não a lê. - `[ "$LIM)
+- **M891**, descartada (pelo pipeline, o codigo ja faz o que ela pede: README.md:52, `| 2 | qwen3.8, gpt-oss, qwen3.6 (local) | devstral-small-2:24b (local, `SNX_REVISOR_LOCAL`), one question |`): a documentacao ficou desatualizada: the level 2 row of the generators table still names nemotron-3-ultra, kimi-k3 and qwen-3.8-max
+  - data: 2026-11-12
+  - rodada: nenhuma (aplica_melhoria.py, depois da M652)
+  - arquivo: README.md
+  - evidencia: commit b7f1f7b, da M652
+  - mudanca: the level 2 row of the generators table still names nemotron-3-ultra, kimi-k3 and qwen-3.8-max
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M652:README.md
+  - categoria: Script
