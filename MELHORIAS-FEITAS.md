@@ -4474,3 +4474,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: media
   - auditoria: 2026-11-10, etapas/patch-teste.sh:228-229 so confere que o teste tambem falha no main (ctest sem --output-on-failure), nao a mensagem; a tentativa 1 falhou por comparar a linha com o caminho absoluto junto. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar patch‑teste.sh para usar --output‑on‑failure, remover caminhos e linhas com sed, comparar mensagens e separar falhas; custo baixo, risco moderado.
+- **M275**, feita: apagar as corridas com mais de 7 dias em ~/snx-lab/iphone/runs e ~/snx-lab/shots
+  - data: 2026-11-06
+  - rodada: nenhuma (pedido do Fernando, faxina do disco de 2026-11-06)
+  - arquivo: base_main.sh, testa-pipeline.sh (antes: snx-etapas.sh, lib/jogar.sh)
+  - evidencia: iphone/runs tem 2,8 GB em 117 corridas e shots tem 5,8 GB em 154 corridas, todas dos ultimos 2 dias. Nada apaga as corridas velhas, e o disco estava em 91%
+  - mudanca: no inicio de cada passada, apagar com rm cada pasta de iphone/runs e de shots com mtime de mais de 7 dias. Manter a pasta que uma entrada aberta do MELHORIAS.md cita na evidencia, e a pasta que um arquivo de aceitos/ cita. Antes de cada rm -rf, checar que o caminho nao esta vazio e que fica dentro de iphone/runs ou shots. Escrever no relatorio da passada quantas pastas e quantos GB sairam. Um caso novo no testa-pipeline.sh: uma pasta velha sai, uma pasta nova fica, e uma pasta velha citada fica
+  - origem: sessao Claude Code
+  - chave: sessao:rotacao-corridas-7-dias
+  - categoria: Script
+  - commit: dcd7696 (Claude, sessao raleigh, 2026-11-16: limpa_runs em base_main.sh)

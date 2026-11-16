@@ -118,19 +118,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:377 e :380. Com `TARGET=ios`, o novo ramo cai no `elif [ "$obj" = fps ]`, que mede o fps "antes" no Mac e não no iPhone. Depois, etapas/jogo.sh:96 mede o "depois" no iPhone, limitado a 10 fps. A comparação mistura duas plataformas, e o fps do iOS não vira objetivo de verdade.)
   - prioridade: baixa
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo porque o jogar_local do fps roda no Mac; a tentativa 1 mostrou que a medicao antes e depois mistura plataformas.
-- **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_120131 (macos)
-  - arquivo: etapas/auto.sh, check_compile.py (antes: etapas/auto.sh)
-  - revisao de 2026-11-07: check_compile.py ja compila os .c mudados e roda na etapa 8 (patch-teste.sh:167). A chamada nova vai em etapas/auto.sh, antes do 7v (~649).
-  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
-  - mudanca: Em etapas/auto.sh, antes do bloco 7v (if VALIDA_OC e feat_file vazio, perto do rel 7. patch de linhas), aplicar RUN/patch.diff numa copia descartavel de SRC (git worktree add --detach em testes/ ou cp), rodar python3 check_compile.py nessa copia e, se sair com 1, gravar a saida em RUN/compila-7v.txt e mandar a primeira linha de erro ao mesmo gerador como SNX_REVISAO, uma vez, como o bloco 7r faz. Remover a copia no fim. Nao mudar nenhum outro bloco.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls/etapas/auto.sh: line 822: ` printf 'Write the change again from these lines, as blocks of old and new te))
-  - prioridade: media
-  - auditoria: 2026-11-10, check_compile.py so roda dentro de etapa_teste (etapas/patch-teste.sh:177), depois do 7v em etapas/auto.sh:904-940, entao o revisor ainda ve erros de sintaxe que o compilador acharia.
 - **M246**, aberta: A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
   - data: 2026-11-05
   - rodada: 2026-11-05_134856 (macos)
@@ -3595,3 +3582,207 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o modelo precisa de: the pipeline must get Ghidra 12.1.4 and JDK 21 installed on the machine (only with Fernando's OK), and a way to run `ana, M1120 aberta
   - decisao: Realizar a decompilação manualmente em uma sessão Claude Code, evitando instalar Ghidra no pipeline; custo baixo de tempo, risco de erro humano moderado.
+- **M229**, aberta: Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: etapas/auto.sh, check_compile.py (antes: etapas/auto.sh)
+  - revisao de 2026-11-07: check_compile.py ja compila os .c mudados e roda na etapa 8 (patch-teste.sh:167). A chamada nova vai em etapas/auto.sh, antes do 7v (~649).
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:44
+  - mudanca: Em etapas/auto.sh, antes do bloco 7v (if VALIDA_OC e feat_file vazio, perto do rel 7. patch de linhas), aplicar RUN/patch.diff numa copia descartavel de SRC (git worktree add --detach em testes/ ou cp), rodar python3 check_compile.py nessa copia e, se sair com 1, gravar a saida em RUN/compila-7v.txt e mandar a primeira linha de erro ao mesmo gerador como SNX_REVISAO, uma vez, como o bloco 7r faz. Remover a copia no fim. Nao mudar nenhum outro bloco.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1033: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - prioridade: media
+  - auditoria: 2026-11-10, check_compile.py so roda dentro de etapa_teste (etapas/patch-teste.sh:177), depois do 7v em etapas/auto.sh:904-940, entao o revisor ainda ve erros de sintaxe que o compilador acharia.
+  - decisao antes: Criar um worktree descartável, aplicar o patch, compilar com check_compile.py e, se falhar, enviar a primeira linha de erro ao revisor antes do bloco 7v.
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - decisoes: 2
+  - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
+  - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
+- **M114**, aberta: Enviar ao primeiro plano (etapa 4) as 72 linhas de probe do log da etapa 1, que já existem antes do planejador, para que uma só chamada do plan.py baste e o plano 4b não precise rodar.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: plan.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:17
+  - mudanca: Antes da chamada da etapa 4, ler as linhas probe do game.log da etapa 1 e anexar essas linhas aos fatos do prompt do planejador. Quando a etapa 4 já recebeu os valores e a 5b não traz fato novo, pular o 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:enviar ao primeiro plano (etapa N) as N linhas de probe do log da etap
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: rodar valores_da_medicao antes do etapa_plano da etapa 4 quando o jogo.log tem linhas probe:. Na 4b, chamar etapa_plano so quando a 6c ou a 6d mudou o valores.txt (o plan.py nao le investigacao.json)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the 4b skip lives in `etapas/auto.sh:453-456`, which calls `etapa_plano` with no condition, and plan
+- **M115**, aberta: Tratar o campo vazio de 'faltam:' da investigação 5 como 'nada' e pular as etapas 6, 5b e 4b, que neste caso custaram 839 s sem dado novo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: investigate.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:16
+  - mudanca: Quando a lista de condições ausentes está vazia, escrever 'faltam: nada' e gravar um sinal no resultado. O chamador lê esse sinal e não roda de novo o planejador com os valores.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tratar o campo vazio de 'faltam:' da investigação N como 'nada' e pula
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, etapa_auto: pular a 5b e a 4b quando o values_needed da etapa 5 esta vazio e a etapa 6 nao gravou um valores.txt novo. A entrada delas e a mesma, e a saida tambem
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.p
+- **M118**, aberta: Fazer o revisor nível 1 listar quais passos do plano o diff cobre, para recusar antes do teste e do jogo um patch que só faz o passo 1, como o 9b fez depois de 22 min de jogo.
+  - data: 2026-11-04
+  - rodada: 2026-11-04_184005 (ios)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-ios/2026-11-04_184005/relatorio.md:30
+  - mudanca: No prompt do 7v, incluir os passos numerados do plano e pedir uma resposta com o estado de cada passo (feito ou ausente). Recusar quando um passo obrigatório está ausente, com o mesmo critério do 9b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer o revisor nível N listar quais passos do plano o diff cobre, par
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) validate_step.py, pergunta do patch (o ramo else): numerar plan["steps"] e pedir uma linha "passo N: feito|ausente" para cada um. Dar PROBLEM quando um passo esta ausente, menos com so_medicoes
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names the wrong file. The "7v. revisor nivel 1" line comes from `validate_step.py patch`, 
+- **M130**, aberta: Cada etapa grava no relatorio uma linha com a hora de inicio, para que uma parada mostre qual etapa ficou presa nas 4 h 42 min entre a etapa 3 e o PAROU.
+  - data: 2026-11-04
+  - rodada: 2026-11-03_183641 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-03_183641/relatorio.md:8
+  - mudanca: Antes de chamar cada etapa, escrever no relatorio a linha 'HH:MM:SS N. inicio' com o numero da etapa. Na parada, escrever tambem a ultima etapa que comecou e o tempo dela ate a parada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada etapa grava no relatorio uma linha com a hora de inicio, para que
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, rel(): numa linha que comeca com PAROU, acrescentar a etapa (PAINEL_ETAPA) e a hora de inicio dela (PAINEL_T). Hoje o relatorio nao diz qual etapa parou
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede para mudar o snx-etapas.sh, mas esse arquivo não chama as etapas nem grava o relatóri
+- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
+- **M284**, aberta: o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+  - data: 2026-11-06
+  - rodada: nenhuma (sessao Claude Code, raleigh)
+  - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
+  - evidencia: raleigh 2026-11-05: o log do app estatico das 08:02 diz "the module calls every function it exports through its dispatch slot (it has no route list)". O main.c (load_module) so carrega a route list no caminho do pack (load_pack, snx_code_lookup "snx_routes"), e o caminho estatico (snx_module_static) devolve o modulo sem ela. Com a mudanca na ~/snx-lab/wt-caminhos, o log diz "the functions of the 545 symbols ... and every other function directly"
+  - mudanca: um patch de lab probes/_ios-static-routes.patch com o git diff do main.c e do src/nx/CMakeLists.txt da wt-caminhos, so as linhas de snx_routes_static (a declaracao weak, o routes_load no ramo de snx_module_static e o LINKER:-U,_snx_routes_static). O ios_sem_jit.sh ja exporta snx_routes_static na entrada.c (commit desta sessao). Conferir com o log de uma corrida do app estatico
+  - origem: sessao Claude Code
+  - chave: sessao:static-route-list
+  - categoria: iOS
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) criar probes/_ios-static-routes.patch sobre o main.c de agora: um snx_routes_static weak e a chamada de routes_load no ramo de snx_module_static (perto de main.c:250), mais LINKER:-U,_snx_routes_static em src/nx/CMakeLists.txt. O ios_sem_jit.sh ja aplica probes/*.patch. A wt-caminhos nao existe mais
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: não consigo ler a ~/snx-lab/wt-caminhos porque o acesso de leitura foi negado. O patch precisa do gi
+- **M435**, aberta: A janela da opcao 10 (Melhorias) deve mostrar a entrada e a etapa de agora, e nao ficar muda ate o fim de cada entrada
+  - data: 2026-11-07
+  - rodada: nenhuma (pedido do Fernando, 01:15)
+  - arquivo: melhorias-todas.sh, aplica_melhoria.py
+  - evidencia: a passada das 01:09 escreveu "esperando: outra sessao tem mudancas sem commit" as 01:10 e mais nada ate 01:15. O aplica_melhoria.py ja rodava a primeira entrada (o opencode/glm-5.3-flash-free respondia), mas a janela so escreve a linha "N Mxxx: resultado" no fim. O Fernando achou que ela estava travada.
+  - mudanca: Antes de cada entrada, escrever o numero, o titulo e a categoria, e "entrada N de M". Depois escrever uma linha com a hora em cada etapa do aplica_melhoria.py: o modelo que responde (opencode, local ou Opus) e a tentativa, o patch aplicado ou recusado, a sintaxe, o testa-pipeline.sh e o commit. Cada linha diz o tempo da etapa e o tempo previsto, como o painel de etapas/auto.sh. Escrever tambem quando a espera de espera_outros acaba.
+  - origem: sessao nukualofa (Claude Code), pedido do Fernando
+  - chave: sessao:melhorias-progresso
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) melhorias-todas.sh: antes do caffeinate de cada entrada, uma linha diga "$n $pega: comeca (as etapas: $det)". Hoje a janela so escreve no fim da entrada
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry mixes several changes, and one part is stale. `espera_outros` no longer exists, because me
+- **M541**, aberta: o titulo da janela do Terminal deve dizer o que roda agora em todas as opcoes e etapas, como ja faz a rodada automatica do SW2 iOS
+  - data: 2026-11-07
+  - rodada: nenhuma (pedido do Fernando, 10:10, sessao Claude Code, seattle)
+  - arquivo: lib/config.sh, melhorias-todas.sh, etapas/pr.sh
+  - evidencia: a rodada automatica do SW2 iOS mostra "SW2 iOS · game-B · Explore Round · AutoPlay · No Passcode · R1 · 1/10 Rodar o jogo e pegar o log" (titulo_mais em snx-etapas.sh e lib/menu.sh, mais TITULO_RODADA e titulo_janela em lib/historico.sh:109-110). Fora disso o titulo fica parado no caminho do menu. (1) titulo() em lib/config.sh:157-160 so manda ao titulo da janela o texto que comeca com "Etapa", entao "PR #N: ..." (etapas/pr.sh:104), "Issue #N no ..." (etapas/issue.sh:49) e "Rodadas" (etapas/jogo.sh:158) so aparecem na tela. (2) melhorias-todas.sh (opcao 10) nunca muda o titulo: ele fica em "Melhorias" a noite toda, sem a entrada nem a etapa. (3) O pre-voo de etapas/auto.sh:105-112 (uns 2 a 5 min) nao entra no titulo.
+  - mudanca: titulo() manda ao titulo da janela todo cabecalho, nao so "Etapa*" (sem o parenteses, como hoje). melhorias-todas.sh poe "M327 · 24 de 175" em TITULO_RODADA antes de cada entrada e chama titulo_janela com a etapa do aplica_melhoria.py (modelo, patch, testa-pipeline, commit), e "esperando outra sessao" na espera de espera_outros. etapas/pr.sh poe "PR #N" em TITULO_RODADA. A M542 faz o mesmo em etapas/issue.sh e no pre-voo de etapas/auto.sh. Junto com a M435, que faz o mesmo no corpo da janela da opcao 10.
+  - origem: sessao Claude Code (seattle), pedido do Fernando
+  - chave: sessao:titulo-janela-todas
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/config.sh, titulo(): mandar todo cabecalho para titulo_janela, nao so os Etapa*. Em melhorias-todas.sh, um printf OSC 0 com "MNNN, i de N" antes de cada aplica_melhoria.py. A M542 ja fez a parte da issue
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: melhorias-todas.sh has no espera_outros, and it has not waited for other sessions since 2026-11-07. 
+- **M543**, aberta: o objetivo aviso para a opcao Issues abertas (versao 2): uma linha de log que a issue cita deve sumir com a mudanca
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, seattle)
+  - arquivo: etapas/issue.sh, lib/jogar.sh, veredito.py
+  - evidencia: plano issues-option.md revisao 4, R5: a versao 1 aceita so o objetivo falha (sem regressao). alvo_aviso da um aviso so (lib/jogar.sh:264), e casar a linha que a issue cita com uma linha do scan precisa de uma regra
+  - mudanca: escolher a regra que casa o texto citado na issue com um aviso do scan, e entao gravar aviso e alvo.txt em etapa_issue no lugar de falha
+  - origem: sessao Claude Code
+  - chave: sessao:issues-objetivo-aviso
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/issue.sh, etapa_issue (linhas 66-68 forcam o objetivo falha): pegar o primeiro aviso do scan.json cujo texto cortado (as regras name() e cut() de alvo_aviso em lib/jogar.sh) aparece no issue.md, e gravar aviso e alvo.txt no lugar de falha
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry leaves the matching rule open ("escolher a regra"), and no file in this folder matches the
+- **M558**, aberta: quando o primeiro gerador recusa com 'the files do not show the cause', pular os outros geradores da rodada e ir para a medicao
+  - data: 2026-11-07
+  - rodada: 2026-11-07_101455 (macos, opcao 5, Switch 2)
+  - arquivo: etapas/auto.sh, gen_patch.py
+  - evidencia: log da opcao 5 de 2026-11-07: 239 'sem patch' em 25 rodadas, ate 9 geradores por rodada, uns 3 min cada. Com os mesmos arquivos, os outros modelos tambem nao dao patch
+  - mudanca: detectar a recusa por falta de causa (resposta sem diff que pede outros arquivos) e parar os geradores dessa rodada. Registrar o pedido (M557) e seguir para a etapa 6b
+  - origem: sessao Claude Code (nukualofa, analise do log da opcao 5)
+  - chave: sessao:pula-geradores-apos-recusa
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, o laco da etapa 7 (perto da linha 946): quando a causa e "recusa do modelo" e patches=0, fazer replano=1 e break. Hoje o sem_patch so conta os modelos locais, e com geradores online o replano 7q nunca comeca
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The 6b step runs before the generators, once per round (`probe-auto.txt`), and `write_probe.py` read
+- **M234**, aberta: A medição na entrada de uma função deve gravar o endereço de retorno e guardar só a chamada que vem do chamador da falha, porque o x0 medido parece de outra chamada.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_120131 (macos)
+  - arquivo: pcs_facts.py (antes: pcs_facts.py)
+  - revisao de 2026-11-07: a pcs-at ja grava x30 em cada pc (probes/pcs-at.patch:73-77). pcs_facts.py:17 so guarda a 1a passagem. Falta filtrar por x30.
+  - evidencia: rodadas-switch2/2026-11-05_120131/relatorio.md:13
+  - mudanca: Gravar o lr junto com os registradores de cada fato de entrada. Quando a investigação cita o chamador (c15b460), filtrar os fatos por lr = endereço seguinte (c15b464) e marcar os outros como outra chamada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a medição na entrada de uma função deve gravar o endereço de retorno e
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) pcs_facts.py: agrupar as linhas da probe pcs-at por passada e guardar a passada em que o x30 e outro pc da lista + 4. A probe ja grava o x30 em cada passada, e hoje so a primeira fica
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: pcs_facts.py gets only the log and the address list, so it cannot know which listed address is a fun
+- **M387**, aberta: um testar.sh por alvo e travas por recurso (aparelho, worktree da base, pasta das rodadas)
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-387
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) comecar por um passo pequeno: as chamadas dos scripts de Switch 2 usam a trava .lock-sw2 que lib/trava.sh ja tem (hoje nenhum chamador a usa). Depois, um testar.sh para cada alvo, numa entrada por passo (o aplicador divide)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The chosen approach is a redesign across many scripts, not a small change. It adds a single testar.s
+- **M388**, aberta: as etapas com argumentos em vez de AUTO_PICK e um despachante so no fim do snx-etapas.sh
+  - data: 2026-11-06
+  - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
+  - arquivo: snx-etapas.sh, etapas/log-scan.sh, etapas/medir.sh (antes: lib/menu.sh, etapas/auto.sh, etapas/pr.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F4
+  - mudanca: O modo automatico escolhe itens de menu pela posicao e pelo texto da pergunta. Reordenar o menu muda o que ele faz.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores)
+  - chave: sessao:egm-388
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/menu.sh, menu(): quando AUTO_PICK nao e um numero, escolher a primeira opcao cujo texto o contem. Em etapas/auto.sh, trocar os AUTO_PICK=2 e AUTO_PICK=3 do etapa_log pelo texto da opcao
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: a mudança passa de 3 arquivos fora da lista. Os AUTO_PICK estão em etapas/auto.sh (log, plano, inves
+- **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) primeiro comparar o que a probe vk-allocs da com os logs do ledger.c da wt-iphone (memoria por dono e alocacoes do driver, M1009). Se o ledger cobre, responder DONE com o lugar. Se nao, reescrever probes/ios/vk-allocs.patch sobre devmem.c (vk_ledger_allocate e vk_ledger_free) com o mesmo texto de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
+- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: quando o log_patch_facts.py da saida (etapa 9f), nao chamar commit_patch.py. Guardar o patch em probes/ e escrever isso no relatorio. A M833 so transforma o patch em fato, e a etapa 10 ainda commita um patch que so poe linhas de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: test
+- **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: lib/historico.sh
+  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
+  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-nao-enviado
+  - prioridade: alta
+  - categoria: SW2
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, codigo_ios_abi: gravar um pushed-from.txt so depois que o push-game-ios.sh deu certo, e mandar o codigo de novo quando ele falta ou tem outro ABI. Hoje o built-from.txt sai na recompilacao, e um push que falhou nao se repete
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já com
