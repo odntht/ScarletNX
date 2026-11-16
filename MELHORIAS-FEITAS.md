@@ -4367,3 +4367,19 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `check_compile.py:32` reads `build/macos/.base-main` from `src`, but only `atualiza_main` writes that file, and only in `wt-main` (`base_main.sh:29`). For any other `SRC` the file does not exist. - **Other bases.** `atualiza_branch` writes `.base-<branch>` with a 9-character hash (`base_mai)
   - decisao: Atualizar check_compile.py para, se .base‑<branch> não existir, invocar ninja e gerar os headers antes da checagem.
   - tentativas: 1 (a ultima: revisao: PROBLEM: check_compile.py lines 13-16: the change looks for the marker and runs ninja in the wrong place, so it does nothing for the entry. - **Wrong marker path:** `base_main.sh:25,29,83,87,136,140` writes the marker at `$w/build/macos/.base-<branch>`, not at `$wt/.base-<branch>`. The marker holds)
+- **M1116**, feita (commit 95eafe3, pelo pipeline): Um passo de feature que so cria ou muda um header passa na checagem sem compilar o header: o build so compila os .c que o incluem
+  - data: 2026-11-16
+  - rodada: 2026-11-16_065004 (macos)
+  - arquivo: lib/experimentos.sh
+  - evidencia: features/estado/388.md:143 (passo 2 PASSOU com 1345 arquivos compilados, mas time_map.h usava i64 e u64 de cpu.h e nenhum .c o incluia; o passo 3 parou 14 vezes na noite de 2026-11-15 com 'unknown type name i64')
+  - mudanca: Em lib/experimentos.sh, na checagem do passo: para cada .h novo ou mudado no diff do passo, rodar 'clang -std=c99 -fsyntax-only -Isrc -Itests' num .c de uma linha que inclui o header. Uma falha conta como build que falhou, com o erro para o gerador
+  - origem: Claude (sessao raleigh, 2026-11-16)
+  - chave: pipeline:passo-header-sem-compilar
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh:345. A header that includes a build-generated header or needs the real compile flags fails this check, and the failure is reported as a build failure of the step. - **What the change does:** it compiles the header in `$FEATWT` with only `-Isrc -Itests`. `lib/config.sh:63)
+  - decisao antes: Compilar o header com as flags completas do projeto em vez de apenas -Isrc -Itests, garantindo que headers gerados sejam encontrados; risco moderado, custo de configuração maior.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co
+  - decisao: Modificar o script para obter flags específicas de cada header pesquisando a entrada correta em compile_commands.json, ao invés da primeira .c; risco baixo, esforço moderado.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:334-335` reads `compile_commands.json` at `$FEATWT/` and `$SRC/`, and no script writes it there. The new check therefore never runs. - **Where the file is:** every other script reads `build/macos/compile_commands.json`. That includes `check_compile.py:12-14`, `write_tes)
