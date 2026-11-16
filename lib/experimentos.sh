@@ -281,7 +281,7 @@ rodada_feature() {
             painel 7 "o $m escreve o passo $n da feature #$issue ($file)"
             local volta pend
             for volta in 1 2; do
-                python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" > "$RUN/feature-passo.txt"
+                python3 -I "$HERE/feature.py" prompt "$issue" "$n" "$RUN/feature-erro.txt" "$FEATWT" > "$RUN/feature-passo.txt"
                 rm -f "$RUN/patch.diff" "$RUN/patch-reply.md"
                 # shellcheck disable=SC2086
                 SNX_PASSO=$RUN/feature-passo.txt python3 -I -B "$HERE/gen_patch.py" "${MODELOS[$((g - 1))]}" "$RUN" "$FEATWT" $spec \
