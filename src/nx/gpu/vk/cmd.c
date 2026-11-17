@@ -475,6 +475,54 @@ int vk_host_wait(const VkHostTimeline* t, u64 value) {
     }
 }
 
+int vk_site_add(VkSite* t, u32 cap, const char* file, int line, u64 ns) {
+    for (u32 i = 0; i < cap; i++) {
+        if (!t[i].file) {
+            t[i].file = file;
+            t[i].line = line;
+        }
+        if (t[i].file == file && t[i].line == line) {
+            t[i].n++;
+            t[i].ns += ns;
+            return 1;
+        }
+    }
+    return 0;
+}
+const VkSite* vk_site_take(VkSite* t, u32 cap, u64* n, u64* ns) {
+    u32 best = cap;
+    for (u32 i = 0; i < cap && t[i].file; i++)
+        if (t[i].n && (best == cap || t[i].n > t[best].n)) best = i;
+    if (best == cap) return NULL;
+    *n = t[best].n;
+    *ns = t[best].ns;
+    t[best].n = t[best].ns = 0;
+    return &t[best];
+}
+
+/* the GPU thread's alone (gpu_wait_note's), which writes them: the waits since the last stats, by site */
+#define WAIT_SITES 64
+static VkSite g_wait_sites[WAIT_SITES];
+static u64 g_wait_sites_lost; /* waits of sites past a full table */
+void vk_wait_site(const char* file, int line, u64 ns) {
+    if (g_settings.log_level >= 2 && !vk_site_add(g_wait_sites, WAIT_SITES, file, line, ns)) g_wait_sites_lost++;
+}
+void vk_waits_log(void) {
+    u64 n, ns, total = 0;
+    const VkSite* w;
+    if (g_settings.log_level < 2) return;
+    for (u32 k = 0; k < 8 && (w = vk_site_take(g_wait_sites, WAIT_SITES, &n, &ns)); k++) {
+        const char* f = strrchr(w->file, '/');
+        LOG("vulkan:   %llu waits for the GPU, %.1f ms, at %s:%d\n", (unsigned long long)n, (double)ns / 1e6,
+            f ? f + 1 : w->file, w->line);
+    }
+    while (vk_site_take(g_wait_sites, WAIT_SITES, &n, &ns)) total += n; /* the rest, zeroed */
+    if (total || g_wait_sites_lost)
+        LOG("vulkan:   %llu waits for the GPU at other sites, %llu at sites past the table\n",
+            (unsigned long long)total, (unsigned long long)g_wait_sites_lost);
+    g_wait_sites_lost = 0;
+}
+
 u64 g_vk_wait_ns[VK_WAIT_N], g_vk_waits[VK_WAIT_N]; /* the GPU thread's alone, which writes them */
 void vk_lost_stop(const char* msg) {
     /* two threads can see one loss at once (a timeline read and a mirror batch's check): the second waits here for the
@@ -500,8 +548,9 @@ static int gsem_done(u64* done) {
     return VK_OK(r);
 }
 const char* const g_vk_wait_name[VK_WAIT_N] = {"finish", "frame slot reuse", "a release or result's submit"};
-/* kind: VK_WAIT_*, for the statistics */
-static void timeline_wait(u64 value, int kind) {
+/* kind: VK_WAIT_*, for the statistics. file and line: the caller's site, for vk_wait_site (NULL: a vk_finish, which
+   counts in g_finish_sites alone) */
+static void timeline_wait(u64 value, int kind, const char* file, int line) {
     u64 t0 = plat_ns(), done = 0;
     SNX_ZONE_C(z_wait, "vk timeline wait", 0xb05252);
     /* a wait for work already done is no stall */
@@ -523,8 +572,10 @@ static void timeline_wait(u64 value, int kind) {
     SNX_ZONE_END(z);
     gpu_wait_note(NULL, 0);
     if (mine) {
-        g_vk_wait_ns[kind] += plat_ns() - t0;
+        u64 ns = plat_ns() - t0;
+        g_vk_wait_ns[kind] += ns;
         g_vk_waits[kind]++;
+        if (file) vk_wait_site(file, line, ns);
     }
 }
 /* the storage results of every submission up to value, which has finished, land in guest memory, in order */
@@ -569,7 +620,7 @@ void vk_frame_ready(void) {
     SNX_ZONE(z, "vk frame ready");
     SNX_ZONE_TEXT(z, "frame slot %u, gate %llu of %llu", vk_frame_slot(), (unsigned long long)at,
                   (unsigned long long)submitted);
-    timeline_wait(at, VK_WAIT_RECYCLE);
+    timeline_wait(at, VK_WAIT_RECYCLE, __FILE__, __LINE__);
 }
 static void pool_recycle(Frame* f);
 static u32 cb_grow(u32 n);
@@ -581,7 +632,7 @@ static void frame_recycle(Frame* f) {
     SNX_ZONE(z, "vk frame recycle");
     atomic_store_explicit(&g_recycle_at, 0, memory_order_release);
     while ((done = f->last > f->hold ? f->last : f->hold) != landed) {
-        timeline_wait(done, VK_WAIT_RECYCLE);
+        timeline_wait(done, VK_WAIT_RECYCLE, __FILE__, __LINE__); /* one site: any vk_cmd */
         land_through(done);
         landed = done;
     }
@@ -1561,7 +1612,7 @@ int vk_submit_upload_wait(int let_go, u64 upto) {
         if (!paused) g_letting_go = 0;
     }
     SNX_ZONE_V(z, "vk upload wait", paused);
-    timeline_wait(at, VK_WAIT_FINISH);
+    timeline_wait(at, VK_WAIT_FINISH, __FILE__, __LINE__);
     SNX_ZONE_END(z);
     if (paused) {
         vk_lock_resume(1);
@@ -1582,26 +1633,24 @@ u64 g_vk_finishes, g_vk_finish_ns;
    in g_vk_finish_who, which has no line of the caller's), with their time, under vk_lock as vk_finish is: one game made
    nine a frame, a round trip each with the GPU idle after it */
 #define FINISH_SITES 32
-static struct {
-    const char* file;
-    int line;
-    u64 n, ns;
-} g_finish_sites[FINISH_SITES];
+static VkSite g_finish_sites[FINISH_SITES];
 /* the wait for submission at (kind: VK_WAIT_*): with let_go it lets go of vk_lock as vk_submit_upload_wait's does */
-static void wait_letting_go(u64 at, int kind, int let_go) {
+static void wait_letting_go(u64 at, int kind, int let_go, const char* file, int line) {
     int paused = 0;
     if (let_go && !g_rec_unsafe && !g_landing && !g_letting_go) {
         g_letting_go = 1;
         paused = vk_lock_pause();
         if (!paused) g_letting_go = 0;
     }
-    timeline_wait(at, kind);
+    timeline_wait(at, kind, file, line);
     if (paused) {
         vk_lock_resume(1);
         g_letting_go = 0;
     }
 }
-void vk_wait_submit_letting_go(u64 value) { wait_letting_go(value, VK_WAIT_SUBMIT, 1); }
+void vk_wait_submit_letting_go_at(u64 value, const char* file, int line) {
+    wait_letting_go(value, VK_WAIT_SUBMIT, 1, file, line);
+}
 /* with let_go, what it lands is what it waited for: other threads submit meanwhile */
 static void finish(const char* file, int line, int let_go) {
     vk_rec_list_serial(); /* a split run's worker: before it waits and lands what the GPU wrote */
@@ -1609,46 +1658,30 @@ static void finish(const char* file, int line, int let_go) {
     SNX_ZONE(z_finish, "vk finish");
     submit_why(VK_NULL_HANDLE, 0, VK_NULL_HANDLE, VK_SUB_FINISH);
     const u64 at = atomic_load_explicit(&g_gval, memory_order_relaxed);
-    wait_letting_go(at, VK_WAIT_FINISH, let_go);
+    wait_letting_go(at, VK_WAIT_FINISH, let_go, NULL, 0);
     land_through(at);
     u64 ns = plat_ns() - t0;
     g_vk_finishes++;
     g_vk_finish_ns += ns;
-    for (u32 i = 0; i < FINISH_SITES; i++) {
-        if (!g_finish_sites[i].file) {
-            g_finish_sites[i].file = file;
-            g_finish_sites[i].line = line;
-        }
-        if (g_finish_sites[i].file == file && g_finish_sites[i].line == line) {
-            g_finish_sites[i].n++;
-            g_finish_sites[i].ns += ns;
-            break;
-        }
-    }
+    vk_site_add(g_finish_sites, FINISH_SITES, file, line, ns);
 }
 void vk_finish_at(const char* file, int line) { finish(file, line, 0); }
 void vk_finish_letting_go_at(const char* file, int line) { finish(file, line, 1); }
 void vk_finishes_log(void) {
-    u64 total = 0;
+    u64 total = 0, n, ns;
+    const VkSite* w;
     for (u32 i = 0; i < FINISH_SITES && g_finish_sites[i].file; i++) total += g_finish_sites[i].n;
-    for (u32 k = 0; total && k < 8; k++) {
-        u32 best = FINISH_SITES;
-        for (u32 i = 0; i < FINISH_SITES && g_finish_sites[i].file; i++)
-            if (g_finish_sites[i].n && (best == FINISH_SITES || g_finish_sites[i].n > g_finish_sites[best].n)) best = i;
-        if (best == FINISH_SITES) break;
-        const char* f = strrchr(g_finish_sites[best].file, '/');
+    for (u32 k = 0; total && k < 8 && (w = vk_site_take(g_finish_sites, FINISH_SITES, &n, &ns)); k++) {
+        const char* f = strrchr(w->file, '/');
         /* a reason the renderer gave (g_vk_finish_who) has no line of the caller's: the site is that reason alone */
-        if (g_finish_sites[best].line)
-            LOG("vulkan:   %llu finishes (%.0f%%, %.0f ms) at %s:%d\n", (unsigned long long)g_finish_sites[best].n,
-                100.0 * (double)g_finish_sites[best].n / (double)total, (double)g_finish_sites[best].ns / 1e6,
-                f ? f + 1 : g_finish_sites[best].file, g_finish_sites[best].line);
+        if (w->line)
+            LOG("vulkan:   %llu finishes (%.0f%%, %.0f ms) at %s:%d\n", (unsigned long long)n,
+                100.0 * (double)n / (double)total, (double)ns / 1e6, f ? f + 1 : w->file, w->line);
         else
-            LOG("vulkan:   %llu finishes (%.0f%%, %.0f ms), %s\n", (unsigned long long)g_finish_sites[best].n,
-                100.0 * (double)g_finish_sites[best].n / (double)total, (double)g_finish_sites[best].ns / 1e6,
-                g_finish_sites[best].file);
-        g_finish_sites[best].n = 0;
+            LOG("vulkan:   %llu finishes (%.0f%%, %.0f ms), %s\n", (unsigned long long)n,
+                100.0 * (double)n / (double)total, (double)ns / 1e6, w->file);
     }
-    for (u32 i = 0; i < FINISH_SITES && g_finish_sites[i].file; i++) g_finish_sites[i].n = g_finish_sites[i].ns = 0;
+    while (vk_site_take(g_finish_sites, FINISH_SITES, &n, &ns)) {} /* the rest, zeroed */
     u64 hosts = atomic_exchange_explicit(&g_host_waits, 0, memory_order_relaxed),
         host_ns = atomic_exchange_explicit(&g_host_wait_ns, 0, memory_order_relaxed);
     if (hosts)
@@ -1820,9 +1853,9 @@ void vk_submit_progress_raw(u64* submitted, u64* done) {
     *done = 0;
     if (g_gsem) vkGetSemaphoreCounterValue(g_vk.dev, g_gsem, done);
 }
-void vk_wait_submit(u64 value) {
+void vk_wait_submit_at(u64 value, const char* file, int line) {
     vk_rec_list_serial(); /* a split run's worker: what the wait lands is the renderer thread's state too */
-    timeline_wait(value, VK_WAIT_SUBMIT);
+    timeline_wait(value, VK_WAIT_SUBMIT, file, line);
 }
 void vk_land_through(u64 value) {
     vk_rec_list_serial();

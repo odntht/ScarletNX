@@ -1103,9 +1103,11 @@ static u64 land_submit(LandSlot* s, const LandCtx* c, const Piece* pc, u32 np, u
 }
 /* with vk_lock or without it: the copy done, its bytes where the pieces go */
 static void land_finish(const LandSlot* s, u64 value, const Piece* pc, u32 np, u64 total) {
-    gpu_wait_note("GPU-owned memory readback", 0);
+    u64 t0 = plat_ns();
+    int mine = gpu_wait_note("GPU-owned memory readback", 0);
     int ok = vk_host_wait(&g_owned.done, value);
     gpu_wait_note(NULL, 0);
+    if (mine) vk_wait_site(__FILE__, __LINE__, plat_ns() - t0);
     if (!ok) { /* a GPU fault (Xid 109's CTX SWITCH TIMEOUT, say): name the draw that hung, from its checkpoints */
         vk_checkpoint_dump("device lost");
     }

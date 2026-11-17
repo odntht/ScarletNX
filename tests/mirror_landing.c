@@ -108,7 +108,8 @@ static struct {
 } g_sub;
 void vk_submit_progress(u64* submitted, u64* done) { *submitted = g_sub.submitted, *done = g_sub.done; }
 void vk_land_through(u64 value) { vk_mirror_done(value); }
-void vk_wait_submit_letting_go(u64 value) {
+void vk_wait_submit_letting_go_at(u64 value, const char* file, int line) {
+    (void)file, (void)line;
     g_sub.waits++;
     g_sub.waited = value;
     if (value > g_sub.done) g_sub.done = value;
