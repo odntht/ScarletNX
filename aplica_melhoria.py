@@ -162,6 +162,7 @@ COPIAS = {}   # the files outside logcls that this try wrote: path -> its copy <
 def valid_files(text, cap=3):
     out = []
     for f in re.split(r"[,\s]+", re.sub(r"\(.*?\)", " ", text)):
+        f = re.sub(r":\d+(-\d+)?$", "", f)   # "arquivo: x.sh:86-89" names x.sh (M1035 was never picked)
         p = os.path.normpath(os.path.join(HERE, os.path.expanduser(f)))
         # a file of FORA_OK goes with its absolute path, and only when it is writable (plan part C, item 9: falta:)
         if f and fora(p) and os.path.isfile(p) and os.access(p, os.W_OK):

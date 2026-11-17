@@ -718,7 +718,7 @@ am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
 old = open(here + "/plan.py").read().split("\n")[0]
 am.blocks_to_diff("FILE: plan.py\n<<<<<<< OLD\n%s\n=======\n#!/x\n>>>>>>> NEW\nDOC: README.md: o passo do plano\n" % old, ["plan.py"])
 am.md = md
-print(am.DOCS, am.doc_entries({"id": 5}, "abc1234"), am.valid_files("README.md, plan.py"))
+print(am.DOCS, am.doc_entries({"id": 5}, "abc1234"), am.valid_files("README.md, plan.py:10-12"))
 print([l for l in open(md).read().split("\n") if l.startswith(("- **M006", "  - arquivo: README"))])
 PY
 printf '%s\n' "M005 plan.py" "['README.md: o passo do plano'] [6] ['README.md', 'plan.py']" \
