@@ -3713,3 +3713,45 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M725
   - prioridade: alta
   - categoria: Script
+- **M724**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: The chosen approach does not match the entry. `ask()` in `classify.py` already has `timeout=600`, so "up to 300 s" would, antes: revisao: PROBLEM: o defeito é real. `classify.py:408` chama `ask(model, scan, timeout=80 if votes else 600)`, e esse limite de 80 s interrompe o modelo grande, que pode levar mais tempo. - **Modelo remoto.** Para `claude/*`, `opencode/*` e prefixos parecidos, `ask` passa o `timeout` para `oc.chat` (`classify): Executar o analista com múltiplos modelos e combinar seus resultados em vez de usar apenas um modelo, aumentando a robustez da classificação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:7 | rodadas/2026-11-16_055334/relatorio.md:10
+  - mudanca: Alterar o código do analista para lançar paralelamente três modelos diferentes, coletar suas predições e usar votação majoritária ou consenso; se houver discordância, registrar todas as classificações e prosseguir com a mais confiável.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar o analista com múltiplos modelos e combinar seus resultados e
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: classify.py, line ≈ 317 – the new `vote` function launches up to three models in parallel with `ThreadPoolExecutor`. Running three large models simultaneously can exceed the pipeline’s memory budget and the 300‑second (or similar) time limit for a step, causing the step to be aborted or tim)
+  - decisao antes: Utilizar modelos leves para votação inicial e só invocar o modelo grande nos casos de discordância; custo: complexidade extra e possível perda de precisão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o defeito é real. `classify.py:408` chama `ask(model, scan, timeout=80 if votes else 600)`, e esse limite de 80 s interrompe o modelo grande, que pode levar mais tempo. - **Modelo remoto.** Para `claude/*`, `opencode/*` e prefixos parecidos, `ask` passa o `timeout` para `oc.chat` (`classify)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: o defeito é real. `classify.py:408` chama `ask(model, scan, timeout=80 if votes else 600)`, e esse limite de 80 s interrompe o modelo grande, que pode levar mais tempo. - **Modelo remoto.** Para `claude/*`, `opencode/*` e prefixos parecidos, `ask` passa o `timeout` para `oc.chat` (`classify
+  - decisao: Aumentar o timeout para o modelo grande em `classify.py`, permitindo até 300 s; risco: etapas podem ficar mais longas e exceder limite total da pipeline.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: The chosen approach does not match the entry. `ask()` in `classify.py` already has `timeout=600`, so "up to 300 s" would)
+- **M725**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: Each model call is stateless, so a prompt that leaves out unchanged files removes the code the planner must cite, and th, antes: o modelo precisa de: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat , M1173 aberta): Cachear o conteúdo dos arquivos enviados ao planejador; quando o conjunto de arquivos não mudou entre chamadas, reutilizar o cache em vez de reenviar todo o texto, reduzindo o uso de tokens e o tempo de preparação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:10
+  - mudanca: Adicionar em plan.py um dicionário de cache que armazena hashes dos arquivos enviados; antes de cada chamada ao modelo, comparar hashes e enviar apenas arquivos que mudaram ou indicar que o resto está inalterado, reutilizando prompts menores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador; quando o conju
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a model call that keeps state between calls (prompt caching or a session in `oc.chat` and `oc.em_cascata`), so that `pla, M1172 aberta)
+  - decisao antes: Implementar cache local de hashes e, antes de cada chamada, enviar apenas arquivos cujos hashes mudaram; custo de desenvolvimento moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat , M1173 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat , M1173 aberta
+  - decisao: Incluir no prompt um resumo dos hashes dos arquivos e enviar apenas aqueles que mudaram, evitando necessidade de sessão persistente; custo baixo, risco pequeno.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: Each model call is stateless, so a prompt that leaves out unchanged files removes the code the planner must cite, and th)
+- **M728**, descartada (pelo pipeline, o codigo ja faz o que ela pede: etapas/auto.sh:1268, `case $resultado in MELHOROU* | MUDOU*)` roda o review_patch.py só depois das etapas 8 e 9. Elas compilam o app com o patch e rodam o jogo, então um patch que não compila nunca chega ao revisor.): Antes de aprovar um patch, o revisor deve compilar o código e recusar o patch se a compilação falhar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:18
+  - mudanca: Modificar review_patch.py para, após receber o patch, executar o processo de compilação (por exemplo, invoke `make` ou o script de build usado na pipeline). Se o comando de build retornar erro, registrar o erro e marcar o patch como PROBLEMA ao invés de OK. Assim o revisor só aceita patches que realmente compilam.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aprovar um patch, o revisor deve compilar o código e recusar 
+  - categoria: Script
+  - decisao: Implementar a modificação no review_patch.py para compilar automaticamente e rejeitar patches com erro; custo baixo, risco de falhas no script.
