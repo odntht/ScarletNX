@@ -3703,3 +3703,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M725
   - prioridade: alta
   - categoria: Script
+- **M1173**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a stateful call could be a Claude session id (`--session-id` and `--resume`, which `oc.ask_claude` turns off with `--no-session-persistence`) or a provider `cache_control`. The entry doesn't say which): Ampliar o pipeline para que a M725 possa ser feita: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat and oc.em_cascata. Each model 
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M725)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M725 respondeu NEED: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat and oc.em_cascata. Each model call is stateless, and each plan.py run is a new process. If plan.py sends only the changed files, or a note that the rest is unchanged, the model never sees the code of the unchanged files. A try before did this and was undone for that reason.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M725 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M725
+  - prioridade: alta
+  - categoria: Script

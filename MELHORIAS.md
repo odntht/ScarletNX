@@ -509,7 +509,7 @@ sai na proxima vez que ele marca uma.
 - **M726**, aberta: Chamar o planejador novamente apenas se a investigação ou a medição produziram novos fatos; caso contrário, encerrar a rodada ou pular etapas que dependem de novos dados.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
-  - arquivo: decidir.py
+  - arquivo: etapas/auto.sh, etapas/medir.sh, snx-etapas.sh (antes: decidir.py)
   - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:8
   - mudanca: Modificar decidir.py para comparar o conjunto de fatos antes e depois da investigação/medição; se não houver incremento, registrar "sem novos fatos" e marcar a rodada como concluída sem invocar novamente o planejador ou etapas subsequentes.
   - origem: modelo ovh-free/gpt-oss-120b
@@ -3407,7 +3407,11 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:executar o analista com múltiplos modelos e combinar seus resultados e
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: classify.py, line ≈ 317 – the new `vote` function launches up to three models in parallel with `ThreadPoolExecutor`. Running three large models simultaneously can exceed the pipeline’s memory budget and the 300‑second (or similar) time limit for a step, causing the step to be aborted or tim)
-  - decisao: Utilizar modelos leves para votação inicial e só invocar o modelo grande nos casos de discordância; custo: complexidade extra e possível perda de precisão.
+  - decisao antes: Utilizar modelos leves para votação inicial e só invocar o modelo grande nos casos de discordância; custo: complexidade extra e possível perda de precisão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: o defeito é real. `classify.py:408` chama `ask(model, scan, timeout=80 if votes else 600)`, e esse limite de 80 s interrompe o modelo grande, que pode levar mais tempo. - **Modelo remoto.** Para `claude/*`, `opencode/*` e prefixos parecidos, `ask` passa o `timeout` para `oc.chat` (`classify)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: o defeito é real. `classify.py:408` chama `ask(model, scan, timeout=80 if votes else 600)`, e esse limite de 80 s interrompe o modelo grande, que pode levar mais tempo. - **Modelo remoto.** Para `claude/*`, `opencode/*` e prefixos parecidos, `ask` passa o `timeout` para `oc.chat` (`classify
+  - decisao: Aumentar o timeout para o modelo grande em `classify.py`, permitindo até 300 s; risco: etapas podem ficar mais longas e exceder limite total da pipeline.
 - **M725**, aberta: Cachear o conteúdo dos arquivos enviados ao planejador; quando o conjunto de arquivos não mudou entre chamadas, reutilizar o cache em vez de reenviar todo o texto, reduzindo o uso de tokens e o tempo de preparação.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -3418,4 +3422,8 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador; quando o conju
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a model call that keeps state between calls (prompt caching or a session in `oc.chat` and `oc.em_cascata`), so that `pla, M1172 aberta)
-  - decisao: Implementar cache local de hashes e, antes de cada chamada, enviar apenas arquivos cujos hashes mudaram; custo de desenvolvimento moderado, risco baixo.
+  - decisao antes: Implementar cache local de hashes e, antes de cada chamada, enviar apenas arquivos cujos hashes mudaram; custo de desenvolvimento moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat , M1173 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a model call that keeps state between calls, such as a provider prompt cache (cache_control) or a session id in oc.chat , M1173 aberta
+  - decisao: Incluir no prompt um resumo dos hashes dos arquivos e enviar apenas aqueles que mudaram, evitando necessidade de sessão persistente; custo baixo, risco pequeno.
