@@ -3444,3 +3444,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: SKIP com a abordagem do Fernando: o `Documents/` já existe no container do app, e o `devicectl` não tem `mkdir` (o MELHORIAS.md:3332 e a revisão anterior 
   - decisao: Executar manualmente em sessão Claude Code um script que usa `devicectl` para empurrar `autorun.txt` diretamente ao `Documents/` existente; baixo risco.
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o destino `Documents/autorun.txt` é a pasta raiz de dados do app no iOS e sempre existe. A falha do relatorio.md:3 veio )
+- **M1132**, descartada (pelo pipeline, o codigo ja faz o que ela pede: aplica_melhoria.py:665, `checks()` runs `git apply --check` for a probe in `~/snx-lab/wt-iphone` (`PROBE_TREES["ios"]`), and `new_probe()` and `diff_of()` let the model write `probes/ios/<name>.patch`. `--recount` is left out on purpose: the scripts that apply probes run `git apply` without it. The ): Ampliar o pipeline para que a M1002 possa ser feita: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1002)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1002 respondeu NEED: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and a decision on what the probe does with the new allocator. wt-iphone no longer uses VMA. `device.c` has no `vmaCreateAllocator` call, so the VMA memory callbacks have no place to attach. `vk_buffer_create` takes a `DevMemWant*`, not a `VmaAllocationCreateInfo*`. The functions `vk_image_create_r`, `image_in_pieces` and `vk_image_destroy` now use `DevMem` and an `owner` argument. A rewrite by hand therefore needs new probe points in the `DevMem` allocator, and I cannot check the hunk offsets without applying them.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1002 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1002
+  - prioridade: alta
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `aplica_melhoria.py:665` now accepts a probe that the scripts which apply probes reject. Those scripts run `git apply` without `--recount`, so the probe passes `checks()` and then fails in the measure step. **Where the probe goes after the check:** 1. `lib/config.sh:124` sets `PROBES_BASE=$)

@@ -3266,17 +3266,6 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M1132**, aberta: Ampliar o pipeline para que a M1002 possa ser feita: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and 
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1002)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1002 respondeu NEED: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and a decision on what the probe does with the new allocator. wt-iphone no longer uses VMA. `device.c` has no `vmaCreateAllocator` call, so the VMA memory callbacks have no place to attach. `vk_buffer_create` takes a `DevMemWant*`, not a `VmaAllocationCreateInfo*`. The functions `vk_image_create_r`, `image_in_pieces` and `vk_image_destroy` now use `DevMem` and an `owner` argument. A rewrite by hand therefore needs new probe points in the `DevMem` allocator, and I cannot check the hunk offsets without applying them.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1002 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1002
-  - prioridade: alta
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `aplica_melhoria.py:665` now accepts a probe that the scripts which apply probes reject. Those scripts run `git apply` without `--recount`, so the probe passes `checks()` and then fails in the measure step. **Where the probe goes after the check:** 1. `lib/config.sh:124` sets `PROBES_BASE=$)
 - **M1133**, aberta: Ampliar o pipeline para que a M284 possa ser feita: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limit
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M284)
@@ -3549,4 +3538,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar na decisão da rodada uma detecção de planos diagnósticos (por exemplo, mudanças apenas de LOG_LIMIT ou comentários). Se o plano for identificado como diagnóstico, registrar no relatório que a geração de patches foi omitida e encerrar a rodada ou avançar diretamente para revisão de plano, economizando tempo de geração e teste.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:saltar a fase de geração de patches quando o plano retornado é meramen
+  - categoria: Script
+- **M1161**, aberta: tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/renderer.c)
+  - data: 2026-11-17
+  - rodada: 2026-11-17_150839 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-17_150839/plano.json:1 (places[0] e [1] nas rodadas 2026-11-17_132157, 2026-11-17_140030, 2026-11-17_150839)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:image wrong: almost all black
   - categoria: Script
