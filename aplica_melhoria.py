@@ -618,9 +618,21 @@ def blocks_to_diff(text, files):
 
 
 def need_entry(e, need):
-    """A NEED of the model becomes an open entry of high priority, once for each entry. -> its id, or None."""
+    """A NEED of the model becomes an open entry of high priority, once for each entry. -> its id, None when it is open
+    already, or the reason when need:MX was discarded (M1174, 2026-11-17: need:M1134 came and went out 3 times)."""
     chave = "need:M%03d" % e["id"]
-    with open(md + ".lock", "w") as lock:
+    for p in arquiva_melhorias.caminhos(md):
+        t = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+        i = t.find("  - chave: %s\n" % chave)
+        if i >= 0:
+            head = t[t.rfind("\n- **M", 0, i) + 1:].split("\n", 1)[0]
+            return re.sub(r"^- \*\*M\d+\*\*, ", "", head)[:200]
+    # the files that the NEED names, else the two files of the models (M1167 needed lib/jogar.sh)
+    arq = ", ".join(valid_files(re.sub(r"[`'\"()]", " ", need))) or "aplica_melhoria.py, oc.py"
+    # the ID lock of melhorias.adiciona, also in a worker (md is the list of the main tree)
+    os.makedirs(os.path.join(os.path.dirname(md), "testes"), exist_ok=True)
+    with open(os.path.join(os.path.dirname(md), "testes", ".melhorias-id.lock"), "w") as idl, open(md + ".lock", "w") as lock:
+        fcntl.flock(idl, fcntl.LOCK_EX)
         fcntl.flock(lock, fcntl.LOCK_EX)
         t = open(md, encoding="utf-8").read()
         if chave in t:
@@ -630,11 +642,11 @@ def need_entry(e, need):
         n = max(ids or [0]) + 1
         t = t.rstrip("\n") + "\n" + (
             "- **M%03d**, aberta: Ampliar o pipeline para que a M%03d possa ser feita: %s\n  - data: %s\n"
-            "  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M%03d)\n  - arquivo: aplica_melhoria.py, oc.py\n"
+            "  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M%03d)\n  - arquivo: %s\n"
             "  - evidencia: o modelo da M%03d respondeu NEED: %s\n  - mudanca: dar ao aplica_melhoria.py (ou a outra "
             "etapa) o que falta, e reabrir a M%03d depois\n  - origem: pipeline (linha NEED do modelo)\n"
             "  - chave: %s\n  - prioridade: 9\n  - categoria: Script\n" % (
-                n, e["id"], need[:150], time.strftime("%Y-%m-%d"), e["id"], e["id"], need, e["id"], chave))
+                n, e["id"], need[:150], time.strftime("%Y-%m-%d"), e["id"], arq, e["id"], need, e["id"], chave))
         open(md, "w", encoding="utf-8").write(t)
     return n
 
@@ -973,6 +985,10 @@ def main():
     except Need as ex:   # the entry stays open, and a new entry of high priority asks for what the model lacks
         desfaz()
         n = need_entry(e, str(ex))
+        if isinstance(n, str):   # need:MX went out: MX waits for Fernando (para_decidir reads "decisao:")
+            save(e["id"], None, "%d (a ultima: decisao: a need:M%03d saiu, %s)" % (tries + 1, e["id"], n), e["ideia"])
+            print("aplica_melhoria: M%03d: vai para decidir, a need:M%03d saiu: %s" % (e["id"], e["id"], n))
+            return
         save(e["id"], None, "%d (a ultima: o modelo precisa de: %s%s)" % (tries + 1, str(ex)[:120],
                                                                        ", M%d aberta" % n if n else ""), e["ideia"])
         print("aplica_melhoria: M%03d: fica aberta, o pipeline precisa de: %s%s" % (e["id"], ex, " (M%d)" % n if n else ""))

@@ -473,12 +473,20 @@ cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
 {   for i in 1 2; do SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 900; done
     grep -c 'need:M900' "$OUT/nd/MELHORIAS.md"; grep -E '^- \*\*M9|prioridade' "$OUT/nd/MELHORIAS.md"
     grep -E '^- \*\*M9' "$OUT/nd/MELHORIAS-DECIDIR.md"   # 2 tries: M900 waits for Fernando (para_decidir)
+    # M1174: a need:M902 that went out sends M902 to decidir, and no need:M902 comes again
+    printf '%s\n' "# MELHORIAS" "- **M902**, aberta: outra ideia" "  - arquivo: plan.py" "  - mudanca: x" > "$OUT/nd/MELHORIAS.md"
+    printf '%s\n' "- **M950**, descartada (pelo pipeline, vaga): Ampliar" "  - chave: need:M902" > "$OUT/nd/MELHORIAS-DESCARTADAS.md"
+    printf 'NEED: `lib/jogar.sh` a probe\n' > "$OUT/nd/resposta.txt"
+    SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 902
+    grep -c 'need:M902' "$OUT/nd/MELHORIAS.md"; grep -E '^- \*\*M902' "$OUT/nd/MELHORIAS-DECIDIR.md"
     python3 -I "$HERE/porta_probes.py" --self-test | tail -1; } > "$OUT/aplica-need.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/nd/wt"
 printf '%s\n' "aplica_melhoria: M900: fica aberta, o pipeline precisa de: $nd_need (M901)" \
     "aplica_melhoria: M900: fica aberta, o pipeline precisa de: $nd_need" "1" \
     "- **M901**, aberta: Ampliar o pipeline para que a M900 possa ser feita: ${nd_need:0:150}" \
-    "  - prioridade: 9" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
+    "  - prioridade: 9" "- **M900**, aberta: decidir (2 tentativas): a ideia de teste" \
+    "aplica_melhoria: M902: vai para decidir, a need:M902 saiu: descartada (pelo pipeline, vaga): Ampliar" "0" \
+    "- **M902**, aberta: decidir (pede uma decisao): outra ideia" "porta_probes self-test: ok aplica: True, entrada do conflito: True, uma vez so: True" > "$OUT/aplica-need.esperado"
 compara aplica-need "$OUT/aplica-need.txt" "$OUT/aplica-need.esperado" || falhas=$((falhas + 1))
 # M1041 (2026-11-15): um DONE do modelo descarta a entrada com o lugar do codigo que ja faz o que ela pede
 casos=$((casos + 1))
