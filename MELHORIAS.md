@@ -488,25 +488,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
-- **M712**, aberta: O pipeline deve detectar timeouts consecutivos de geradores (quatro chamadas de 900 s) e parar ou reduzir o limite da etapa 7, em vez de gastar ~1 h com prompts quase idênticos que não produzem patch.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_213025 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas/2026-11-10_213025/relatorio.md:32
-  - mudanca: Em gen_patch.py, contar timeouts consecutivos da etapa 7 e, após dois timeouts com o mesmo plano, abortar os geradores restantes ou encurtar o limite (SNX_GERADOR_LIMITE) e pedir um plano revisto.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:o pipeline deve detectar timeouts consecutivos de geradores (quatro ch
-  - categoria: Script
-- **M713**, aberta: Não aumentar o nível dos geradores quando a rodada termina porque o plano revisto ainda tem problemas na checagem, pois o aumento de nível não corrige falhas do plano.
-  - data: 2026-11-11
-  - rodada: 2026-11-10_233949 (macos)
-  - arquivo: etapas/auto.sh (antes: decidir.py)
-  - evidencia: rodadas/2026-11-10_233949/relatorio.md:21
-  - mudanca: Ao definir a próxima rodada, detectar que a parada ocorreu por problema de checagem no plano (4/4b/4c) sem execução de geradores e manter o mesmo nível. Só incrementar o nível quando a tentativa anterior tiver executado geradores e falhado por falta de correção da falha no jogo.
-  - origem: modelo kilo-free/kilo-auto/free
-  - chave: modelo:não aumentar o nível dos geradores quando a rodada termina porque o pl
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1427` reseta o nível em vez de mantê-lo. Isso não é o defeito que o outro revisor descreveu. - **Alegação do outro revisor:** não procede. O bloco "4r" não incrementa `falhas`. O incremento só acontece em `etapas/auto.sh:1427`, e a mudança já o bloqueia quando `plano-checage)
 - **M714**, aberta: Limitar o tamanho da hipótese enviada ao planejador, rejeitando planos cuja hipótese exceda um número razoável de caracteres (por exemplo 500) e solicitando re‑prompt.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
@@ -3507,15 +3488,15 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
-- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
-  - data: 2026-11-17
-  - rodada: 2026-11-17_140030 (macos)
-  - arquivo: referencia.py
-  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
-  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa
-  - origem: Fernando (2026-11-17)
-  - chave: referencia:cor-e-brilho-por-captura
+- **M712**, aberta: O pipeline deve detectar timeouts consecutivos de geradores (quatro chamadas de 900 s) e parar ou reduzir o limite da etapa 7, em vez de gastar ~1 h com prompts quase idênticos que não produzem patch.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_213025 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-10_213025/relatorio.md:32
+  - mudanca: Em gen_patch.py, contar timeouts consecutivos da etapa 7 e, após dois timeouts com o mesmo plano, abortar os geradores restantes ou encurtar o limite (SNX_GERADOR_LIMITE) e pedir um plano revisto.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o pipeline deve detectar timeouts consecutivos de geradores (quatro ch
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `referencia.py:395-398` adds the saturation facts last, and `plan.py:836` cuts the facts to 600 characters, so the planner never sees them. `referencia.py:406-408` also words a saturation failure as a brightness failure. I did not run the code. This comes from reading the files. - **Truncat)
-  - decisao: Aumentar o limite de corte em plan.py para que os fatos de saturação não sejam truncados, garantindo que o planejador receba todas as informações.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `referencia.py` line 31 – the change only adds `import colorsys`, and nothing uses it. The file has no saturation, hue or HSV code, and no `image differs` rule based on them. It stores no brightness or saturation facts and adds no `--self-test` case. The entry's behavior is not implemented,)
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: gen_patch.py:49 hashes `plano.json` at start-up, but gen_patch.py:146 rewrites that file later in the same run. The hash can therefore change between generators, so two timeouts in a row can go uncounted. This happens only when the critics are on. - **Cause:** the first generator that reads)
+  - decisao: Implementar contador externo de timeouts em gen_patch.py, gravando número em variável ou arquivo, abortando após dois consecutivos; baixo risco, custo de implementação pequeno.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `gen_patch.py:119-126`. A hard-coded 60 s limit replaces the real limit, and the `abort_generators` flag that the change writes is never read. - **60 s limit.** After two timeouts with the same plan, line 119 sets `new_limit = 60` and line 124 calls `signal.alarm(60)`. That alarm covers all)

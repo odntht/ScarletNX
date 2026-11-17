@@ -3548,3 +3548,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1134
   - prioridade: alta
   - categoria: Script
+- **M1166**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia, antes: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia): Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: plan.py, referencia.py (antes: referencia.py)
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `referencia.py:395-398` adds the saturation facts last, and `plan.py:836` cuts the facts to 600 characters, so the planner never sees them. `referencia.py:406-408` also words a saturation failure as a brightness failure. I did not run the code. This comes from reading the files. - **Truncat)
+  - decisao antes: Aumentar o limite de corte em plan.py para que os fatos de saturação não sejam truncados, garantindo que o planejador receba todas as informações.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
+  - decisao: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))

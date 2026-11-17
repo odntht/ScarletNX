@@ -4931,3 +4931,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M914:noite.sh header comment
   - categoria: Script
+- **M713**, feita (commit 89f0772, pelo pipeline): Não aumentar o nível dos geradores quando a rodada termina porque o plano revisto ainda tem problemas na checagem, pois o aumento de nível não corrige falhas do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_233949 (macos)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas/2026-11-10_233949/relatorio.md:21
+  - mudanca: Ao definir a próxima rodada, detectar que a parada ocorreu por problema de checagem no plano (4/4b/4c) sem execução de geradores e manter o mesmo nível. Só incrementar o nível quando a tentativa anterior tiver executado geradores e falhado por falta de correção da falha no jogo.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:não aumentar o nível dos geradores quando a rodada termina porque o pl
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1470` baixa `falhas` em 1, e `etapas/auto.sh:557` também lê `falhas`. Isso desliga uma rodada de feature que antes disparava. - **O que a mudança faz:** ela mantém o nível baixando `falhas` em 1 quando existe `plano-checagem.txt`. Isso desfaz o `+1` da linha 1438, então `fal)
+  - decisao: Adicionar verificação explícita de `plano-checagem.txt` antes de decrementar `falhas`, garantindo que o nível só aumente quando o plano foi executado corretamente.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1438` lê o arquivo errado e testa uma condição que quase sempre é verdadeira. Por isso o `falhas` quase nunca sobe, e o nível dos geradores trava mesmo quando eles rodaram e falharam. O outro revisor apontou a linha `NIVEL=$((falhas % 3 + 1))` (`auto.sh:218`). Essa linha est)
