@@ -3785,3 +3785,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:verificar se o arquivo game.log usado na etapa N foi modificado após o
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `base_main.sh:38` (`[ $# -ge 2 ] && verifica_log_inicio "$1" "$2"`). The check never runs in the real pipeline, so it does nothing for the entry. - **How the scripts use `base_main.sh`:** `testar-prs.sh:27`, `testar-simulador.sh:56` and `testar-issues.sh:14` load it with `. "$HERE/base_main)
+- **M735**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks to filter by the places listed in the plan, but the plan is the model's answer to this prompt, so those places do not exist when the prompt is built. The only filter that could run earl): Filtrar os arquivos enviados ao planejador para incluir apenas os que contêm os lugares (linhas) listados no plano, reduzindo drasticamente o tamanho do prompt e o consumo de tokens.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_012754 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_012754/relatorio.md:10
+  - mudanca: Alterar plan.py para, antes de montar o prompt, mapear cada lugar do plano (arquivo + linha) e reunir apenas os arquivos que contêm esses trechos. Excluir os arquivos genéricos (cpu, filesystem, etc.) que não aparecem nos lugares. O prompt resultante deve ser registrado e seu número de tokens calculado; se ainda exceder o limite, dividir ou truncar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar os arquivos enviados ao planejador para incluir apenas os que 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:286-289` drops places the planner needs, and it drops them without checking whether they are relevant. - **What the filter does:** The block removes every place whose path contains `cpu` or `filesystem`. It does this even though the loop at `plan.py:261-279` put those places there)
