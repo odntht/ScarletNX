@@ -4973,3 +4973,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o teste novo não compila, capturar e anexar o log de erro de co
   - categoria: Script
   - decisao: Atualizar patch-teste.sh para ler teste‑novo‑build.txt e inserir seu conteúdo no relatório; esforço moderado, risco baixo de quebrar fluxo.
+- **M734**, feita (commit d58fe19, pelo pipeline): Adicionar um aviso de limite de tamanho de prompt antes de enviar ao planejador quando o número total de tokens ultrapassar um limiar (ex.: 24000 tokens).
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:9
+  - mudanca: Antes de montar o prompt para o modelo, calcular o total estimado de tokens; se exceder 24000, registrar no log um aviso "Prompt muito grande, pode causar lentidão" e truncar ou resumir arquivos menos relevantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um aviso de limite de tamanho de prompt antes de enviar ao p
+  - categoria: Script

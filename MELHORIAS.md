@@ -497,16 +497,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
   - categoria: Script
-- **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_003540 (macos)
-  - arquivo: etapas/auto.sh (antes: plan.py)
-  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:24
-  - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:1204 (loop at 1179-1225). The re-check inside the new retry loop does `problems = []` and then rebuilds only part of the first check. A retry plan can pass with no problems while it breaks rules the original check enforces. The first check runs at plan.py:966-1098. The loop leaves o)
 - **M727**, aberta: Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -543,15 +533,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
   - categoria: Script
-- **M734**, aberta: Adicionar um aviso de limite de tamanho de prompt antes de enviar ao planejador quando o número total de tokens ultrapassar um limiar (ex.: 24000 tokens).
-  - data: 2026-11-11
-  - rodada: 2026-11-11_010314 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:9
-  - mudanca: Antes de montar o prompt para o modelo, calcular o total estimado de tokens; se exceder 24000, registrar no log um aviso "Prompt muito grande, pode causar lentidão" e truncar ou resumir arquivos menos relevantes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar um aviso de limite de tamanho de prompt antes de enviar ao p
-  - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: unexpected indent (plan.py, line 1005))
 - **M735**, aberta: Filtrar os arquivos enviados ao planejador para incluir apenas os que contêm os lugares (linhas) listados no plano, reduzindo drasticamente o tamanho do prompt e o consumo de tokens.
   - data: 2026-11-11
   - rodada: 2026-11-11_012754 (macos)
@@ -579,6 +561,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se, após a revisão do plano (etapa Nc), ainda persistirem problemas de
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py` lines 176-191. The new check reads `run/checagem-plano.txt`, and no script writes that file. - I searched every `*.py` file for `checagem-plano`. The only matches are the new lines in `validate_step.py`. `etapas/auto.sh` never writes it either. - `residual_path` never exi)
 - **M738**, aberta: Cachear o conjunto de arquivos enviados ao planejador entre chamadas consecutivas para evitar re‑envio duplicado do mesmo conteúdo.
   - data: 2026-11-11
   - rodada: 2026-11-11_014004 (macos)
@@ -3360,3 +3343,18 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
+- **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:24
+  - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:816-818 (new loop) and plan.py:1221-1222. A new 4c revision run with `SNX_REVISAO=checagem-plano.txt` removes `plano-4c-objecoes.md`. The 4v2 reviewer (validate_step.py:169) and the generators (gen_patch.py:372) then lose how the revised plan answered the 4v objections. This)
+  - decisao antes: Executar revisão manual em sessão Claude Code, inserindo respostas às objeções antes de avançar; baixo custo, risco mínimo de perda de contexto.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
+  - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
