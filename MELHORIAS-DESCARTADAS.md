@@ -3693,3 +3693,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e
   - decisao: Implementar loop que, após a geração, verifica `plano.json`; se falhar, refina prompt e gera novo plano até passar, custo moderado, risco médio.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 831 — the new plan from 4v3 skips the check of plan problems that the 4c plan goes through at lines 807–815. - **Older behavior:** the comment at lines 807–808 says step 7 runs only with a revised plan that has 0 check problems. The 4c plan is tested at line 809. If `p)
+- **M1172**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry names no consumer, and nothing in these two files shows how `plan.py` would send only the changed files. A session in `ask_claude` would not reach the free online and local models that `em_c): Ampliar o pipeline para que a M725 possa ser feita: a model call that keeps state between calls (prompt caching or a session in `oc.chat` and `oc.em_cascata`), so that `plan.py` can send only the change
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M725)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M725 respondeu NEED: a model call that keeps state between calls (prompt caching or a session in `oc.chat` and `oc.em_cascata`), so that `plan.py` can send only the changed files and not the full text. Each call is stateless now, so a hash cache in `plan.py` alone cannot cut tokens. An earlier try added such a cache and nothing used it.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M725 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M725
+  - prioridade: alta
+  - categoria: Script

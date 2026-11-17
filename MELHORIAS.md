@@ -506,25 +506,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
   - categoria: Script
-- **M724**, aberta: Executar o analista com múltiplos modelos e combinar seus resultados em vez de usar apenas um modelo, aumentando a robustez da classificação.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_005037 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:7 | rodadas/2026-11-16_055334/relatorio.md:10
-  - mudanca: Alterar o código do analista para lançar paralelamente três modelos diferentes, coletar suas predições e usar votação majoritária ou consenso; se houver discordância, registrar todas as classificações e prosseguir com a mais confiável.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:executar o analista com múltiplos modelos e combinar seus resultados e
-  - categoria: Script
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `classify.py` line 433 uses `s` in `round(s, 1)`, but the new vote path never sets `s`. The other reviewer's defect is real. - **Where `s` is set:** at lines 391, 395 and 400, `s` is assigned only in the fallback branch, which runs when `answers` is empty. The vote loop at about line 380 di)
-- **M725**, aberta: Cachear o conteúdo dos arquivos enviados ao planejador; quando o conjunto de arquivos não mudou entre chamadas, reutilizar o cache em vez de reenviar todo o texto, reduzindo o uso de tokens e o tempo de preparação.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_005037 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:10
-  - mudanca: Adicionar em plan.py um dicionário de cache que armazena hashes dos arquivos enviados; antes de cada chamada ao modelo, comparar hashes e enviar apenas arquivos que mudaram ou indicar que o resto está inalterado, reutilizando prompts menores.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador; quando o conju
-  - categoria: Script
 - **M726**, aberta: Chamar o planejador novamente apenas se a investigação ou a medição produziram novos fatos; caso contrário, encerrar a rodada ou pular etapas que dependem de novos dados.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -3416,3 +3397,25 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
+- **M724**, aberta: Executar o analista com múltiplos modelos e combinar seus resultados em vez de usar apenas um modelo, aumentando a robustez da classificação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:7 | rodadas/2026-11-16_055334/relatorio.md:10
+  - mudanca: Alterar o código do analista para lançar paralelamente três modelos diferentes, coletar suas predições e usar votação majoritária ou consenso; se houver discordância, registrar todas as classificações e prosseguir com a mais confiável.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar o analista com múltiplos modelos e combinar seus resultados e
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: classify.py, line ≈ 317 – the new `vote` function launches up to three models in parallel with `ThreadPoolExecutor`. Running three large models simultaneously can exceed the pipeline’s memory budget and the 300‑second (or similar) time limit for a step, causing the step to be aborted or tim)
+  - decisao: Utilizar modelos leves para votação inicial e só invocar o modelo grande nos casos de discordância; custo: complexidade extra e possível perda de precisão.
+- **M725**, aberta: Cachear o conteúdo dos arquivos enviados ao planejador; quando o conjunto de arquivos não mudou entre chamadas, reutilizar o cache em vez de reenviar todo o texto, reduzindo o uso de tokens e o tempo de preparação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:10
+  - mudanca: Adicionar em plan.py um dicionário de cache que armazena hashes dos arquivos enviados; antes de cada chamada ao modelo, comparar hashes e enviar apenas arquivos que mudaram ou indicar que o resto está inalterado, reutilizando prompts menores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador; quando o conju
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a model call that keeps state between calls (prompt caching or a session in `oc.chat` and `oc.em_cascata`), so that `pla, M1172 aberta)
+  - decisao: Implementar cache local de hashes e, antes de cada chamada, enviar apenas arquivos cujos hashes mudaram; custo de desenvolvimento moderado, risco baixo.
