@@ -3245,20 +3245,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
-- **M1061**, aberta: O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
-  - data: 2026-11-14
-  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
-  - arquivo: lib/historico.sh
-  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
-  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
-  - origem: Claude Code (amarillo)
-  - chave: abi:ios:pack-nao-enviado
-  - prioridade: alta
-  - categoria: SW2
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, codigo_ios_abi: gravar um pushed-from.txt so depois que o push-game-ios.sh deu certo, e mandar o codigo de novo quando ele falta ou tem outro ABI. Hoje o built-from.txt sai na recompilacao, e um push que falhou nao se repete
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já com
 - **M1125**, aberta: a documentacao ficou desatualizada: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not d
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, depois da M541)
@@ -3509,3 +3495,30 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:trim:7c3186dd1
   - prioridade: alta
   - categoria: SW2
+- **M1155**, aberta: Adicionar validação do plano que verifica se todas as instruções LOG_LIMIT exigidas pelos objetivos (ex.: registro de motivos de rejeição no caminho de render‑target) estão presentes, abortando a geração de patches e solicitando um novo plano quando faltarem passos críticos.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_132157 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-17_132157/relatorio.md:12
+  - mudanca: Na função que realiza a checagem do plano, incluir análise semântica que procura por chamadas LOG_LIMIT (ou outras marcas definidas) nas funções indicadas pelo plano. Se algum requisito do revisor (ex.: logs em vkr_present_buffer ou vk_rt_for_cpu) estiver ausente, marcar o plano como "problema" e impedir a passagem para a etapa de geração de patches, forçando um re‑planejamento.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação do plano que verifica se todas as instruções log_l
+  - categoria: Script
+- **M1156**, aberta: Registrar, ao montar o prompt para o planejador, o número de tokens de cada arquivo enviado e incluí‑los no relatório, permitindo identificar rapidamente arquivos que inflacionam o prompt e ajustar a seleção de arquivos.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_132157 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-17_132157/relatorio.md:11
+  - mudanca: Antes de concatenar os conteúdos dos arquivos no prompt, usar o tokenizador do modelo para contar tokens de cada arquivo; armazenar esse mapeamento em um dicionário e acrescentar ao relatório uma linha como "tokens por arquivo: args.c=123, renderer.c=456, …". Essa informação ajuda a refinar a lista de arquivos enviados e a evitar ultrapassar limites de tokens.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar, ao montar o prompt para o planejador, o número de tokens de
+  - categoria: Script
+- **M1157**, aberta: a documentacao ficou desatualizada: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1061)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit 8e84959, da M1061
+  - mudanca: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1061:MELHORIAS.md
+  - categoria: Script

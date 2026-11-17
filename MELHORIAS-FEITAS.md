@@ -4897,3 +4897,18 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:adicionar um mecanismo de retries com back‑off exponencial ao copiar a
   - categoria: iOS
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/jogo.sh:114-118`. O laço copia `$RUN/autorun.txt`, e nenhum script grava esse arquivo. Os scripts que gravam um autorun, `lib/jogar.sh:870` e `so-lab/toques-rapidos.sh:21`, escrevem em `$dir/` ou `$O/`, não em `$RUN`. O `devicectl cp` usa o arquivo sem conferir se ele existe, então)
+- **M1061**, feita (commit 8e84959, pelo pipeline): O codigo_ios_abi compara o ABI do pack do Mac com o do app, e nao o do codigo que esta no iPhone, entao um pack novo que nao chegou ao iPhone pula o envio.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: lib/historico.sh
+  - evidencia: a passada recompilou o pack do ABI 19 (packs-ios/title-id-C, built-from da wt-test-ios-switch2), e o push-game-ios.sh falhou (rodadas-ios-switch2/base-instalada.txt: 'nao foi recompilado ou enviado para o ABI 19'). O iPhone ficou com o codigo do ABI 17. Na passada seguinte, abi_pack = abi_app = 19, a funcao volta 0 e nao envia, e o pre-voo para de novo com 'The recompiled code is from another ScarletNX version'.
+  - mudanca: gravar no pack, depois de um push que deu certo, o commit que foi para o iPhone (por exemplo pushed-from.txt, ao lado do built-from.txt), e comparar o ABI desse commit com o do app. Sem pushed-from.txt, ou com outro ABI, enviar de novo (recompilar so se o built-from tambem for de outro ABI). Um caso no testa-pipeline.sh: pack novo sem pushed-from.txt chama o push-game-ios.sh.
+  - origem: Claude Code (amarillo)
+  - chave: abi:ios:pack-nao-enviado
+  - prioridade: alta
+  - categoria: SW2
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, codigo_ios_abi: gravar um pushed-from.txt so depois que o push-game-ios.sh deu certo, e mandar o codigo de novo quando ele falta ou tem outro ABI. Hoje o built-from.txt sai na recompilacao, e um push que falhou nao se repete
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já com
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:632` lê `pushed-from.txt`, mas nenhum script escreve esse arquivo. O outro revisor está certo. - Um grep por `pushed-from` no repositório só acha a leitura em `lib/historico.sh:630` e `:632`, mais texto em `MELHORIAS.md`. Nenhum `echo` ou `git log` grava o arquivo depois d)

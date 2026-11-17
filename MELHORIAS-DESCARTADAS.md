@@ -3428,3 +3428,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `etapas/auto.sh`, linha 312 (a nova mensagem `rel "PAROU no pre-voo: $conf. ..."`). A mensagem quebra dois leitores que casam com o prefixo `PAROU:`, com dois-pontos logo depois de `PAROU`. O novo texto é `PAROU no pre-voo:`, e nenhum dos dois casa com ele. - **`etapas/issue.sh:80-81`:** o
   - decisao: Alterar auto.sh para usar prefixo "PAROU:" seguido do motivo, por ex. "PAROU: pré‑voo – iPhone não respondeu", risco baixo de quebra de leitores.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:316` blames the pre-flight in the wrong case, so the change misses the entry. The other reviewer's accent claim is wrong, but this is a real defect. **The accent claim is false.** `confere_iphone` (`lib/jogar.sh:716` and `:718`) emits "o iPhone nao respondeu ao devicectl em)
+- **M933**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: o destino `Documents/autorun.txt` é a pasta raiz de dados do app no iOS e sempre existe. A falha do relatorio.md:3 veio , antes: SKIP com a abordagem do Fernando: o `Documents/` já existe no container do app, e o `devicectl` não tem `mkdir` (o MELHORIAS.md:3332 e a revisão anterior ): Verificar e criar o diretório de destino no iPhone antes de enviar autorun.txt, evitando falhas silenciosas quando o caminho não existe.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: lib/jogar.sh, ios_sem_jit_hints.sh (antes: ios_sem_jit.sh)
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Antes da chamada que usa devicectl para copiar autorun.txt, executar um comando remoto que cria o diretório destino (por exemplo, "devicectl mkdir -p /path/to/target") e confirmar seu sucesso; caso falhe, registrar e abortar a etapa.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:verificar e criar o diretório de destino no iphone antes de enviar aut
+  - categoria: iOS
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a way to create a directory in the iPhone app container that a file of this folder shows. `devicectl` has no mkdir comma, M1137 aberta)
+  - decisao antes: Adicionar código no runtime para criar o diretório alvo na inicialização, garantindo existência antes de copiar autorun.txt; baixo custo e risco.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o `Documents/` já existe no container do app, e o `devicectl` não tem `mkdir` (o MELHORIAS.md:3332 e a revisão anterior )
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: o `Documents/` já existe no container do app, e o `devicectl` não tem `mkdir` (o MELHORIAS.md:3332 e a revisão anterior 
+  - decisao: Executar manualmente em sessão Claude Code um script que usa `devicectl` para empurrar `autorun.txt` diretamente ao `Documents/` existente; baixo risco.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o destino `Documents/autorun.txt` é a pasta raiz de dados do app no iOS e sempre existe. A falha do relatorio.md:3 veio )
