@@ -284,8 +284,7 @@ etapa_teoria() {
     gid=$(game_id "$2") || { erro "Jogo desconhecido: $2"; return 1; }
     eval "$(python3 -I "$HERE/teorias.py" le "$nome")" || return 1
     case $TARGET in ios | macos) ;; *) erro "Teoria: so iPhone ou macOS, nao $TARGET."; return 1 ;; esac
-    # o Switch 2 (2026-11-06): so no Mac, com a base, o home e a trava dele (SNX_SW2=1 do testar-teorias.sh, lib/config.sh)
-    is_sw2 "$gid" && [ "$TARGET" != macos ] && { erro "Teoria: o Switch 2 roda so no Mac."; return 1; }
+    # o Switch 2 (2026-11-16): no Mac e no iPhone, com a base, o home e a trava dele (SNX_SW2=1 do testar-teorias.sh, lib/config.sh)
     is_sw2 "$gid" && [ "${SNX_SW2:-0}" != 1 ] && { erro "Teoria: um jogo de Switch 2 pede SNX_SW2=1 (rode pelo testar-teorias.sh)."; return 1; }
     if [ "$TEO_TIPO" = runtime ] && [ "$TARGET" = ios ]; then
         # the iPhone (2026-11-06): base, settings and patch:. No env: (the app has no environment of its own) and no

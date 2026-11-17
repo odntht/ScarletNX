@@ -24,7 +24,10 @@ alvo_ini=$alvo velho_ini=$velho jogo_ini=$jogo
 define_alvo() {   # the script, the lock and the variables of the pass for the target $1
     vars=(SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1)
     case $1 in
-    macos) script=testar-macos.sh lk=lock ;;
+    # a game of Switch 2 on the Mac (2026-11-16, menu option 4): testar-macos.sh takes .lock-sw2 for it, so the stale
+    # lock check of the loop must look at that lock
+    macos) script=testar-macos.sh lk=lock
+       case $( . "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1; game_id "${jogo:-}" 2>/dev/null) in 04*) lk=lock-sw2 ;; esac ;;
     simulador) script=testar-simulador.sh lk=lock-sim ;;
     *) script=testar-iphone.sh lk=lock-ios vars+=(SNX_IOS_SEM_SENHA=1)
        [ -n "$velho" ] && vars+=(SNX_IOS_SEM_JIT=1) ;;

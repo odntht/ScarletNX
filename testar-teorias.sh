@@ -16,9 +16,10 @@ id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO"; exit 2; }
 export TARGET
 # um jogo de Switch 2 (2026-11-06): a base wt-switch2, o home-sw2 e a trava .lock-sw2, como a opcao 4 com um jogo de Switch 2 (lib/config.sh)
 trava=$TARGET
+# 2026-11-16: o Switch 2 tambem no iPhone, com a .lock-ios (o iPhone e um so) e a base wt-switch2-ios (lib/config.sh)
 if is_sw2 "$id"; then
-    [ "$TARGET" = macos ] || { echo "O Switch 2 roda so no Mac"; exit 2; }
-    export SNX_SW2=1; trava=sw2
+    export SNX_SW2=1
+    [ "$TARGET" = macos ] && trava=sw2
 fi
 caffeinate -dimsu -w $$ &
 . "$HERE/lib/trava.sh"
@@ -35,7 +36,8 @@ echo "teoria $TEORIA: $TARGET, $id" | tee "$res/passada.log"
 . "$HERE/base_main.sh"
 . "$HERE/lib/parar.sh"
 parar_vigia corrida="no fim da corrida"
-if [ "${SNX_SW2:-0}" = 1 ]; then atualiza_sw2 "$res/passada.log" || exit 1   # a wt-switch2 segue a branch sw2
+if [ "${SNX_SW2:-0}" = 1 ] && [ "$TARGET" = ios ]; then atualiza_sw2_ios "$res/passada.log" || exit 1   # a wt-switch2-ios segue a apple
+elif [ "${SNX_SW2:-0}" = 1 ]; then atualiza_sw2 "$res/passada.log" || exit 1   # a wt-switch2 segue a apple
 else atualiza_main "$res/passada.log" || exit 1
     # macOS de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)
     [ "$TARGET" = macos ] && { atualiza_macos "$res/passada.log" || exit 1; }
