@@ -538,7 +538,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_002424 (macos)
   - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8 | rodadas-switch2/2026-11-17_140030/relatorio.md:13
   - mudanca: Modificar plan.py para, após receber a lista de lugares do plano, extrair apenas os arquivos que contêm esses locais (usando os caminhos dos lugares) e montar o prompt somente com essas fontes; atualizar também a lógica de recarregar arquivos quando o plano for revisto para reutilizar o subconjunto já enviado.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir drasticamente o número de arquivos enviados ao planejador, env
@@ -3276,6 +3276,7 @@ sai na proxima vez que ele marca uma.
   - chave: need:M1002
   - prioridade: alta
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `aplica_melhoria.py:665` now accepts a probe that the scripts which apply probes reject. Those scripts run `git apply` without `--recount`, so the probe passes `checks()` and then fails in the measure step. **Where the probe goes after the check:** 1. `lib/config.sh:124` sets `PROBES_BASE=$)
 - **M1133**, aberta: Ampliar o pipeline para que a M284 possa ser feita: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limit
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M284)
@@ -3521,4 +3522,31 @@ sai na proxima vez que ele marca uma.
   - mudanca: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M1061:MELHORIAS.md
+  - categoria: Script
+- **M1158**, aberta: Abortar a rodada imediatamente se a medição não gerar valores, evitando etapas subsequentes inúteis.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/relatorio.md:18
+  - mudanca: Adicionar, logo após a etapa 6, uma verificação da existência de "values.txt". Se o arquivo estiver ausente, registrar uma mensagem PAROU indicando "medição sem valores" e encerrar a rodada, pulando as etapas de investigação, planejamento, geração de patches e teste.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente se a medição não gerar valores, evitand
+  - categoria: Script
+- **M1159**, aberta: Quando o revisor de patches (7v) não devolve resposta, tratá‑lo como rejeição automática e continuar com o próximo patch.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/relatorio.md:29
+  - mudanca: Implementar timeout no processo de revisão; se nenhum revisor responder dentro do limite configurável, marcar o patch como REJEITADO e registrar a razão no relatório, permitindo que o orquestrador siga para o próximo patch ou encerre a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o revisor de patches (Nv) não devolve resposta, tratá‑lo como r
+  - categoria: Script
+- **M1160**, aberta: Saltar a fase de geração de patches quando o plano retornado é meramente diagnóstico e não altera fluxo de controle.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/relatorio.md:30
+  - mudanca: Adicionar na decisão da rodada uma detecção de planos diagnósticos (por exemplo, mudanças apenas de LOG_LIMIT ou comentários). Se o plano for identificado como diagnóstico, registrar no relatório que a geração de patches foi omitida e encerrar a rodada ou avançar diretamente para revisão de plano, economizando tempo de geração e teste.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:saltar a fase de geração de patches quando o plano retornado é meramen
   - categoria: Script
