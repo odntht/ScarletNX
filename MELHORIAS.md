@@ -3322,3 +3322,15 @@ sai na proxima vez que ele marca uma.
   - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
   - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:820-822` (e igual em `etapas/auto.sh:870-872`): o loop novo apaga a resposta do 4c à objeção do 4v, e o 4v2 depende dela. - O loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. - Em `plan.py:812`, `OBJ4V` só é preenchido quando o nome do arquivo começa com `)
+- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py, testa-pipeline.sh, plan.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
+  - decisao: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
+  - prioridade: alta
