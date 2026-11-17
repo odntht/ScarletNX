@@ -3775,3 +3775,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:registrar detalhes completos da falha da medição (stderr, código de er
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/medir.sh:217` calls `jogar_com_toches`, which no script defines. The function is `jogar_com_toques` (`lib/jogar.sh:785`). On an iOS target the step fails with "command not found", and the measurement never runs. The self-test did not catch it. The stub in `testa-pipeline.sh:1234` de)
+- **M730**, descartada (pelo pipeline, o codigo ja faz o que ela pede: lib/jogar.sh:320, `: > "$DATA/state/recompiled/$gid/$gid.log" 2>/dev/null || :`): Verificar se o arquivo game.log usado na etapa 1 foi modificado após o início da rodada; se não, aguardar um novo log ou abortar a rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: lib/jogar.sh (antes: base_main.sh)
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:3
+  - mudanca: No início de base_main.sh (ou função que inicia a run), obter a timestamp de modificação do game.log e compará‑la com o horário de início da rodada (registrado no relatório). Se a data for anterior ou muito antiga, reiniciar a execução do jogo ou emitir PAROU com mensagem indicando "log antigo". Isso evita analisar logs de execuções anteriores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:verificar se o arquivo game.log usado na etapa N foi modificado após o
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `base_main.sh:38` (`[ $# -ge 2 ] && verifica_log_inicio "$1" "$2"`). The check never runs in the real pipeline, so it does nothing for the entry. - **How the scripts use `base_main.sh`:** `testar-prs.sh:27`, `testar-simulador.sh:56` and `testar-issues.sh:14` load it with `. "$HERE/base_main)
