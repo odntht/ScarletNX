@@ -1,10 +1,10 @@
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index 3601276c6..fddd65460 100644
+index a3857f413..bda7bdaea 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -633,6 +633,46 @@ void snx_save_before_exit(void) {
- 
+@@ -687,6 +687,46 @@ void snx_save_before_exit(void) {
  static void handover_write(void); /* ExecuteProgram's hand-over, written as the program ends */
+ static void switch_tick(void);    /* a program switch's screen (transition_screen), each pass before the first frame */
  
 +/* LAB PROBE (not a fix, never commit): each second, the failed mmap and mprotect calls that plat_posix.c kept (the
 +   first 64 one by one, then their count), and each change of the largest free run of the address space by more than
@@ -49,7 +49,7 @@ index 3601276c6..fddd65460 100644
  /* this long without a new frame is worth a line and a dump; and without progress on the shader loading screen, a
     line (prepare_wait) */
  #define STALL_NS ((u64)15000000000u)
-@@ -806,6 +846,9 @@ static void frontend_loop(void) {
+@@ -940,6 +980,9 @@ static void frontend_loop(void) {
              gpu_report_stall();
              report_lock_waits();
          }
@@ -58,12 +58,12 @@ index 3601276c6..fddd65460 100644
 +#endif
          /* paced at the display's rate, from a schedule: one far behind (a stop in the debugger) starts again */
          next += period;
-         if (now > next + 100000000u)
+         if (now > next + 100000000u) next = now;
 diff --git a/src/nx/runtime/platform/plat_posix.c b/src/nx/runtime/platform/plat_posix.c
-index 6512dbdf1..6bbeb0012 100644
+index 82c729722..bf57117ea 100644
 --- a/src/nx/runtime/platform/plat_posix.c
 +++ b/src/nx/runtime/platform/plat_posix.c
-@@ -81,6 +81,43 @@
+@@ -85,6 +85,43 @@
  #define MAP_ANONYMOUS MAP_ANON
  #endif
  
