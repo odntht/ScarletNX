@@ -8,6 +8,7 @@
 # the other targets, the night option of the menu (escolhe_loop), the default answers at the top of noite.log, and
 # noites/<data>/RELATORIO.md. SNX_NOITE_INICIO starts the Claude limit of the night (SNX_CLAUDE_MAX, oc.py). Each pass
 # runs from the worktree logcls-noite-ALVO (testar-*.sh, lib/noite-wt.sh). --dry prints the answers and the command only.
+# When an iPhone pre-flight PAROU (devicectl not responding), the loop goes to macos for 30 min before retrying iPhone.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 dry="" args=()
