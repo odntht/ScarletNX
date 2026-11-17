@@ -4963,3 +4963,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: plan.py:1094. The new check requires a step format that nothing tells the planner to write. - **What the check needs:** every step that inserts code must contain `path.c:123` and `name()` or the word "function". - **What the prompt asks for:** `SYSTEM` at plan.py:538 only says "Each step is)
   - decisao: Alterar o prompt do planejador para exigir que cada passo inclua "file", "function" e "line", garantindo que o modelo gere esses campos.
+- **M729**, feita (commit c21379c, pelo pipeline): Quando o teste novo não compila, capturar e anexar o log de erro de compilação ao relatório para diagnóstico.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_004240 (macos)
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: rodadas/2026-11-11_004240/relatorio.md:20
+  - mudanca: Atualizar etapas/patch-teste.sh para, ao detectar falha de compilação, ler o conteúdo do arquivo de log indicado (teste-novo-build.txt) e incluir esse texto completo no relatório da rodada (por exemplo, em uma seção "compilation_error"). Isso permite que analistas vejam o motivo exato da falha sem precisar abrir arquivos externos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, capturar e anexar o log de erro de co
+  - categoria: Script
+  - decisao: Atualizar patch-teste.sh para ler teste‑novo‑build.txt e inserir seu conteúdo no relatório; esforço moderado, risco baixo de quebrar fluxo.

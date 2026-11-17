@@ -515,6 +515,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:chamar o planejador novamente apenas se a investigação ou a medição pr
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:732` skips the 4b planner even when step 6 measured new values. This removes the old behavior of running the planner with those values. The other reviewer's claim is wrong. `isum5` is set at line 685, after the first investigation (step 5) and before the 5b rerun at line 729)
 - **M727**, aberta: Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -2467,16 +2468,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
-- **M729**, aberta: Quando o teste novo não compila, capturar e anexar o log de erro de compilação ao relatório para diagnóstico.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_004240 (macos)
-  - arquivo: etapas/patch-teste.sh
-  - evidencia: rodadas/2026-11-11_004240/relatorio.md:20
-  - mudanca: Atualizar etapas/patch-teste.sh para, ao detectar falha de compilação, ler o conteúdo do arquivo de log indicado (teste-novo-build.txt) e incluir esse texto completo no relatório da rodada (por exemplo, em uma seção "compilation_error"). Isso permite que analistas vejam o motivo exato da falha sem precisar abrir arquivos externos.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando o teste novo não compila, capturar e anexar o log de erro de co
-  - categoria: Script
-  - decisao: Atualizar patch-teste.sh para ler teste‑novo‑build.txt e inserir seu conteúdo no relatório; esforço moderado, risco baixo de quebrar fluxo.
 - **M744**, aberta: O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
