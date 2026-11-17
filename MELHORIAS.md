@@ -3567,3 +3567,12 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
+- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
