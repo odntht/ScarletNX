@@ -3334,3 +3334,12 @@ sai na proxima vez que ele marca uma.
   - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
   - decisao: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
   - prioridade: alta
+- **M1174**, aberta: Parar o ciclo das entradas need: que nascem e sao descartadas: quando a need:MX for descartada, a MX recebe o motivo e sai da fila, e need_entry nao cria outra need:MX
+  - data: 2026-11-17
+  - rodada: nenhuma (?)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: log de melhorias de 2026-11-17, 16:46 a 19:20: need:M1134 nasceu e foi descartada 3 vezes (M1165, M1167, M1168), need:M722 3 vezes (M1169 a M1171) e need:M725 2 vezes (M1172, M1173). 8 tentativas gastas, e M1134, M722 e M725 continuam abertas. Causa no codigo: aplica_melhoria.py need_entry (linha ~612) so procura a chave no MELHORIAS.md (`if chave in t`), nao no MELHORIAS-DESCARTADAS.md, entao a proxima NEED da MX cria uma need:MX nova. need_entry tambem fixa `arquivo: aplica_melhoria.py, oc.py` para toda NEED, e o modelo descarta porque o que falta esta em outro arquivo (M1167: lib/jogar.sh). E ela calcula o ID sob md.lock, sem o ID_LOCK de melhorias.adiciona
+  - mudanca: aplica_melhoria.py need_entry: (1) procurar a chave need:MX tambem em MELHORIAS-DESCARTADAS.md e FEITAS (arquiva_melhorias.caminhos). Se ja foi descartada, nao criar outra: escrever na MX uma linha 'need descartada: <motivo da need>' e marcar a MX com prioridade baixa e um SKIP com decisao, para que ela saia da fila do aplicador ate uma pessoa decidir. (2) Quando a need:MX for descartada, copiar o motivo para a MX do mesmo jeito. (3) Criar a entrada por melhorias.adiciona (ID_LOCK e o mesmo calculo de ID) em vez do texto proprio. (4) O arquivo da need vem dos arquivos que a linha NEED cita, e so cai em aplica_melhoria.py, oc.py quando ela nao cita nenhum. Um caso no testa-pipeline.sh: uma MX com a need:MX ja descartada recebe o motivo e nao gera need nova
+  - origem: Fernando (2026-11-17)
+  - chave: need:ciclo-de-descarte
+  - categoria: Script
