@@ -1073,7 +1073,7 @@ if len(plan.get("hypothesis", "")) > 1200:
     # 2026-11-10 (round 133304, 4r): the hypothesis had 2031 characters and the check failed again. When this is the only
     # problem, ask one more time for a short hypothesis. Only the hypothesis changes
     if len(problems) == 1:
-        user += "\n\nYour hypothesis has %d characters: give it in at most 600 characters, without the steps or the places" % len(plan["hypothesis"])
+        user += "\n\nYour hypothesis has %d characters: give it in at most 500 characters, without the steps or the places" % len(plan["hypothesis"])
         try:
             _again = ask(0)
         except Exception as e:  # no second answer: the plan stays, with the problem
