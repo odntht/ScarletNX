@@ -57,7 +57,7 @@ MAX_LINES = 4000   # of each file that goes to the model
 # the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
 # a port of probes, was discarded because the model saw only this folder)
 TREES = [d for d in (os.path.expanduser("~/snx-lab/" + n) for n in ("wt-switch2", "wt-switch2-ios", "wt-main",
-         "wt-iphone", "wt-macos", "wt-simulador", "iphone")) if os.path.isdir(d)]
+         "wt-iphone", "wt-macos", "wt-simulador", "wt-caminhos", "iphone")) if os.path.isdir(d)]
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
 ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(.*?): (.*)$")
 # M837 (2026-11-11): an entry can make a new probe, probes/<dir>/<name>.patch, which does not exist yet (M824). The
