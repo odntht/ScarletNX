@@ -3765,3 +3765,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:chamar o planejador novamente apenas se a investigação ou a medição pr
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:732` skips the 4b planner even when step 6 measured new values. This removes the old behavior of running the planner with those values. The other reviewer's claim is wrong. `isum5` is set at line 685, after the first investigation (step 5) and before the 5b rerun at line 729)
+- **M733**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada é vaga e entra em conflito com o código existente. `medicao.log` já é a cópia do `game.log`, que `valores_da_medicao` lê, então gravar a saída dos processos nele quebraria essa leitura. O `r): Registrar detalhes completos da falha da medição (stderr, código de erro, motivo) em um log dedicado e incluí‑lo no relatório da rodada para facilitar a depuração.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:14
+  - mudanca: Alterar o script de medição para capturar a saída completa do processo de medição (stdout e stderr), salvar em "medicao.log" e acrescentar ao relatório principal um campo "detalhes_medicao" contendo o conteúdo desse arquivo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhes completos da falha da medição (stderr, código de er
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/medir.sh:217` calls `jogar_com_toches`, which no script defines. The function is `jogar_com_toques` (`lib/jogar.sh:785`). On an iOS target the step fails with "command not found", and the measurement never runs. The self-test did not catch it. The stub in `testa-pipeline.sh:1234` de)

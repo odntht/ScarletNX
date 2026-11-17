@@ -500,12 +500,13 @@ sai na proxima vez que ele marca uma.
 - **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_003540 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh (antes: plan.py)
   - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:24
   - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:1204 (loop at 1179-1225). The re-check inside the new retry loop does `problems = []` and then rebuilds only part of the first check. A retry plan can pass with no problems while it breaks rules the original check enforces. The first check runs at plan.py:966-1098. The loop leaves o)
 - **M727**, aberta: Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -541,15 +542,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
-  - categoria: Script
-- **M733**, aberta: Registrar detalhes completos da falha da medição (stderr, código de erro, motivo) em um log dedicado e incluí‑lo no relatório da rodada para facilitar a depuração.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_010314 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:14
-  - mudanca: Alterar o script de medição para capturar a saída completa do processo de medição (stdout e stderr), salvar em "medicao.log" e acrescentar ao relatório principal um campo "detalhes_medicao" contendo o conteúdo desse arquivo.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:registrar detalhes completos da falha da medição (stderr, código de er
   - categoria: Script
 - **M734**, aberta: Adicionar um aviso de limite de tamanho de prompt antes de enviar ao planejador quando o número total de tokens ultrapassar um limiar (ex.: 24000 tokens).
   - data: 2026-11-11
