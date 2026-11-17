@@ -160,6 +160,10 @@ testador_novo() {
                  else echo "FALHA COM O PATCH: o teste novo falha com o patch (sem o patch: $sem)"; fi ;;
     esac
     fi > "$RUN/teste-novo.txt"
+    # o log de compilacao inteiro vai para o relatorio, na secao compilation_error: sem abrir o teste-novo-build.txt
+    if [ -n "$AUTO" ] && [ -z "$apl" ] && [ "$com" = NAO_COMPILA ]; then
+        { printf '\ncompilation_error (teste-novo-build.txt):\n\n```\n'; cat "$RUN/teste-novo-build.txt"; printf '```\n\n'; } >> "$RUN/relatorio.md"
+    fi
     if [ -z "$apl" ] && grep -q '^FALHA COM O PATCH' "$RUN/teste-novo.txt"; then
         { printf 'A new test, tests/lab_novo.c, checks the mechanism of the plan. It fails with your patch. Its output:\n'
           grep -v '^[[:space:]]*$' "$RUN/teste-novo-ctest.txt" | tail -30
