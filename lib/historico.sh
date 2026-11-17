@@ -624,7 +624,7 @@ guarda_simbolos() {
 # e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt. Um jogo de Switch 2 nao tem NSP em
 # $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
 codigo_ios_abi() {
-    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app
+    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app pushed abi_pushed=
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
     from=$(cat "$pack/built-from.txt" 2>/dev/null)
     # If the pack does not exist or the code object is missing, treat the ABI as unknown
@@ -636,6 +636,11 @@ codigo_ios_abi() {
             sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
     fi
     abi_app=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    # pushed-from.txt: o commit do codigo que o push-game-ios.sh levou ao iPhone (gravado so depois de um push que deu
+    # certo). Sem ele, ou com outro ABI, o codigo e enviado de novo
+    pushed=$(cat "$pack/pushed-from.txt" 2>/dev/null)
+    [ -z "$pushed" ] || abi_pushed=$(git -C "$TESTE" show "$pushed:src/common/cpu/aarch64/cpu.h" 2>/dev/null |
+        sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
 
     # Sempre registrar os ABIs no log, mesmo quando são iguais.
     if [ -z "$abi_pack" ]; then
@@ -646,10 +651,12 @@ codigo_ios_abi() {
         aviso "O código de $g no iPhone é do ABI $abi_pack e o app é do ABI $abi_app: recompilando e enviando (4 a 60 min)."
     fi
 
-    # Se os ABIs coincidem, não é necessário recompilar.
-    [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0
+    # Se o código que está no iPhone é do ABI do app, não é necessário recompilar nem enviar.
+    [ -n "$abi_pushed" ] && [ "$abi_pushed" = "$abi_app" ] && return 0
 
-    if is_sw2 "$g"; then
+    if [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ]; then
+        :   # o pack já é do ABI do app, mas não chegou ao iPhone: só envia
+    elif is_sw2 "$g"; then
         # num subshell: o usa_home_do_jogo muda LAB_HOME e DATA so para esta recompilacao
         ( usa_home_do_jogo "$g"
           HOME=$LAB_HOME nice -n 10 "$TESTE/build/macos/scarletnx" -r --target ios --outdir "$PACKS" -- "$DATA/cache/work/$g" < /dev/null &&
@@ -658,7 +665,8 @@ codigo_ios_abi() {
         SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null
     fi &&
         { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
-          "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null; } ||
+          "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null &&
+              cp "$pack/built-from.txt" "$pack/pushed-from.txt"; } ||
         { erro "O código de $g não foi recompilado ou enviado para o ABI $abi_app."; return 1; }
 }
 instala_base_ios() {
