@@ -23,8 +23,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # desde 2026-11-05 a base e a branch feat/ounce do fuddlesworth (origin, em wt-switch2), mais avancada que a
     # nossa switch2/game-B-boot, que fica guardada. Antes: a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
     # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 120 (Fernando, 2026-11-13; antes 30)
-    # desde 2026-11-06 a wt-switch2 segue a branch apple (base_main.sh, 2026-11-16) (atualiza_sw2 de base_main.sh): a main, a
-    # feat/ounce, a ounce/game-B e as outras branches do Switch 2 juntas
+    # desde 2026-11-16 a wt-switch2 segue a branch apple (atualiza_sw2 de base_main.sh)
     export SRC=$HOME/snx-lab/wt-switch2
     # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
     # gen_patch.py o leem (Fernando, 2026-11-01: "olhar outros projetos no github")
@@ -37,8 +36,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # Switch 2 no iOS (a opcao 6, Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
     # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
     if [ "${TARGET:-ios}" = ios ]; then
-        # desde 2026-11-07 a base do iOS e a wt-switch2-ios, que segue a branch apple (base_main.sh, 2026-11-16)
-        # (atualiza_sw2_ios de base_main.sh): a sw2-macos mais os commits de iOS
+        # a base do iOS e a wt-switch2-ios, que segue a branch apple (atualiza_sw2_ios de base_main.sh, 2026-11-16)
         export SRC=$HOME/snx-lab/wt-switch2-ios
         # its own probes (2026-11-10): the sw2-macos moved to main, and the probes of probes/switch2 followed it
         export PROBES_BASE=$HERE/probes/switch2-ios
@@ -46,9 +44,11 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
         TESTE=$HOME/snx-lab/wt-test-ios-switch2
         ACUM=$HOME/snx-lab/wt-acum-ios-switch2
         STATUS=$HERE/testes/status-ios-switch2.txt
-        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos-ios} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-ios-switch2}
+        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/conductor/workspaces/ScarletNX/raleigh}
     fi
-    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-switch2/aceitos} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/snx-lab/wt-commits-switch2}
+    # 2026-11-16 (Fernando): a main juntou o Switch 1 e o Switch 2, e os patches aceitos do Switch 2 vao para a apple do
+    # raleigh, como os do iPhone e do Mac. As rodadas, as worktrees e as probes do Switch 2 continuam separadas
+    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/conductor/workspaces/ScarletNX/raleigh}
     # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
     # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
     export PROBES_BASE=${PROBES_BASE:-$HERE/probes/switch2}
