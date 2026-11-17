@@ -4912,3 +4912,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) lib/historico.sh, codigo_ios_abi: gravar um pushed-from.txt so depois que o push-game-ios.sh deu certo, e mandar o codigo de novo quando ele falta ou tem outro ABI. Hoje o built-from.txt sai na recompilacao, e um push que falhou nao se repete
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o codigo ja faz o que ela pede: lib/historico.sh:627, `[ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && return 0`. O `codigo_ios_abi` já com
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/historico.sh:632` lê `pushed-from.txt`, mas nenhum script escreve esse arquivo. O outro revisor está certo. - Um grep por `pushed-from` no repositório só acha a leitura em `lib/historico.sh:630` e `:632`, mais texto em `MELHORIAS.md`. Nenhum `echo` ou `git log` grava o arquivo depois d)
+- **M1133**, feita (commit 37a0c20, pelo pipeline): Ampliar o pipeline para que a M284 possa ser feita: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limit
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M284)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M284 respondeu NEED: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limited to the `snx_routes_static` lines, into `probes/_ios-static-routes.patch`. Until that file exists, the apply loop in `ios_sem_jit.sh` must not name it, because `git apply` would fail with `die` on every run without `--keep`.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M284 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M284
+  - prioridade: alta
+  - categoria: Script

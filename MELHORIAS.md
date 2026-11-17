@@ -538,7 +538,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_002424 (macos)
   - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8 | rodadas-switch2/2026-11-17_140030/relatorio.md:13
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8 | rodadas-switch2/2026-11-17_140030/relatorio.md:13 | rodadas-switch2/2026-11-17_160748/relatorio.md:13
   - mudanca: Modificar plan.py para, após receber a lista de lugares do plano, extrair apenas os arquivos que contêm esses locais (usando os caminhos dos lugares) e montar o prompt somente com essas fontes; atualizar também a lógica de recarregar arquivos quando o plano for revisto para reutilizar o subconjunto já enviado.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir drasticamente o número de arquivos enviados ao planejador, env
@@ -1501,7 +1501,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
   - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16
   - mudanca: Inserir no fluxo de decidir.py um teste após a etapa 5 que verifica se o campo "faltam" está vazio. Quando vazio, o orquestrador deve marcar as etapas 6 (medição) e 6b (criação de nova probe) como concluídas sem execução e saltar a chamada subsequente ao plano (etapa 4b), passando direto para a etapa 7 (geração de patches).
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
@@ -3266,16 +3266,6 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M1133**, aberta: Ampliar o pipeline para que a M284 possa ser feita: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limit
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M284)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M284 respondeu NEED: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and `src/nx/CMakeLists.txt`, limited to the `snx_routes_static` lines, into `probes/_ios-static-routes.patch`. Until that file exists, the apply loop in `ios_sem_jit.sh` must not name it, because `git apply` would fail with `die` on every run without `--keep`.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M284 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M284
-  - prioridade: alta
-  - categoria: Script
 - **M1134**, aberta: Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
@@ -3568,3 +3558,12 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:trim:7c3186dd1
   - prioridade: alta
   - categoria: SW2
+- **M1164**, aberta: Incluir no relatório a hipótese completa fornecida pelo planejador, para que seja possível diagnosticar inconsistências entre a hipótese e o plano gerado.
+  - data: 2026-11-17
+  - rodada: 2026-11-17_160748 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-17_160748/relatorio.md:14
+  - mudanca: Modificar plan.py para capturar a string da hipótese enviada ao modelo e escrevê‑la no relatório logo abaixo da linha do plano, usando um rótulo como “hipótese: …”, garantindo que o texto completo seja preservado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
+  - categoria: Script
