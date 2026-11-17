@@ -3641,3 +3641,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M722
   - prioridade: alta
   - categoria: Script
+- **M721**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The cache would save no tokens and would break the plan. Each planner call is a new, stateless chat, so a file left out of the prompt is not in the model's context, and the model can cite only the pla): Cachear o conteúdo dos arquivos enviados ao planejador entre chamadas para evitar re‑enviar arquivos idênticos em cada revisão, reduzindo o número de tokens usados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:9
+  - mudanca: Implementar, em plan.py, um mecanismo de cache que calcula hashes (ex.: SHA‑256) dos arquivos enviados. Na primeira chamada, enviar o conteúdo completo; nas revisões subsequentes, comparar hashes e enviar apenas os arquivos cujo hash mudou ou somente um resumo indicando que o arquivo não mudou. Ajustar a chamada ao modelo para usar a lista reduzida, preservando a ordem esperada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador entre chamadas 
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:480-514. The reviewer's defect is real, but the line is wrong. `_new_hashes` is filled at line 514 and never written to `file_hashes.json`. The grep for `file_hashes` and `_new_hashes` finds only the read at line 480, the init at 485 and the fill at 514. - **The cache is always empt)

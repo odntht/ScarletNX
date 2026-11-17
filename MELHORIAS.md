@@ -497,16 +497,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
   - categoria: Script
-- **M719**, aberta: Após uma rejeição do plano (ex.: 4v2), disparar automaticamente uma nova geração de plano com um prompt ajustado (ex.: redução de tamanho da hipótese, inclusão de contexto de log) em vez de terminar a rodada com PAROU.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_002424 (macos)
-  - arquivo: etapas/auto.sh (antes: decidir.py)
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:24
-  - mudanca: Modificar decidir.py para detectar o status de rejeição do plano (código 4v2); ao encontrar, gerar um novo prompt que inclui sugestão de redução da hipótese e adiciona linhas relevantes do log, chamar novamente plan.py e prosseguir com a investigação, registrando no relatório que o plano foi automaticamente re‑gerado após a rejeição.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:após uma rejeição do plano (ex.: NvN), disparar automaticamente uma no
-  - categoria: Script
-  - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w3/etapas/auto.sh: line 833: ` esac ;;')
 - **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_003540 (macos)
@@ -515,15 +505,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
-  - categoria: Script
-- **M721**, aberta: Cachear o conteúdo dos arquivos enviados ao planejador entre chamadas para evitar re‑enviar arquivos idênticos em cada revisão, reduzindo o número de tokens usados.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_003540 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:9
-  - mudanca: Implementar, em plan.py, um mecanismo de cache que calcula hashes (ex.: SHA‑256) dos arquivos enviados. Na primeira chamada, enviar o conteúdo completo; nas revisões subsequentes, comparar hashes e enviar apenas os arquivos cujo hash mudou ou somente um resumo indicando que o arquivo não mudou. Ajustar a chamada ao modelo para usar a lista reduzida, preservando a ordem esperada.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador entre chamadas 
   - categoria: Script
 - **M723**, aberta: Adicionar validação que o plano produzido especifique explicitamente arquivo, função e linha para cada passo que insere código (ex.: LOG), e rejeitar o plano se esses detalhes faltarem.
   - data: 2026-11-11
@@ -534,6 +515,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação que o plano produzido especifique explicitamente a
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `critic.py:201-210`, with the call at `critic.py:218-225`. The validation never runs on a real plan, so it does nothing for the entry. - **Steps are strings.** `plan.py:551` defines `"steps"` as an array of `{"type": "string"}`. The prompt example at `plan.py:855` shows `"steps": ["text"]`.)
 - **M724**, aberta: Executar o analista com múltiplos modelos e combinar seus resultados em vez de usar apenas um modelo, aumentando a robustez da classificação.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -3458,3 +3440,19 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta
   - decisao: Modificar base_main.sh e scripts relacionados para usar a variável `$PLATAFORMA` na construção do caminho dos logs, salvando-os em `.../macos/runs/...`; custo médio, risco moderado.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `base_main.sh:23` uses `$PLATAFORMA`, but no script sets it. Under `set -u` the call aborts, and otherwise the cleanup targets the wrong folder. - **Variable never set:** a search of every script found no `PLATAFORMA=` assignment. The only hits are comments in `testar-issues.sh` and a Pytho)
+- **M719**, aberta: Após uma rejeição do plano (ex.: 4v2), disparar automaticamente uma nova geração de plano com um prompt ajustado (ex.: redução de tamanho da hipótese, inclusão de contexto de log) em vez de terminar a rodada com PAROU.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_002424 (macos)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:24
+  - mudanca: Modificar decidir.py para detectar o status de rejeição do plano (código 4v2); ao encontrar, gerar um novo prompt que inclui sugestão de redução da hipótese e adiciona linhas relevantes do log, chamar novamente plan.py e prosseguir com a investigação, registrando no relatório que o plano foi automaticamente re‑gerado após a rejeição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após uma rejeição do plano (ex.: NvN), disparar automaticamente uma no
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:833-837. The plano gerado de novo (4v3) não passa pela checagem `plano.json` `check`, que o 4c passa nas linhas 809-815 (e o 4v SEM PROVA nas linhas 865-870). O revisor 4v3 só diz OK ou não. Um plano com `check` não vazio, por exemplo "outside the code that the model received)
+  - decisao antes: Intervenha manualmente em uma sessão Claude Code para ajustar o plano e garantir que passe na checagem `plano.json`; risco baixo, custo de tempo humano.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e
+  - decisao: Implementar loop que, após a geração, verifica `plano.json`; se falhar, refina prompt e gera novo plano até passar, custo moderado, risco médio.
