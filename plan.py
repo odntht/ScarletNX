@@ -536,6 +536,9 @@ Rules:
 - Give a hypothesis of the mechanism: what the game expects, and what the runtime gives instead.
 - Say which places to change, with file and line range. Use only places from the input.
 - Give at most 5 steps. Each step is one action.
+- When a step inserts code (e.g., a LOG line), it must explicitly state the file, function name, and line number where
+  the code goes (e.g., "in src/nx/hle/services/am.c, function nn_am_service_IFoo_Bar, after line 150"). Reject any step
+  that does not specify these three details.
 - Say how to verify the fix: which log line must change, and which scene to run.
 - If the places do not show the cause, say what is missing in "missing". Do not guess. Then set "diagnostic" to true,
   and make each step add log lines that measure what is missing, with no change to the behavior.
