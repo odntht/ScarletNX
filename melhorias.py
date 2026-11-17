@@ -408,7 +408,7 @@ def render(i, e):
             "  - mudanca: %s\n  - origem: %s\n  - chave: %s\n  - categoria: %s\n%s" % (
                 i, e["ideia"], time.strftime("%Y-%m-%d"), os.path.basename(run), platform_of(run) or "?",
                 e["arquivo"], e["evidencia"], e["mudanca"], e["origem"], e["chave"], cat,
-                "  - prioridade: baixa\n  - triagem: %s\n" % tri if tri else ""))
+                "  - prioridade: 2\n  - triagem: %s\n" % tri if tri else ""))
 
 
 # one function for the ID of every entry (Fernando, 2026-11-14): porta_probes.py and decidir_sem_jogo.py call it too.

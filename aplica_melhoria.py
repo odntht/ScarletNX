@@ -209,6 +209,15 @@ def claim(files):
     return True
 
 
+def prioridade(e):
+    """0 to 10, 10 first (Fernando, 2026-11-17: the entries of the script first). An entry with no number: 7 for the
+    script (categoria Script), 3 for the others. The old words count as alta 8, media 6, baixa 2."""
+    p = e.get("prioridade", "").strip().lower()
+    if p.isdigit():
+        return min(int(p), 10)
+    return {"alta": 8, "media": 6, "baixa": 2}.get(p, 7 if e.get("categoria", "Script").strip() == "Script" else 3)
+
+
 def pick(entries):
     if only_id is not None:
         e = next((x for x in entries if x["id"] == only_id), None)
@@ -218,11 +227,9 @@ def pick(entries):
         if e and e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and files_of(e) and claim(files_of(e)):
             return e, int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
         return None, 0
-    # an entry with "  - prioridade: alta" goes first (2026-11-03: an important entry waited behind 14), then the entries
-    # of the rules and of the sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each.
-    # "prioridade: baixa" goes last (2026-11-15: an entry that fails the triage of melhorias.py, plan part C, item 11)
-    for e in sorted(entries, key=lambda x: ({"alta": 0, "baixa": 2}.get(x.get("prioridade", "").strip(), 1),
-                                            x.get("origem", "").startswith("modelo"), x["id"])):
+    # the highest "  - prioridade: N" (0 to 10, Fernando 2026-11-17) goes first, then the entries of the rules and of the
+    # sessions, then the ideas of the local model ("origem: modelo ..."), the oldest first in each
+    for e in sorted(entries, key=lambda x: (-prioridade(x), x.get("origem", "").startswith("modelo"), x["id"])):
         if only_cat and e.get("categoria", "Script").strip().lower() != only_cat:
             continue
         if e["id"] in pula:
@@ -626,7 +633,7 @@ def need_entry(e, need):
             "  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M%03d)\n  - arquivo: aplica_melhoria.py, oc.py\n"
             "  - evidencia: o modelo da M%03d respondeu NEED: %s\n  - mudanca: dar ao aplica_melhoria.py (ou a outra "
             "etapa) o que falta, e reabrir a M%03d depois\n  - origem: pipeline (linha NEED do modelo)\n"
-            "  - chave: %s\n  - prioridade: alta\n  - categoria: Script\n" % (
+            "  - chave: %s\n  - prioridade: 9\n  - categoria: Script\n" % (
                 n, e["id"], need[:150], time.strftime("%Y-%m-%d"), e["id"], e["id"], need, e["id"], chave))
         open(md, "w", encoding="utf-8").write(t)
     return n

@@ -60,7 +60,7 @@ def entry(md, tree, d, name, bad, categoria):
     def block(n):
         return ("- **M%d**, aberta: %s\n  - data: %s\n  - rodada: nenhuma (porta_probes.py)\n  - arquivo: %s\n"
                 "  - evidencia: %s\n  - mudanca: %s\n  - origem: pipeline (porta_probes.py)\n  - chave: %s\n"
-                "  - prioridade: alta\n  - categoria: %s\n" % (n, ideia, time.strftime("%Y-%m-%d"), rel, ev, mud, chave,
+                "  - prioridade: 5\n  - categoria: %s\n" % (n, ideia, time.strftime("%Y-%m-%d"), rel, ev, mud, chave,
                                                              categoria))
     # one function for the ID of every entry (melhorias.adiciona): its lock, the four files and the same change
     added = melhorias.adiciona(md, [{"chave": chave, "ideia": ideia, "arquivo": rel, "evidencia": ev, "mudanca": mud,

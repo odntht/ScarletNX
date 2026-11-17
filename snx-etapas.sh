@@ -306,7 +306,7 @@ plataforma() {
             [ "$ESCOLHA" -gt 1 ] && { args=(--categoria "${cats[$((ESCOLHA - 2))]}"); nc=${nums[$((ESCOLHA - 2))]}; }
             # Fernando, 2026-11-07: com mais de 5, tambem a opcao de todas, na mesma ordem de prioridade. Com 5 ou menos, a
             # opcao 1 ja e todas
-            local ordem="na ordem do aplica_melhoria.py (prioridade alta, depois as mais antigas)" ops_m=()
+            local ordem="na ordem do aplica_melhoria.py (da prioridade 10 para a 0, depois as mais antigas)" ops_m=()
             if [ "$nc" -gt 5 ]; then
                 ops_m=("5, $ordem" "Todas as $nc, $ordem (para em 10 seguidas com falha do sistema)")
             else
