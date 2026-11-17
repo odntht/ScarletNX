@@ -524,15 +524,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador entre chamadas 
   - categoria: Script
-- **M722**, aberta: Corrigir o caminho de armazenamento dos logs para usar a pasta correta da plataforma (macos) ao invés de "iphone", evitando confusão e possíveis erros de leitura.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_003540 (macos)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:3
-  - mudanca: Modificar base_main.sh para que, ao determinar o diretório de runs, use a variável de plataforma (por exemplo, `$PLATAFORMA`) ao construir o caminho, de modo que logs de macOS sejam salvos em ".../macos/runs/..." em vez de ".../iphone/runs/...". Atualizar quaisquer scripts que leem esse caminho para usar a nova convenção.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:corrigir o caminho de armazenamento dos logs para usar a pasta correta
-  - categoria: Script
 - **M723**, aberta: Adicionar validação que o plano produzido especifique explicitamente arquivo, função e linha para cada passo que insere código (ex.: LOG), e rejeitar o plano se esses detalhes faltarem.
   - data: 2026-11-11
   - rodada: 2026-11-11_003540 (macos)
@@ -3451,28 +3442,14 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
-- **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
+- **M722**, aberta: Corrigir o caminho de armazenamento dos logs para usar a pasta correta da plataforma (macos) ao invés de "iphone", evitando confusão e possíveis erros de leitura.
   - data: 2026-11-11
-  - rodada: 2026-11-10_213005 (macos)
-  - arquivo: etapas/auto.sh (antes: etapas/patch-teste.sh)
-  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
-  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:3
+  - mudanca: Modificar base_main.sh para que, ao determinar o diretório de runs, use a variável de plataforma (por exemplo, `$PLATAFORMA`) ao construir o caminho, de modo que logs de macOS sejam salvos em ".../macos/runs/..." em vez de ".../iphone/runs/...". Atualizar quaisquer scripts que leem esse caminho para usar a nova convenção.
   - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
+  - chave: modelo:corrigir o caminho de armazenamento dos logs para usar a pasta correta
   - categoria: Script
-  - decisao antes: Modificar etapas/patch‑teste.sh para detectar “no probe passed”, registrar status “SEM PROBES” e abortar o planejador; custo baixo, risco mínimo de regressão.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem
-  - decisao: Implementar no auto.sh verificação antes do 5b/5c para abortar só quando nenhuma probe passou e não há progresso, custo baixo, risco pequeno.
-- **M717**, aberta: Abort a medição imediatamente se a probe não ler nenhum argumento da pilha, evitando execução inútil da etapa de medição.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_002424 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:13
-  - mudanca: Adicionar ao script etapas/medir.sh uma verificação após a coleta da probe que checa o número de argumentos lidos; se for zero, registrar o motivo no relatório e encerrar a etapa com status 'PAROU' antes de prosseguir para a escrita da probe ou etapas subsequentes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:abort a medição imediatamente se a probe não ler nenhum argumento da p
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/medir.sh:250` aborts valid measurements, which removes the older behavior of continuing to the next step. The other reviewer's claim is wrong: `probe: entry` is written by `reconstruct_frames.py:146-151` and `entry_bytes.py:20`. **The check:** it treats zero `probe: entry` lines in)
-  - decisao: Adicionar verificação que registra aviso e define status 'PAROU' sem abortar medições válidas, permitindo continuação do pipeline; risco baixo, custo mínimo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platfor, M1169 aberta)
+  - decisao: Criar um link simbólico `macos/runs` apontando para `iphone/runs`, assim o pipeline usa a pasta correta sem mudar scripts; risco baixo, requer permissão admin.

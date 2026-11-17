@@ -3590,3 +3590,44 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:reduzir drasticamente o número de arquivos enviados ao planejador, env
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:846-850` does nothing for the entry. The other reviewer's finding is real. - **No file is reduced.** The prompt (`user`, built at lines 765-836) and the code blocks (line 478 onward) were already made from `places`, so the planner was already getting only the files of the places. T)
+- **M716**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: etapas/auto.sh:787 — the change removes the older `pula5b` skip. The new `elif` replaced the old condition `[ -n "$pula5b" ] && [ -z "$vmud" ]` instead of being added next to it. - **What breaks:** `pula5b` is still set at line 724 (step 5 asked for no values and `valores.txt` is unchanged, antes: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem): Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/auto.sh (antes: etapas/patch-teste.sh)
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
+  - categoria: Script
+  - decisao antes: Modificar etapas/patch‑teste.sh para detectar “no probe passed”, registrar status “SEM PROBES” e abortar o planejador; custo baixo, risco mínimo de regressão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem
+  - decisao: Implementar no auto.sh verificação antes do 5b/5c para abortar só quando nenhuma probe passou e não há progresso, custo baixo, risco pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:787 — the change removes the older `pula5b` skip. The new `elif` replaced the old condition `[ -n "$pula5b" ] && [ -z "$vmud" ]` instead of being added next to it. - **What breaks:** `pula5b` is still set at line 724 (step 5 asked for no values and `valores.txt` is unchanged))
+- **M717**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: a checagem em `etapas/medir.sh` não pouparia nada e quebraria a rodada automática. Ela só poderia rodar depois de `valor, antes: revisao: PROBLEM: `etapas/medir.sh` line 250–255 (the added `if` block) does not abort the step, so the change does nothing for the entry. - **What it does:** the block calls `aviso` and writes "PAROU" to the report with `rel`. It has no `return` and no `pausa; return`. Its own comment says "sem abortar a me): Abort a medição imediatamente se a probe não ler nenhum argumento da pilha, evitando execução inútil da etapa de medição.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_002424 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:13
+  - mudanca: Adicionar ao script etapas/medir.sh uma verificação após a coleta da probe que checa o número de argumentos lidos; se for zero, registrar o motivo no relatório e encerrar a etapa com status 'PAROU' antes de prosseguir para a escrita da probe ou etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abort a medição imediatamente se a probe não ler nenhum argumento da p
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/medir.sh:250` aborts valid measurements, which removes the older behavior of continuing to the next step. The other reviewer's claim is wrong: `probe: entry` is written by `reconstruct_frames.py:146-151` and `entry_bytes.py:20`. **The check:** it treats zero `probe: entry` lines in)
+  - decisao antes: Adicionar verificação que registra aviso e define status 'PAROU' sem abortar medições válidas, permitindo continuação do pipeline; risco baixo, custo mínimo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/medir.sh` line 250–255 (the added `if` block) does not abort the step, so the change does nothing for the entry. - **What it does:** the block calls `aviso` and writes "PAROU" to the report with `rel`. It has no `return` and no `pausa; return`. Its own comment says "sem abortar a me)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `etapas/medir.sh` line 250–255 (the added `if` block) does not abort the step, so the change does nothing for the entry. - **What it does:** the block calls `aviso` and writes "PAROU" to the report with `rel`. It has no `return` and no `pausa; return`. Its own comment says "sem abortar a me
+  - decisao: Adicionar `return` ou `exit` após registrar ‘PAROU’ no bloco if, abortando realmente a etapa; risco baixo, custo mínimo.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a checagem em `etapas/medir.sh` não pouparia nada e quebraria a rodada automática. Ela só poderia rodar depois de `valor)
+- **M1169**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry gives no name or format for the "platform variable". The write access to `~/snx-lab/iphone` already exists (`FORA_OK` in aplica_melhoria.py), so M722 must name those files ): Ampliar o pipeline para que a M722 possa ser feita: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this fo
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M722)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M722 respondeu NEED: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this folder.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M722 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M722
+  - prioridade: alta
+  - categoria: Script
