@@ -3254,18 +3254,6 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
-- **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_165220 (macos)
-  - arquivo: feature.py
-  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
-  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
-  - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
 - **M1138**, aberta: Portar a probe _frame-time para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
@@ -3519,15 +3507,22 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
-- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
-  - data: 2026-11-17
-  - rodada: 2026-11-17_140030 (macos)
-  - arquivo: referencia.py
-  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
-  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa
-  - origem: Fernando (2026-11-17)
-  - chave: referencia:cor-e-brilho-por-captura
+- **M692**, aberta: A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh, feature.py (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
+  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
   - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
+  - decisao antes: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil
+  - decisao: Alterar auto.sh para, além de somar, gravar o total em features/estado/$FEAT_ISSUE.md; esforço moderado, risco baixo.
+  - tentativas: 1 (a ultima: feature.py: SyntaxError: unmatched ')')
 - **M1134**, aberta: Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
@@ -3539,4 +3534,19 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the pipeline must let the model create a new file `probes/cutscene.patch`. This patch is a runtime probe that writes "pr)
-  - decisao: Adicionar manualmente probes de start/end na runtime via sessão Claude Code, editando lib/jogar.sh para escrever 'probe: cutscene start' e 'probe: cutscene end'.
+  - decisao antes: Adicionar manualmente probes de start/end na runtime via sessão Claude Code, editando lib/jogar.sh para escrever 'probe: cutscene start' e 'probe: cutscene end'.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta
+  - decisao: Criar o patch `probes/cutscene.patch` que registra start/end com timestamp; integrar ao pipeline – esforço moderado, risco baixo.
+- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `referencia.py:395-398` adds the saturation facts last, and `plan.py:836` cuts the facts to 600 characters, so the planner never sees them. `referencia.py:406-408` also words a saturation failure as a brightness failure. I did not run the code. This comes from reading the files. - **Truncat)
+  - decisao: Aumentar o limite de corte em plan.py para que os fatos de saturação não sejam truncados, garantindo que o planejador receba todas as informações.

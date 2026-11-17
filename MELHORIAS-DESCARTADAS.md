@@ -3495,3 +3495,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: plano-repetido:image wrong: almost all black
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:790 reads a verdict that no script writes, so the change does not give the planner the game's verdict for each earlier plan. - **`veredito`:** no script writes this field. The Grep over `*.py` and `*.sh` finds it only in this diff line. - **`veredito_aviso`:** plan.py writes it (sch)
+- **M1167**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: this entry asks `aplica_melhoria.py` and `oc.py` for a runtime probe patch and a cutscene-aware `fps_quedas`, and neither file can give them. The probe belongs in `probes/<dir>/` and needs the game tr): Ampliar o pipeline para que a M1134 possa ser feita: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the game log. `lib/jogar.sh` only 
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1134 respondeu NEED: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the game log. `lib/jogar.sh` only starts the game and reads its log, so it has no way to know when the game-A cutscene begins or ends. The only hint in the folder is frame 447 in `roteiros/title-id-A.ini`. Faking the lines in the shell would give wrong fps numbers. The pipeline also needs a cutscene-aware `fps_quedas` and a consumer for the `fps-cutscene` value of `objetivo()`, since the earlier try failed because nothing read that value.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1134
+  - prioridade: alta
+  - categoria: Script
