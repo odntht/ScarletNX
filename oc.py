@@ -359,7 +359,7 @@ def ask(prompt, models=None, timeout=300):
                 registra(model, t0, "cota")
                 continue
         try:
-            r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model, prompt], cwd=work,
+            r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model, texto_para(model, prompt)], cwd=work,
                      timeout=timeout, env=oc_env())
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
@@ -551,6 +551,16 @@ def sem_jogo(text):
             continue
         out.append(re.sub(r"\[\s*\d+\.\d+\][^\"\n]*", "[log line removed]", line))
     return "\n".join(out)
+
+
+# Providers that keep and license what they get (Coarena: the prompts of its Model API go into the datasets that it
+# sells, and stay there). They get sem_jogo() always, also when SNX_FILTRA_JOGO is not 1
+SEM_JOGO_SEMPRE = ("coarena/",)
+
+
+def texto_para(model, prompt):
+    """The prompt that ask() sends to model: sem_jogo(prompt) for a provider of SEM_JOGO_SEMPRE, else the prompt."""
+    return sem_jogo(prompt) if model.startswith(SEM_JOGO_SEMPRE) else prompt
 
 
 def filtra_jogo(text):
@@ -782,6 +792,8 @@ def chat(model, system, user, timeout=900):
 _ask_claude_real = ask_claude
 
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
+    _p = "plan\n[   4.42] svc ok\n  e2b6164:  ldrb w9, [x0]\nend"
+    assert texto_para("coarena/kimi-k3", _p) == "plan\nend" and texto_para("groq/x", _p) == _p
     # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
     import types
     _tmp = tempfile.mkdtemp(prefix="oc-teste-")
