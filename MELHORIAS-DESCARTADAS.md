@@ -3485,3 +3485,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1134
   - prioridade: alta
   - categoria: Script
+- **M1161**, descartada (pelo pipeline, o codigo ja faz o que ela pede: plan.py:1062, `earlier` loads the earlier plans with the same scan signature (plan.py:1070 onward) and gives each to the planner with its verdict IGUAL. plan.py:1146 `_refuted` asks again when the plan returns to a refuted place with no new fact, and plan.py:1245 records the problem in the check.): tres rodadas seguidas com o mesmo lugar no inicio do plano (src/nx/gpu/vk/renderer.c)
+  - data: 2026-11-17
+  - rodada: 2026-11-17_150839 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-17_150839/plano.json:1 (places[0] e [1] nas rodadas 2026-11-17_132157, 2026-11-17_140030, 2026-11-17_150839)
+  - mudanca: dar ao planejador os planos de antes da mesma falha com o veredito de cada um, e pedir um fato novo quando o plano volta a um lugar que o jogo ja refutou
+  - origem: regra plano repetido
+  - chave: plano-repetido:image wrong: almost all black
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:790 reads a verdict that no script writes, so the change does not give the planner the game's verdict for each earlier plan. - **`veredito`:** no script writes this field. The Grep over `*.py` and `*.sh` finds it only in this diff line. - **`veredito_aviso`:** plan.py writes it (sch)
