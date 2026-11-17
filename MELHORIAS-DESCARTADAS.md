@@ -3631,3 +3631,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M722
   - prioridade: alta
   - categoria: Script
+- **M1170**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry needs one filesystem action, `ln -s ~/snx-lab/iphone/runs ~/snx-lab/macos/runs`. A block that edits files cannot do that. `aplica_melhoria.py` and `oc.py` only write files of logcls, or file): Ampliar o pipeline para que a M722 possa ser feita: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner or by a setup script outside b
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M722)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M722 respondeu NEED: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner or by a setup script outside base_main.sh. The owner chose this approach: it needs no change to the scripts. A block in base_main.sh cannot make that link safely, and the entry's own `$PLATAFORMA` change is not needed.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M722 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M722
+  - prioridade: alta
+  - categoria: Script

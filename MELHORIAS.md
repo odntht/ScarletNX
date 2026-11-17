@@ -500,12 +500,13 @@ sai na proxima vez que ele marca uma.
 - **M719**, aberta: Após uma rejeição do plano (ex.: 4v2), disparar automaticamente uma nova geração de plano com um prompt ajustado (ex.: redução de tamanho da hipótese, inclusão de contexto de log) em vez de terminar a rodada com PAROU.
   - data: 2026-11-11
   - rodada: 2026-11-11_002424 (macos)
-  - arquivo: decidir.py
+  - arquivo: etapas/auto.sh (antes: decidir.py)
   - evidencia: rodadas/2026-11-11_002424/relatorio.md:24
   - mudanca: Modificar decidir.py para detectar o status de rejeição do plano (código 4v2); ao encontrar, gerar um novo prompt que inclui sugestão de redução da hipótese e adiciona linhas relevantes do log, chamar novamente plan.py e prosseguir com a investigação, registrando no relatório que o plano foi automaticamente re‑gerado após a rejeição.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após uma rejeição do plano (ex.: NvN), disparar automaticamente uma no
   - categoria: Script
+  - tentativas: 1 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w3/etapas/auto.sh: line 833: ` esac ;;')
 - **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_003540 (macos)
@@ -3452,4 +3453,8 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:corrigir o caminho de armazenamento dos logs para usar a pasta correta
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platfor, M1169 aberta)
-  - decisao: Criar um link simbólico `macos/runs` apontando para `iphone/runs`, assim o pipeline usa a pasta correta sem mudar scripts; risco baixo, requer permissão admin.
+  - decisao antes: Criar um link simbólico `macos/runs` apontando para `iphone/runs`, assim o pipeline usa a pasta correta sem mudar scripts; risco baixo, requer permissão admin.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta
+  - decisao: Modificar base_main.sh e scripts relacionados para usar a variável `$PLATAFORMA` na construção do caminho dos logs, salvando-os em `.../macos/runs/...`; custo médio, risco moderado.
