@@ -506,15 +506,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
   - categoria: Script
-- **M731**, aberta: Corrigir a seleção do diretório de logs para usar a pasta específica da plataforma ao invés de um caminho fixo que mistura diretórios de iPhone e macOS.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_010314 (macos)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:3
-  - mudanca: Adicionar lógica que determina o diretório de logs a partir da variável de plataforma (por ex., MACOS ou IPHONE) e monta o caminho correto (por ex., …/macos/runs/…) em vez de usar sempre o caminho hard‑coded "iphone/runs".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:corrigir a seleção do diretório de logs para usar a pasta específica d
-  - categoria: Script
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
@@ -3340,3 +3331,4 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
   - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:820-822` (e igual em `etapas/auto.sh:870-872`): o loop novo apaga a resposta do 4c à objeção do 4v, e o 4v2 depende dela. - O loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. - Em `plan.py:812`, `OBJ4V` só é preenchido quando o nome do arquivo começa com `)

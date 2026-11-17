@@ -3795,3 +3795,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:filtrar os arquivos enviados ao planejador para incluir apenas os que 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:286-289` drops places the planner needs, and it drops them without checking whether they are relevant. - **What the filter does:** The block removes every place whose path contains `cpu` or `filesystem`. It does this even though the loop at `plan.py:261-279` put those places there)
+- **M731**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: Every platform writes its runs to `iphone/runs`, and `iphone/runs` is the only runs directory in the folder. `lib/jogar.sh:183` and `lib/jogar.sh:307` use the `-sim` and `-mac` suffixes. No script set): Corrigir a seleção do diretório de logs para usar a pasta específica da plataforma ao invés de um caminho fixo que mistura diretórios de iPhone e macOS.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:3
+  - mudanca: Adicionar lógica que determina o diretório de logs a partir da variável de plataforma (por ex., MACOS ou IPHONE) e monta o caminho correto (por ex., …/macos/runs/…) em vez de usar sempre o caminho hard‑coded "iphone/runs".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a seleção do diretório de logs para usar a pasta específica d
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: base_main.sh:28 – the new `case "${PLATAFORMA:-IPHONE}"` reads a variable that no script sets, and its `MACOS` branch (line 29) builds a `macos/runs` path that no script writes. - **`PLATAFORMA` is never set.** A search of the folder finds `PLATAFORMA` only in this diff and in `testar-issue)
