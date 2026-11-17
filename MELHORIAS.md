@@ -20,7 +20,7 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-12
   - categoria: iOS
   - espera: medir o gpuprof no iPhone
-  - prioridade: media
+  - prioridade: 4
 - **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -31,7 +31,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o histórico deve contar só as runs distintas e mostrar a primeira e a 
   - categoria: Script
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `lib/historico.sh:178` misses the newest run. `velha` is left out of the count and out of the last date. 1. **What the new code reads.** It counts only the `# rodada <id)
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, lib/historico.sh:394-396 ja mostra a primeira data (primeiro '# rodada' do diario) mas nao a ultima; so falta isso, e a tentativa antiga errou a conta do velha.
 - **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
   - data: 2026-11-05
@@ -43,7 +43,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
   - categoria: Script
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: feature.py: SyntaxError: invalid syntax))
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, Nada em lib/experimentos.sh:250-257 nem feature.py guarda a morte de antes do passo 1; feature.py compila hoje, a falha anterior foi so SyntaxError do modelo.
 - **M187**, aberta: O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com o crescimento da memória antes da morte, para um plano que explica 190 de 1390 MiB não passar na checagem.
   - data: 2026-11-05
@@ -55,7 +55,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o planejador deve dizer quantos mib cada passo do plano economiza e co
   - categoria: Script
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py:527 and plan.py:738-743. The check runs on every run that has a memoria.txt, not only on a death by memory. So a correct plan for a crash gets a false problem. T)
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, plan.py nao tem campo de MiB por passo (grep MiB so acha um comentario na linha 631); a tentativa anterior falhou por checar toda run com memoria.txt, entao a condicao de categoria de memoria e necessaria.
 - **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
   - data: 2026-11-05
@@ -68,7 +68,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
   - categoria: iOS
   - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:377 e :380. Com `TARGET=ios`, o novo ramo cai no `elif [ "$obj" = fps ]`, que mede o fps "antes" no Mac e não no iPhone. Depois, etapas/jogo.sh:96 mede o "depois" no iPhone, limitado a 10 fps. A comparação mistura duas plataformas, e o fps do iOS não vira objetivo de verdade.)
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo porque o jogar_local do fps roda no Mac; a tentativa 1 mostrou que a medicao antes e depois mistura plataformas.
 - **M246**, aberta: A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
   - data: 2026-11-05
@@ -81,7 +81,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
   - categoria: Script
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it a)
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, plan.py:897-898 grava 'fora' separado de 'places', mas etapas/auto.sh:570-576 diz a mesma frase nos dois casos; a falha antiga foi uma linha ======= que o aplica_melhoria agora recusa (26b9b81).
 
 
@@ -99,7 +99,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve gravar o texto completo da objeção do revisor Nv, por
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, o corte vem de validate_step.py:406 (p[:400]) e :412 ([:1500]), nao de veredito.py que a entrada nomeia.
 - **M496**, aberta: Gravar no relatório quais issues parecidas da etapa 3i o plano usou, para diagnosticar quando as dicas são ignoradas.
   - data: 2026-11-07
@@ -111,7 +111,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:gravar no relatório quais issues parecidas da etapa Ni o plano usou, p
   - categoria: Script
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, etapas/auto.sh:512 ja grava '3i. issues usadas no plano' (M463), mas so quando ha alguma; falta o caso nenhuma; a M508 pede o mesmo.
 - **M500**, aberta: O relatório deve gravar o tempo de cada chamada do replanejamento 4b, como faz para a etapa 4, para diagnosticar demoras.
   - data: 2026-11-07
@@ -122,7 +122,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve gravar o tempo de cada chamada do replanejamento Nb, 
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, a linha 4 em etapas/auto.sh:504 mostra modelo e segundos, mas a 4b em :677 so mostra os lugares; snx-etapas.sh (369 linhas) nao tem mais esse codigo.
 - **M501**, aberta: O histórico deve mostrar quantas tentativas distintas houve por commit da base, porque 58 tentativas em 46 minutos sugere rodadas repetidas sem mudança de base.
   - data: 2026-11-07
@@ -133,7 +133,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o histórico deve mostrar quantas tentativas distintas houve por commit
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, memoria.py e a linha do tempo de memoria; o cabecalho com a base sai em lib/historico.sh:416 e a linha de tentativas em :396.
 - **M512**, aberta: Quando a investigação retorna 'faltam:' vazio, tratar como 'nada' e não pedir condições que a medição não sabe ler.
   - data: 2026-11-07
@@ -144,7 +144,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando a investigação retorna 'faltam:' vazio, tratar como 'nada' e nã
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, a linha de relatorio 'faltam: ' vazia sai de etapas/auto.sh:581, que nao tem o 'or nada' das linhas 623/645/668; investigate.py:20 ja imprime 'faltam: nada'.
 - **M516**, aberta: O relatório deve mostrar a hipótese do plano 4c, não só os lugares, para saber se respondeu à objeção do 4v.
   - data: 2026-11-07
@@ -155,7 +155,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve mostrar a hipótese do plano Nc, não só os lugares, pa
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, a linha rel 4c em etapas/auto.sh:691 mostra so os lugares, e a hipotese so aparece na linha 4 sem lugares (:504); pr_relatorio.py nao grava hipotese nenhuma.
 - **M517**, aberta: Cada linha de gerador deve citar o modelo completo (provedor + nome), porque 'qwen3.8' pode ser online ou local.
   - data: 2026-11-07
@@ -166,7 +166,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:cada linha de gerador deve citar o modelo completo (provedor + nome), 
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, as linhas '7. qwen3.8: sem patch' sao do etapas/auto.sh:830-903 com o rotulo curto $modelo; pr_relatorio.py e o relatorio de PR e nao as escreve.
 - **M533**, aberta: O relatório deve gravar o tempo total da rodada (início e fim) para diagnóstico de eficiência.
   - data: 2026-11-07
@@ -177,7 +177,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve gravar o tempo total da rodada (início e fim) para di
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, pr_relatorio.py so escreve o relatorio de teste de PR; o relatorio da rodada (rel em lib/historico.sh:59, painel fim em :91-108) nao grava o tempo total.
 - **M534**, aberta: O histórico deve distinguir tentativas completadas (com veredito do jogo) de tentativas paradas (PAROU antes do jogo).
   - data: 2026-11-07
@@ -188,7 +188,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o histórico deve distinguir tentativas completadas (com veredito do jo
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, o historico e montado em lib/historico.sh:396-399 (conta so tentativas e as de feature) e memoria.py:1 e a linha do tempo de memoria, sem ligacao com tentativas; nada separa tentativas com veredito do jogo das paradas.
 - **M535**, aberta: As capacidades Vulkan usadas nos fatos devem ser listadas explicitamente no relatório.
   - data: 2026-11-07
@@ -199,7 +199,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:as capacidades vulkan usadas nos fatos devem ser listadas explicitamen
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, as capacidades entram em fatos.txt por etapas/auto.sh:343-358 e o relatorio so diz que entraram; pcs_facts.py:1-36 trata o caminho medido e nao o Vulkan.
 - **M539**, aberta: O histórico deve mostrar quantas tentativas ocorreram nas últimas 24 horas, separado do total acumulado.
   - data: 2026-11-07
@@ -210,7 +210,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o histórico deve mostrar quantas tentativas ocorreram nas últimas N ho
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, crash_history.py so mede mudanca de bloco de memoria no endereco da falha (linhas 1-30); as tentativas do historico saem em lib/historico.sh:396-402 sem corte por tempo.
 - **M566**, aberta: Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma vez com um prompt que pede explicitamente o diff, antes de passar para o próximo modelo.
   - data: 2026-11-07
@@ -221,7 +221,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando um gerador volta com N linhas de diff, tentar de novo o mesmo m
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, O laco de geradores da feature esta em lib/experimentos.sh:274-283 (volta 1 2) e so repete a resposta com 'pendente'; uma resposta com 0 linhas de diff (:297) vai direto ao proximo modelo; feature.py nao tem esse laco.
 - **M581**, aberta: O relatório deve gravar quantos passos da feature foram completados quando a rodada para, porque a linha inicial diz '9 passos, 0 feitos' mas não atualiza esse número.
   - data: 2026-11-07
@@ -232,7 +232,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve gravar quantos passos da feature foram completados qu
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, etapas/auto.sh:480-486 diz qual passo falhou mas nao quantos passos estao feitos; o arquivo certo e etapas/auto.sh, nao melhorias.py (que escreve as entradas da lista).
 - **M584**, aberta: O relatório deve listar quais passos específicos da feature faltam completar, em vez de dizer apenas que a feature não tem todos os passos.
   - data: 2026-11-07
@@ -243,7 +243,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve listar quais passos específicos da feature faltam com
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, a linha PROXIMA esta em etapas/auto.sh:486 e fn (passos feitos mais 1) ja existe na linha 479; feature.py so grava o estado e nao escreve a linha.
 - **M589**, aberta: A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dizer que nenhum gerador mudou a falha.
   - data: 2026-11-07
@@ -254,7 +254,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve dizer que a feature foi testada e deu igual, em v
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, nas rodadas de feature a linha PROXIMA de etapas/auto.sh:1169/1176 ainda diz que 0 geradores nao mudaram a falha, e so depois lista Nao rodaram (a rodada de feature nao chama geradores).
 - **M597**, aberta: A linha do passo 1 diz 0 linhas de diff e depois diz 29 linhas no diff, o que é contraditório e impede diagnóstico.
   - data: 2026-11-07
@@ -265,7 +265,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha do passo N diz N linhas de diff e depois diz N linhas no diff,
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, lib/experimentos.sh:297 conta linhas de diff numa resposta que vem em blocos OLD/NEW e por isso diz 0, e a linha 340 conta 29 no diff aplicado; feature.py nao escreve essas linhas.
 - **M599**, aberta: A linha do passo que falha no build deve citar o erro específico (patch não aplicou, símbolo não resolvido) e o caminho do log do build.
   - data: 2026-11-07
@@ -276,7 +276,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha do passo que falha no build deve citar o erro específico (patc
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, etapas/auto.sh:482 usa head -1 de feature-erro, que em lib/experimentos.sh:390-394 e a frase Your last answer did not compile e em :364 e FALHOU (o build falhou), nao o erro do compilador; feature.py nao escreve essa linha.
 - **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
@@ -289,7 +289,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM primeiro. Rodar antes a teoria game-A-ios-desc-pool-64 e so seguir se o pool pesar na memoria.
-  - prioridade: media
+  - prioridade: 4
   - auditoria: 2026-11-10, mudanca grande de cmd.c e pipeline.c, sem codigo feito; as teorias game-A-ios-desc-pool-64 existem em teorias/ para medir antes.
   - teoria game-A-ios-desc-pool-64 (2026-11-12, singapore, sobre a M397, app sem JIT, game-A, 3 corridas de 150 s, Wi-Fi; ~/snx-lab/game-A-mem-variants/res/m397-pool64):
     - so 1 de 3 corridas deu dados: r1 e r3 sem log (leitura pelo Wi-Fi falhou), r2 com log so ate 25 s
@@ -308,7 +308,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: so depois das fixes de memoria do iOS. Medir o p50 do M1 antes e depois, com o snx-perf-expert.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, singapore src/nx/gpu/nvn/nvn_replay.c:256 ainda escreve guest_ticks() nos reports.
 - **M403**, aberta: menos decoracoes NoContraction no MoltenVK (o SPIRV-Cross faz de cada uma um helper safe math)
   - data: 2026-11-06
@@ -321,7 +321,7 @@ sai na proxima vez que ele marca uma.
   - categoria: MacOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: A/B no corpus de shaders e na cutscene, com a #519 aberta. Sem diferenca de profundidade, menos decoracoes.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, ideia de otimizacao com risco na #519, precisa A/B no corpus de shaders; nao ha codigo feito.
 - **M404**, aberta: iOS sem JIT: um app com um framework por jogo aberto com dlopen (RFC #854)
   - data: 2026-11-06
@@ -334,7 +334,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: Redigir um comentario na RFC #854 em ingles STE com a fonte. Postar so com o OK do Fernando.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, so um comentario na RFC #854, depende do OK do Fernando; nada no codigo.
 - **M411**, aberta: estabilidade de sincronizacao e audio do nxnative: wakeup perdido (store de release e depois load da outra flag), buffers de audio soltos durante o inicio do dispositivo, blocos PCM estaticos de dois renderers, servico bt para InitializeBle
   - analise (2026-11-09): S2 espera o TSan (#637); S3 e S5 descartados: o bug nao existe (audio.c:97-120, audren.c:38); fica S4 (servico bt), so quando um jogo abortar por ele
@@ -348,7 +348,7 @@ sai na proxima vez que ele marca uma.
   - categoria: MacOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: um item por vez, cada um com um teste que falha sem a mudanca. Comecar pelo wakeup perdido do sync.c.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, a analise de 2026-11-09 na propria entrada deixa so S4 (servico bt) e S2 (espera o TSan #637); o resto foi descartado.
 - **M415**, aberta: Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
   - data: 2026-11-06
@@ -361,7 +361,7 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: 30 min no nukualofa: achar a origem do RomFS de 6,1 GiB e comparar o main dos dois ExeFS.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, investigacao de 30 min no nukualofa; src/nx/runtime/driver/extract.c existe, nada feito.
 - **M418**, aberta: Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e dar um frame de fim de stream por imagem
   - data: 2026-11-06
@@ -374,7 +374,7 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, ligar a pista da thread VideoPlay antes de mudar o native_video.c.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, nukualofa native_video.c:526 ainda faz R_THROW(NVIDEO_INPUT_FULL) quando a fila enche; o arquivo fica em src/nx/hle/services/.
 - **M420**, aberta: Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative
   - data: 2026-11-06
@@ -387,7 +387,7 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, comparar com o feat/ounce antes de escrever codigo.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, so uma comparacao com o feat/ounce no nukualofa; src/nx/gpu/video/ e nvdrv.c existem, nada feito.
 - **M561**, aberta: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, que leva ao jetsam
   - data: 2026-11-07
@@ -399,7 +399,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-game-A-pico-ready
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, logar com log=2 os blocos novos do VMA por chamador no segundo depois do Ready!. Achar o mecanismo antes do patch.
-  - prioridade: alta
+  - prioridade: 5
   - auditoria: 2026-11-10, o pico de ~400 MiB depois do Ready! mata o game-A no iPhone (game-A.log:72704), a causa nao foi achada; falta logar os blocos novos do VMA.
 - **M570**, aberta: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
   - data: 2026-11-07
@@ -413,7 +413,7 @@ sai na proxima vez que ele marca uma.
   - categoria: MacOS
   - decisao: Rodar a teoria game-A-xfb-stores-cpu-writes pela opcao 7 (6 corridas de cada, 300 s) e decidir pelo grid.png.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/game-A-xfb-stores-cpu-writes.txt:13` adds `opcao: 7`, but `opcao` is not one of the fields in `CAMPOS` (`teorias.py:32`). `le()` stops with an error on any field that is not in that set (`teorias.py:81-82`: `campo desconhecido 'opcao'`). The other reviewer's claim is real, but the effe)
-  - prioridade: media
+  - prioridade: 4
   - auditoria: 2026-11-10, teorias/game-A-xfb-stores-cpu-writes.txt existe e ja nao tem a linha opcao: 7 que o revisor apontou; e um teste da opcao 9, nao um patch.
 - **M572**, aberta: o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
   - data: 2026-11-07
@@ -425,7 +425,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:singapore-572
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, precisa do aparelho e de duas respostas do Fernando; singapore Frontend.swift:94 ainda usa [.item] no picker.
 - **M646**, aberta: O PAROU da etapa 1 deve dizer qual arquivo de log foi esperado e sua última modificação em relação ao horário de início da rodada, para o operador saber se é log velho, ausente ou de outro dispositivo.
   - data: 2026-11-09
@@ -436,7 +436,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo inception/mercury-3
   - chave: modelo:o parou da etapa N deve dizer qual arquivo de log foi esperado e sua ú
   - categoria: iOS
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, a mensagem 'a etapa 1 nao pegou um log novo' esta em etapas/auto.sh:284, e junta so .parou e a conferencia, sem o caminho nem as datas do log.
 - **M689**, aberta: o laco do pergunta_jogo que nunca repete, e paradas vira local
   - data: 2026-11-10
@@ -449,7 +449,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, lib/menu.sh:74-80 tem [ -n $AUTO ] && return 1 dentro do laco, que so roda com AUTO, e paradas em etapas/auto.sh:1210 nao e declarada local.
   - tentativas: 1 (a ultima: lib/menu.sh: ~/snx-lab/logcls/lib/menu.sh: line 101: ` fi')
 - **M690**, aberta: codigo morto no plan.py, critic.py e gen_patch.py
@@ -463,7 +463,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, critic.py:133,251 e plan.py:778 guardam m sem usar e critic.OPUS (critic.py:33) nao tem leitor, mas plan.LOCAL e usada em plan.py:791 e o import oc de gen_patch.py:414,451 e fragil.
 - **M691**, aberta: imports sem uso no review_patch.py, write_test.py e validate_step.py
   - data: 2026-11-10
@@ -476,7 +476,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
 - **M695**, aberta: Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
   - data: 2026-11-10
@@ -488,6 +488,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
+  - prioridade: 6
 - **M715**, aberta: Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
@@ -497,6 +498,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
   - categoria: Script
+  - prioridade: 6
 - **M727**, aberta: Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_005037 (macos)
@@ -506,6 +508,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
   - categoria: Script
+  - prioridade: 6
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
@@ -516,6 +519,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
   - categoria: Script
   - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: unexpected indent (plan.py, line 1005))
+  - prioridade: 6
 - **M736**, aberta: Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
   - data: 2026-11-11
   - rodada: 2026-11-11_014004 (macos)
@@ -525,6 +529,8 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o envio de arquivos ao planejador apenas aos arquivos que real
   - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py lines 1175-1182. The change does nothing to limit the files sent to the planner, and it makes the log report the wrong number. - **The prompt is unchanged.** `user` is built from `places` before the planner runs. Line 847 computes `_diag_tokens` from it, and line 850 sets `_diag_fil)
+  - prioridade: 6
 - **M738**, aberta: Cachear o conjunto de arquivos enviados ao planejador entre chamadas consecutivas para evitar re‑envio duplicado do mesmo conteúdo.
   - data: 2026-11-11
   - rodada: 2026-11-11_014004 (macos)
@@ -534,6 +540,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas c
   - categoria: Script
+  - prioridade: 6
 - **M739**, aberta: Pular a etapa de medição (6) quando a investigação (5) retorna 0 condições e 'faltam:' vazio, para não gastar tempo executando uma medição sem condições a medir.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -543,6 +550,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:pular a etapa de medição (N) quando a investigação (N) retorna N condi
   - categoria: Script
+  - prioridade: 6
 - **M740**, aberta: Não chamar o planejador (4b) quando a investigação com valores (5b) retorna 'faltam: nada', pois não há dado novo para fundamentar um plano revisado.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -552,6 +560,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
   - categoria: Script
+  - prioridade: 6
 - **M741**, aberta: Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -561,6 +570,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
   - categoria: Script
+  - prioridade: 6
 - **M742**, aberta: Parar a rodada quando o histórico mostra 29 tentativas com a mesma falha e o plano revisado ainda tem problemas na checagem, em vez de gastar mais uma rodada no nível 1.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -570,6 +580,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:parar a rodada quando o histórico mostra N tentativas com a mesma falh
   - categoria: Script
+  - prioridade: 6
 - **M743**, aberta: Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -579,6 +590,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:abortar a etapa Nb cedo quando a probe não aplica na base, em vez de e
   - categoria: Script
+  - prioridade: 6
 - **M745**, aberta: Cache dos arquivos enviados ao planejador entre chamadas consecutivas (4, 4r, 4b, 4c) para evitar reenviar os mesmos 18 arquivos e ~26k tokens quatro vezes.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -588,6 +600,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:cache dos arquivos enviados ao planejador entre chamadas consecutivas 
   - categoria: Script
+  - prioridade: 6
 - **M746**, aberta: A linha PROXIMA deve dizer explicitamente que o plano tem problemas na checagem e por isso os geradores foram bloqueados, em vez de culpar implicitamente os geradores.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -597,6 +610,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
   - categoria: Script
+  - prioridade: 6
 - **M748**, aberta: Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
   - data: 2026-11-11
   - rodada: 2026-11-11_014437 (macos)
@@ -606,6 +620,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
   - categoria: Script
+  - prioridade: 6
 - **M749**, aberta: Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
   - data: 2026-11-11
   - rodada: 2026-11-11_014437 (macos)
@@ -615,6 +630,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
   - categoria: Script
+  - prioridade: 6
 - **M754**, aberta: Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_020600 (macos)
@@ -624,6 +640,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
   - categoria: Script
+  - prioridade: 6
 - **M755**, aberta: Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
   - data: 2026-11-11
   - rodada: 2026-11-11_024150 (macos)
@@ -633,6 +650,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
   - categoria: Script
+  - prioridade: 6
 - **M756**, aberta: Executar três modelos diferentes na etapa de classificação e usar voto majoritário ao invés de confiar em um único modelo.
   - data: 2026-11-11
   - rodada: 2026-11-11_024150 (macos)
@@ -642,6 +660,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
   - categoria: Script
+  - prioridade: 6
 - **M757**, aberta: Filtrar as issues sugeridas por relevância de palavras‑chave extraídas do resumo da falha, mostrando apenas aquelas relacionadas ao problema detectado.
   - data: 2026-11-11
   - rodada: 2026-11-11_024150 (macos)
@@ -651,6 +670,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
   - categoria: Script
+  - prioridade: 6
 - **M758**, aberta: Corrigir o caminho dos logs para macOS, usando a pasta correta em vez de "iphone/runs".
   - data: 2026-11-11
   - rodada: 2026-11-11_024349 (macos)
@@ -660,6 +680,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
   - categoria: Script
+  - prioridade: 6
 - **M759**, aberta: Quando a classificação do analista resulta em IMAGE_WRONG, interromper a rodada e pular as etapas de planejamento, investigação e medição, pois o problema é visual e não de runtime.
   - data: 2026-11-11
   - rodada: 2026-11-11_024349 (macos)
@@ -669,6 +690,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
   - categoria: Script
+  - prioridade: 6
 - **M760**, aberta: Validar que cada passo do plano contém informações concretas de arquivo, função e alteração exata; rejeitar planos que omitam esses detalhes, como apontado pelo revisor 4v.
   - data: 2026-11-11
   - rodada: 2026-11-11_024349 (macos)
@@ -678,6 +700,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
   - categoria: Script
+  - prioridade: 6
 - **M761**, aberta: Corrigir o caminho do log usado na etapa 1 para usar a pasta correta da plataforma ao invés de sempre /iphone/runs.
   - data: 2026-11-11
   - rodada: 2026-11-11_025615 (macos)
@@ -687,6 +710,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir o caminho do log usado na etapa N para usar a pasta correta d
   - categoria: Script
+  - prioridade: 6
 - **M762**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_025615 (macos)
@@ -696,6 +720,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
   - categoria: Script
+  - prioridade: 6
 - **M763**, aberta: Corrigir o caminho do game.log para usar a pasta da plataforma correta (macos) ao invés da pasta 'iphone' que está sendo usada indevidamente.
   - data: 2026-11-11
   - rodada: 2026-11-11_030050 (macos)
@@ -705,6 +730,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir o caminho do game.log para usar a pasta da plataforma correta
   - categoria: Script
+  - prioridade: 6
 - **M764**, aberta: Não criar nova probe (etapa 6b) se a medição anterior (etapa 6) não gravou nenhum valor, pois não há dados novos para investigar.
   - data: 2026-11-11
   - rodada: 2026-11-11_030717 (macos)
@@ -714,6 +740,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
   - categoria: Script
+  - prioridade: 6
 - **M765**, aberta: Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
   - data: 2026-11-11
   - rodada: 2026-11-11_030717 (macos)
@@ -723,6 +750,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
   - categoria: Script
+  - prioridade: 6
 - **M766**, aberta: Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
@@ -732,6 +760,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
   - categoria: Script
+  - prioridade: 6
 - **M767**, aberta: Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
@@ -741,6 +770,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
   - categoria: Script
+  - prioridade: 6
 - **M768**, aberta: Anotar a duração de cada etapa do pipeline (planejamento, medição, geração de patches, teste) no relatório, facilitando a identificação de gargalos.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
@@ -750,6 +780,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
   - categoria: Script
+  - prioridade: 6
 - **M769**, aberta: Compactar os arquivos de código enviados ao planejador (por exemplo, zipando ou base64) para reduzir drasticamente o número de tokens usados no prompt.
   - data: 2026-11-11
   - rodada: 2026-11-11_035317 (macos)
@@ -759,6 +790,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:compactar os arquivos de código enviados ao planejador (por exemplo, z
   - categoria: Script
+  - prioridade: 6
 - **M770**, aberta: Impedir que o orquestrador aumente o nível de geradores quando o plano revisado ainda apresenta problemas de checagem, forçando nova iteração de planejamento ou encerramento da rodada.
   - data: 2026-11-11
   - rodada: 2026-11-11_035317 (macos)
@@ -768,6 +800,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
   - categoria: Script
+  - prioridade: 6
 - **M771**, aberta: Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -777,6 +810,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
   - categoria: Script
+  - prioridade: 6
 - **M772**, aberta: Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -786,6 +820,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
   - categoria: Script
+  - prioridade: 6
 - **M773**, aberta: Implementar um loop automático de re‑planejamento: se o plano revisado (4c) ainda falhar na checagem, chamar novamente o planejador até um número máximo de tentativas antes de avançar para os geradores.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -795,6 +830,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
   - categoria: Script
+  - prioridade: 6
 - **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -804,6 +840,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
   - categoria: Script
+  - prioridade: 6
 - **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -813,6 +850,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
   - categoria: Script
+  - prioridade: 6
 - **M776**, aberta: Abortar a rodada imediatamente se o jogo terminar muito antes do tempo esperado, pois isso indica falha de execução que torna os passos posteriores inúteis.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -822,6 +860,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
   - categoria: Script
+  - prioridade: 6
 - **M777**, aberta: Cachear os lugares encontrados nas análises de probes para reutilizá‑los nas próximas rodadas da mesma base, evitando re‑escaneamento desnecessário.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -831,6 +870,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
   - categoria: Script
+  - prioridade: 6
 - **M778**, aberta: Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -840,6 +880,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:ao revisar o plano, se ele contém apenas lugares já usados em iteraçõe
   - categoria: Script
+  - prioridade: 6
 - **M779**, aberta: Impedir que o planejador preencha lugares ausentes usando fatos provados; se o plano não gerar lugares suficientes, abortar e solicitar um novo plano em vez de inserir lugares arbitrários.
   - data: 2026-11-11
   - rodada: 2026-11-11_041945 (macos)
@@ -849,6 +890,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impedir que o planejador preencha lugares ausentes usando fatos provad
   - categoria: Script
+  - prioridade: 6
 - **M780**, aberta: Limitar a geração de variantes de temperatura a uma única chamada por modelo, evitando execuções redundantes como qwen3.8‑t0.5 e qwen3.8‑t0.8.
   - data: 2026-11-11
   - rodada: 2026-11-11_041945 (macos)
@@ -858,6 +900,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
   - categoria: Script
+  - prioridade: 6
 - **M783**, aberta: Adicionar uma checagem de consistência que compare a mensagem "0 problemas na checagem" do plano com a avaliação real do revisor, abortando se houver divergência.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)
@@ -867,6 +910,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar uma checagem de consistência que compare a mensagem "N probl
   - categoria: Script
+  - prioridade: 6
 - **M784**, aberta: Verificar antes de enviar o plano ao modelo se todos os arquivos e linhas referenciados realmente existem no código‑fonte, rejeitando o plano caso algum endereço seja inválido.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)
@@ -876,6 +920,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:verificar antes de enviar o plano ao modelo se todos os arquivos e lin
   - categoria: Script
+  - prioridade: 6
 - **M785**, aberta: Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)
@@ -885,6 +930,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
   - categoria: Script
+  - prioridade: 6
 - **M786**, aberta: Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)
@@ -894,6 +940,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
   - categoria: Script
+  - prioridade: 6
 - **M787**, aberta: Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -903,6 +950,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:detectar quando um plano revisto contém exatamente os mesmos lugares d
   - categoria: Script
+  - prioridade: 6
 - **M788**, aberta: Enviar ao planejador apenas os arquivos que mudaram desde a última chamada, usando hashes ou diff Git, para reduzir o número de tokens enviados.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -912,6 +960,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:enviar ao planejador apenas os arquivos que mudaram desde a última cha
   - categoria: Script
+  - prioridade: 6
 - **M790**, aberta: Adicionar ao planejador uma regra que impeça sugerir a aquisição de "map_lk" ao redor de chamadas a "mem_map_physical", pois essa função já adquire o lock internamente e gera deadlock.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
@@ -921,6 +970,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar ao planejador uma regra que impeça sugerir a aquisição de "m
   - categoria: Script
+  - prioridade: 6
 - **M791**, aberta: Registrar no relatório o tamanho efetivo do plano (número de lugares) e o número de problemas de checagem encontrados antes de prosseguir, para facilitar diagnóstico de planos excessivamente grandes.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
@@ -930,6 +980,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
   - categoria: Script
+  - prioridade: 6
 - **M792**, aberta: O planejador deve excluir lugares que já foram removidos por patches refutados (IGUAL) para não propor mudanças já descartadas.
   - data: 2026-11-11
   - rodada: 2026-11-11_060016 (macos)
@@ -939,6 +990,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:o planejador deve excluir lugares que já foram removidos por patches r
   - categoria: Script
+  - prioridade: 6
 - **M793**, aberta: Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
   - data: 2026-11-11
   - rodada: 2026-11-11_060016 (macos)
@@ -948,6 +1000,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
   - categoria: Script
+  - prioridade: 6
 - **M794**, aberta: Pular a etapa 4b quando a investigação 5c retornar 'faltam: nada', pois não há novos valores para fundamentar um plano revisado.
   - data: 2026-11-11
   - rodada: 2026-11-11_062011 (macos)
@@ -957,6 +1010,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kilo-free/kilo-auto/free
   - chave: modelo:pular a etapa Nb quando a investigação Nc retornar 'faltam: nada', poi
   - categoria: Script
+  - prioridade: 6
 - **M795**, aberta: Não criar nem medir uma nova probe (etapas 6b e 6c) quando a investigação 5b já retornou 'faltam: nada'.
   - data: 2026-11-11
   - rodada: 2026-11-11_062011 (macos)
@@ -966,6 +1020,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kilo-free/kilo-auto/free
   - chave: modelo:não criar nem medir uma nova probe (etapas Nb e Nc) quando a investiga
   - categoria: Script
+  - prioridade: 6
 - **M797**, aberta: Limitar o número máximo de chamadas ao planejador a duas por rodada; após a segunda falha, abortar a rodada e exigir intervenção manual.
   - data: 2026-11-11
   - rodada: 2026-11-11_063202 (macos)
@@ -975,6 +1030,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número máximo de chamadas ao planejador a duas por rodada; a
   - categoria: Script
+  - prioridade: 6
 - **M798**, aberta: Remover o caso especial de "this title" inserido no prompt do planejador, pois ele adiciona tokens desnecessários e não contribui para a geração do plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_064604 (macos)
@@ -984,6 +1040,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
   - categoria: Script
+  - prioridade: 6
 - **M799**, aberta: Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
   - data: 2026-11-11
   - rodada: 2026-11-11_065813 (macos)
@@ -993,6 +1050,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
   - categoria: Script
+  - prioridade: 6
 - **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
   - data: 2026-11-11
   - rodada: 2026-11-11_065813 (macos)
@@ -1002,6 +1060,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
   - categoria: Script
+  - prioridade: 6
 - **M802**, aberta: Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
   - data: 2026-11-11
   - rodada: 2026-11-11_065921 (macos)
@@ -1011,6 +1070,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:eliminar a impressão repetida da mesma lista de arquivos enviados ao p
   - categoria: Script
+  - prioridade: 6
 - **M803**, aberta: Quando o tamanho total dos tokens do prompt exceder um limite seguro, dividir o conjunto de arquivos em lotes menores ou truncar arquivos menos relevantes antes de enviar ao modelo, garantindo que o modelo receba um prompt dentro dos limites de token.
   - data: 2026-11-11
   - rodada: 2026-11-11_065921 (macos)
@@ -1020,6 +1080,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o tamanho total dos tokens do prompt exceder um limite seguro, 
   - categoria: Script
+  - prioridade: 6
 - **M805**, aberta: Adicionar uma validação que verifique se todos os comandos observados no log (ex.: IHidServer 214) têm um manipulador correspondente listado entre os lugares do plano; se faltar, incluir essa informação no prompt ao planejador.
   - data: 2026-11-11
   - rodada: 2026-11-11_072531 (macos)
@@ -1029,6 +1090,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar uma validação que verifique se todos os comandos observados 
   - categoria: Script
+  - prioridade: 6
 - **M806**, aberta: Separar a hipótese do plano no prompt enviado ao planejador, enviando‑a em um campo dedicado ao invés de concatená‑la ao plano, para evitar que a hipótese ocupe milhares de caracteres e exceda limites de tokens.
   - data: 2026-11-11
   - rodada: 2026-11-11_072531 (macos)
@@ -1038,6 +1100,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:separar a hipótese do plano no prompt enviado ao planejador, enviando‑
   - categoria: Script
+  - prioridade: 6
 - **M810**, aberta: Registrar, no relatório, quais objeções específicas do revisor 4v foram resolvidas pelo plano revisto 4c, em vez de apenas indicar o número total de objeções resolvidas.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -1047,6 +1110,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar, no relatório, quais objeções específicas do revisor Nv fora
   - categoria: Script
+  - prioridade: 6
 - **M811**, aberta: Quando o revisor 4v aponta que o plano omite declarações de comandos (ex.: comando HID não declarado), o planejador deve automaticamente acrescentar essas declarações ao plano antes de gerar a revisão, evitando que o mesmo erro persista.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -1056,6 +1120,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o revisor Nv aponta que o plano omite declarações de comandos (
   - categoria: Script
+  - prioridade: 6
 - **M812**, aberta: Evitar a repetição de logs extensos que mostram a mesma lista de 18 arquivos enviados ao planejador em múltiplas chamadas, registrando‑a apenas na primeira chamada e referenciando‑a nas subsequentes.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -1065,6 +1130,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:evitar a repetição de logs extensos que mostram a mesma lista de N arq
   - categoria: Script
+  - prioridade: 6
 - **M813**, aberta: Consolidar a impressão da lista completa de arquivos enviados ao planejador, registrando‑a apenas na primeira chamada e referenciando‑a nas chamadas subsequentes para reduzir a poluição do log.
   - data: 2026-11-11
   - rodada: 2026-11-11_092724 (macos)
@@ -1074,6 +1140,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:consolidar a impressão da lista completa de arquivos enviados ao plane
   - categoria: Script
+  - prioridade: 6
 - **M814**, aberta: Reduzir o conteúdo do log da etapa de planejamento, registrando apenas o modelo utilizado e a contagem de tokens, omitindo a lista detalhada de arquivos, para melhorar a legibilidade e diminuir o tamanho do relatório.
   - data: 2026-11-11
   - rodada: 2026-11-11_092724 (macos)
@@ -1083,6 +1150,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o conteúdo do log da etapa de planejamento, registrando apenas
   - categoria: Script
+  - prioridade: 6
 - **M815**, aberta: Cachear o resultado do planejador e evitar chamadas repetidas quando o conjunto de arquivos e o prompt não mudaram.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -1092,6 +1160,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o resultado do planejador e evitar chamadas repetidas quando o
   - categoria: Script
+  - prioridade: 6
 - **M816**, aberta: Interromper a rodada ou replanejar antes de avançar ao nível 2 se o plano revisto ainda contém problemas de checagem.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -1101,6 +1170,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
   - categoria: Script
+  - prioridade: 6
 - **M817**, aberta: Exigir que o plano revisto altere ao menos um lugar diferente do plano anterior, evitando ciclos de planejamento sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -1110,6 +1180,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:exigir que o plano revisto altere ao menos um lugar diferente do plano
   - categoria: Script
+  - prioridade: 6
 - **M818**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando apenas os que contêm os lugares atualmente referentes ao aviso.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -1119,6 +1190,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando apenas o
   - categoria: Script
+  - prioridade: 6
 - **M819**, aberta: Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
   - data: 2026-11-11
   - rodada: 2026-11-11_095200 (macos)
@@ -1128,6 +1200,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir a seleção do caminho do log para usar a pasta da plataforma c
   - categoria: Script
+  - prioridade: 6
 - **M820**, aberta: Se o plano revisto contém exatamente os mesmos lugares que o plano anterior, abortar a rodada e solicitar um novo plano antes de prosseguir com medição ou investigação.
   - data: 2026-11-11
   - rodada: 2026-11-11_095200 (macos)
@@ -1137,6 +1210,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o plano revisto contém exatamente os mesmos lugares que o plano ant
   - categoria: Script
+  - prioridade: 6
 - **M821**, aberta: Centralizar a lista de arquivos enviados ao planejador em um único arquivo de configuração e fazer os scripts lê‑lo, evitando divergências e facilitando a manutenção.
   - data: 2026-11-11
   - rodada: 2026-11-11_100229 (macos)
@@ -1146,6 +1220,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:centralizar a lista de arquivos enviados ao planejador em um único arq
   - categoria: Script
+  - prioridade: 6
 - **M822**, aberta: Enviar ao planejador apenas diffs compactados (por exemplo, trechos de código em torno dos lugares citados) ao invés dos arquivos completos, reduzindo drasticamente o número de tokens usados.
   - data: 2026-11-11
   - rodada: 2026-11-11_100229 (macos)
@@ -1155,6 +1230,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:enviar ao planejador apenas diffs compactados (por exemplo, trechos de
   - categoria: Script
+  - prioridade: 6
 - **M825**, aberta: O plano 4b com lugares completamente diferentes do plano 4 original deve passar por nova revisão 4v antes dos geradores.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -1164,6 +1240,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o plano Nb com lugares completamente diferentes do plano N original de
   - categoria: Script
+  - prioridade: 6
 - **M826**, aberta: Um erro Python (ValueError) na etapa 8t deve parar a rodada em vez de continuar para a etapa 9.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -1173,6 +1250,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
   - categoria: Script
+  - prioridade: 6
 - **M827**, aberta: A linha PROXIMA deve informar quantos patches foram testados no jogo e quantos deram IGUAL, em vez de dizer apenas que geradores não mudaram a falha.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -1182,6 +1260,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
   - categoria: Script
+  - prioridade: 6
 - **M828**, aberta: Issues parecidas repetidas em múltiplas tentativas devem ter sua relevância reavaliada ou ser suprimidas após N rodadas sem uso no plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -1191,6 +1270,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:issues parecidas repetidas em múltiplas tentativas devem ter sua relev
   - categoria: Script
+  - prioridade: 6
 - **M829**, aberta: O resumo do plano deve listar todos os lugares quando houver mais de 3, em vez de mostrar apenas os primeiros.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -1200,6 +1280,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o resumo do plano deve listar todos os lugares quando houver mais de N
   - categoria: Script
+  - prioridade: 6
 - **M831**, aberta: Eliminar lugares duplicados no plano antes de enviá‑lo ao revisor, evitando redundância e confusão.
   - data: 2026-11-11
   - rodada: 2026-11-11_142525 (macos)
@@ -1209,6 +1290,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:eliminar lugares duplicados no plano antes de enviá‑lo ao revisor, evi
   - categoria: Script
+  - prioridade: 6
 - **M832**, aberta: Registrar no relatório o número de arquivos enviados e a contagem de tokens do prompt de cada chamada ao planejador, avisando quando ultrapassar um limite seguro.
   - data: 2026-11-11
   - rodada: 2026-11-11_142525 (macos)
@@ -1218,6 +1300,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o número de arquivos enviados e a contagem de t
   - categoria: Script
+  - prioridade: 6
 - **M840**, aberta: Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -1227,6 +1310,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
   - categoria: Script
+  - prioridade: 6
 - **M841**, aberta: Cachear a lista de arquivos e seus conteúdos enviados ao planejador para reutilizá‑los nas chamadas subsequentes dentro da mesma rodada, evitando a re‑leitura e re‑envio desnecessário.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -1236,6 +1320,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear a lista de arquivos e seus conteúdos enviados ao planejador pa
   - categoria: Script
+  - prioridade: 6
 - **M843**, aberta: Rejeitar plano revisto que elimina algum lugar previamente identificado sem justificativa.
   - data: 2026-11-11
   - rodada: 2026-11-11_213138 (macos)
@@ -1245,6 +1330,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:rejeitar plano revisto que elimina algum lugar previamente identificad
   - categoria: Script
+  - prioridade: 6
 - **M844**, aberta: Revalidar os lugares (arquivo e linha) do plano depois da etapa de medição/probe e antes de chamar os geradores, abortando e solicitando um novo plano se algum lugar não existir mais no código.
   - data: 2026-11-11
   - rodada: 2026-11-11_215541 (macos)
@@ -1254,6 +1340,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:revalidar os lugares (arquivo e linha) do plano depois da etapa de med
   - categoria: Script
+  - prioridade: 6
 - **M845**, aberta: Cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑execução em rodadas subsequentes, registrando que foram ignoradas por já terem falhado previamente.
   - data: 2026-11-11
   - rodada: 2026-11-11_215541 (macos)
@@ -1263,6 +1350,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑
   - categoria: Script
+  - prioridade: 6
 - **M846**, aberta: Abortar a rodada imediatamente após a etapa 6b quando nenhuma probe criada passa nas verificações, evitando chamadas subsequentes ao planejador que não acrescentam dados novos.
   - data: 2026-11-11
   - rodada: 2026-11-11_221052 (macos)
@@ -1272,6 +1360,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente após a etapa Nb quando nenhuma probe cr
   - categoria: Script
+  - prioridade: 6
 - **M847**, aberta: Ao receber resposta sem diff de um modelo, interromper imediatamente todas as variantes de temperatura desse modelo e passar para o próximo modelo, reduzindo tempo gasto em chamadas inúteis.
   - data: 2026-11-11
   - rodada: 2026-11-11_221052 (macos)
@@ -1281,6 +1370,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:ao receber resposta sem diff de um modelo, interromper imediatamente t
   - categoria: Script
+  - prioridade: 6
 - **M848**, aberta: Adicionar fallback automático para um modelo de planejamento mais rápido caso o planejador ultrapasse um limite de tempo, reduzindo a latência da etapa de plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_225204 (macos)
@@ -1290,6 +1380,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar fallback automático para um modelo de planejamento mais rápi
   - categoria: Script
+  - prioridade: 6
 - **M849**, aberta: Exigir que a geração de probes contenha números de linha exatos; se o snippet não indicar linhas, solicitar ao planejador o intervalo correto antes de criar a probe.
   - data: 2026-11-11
   - rodada: 2026-11-11_225204 (macos)
@@ -1299,6 +1390,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:exigir que a geração de probes contenha números de linha exatos; se o 
   - categoria: Script
+  - prioridade: 6
 - **M850**, aberta: Antes de gerar uma probe, validar que as linhas de código especificadas nos lugares do plano realmente existem no arquivo alvo e abortar a criação da probe se o intervalo estiver fora dos limites.
   - data: 2026-11-11
   - rodada: 2026-11-11_231539 (macos)
@@ -1308,6 +1400,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de gerar uma probe, validar que as linhas de código especificada
   - categoria: Script
+  - prioridade: 6
 - **M851**, aberta: Implementar uma heurística que priorize e envie ao planejador somente os arquivos que foram modificados nas últimas N commits, descartando aqueles que não tiveram mudanças recentes, para melhorar a relevância dos lugares e reduzir o tamanho do prompt.
   - data: 2026-11-11
   - rodada: 2026-11-11_231539 (macos)
@@ -1317,6 +1410,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar uma heurística que priorize e envie ao planejador somente 
   - categoria: Script
+  - prioridade: 6
 - **M852**, aberta: Cachear o conjunto de arquivos enviados ao planejador entre chamadas para evitar re‑leitura e reenvio dos mesmos 16 arquivos, reduzindo o tamanho do prompt e o tempo de execução.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
@@ -1326,6 +1420,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas p
   - categoria: Script
+  - prioridade: 6
 - **M853**, aberta: Se a investigação não encontrar condições faltantes ("faltam:" vazio), pular imediatamente as etapas de medição, criação de probe e nova chamada ao planejador, avançando direto para a geração de patches.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
@@ -1335,6 +1430,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
   - categoria: Script
+  - prioridade: 6
 - **M854**, aberta: Reduzir a lista de arquivos enviados ao planejador incluindo apenas aqueles que contêm ao menos um dos lugares (arquivo e linha) citados no plano, evitando o envio de arquivos desnecessários.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
@@ -1344,6 +1440,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir a lista de arquivos enviados ao planejador incluindo apenas aq
   - categoria: Script
+  - prioridade: 6
 - **M855**, aberta: Descartar automaticamente uma probe que falha ao aplicar (patch não aplica) e marcá‑la como descartada para evitar novas tentativas com o mesmo patch.
   - data: 2026-11-12
   - rodada: 2026-11-12_003014 (macos)
@@ -1353,6 +1450,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
   - categoria: Script
+  - prioridade: 6
 - **M856**, aberta: Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
   - data: 2026-11-12
   - rodada: 2026-11-12_003014 (macos)
@@ -1362,6 +1460,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
   - categoria: Script
+  - prioridade: 6
 - **M857**, aberta: Antes de iniciar a medição, validar se o arquivo game.log usado é mais recente que o horário de início da rodada; se for antigo, aguardar ou abortar a rodada em vez de usar dados de log desatualizados.
   - data: 2026-11-12
   - rodada: 2026-11-12_003014 (macos)
@@ -1371,6 +1470,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
   - categoria: Script
+  - prioridade: 6
 - **M858**, aberta: Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
   - data: 2026-11-12
   - rodada: 2026-11-12_010950 (macos)
@@ -1380,6 +1480,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
   - categoria: Script
+  - prioridade: 6
 - **M859**, aberta: Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
   - data: 2026-11-12
   - rodada: 2026-11-12_013825 (macos)
@@ -1389,6 +1490,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
   - categoria: Script
+  - prioridade: 6
 - **M860**, aberta: Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
   - data: 2026-11-12
   - rodada: 2026-11-12_024832 (macos)
@@ -1398,6 +1500,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:garantir que todos os arquivos citados no plano revisto estejam incluí
   - categoria: Script
+  - prioridade: 6
 - **M861**, aberta: Quando o plano revisto 4c ainda tem problemas na checagem, parar a rodada em vez de marcar PROXIMA para tentar de novo no nivel 1.
   - data: 2026-11-12
   - rodada: 2026-11-12_040907 (macos)
@@ -1407,6 +1510,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando o plano revisto Nc ainda tem problemas na checagem, parar a rod
   - categoria: Script
+  - prioridade: 6
 - **M862**, aberta: O caminho do log deve usar a pasta da plataforma (macos) em vez de iphone/runs, pois esta rodada e macos mas le de iphone/runs.
   - data: 2026-11-12
   - rodada: 2026-11-12_040907 (macos)
@@ -1416,6 +1520,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o caminho do log deve usar a pasta da plataforma (macos) em vez de iph
   - categoria: Script
+  - prioridade: 6
 - **M863**, aberta: O planejador deve ser cacheado entre chamadas com os mesmos arquivos, pois 4 chamadas enviaram os mesmos 16 arquivos (~25k tokens cada).
   - data: 2026-11-12
   - rodada: 2026-11-12_040907 (macos)
@@ -1425,6 +1530,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o planejador deve ser cacheado entre chamadas com os mesmos arquivos, 
   - categoria: Script
+  - prioridade: 6
 - **M864**, aberta: A etapa 4 deve ter um limite de tempo com abort explicito, pois levou 317 s e foi marcada como lenta.
   - data: 2026-11-12
   - rodada: 2026-11-12_040907 (macos)
@@ -1434,6 +1540,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:a etapa N deve ter um limite de tempo com abort explicito, pois levou 
   - categoria: Script
+  - prioridade: 6
 - **M865**, aberta: O relatorio deve gravar quantas objecoes do 4v o 4c resolveu antes de dizer que resolveu todas, para auditoria.
   - data: 2026-11-12
   - rodada: 2026-11-12_040907 (macos)
@@ -1443,6 +1550,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatorio deve gravar quantas objecoes do Nv o Nc resolveu antes de 
   - categoria: Script
+  - prioridade: 6
 - **M866**, aberta: Se o revisor de patch (etapa 7v) devolve PROBLEMA, abortar o teste do patch e retornar imediatamente ao planejamento em vez de continuar para a etapa 8.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -1452,6 +1560,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o revisor de patch (etapa Nv) devolve problema, abortar o teste do 
   - categoria: Script
+  - prioridade: 6
 - **M868**, aberta: Impor um limite máximo de duração total para uma rodada (ex.: 30 minutos) e abortar a rodada se ultrapassar esse tempo, evitando execuções excessivamente longas.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -1461,6 +1570,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor um limite máximo de duração total para uma rodada (ex.: N minuto
   - categoria: Script
+  - prioridade: 6
 - **M869**, aberta: Adicionar validação que todos os arquivos referenciados por probes e por lugares do plano existam na lista de arquivos enviados ao planejador, abortando ou incluindo o arquivo ausente antes de aplicar a probe.
   - data: 2026-11-12
   - rodada: 2026-11-12_053113 (macos)
@@ -1470,6 +1580,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação que todos os arquivos referenciados por probes e p
   - categoria: Script
+  - prioridade: 6
 - **M870**, aberta: Quando a classe é IMAGE_WRONG, o planejador deve receber o resultado da comparação de imagem (quadro, momento e região que diferem da referência), porque só com o resumo 'image differs' até o claude-opus-5-5 voltou sem lugar nenhum.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1479,6 +1590,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
   - categoria: Script
+  - prioridade: 6
 - **M872**, aberta: As probes auto-* de rodadas anteriores que não deram nenhum fato devem sair da lista da medição, porque cinco delas se acumulam e a medição leu 0 argumentos.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1488,6 +1600,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
   - categoria: Script
+  - prioridade: 6
 - **M873**, aberta: O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos lugares não têm ligação com eles, porque aprovou em 19 s um plano que muda o passo da varredura de páginas sujas em mem.c para uma imagem errada.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1497,6 +1610,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o revisor Nv deve receber a classe e o resumo da falha e recusar um pl
   - categoria: Script
+  - prioridade: 6
 - **M874**, aberta: O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1506,6 +1620,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
   - categoria: Script
+  - prioridade: 6
 - **M876**, aberta: Respostas iguais de 188 bytes em 3 a 4 s de modelos diferentes devem contar como erro da chamada, e o provedor deve ser marcado e pulado nas variantes seguintes, porque não são uma resposta sem diff.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1515,6 +1630,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:respostas iguais de N bytes em N a N s de modelos diferentes devem con
   - categoria: Script
+  - prioridade: 6
 - **M877**, aberta: A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, como a linha 4, porque ela só lista os lugares e não diz se o plano novo passou na checagem.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -1524,6 +1640,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do plano Nb deve mostrar o modelo, o tempo e os problemas da c
   - categoria: Script
+  - prioridade: 6
 - **M882**, aberta: Quando o 7c devolve 'sem patch revisto' por uma objeção de correção de código, não testar o patch original.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -1533,6 +1650,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando o Nc devolve 'sem patch revisto' por uma objeção de correção de
   - categoria: Script
+  - prioridade: 6
 - **M883**, aberta: Quando o 8n detecta 'nome que nao existe', tentar o mesmo gerador de novo imediatamente com a mensagem de erro antes de passar para o próximo gerador.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -1542,6 +1660,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando o Nn detecta 'nome que nao existe', tentar o mesmo gerador de n
   - categoria: Script
+  - prioridade: 6
 - **M884**, aberta: Quando uma probe falha no 6b, marcar a linha específica que falhou como excluída para todas as tentativas de probe seguintes na mesma rodada.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -1551,6 +1670,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando uma probe falha no Nb, marcar a linha específica que falhou com
   - categoria: Script
+  - prioridade: 6
 - **M885**, aberta: O relatório deve mostrar quantas chamadas de gerador foram primeiras tentativas e quantas foram retries (7d), para diagnosticar a eficácia dos retries.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -1560,6 +1680,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve mostrar quantas chamadas de gerador foram primeiras t
   - categoria: Script
+  - prioridade: 6
 - **M886**, aberta: Filtrar os arquivos enviados ao planejador para incluir somente aqueles que contêm os lugares citados no plano, reduzindo drasticamente o número de tokens enviados.
   - data: 2026-11-12
   - rodada: 2026-11-12_103546 (macos)
@@ -1569,6 +1690,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar os arquivos enviados ao planejador para incluir somente aquele
   - categoria: Script
+  - prioridade: 6
 - **M894**, aberta: Fazer a checagem 7d do plano de diagnóstico logo depois do gerador, antes do revisor 7v e da reescrita 7c, porque os três patches gastaram revisão e reescrita (até 15 min no qwen-3.8-max) e depois foram descartados pelo 7d.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1578,6 +1700,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:fazer a checagem Nd do plano de diagnóstico logo depois do gerador, an
   - categoria: Script
+  - prioridade: 6
 - **M895**, aberta: A linha do 7c não deve dizer que o patch original vai para o teste quando o 7d vai descartá-lo logo em seguida, porque as duas linhas se contradizem no mesmo segundo.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1587,6 +1710,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha do Nc não deve dizer que o patch original vai para o teste qua
   - categoria: Script
+  - prioridade: 6
 - **M896**, aberta: Quando o plano é de diagnóstico, o prompt do gerador deve dizer que o patch só pode acrescentar linhas e não pode mudar nem apagar nenhuma, porque os três geradores mudaram 1, 4 e 6 linhas e todos os patches foram descartados.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1596,6 +1720,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o plano é de diagnóstico, o prompt do gerador deve dizer que o 
   - categoria: Script
+  - prioridade: 6
 - **M898**, aberta: Recusar sem chamar o revisor um patch que muda um arquivo fora dos lugares do plano e do código enviado ao gerador, porque o nemotron mudou src/nx/gpu/nvn/nvn_cmd.c, que não estava no prompt.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1605,6 +1730,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:recusar sem chamar o revisor um patch que muda um arquivo fora dos lug
   - categoria: Script
+  - prioridade: 6
 - **M899**, aberta: O prompt do 6b deve dar a função de tempo do runtime ou aceitar LOG_LIMIT como limite de taxa, porque o modelo desistiu da probe dizendo que não há função de tempo visível para limitar a uma vez por segundo.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1614,6 +1740,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o prompt do Nb deve dar a função de tempo do runtime ou aceitar log_li
   - categoria: Script
+  - prioridade: 6
 - **M900**, aberta: Tirar dos arquivos enviados ao planejador os fontes de outra plataforma, porque numa run de Switch 2 no macOS foram enviados 6 arquivos de src/android/bridge (GLES e libc do Android).
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -1623,6 +1750,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tirar dos arquivos enviados ao planejador os fontes de outra plataform
   - categoria: SW2
+  - prioridade: 3
 - **M901**, aberta: Quando o desenho da feature é reaproveitado do arquivo de estado, a linha deve dizer que foi lido de features/estado e não que o desenho começa com o claude-opus-5-5.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1632,6 +1760,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o desenho da feature é reaproveitado do arquivo de estado, a li
   - categoria: Script
+  - prioridade: 6
 - **M902**, aberta: A etiqueta de um passo que falha no build deve dizer qual das duas causas aconteceu, porque o erro citado é do compilador e a etiqueta diz que o build não rodou por check_compile.py 'ou' porque o patch não aplicou.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1641,6 +1770,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a etiqueta de um passo que falha no build deve dizer qual das duas cau
   - categoria: Script
+  - prioridade: 6
 - **M903**, aberta: O modelo seguinte do mesmo passo da feature deve receber o erro do compilador do modelo anterior, porque o qwen3.6 escreveu o passo 4 sem saber que o pf_seek não existe.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1650,6 +1780,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o modelo seguinte do mesmo passo da feature deve receber o erro do com
   - categoria: Script
+  - prioridade: 6
 - **M904**, aberta: O prompt do passo que troca o mapeamento por leituras deve trazer as declarações da API de arquivo do runtime que o arquivo já usa, porque o gpt-oss inventou um pf_seek que não existe.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1659,6 +1790,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o prompt do passo que troca o mapeamento por leituras deve trazer as d
   - categoria: Script
+  - prioridade: 6
 - **M905**, aberta: O novo pedido com o erro do compilador deve mandar só o erro, a função que falhou e o diff anterior, porque a primeira resposta do gpt-oss veio em cerca de 5 min e a segunda estourou os 900 s.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1668,6 +1800,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o novo pedido com o erro do compilador deve mandar só o erro, a função
   - categoria: Script
+  - prioridade: 6
 - **M906**, aberta: A linha PROXIMA deve listar a causa da falha de cada modelo do passo, e não só a da última, porque o erro útil (pf_seek não declarado) some e fica só o timeout do qwen3.6.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1677,6 +1810,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a linha proxima deve listar a causa da falha de cada modelo do passo, 
   - categoria: Script
+  - prioridade: 6
 - **M907**, aberta: Numa rodada de feature, gerar e compilar o passo antes de rodar o jogo, e rodar o jogo só quando o passo passa, porque a rodada gastou 813 s de espera e 1097 s de jogo e o passo 4 nem compilou.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1686,6 +1820,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:numa rodada de feature, gerar e compilar o passo antes de rodar o jogo
   - categoria: Script
+  - prioridade: 6
 - **M908**, aberta: A duração do jogo deve sair das marcas de tempo do próprio game.log e ser conferida com a hora da pasta da run, porque 1097 s de jogo a partir de 21:47:29 terminam depois das 21:57:11, quando o log já foi lido.
   - data: 2026-11-12
   - rodada: 2026-11-12_215710 (ios)
@@ -1695,6 +1830,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a duração do jogo deve sair das marcas de tempo do próprio game.log e 
   - categoria: Script
+  - prioridade: 6
 - **M913**, aberta: Quando o devicectl não responde, o pré-voo deve gravar o estado do aparelho, para o operador saber se o iPhone sumiu da rede, está bloqueado, não confia no Mac ou está pareado só por cabo.
   - data: 2026-11-12
   - rodada: 2026-11-12_231028 (?)
@@ -1704,6 +1840,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando o devicectl não responde, o pré-voo deve gravar o estado do apa
   - categoria: Script
+  - prioridade: 6
 - **M915**, aberta: Detectar um diff cortado no meio (resposta que parou no limite de saída) logo depois do gerador e pedir ao mesmo modelo a continuação ou a resposta inteira de novo, em vez de mandar ao revisor 7v um patch que não compila.
   - data: 2026-11-12
   - rodada: 2026-11-12_223205 (macos)
@@ -1713,6 +1850,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:detectar um diff cortado no meio (resposta que parou no limite de saíd
   - categoria: Script
+  - prioridade: 6
 - **M917**, aberta: A checagem do plano deve separar notas informativas (como 'the second plan, inside the fact places, gave 2 place(s)') e itens vazios dos problemas de verdade, porque a contagem de problemas fica inflada e a revisão 4r não tem como zerar uma nota.
   - data: 2026-11-12
   - rodada: 2026-11-12_223205 (macos)
@@ -1722,6 +1860,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:a checagem do plano deve separar notas informativas (como 'the second 
   - categoria: Script
+  - prioridade: 6
 - **M918**, aberta: Limitar o tempo de espera antes de iniciar o jogo (VPN, JIT, menu etc.) e abortar a rodada se o dispositivo ainda não estiver pronto.
   - data: 2026-11-13
   - rodada: 2026-11-12_235114 (ios)
@@ -1731,6 +1870,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tempo de espera antes de iniciar o jogo (vpn, jit, menu etc.
   - categoria: Script
+  - prioridade: 6
 - **M919**, aberta: Aumentar ou tornar configurável o limite de tempo dos geradores (SNX_GERADOR_LIMITE) para evitar abortos prematuros que resultam em respostas vazias.
   - data: 2026-11-13
   - rodada: 2026-11-12_235114 (ios)
@@ -1740,6 +1880,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
   - categoria: Script
+  - prioridade: 6
 - **M922**, aberta: Abortar a rodada imediatamente ao detectar resumo "killed by system" com log sem linha de falha, evitando etapas desnecessárias.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1749,6 +1890,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente ao detectar resumo "killed by system" c
   - categoria: Script
+  - prioridade: 6
 - **M923**, aberta: Impor limite de tempo para a espera pré‑jogo (ex.: 300 s) e abortar com mensagem clara quando ultrapassar, reduzindo esperas desnecessárias.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1758,6 +1900,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor limite de tempo para a espera pré‑jogo (ex.: N s) e abortar com 
   - categoria: Script
+  - prioridade: 6
 - **M924**, aberta: Limitar o número de tentativas com a mesma falha em 24 h (ex.: 30), abortando a rodada quando o limite for atingido para evitar loops improdutivos.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1767,6 +1910,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número de tentativas com a mesma falha em N h (ex.: N), abor
   - categoria: Script
+  - prioridade: 6
 - **M925**, aberta: Após um modelo exceder o limite de tempo (SNX_GERADOR_LIMITE), cancelar as chamadas dos demais modelos do mesmo nível para aquele passo.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1776,6 +1920,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após um modelo exceder o limite de tempo (snx_gerador_limite), cancela
   - categoria: Script
+  - prioridade: 6
 - **M926**, aberta: Se a busca por issues parecidas não retornar resultados, interromper imediatamente a etapa de busca para ganhar tempo.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1785,6 +1930,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a busca por issues parecidas não retornar resultados, interromper i
   - categoria: Script
+  - prioridade: 6
 - **M927**, aberta: Limitar o número de experimentos gerados para o planejador (ex.: 5) e descartar os demais, mantendo apenas os mais relevantes.
   - data: 2026-11-13
   - rodada: 2026-11-13_002245 (ios)
@@ -1794,6 +1940,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número de experimentos gerados para o planejador (ex.: N) e 
   - categoria: Script
+  - prioridade: 6
 - **M929**, aberta: Abortar a rodada imediatamente após a etapa de medição se nenhum valor for gravado, evitando executar investigação, probes e planejamento sem dados.
   - data: 2026-11-13
   - rodada: 2026-11-12_235403 (macos)
@@ -1803,6 +1950,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente após a etapa de medição se nenhum valor
   - categoria: Script
+  - prioridade: 6
 - **M930**, aberta: Antes de compilar ou aplicar um patch gerado, validar sua aplicabilidade com "git apply --check" para abortar rapidamente patches que não se aplicam.
   - data: 2026-11-13
   - rodada: 2026-11-12_235403 (macos)
@@ -1812,6 +1960,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de compilar ou aplicar um patch gerado, validar sua aplicabilida
   - categoria: Script
+  - prioridade: 6
 - **M931**, aberta: Registrar no relatório o tamanho do prompt e a contagem de tokens utilizada por cada gerador, facilitando a identificação de gargalos de tempo e uso de token.
   - data: 2026-11-13
   - rodada: 2026-11-12_235403 (macos)
@@ -1821,6 +1970,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o tamanho do prompt e a contagem de tokens util
   - categoria: Script
+  - prioridade: 6
 - **M934**, aberta: Registrar detalhadamente o estado do dispositivo (versão iOS, status da conexão, saída completa do comando devicectl) quando a transferência de autorun.txt falhar, facilitando a depuração posterior.
   - data: 2026-11-13
   - rodada: 2026-11-13_010414 (?)
@@ -1830,6 +1980,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
   - categoria: iOS
+  - prioridade: 3
 - **M938**, aberta: Adicionar verificação da instalação correta do app da base antes de iniciar a rodada e abortar ou reinstalar se faltar.
   - data: 2026-11-13
   - rodada: 2026-11-13_012326 (ios)
@@ -1839,6 +1990,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar verificação da instalação correta do app da base antes de in
   - categoria: iOS
+  - prioridade: 3
 - **M939**, aberta: Incluir no prompt dos geradores a lista completa de passos do plano, exigindo que o patch aborde cada passo.
   - data: 2026-11-13
   - rodada: 2026-11-13_012326 (ios)
@@ -1848,6 +2000,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no prompt dos geradores a lista completa de passos do plano, e
   - categoria: Script
+  - prioridade: 6
 - **M940**, aberta: Após cada tentativa de copiar autorun.txt para o iPhone, validar sua presença no dispositivo (por checksum ou lista de arquivos) e abortar imediatamente se a verificação falhar, em vez de prosseguir para a etapa 1.
   - data: 2026-11-13
   - rodada: 2026-11-13_022234 (?)
@@ -1857,6 +2010,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após cada tentativa de copiar autorun.txt para o iphone, validar sua p
   - categoria: iOS
+  - prioridade: 3
 - **M942**, aberta: O planejador deve excluir lugares que já foram provados como corretos antes de selecionar os primeiros lugares do plano.
   - data: 2026-11-13
   - rodada: 2026-11-13_010501 (macos)
@@ -1866,6 +2020,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:o planejador deve excluir lugares que já foram provados como corretos 
   - categoria: Script
+  - prioridade: 6
 - **M943**, aberta: A linha PROXIMA deve incluir o identificador do patch (modelo e hash) que provocou a mudança da falha.
   - data: 2026-11-13
   - rodada: 2026-11-13_010501 (macos)
@@ -1875,6 +2030,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:a linha proxima deve incluir o identificador do patch (modelo e hash) 
   - categoria: Script
+  - prioridade: 6
 - **M944**, aberta: O resumo histórico deve separar a contagem de tentativas de falha das tentativas de feature para evitar confusão.
   - data: 2026-11-13
   - rodada: 2026-11-13_010501 (macos)
@@ -1884,6 +2040,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:o resumo histórico deve separar a contagem de tentativas de falha das 
   - categoria: Script
+  - prioridade: 6
 - **M945**, aberta: Antes de aplicar uma nova probe, write_probe.py deve detectar conflitos com probes já existentes e descartá‑las ou ajustá‑las automaticamente.
   - data: 2026-11-13
   - rodada: 2026-11-13_010501 (macos)
@@ -1893,6 +2050,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de aplicar uma nova probe, write_probe.py deve detectar conflito
   - categoria: Script
+  - prioridade: 6
 - **M946**, aberta: Emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio esperado, facilitando a identificação de gargalos.
   - data: 2026-11-13
   - rodada: 2026-11-13_010501 (macos)
@@ -1902,6 +2060,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio 
   - categoria: Script
+  - prioridade: 6
 - **M947**, aberta: Adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentativas com back‑off antes de abortar a rodada quando o iPhone não responde.
   - data: 2026-11-13
   - rodada: 2026-11-13_023248 (?)
@@ -1911,6 +2070,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentat
   - categoria: iOS
+  - prioridade: 3
 - **M949**, aberta: Após copiar autorun.txt para o iPhone, verificar sua integridade com checksum e, se houver divergência, refazer a cópia até N tentativas antes de abortar.
   - data: 2026-11-13
   - rodada: 2026-11-13_024828 (?)
@@ -1920,6 +2080,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após copiar autorun.txt para o iphone, verificar sua integridade com c
   - categoria: iOS
+  - prioridade: 3
 - **M950**, aberta: Enriquecer a mensagem de parada (PAROU) para indicar quantas tentativas de transferência foram feitas e o motivo específico (dispositivo não responde).
   - data: 2026-11-13
   - rodada: 2026-11-13_024828 (?)
@@ -1929,6 +2090,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:enriquecer a mensagem de parada (parou) para indicar quantas tentativa
   - categoria: Script
+  - prioridade: 6
 - **M951**, aberta: Registrar, a cada falha de transferência de autorun.txt, o estado atual do iPhone (nível de bateria, status da conexão Wi‑Fi, se está pareado via cabo) para diagnóstico posterior.
   - data: 2026-11-13
   - rodada: 2026-11-13_024828 (?)
@@ -1938,6 +2100,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar, a cada falha de transferência de autorun.txt, o estado atua
   - categoria: iOS
+  - prioridade: 3
 - **M952**, aberta: Se a cópia de autorun.txt falhar, tentar reiniciar o iPhone (por devicectl reboot) antes de abortar a rodada.
   - data: 2026-11-13
   - rodada: 2026-11-13_032540 (?)
@@ -1947,6 +2110,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a cópia de autorun.txt falhar, tentar reiniciar o iphone (por devic
   - categoria: iOS
+  - prioridade: 3
 - **M953**, aberta: Registrar no relatório o número de tentativas de transferência de autorun.txt e o motivo da falha para facilitar diagnóstico.
   - data: 2026-11-13
   - rodada: 2026-11-13_032540 (?)
@@ -1956,6 +2120,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o número de tentativas de transferência de auto
   - categoria: Script
+  - prioridade: 6
 - **M954**, aberta: Usar um código de erro específico (ex.: AUTORUN_TRANSFER_FAILED) na mensagem PAROU para distinguir falha de transferência de falha de conectividade do dispositivo.
   - data: 2026-11-13
   - rodada: 2026-11-13_032540 (?)
@@ -1965,6 +2130,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:usar um código de erro específico (ex.: autorun_transfer_failed) na me
   - categoria: Script
+  - prioridade: 6
 - **M957**, aberta: Abort a rodada imediatamente quando o planejador, após revisão, devolve zero lugares acionáveis, registrando a causa no relatório.
   - data: 2026-11-13
   - rodada: 2026-11-13_024647 (macos)
@@ -1974,6 +2140,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abort a rodada imediatamente quando o planejador, após revisão, devolv
   - categoria: Script
+  - prioridade: 6
 - **M958**, aberta: Limitar o número total de chamadas de geradores (incluindo todas as variantes de temperatura) por rodada a um teto configurável, interrompendo os demais geradores quando o limite é atingido.
   - data: 2026-11-13
   - rodada: 2026-11-13_024647 (macos)
@@ -1983,6 +2150,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o número total de chamadas de geradores (incluindo todas as va
   - categoria: Script
+  - prioridade: 6
 - **M962**, aberta: Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
@@ -1992,6 +2160,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar verificação de que o patch gerado cobre todos os lugares e a
   - categoria: Script
+  - prioridade: 6
 - **M963**, aberta: Quando o plano revisado passa a checagem sem nenhum problema, pular a etapa de investigação e avançar diretamente para a geração de patches, pois não há condições faltantes a serem medidas.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
@@ -2001,6 +2170,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o plano revisado passa a checagem sem nenhum problema, pular a 
   - categoria: Script
+  - prioridade: 6
 
 - **M971**, aberta: Adicionar registro explícito quando o analista é pulado porque o objetivo é um aviso.
   - data: 2026-11-13
@@ -2011,6 +2181,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar registro explícito quando o analista é pulado porque o objet
   - categoria: Script
+  - prioridade: 6
 - **M972**, aberta: Quando o objetivo da rodada é apenas remover um aviso, evitar invocar o planejador se nenhum código relevante foi enviado, encerrando a rodada com status concluído ou indicando ausência de ação.
   - data: 2026-11-13
   - rodada: 2026-11-13_111106 (macos)
@@ -2020,6 +2191,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o objetivo da rodada é apenas remover um aviso, evitar invocar 
   - categoria: Script
+  - prioridade: 6
 - **M973**, aberta: Se a checagem do plano retorna “0 problemas” mas o gerador não produz nenhum diff, tratar o plano como insuficiente e solicitar de imediato um plano revisado antes de chamar os geradores.
   - data: 2026-11-13
   - rodada: 2026-11-13_111818 (macos)
@@ -2029,6 +2201,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a checagem do plano retorna “N problemas” mas o gerador não produz 
   - categoria: Script
+  - prioridade: 6
 - **M974**, aberta: Quando o primeiro gerador responde sem diff, interromper imediatamente todas as chamadas restantes de geradores (incluindo variantes de temperatura e outros modelos) e avançar para a solicitação de um novo plano.
   - data: 2026-11-13
   - rodada: 2026-11-13_111818 (macos)
@@ -2038,6 +2211,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o primeiro gerador responde sem diff, interromper imediatamente
   - categoria: Script
+  - prioridade: 6
 - **M975**, aberta: Se o resumo da rodada for "no failure logged" e o objetivo for apenas um aviso, pular as etapas de planejamento e geração de patches, registrando a rodada como concluída sem tentativa de correção de código.
   - data: 2026-11-13
   - rodada: 2026-11-13_112439 (macos)
@@ -2047,6 +2221,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o resumo da rodada for "no failure logged" e o objetivo for apenas 
   - categoria: Script
+  - prioridade: 6
 - **M976**, aberta: Criar uma regra de classificação para avisos de "memory: the task's address space" que reconheça que o problema é de configuração de memória, não de bug de código, e redirecione a rodada para ajuste de parâmetros em vez de usar o planejador.
   - data: 2026-11-13
   - rodada: 2026-11-13_112439 (macos)
@@ -2056,6 +2231,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:criar uma regra de classificação para avisos de "memory: the task's ad
   - categoria: Script
+  - prioridade: 6
 - **M979**, aberta: Incluir também os arquivos de cabeçalho (e demais dependências) relacionados aos lugares identificados ao enviar código ao planejador, para que o modelo tenha contexto suficiente.
   - data: 2026-11-13
   - rodada: 2026-11-13_113234 (macos)
@@ -2065,6 +2241,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir também os arquivos de cabeçalho (e demais dependências) relaci
   - categoria: Script
+  - prioridade: 6
 - **M980**, aberta: Validar, no plan.py, que o lugar retornado pelo planejador realmente contém a string do aviso ou código relacionado ao problema antes de avançar para a geração de patches.
   - data: 2026-11-13
   - rodada: 2026-11-13_113906 (macos)
@@ -2074,6 +2251,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar, no plan.py, que o lugar retornado pelo planejador realmente c
   - categoria: Script
+  - prioridade: 6
 - **M981**, aberta: Filtrar os arquivos enviados ao planejador, mantendo apenas aqueles que realmente contêm a string do aviso alvo, diminuindo o número de tokens e o tempo de geração do plano.
   - data: 2026-11-13
   - rodada: 2026-11-13_114531 (macos)
@@ -2083,6 +2261,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar os arquivos enviados ao planejador, mantendo apenas aqueles qu
   - categoria: Script
+  - prioridade: 6
 - **M982**, aberta: Validar que os lugares retornados pelo planejador realmente apontam para o código relacionado ao aviso; se não corresponderem, rejeitar o plano e solicitar um novo.
   - data: 2026-11-13
   - rodada: 2026-11-13_114531 (macos)
@@ -2092,6 +2271,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que os lugares retornados pelo planejador realmente apontam pa
   - categoria: Script
+  - prioridade: 6
 - **M983**, aberta: Se o objetivo da rodada é apenas remover um aviso, o pipeline deve detectar que se trata de um aviso que pode ser ignorado ou resolvido por configuração e encerrar a rodada sem chamar o planejador nem os geradores.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
@@ -2101,6 +2281,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o objetivo da rodada é apenas remover um aviso, o pipeline deve det
   - categoria: Script
+  - prioridade: 6
 - **M984**, aberta: Antes de montar a lista de arquivos enviados ao planejador, buscar no log a linha do aviso, mapear para a função que a gera (ex.: largest_hole em mem.c) e incluir somente esse arquivo e suas dependências, descartando arquivos irrelevantes como thread.c.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
@@ -2110,6 +2291,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de montar a lista de arquivos enviados ao planejador, buscar no 
   - categoria: Script
+  - prioridade: 6
 - **M985**, aberta: Quando o plano retornado contém 0 lugares, registrar no relatório que não há ponto de ação e abortar a rodada em vez de avançar para o nível seguinte.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
@@ -2119,6 +2301,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o plano retornado contém N lugares, registrar no relatório que 
   - categoria: Script
+  - prioridade: 6
 - **M986**, aberta: Reduzir o tamanho do prompt enviado ao planejador cortando o código‑fonte ao redor das linhas de interesse (ex.: +/- 20 linhas) para que o número de tokens fique bem abaixo de 5 k, diminuindo risco de timeout ou truncamento.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
@@ -2128,6 +2311,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o tamanho do prompt enviado ao planejador cortando o código‑fo
   - categoria: Script
+  - prioridade: 6
 - **M987**, aberta: Mesmo quando o analista é pulado porque o objetivo é um aviso, a classificação do aviso deve ser salva no histórico para que rodadas subsequentes do mesmo aviso não repitam chamadas desnecessárias ao analista.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
@@ -2137,6 +2321,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:mesmo quando o analista é pulado porque o objetivo é um aviso, a class
   - categoria: Script
+  - prioridade: 6
 - **M990**, aberta: Incluir na validação do plano (validate_step.py) um teste que garante que cada lugar retornado está em um arquivo modificável (não gerado, não read‑only) e que a linha é efetivamente editável; caso contrário, marcar o plano como problemático e solicitar revisão.
   - data: 2026-11-13
   - rodada: 2026-11-13_115823 (macos)
@@ -2146,6 +2331,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir na validação do plano (validate_step.py) um teste que garante 
   - categoria: Script
+  - prioridade: 6
 - **M991**, aberta: Adicionar validação no plan.py para garantir que ao menos um lugar retornado esteja no arquivo que gera o texto do aviso, verificando a presença da string de aviso próximo à linha indicada.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
@@ -2155,6 +2341,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação no plan.py para garantir que ao menos um lugar ret
   - categoria: Script
+  - prioridade: 6
 - **M992**, aberta: Quando um gerador devolve resposta sem diff, re‑promptar o mesmo modelo uma única vez com um prompt que explicitamente pede um diff unificado, antes de abandonar o modelo.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
@@ -2164,6 +2351,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando um gerador devolve resposta sem diff, re‑promptar o mesmo model
   - categoria: Script
+  - prioridade: 6
 - **M993**, aberta: Limitar o tamanho do prompt enviado ao planejador ao extrair apenas o trecho de código que inclui ±20 linhas ao redor de cada lugar identificado, reduzindo assim os tokens sem perder contexto.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
@@ -2173,6 +2361,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tamanho do prompt enviado ao planejador ao extrair apenas o 
   - categoria: Script
+  - prioridade: 6
 - **M994**, aberta: Incluir o texto completo do aviso como contexto no prompt enviado ao planejador, para que o modelo produza lugares que realmente eliminem o aviso.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
@@ -2182,6 +2371,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir o texto completo do aviso como contexto no prompt enviado ao p
   - categoria: Script
+  - prioridade: 6
 - **M995**, aberta: Se o plano passa na checagem com "0 problemas" mas não remove o aviso, registrar essa situação no relatório e abortar a rodada ou solicitar re‑planejamento.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
@@ -2191,6 +2381,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o plano passa na checagem com "N problemas" mas não remove o aviso,
   - categoria: Script
+  - prioridade: 6
 - **M996**, aberta: Anotar explicitamente no relatório que o analista foi pulado porque o objetivo era apenas remover um aviso, para melhorar a auditabilidade.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
@@ -2200,6 +2391,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:anotar explicitamente no relatório que o analista foi pulado porque o 
   - categoria: Script
+  - prioridade: 6
 - **M997**, aberta: Quando um gerador responde sem diff, marcar a tentativa como "resposta vazia" e refletir esse status na linha PROXIMA, evitando confusão com "sem patch".
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
@@ -2209,6 +2401,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando um gerador responde sem diff, marcar a tentativa como "resposta
   - categoria: Script
+  - prioridade: 6
 - **M998**, aberta: Impor um limite de tentativas para o mesmo aviso (por exemplo 50) e abortar a rodada quando o histórico ultrapassar esse número, evitando ciclos improdutivos.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
@@ -2218,6 +2411,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor um limite de tentativas para o mesmo aviso (por exemplo N) e abo
   - categoria: Script
+  - prioridade: 6
 - **M999**, aberta: Relaxar a validação de evidências no passo de checagem para aceitar strings que não correspondam a IDs conhecidos, evitando falhas de plano por mensagens como "evidence that is not an id of the list".
   - data: 2026-11-13
   - rodada: 2026-11-13_121807 (macos)
@@ -2227,6 +2421,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:relaxar a validação de evidências no passo de checagem para aceitar st
   - categoria: Script
+  - prioridade: 6
 - **M1000**, aberta: Quando o objetivo da rodada é apenas um aviso e não há falha de jogo, pular a fase completa de planejamento e investigação e encaminhar diretamente para um step de remoção de aviso, reduzindo tempo e chamadas de modelo.
   - data: 2026-11-13
   - rodada: 2026-11-13_121807 (macos)
@@ -2236,6 +2431,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o objetivo da rodada é apenas um aviso e não há falha de jogo, 
   - categoria: Script
+  - prioridade: 6
 - **M1004**, aberta: game-A no MoltenVK: os draws com fragment shader de mais de 16 slots de textura nao desenham, e partes de predios somem (a parede do cartaz da estacao)
   - data: 2026-11-13
   - rodada: nenhuma (investigacao da sessao singapore, wt-macos f062ba746)
@@ -2245,7 +2441,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (singapore)
   - chave: sessao:game-A-paredes-moltenvk
   - categoria: MacOS
-  - prioridade: alta
+  - prioridade: 5
 - **M1007**, aberta: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
@@ -2255,7 +2451,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (singapore)
   - chave: sessao:game-A-fps-instavel-macos
   - categoria: MacOS
-  - prioridade: media
+  - prioridade: 4
 - **M189**, aberta: O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
   - data: 2026-11-05
   - rodada: 2026-11-05_070708 (ios)
@@ -2265,7 +2461,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:o veredito deve comparar o pico do footprint com mais de uma run sem o
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, veredito.py:103-135 compara os picos das runs com o patch contra um so pico da base (pa, 'numa run'), sem mediana de varias runs da base. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Atualizar o script veredito.py para coletar múltiplas runs base, calcular a mediana e registrar contagens; custo moderado de desenvolvimento, risco baixo.
 - **M545**, aberta: instalar o plugin opencode-dynamic-context-pruning no opencode
@@ -2278,6 +2474,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-dcp
   - categoria: Script
   - decisao: Instalar o plugin opencode-dynamic-context-pruning, executar comparativo de compressões e adotar se reduzir significativamente; baixo custo de tempo, risco mínimo após aprovação do Fernando.
+  - prioridade: 7
 - **M547**, aberta: instalar o plugin opencode-skillful no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -2288,6 +2485,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-skillful
   - categoria: Script
   - decisao: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
+  - prioridade: 7
 - **M549**, aberta: instalar o plugin opencode-lmstudio no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -2298,6 +2496,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-opencode-lmstudio
   - categoria: Script
   - decisao: Instalar LM Studio e o plugin opencode‑lmstudio, depois benchmark automático contra Ollama; risco moderado de incompatibilidade, mas fornece dados de desempenho claros.
+  - prioridade: 7
 - **M550**, aberta: usar o benchmark evanwtf/local-llm para escolher o modelo local do Mac de 36 GB
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -2308,6 +2507,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-local-llm
   - categoria: Script
   - decisao: Executar o benchmark automaticamente fora do horário, com trava de memória, usando scripts existentes; custo moderado de tempo, risco baixo de falha.
+  - prioridade: 7
 - **M551**, aberta: usar o opencode-evals para testar mudancas no AGENTS.md e nas skills
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -2320,6 +2520,7 @@ sai na proxima vez que ele marca uma.
   - leitura (2026-11-07): o opencode instalado e o v2.2.0, e o opencode-evals pede 2.2.3 a 2.2.5. So roda depois de `opencode upgrade` (precisa de OK do Fernando). Sem upgrade, a entrada fica parada.
   - leitura (2026-11-07, depois): o opencode foi para o v2.2.6, e o opencode-evals testa so 2.2.3 a 2.2.5. Pode funcionar, mas fora da faixa que ele confere.
   - decisao: Solicitar aprovação ao Fernando e atualizar o OpenCode para a versão 2.2.3‑2.2.5, permitindo execução compatível dos testes opencode‑evals com risco mínimo de incompatibilidade.
+  - prioridade: 7
 - **M554**, aberta: usar o agentlens para ler as sessoes do opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -2330,6 +2531,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:repo-agentlens
   - categoria: Script
   - decisao: Implementar script usando agentlens para ler opencode.db da versão instalada, automatizando comparação; custo baixo, risco de incompatibilidade de versão.
+  - prioridade: 7
 - **M649**, aberta: testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollStore, SideStore, AltStore, LiveContainer), para ver se o toque no NSP volta para o app
   - data: 2026-11-09
   - rodada: nenhuma (pedido do Fernando, sessao singapore)
@@ -2340,6 +2542,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-picker-instaladores
   - categoria: iOS
   - decisao: Testar manualmente em sessão Claude Code, instalando a IPA em cada instalador e verificando o log; baixo custo, risco de erro humano moderado.
+  - prioridade: 3
 - **M623**, aberta: Quando um teste novo falha com o patch, gravar isso como regressão do patch e não como IGUAL, porque o patch introduziu uma falha no teste.
   - data: 2026-11-07
   - rodada: 2026-11-07_210005 (macos)
@@ -2349,7 +2552,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando um teste novo falha com o patch, gravar isso como regressão do 
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, etapas/patch-teste.sh:135-136 ja marca 'FALHA COM O PATCH' mas junta FALHA/PASSA e FALHA/FALHA, e veredito.py nao le o teste novo. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
   - decisao: Corrija manualmente etapas/patch-teste.sh em uma sessão Claude Code, separando FALHA/FALHA e adicionando nota; risco baixo, esforço rápido.
 - **M629**, aberta: a documentacao ficou desatualizada: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
@@ -2361,7 +2564,7 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M385:README.md
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, README.md:27 ainda esta velho (os criticos agora leem o plano final em gen_patch.py:100-119), mas o pipeline nunca edita .md, entao a entrada nao roda; a pessoa corrige a linha na mao (M686 cobre os comentarios velhos de arquivos que o pipe
   - decisao: Editar o README manualmente em uma sessão Claude Code, corrigindo a linha 27; risco baixo e custo mínimo, evitando alterações automáticas no pipeline.
 - **M650**, aberta: a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX
@@ -2373,7 +2576,7 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M258:README.md
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, README.md:66 so cita SNX_FPS_ALVO; etapas/auto.sh:420-422 le fps-alvo/<id>-<alvo>.txt e a regra SNX_FPS_RODADAS (auto.sh:1268). Mas o arquivo e .md e o pipeline nunca edita .md (aplica_melhoria.py:88): fazer a mao numa sessao Claude Code. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
   - decisao: Atualizar README.md programaticamente inserindo referência ao arquivo fps-alvo/<id>-<target>.txt e à regra SNX_FPS_RODADAS, usando script no pipeline; risco baixo, custo moderado.
 - **M834**, aberta: - **M834**, feita (commit cc53ea6 e teorias/resultados/sw2-shadows, por uma sessao do Claude Code): teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
@@ -2385,7 +2588,7 @@ sai na proxima vez que ele marca uma.
   - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
   - chave: claude:decidir: teste a/b do game-B com shadows=1, para saber se o
   - categoria: SW2
-  - prioridade: alta
+  - prioridade: 5
   - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
 - **M1018**, aberta: testar depois: ligar a camada de captura Metal no iPhone desde o inicio do app, porque o setenv no vk_renderdoc_load chega tarde
   - data: 2026-11-13
@@ -2396,6 +2599,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
+  - prioridade: 3
 - **M744**, aberta: O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -2406,6 +2610,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
   - categoria: Script
   - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
+  - prioridade: 6
 - **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
@@ -2416,6 +2621,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
   - categoria: Script
   - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
+  - prioridade: 6
 - **M753**, aberta: Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
   - data: 2026-11-11
   - rodada: 2026-11-11_020600 (macos)
@@ -2426,6 +2632,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
   - categoria: Script
   - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+  - prioridade: 6
 - **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
@@ -2436,6 +2643,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
   - categoria: Script
   - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
+  - prioridade: 6
 - **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -2446,6 +2654,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
   - categoria: Script
   - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
+  - prioridade: 6
 - **M842**, aberta: Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -2456,6 +2665,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
   - categoria: Script
   - decisao: Alterar review_patch.py para ler o campo PROBLEMA inteiro e gravá‑lo no relatório, testando localmente; custo de desenvolvimento baixo e risco mínimo.
+  - prioridade: 6
 - **M867**, aberta: Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -2466,6 +2676,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:registrar detalhadamente para cada gerador o nome do modelo, número de
   - categoria: Script
   - decisao: Implementar parsing direto no script Bash usando awk/grep para extrair modelo, linhas diff e tokens, gravando em log e imprimindo resumo; baixo custo e risco.
+  - prioridade: 6
 - **M875**, aberta: O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor diz não ter visto, porque a objeção saiu da falta do plat_ww_scan e o 7c voltou sem patch revisto.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
@@ -2476,6 +2687,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor Nv e a reescrita Nc devem receber o código das funções que o
   - categoria: Script
   - decisao: Automatizar review_patch.py para extrair, via grep/AST, funções alteradas e incluí‑las no prompt do revisor 7v e na reescrita 7c; risco baixo, custo desenvolvimento moderado.
+  - prioridade: 6
 - **M897**, aberta: O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
@@ -2486,6 +2698,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
   - categoria: Script
   - decisao: Atualizar review_patch.py para inserir hipótese, passos e linha “plano diagnóstico” no prompt, testando rapidamente; custo baixo, risco mínimo de quebra.
+  - prioridade: 6
 - **M916**, aberta: O revisor do patch revisto (7c) deve receber as objeções da primeira revisão e julgar só se elas foram resolvidas e se as linhas mudadas pelo 7c estão certas, sem levantar objeções novas sobre trechos que já estavam no patch e não foram contestados.
   - data: 2026-11-12
   - rodada: 2026-11-12_223205 (macos)
@@ -2496,6 +2709,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o revisor do patch revisto (Nc) deve receber as objeções da primeira r
   - categoria: Script
   - decisao: Automatizar o review_patch.py para inserir objeções, diff e validar respostas por linha; custo de desenvolvimento moderado, risco baixo de regressão.
+  - prioridade: 6
 - **M1001**, aberta: testar FSR 1 e MetalFX spatial no present do iPhone, para ver se um deles da ganho real de FPS ou de memoria
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, ideia futura apos ler o Apex Neural Rendering)
@@ -2506,6 +2720,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:upscaler-fsr1-metalfx-ios
   - categoria: ScarletNX
   - decisao: Implementar script para automatizar testes comparativos nos três cenários no iPhone, coletar métricas e gerar relatório; risco baixo, custo de tempo de desenvolvimento moderado.
+  - prioridade: 3
 - **M1004**, aberta: testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pra GPU mobile custa menos
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
@@ -2516,6 +2731,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:upscaler-sgsr1-ios
   - categoria: ScarletNX
   - decisao: Integrar a medição do SGSR 1 ao teste automático da M1001, executando as 8 execuções e comparando tempos; esforço de ~2 dias, risco baixo.
+  - prioridade: 3
 - **M1005**, aberta: testar MetalFX temporal no Switch 2 em iOS e macOS, no lugar do FSR 2.2.1 do PR #2115
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
@@ -2526,6 +2742,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:upscaler-metalfx-temporal-sw2
   - categoria: ScarletNX
   - decisao: Implementar MetalFX Temporal, comparar desempenho e qualidade com FSR 2.2.1 nos dispositivos, integrá‑lo como opção configurável; custo moderado, risco baixo.
+  - prioridade: 3
 - **M1006**, aberta: testar Arm ASR no Switch 2 em mobile, no lugar do FSR 2.2.1 do PR #2115
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
@@ -2536,6 +2753,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:upscaler-arm-asr-sw2
   - categoria: ScarletNX
   - decisao: Integrar Arm ASR via CPM, automatizar medições de tempo GPU e memória; risco baixo, custo de desenvolvimento moderado.
+  - prioridade: 3
 - **M1007**, aberta: testar FSR 3.1 upscaler e FSR 3 frame gen no Switch 2 no desktop, com os motion vectors do DLSS do jogo
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
@@ -2546,6 +2764,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:framegen-fsr3-sw2
   - categoria: ScarletNX
   - decisao: Integrar FSR 3.1 com geração de frames, automatizar testes de FPS, latência e artefatos; custo moderado de desenvolvimento, risco de regressões no HUD.
+  - prioridade: 3
 - **M988**, aberta: Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
   - data: 2026-11-13
   - rodada: 2026-11-13_115823 (macos)
@@ -2556,6 +2775,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar verificação pós‑teste que conta quantas vezes o aviso objeti
   - categoria: Script
   - decisao: Inserir a contagem do aviso no veredito.py, abortando o loop quando zero, custo baixo de implementação e risco mínimo de regressão.
+  - prioridade: 6
 - **M1013**, aberta: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, teste da captura Metal)
@@ -2566,6 +2786,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:metal-capture-layer-game-A
   - categoria: iOS
   - decisao: Recomendo executar manualmente os 6 testes via sessão Claude Code, anotando resultados; custo baixo de tempo, risco mínimo de automação incorreta.
+  - prioridade: 3
 - **M1014**, aberta: o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No new frame for 15 seconds"
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -2576,6 +2797,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:mvk-descriptor-pool-after-hang-dump
   - categoria: iOS
   - decisao: Reproduzir o teste sem a camada de captura e observar se o crash ocorre; custo baixo, risco mínimo de regressão.
+  - prioridade: 3
 - **M1015**, aberta: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -2586,6 +2808,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:game-A-ios-load-false-hang
   - categoria: iOS
   - decisao: Alterar a mensagem para 'carregando, pode demorar' e remover o alerta durante a fase inicial; baixo risco, implementação rápida.
+  - prioridade: 3
 - **M1019**, aberta: um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes (parte 1 de 2 da M389)
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
@@ -2594,7 +2817,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
   - arquivo: lib/jogar.sh, etapas/jogo.sh, ios_sem_jit.sh
   - mudanca: Unificar o autorun.txt e a função aplica_probes para abrir o jogo no iPhone com caminhos padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
@@ -2608,7 +2831,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
   - decisao: Padronizar para um único autorun.txt e uma única aplica_probes, unificando caminhos — risco: quebrar cenários suportados hoje.
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, lib/jogar.sh:141,621 e etapas/medir.sh:194 ainda gravam o autorun.txt em varios caminhos; e refactor de 4 arquivos (mais de 3 para o pipeline), melhor a mao.
   - arquivo: etapas/medir.sh
   - mudanca: Ajustar a etapa de medição para usar o único autorun.txt e a única aplica_probes padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
@@ -2622,7 +2845,8 @@ sai na proxima vez que ele marca uma.
   - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
   - categoria: Script
   - origem: sessao Claude Code raleigh
-  - prioridade: media
+  - prioridade: 9
+  - tentativas: 1 (a ultima: revisao: PROBLEM: melhorias‑todas.sh line ≈ 70 – the log‑file name is built with `${pega%% *}`: ```bash det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log ``` After the change the script may run **a different entry** (the worker can pick another M‑id). The real entry id is extracted later (`)
 - **M1036**, aberta: "sem patch, no answer from opencode, qwen3.8:27b or claude-opus-5-5" aparece tambem quando os modelos responderam e o pipeline recusou os blocos
   - data: 2026-11-14
   - rodada: opcao 10, de 2026-11-13 22:21, M1034 as 07:52 e 08:05
@@ -2631,7 +2855,8 @@ sai na proxima vez que ele marca uma.
   - mudanca: quando em_cascata volta vazio, dizer o motivo da ultima recusa ("no usable answer: ..."). Uma recusa por arquivo fora da entrada vira "sem patch, o modelo apontou ...", que o tipo_falha ja conta como da entrada
   - categoria: Script
   - origem: sessao Claude Code raleigh
-  - prioridade: media
+  - prioridade: 9
+  - tentativas: 1 (a ultima: o juiz so muda pelo Claude (o patch veio de ovh-free/gpt-oss-120b))
 - **M1064**, aberta: Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
@@ -2641,6 +2866,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abort a long‑running game execution early if, after a configurable tim
   - categoria: Script
+  - prioridade: 6
 - **M1065**, aberta: Se o histórico já contém um registro recente da mesma base com "no failure logged", pular todo o ciclo de execução da rodada para economizar tempo e recursos.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
@@ -2650,6 +2876,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o histórico já contém um registro recente da mesma base com "no fai
   - categoria: Script
+  - prioridade: 6
 - **M1066**, aberta: Reduzir a espera pré‑jogo (VPN, JIT, menu) quando já se sabe que a execução anterior não gerou falha, evitando perda de mais de 200 s de espera desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
@@ -2659,6 +2886,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir a espera pré‑jogo (vpn, jit, menu) quando já se sabe que a exe
   - categoria: Script
+  - prioridade: 6
 - **M1077**, aberta: Implementar parada precoce da medição de FPS quando, após duas execuções, a métrica já atende ao objetivo, evitando a terceira execução desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_231211 (macos)
@@ -2668,6 +2896,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar parada precoce da medição de fps quando, após duas execuçõ
   - categoria: Script
+  - prioridade: 6
 - **M1080**, aberta: Limitar o tempo total da medição de FPS a um valor máximo configurável (ex.: 600 s) e abortar a etapa se ultrapassar esse limite.
   - data: 2026-11-15
   - rodada: 2026-11-14_235335 (macos)
@@ -2677,6 +2906,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tempo total da medição de fps a um valor máximo configurável
   - categoria: Script
+  - prioridade: 6
 - **M1084**, aberta: Durante a medição de FPS, registrar estatísticas completas (mínimo, máximo, média, desvio) de cada execução e os intervalos de tempo em que o FPS ficou abaixo de 60, em vez de apenas contar quedas.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
@@ -2686,6 +2916,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:durante a medição de fps, registrar estatísticas completas (mínimo, má
   - categoria: Script
+  - prioridade: 6
 - **M1085**, aberta: Quando o compilador aponta um tipo desconhecido como 'i64', o pipeline deve automaticamente inserir a definição apropriada (por exemplo, typedef int64_t i64) antes de recompilar.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
@@ -2695,6 +2926,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o compilador aponta um tipo desconhecido como 'iN', o pipeline 
   - categoria: Script
+  - prioridade: 6
 - **M1087**, aberta: Abortar a medição de fps após a primeira execução se a métrica já satisfaz o objetivo ou não mostra melhora, evitando as duas execuções restantes.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
@@ -2704,6 +2936,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a medição de fps após a primeira execução se a métrica já sati
   - categoria: Script
+  - prioridade: 6
 - **M1088**, aberta: Cachear os artefatos compilados da base com a probe entre rodadas de medição, de modo a não recompilar o mesmo código a cada medição.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
@@ -2713,6 +2946,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear os artefatos compilados da base com a probe entre rodadas de m
   - categoria: Script
+  - prioridade: 6
 - **M1089**, aberta: Emitir um aviso e permitir abortar a etapa de medição caso o tempo total ultrapasse um limite configurável (por exemplo, 30 min).
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
@@ -2722,6 +2956,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:emitir um aviso e permitir abortar a etapa de medição caso o tempo tot
   - categoria: Script
+  - prioridade: 6
 - **M426**, aberta: Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser testada
   - data: 2026-11-06
   - rodada: 2026-11-06_235009 (ios, Switch 2)
@@ -2731,7 +2966,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (nukualofa, leitura dos logs da opcao 6)
   - chave: sessao:sw2-ios-426
   - categoria: SW2
-  - prioridade: baixa
+  - prioridade: 1
   - auditoria: 2026-11-10, etapas/teoria.sh:287 ainda recusa Switch 2 fora do Mac, e testar-teorias.sh:38 e snx-etapas.sh:307-308 tambem fixam o Mac, entao so mexer no teoria.sh nao basta.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (probes-switch2))
   - decisao: Modificar teoria.sh, testar-teorias.sh e snx-etapas.sh para aceitar TARGET=ios com SNX_SW2=1; risco baixo, custo de desenvolvimento mínimo.
@@ -2745,7 +2980,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: Nas duas corridas o log de 1 s ficou mudo por ~78 s, e a CPU do app subiu 0,14 s em 82 s: o processo inteiro parou, com 0 submissoes de GPU. Em 11-06 o JIT nao ligou e o jogo chegou a 10 fps aos 9 s. Hipotese, nao provada: o debugger (brk #0xf00d do JIT em runtime, 4 threads, 52 pcs na fila) para o processo. Medir: uma corrida com jit_threads no minimo ou sem a fila, e o horario de cada pedido ao debugger.
   - origem: sessao Claude Code (amarillo)
   - revisao de 2026-11-07 11:45 (game-B, runs/2026-11-07_1123-game-B-sw2ios-048dc1e/game-A.log:1717): a pausa tambem
-  - prioridade: media
+  - prioridade: 4
   - auditoria: 2026-11-10, Nao muda nenhum arquivo do pipeline (arquivo nenhum) e pede medir no iPhone com o StikDebug, e src/nx/runtime/guest_jit.c e code_loader.c nao mudaram desde o relato; vira issue ou nota do ScarletNX, nao entrada do logcls.
     acontece no game-B (46,9 s a 137,5 s). O log diz "gpu: it has waited 133739 ms for a graphics submission (b)" e
     "graphics submissions done 10 of 11": a CPU espera a submissao 11 no vk_finish (cmd.c timeline_wait), e a GPU
@@ -2766,7 +3001,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-358-663
   - categoria: Script
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, grep SIGALRM so acha gen_patch.py:41-42 e oc.py ainda nao tem o conjunto de constantes da M662, de que esta depende.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: M662 tem que entrar antes desta. O oc.py ainda não tem nenhuma constante de orçamento de etapa (só os parâmetros `budget, M948 aberta)
   - decisao: Consolidar todas as constantes em oc.py, definir teto global em oc.ask e inserir SIGALRM em plan.py e investigate.py após M662; risco: refatoração ampla.
@@ -2780,7 +3015,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:egm-358-664
   - categoria: Script
   - decisao: Consolidar todas as constantes de orcamento em oc.py, definir teto global no oc.ask e aplicar SIGALRM em plan.py e investigate.py; risco: refatoracao ampla.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, critic.py:123,241 (timeout=600), memoria_mac.py:18-21 e analista-plano.sh ainda tem limites proprios, mas oc.py nao tem constantes de orcamento (a M662 que cria essas constantes segue aberta), entao so da para rodar depois dela.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_, M956 aberta)
   - decisao: Aguardar M662, então consolidar todas as constantes em oc.py e aplicar SIGALRM nos scripts; risco baixo, porém atraso de entrega.
@@ -2795,7 +3030,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, etapas/teoria.sh:188,206,214,313 repetem o sed do SNX_ABI, teoria.sh:265-269 e :334-338 repetem a copia da base, e etapas/pr.sh tem 7 blocos echo > pulado.txt + pr_relatorio.py.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeli, M1031 aberta)
   - decisao: Refazer manualmente na sessão Claude Code, criando cada função e testando passo a passo; custo maior, risco baixo.
@@ -2810,7 +3045,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, O mesmo bloco de disco e de rodada esta em testar-macos.sh:68-93 e testar-simulador.sh:61-84, com fatores e pastas diferentes (4 contra 5, rodadas contra rodadas-sim); refatoracao de risco baixo, valor baixo. Decisao: fazer a mao.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a run of testar-macos.sh and testar-simulador.sh after each helper moves to base_main.sh, so each try moves only roda_jo, M1032 aberta)
   - decisao: Refazer o refactor manualmente em sessão Claude Code, helper por helper com teste a cada passo; custo maior, risco baixo.
@@ -2825,7 +3060,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, investigate.py:197-225 e critic.py montam a cascata a mao, mas oc.em_cascata (oc.py:479) ainda nao aceita think, format, num_predict e keep_alive (a M673 segue aberta), entao depende dela.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to c, M1034 aberta)
   - decisao: Realizar refactor grande na sessão Claude Code, centralizando a lógica e padronizando JSON; custo: tempo considerável e risco de quebrar o pipeline temporariamente.
@@ -2840,7 +3075,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
   - decisao antiga: Executar refactor grande em sessao Claude Code, centralizando a logica copiada e padronizando JSON, com custo de tempo e risco de quebrar o pipeline.
-  - prioridade: baixa
+  - prioridade: 4
   - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
   - decisao: (Claude pelo Fernando, 2026-11-15) usar o oc.em_cascata, mas manter os 1800 s que o caminho antigo dava ao Opus: um timeout proprio para o Opus no em_cascata, ou o valor de 1800 nesta chamada. Um assert confere que o Opus recebe 1800 s
@@ -2853,6 +3088,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o número padrão de execuções da medição de fps de três para du
   - categoria: Script
+  - prioridade: 6
 - **M1091**, aberta: Se o analista classifica a rodada como NO_FAILURE, encerrar imediatamente a rodada sem avançar para planeamento, investigação ou passos da feature.
   - data: 2026-11-15
   - rodada: 2026-11-15_195940 (macos)
@@ -2862,6 +3098,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
   - categoria: Script
+  - prioridade: 6
 - **M1094**, aberta: Remover sugestões de issues duplicadas antes de enviá‑las ao planejador.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
@@ -2871,6 +3108,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:remover sugestões de issues duplicadas antes de enviá‑las ao planejado
   - categoria: Script
+  - prioridade: 6
 - **M1095**, aberta: Encerrar a rodada imediatamente quando o objetivo já está satisfeito pela medição da base, evitando etapas desnecessárias.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
@@ -2880,6 +3118,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:encerrar a rodada imediatamente quando o objetivo já está satisfeito p
   - categoria: Script
+  - prioridade: 6
 - **M1096**, aberta: Executar as três execuções de medição de FPS em paralelo para reduzir o tempo total da etapa.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
@@ -2889,6 +3128,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
   - categoria: Script
+  - prioridade: 6
 - **M1098**, aberta: Separar o tempo gasto na medição do tempo total da rodada para que grandes durações de medição não inflacionem o limite de timeout da rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_221442 (macos)
@@ -2898,6 +3138,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:separar o tempo gasto na medição do tempo total da rodada para que gra
   - categoria: Script
+  - prioridade: 6
 - **M1099**, aberta: Enriquecer a mensagem de parada (PAROU) com detalhes do passo da feature e do modelo que causaram a falha de compilação, facilitando diagnóstico rápido.
   - data: 2026-11-15
   - rodada: 2026-11-15_221442 (macos)
@@ -2907,6 +3148,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:enriquecer a mensagem de parada (parou) com detalhes do passo da featu
   - categoria: Script
+  - prioridade: 6
 - **M1100**, aberta: Reordenar o fluxo para classificar a falha imediatamente após a captura do log, de modo que a medição só seja executada se a classificação indicar que há falha.
   - data: 2026-11-16
   - rodada: 2026-11-15_231353 (macos)
@@ -2916,6 +3158,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reordenar o fluxo para classificar a falha imediatamente após a captur
   - categoria: Script
+  - prioridade: 6
 - **M1102**, aberta: Separar o tempo gasto na construção da base com a probe do tempo real de medição de FPS, reportando-os como métricas distintas.
   - data: 2026-11-16
   - rodada: 2026-11-16_014445 (macos)
@@ -2925,6 +3168,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:separar o tempo gasto na construção da base com a probe do tempo real 
   - categoria: Script
+  - prioridade: 6
 - **M1103**, aberta: Ao falhar a compilação de um passo da feature, reverter automaticamente as alterações aplicadas antes de abortar a rodada, mantendo o workspace limpo.
   - data: 2026-11-16
   - rodada: 2026-11-16_014445 (macos)
@@ -2934,7 +3178,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:ao falhar a compilação de um passo da feature, reverter automaticament
   - categoria: Script
-  - prioridade: baixa
+  - prioridade: 4
   - triagem: `git reset --hard HEAD` nao esta em aplica_melhoria.py
 - **M1104**, aberta: Antes de compilar o passo da feature, verificar se o erro de compilação se refere a um arquivo que o passo realmente modificou e abortar a feature se não for o caso, evitando compilações desnecessárias da base.
   - data: 2026-11-16
@@ -2945,6 +3189,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de compilar o passo da feature, verificar se o erro de compilaçã
   - categoria: Script
+  - prioridade: 6
 - **M1105**, aberta: Registrar detalhadamente quais arquivos foram compilados e o tempo gasto em cada um durante o build da feature, facilitando a identificação rápida de falhas.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
@@ -2954,6 +3199,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar detalhadamente quais arquivos foram compilados e o tempo gas
   - categoria: Script
+  - prioridade: 6
 - **M1106**, aberta: Filtrar a lista de issues parecidas mostrada ao usuário, exibindo apenas as relevantes ao objetivo da rodada (por exemplo, performance/FPS), reduzindo ruído e distrações.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
@@ -2963,6 +3209,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:filtrar a lista de issues parecidas mostrada ao usuário, exibindo apen
   - categoria: Script
+  - prioridade: 6
 - **M1107**, aberta: Separar o histórico de tentativas por plataforma (macOS, iPhone, etc.) para permitir análises de reincidência específicas por OS.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
@@ -2972,6 +3219,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:separar o histórico de tentativas por plataforma (macos, iphone, etc.)
   - categoria: Script
+  - prioridade: 6
 - **M1108**, aberta: Medir e registrar o tempo real gasto em cada passo da feature (ex.: desenho) ao invés de sempre mostrar 0 s, melhorando a visibilidade do progresso.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
@@ -2981,6 +3229,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:medir e registrar o tempo real gasto em cada passo da feature (ex.: de
   - categoria: Script
+  - prioridade: 6
 - **M1109**, aberta: Pular a medição de FPS quando a classificação foi NO_FAILURE, já que não há falha a medir, reduzindo tempo de execução da rodada.
   - data: 2026-11-16
   - rodada: 2026-11-16_033210 (macos)
@@ -2990,6 +3239,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:pular a medição de fps quando a classificação foi no_failure, já que n
   - categoria: Script
+  - prioridade: 6
 - **M1110**, aberta: Cachear os resultados de medição de FPS por commit da base; se a mesma base (mesmo hash) já foi medida numa rodada anterior, reutilizar os valores armazenados em vez de refazer a medição completa.
   - data: 2026-11-16
   - rodada: 2026-11-16_042915 (macos)
@@ -2999,6 +3249,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear os resultados de medição de fps por commit da base; se a mesma
   - categoria: Script
+  - prioridade: 6
 - **M1111**, aberta: Quando um passo da feature devolve 0 linhas de diff, pular a compilação e registrar a causa como 'resposta vazia' em vez de tentar o build.
   - data: 2026-11-16
   - rodada: 2026-11-16_055334 (macos)
@@ -3008,6 +3259,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:quando um passo da feature devolve N linhas de diff, pular a compilaçã
   - categoria: Script
+  - prioridade: 6
 - **M1112**, aberta: O relatório deve atualizar o número de passos feitos após cada passo tentado, em vez de mostrar apenas o cabeçalho inicial.
   - data: 2026-11-16
   - rodada: 2026-11-16_055334 (macos)
@@ -3017,6 +3269,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:o relatório deve atualizar o número de passos feitos após cada passo t
   - categoria: Script
+  - prioridade: 6
 - **M1113**, aberta: Antes de iniciar a medição de FPS, comparar as estatísticas da run base com o objetivo e, se já atendido, pular a medição para economizar tempo.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
@@ -3026,6 +3279,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de iniciar a medição de fps, comparar as estatísticas da run bas
   - categoria: Script
+  - prioridade: 6
 - **M1114**, aberta: Cachear o binário da probe compilado entre execuções quando a probe e a base não mudaram, reduzindo o tempo da medição de FPS.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
@@ -3035,6 +3289,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o binário da probe compilado entre execuções quando a probe e 
   - categoria: Script
+  - prioridade: 6
 - **M1115**, aberta: Aplicar automaticamente as melhorias registradas em MELHORIAS.md ao final de cada rodada.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
@@ -3044,6 +3299,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aplicar automaticamente as melhorias registradas em melhorias.md ao fi
   - categoria: Script
+  - prioridade: 6
 - **M1125**, aberta: a documentacao ficou desatualizada: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not d
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, depois da M541)
@@ -3053,6 +3309,7 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
+  - prioridade: 7
 - **M1138**, aberta: Portar a probe _frame-time para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
@@ -3061,7 +3318,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_frame-time.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:_frame-time:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1139**, aberta: Portar a probe audio-session para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3071,7 +3328,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio-session.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:audio-session:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1140**, aberta: Portar a probe audio-session para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3081,7 +3338,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/audio-session.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:audio-session:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1141**, aberta: Portar a probe fs-reads para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3091,7 +3348,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/fs-reads.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:fs-reads:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1142**, aberta: Portar a probe gpu-waits para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3101,7 +3358,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/gpu-waits.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:gpu-waits:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1143**, aberta: Portar a probe pipelines-metal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3111,7 +3368,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/pipelines-metal.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:pipelines-metal:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1144**, aberta: Portar a probe shaders para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3121,7 +3378,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/shaders.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:shaders:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1145**, aberta: Portar a probe vk-allocs para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3131,7 +3388,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vk-allocs.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:vk-allocs:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1146**, aberta: Portar a probe vm-faults para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3141,7 +3398,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vm-faults.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:vm-faults:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1147**, aberta: Portar a probe caches para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3151,7 +3408,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:caches:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1148**, aberta: Portar a probe hle-results para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3161,7 +3418,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:hle-results:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1149**, aberta: Portar a probe main-loop-lag para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3171,7 +3428,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:main-loop-lag:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1150**, aberta: Portar a probe nvdrv para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3181,7 +3438,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvdrv:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1151**, aberta: Portar a probe nvn para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3191,7 +3448,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvn:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1152**, aberta: Portar a probe regs-at-crash para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3201,7 +3458,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:regs-at-crash:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1153**, aberta: Portar a probe thermal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3211,7 +3468,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:thermal:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1154**, aberta: Portar a probe trim para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
@@ -3221,7 +3478,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:trim:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1155**, aberta: Adicionar validação do plano que verifica se todas as instruções LOG_LIMIT exigidas pelos objetivos (ex.: registro de motivos de rejeição no caminho de render‑target) estão presentes, abortando a geração de patches e solicitando um novo plano quando faltarem passos críticos.
   - data: 2026-11-17
@@ -3232,6 +3489,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar validação do plano que verifica se todas as instruções log_l
   - categoria: Script
+  - prioridade: 6
 - **M1156**, aberta: Registrar, ao montar o prompt para o planejador, o número de tokens de cada arquivo enviado e incluí‑los no relatório, permitindo identificar rapidamente arquivos que inflacionam o prompt e ajustar a seleção de arquivos.
   - data: 2026-11-17
   - rodada: 2026-11-17_132157 (macos)
@@ -3241,6 +3499,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar, ao montar o prompt para o planejador, o número de tokens de
   - categoria: Script
+  - prioridade: 6
 - **M1157**, aberta: a documentacao ficou desatualizada: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
   - data: 2026-11-17
   - rodada: nenhuma (aplica_melhoria.py, depois da M1061)
@@ -3250,6 +3509,7 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (linha DOC do modelo)
   - chave: doc:M1061:MELHORIAS.md
   - categoria: Script
+  - prioridade: 7
 - **M1158**, aberta: Abortar a rodada imediatamente se a medição não gerar valores, evitando etapas subsequentes inúteis.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
@@ -3259,6 +3519,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente se a medição não gerar valores, evitand
   - categoria: Script
+  - prioridade: 6
 - **M1159**, aberta: Quando o revisor de patches (7v) não devolve resposta, tratá‑lo como rejeição automática e continuar com o próximo patch.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
@@ -3268,6 +3529,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o revisor de patches (Nv) não devolve resposta, tratá‑lo como r
   - categoria: Script
+  - prioridade: 6
 - **M1160**, aberta: Saltar a fase de geração de patches quando o plano retornado é meramente diagnóstico e não altera fluxo de controle.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
@@ -3277,6 +3539,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:saltar a fase de geração de patches quando o plano retornado é meramen
   - categoria: Script
+  - prioridade: 6
 - **M1162**, aberta: Portar a probe nvn para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
@@ -3285,7 +3548,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/nvn.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:nvn:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1163**, aberta: Portar a probe trim para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
@@ -3295,7 +3558,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/trim.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:trim:7c3186dd1
-  - prioridade: alta
+  - prioridade: 5
   - categoria: SW2
 - **M1164**, aberta: Incluir no relatório a hipótese completa fornecida pelo planejador, para que seja possível diagnosticar inconsistências entre a hipótese e o plano gerado.
   - data: 2026-11-17
@@ -3306,34 +3569,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
-- **M720**, aberta: Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_003540 (macos)
-  - arquivo: etapas/auto.sh (antes: plan.py)
-  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:24
-  - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:816-818 (new loop) and plan.py:1221-1222. A new 4c revision run with `SNX_REVISAO=checagem-plano.txt` removes `plano-4c-objecoes.md`. The 4v2 reviewer (validate_step.py:169) and the generators (gen_patch.py:372) then lose how the revised plan answered the 4v objections. This)
-  - decisao antes: Executar revisão manual em sessão Claude Code, inserindo respostas às objeções antes de avançar; baixo custo, risco mínimo de perda de contexto.
-  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no)
-  - decisoes: 2
-  - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
-  - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:820-822` (e igual em `etapas/auto.sh:870-872`): o loop novo apaga a resposta do 4c à objeção do 4v, e o 4v2 depende dela. - O loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. - Em `plan.py:812`, `OBJ4V` só é preenchido quando o nome do arquivo começa com `)
-- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
-  - data: 2026-11-17
-  - rodada: 2026-11-17_140030 (macos)
-  - arquivo: referencia.py, testa-pipeline.sh, plan.py
-  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
-  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
-  - origem: Fernando (2026-11-17)
-  - chave: referencia:cor-e-brilho-por-captura
-  - categoria: Script
-  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
-  - decisao: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
-  - prioridade: alta
+  - prioridade: 6
 - **M1174**, aberta: Parar o ciclo das entradas need: que nascem e sao descartadas: quando a need:MX for descartada, a MX recebe o motivo e sai da fila, e need_entry nao cria outra need:MX
   - data: 2026-11-17
   - rodada: nenhuma (?)
@@ -3343,6 +3579,7 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando (2026-11-17)
   - chave: need:ciclo-de-descarte
   - categoria: Script
+  - prioridade: 10
 - **M1175**, aberta: Dar ferramentas de leitura aos modelos do opencode com o Claude desligado: um agente so-leitura (read, grep, glob permitidos, o resto negado) que roda numa copia da arvore, para o aplicador e os revisores lerem o codigo
   - data: 2026-11-17
   - rodada: nenhuma (?)
@@ -3352,4 +3589,19 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando (2026-11-17)
   - chave: opencode:agente-so-leitura
   - categoria: Script
-  - prioridade: alta
+  - prioridade: 10
+- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py, testa-pipeline.sh, plan.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - decisao antes: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
+  - prioridade: 10
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
+  - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.

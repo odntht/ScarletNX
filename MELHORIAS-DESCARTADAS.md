@@ -3799,3 +3799,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:se, após a revisão do plano (etapa Nc), ainda persistirem problemas de
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py` lines 176-191. The new check reads `run/checagem-plano.txt`, and no script writes that file. - I searched every `*.py` file for `checagem-plano`. The only matches are the new lines in `validate_step.py`. `etapas/auto.sh` never writes it either. - `residual_path` never exi)
+- **M720**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `etapas/auto.sh:814` e `etapas/auto.sh:870` (os dois novos loops de revisão) fazem o `plan.py:1223-1224` apagar o `plano-4c-objecoes.md`. O auto-teste não vê isso. - **O que acontece:** o novo loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. O nome do arquivo não começa c, antes: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no): Não avançar para o nível de geradores quando o plano revisado ainda tem problemas de checagem; solicitar nova revisão do plano antes de gerar patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:24
+  - mudanca: Alterar a lógica em plan.py para, após aplicar o plano 4c, executar novamente a checagem; se ainda houver problemas, chamar automaticamente mais uma revisão do plano (novo 4c) em vez de incrementar o nível de geradores. Inserir um loop de revisão com limite de tentativas e registrar o motivo da parada caso exceda o limite.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:não avançar para o nível de geradores quando o plano revisado ainda te
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:816-818 (new loop) and plan.py:1221-1222. A new 4c revision run with `SNX_REVISAO=checagem-plano.txt` removes `plano-4c-objecoes.md`. The 4v2 reviewer (validate_step.py:169) and the generators (gen_patch.py:372) then lose how the revised plan answered the 4v objections. This)
+  - decisao antes: Executar revisão manual em sessão Claude Code, inserindo respostas às objeções antes de avançar; baixo custo, risco mínimo de perda de contexto.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
+  - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:814` e `etapas/auto.sh:870` (os dois novos loops de revisão) fazem o `plan.py:1223-1224` apagar o `plano-4c-objecoes.md`. O auto-teste não vê isso. - **O que acontece:** o novo loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. O nome do arquivo não começa c)
