@@ -341,7 +341,8 @@ jogar_mac() {
     return 0
 }
 # o objetivo de uma rodada no Mac, do resumo: falha (o jogo caiu), aviso (o log tem missed ou warnings), fps ou imagem.
-# No exploratorio a ordem e falha, aviso, fps, imagem (plano explora-60fps, Fernando, 2026-11-13): o "image differs" da
+# No exploratorio a ordem e falha, aviso, fps, imagem (plano explora-60fps, Fernando, 2026-11-13). Uma cena de 20 ou
+# mais capturas erradas seguidas vem antes do fps (2026-11-17): o "image differs" da
 # comparacao com o video (referencia.py, etapa 2) espera o objetivo imagem, e ate la o resumo volta a "no failure
 # logged" (imagem_adia). O fps acaba com o arquivo de fps_feito, e so entao vem a imagem
 objetivo() {
@@ -350,7 +351,10 @@ objetivo() {
 import json, os, sys
 d = json.load(open(sys.argv[1]))
 if d.get("outcome") == "image differs" and os.environ.get("SNX_EXPLORA"):
-    print("imagem?")
+    # Fernando, 2026-11-17: a scene of LONGA bad captures in a row goes before the fps (the game-B's dark Pokedex, 20
+    # captures, waited behind an fps goal that never ended)
+    cenas = (d.get("referencia") or {}).get("cenas") or []
+    print("imagem!" if max([c.get("capturas", 0) for c in cenas] or [0]) >= 20 else "imagem?")
 elif d.get("outcome") != "no failure logged":
     print("falha")
 else:
@@ -363,11 +367,12 @@ PY
     # remove the first line of the log
     local id
     id=$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null | head -1)
-    if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ]; then
+    if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ] || [ "$o" = "imagem!" ]; then
         if [ -n "$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$RUN/scan.json")" ]; then r=aviso
+        elif [ "$o" = "imagem!" ]; then r=imagem
         elif [ -z "${SNX_EXPLORA:-}" ] || [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
         else r=imagem; fi
-        [ "$o" = "imagem?" ] && [ "$r" != imagem ] && imagem_adia "$RUN/scan.json"
+        case $o in imagem?) [ "$r" != imagem ] && imagem_adia "$RUN/scan.json" ;; esac
         o=$r
     fi
     printf '%s\n' "$o"

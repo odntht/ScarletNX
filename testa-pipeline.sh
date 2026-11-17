@@ -1201,6 +1201,10 @@ rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
   saida() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["outcome"])' "$RUN/scan.json"; }
   printf '%s\n' "$dif" > "$RUN/scan.json"; echo "fora do exploratorio: $(SNX_EXPLORA="" objetivo), $(saida)"
   echo "exploratorio, sem o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
+  printf '%s\n' "${dif/\"missed\": []/\"referencia\": {\"cenas\": [{\"capturas\": 20}]}, \"missed\": []}" > "$RUN/scan.json"
+  echo "exploratorio, 20 capturas erradas, sem o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
+  printf '%s\n' "${dif/\"missed\": []/\"referencia\": {\"cenas\": [{\"capturas\": 19}]}, \"missed\": []}" > "$RUN/scan.json"
+  echo "exploratorio, 19 capturas erradas, sem o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
   printf '%s\n' "$dif" > "$RUN/scan.json"; fps_feito "$AUTO_JOGO" "3 rodadas de fps seguidas sem patch aceito"
   echo "exploratorio, com o fps feito: $(SNX_EXPLORA=1 objetivo), $(saida)"
   printf '%s\n' "${dif/\"warnings\": []/\"warnings\": [{\"message\": \"gpu: a warning\"}]}" > "$RUN/scan.json"
@@ -1214,6 +1218,8 @@ rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
   echo "exploratorio, o aviso em desistidos: $(SNX_EXPLORA=1 objetivo)"
 ) > "$OUT/objetivo-ordem.txt" 2>&1
 printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o fps feito: fps, no failure logged" \
+    "exploratorio, 20 capturas erradas, sem o fps feito: imagem, image differs" \
+    "exploratorio, 19 capturas erradas, sem o fps feito: fps, no failure logged" \
     "rel: PROXIMA: o objetivo fps esta feito" "exploratorio, com o fps feito: imagem, image differs" \
     "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" \
     "exploratorio, o aviso em desistidos: fps" > "$OUT/objetivo-ordem.esperado"
