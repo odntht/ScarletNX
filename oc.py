@@ -63,11 +63,19 @@ SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/s
 # in its profile. That day hy4-preview answered the C probe in about 20 s (about 900 reasoning tokens). The other free
 # models (orcarouter/free, deepseek v4 and v4.1 flash, glm-5.3-flash, hy3) gave "Free model capacity is limited" 3 times
 ORCAROUTER = ["orcarouter/tencent/hy4-preview-free"]
+# 2026-11-17: AgentRouter (agentrouter.org, a community relay), through opencode only: the API refuses an unknown
+# client. Claude and GPT come in daily batches (02:00 and 11:00 UTC), then "402 Budget pool quota has been exhausted".
+# gpt-5.6-sol answered the C probe. The token of that day had no access to deepseek-v4-flash, glm-5.3, gpt-6.1sol
+# and gpt-6-astra (the last two are in the provider agentrouter-resp, Responses API)
+AGENTROUTER = ["agentrouter/gpt-5.6-sol"]
+# 2026-11-17: Coarena (coarena.ai), $1 a day and 10 requests a minute on the free plan, with only these 3 models. They
+# answered the C probe. It keeps and licenses the prompts, so it gets only sem_jogo() (SEM_JOGO_SEMPRE), and comes late
+COARENA = ["coarena/gpt-6-luna", "coarena/gemini-3-8-flash", "coarena/deepseek-v4-1-flash-1017"]
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + SHARELLM + VIREONIX
+FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
