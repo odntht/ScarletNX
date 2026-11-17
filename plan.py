@@ -845,6 +845,8 @@ if os.environ.get("SNX_PLAN_SO_PROMPT"):
 # from calls with no input/wait record, so a slow network could not be told from a huge prompt or a slow model
 _diag = []
 _diag_tokens = (len(SYSTEM) + len(user) + 4) // 4   # a rough estimate of the prompt in tokens
+if _diag_tokens > 24000:   # a prompt this big makes the model slow (2026-11-11, round 010314)
+    print("Prompt muito grande, pode causar lentidão: ~%d tokens" % _diag_tokens, flush=True)
 _diag_files = sorted({p["file"] for p in places})
 
 
