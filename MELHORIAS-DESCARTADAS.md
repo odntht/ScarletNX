@@ -3805,3 +3805,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:corrigir a seleção do diretório de logs para usar a pasta específica d
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: base_main.sh:28 – the new `case "${PLATAFORMA:-IPHONE}"` reads a variable that no script sets, and its `MACOS` branch (line 29) builds a `macos/runs` path that no script writes. - **`PLATAFORMA` is never set.** A search of the folder finds `PLATAFORMA` only in this diff and in `testar-issue)
+- **M737**, descartada (pelo pipeline, o codigo ja faz o que ela pede: etapas/auto.sh:809-814, o código já faz isso: `if python3 -I -c "...get('check')..." "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then rel "PROXIMA: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem $(grep -c '^- ' ...) problema(s) na checagem ... Os geradores ficam de fora. A rodada seguinte te): Se, após a revisão do plano (etapa 4c), ainda persistirem problemas de checagem, abortar imediatamente a geração de patches e solicitar um novo plano em vez de avançar para os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:22
+  - mudanca: Adicionar, após a chamada de validação do plano revisado, uma verificação que conte problemas residuais; se houver >0, registrar o motivo e pular as etapas de geração de patches, reiniciando o ciclo de planejamento.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se, após a revisão do plano (etapa Nc), ainda persistirem problemas de
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `validate_step.py` lines 176-191. The new check reads `run/checagem-plano.txt`, and no script writes that file. - I searched every `*.py` file for `checagem-plano`. The only matches are the new lines in `validate_step.py`. `etapas/auto.sh` never writes it either. - `residual_path` never exi)
