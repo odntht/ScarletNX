@@ -3475,3 +3475,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M933
   - prioridade: alta
   - categoria: Script
+- **M1165**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: aplica_melhoria.py already lets a new probe be written (NEW_PROBE, new_probe and PROBE_TREES, M837), but only as `probes/<dir>/<name>.patch` with `<dir>` in switch2, switch2-ios or ios, so `probes/cut): Ampliar o pipeline para que a M1134 possa ser feita: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with t
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1134 respondeu NEED: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with the time. It also needs a runtime signal for the start and end of the game-A cutscene (title-id-A), and no file shows one. `roteiros/title-id-A.ini` gives only frame 447. `lib/jogar.sh` is the only file this pipeline may change, and it can neither hold the probe nor produce those markers. The `fps-cutscene` objetivo for the iPhone and the `fps_quedas` window can be added only after the markers exist in the game log.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1134
+  - prioridade: alta
+  - categoria: Script
