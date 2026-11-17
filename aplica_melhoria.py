@@ -462,10 +462,19 @@ def diff_of(e, files, erro="", claude=False):
              ", ".join(TREES))
     # a SKIP, a MOVE, a NEED or a DONE counts only from Claude: Sonnet has the same read tools as Opus (plan part A,
     # item 3, 2026-11-15)
+    recusa = [""]   # M1036: the reason of the last answer that the check refused, for the line of a failure
+
+    def check(t):
+        try:
+            return blocks_to_diff(t, files)
+        except Exception as x:
+            recusa[0] = str(x)
+            raise
+
     def claude_ok(t):
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
-            blocks_to_diff(t, files)
-    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: blocks_to_diff(t, files), claude_check=claude_ok,
+            check(t)
+    text, who = oc.em_cascata(LOCAL, system, user, check=check, claude_check=claude_ok,
                               claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
                               # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
                               # models wrote a corrupt patch on the first try). Since 2026-11-15 also each file that
@@ -475,7 +484,12 @@ def diff_of(e, files, erro="", claude=False):
                               dirs=TREES)
     QUEM[0] = who or ""
     if not text:
-        raise RuntimeError("no answer from opencode, %s or Claude (%s)" % (LOCAL, ", ".join(oc.CLAUDE)))
+        # a block for a file out of the entry: the place is wrong, a failure of the entry (tipo_falha), not of the system
+        if "not a file of the entry" in recusa[0]:
+            raise Move("o modelo apontou um arquivo fora da entrada: %s" % recusa[0][:120])
+        if recusa[0]:
+            raise RuntimeError("no usable answer, the last one was refused: %s" % recusa[0][:160])
+        raise RuntimeError("no answer from opencode, %s%s" % (LOCAL, "" if oc.SEM_CLAUDE else " or Claude (%s)" % ", ".join(oc.CLAUDE)))
     print("# aplica_melhoria: o patch veio de %s" % who, file=sys.stderr)
     open(os.path.join(HERE, "melhorias-resposta.txt"), "w", encoding="utf-8").write(text)   # the last answer, to read later
     if text.strip().startswith("SKIP:"):

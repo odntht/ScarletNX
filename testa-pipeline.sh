@@ -713,6 +713,34 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: sem decisao" "  - arquivo: vere
 python3 -I "$HERE/aplica_melhoria.py" "$OUT/gate/MELHORIAS.md" --escolhe > "$OUT/gate.txt" 2>&1
 printf '%s\n' "M900 veredito.py" > "$OUT/gate.esperado"
 compara portao "$OUT/gate.txt" "$OUT/gate.esperado" || falhas=$((falhas + 1))
+# M1036 (2026-11-17): com a cascata vazia, a linha diz o motivo da ultima recusa. Um bloco para um arquivo fora da
+# entrada vira um MOVE (uma falha da entrada, nao do sistema)
+casos=$((casos + 1))
+rm -rf "$OUT/rc"; mkdir -p "$OUT/rc"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: x" "  - arquivo: plan.py" > "$OUT/rc/MELHORIAS.md"
+python3 -I - "$HERE" "$OUT/rc/MELHORIAS.md" > "$OUT/recusa.txt" 2>&1 <<'PY'
+import importlib.util, sys
+here, md = sys.argv[1], sys.argv[2]
+sys.argv = ["aplica_melhoria.py", md, "--escolhe"]
+spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")
+am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+e = {"id": 900, "ideia": "x", "arquivo": "plan.py"}
+for resposta in ("FILE: critic.py\n<<<<<<< OLD\na\n=======\nb\n>>>>>>> NEW\n", "sem blocos"):
+    def falsa(*a, check=None, **k):
+        try:
+            check(resposta)
+        except Exception:
+            pass
+        return None, None
+    sys.path.insert(0, here); import oc; oc.em_cascata = falsa   # diff_of imports oc inside: the same module
+    try:
+        am.diff_of(e, ["plan.py"])
+    except Exception as x:
+        print(type(x).__name__, str(x)[:90])
+PY
+printf '%s\n' "M900 plan.py" "Move o modelo apontou um arquivo fora da entrada: a block for critic.py, which is not a file of" \
+    "RuntimeError no usable answer, the last one was refused: the answer has no block" > "$OUT/recusa.esperado"
+compara recusa "$OUT/recusa.txt" "$OUT/recusa.esperado" || falhas=$((falhas + 1))
 # a linha DOC (Fernando, 2026-11-07): o modelo nao muda doc. Uma doc desatualizada vira entrada nova. Desde 2026-11-15
 # (o plano da sessao automatica, parte C, item 4) um .md vai ao modelo como arquivo da entrada, e so o Claude o muda
 casos=$((casos + 1))
