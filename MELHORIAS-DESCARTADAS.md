@@ -3465,3 +3465,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1093
   - prioridade: alta
   - categoria: Script
+- **M1137**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry is vague and names the wrong files. `aplica_melhoria.py` and `oc.py` do not call `afcclient` or `devicectl`, and no file in this folder shows a verified `afcclient ... -- mkdir` syntax. A pe): Ampliar o pipeline para que a M933 possa ser feita: a way to create a directory in the iPhone app container that a file of this folder shows. `devicectl` has no mkdir command, which is why the last try 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M933)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M933 respondeu NEED: a way to create a directory in the iPhone app container that a file of this folder shows. `devicectl` has no mkdir command, which is why the last try was undone. No script here calls `afcclient ... -- mkdir`, so I can't confirm that `afcclient` supports it. The failed round also stopped because the iPhone did not answer `devicectl` (Alarm clock 14, "o iPhone nao respondeu ao devicectl em 30 s"), not because `Documents/` was missing. `Documents/` always exists in the app container. The pipeline needs either a verified `afcclient mkdir` syntax, or a note that the missing path was the real cause.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M933 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M933
+  - prioridade: alta
+  - categoria: Script
