@@ -1,5 +1,5 @@
 #!/bin/bash
-# testar-teorias.sh TARGET JOGO TEORIA: a passada de uma teoria, a opcao 9 do menu (Fernando, 2026-11-05). TARGET e ios
+# testar-teorias.sh TARGET JOGO TEORIA: a passada de uma teoria, a opcao 7 do menu (Fernando, 2026-11-05). TARGET e ios
 # ou macos. TEORIA e o nome de teorias/<nome>.txt (teorias.py lista). Cada variante roda no TARGET, com as corridas
 # alternadas, e o relatorio fica em teorias/resultados/<nome>/<data>-<TARGET>-<title ID>/RELATORIO.md. So relatorio:
 # nada vai ao MELHORIAS.md, ao PATCHES.md nem a uma branch. A trava e a da plataforma (lib/trava.sh), a mesma das
@@ -14,7 +14,7 @@ case $TARGET in ios | macos) ;; *) echo "TARGET e ios ou macos, nao $TARGET"; ex
 python3 -I "$HERE/teorias.py" le "$TEORIA" > /dev/null || exit 2
 id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO"; exit 2; }
 export TARGET
-# um jogo de Switch 2 (2026-11-06): a base wt-switch2, o home-sw2 e a trava .lock-sw2, como a opcao 5 (lib/config.sh)
+# um jogo de Switch 2 (2026-11-06): a base wt-switch2, o home-sw2 e a trava .lock-sw2, como a opcao 4 com um jogo de Switch 2 (lib/config.sh)
 trava=$TARGET
 if is_sw2 "$id"; then
     [ "$TARGET" = macos ] || { echo "O Switch 2 roda so no Mac"; exit 2; }

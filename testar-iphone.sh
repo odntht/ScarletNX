@@ -18,7 +18,7 @@ if [ "${1:-}" = --after ]; then
     while kill -0 "$2" 2>/dev/null; do sleep 30; done
     shift 2
 fi
-# Switch 2 no iOS (a opcao 6 do menu, Fernando 2026-11-06): so jogos 04..., a base wt-switch2-ios e as rodadas
+# Switch 2 no iOS (a opcao 2 do menu com um jogo 04..., Fernando 2026-11-06): so jogos 04..., a base wt-switch2-ios e as rodadas
 # rodadas-ios-switch2 (lib/config.sh). A trava continua a .lock-ios, porque o iPhone e um so
 sw2=0 nsw2=0
 for g in "$@"; do is_sw2 "$(game_id "$g")" && nsw2=$((nsw2 + 1)); done

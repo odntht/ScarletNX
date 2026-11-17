@@ -59,7 +59,7 @@ prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MEL
 # before the Ollama start too: with the time past, the run starts nothing
 prazo_passou && { diga "fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE ja passou"; exit 0; }
 # Ollama up before the first entry, like precisa_ollama of lib/menu.sh (this script does not source it). From the menu,
-# option 10 already started it. If it is not up in 30 s, the loop continues: the online models and the Opus still work.
+# option 8 already started it. If it is not up in 30 s, the loop continues: the online models and the Opus still work.
 # This script stops the ollama serve that it started when it exits
 ollama_no_ar() { curl -s -o /dev/null http://127.0.0.1:11434/api/version; }
 if ! ollama_no_ar; then

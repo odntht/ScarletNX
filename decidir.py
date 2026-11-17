@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# decidir.py: the entries of MELHORIAS-DECIDIR.md, for option 9 of the menu, "Decidir melhorias" (Fernando, 2026-11-06).
+# decidir.py: the entries of MELHORIAS-DECIDIR.md, for option 8 of the menu, "Decidir melhorias" (Fernando, 2026-11-06).
 # Each entry there waits for his choice. A model gives 2 to 4 approaches. The chosen approach goes into the entry, and
 # the entry goes back to MELHORIAS.md as open, so that aplica_melhoria.py takes it.
 #   decidir.py lista MD                  one line for each entry: MNNN<tab>idea

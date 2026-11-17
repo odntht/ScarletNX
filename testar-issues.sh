@@ -1,5 +1,5 @@
 #!/bin/bash
-# testar-issues.sh MODO PLATAFORMA=JOGO... -- N...: uma passada de issues abertas (a opcao 8 "Issues abertas", plano
+# testar-issues.sh MODO PLATAFORMA=JOGO... -- N...: uma passada de issues abertas (a opcao 6 "Issues abertas", plano
 # issues-option.md revisao 4). MODO e auto ou confirma. Cada PLATAFORMA=JOGO e ios=ID, sim=ID, macos=ID ou sw2=ID: o
 # jogo de cada plataforma da categoria. Uma issue roda em cada plataforma da categoria dela (issues_plataforma.py), na
 # ordem macos, sw2, sim, ios, cada uma num processo (snx-etapas.sh --issue), com a trava dela so enquanto roda.

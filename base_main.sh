@@ -137,7 +137,7 @@ atualiza_branch() {
 
 # atualiza_sw2 LOG: wt-switch2, the base of the Switch 2 passes on the Mac, follows APPLE
 atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" "$APPLE"; }
-# atualiza_sw2_ios LOG: the Switch 2 passes on iOS (option 6) use wt-switch2-ios, which follows APPLE. It is a worktree
+# atualiza_sw2_ios LOG: the Switch 2 passes on iOS (option 2 with a Switch 2 game) use wt-switch2-ios, which follows APPLE. It is a worktree
 # apart from wt-switch2, so the two passes can run together
 atualiza_sw2_ios() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2-ios" "$APPLE"; }
 

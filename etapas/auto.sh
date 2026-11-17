@@ -18,7 +18,7 @@ etapa_auto() {
     case $TARGET in
     ios) info "Precisa: iPhone desbloqueado, no Wi-Fi, LocalDevVPN ligado, e nenhum aviso do iOS na tela." ;;
     sim) info "Precisa: o simulador do lab (~/snx-lab/sims). Nenhum aparelho." ;;
-    *) info "O jogo roda neste Mac$([ "${SNX_SW2:-0}" = 1 ] && printf ', a %s fps e na qualidade minima' 15)." ;;
+    *) info "O jogo roda neste Mac." ;;
     esac
     sim "Comecar?" || { rel "PAROU: o usuario nao confirmou o inicio. responda sim para comecar."; return 1; }
     pendencias
@@ -763,7 +763,7 @@ PY
         # o Switch 2 no iOS nao recompila o jogo: o codigo de iOS tem 434 MB, e a passada do Switch 2 no Mac mede o
         # mesmo codigo do jogo (revisao EGM, 2026-11-06)
         if [ -n "$pcs" ] && [ "$TARGET" = ios ] && [ "${SNX_SW2:-0}" = 1 ]; then
-            rel "6d. pulada no Switch 2 no iOS: os enderecos $pcs ficam para a passada do Switch 2 no Mac (opcao 5)"
+            rel "6d. pulada no Switch 2 no iOS: os enderecos $pcs ficam para a passada do Switch 2 no Mac (opcao 4)"
             pcs=""
         fi
         if [ -n "$pcs" ] && [ ! -e "$RUN/pcs-at.txt" ]; then

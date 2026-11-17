@@ -246,36 +246,23 @@ jogar_mac() {
     fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
-    # Switch 2 no macOS: no maximo 5 min por execucao (Fernando, 2026-11-07), menos as runs do fps e da imagem
-    # (--fps_limit=0, fps_jogo): elas seguem a regra do Switch 1, 600 s (Fernando, 2026-11-13)
-    case " $* " in *" --fps_limit=0 "*) ;; *) is_sw2 "$gid" && [ "$secs" -gt 300 ] && secs=300 ;; esac
-    # Switch 2 (Fernando, 2026-10-31): a 15 fps, na menor qualidade (SW2_ARGS de common.sh) e com uma captura por
-    # segundo (a cada 15 presents). O objetivo fps (--fps_limit=0) roda com o teto da meta, SNX_FPS_ALVO (30): acima dela
-    # nao ha o que medir (Fernando, 2026-11-01)
     # o objetivo fps: --fps_limit=0 vira o teto do alvo, SNX_FPS_ALVO (120, testar-macos.sh), e --vsync=0, para a tela de
-    # 60 Hz nao ser o teto (Fernando, 2026-11-13), tambem no Switch 1.
-    # Sem SNX_FPS_ALVO, o Switch 1 roda sem limite, como antes (plano explora-60fps 1.2, Fernando, 2026-11-13)
+    # 60 Hz nao ser o teto (Fernando, 2026-11-13). Sem SNX_FPS_ALVO, o jogo roda sem limite (plano explora-60fps 1.2)
+    # 2026-11-16: o Switch 2 segue a regra do Switch 1 (o fps_limit, o tempo, as capturas e a qualidade). So o jogo diz
+    # qual console ele e
     local fpsrun="" lim
     case " $* " in *" --fps_limit=0 "*) fpsrun=1 ;; esac
-    if [ -n "$fpsrun" ] && ! is_sw2 "$gid" && [ -n "${SNX_FPS_ALVO:-}" ]; then
+    if [ -n "$fpsrun" ] && [ -n "${SNX_FPS_ALVO:-}" ]; then
         local s1=()
         lim=$SNX_FPS_ALVO
         for a in "$@"; do case $a in --fps_limit=0) s1+=("--fps_limit=$lim" --vsync=0) ;; *) s1+=("$a") ;; esac; done
         set -- "${s1[@]}"
     fi
+    # um jogo de Switch 2: memory_fit_mode=1 (Off), como no iPhone (ios_fps). Com Auto, o jogo ve so a memoria livre do Mac.
+    # Em 2026-11-11 o jogo teve 6011 MiB e nao 10240, e saiu aos 5.7 s. log=2: o maximo de logs do Switch 2 (Fernando,
+    # 2026-11-06). Uma chave que quem chama da (uma variante de teoria) vence esta
     if is_sw2 "$gid"; then
-        local sw2=() fixos=()
-        lim=15
-        for a in "$@"; do case $a in --fps_limit=0) lim=${SNX_FPS_ALVO:-120} sw2+=(--vsync=0) ;; --fps_limit=*) ;; *) sw2+=("$a") ;; esac; done
-        # a key that the caller gives (a theory variant, docked=1) wins over the same key of SW2_ARGS (2026-11-06)
-        # memory_fit_mode=1 (Off), as on the iPhone (ios_fps): with Auto the game sees only what the Mac has free. On
-        # 2026-11-11 step 9 ran after a 17 min build with the local models loaded, the game got 6011 MiB, not 10240,
-        # and it exited at 5.7 s (code 0)
-        for a in $SW2_ARGS --memory_fit_mode=1; do case " ${sw2[*]-} " in *" ${a%%=*}="*) ;; *) fixos+=("$a") ;; esac; done
-        # SNX_SEM_CAPTURAS=1 (as runs do fps): sem capturas, que custam tempo de cada frame
-        set -- ${sw2[@]+"${sw2[@]}"} --fps_limit=$lim ${fixos[@]+"${fixos[@]}"}
-        # a run da imagem ja traz o --shot_every dela (fps_jogo imagem, uma captura por segundo no teto)
-        [ -z "${SNX_SEM_CAPTURAS:-}" ] && [[ " $* " != *" --shot_every="* ]] && set -- "$@" --shot_every=15
+        for a in --memory_fit_mode=1 --log=2; do case " $* " in *" ${a%%=*}="*) ;; *) set -- "$@" "$a" ;; esac; done
     fi
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
     # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
@@ -284,13 +271,13 @@ jogar_mac() {
         nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
         dur=$((nf / fps + 20))
         [ "$dur" -gt "$secs" ] && secs=$dur
-        # com roteiro, um jogo vai ate 15 min (Fernando, 2026-11-10), tambem o Switch 2, que sem roteiro para em 5 min
+        # com roteiro, um jogo vai ate 15 min (Fernando, 2026-11-10)
         # O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o teto sobe para 900 s (2026-11-16)
         [ "$secs" -gt 900 ] && secs=900
     fi
     # o exploratorio compara as capturas com um video de gameplay (referencia.py, etapa 2): uma captura a cada 15
-    # presents (1 s a 15 fps) tambem nos jogos de Switch 1. O Switch 2 ja as tem (acima)
-    if [ -n "${SNX_EXPLORA:-}" ] && [ -z "${SNX_SEM_CAPTURAS:-}" ] && ! is_sw2 "$gid" && [[ " $* " != *" --shot_every="* ]]; then
+    # presents (1 s a 15 fps), nos jogos de Switch 1 e de Switch 2
+    if [ -n "${SNX_EXPLORA:-}" ] && [ -z "${SNX_SEM_CAPTURAS:-}" ] && [[ " $* " != *" --shot_every="* ]]; then
         set -- "$@" --shot_every=15
     fi
     g=$DATA/recompiled/$gid
@@ -564,8 +551,7 @@ fps_base_build() {
 TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.196"
 # ios_fps LIMITE TITLE_ID [RESOLUCAO]: o fps_limit do ini do jogo no iPhone, e a resolution quando RESOLUCAO vem (o
-# objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, no lugar da do SW2_ARGS num jogo de
-# Switch 2, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
+# objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
 # ios_roteiro ID: o roteiro de roteiros/<id>.ini (script= e tipo=) nos dois inis do jogo no iPhone: script=, press_len
 # e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
@@ -621,15 +607,10 @@ ios_fps() {
     # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
     # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
     local lim=$1 id=$2 res=${3:-} remoto tmp ok="" kv k v sec sw2kv=() jogo_ok=1
-    # um jogo de Switch 2 (Fernando, 2026-11-06): memory_fit_mode=1 (com 0 o jogo sai aos 3 s) e a qualidade minima do
-    # SW2_ARGS (common.sh), com a secao de cada chave. O settings.ini global so troca uma chave que ele ja tem
+    # um jogo de Switch 2 (Fernando, 2026-11-06): memory_fit_mode=1 (com 0 o jogo sai aos 3 s) e log=2, como no Mac
+    # (jogar_mac). O resto e a regra do Switch 1 (2026-11-16). O settings.ini global so troca uma chave que ele ja tem
     if is_sw2 "$id"; then
-        sw2kv=(Performance.memory_fit_mode=1)
-        for kv in ${SW2_ARGS:-}; do
-            kv=${kv#--}
-            case ${kv%%=*} in docked) sw2kv+=("Display.$kv") ;; resolution) [ -z "$res" ] && sw2kv+=("Graphics.$kv") ;;
-                shadows | anisotropy) sw2kv+=("Graphics.$kv") ;; log) sw2kv+=("Debug.$kv") ;; esac
-        done
+        sw2kv=(Performance.memory_fit_mode=1 Debug.log=2)
         jogo_ok=""
     fi
     # com a resolution do objetivo fps, vsync=0: com ela, a tela de 60 Hz seria o teto, e a meta e 120 (2026-11-13)
@@ -804,9 +785,6 @@ para_apps_ios() {
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
     export JOGO_DIR=""
-    # Switch 2 no iOS: no maximo 5 min por execucao, com os 15 s de folga do laco de leitura (Fernando, 2026-11-07),
-    # menos as runs do fps e da imagem (SNX_IOS_RES, fps_jogo): elas seguem a regra do Switch 1 (Fernando, 2026-11-13)
-    [ -z "${SNX_IOS_RES:-}" ] && is_sw2 "$gid" && [ "$secs" -gt 285 ] && secs=285
     local t_ini
     t_ini=$(date +%s)   # o inicio da espera antes do jogo (espera.txt)
     # o processo do jogo e o nome dele no log do sistema: o do LiveContainer quando o jogo roda nele (SNX_IOS_LC, as

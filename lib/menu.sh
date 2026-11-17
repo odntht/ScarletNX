@@ -75,7 +75,8 @@ limpa_caminho() {
 pausa() { [ -n "$AUTO" ] && return 0; parar_pausa; read -r -p "${D}Enter pra voltar ao menu${N} " _; parar_volta; }
 # pergunta_jogo -> JOGO, em maiusculas e conferido por game_id antes de qualquer passo longo.
 # Em 2026-10-29 um "game-A" em minusculas so falhou no play-ios.sh, depois de 15 minutos de build
-# escolhe_jogo -> JOGO (o title ID): um menu com os jogos base da pasta dos NSPs ($GAMES), pelo nome do arquivo.
+# escolhe_jogo -> JOGO (o title ID): um menu com os jogos base da pasta dos NSPs ($GAMES), pelo nome do arquivo, e os
+# jogos de Switch 2 ja extraidos (sw2_ids de common.sh, 2026-11-16). O title ID diz depois se o jogo e de Switch 2.
 # Um update (title ID que termina em 800) nao e um jogo: ele entra junto com o base (Fernando, 2026-10-30)
 escolhe_jogo() {
     local nomes=() ids=() f n id
@@ -86,14 +87,19 @@ escolhe_jogo() {
         n=$(basename "$f" | sed -E 's/ *\[.*//')
         nomes+=("$n"); ids+=("$id")
     done < <(find "$GAMES" -maxdepth 1 \( -iname '*.nsp' -o -iname '*.xci' \) | sort)
-    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum NSP ou XCI em $GAMES."; return 1; }
-    menu "Qual jogo? (de $GAMES)" "${nomes[@]}" "Voltar"
+    for id in $(sw2_ids); do
+        case " ${ids[*]:-} " in *" $id "*) continue ;; esac
+        nomes+=("$(sw2_nome "$id")"); ids+=("$id")
+    done
+    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum NSP ou XCI em $GAMES, e nenhum jogo de Switch 2 extraido."; return 1; }
+    menu "Qual jogo?" "${nomes[@]}" "Voltar"
     [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
     JOGO=${ids[$((ESCOLHA - 1))]}
     info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
     titulo_mais "$(jogo_curto "$JOGO" "${nomes[$((ESCOLHA - 1))]}")"
 }
-# escolhe_jogo_sw2 -> JOGO: um menu com os jogos de Switch 2 ja extraidos em $SW2_DATA/cache/work/04* (common.sh)
+# escolhe_jogo_sw2 -> JOGO: um menu so com os jogos de Switch 2 ja extraidos em $SW2_DATA/cache/work/04* (common.sh).
+# A fila das ideias sw2-* e a categoria SW2 das issues pedem um jogo de Switch 2
 escolhe_jogo_sw2() {
     local nomes=() ids=() id
     for id in $(sw2_ids); do nomes+=("$(sw2_nome "$id")"); ids+=("$id"); done

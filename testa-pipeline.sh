@@ -1198,8 +1198,9 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
   }
   echo "== Switch 1, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga title-id-B --fps_limit=0 --resolution=1
   echo "== Switch 1, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga title-id-B --fps_limit=15
-  echo "== Switch 2, fps"; SNX_FPS_ALVO=60 SNX_SEM_CAPTURAS=1 joga title-id-D --fps_limit=0 --resolution=1
-  echo "== Switch 2, aviso"; SNX_FPS_ALVO=60 joga title-id-D --fps_limit=15
+  # 2026-11-16: o Switch 2 com os argumentos do Switch 1, sem o SW2_ARGS, mais memory_fit_mode=1 e log=2
+  echo "== Switch 2, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga title-id-D --fps_limit=0 --resolution=1
+  echo "== Switch 2, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga title-id-D --fps_limit=15
   # o iPhone falso: ini_le e phone_put leem e escrevem em PH
   PH=$OUT/fa/ph
   ini_le() { if [ -f "$PH/$1" ]; then cp "$PH/$1" "$2"; else : > "$2"; fi; }
@@ -1240,9 +1241,9 @@ args: --stats=2 --fps_limit=60 --vsync=0 --resolution=1
 args: --stats=2 --fps_limit=15 --shot_every=15
 == Switch 2, fps
 wait_machine_free
-args: --stats=2 --vsync=0 --resolution=1 --fps_limit=60 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1
+args: --stats=2 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2
 == Switch 2, aviso
-args: --stats=2 --fps_limit=15 --resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2 --memory_fit_mode=1 --shot_every=15
+args: --stats=2 --fps_limit=15 --memory_fit_mode=1 --log=2 --shot_every=15
 == ios_fps 30 title-id-B 1: rc 0
 -- Library/.../settings.ini
 [Graphics]
@@ -1276,12 +1277,6 @@ resolution=1
 fps_limit=30
 [Performance]
 memory_fit_mode=1
-[Display]
-docked=0
-[Graphics]
-shadows=0
-[Graphics]
-anisotropy=0
 [Debug]
 log=2
 [Graphics]
@@ -1291,12 +1286,6 @@ vsync=0
 fps_limit=30
 [Performance]
 memory_fit_mode=1
-[Display]
-docked=0
-[Graphics]
-shadows=0
-[Graphics]
-anisotropy=0
 [Debug]
 log=2
 [Graphics]

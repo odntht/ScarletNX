@@ -33,7 +33,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     TESTE=$HOME/snx-lab/wt-test-switch2
     ACUM=$HOME/snx-lab/wt-acum-switch2
     STATUS=$HERE/testes/status-switch2.txt
-    # Switch 2 no iOS (a opcao 6, Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
+    # Switch 2 no iOS (a opcao 2 com um jogo 04..., Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
     # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
     if [ "${TARGET:-ios}" = ios ]; then
         # a base do iOS e a wt-switch2-ios, que segue a branch apple (atualiza_sw2_ios de base_main.sh, 2026-11-16)

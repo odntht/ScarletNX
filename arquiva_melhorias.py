@@ -4,7 +4,7 @@
 # MELHORIAS.md, so that a reader gets less text). The entries keep their text and their order. aplica_melhoria.py calls
 # arquiva() after it marks an entry. melhorias.py reads the files too, for the next number and for the duplicates.
 # An open entry whose idea starts with "decidir" goes to MELHORIAS-DECIDIR.md (Fernando, 2026-11-06): it waits for his
-# choice in option 9 of the menu (decidir.py), and decidir.py moves it back to MELHORIAS.md with the chosen approach.
+# choice in option 8 of the menu (decidir.py), and decidir.py moves it back to MELHORIAS.md with the chosen approach.
 import fcntl
 import os
 import re
@@ -17,7 +17,7 @@ TITULOS = {"feita": "# Melhorias feitas\n\nAs entradas feitas do MELHORIAS.md, q
            "descartada": "# Melhorias descartadas\n\nAs entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move "
                          "para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.\n\n",
            "decidir": "# Melhorias a decidir\n\nAs entradas abertas que comecam com \"decidir\". Elas esperam o Fernando: a "
-                      "opcao 10 do menu, \"Decidir melhorias\" (decidir.py), da as abordagens e volta a escolhida para o "
+                      "opcao 8 do menu, \"Decidir melhorias\" (decidir.py), da as abordagens e volta a escolhida para o "
                       "MELHORIAS.md.\n\n"}
 
 
