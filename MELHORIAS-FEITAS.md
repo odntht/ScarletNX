@@ -4952,3 +4952,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:limitar o tamanho da hipótese enviada ao planejador, rejeitando planos
   - categoria: Script
+- **M723**, feita (commit 593464d, pelo pipeline): Adicionar validação que o plano produzido especifique explicitamente arquivo, função e linha para cada passo que insere código (ex.: LOG), e rejeitar o plano se esses detalhes faltarem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: plan.py (antes: critic.py)
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:20
+  - mudanca: Em critic.py (ou módulo responsável pela checagem do plano), incluir uma rotina que analisa cada passo do plano procurando campos "file", "function" e "line". Se algum passo não contiver esses campos, gerar um erro de PROBLEMA que force a revisão do plano antes de prosseguir. Atualizar o relatório de checagem para listar claramente quais passos falharam nessa validação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que o plano produzido especifique explicitamente a
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: plan.py:1094. The new check requires a step format that nothing tells the planner to write. - **What the check needs:** every step that inserts code must contain `path.c:123` and `name()` or the word "function". - **What the prompt asks for:** `SYSTEM` at plan.py:538 only says "Each step is)
+  - decisao: Alterar o prompt do planejador para exigir que cada passo inclua "file", "function" e "line", garantindo que o modelo gere esses campos.

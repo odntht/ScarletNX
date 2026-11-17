@@ -3677,3 +3677,19 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M722
   - prioridade: alta
   - categoria: Script
+- **M719**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `etapas/auto.sh` line 831 — the new plan from 4v3 skips the check of plan problems that the 4c plan goes through at lines 807–815. - **Older behavior:** the comment at lines 807–808 says step 7 runs only with a revised plan that has 0 check problems. The 4c plan is tested at line 809. If `p, antes: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e): Após uma rejeição do plano (ex.: 4v2), disparar automaticamente uma nova geração de plano com um prompt ajustado (ex.: redução de tamanho da hipótese, inclusão de contexto de log) em vez de terminar a rodada com PAROU.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_002424 (macos)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:24
+  - mudanca: Modificar decidir.py para detectar o status de rejeição do plano (código 4v2); ao encontrar, gerar um novo prompt que inclui sugestão de redução da hipótese e adiciona linhas relevantes do log, chamar novamente plan.py e prosseguir com a investigação, registrando no relatório que o plano foi automaticamente re‑gerado após a rejeição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após uma rejeição do plano (ex.: NvN), disparar automaticamente uma no
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh:833-837. The plano gerado de novo (4v3) não passa pela checagem `plano.json` `check`, que o 4c passa nas linhas 809-815 (e o 4v SEM PROVA nas linhas 865-870). O revisor 4v3 só diz OK ou não. Um plano com `check` não vazio, por exemplo "outside the code that the model received)
+  - decisao antes: Intervenha manualmente em uma sessão Claude Code para ajustar o plano e garantir que passe na checagem `plano.json`; risco baixo, custo de tempo humano.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: o dono escolheu intervir à mão numa sessão do Claude Code para ajustar o plano, então não há mudança de script a fazer e
+  - decisao: Implementar loop que, após a geração, verifica `plano.json`; se falhar, refina prompt e gera novo plano até passar, custo moderado, risco médio.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh` line 831 — the new plan from 4v3 skips the check of plan problems that the 4c plan goes through at lines 807–815. - **Older behavior:** the comment at lines 807–808 says step 7 runs only with a revised plan that has 0 check problems. The 4c plan is tested at line 809. If `p)
