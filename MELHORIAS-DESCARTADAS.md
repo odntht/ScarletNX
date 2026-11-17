@@ -3455,3 +3455,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `aplica_melhoria.py:665` now accepts a probe that the scripts which apply probes reject. Those scripts run `git apply` without `--recount`, so the probe passes `checks()` and then fails in the measure step. **Where the probe goes after the check:** 1. `lib/config.sh:124` sets `PROBES_BASE=$)
+- **M1135**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the missing piece is the entry M1093's own `arquivo:` field, which needs `lib/jogar.sh` and `lib/fps.sh` added, and neither `aplica_melhoria.py` nor `oc.py` can supply that. The tap script that takes ): Ampliar o pipeline para que a M1093 possa ser feita: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os a
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1093)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1093 respondeu NEED: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os arquivos lib/jogar.sh e lib/fps.sh, para ver como `fps_runs` e `fps_jogo` recebem o roteiro e como o tempo de frame é medido. Nenhum dos três arquivos mostra esse roteiro, nem o formato que ele tem. Sem eles, o objetivo "fps-cutscene" e a faixa da base em 3 corridas seriam um palpite.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1093 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1093
+  - prioridade: alta
+  - categoria: Script

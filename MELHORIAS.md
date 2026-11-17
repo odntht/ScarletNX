@@ -3266,26 +3266,6 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
   - decisao: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 2 de 81 caso(s) com diferenca (feature issue-desenho))
-- **M1134**, aberta: Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/title-id-A.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1092 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1092
-  - prioridade: alta
-  - categoria: Script
-- **M1135**, aberta: Ampliar o pipeline para que a M1093 possa ser feita: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os a
-  - data: 2026-11-16
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1093)
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1093 respondeu NEED: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os arquivos lib/jogar.sh e lib/fps.sh, para ver como `fps_runs` e `fps_jogo` recebem o roteiro e como o tempo de frame é medido. Nenhum dos três arquivos mostra esse roteiro, nem o formato que ele tem. Sem eles, o objetivo "fps-cutscene" e a faixa da base em 3 corridas seriam um palpite.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1093 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1093
-  - prioridade: alta
-  - categoria: Script
 - **M1136**, aberta: a documentacao ficou desatualizada: it says the loop runs only one ALVO. It does not yet say that an iPhone loop goes to macos for 30 min after a pre-flight PAROU.
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, depois da M914)
@@ -3567,6 +3547,16 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
+- **M1165**, aberta: Ampliar o pipeline para que a M1134 possa ser feita: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with t
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1134 respondeu NEED: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with the time. It also needs a runtime signal for the start and end of the game-A cutscene (title-id-A), and no file shows one. `roteiros/title-id-A.ini` gives only frame 447. `lib/jogar.sh` is the only file this pipeline may change, and it can neither hold the probe nor produce those markers. The `fps-cutscene` objetivo for the iPhone and the `fps_quedas` window can be added only after the markers exist in the game log.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1134
+  - prioridade: alta
+  - categoria: Script
 - **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
@@ -3576,3 +3566,15 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando (2026-11-17)
   - chave: referencia:cor-e-brilho-por-captura
   - categoria: Script
+- **M1134**, aberta: Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
+  - arquivo: lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/title-id-A.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1092 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1092
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the pipeline must let the model create a new file `probes/cutscene.patch`. This patch is a runtime probe that writes "pr)
+  - decisao: Adicionar manualmente probes de start/end na runtime via sessão Claude Code, editando lib/jogar.sh para escrever 'probe: cutscene start' e 'probe: cutscene end'.
