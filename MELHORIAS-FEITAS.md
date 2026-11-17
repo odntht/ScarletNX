@@ -4982,3 +4982,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar um aviso de limite de tamanho de prompt antes de enviar ao p
   - categoria: Script
+- **M1036**, feita (commit bd91c58, por uma sessao do Claude Code): "sem patch, no answer from opencode, qwen3.8:27b or claude-opus-5-5" aparece tambem quando os modelos responderam e o pipeline recusou os blocos
+  - data: 2026-11-14
+  - rodada: opcao 10, de 2026-11-13 22:21, M1034 as 07:52 e 08:05
+  - arquivo: aplica_melhoria.py:388-389, melhorias-todas.sh:48
+  - evidencia: no 2026-11-14_075254-M675.log, o deepseek deu SKIP, o qwen deu "the answer has no block" e o Opus deu um bloco para o aplica_melhoria.py, "which is not a file of the entry". A ultima linha diz "no answer". O tipo_falha conta "sem patch, " como falha do sistema, entao uma entrada que nunca passa soma para o "parou: 10 entradas seguidas"
+  - mudanca: quando em_cascata volta vazio, dizer o motivo da ultima recusa ("no usable answer: ..."). Uma recusa por arquivo fora da entrada vira "sem patch, o modelo apontou ...", que o tipo_falha ja conta como da entrada
+  - categoria: Script
+  - origem: sessao Claude Code raleigh
+  - prioridade: 9
+  - tentativas: 1 (a ultima: o juiz so muda pelo Claude (o patch veio de ovh-free/gpt-oss-120b))
+- **M1174**, feita (commit 4e6c50b, por uma sessao do Claude Code): Parar o ciclo das entradas need: que nascem e sao descartadas: quando a need:MX for descartada, a MX recebe o motivo e sai da fila, e need_entry nao cria outra need:MX
+  - data: 2026-11-17
+  - rodada: nenhuma (?)
+  - arquivo: aplica_melhoria.py, testa-pipeline.sh
+  - evidencia: log de melhorias de 2026-11-17, 16:46 a 19:20: need:M1134 nasceu e foi descartada 3 vezes (M1165, M1167, M1168), need:M722 3 vezes (M1169 a M1171) e need:M725 2 vezes (M1172, M1173). 8 tentativas gastas, e M1134, M722 e M725 continuam abertas. Causa no codigo: aplica_melhoria.py need_entry (linha ~612) so procura a chave no MELHORIAS.md (`if chave in t`), nao no MELHORIAS-DESCARTADAS.md, entao a proxima NEED da MX cria uma need:MX nova. need_entry tambem fixa `arquivo: aplica_melhoria.py, oc.py` para toda NEED, e o modelo descarta porque o que falta esta em outro arquivo (M1167: lib/jogar.sh). E ela calcula o ID sob md.lock, sem o ID_LOCK de melhorias.adiciona
+  - mudanca: aplica_melhoria.py need_entry: (1) procurar a chave need:MX tambem em MELHORIAS-DESCARTADAS.md e FEITAS (arquiva_melhorias.caminhos). Se ja foi descartada, nao criar outra: escrever na MX uma linha 'need descartada: <motivo da need>' e marcar a MX com prioridade baixa e um SKIP com decisao, para que ela saia da fila do aplicador ate uma pessoa decidir. (2) Quando a need:MX for descartada, copiar o motivo para a MX do mesmo jeito. (3) Criar a entrada por melhorias.adiciona (ID_LOCK e o mesmo calculo de ID) em vez do texto proprio. (4) O arquivo da need vem dos arquivos que a linha NEED cita, e so cai em aplica_melhoria.py, oc.py quando ela nao cita nenhum. Um caso no testa-pipeline.sh: uma MX com a need:MX ja descartada recebe o motivo e nao gera need nova
+  - origem: Fernando (2026-11-17)
+  - chave: need:ciclo-de-descarte
+  - categoria: Script
+  - prioridade: 10
