@@ -4922,3 +4922,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: need:M284
   - prioridade: alta
   - categoria: Script
+- **M1136**, feita (commit 4fe21f2, pelo pipeline): a documentacao ficou desatualizada: it says the loop runs only one ALVO. It does not yet say that an iPhone loop goes to macos for 30 min after a pre-flight PAROU.
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M914)
+  - arquivo: noite.sh header comment
+  - evidencia: commit 877ed67, da M914
+  - mudanca: it says the loop runs only one ALVO. It does not yet say that an iPhone loop goes to macos for 30 min after a pre-flight PAROU.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M914:noite.sh header comment
+  - categoria: Script
