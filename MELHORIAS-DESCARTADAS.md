@@ -3651,3 +3651,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:cachear o conteúdo dos arquivos enviados ao planejador entre chamadas 
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py:480-514. The reviewer's defect is real, but the line is wrong. `_new_hashes` is filled at line 514 and never written to `file_hashes.json`. The grep for `file_hashes` and `_new_hashes` finds only the read at line 480, the init at 485 and the fill at 514. - **The cache is always empt)
+- **M722**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: a decision from the owner on the new folder convention, and the paths of the files that write and read the runs. The cha, M1171 aberta, antes: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta): Corrigir o caminho de armazenamento dos logs para usar a pasta correta da plataforma (macos) ao invés de "iphone", evitando confusão e possíveis erros de leitura.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_003540 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_003540/relatorio.md:3
+  - mudanca: Modificar base_main.sh para que, ao determinar o diretório de runs, use a variável de plataforma (por exemplo, `$PLATAFORMA`) ao construir o caminho, de modo que logs de macOS sejam salvos em ".../macos/runs/..." em vez de ".../iphone/runs/...". Atualizar quaisquer scripts que leem esse caminho para usar a nova convenção.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho de armazenamento dos logs para usar a pasta correta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platfor, M1169 aberta)
+  - decisao antes: Criar um link simbólico `macos/runs` apontando para `iphone/runs`, assim o pipeline usa a pasta correta sem mudar scripts; risco baixo, requer permissão admin.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta
+  - decisao: Modificar base_main.sh e scripts relacionados para usar a variável `$PLATAFORMA` na construção do caminho dos logs, salvando-os em `.../macos/runs/...`; custo médio, risco moderado.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a decision from the owner on the new folder convention, and the paths of the files that write and read the runs. The cha, M1171 aberta)
+- **M1171**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a decision of the owner on the new folder convention for the runs, and for the paths of the files that write and read the runs. No file here shows either one, so a change would be a): Ampliar o pipeline para que a M722 possa ser feita: a decision from the owner on the new folder convention, and the paths of the files that write and read the runs. The change cannot be made in base_mai
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M722)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M722 respondeu NEED: a decision from the owner on the new folder convention, and the paths of the files that write and read the runs. The change cannot be made in base_main.sh alone, for these reasons:
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M722 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M722
+  - prioridade: alta
+  - categoria: Script
