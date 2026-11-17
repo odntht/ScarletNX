@@ -3564,3 +3564,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
   - decisao: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
+- **M712**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: auto.sh:976 only recognizes a reply that starts with `no answer: the generator time limit`. The new skip reply in gen_patch.py:27 and gen_patch.py:75 reads `no answer: %d generator timeouts in a row...`, so `limite_txt` stays empty. The caller then treats the skipped generator as a plain an, antes: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da): O pipeline deve detectar timeouts consecutivos de geradores (quatro chamadas de 900 s) e parar ou reduzir o limite da etapa 7, em vez de gastar ~1 h com prompts quase idênticos que não produzem patch.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_213025 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-10_213025/relatorio.md:32
+  - mudanca: Em gen_patch.py, contar timeouts consecutivos da etapa 7 e, após dois timeouts com o mesmo plano, abortar os geradores restantes ou encurtar o limite (SNX_GERADOR_LIMITE) e pedir um plano revisto.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:o pipeline deve detectar timeouts consecutivos de geradores (quatro ch
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: gen_patch.py:49 hashes `plano.json` at start-up, but gen_patch.py:146 rewrites that file later in the same run. The hash can therefore change between generators, so two timeouts in a row can go uncounted. This happens only when the critics are on. - **Cause:** the first generator that reads)
+  - decisao antes: Implementar contador externo de timeouts em gen_patch.py, gravando número em variável ou arquivo, abortando após dois consecutivos; baixo risco, custo de implementação pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da
+  - decisao: Criar script wrapper que monitora execuções de gen_patch, interrompe após dois timeouts consecutivos; risco baixo, implementação simples.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: auto.sh:976 only recognizes a reply that starts with `no answer: the generator time limit`. The new skip reply in gen_patch.py:27 and gen_patch.py:75 reads `no answer: %d generator timeouts in a row...`, so `limite_txt` stays empty. The caller then treats the skipped generator as a plain an)
+- **M718**, descartada (pelo pipeline, o codigo ja faz o que ela pede: plan.py:478, `for i, p in enumerate(list(places)):` builds each code block from the files of `places`, so the planner already gets only those files.): Reduzir drasticamente o número de arquivos enviados ao planejador, enviando apenas os arquivos que realmente contêm os lugares identificados, para diminuir o tamanho do prompt e evitar limites de tokens.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_002424 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8 | rodadas-switch2/2026-11-17_140030/relatorio.md:13 | rodadas-switch2/2026-11-17_160748/relatorio.md:13
+  - mudanca: Modificar plan.py para, após receber a lista de lugares do plano, extrair apenas os arquivos que contêm esses locais (usando os caminhos dos lugares) e montar o prompt somente com essas fontes; atualizar também a lógica de recarregar arquivos quando o plano for revisto para reutilizar o subconjunto já enviado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir drasticamente o número de arquivos enviados ao planejador, env
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `plan.py:846-850` does nothing for the entry. The other reviewer's finding is real. - **No file is reduced.** The prompt (`user`, built at lines 765-836) and the code blocks (line 478 onward) were already made from `places`, so the planner was already getting only the files of the places. T)

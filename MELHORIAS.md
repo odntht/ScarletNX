@@ -491,29 +491,11 @@ sai na proxima vez que ele marca uma.
 - **M715**, aberta: Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
-  - arquivo: oc.py
+  - arquivo: gen_patch.py, testa-pipeline.sh (antes: oc.py)
   - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:26
   - mudanca: Em oc.py, transformar SNX_GERADOR_LIMITE em uma variável configurável via argumento de linha de comando ou variável de ambiente, e implementar contagem de timeouts consecutivos; após três falhas, o pipeline deve registrar "PAROU: geradores timeout" e encerrar a rodada.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
-  - categoria: Script
-- **M717**, aberta: Abort a medição imediatamente se a probe não ler nenhum argumento da pilha, evitando execução inútil da etapa de medição.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_002424 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:13
-  - mudanca: Adicionar ao script etapas/medir.sh uma verificação após a coleta da probe que checa o número de argumentos lidos; se for zero, registrar o motivo no relatório e encerrar a etapa com status 'PAROU' antes de prosseguir para a escrita da probe ou etapas subsequentes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:abort a medição imediatamente se a probe não ler nenhum argumento da p
-  - categoria: Script
-- **M718**, aberta: Reduzir drasticamente o número de arquivos enviados ao planejador, enviando apenas os arquivos que realmente contêm os lugares identificados, para diminuir o tamanho do prompt e evitar limites de tokens.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_002424 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_002424/relatorio.md:8 | rodadas-switch2/2026-11-17_140030/relatorio.md:13 | rodadas-switch2/2026-11-17_160748/relatorio.md:13
-  - mudanca: Modificar plan.py para, após receber a lista de lugares do plano, extrair apenas os arquivos que contêm esses locais (usando os caminhos dos lugares) e montar o prompt somente com essas fontes; atualizar também a lógica de recarregar arquivos quando o plano for revisto para reutilizar o subconjunto já enviado.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:reduzir drasticamente o número de arquivos enviados ao planejador, env
   - categoria: Script
 - **M719**, aberta: Após uma rejeição do plano (ex.: 4v2), disparar automaticamente uma nova geração de plano com um prompt ajustado (ex.: redução de tamanho da hipótese, inclusão de contexto de log) em vez de terminar a rodada com PAROU.
   - data: 2026-11-11
@@ -2539,16 +2521,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
-- **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
-  - data: 2026-11-11
-  - rodada: 2026-11-10_213005 (macos)
-  - arquivo: etapas/auto.sh (antes: etapas/patch-teste.sh)
-  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
-  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
-  - categoria: Script
-  - decisao: Modificar etapas/patch‑teste.sh para detectar “no probe passed”, registrar status “SEM PROBES” e abortar o planejador; custo baixo, risco mínimo de regressão.
 - **M728**, aberta: Antes de aprovar um patch, o revisor deve compilar o código e recusar o patch se a compilação falhar.
   - data: 2026-11-11
   - rodada: 2026-11-11_004240 (macos)
@@ -3479,18 +3451,28 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
-- **M712**, aberta: O pipeline deve detectar timeouts consecutivos de geradores (quatro chamadas de 900 s) e parar ou reduzir o limite da etapa 7, em vez de gastar ~1 h com prompts quase idênticos que não produzem patch.
-  - data: 2026-11-10
-  - rodada: 2026-11-10_213025 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas/2026-11-10_213025/relatorio.md:32
-  - mudanca: Em gen_patch.py, contar timeouts consecutivos da etapa 7 e, após dois timeouts com o mesmo plano, abortar os geradores restantes ou encurtar o limite (SNX_GERADOR_LIMITE) e pedir um plano revisto.
-  - origem: modelo inception/mercury-3
-  - chave: modelo:o pipeline deve detectar timeouts consecutivos de geradores (quatro ch
+- **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/auto.sh (antes: etapas/patch-teste.sh)
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando nenhum probe passa nas verificações (etapa Nb), pular imediatam
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: gen_patch.py:49 hashes `plano.json` at start-up, but gen_patch.py:146 rewrites that file later in the same run. The hash can therefore change between generators, so two timeouts in a row can go uncounted. This happens only when the critics are on. - **Cause:** the first generator that reads)
-  - decisao antes: Implementar contador externo de timeouts em gen_patch.py, gravando número em variável ou arquivo, abortando após dois consecutivos; baixo risco, custo de implementação pequeno.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da)
+  - decisao antes: Modificar etapas/patch‑teste.sh para detectar “no probe passed”, registrar status “SEM PROBES” e abortar o planejador; custo baixo, risco mínimo de regressão.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem)
   - decisoes: 2
-  - falha: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da
-  - decisao: Criar script wrapper que monitora execuções de gen_patch, interrompe após dois timeouts consecutivos; risco baixo, implementação simples.
+  - falha: revisao: PROBLEM: `etapas/auto.sh:790` — o 4b pula o planejador, mas a 5b e a 5c já tinham rodado antes. Isso deixa de fora o único caso em que um plano novo ajudaria. **O revisor sem ferramentas não acertou.** Ele disse que a mudança não toca `patch-teste.sh`, e isso é verdade. Mas `patch-teste.sh` não tem
+  - decisao: Implementar no auto.sh verificação antes do 5b/5c para abortar só quando nenhuma probe passou e não há progresso, custo baixo, risco pequeno.
+- **M717**, aberta: Abort a medição imediatamente se a probe não ler nenhum argumento da pilha, evitando execução inútil da etapa de medição.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_002424 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-11_002424/relatorio.md:13
+  - mudanca: Adicionar ao script etapas/medir.sh uma verificação após a coleta da probe que checa o número de argumentos lidos; se for zero, registrar o motivo no relatório e encerrar a etapa com status 'PAROU' antes de prosseguir para a escrita da probe ou etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abort a medição imediatamente se a probe não ler nenhum argumento da p
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/medir.sh:250` aborts valid measurements, which removes the older behavior of continuing to the next step. The other reviewer's claim is wrong: `probe: entry` is written by `reconstruct_frames.py:146-151` and `entry_bytes.py:20`. **The check:** it treats zero `probe: entry` lines in)
+  - decisao: Adicionar verificação que registra aviso e define status 'PAROU' sem abortar medições válidas, permitindo continuação do pipeline; risco baixo, custo mínimo.
