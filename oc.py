@@ -65,9 +65,10 @@ SHARELLM = ["sharellm/kimi-k3", "sharellm/deepseek-v4.1-flash-1017", "sharellm/s
 ORCAROUTER = ["orcarouter/tencent/hy4-preview-free"]
 # 2026-11-17: AgentRouter (agentrouter.org, a community relay), through opencode only: the API refuses an unknown
 # client. Claude and GPT come in daily batches (02:00 and 11:00 UTC), then "402 Budget pool quota has been exhausted".
-# gpt-5.6-sol answered the C probe. The token of that day had no access to deepseek-v4-flash, glm-5.3, gpt-6.1sol
-# and gpt-6-astra (the last two are in the provider agentrouter-resp, Responses API)
-AGENTROUTER = ["agentrouter/gpt-5.6-sol"]
+# gpt-5.6-sol and gpt-6.1-sol answered the C probe. gpt-6.1-sol takes only the Responses API (the provider
+# agentrouter-resp, @ai-sdk/openai). /api/pricing is the true list of names and groups: gpt-6-astra is only in the
+# svip and test groups, and deepseek-v4-flash and glm-5.3 of its guide were not there that day
+AGENTROUTER = ["agentrouter-resp/gpt-6.1-sol", "agentrouter/gpt-5.6-sol"]
 # 2026-11-17: Coarena (coarena.ai), $1 a day and 10 requests a minute on the free plan, with only these 3 models. They
 # answered the C probe. It keeps and licenses the prompts, so it gets only sem_jogo() (SEM_JOGO_SEMPRE), and comes late
 COARENA = ["coarena/gpt-6-luna", "coarena/gemini-3-8-flash", "coarena/deepseek-v4-1-flash-1017"]
