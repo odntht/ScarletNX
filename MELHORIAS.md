@@ -488,15 +488,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
-- **M714**, aberta: Limitar o tamanho da hipótese enviada ao planejador, rejeitando planos cuja hipótese exceda um número razoável de caracteres (por exemplo 500) e solicitando re‑prompt.
-  - data: 2026-11-11
-  - rodada: 2026-11-10_213005 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:9
-  - mudanca: Implementar, antes de chamar o modelo planejador, uma checagem do comprimento da string "hypothesis"; se exceder 500 caracteres, truncar ou gerar um erro que dispara um loop de re‑prompt solicitando uma hipótese mais concisa.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:limitar o tamanho da hipótese enviada ao planejador, rejeitando planos
-  - categoria: Script
 - **M715**, aberta: Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
@@ -2551,7 +2542,7 @@ sai na proxima vez que ele marca uma.
 - **M716**, aberta: Quando nenhum probe passa nas verificações (etapa 6b), pular imediatamente a criação de novo plano e registrar que não há dados novos para a investigação.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
-  - arquivo: etapas/patch-teste.sh
+  - arquivo: etapas/auto.sh (antes: etapas/patch-teste.sh)
   - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:15
   - mudanca: Adicionar ao script etapas/patch-teste.sh uma condição que, ao detectar que a saída de verificação de probes indica "no probe passed", registre um status "SEM PROBES" e pule a chamada subsequente ao planejador, avançando diretamente para a próxima fase ou abortando se não houver progresso possível.
   - origem: modelo ovh-free/gpt-oss-120b
@@ -3498,5 +3489,8 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o pipeline deve detectar timeouts consecutivos de geradores (quatro ch
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: gen_patch.py:49 hashes `plano.json` at start-up, but gen_patch.py:146 rewrites that file later in the same run. The hash can therefore change between generators, so two timeouts in a row can go uncounted. This happens only when the critics are on. - **Cause:** the first generator that reads)
-  - decisao: Implementar contador externo de timeouts em gen_patch.py, gravando número em variável ou arquivo, abortando após dois consecutivos; baixo risco, custo de implementação pequeno.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `gen_patch.py:119-126`. A hard-coded 60 s limit replaces the real limit, and the `abort_generators` flag that the change writes is never read. - **60 s limit.** After two timeouts with the same plan, line 119 sets `new_limit = 60` and line 124 calls `signal.alarm(60)`. That alarm covers all)
+  - decisao antes: Implementar contador externo de timeouts em gen_patch.py, gravando número em variável ou arquivo, abortando após dois consecutivos; baixo risco, custo de implementação pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: `gen_patch.py:117-119`. O abort sai de vez em qualquer chamada do `gen_patch.py` com a mesma `plano.json`, e o `bench_gen.py` também chama o script assim. Isso remove um comportamento antigo. - **O que quebra:** `bench_gen.py:42-54` roda o `gen_patch.py` uma vez por modelo na mesma pasta da
+  - decisao: Criar script wrapper que monitora execuções de gen_patch, interrompe após dois timeouts consecutivos; risco baixo, implementação simples.

@@ -4943,3 +4943,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1470` baixa `falhas` em 1, e `etapas/auto.sh:557` também lê `falhas`. Isso desliga uma rodada de feature que antes disparava. - **O que a mudança faz:** ela mantém o nível baixando `falhas` em 1 quando existe `plano-checagem.txt`. Isso desfaz o `+1` da linha 1438, então `fal)
   - decisao: Adicionar verificação explícita de `plano-checagem.txt` antes de decrementar `falhas`, garantindo que o nível só aumente quando o plano foi executado corretamente.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:1438` lê o arquivo errado e testa uma condição que quase sempre é verdadeira. Por isso o `falhas` quase nunca sobe, e o nível dos geradores trava mesmo quando eles rodaram e falharam. O outro revisor apontou a linha `NIVEL=$((falhas % 3 + 1))` (`auto.sh:218`). Essa linha est)
+- **M714**, feita (commit 73e6a2c, pelo pipeline): Limitar o tamanho da hipótese enviada ao planejador, rejeitando planos cuja hipótese exceda um número razoável de caracteres (por exemplo 500) e solicitando re‑prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:9
+  - mudanca: Implementar, antes de chamar o modelo planejador, uma checagem do comprimento da string "hypothesis"; se exceder 500 caracteres, truncar ou gerar um erro que dispara um loop de re‑prompt solicitando uma hipótese mais concisa.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o tamanho da hipótese enviada ao planejador, rejeitando planos
+  - categoria: Script
