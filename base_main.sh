@@ -1,8 +1,8 @@
-# base_main.sh: the passes use the local wt-main as it is. Fernando, 2026-11-04: main moves too much, and each move gave
-# conflicts in the iPhone commits, so a pass no longer moves wt-main to origin/main. It only says how far behind it is.
+# base_main.sh: the bases of the passes. Since 2026-11-16 a pass moves wt-main to origin/main again (atualiza_main), and
+# the Apple bases follow the branch apple (APPLE).
 #
-#   atualiza_main LOG   fetches origin, and writes one line in LOG with the number of commits that wt-main is behind
-#                       origin/main. It never moves wt-main. It builds wt-main for macOS when that build is missing or old
+#   atualiza_main LOG   fetches origin, and moves wt-main to origin/main when it is clean and no other pass lives
+#                       (2026-11-16). Else it writes how many commits wt-main is behind. It builds wt-main for macOS when that build is missing or old
 #
 # To move wt-main by hand: git -C ~/snx-lab/wt-main checkout --detach origin/main, with no pass running.
 # The patches that the rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of wt-main.
@@ -51,11 +51,26 @@ atualiza_main() {
     local log=$1 w=$HOME/snx-lab/wt-main t=$HOME/snx-lab/logcls/testes depois atras
     limpa_runs "$log"
     depois=$(git -C "$w" rev-parse --short=8 HEAD)
-    # a fetch only moves origin/main, not the checkout, so it is safe while another pass runs
+    # the fetch only moves origin/main. The checkout moves below, only with no other pass alive
     if git -C "$w" fetch -q origin 2>> "$log"; then
         atras=$(git -C "$w" rev-list --count HEAD..origin/main)
-        if [ "$atras" -gt 0 ]; then
-            echo "== $(date +%H:%M) AVISO: a wt-main ($depois) esta $atras commits atras da origin/main. A passada usa a wt-main local" | tee -a "$log"
+        # 2026-11-16 (Fernando): the Apple bases follow the branch apple, and nobody commits on wt-main now. So the pass
+        # moves wt-main to origin/main, when it has no change and no other pass lives (a lock with a live PID that is not
+        # this pass). The rule of 2026-11-04 (only a warning) came from the conflicts of the iPhone commits on wt-main
+        local d pid outra=""
+        for d in "$t"/.lock "$t"/.lock-*; do
+            [ -d "$d" ] || continue
+            pid=$(grep -oE 'PID [0-9]+' "$d/dono" 2>/dev/null | head -1 | cut -d' ' -f2)
+            [ -n "$pid" ] && [ "$pid" != "$$" ] && kill -0 "$pid" 2>/dev/null && outra=${d##*/}
+        done
+        if [ "$atras" -gt 0 ] && [ -z "$outra" ] && [ -z "$(git -C "$w" status --porcelain --untracked-files=no)" ] &&
+            git -C "$w" checkout -q --detach origin/main 2>> "$log"; then
+            echo "== $(date +%H:%M) main: a wt-main foi de $depois para a origin/main ($(git -C "$w" rev-parse --short=8 HEAD), $atras commits)" | tee -a "$log"
+            depois=$(git -C "$w" rev-parse --short=8 HEAD)
+        elif [ "$atras" -gt 0 ]; then
+            local porque="tem mudancas sem commit"
+            [ -n "$outra" ] && porque="a passada da $outra roda"
+            echo "== $(date +%H:%M) AVISO: a wt-main ($depois) esta $atras commits atras da origin/main e fica ($porque). A passada usa a wt-main local" | tee -a "$log"
         else
             echo "== $(date +%H:%M) main: a wt-main ($depois) esta na origin/main de agora" | tee -a "$log"
         fi
