@@ -3585,3 +3585,4 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
   - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
+  - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
