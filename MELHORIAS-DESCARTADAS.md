@@ -3505,3 +3505,46 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1134
   - prioridade: alta
   - categoria: Script
+- **M692**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: **etapas/auto.sh**, line where the attempts count is written (the `awk` command that inserts “‑ tentativas do passo:” before the “‑ falhas do passo:” line). **Defect** The script inserts the new attempts line only when the feature‑state file already contains a line beginning with “‑ falhas, antes: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil): A linha PROXIMA deve contar cada tentativa do passo da feature, porque o passo 3 foi tentado 3 vezes (um modelo cada) e a linha diz '1 vez(es)'.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh, etapas/auto.sh, feature.py (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:22
+  - mudanca: Faça o contador de tentativas incrementar a cada chamada de modelo por passo (e não por passo único), somando as 3 tentativas dos modelos, e guarde o total real de tentativas no estado da feature.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:a linha proxima deve contar cada tentativa do passo da feature, porque
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:553` e `etapas/auto.sh:556`. Nenhum script lê o campo novo `tentativas do passo`, então a linha PROXIMA continua dizendo "1 vez(es)". - **Leitor:** a linha PROXIMA monta o número com `sed -n 's/^- falhas do passo: *//p'` em `etapas/auto.sh:553`. Procurei `tentativas do passo)
+  - decisao antes: Alterar auto.sh para extrair 'tentativas do passo' usando awk e somar todas as linhas, garantindo contagem correta; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil
+  - decisao: Alterar auto.sh para, além de somar, gravar o total em features/estado/$FEAT_ISSUE.md; esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **etapas/auto.sh**, line where the attempts count is written (the `awk` command that inserts “‑ tentativas do passo:” before the “‑ falhas do passo:” line). **Defect** The script inserts the new attempts line only when the feature‑state file already contains a line beginning with “‑ falhas)
+- **M1134**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime s, M1168 aberta, antes: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta): Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
+  - arquivo: lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
+  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/title-id-A.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1092 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1092
+  - prioridade: alta
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the pipeline must let the model create a new file `probes/cutscene.patch`. This patch is a runtime probe that writes "pr)
+  - decisao antes: Adicionar manualmente probes de start/end na runtime via sessão Claude Code, editando lib/jogar.sh para escrever 'probe: cutscene start' e 'probe: cutscene end'.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta
+  - decisao: Criar o patch `probes/cutscene.patch` que registra start/end com timestamp; integrar ao pipeline – esforço moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime s, M1168 aberta)
+- **M1168**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: o pipeline já escreve probe nova em `probes/<dir>/<nome>.patch` (`NEW_PROBE`/`new_probe` em `aplica_melhoria.py`) e já edita `etapas/auto.sh` (`valid_files`). O que falta é a M1134 nomear `probes/swit): Ampliar o pipeline para que a M1134 possa ser feita: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime source that can tell the start 
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: o modelo da M1134 respondeu NEED: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime source that can tell the start and end of the game-A (title-id-A) cutscene. No file given to me shows that signal. `roteiros/title-id-A.ini` only says the cutscene starts at frame 447. A change in `lib/jogar.sh` alone would repeat the earlier defect. `objetivo()` would return `fps-cutscene`, but `etapas/auto.sh` (lines 333 and 350) would not consume it, and `fps_quedas` would still have no start and end markers to measure.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1134
+  - prioridade: alta
+  - categoria: Script
