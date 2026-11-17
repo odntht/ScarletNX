@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
-index 0003fd2bf..1c012dd0d 100644
+index badbd23de..a04128d5b 100644
 --- a/src/nx/gpu/vk/render.c
 +++ b/src/nx/gpu/vk/render.c
-@@ -163,6 +163,57 @@ static struct {
+@@ -143,6 +143,57 @@ static struct {
      Surf *rt[8], *zt;
  } g_targets;
  u64 g_vk_targets_kept;
@@ -60,7 +60,7 @@ index 0003fd2bf..1c012dd0d 100644
  /* the surfaces of the targets ds names, without opening anything: a multisampled one's pixels are its samples
     (DsSurf's sizes) by its sample layout's block */
  static void read_targets(const DsState* ds, Surf** rt, Surf** zt, u32* n) {
-@@ -4436,6 +4487,7 @@ retry:
+@@ -4579,6 +4630,7 @@ retry:
      Surf* zt;
      u32 n;
      read_targets(ds, rt, &zt, &n);
@@ -69,10 +69,10 @@ index 0003fd2bf..1c012dd0d 100644
      if (!zt && requested_depth->gva && requested_depth->width && requested_depth->height &&
          (ds->dyn.depth_test || ds->dyn.depth_write || ds->dyn.stencil_test ||
 diff --git a/src/nx/gpu/vk/renderer.c b/src/nx/gpu/vk/renderer.c
-index b4b2ffb8e..5c485ebc3 100644
+index 003b76278..1dd7d2238 100644
 --- a/src/nx/gpu/vk/renderer.c
 +++ b/src/nx/gpu/vk/renderer.c
-@@ -43,6 +43,8 @@ static Surf* g_cpu_img;
+@@ -44,6 +44,8 @@ static Surf* g_cpu_img;
  static Surf* g_last;
  static u32 g_last_x, g_last_y, g_last_w, g_last_h;
  static u32 g_last_transform;
@@ -80,8 +80,8 @@ index b4b2ffb8e..5c485ebc3 100644
 +void vk_probe_present_targets(const Surf* src);
  /* vk_lock once around the hooks: each takes it again only as a depth count. Each took and dropped it on its own, and
     every drop let the lock go (vk_let_go) on the GPU thread's writes, the constant buffer uploads before most draws */
- static void vkr_before_write(u64 gva, u64 size) {
-@@ -721,6 +723,14 @@ static void show(Surf* src, const SnxHdrFrame* hdr, u32 fw, u32 fh, u32 transfor
+ /* Each hook below only lands what the renderer holds over the bytes and hasn't written to guest memory yet: buffer and
+@@ -776,6 +778,14 @@ static void show(Surf* src, const SnxHdrFrame* hdr, u32 fw, u32 fh, u32 transfor
          resource_was = resource_is;
          last_present_ns = now_ns;
          g_vk_present++;

@@ -1,5 +1,5 @@
 diff --git a/src/nx/gpu/vk/surface.c b/src/nx/gpu/vk/surface.c
-index 4df078296..b3288b9cd 100644
+index c75082809..30b71f619 100644
 --- a/src/nx/gpu/vk/surface.c
 +++ b/src/nx/gpu/vk/surface.c
 @@ -342,6 +342,46 @@ int vk_rt_same_layout(const Surf* s, u32 w, u32 h, int bl, u32 bh, u32 pitch) {
@@ -73,7 +73,7 @@ index 4df078296..b3288b9cd 100644
      row_take(s);
      surf_changed(s->gva);
      lru_add(s, VK_LRU_TEX);
-@@ -1862,6 +1908,7 @@ static Surf* rt_create_(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32
+@@ -1970,6 +2016,7 @@ static Surf* rt_create_(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32
  static Surf* rt_create(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32 pitch, u32 layers, u64 layer_size,
                         int volume, u32 msaa) {
      SNX_ZONE(z, "render target");
@@ -81,8 +81,8 @@ index 4df078296..b3288b9cd 100644
      Surf* s = rt_create_(gva, w, h, fmt, tile, depth, pitch, layers, layer_size, volume, msaa);
      SNX_ZONE_END(z);
      return s;
-@@ -2359,6 +2406,18 @@ static int lossless(const Surf* s) {
- /* s out of the table and freed, with its copies (gpu/vk/texture.c rt_crop): the device memory that releases */
+@@ -2505,6 +2552,18 @@ static u64 tex_give_way(Surf* s, u64 want) {
+ }
  static u64 surf_evict(Surf* s) {
      if (s->row && lru_kind(s->row) == VK_LRU_TEX) vk_tex_evicted(s); /* statistics: one made again later counts */
 +    { /* LAB PROBE (not a fix, never commit): each eviction, before the surface goes */

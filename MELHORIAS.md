@@ -3548,3 +3548,23 @@ sai na proxima vez que ele marca uma.
   - origem: regra plano repetido
   - chave: plano-repetido:image wrong: almost all black
   - categoria: Script
+- **M1162**, aberta: Portar a probe nvn para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-17
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/nvn.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:nvn:7c3186dd1
+  - prioridade: alta
+  - categoria: SW2
+- **M1163**, aberta: Portar a probe trim para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-17
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/trim.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/trim.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:trim:7c3186dd1
+  - prioridade: alta
+  - categoria: SW2
