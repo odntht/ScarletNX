@@ -3755,3 +3755,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:antes de aprovar um patch, o revisor deve compilar o código e recusar 
   - categoria: Script
   - decisao: Implementar a modificação no review_patch.py para compilar automaticamente e rejeitar patches com erro; custo baixo, risco de falhas no script.
+- **M726**, descartada (pelo pipeline, o codigo ja faz o que ela pede: etapas/auto.sh:`rel "4b. plano de antes: a etapa 4 ja recebeu os valores, e a 6c e a 6d nao mudaram o valores.txt"`. O mesmo vale para a linha `4b. plano de antes: a etapa 5 nao pediu valores...`, logo abaixo.): Chamar o planejador novamente apenas se a investigação ou a medição produziram novos fatos; caso contrário, encerrar a rodada ou pular etapas que dependem de novos dados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: etapas/auto.sh, etapas/medir.sh, snx-etapas.sh (antes: decidir.py)
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:8
+  - mudanca: Modificar decidir.py para comparar o conjunto de fatos antes e depois da investigação/medição; se não houver incremento, registrar "sem novos fatos" e marcar a rodada como concluída sem invocar novamente o planejador ou etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:chamar o planejador novamente apenas se a investigação ou a medição pr
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:732` skips the 4b planner even when step 6 measured new values. This removes the old behavior of running the planner with those values. The other reviewer's claim is wrong. `isum5` is set at line 685, after the first investigation (step 5) and before the 5b rerun at line 729)
