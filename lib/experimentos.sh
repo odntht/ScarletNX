@@ -251,7 +251,7 @@ rodada_feature() {
     # nada no relatorio (rodadas-ios/2026-11-05_050021/relatorio.md:13). O modelo e o de feature.py (SNX_FEATURE_MODELO)
     local t_desenho
     t_desenho=$(date +%s)
-    rel "4f. feature #$issue: o desenho comeca, com ${SNX_FEATURE_MODELO:-claude/claude-sonnet-5-5}"
+    rel "4f. feature #$issue: o desenho comeca, com $([ "${SNX_CLAUDE:-}" = 1 ] && echo "${SNX_FEATURE_MODELO:-claude/claude-sonnet-5-5}" || echo "online e local")"
     local desenho=(desenho "$issue" "$cat" "$RUN" "$FEATWT")
     [ "$cat" = ISSUE ] && desenho=(desenho-issue "${issue#i}" "$SNX_ISSUE_RUN/issue.md" "$RUN" "$FEATWT")
     if ! python3 -I "$HERE/feature.py" "${desenho[@]}" > "$RUN/feature-desenho.txt" 2>&1; then

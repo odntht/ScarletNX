@@ -27,6 +27,7 @@ ATUALIZA=""
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
 OUT=$(mktemp -d)
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
+export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)
 export SNX_LLM_LOCAL_TRAVA="$OUT/llm-local.lock"   # a fake local call of a case does not wait for a real one (oc.um_local)
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada

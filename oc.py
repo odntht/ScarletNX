@@ -411,6 +411,16 @@ def ask(prompt, models=None, timeout=300):
 # --bare is not usable: it skips the OAuth login ("Not logged in").
 # Sonnet first, then Opus (the automatic-session plan, decision D1 of 2026-11-15: the cheaper model first)
 CLAUDE = ["claude-sonnet-5-5", "claude-opus-5-5"]
+# Claude off (Fernando, 2026-11-17): only the opencode models and the local models answer. ask_claude() answers
+# nothing, and the steps that started with Claude (the feature design and its reviewers) go to em_cascata().
+# SNX_CLAUDE=1 turns Claude on again
+SEM_CLAUDE = os.environ.get("SNX_CLAUDE") != "1"
+
+
+def tem_texto(text):
+    """The check of a step that only needs some text: raises on an empty answer."""
+    if not str(text or "").strip():
+        raise ValueError("resposta vazia")
 # the trees that a pipeline pass runs from: a model must never edit them (plan part A, item 8). Edit is for a scratch
 # worktree, and each target has its own night worktree (lib/noite-wt.sh)
 LIVE = [os.path.expanduser("~/snx-lab/logcls")] + [os.path.expanduser("~/snx-lab/logcls-noite-" + a) for a in ("macos", "iphone", "simulador")]
@@ -478,6 +488,10 @@ def ask_claude(prompt, models=None, timeout=900, tools="", cwd=None, settings=No
     for d in dirs:
         flags += ["--add-dir", d]
     global CLAUDE_SEM_COTA
+    if SEM_CLAUDE:
+        CLAUDE_SEM_COTA = "Claude desligado (SNX_CLAUDE=1 liga)"
+        print("# claude: sem resposta, %s" % CLAUDE_SEM_COTA, file=sys.stderr)
+        return None, None
     for model in models or CLAUDE:
         lim = limite_claude()
         if lim:
@@ -739,6 +753,7 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     import urllib.error, memoria_mac
     global _ONLINE_FALHOU
     _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
+    so_claude = so_claude and not SEM_CLAUDE   # Claude off: the online and local models answer this question too
     text, who = (None, None) if so_claude else online_primeiro(local, system + shape, user, check=check, skip=skip)
     if text:
         return text, who
@@ -785,7 +800,9 @@ def chat(model, system, user, timeout=900):
     analyst, the planner and the investigator (Fernando, 2026-10-30: each step offers every model). Their prompts have
     game log lines and disassembly: Claude Code (the tool of this project's own sessions) gets them, and an opencode
     model gets the text of sem_jogo(). Raises when the model gives no answer."""
-    if model.startswith("claude/"):
+    if model.startswith("claude/") and SEM_CLAUDE:
+        text, _ = em_cascata("qwen3.8:27b", system, user, tem_texto, timeout=timeout)
+    elif model.startswith("claude/"):
         # the named Claude model first, then the other one (plan part A, item 2), as gen_patch.py and write_test.py do
         _c = model[len("claude/"):]
         text, _ = ask_claude(system + "\n\n" + user, [_c] + [m for m in CLAUDE if m != _c], timeout=timeout)
@@ -801,6 +818,7 @@ def chat(model, system, user, timeout=900):
 _ask_claude_real = ask_claude
 
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
+    SEM_CLAUDE = False   # the self-test checks the Claude paths too (Claude is off by default, 2026-11-17)
     _p = "plan\n[   4.42] svc ok\n  e2b6164:  ldrb w9, [x0]\nend"
     assert texto_para("coarena/kimi-k3", _p) == "plan\nend" and texto_para("groq/x", _p) == _p
     # online_primeiro with skip and primeiro, with no network: ask() answers for each model, and the model is above 9B
@@ -1025,7 +1043,8 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(os.path.join(_bin, "claude"), "w") as f:
         f.write('#!/bin/sh\ncat > /dev/null; echo "$@" >> %s/args; echo resposta\n' % _tmp)
     os.chmod(os.path.join(_bin, "claude"), 0o755)
-    _env = dict(os.environ, PATH=_bin + os.pathsep + os.environ["PATH"], SNX_OC_CHAMADAS=os.path.join(_tmp, "ch2.tsv"))
+    _env = dict(os.environ, PATH=_bin + os.pathsep + os.environ["PATH"], SNX_OC_CHAMADAS=os.path.join(_tmp, "ch2.tsv"),
+                SNX_CLAUDE="1")
     _r = subprocess.run([sys.executable, "-I", __file__, "--ask-claude", "--tools", "Read,Grep,Glob", "--cwd", _tmp],
                         input="p", capture_output=True, text=True, env=_env)
     _args = open(os.path.join(_tmp, "args")).read()

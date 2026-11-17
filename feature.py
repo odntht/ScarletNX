@@ -30,7 +30,7 @@ MAX_JOGO = 2            # ends with no verdict of the game
 # of "too few arguments" (2026-11-03). A reviewer with no context reads only the design and the code that it names
 REVISORES = ("implementation_readiness", "codebase_details", "design_critic")
 # Sonnet, then Opus (oc.CLAUDE, the automatic-session plan, part A, 2026-11-15)
-REVISOR_MODELO = "claude (Sonnet, depois Opus)"
+REVISOR_MODELO = "online e local" if os.environ.get("SNX_CLAUDE") != "1" else "claude (Sonnet, depois Opus)"
 # the default model of the design: oc.chat asks the named Claude model first, then the other one
 FEATURE_MODELO = os.environ.get("SNX_FEATURE_MODELO", "claude/claude-sonnet-5-5")
 REVISOR_DIR = os.path.expanduser("~/.claude/plugins/marketplaces/egm/agents")
@@ -189,9 +189,12 @@ def review(issue, text, src, issue_md=None):
             system = open(os.path.join(REVISOR_DIR, name + ".md"), encoding="utf-8").read()
             # with read tools in the source tree: a reviewer must find the callers and the users that the design does
             # not name (the shaders, render.c and a test of the first #731 design)
-            text, _ = oc.ask_claude(system + "\n\n" + user + "\n\nYou can read and search the source tree with your "
-                                    "tools: look also at the code that the design does not name.",
-                                    oc.CLAUDE, timeout=1800, tools="Read,Grep,Glob", cwd=src)
+            if oc.SEM_CLAUDE:   # Claude off (2026-11-17): the online models, then the local one, with no tools
+                text, _ = oc.em_cascata(LOCAL_ISSUE, system, user, oc.tem_texto, timeout=1800)
+            else:
+                text, _ = oc.ask_claude(system + "\n\n" + user + "\n\nYou can read and search the source tree with your "
+                                        "tools: look also at the code that the design does not name.",
+                                        oc.CLAUDE, timeout=1800, tools="Read,Grep,Glob", cwd=src)
             if not text:
                 raise RuntimeError("no answer from %s" % REVISOR_MODELO)
             return name, text.strip()
