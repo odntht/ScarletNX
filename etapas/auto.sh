@@ -808,7 +808,8 @@ PY
                 # revisto com 0 problemas (rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19)
                 if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
                     if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
-                        rel "PROXIMA: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                        : > "$RUN/checagem-parou.txt"   # nenhum gerador rodou: a rodada seguinte fica no mesmo nivel
+                        rel "PROXIMA: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel ${NIVEL:-1})."; exit 4
                     fi
                     rel "PAROU: o 4v deu PROBLEMA, e o plano revisto (4c) ainda tem problemas na checagem (checagem-plano.txt)"; exit 1
                 fi
@@ -849,7 +850,8 @@ PY
             # o plano do 4c passa de novo pela checagem e pelo 4v antes dos geradores, como depois de um PROBLEMA
             if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
                 if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
-                    rel "PROXIMA: o 4v deu SEM PROVA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                    : > "$RUN/checagem-parou.txt"   # nenhum gerador rodou: a rodada seguinte fica no mesmo nivel
+                    rel "PROXIMA: o 4v deu SEM PROVA, e o plano revisto (4c) ainda tem $(grep -c '^- ' "$RUN/checagem-plano.txt") problema(s) na checagem (checagem-plano.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel ${NIVEL:-1})."; exit 4
                 fi
                 rel "PAROU: o 4v deu SEM PROVA, e o plano revisto (4c) ainda tem problemas na checagem (checagem-plano.txt)"; exit 1
             fi
@@ -1463,7 +1465,8 @@ PY
     else sem_jogo=0; runs_jogo=(); fi
     sig_jogo=$sj
     # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
-    [ $status -eq 4 ] && [ -n "$RUN" ] && [ -s "$RUN/plano-novo.txt" ] && falhas=$((falhas - 1))
+    # a parada por problema na checagem do plano revisto (checagem-parou.txt, sem gerador) tambem nao sobe o nivel
+    [ $status -eq 4 ] && [ -n "$RUN" ] && { [ -s "$RUN/plano-novo.txt" ] || [ -e "$RUN/checagem-parou.txt" ]; } && falhas=$((falhas - 1))
     # uma morte por memoria vai ao nivel 3 (o Opus) em cada rodada sem mudanca (2026-11-04, Fernando: "faca todas as
     # melhorias"): os geradores dos niveis 1 e 2 escrevem patches pequenos, nomes que nao existem e codigo que nao compila,
     # e o jogo precisa de centenas de MiB a menos. Antes era so depois de uma rodada, e a pasta simbolos em RODADAS fazia
