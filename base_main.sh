@@ -6,6 +6,10 @@
 #
 # To move wt-main by hand: git -C ~/snx-lab/wt-main checkout --detach origin/main, with no pass running.
 # The patches that the rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of wt-main.
+# APPLE (Fernando, 2026-11-16): main unified the code of Switch 1 and Switch 2, and one branch, apple, of the workspace
+# raleigh, now has all the Apple work. Each base worktree of the iPhone, the simulator, the Mac and Switch 2 follows it,
+# each one detached at its commit. The old branches (iphone, macos, simulador, sw2-macos, sw2-ios) are no longer used
+APPLE=apple
 # limpa_runs LOG [DIR...] (M275, 2026-11-16: iphone/runs tinha 153 GB, e o disco 97%): cada pasta de DIR (por padrao
 # iphone/runs e shots) com mais de 7 dias sai inteira, e uma com mais de 1 dia fica so com 3 shot_N.ppm (o primeiro, o do
 # meio e o ultimo). Uma run tem uns 200 .ppm de 6 MB, e nenhuma etapa le os shots de uma run de outro dia. Fica a pasta que
@@ -131,29 +135,25 @@ atualiza_branch() {
     fi
 }
 
-# atualiza_sw2 LOG: wt-switch2 follows the branch sw2-macos of the workspace nukualofa (Fernando, 2026-11-06: main,
-# feat/ounce, ounce/game-B and the other Switch 2 branches). The name was sw2 until 2026-11-07. The iOS work of
-# Switch 2 is now the branch sw2-ios of the workspace amarillo
-atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" sw2-macos; }
-# atualiza_sw2_ios LOG: the Switch 2 passes on iOS (option 6) use wt-switch2-ios, which follows the branch sw2-ios of the
-# workspace amarillo (Fernando, 2026-11-07). It is a worktree apart from wt-switch2, so the two passes can run together
-atualiza_sw2_ios() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2-ios" sw2-ios; }
+# atualiza_sw2 LOG: wt-switch2, the base of the Switch 2 passes on the Mac, follows APPLE
+atualiza_sw2() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2" "$APPLE"; }
+# atualiza_sw2_ios LOG: the Switch 2 passes on iOS (option 6) use wt-switch2-ios, which follows APPLE. It is a worktree
+# apart from wt-switch2, so the two passes can run together
+atualiza_sw2_ios() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2-ios" "$APPLE"; }
 
-# atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows the branch simulador of the workspace seattle
-# (Fernando, 2026-11-06). wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
-atualiza_sim() { atualiza_branch "$1" "$HOME/snx-lab/wt-simulador" simulador; }
-# the iPhone passes (2026-11-06, Fernando): wt-iphone follows the local branch iphone of the workspace singapore
-atualiza_iphone() { atualiza_branch "$1" "$HOME/snx-lab/wt-iphone" iphone; }
+# atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows APPLE. wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
+atualiza_sim() { atualiza_branch "$1" "$HOME/snx-lab/wt-simulador" "$APPLE"; }
+# the iPhone passes: wt-iphone follows APPLE
+atualiza_iphone() { atualiza_branch "$1" "$HOME/snx-lab/wt-iphone" "$APPLE"; }
 
-# atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows the branch
-# macos of the workspace worcester (Fernando, 2026-11-06: main plus the macOS work, as atualiza_sw2 does for sw2).
-# wt-macos is a worktree of its own, detached at the commit of macos, made here when it is missing. A pass never writes
+# atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows APPLE.
+# wt-macos is a worktree of its own, detached at the commit of APPLE, made here when it is missing. A pass never writes
 # into the workspace. A wt-macos with changes stays as it is. Its macOS build follows when it is missing or old
 # (build/macos/.base-macos). The iPhone passes keep the wt-main
 atualiza_macos() {
     local log=$1 w=$HOME/snx-lab/wt-macos t=$HOME/snx-lab/logcls/testes alvo agora
-    alvo=$(git -C "$HOME/snx-lab/wt-main" rev-parse --short=9 macos 2>/dev/null) ||
-        { echo "== $(date +%H:%M) macos: a branch macos nao existe, a passada usa a wt-main" | tee -a "$log"; return 0; }
+    alvo=$(git -C "$HOME/snx-lab/wt-main" rev-parse --short=9 "$APPLE" 2>/dev/null) ||
+        { echo "== $(date +%H:%M) macos: a branch $APPLE nao existe, a passada usa a wt-main" | tee -a "$log"; return 0; }
     if [ ! -d "$w" ]; then
         git -C "$HOME/snx-lab/wt-main" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
             { echo "== $(date +%H:%M) AVISO: a wt-macos nao foi criada, a passada usa a wt-main" | tee -a "$log"; return 0; }
