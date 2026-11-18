@@ -3855,3 +3855,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o planejador deve excluir lugares que já foram removidos por patches r
   - categoria: Script
   - prioridade: 6
+- **M1178**, descartada (dividida em M1179, M1180 pelo pipeline, mais de 3 arquivos, divisao de inception/mercury-3): Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - arquivo: lib/config.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh (antes: base_main.sh, lib/config.sh, etapas/medir.sh)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1177
+  - prioridade: 9
+  - categoria: Script

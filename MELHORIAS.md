@@ -3550,6 +3550,7 @@ sai na proxima vez que ele marca uma.
   - chave: need:M819
   - prioridade: 9
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/s, M1178 aberta)
 - **M819**, aberta: Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
   - data: 2026-11-11
   - rodada: 2026-11-11_095200 (macos)
@@ -3562,3 +3563,25 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
   - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
+- **M1179**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 1 de 2 da M1178)
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
+  - origem: pipeline (linha NEED do modelo)
+  - prioridade: 9
+  - categoria: Script
+  - arquivo: lib/config.sh
+  - mudanca: Definir em lib/config.sh a variável compartilhada $PLATAFORMA (por TARGET/SNX_SW2) e dela derivar a pasta de runs $RUNS (~/snx-lab/macos/runs para o Mac), criando ~/snx-lab/macos quando não existe e preservando o comportamento atual do iPhone. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
+  - parte: 1 de 2, junto com M1180
+  - chave: need:M1177:parte1
+- **M1180**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 2 de 2 da M1178)
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
+  - origem: pipeline (linha NEED do modelo)
+  - prioridade: 9
+  - categoria: Script
+  - arquivo: etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh
+  - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
+  - parte: 2 de 2, junto com M1179
+  - chave: need:M1177:parte2
