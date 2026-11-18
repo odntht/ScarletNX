@@ -3845,3 +3845,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:compactar os arquivos de código enviados ao planejador (por exemplo, z
   - categoria: Script
   - prioridade: 6
+- **M792**, descartada (pelo pipeline, o codigo ja faz o que ela pede: snx-lab/logcls/plan.py:993, `REFUTED = refuted_lines(tried)` then `for x in [x for x in plan["places"] if holds_refuted(x, src, REFUTED)]: ... plan["places"].remove(x)` already removes, when reviewing the plan, any proposed place that holds a line removed by an IGUAL patch, and records it as a check): O planejador deve excluir lugares que já foram removidos por patches refutados (IGUAL) para não propor mudanças já descartadas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_060016 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_060016/relatorio.md:13
+  - mudanca: Adicionar, em plan.py, um filtro que, ao revisar o plano, compare os lugares propostos com a lista de patches refutados armazenada no histórico da rodada e remova quaisquer lugares que correspondam a linhas já eliminadas por patches marcados como IGUAL.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o planejador deve excluir lugares que já foram removidos por patches r
+  - categoria: Script
+  - prioridade: 6

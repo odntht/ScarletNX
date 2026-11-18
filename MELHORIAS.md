@@ -913,6 +913,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: revisao: PROBLEM: Deleting `probe‑auto.diff` may remove data needed by later steps. File **write_probe.py**, lines **262‑266** (added block): ```python # a probe‑auto.diff of an attempt of before (or of an older run) is not this attempt's probe: only the diff that # this attempt writes is checked and saved ()
 - **M787**, aberta: Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -951,16 +952,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Atualizar critic.py para imprimir, logo após a checagem do plano, duas métricas adicionais: "numero_de_lugares" e "numero_de_problemas_de_checagem", e incluí‑las no relatório de rodada, permitindo que o operador veja rapidamente a complexidade do plano antes de avançar.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
-  - categoria: Script
-  - prioridade: 6
-- **M792**, aberta: O planejador deve excluir lugares que já foram removidos por patches refutados (IGUAL) para não propor mudanças já descartadas.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_060016 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_060016/relatorio.md:13
-  - mudanca: Adicionar, em plan.py, um filtro que, ao revisar o plano, compare os lugares propostos com a lista de patches refutados armazenada no histórico da rodada e remova quaisquer lugares que correspondam a linhas já eliminadas por patches marcados como IGUAL.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:o planejador deve excluir lugares que já foram removidos por patches r
   - categoria: Script
   - prioridade: 6
 - **M793**, aberta: Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
@@ -1161,16 +1152,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Antes de montar o prompt para o planejador, analisar a lista de lugares do plano (ou do aviso) e selecionar apenas os arquivos que contêm essas linhas; montar o prompt com esse subconjunto e atualizar a contagem de tokens. Opcionalmente, registrar no log quais arquivos foram omitidos.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando apenas o
-  - categoria: Script
-  - prioridade: 6
-- **M819**, aberta: Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
-  - data: 2026-11-11
-  - rodada: 2026-11-11_095200 (macos)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:3
-  - mudanca: Alterar o script que determina o diretório de logs para escolher "/macos/runs" quando a rodada for macOS, usando a variável de plataforma. Substituir a construção do caminho que fixa "iphone/runs" por uma concatenação baseada na plataforma detectada.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:corrigir a seleção do caminho do log para usar a pasta da plataforma c
   - categoria: Script
   - prioridade: 6
 - **M820**, aberta: Se o plano revisto contém exatamente os mesmos lugares que o plano anterior, abortar a rodada e solicitar um novo plano antes de prosseguir com medição ou investigação.
@@ -2608,7 +2589,7 @@ sai na proxima vez que ele marca uma.
 - **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
-  - arquivo: veredito.py
+  - arquivo: etapas/auto.sh (antes: veredito.py)
   - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
   - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
   - origem: modelo ovh-free/gpt-oss-120b
@@ -3559,3 +3540,25 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:audio-session:7c3186dd1
   - prioridade: 5
   - categoria: iOS
+- **M1177**, aberta: Ampliar o pipeline para que a M819 possa ser feita: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de 
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M819)
+  - arquivo: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh
+  - evidencia: o modelo da M819 respondeu NEED: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de plataforma/convênção compartilhada por todos os escritores e leitores: hoje todo código fixa `~/snx-lab/iphone/runs` independente da plataforma, não há `$PLATAFORMA` definida em nenhum script, e trocar só lib/jogar.sh, lib/historico.sh e etapas/log-scan.sh dessincronizaria os outros leitores (etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh, base_main.sh) e quebraria os casos fixados do testa-pipeline (teoria-mac, fps-args).
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M819 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M819
+  - prioridade: 9
+  - categoria: Script
+- **M819**, aberta: Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_095200 (macos)
+  - arquivo: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: base_main.sh)
+  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:3
+  - mudanca: Alterar o script que determina o diretório de logs para escolher "/macos/runs" quando a rodada for macOS, usando a variável de plataforma. Substituir a construção do caminho que fixa "iphone/runs" por uma concatenação baseada na plataforma detectada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a seleção do caminho do log para usar a pasta da plataforma c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
+  - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
