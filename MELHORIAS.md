@@ -572,6 +572,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (plano-alvos))
 - **M743**, aberta: Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -760,16 +761,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Inserir, em decidir.py, cálculos de tempo entre o início e o fim de cada macro‑etapa (ex.: antes de chamar plan.py, registrar timestamp; ao receber resposta, calcular delta). Atualizar a rotina de escrita do relatório para incluir linhas como "Etapa 4 (planejamento) levou 79s". Garantir que esses valores sejam persistidos no arquivo de log da rodada.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
-  - categoria: Script
-  - prioridade: 6
-- **M769**, aberta: Compactar os arquivos de código enviados ao planejador (por exemplo, zipando ou base64) para reduzir drasticamente o número de tokens usados no prompt.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_035317 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:10
-  - mudanca: Alterar a rotina que constroi o prompt para o planejador de modo que, antes de concatenar o conteúdo dos arquivos, eles sejam compactados (zip ou gzip) e enviados como string codificada. O plano.py deve descompactar no lado do modelo ou enviar o arquivo zip como anexo, diminuindo o tamanho do texto e o número de tokens.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:compactar os arquivos de código enviados ao planejador (por exemplo, z
   - categoria: Script
   - prioridade: 6
 - **M770**, aberta: Impedir que o orquestrador aumente o nível de geradores quando o plano revisado ainda apresenta problemas de checagem, forçando nova iteração de planejamento ou encerramento da rodada.
@@ -2595,7 +2586,7 @@ sai na proxima vez que ele marca uma.
 - **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
-  - arquivo: veredito.py
+  - arquivo: etapas/auto.sh (antes: veredito.py)
   - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
   - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
   - origem: modelo ovh-free/gpt-oss-120b

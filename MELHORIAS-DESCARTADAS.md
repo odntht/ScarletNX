@@ -3835,3 +3835,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:cache dos arquivos enviados ao planejador entre chamadas consecutivas 
   - categoria: Script
   - prioridade: 6
+- **M769**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: A compactação (zip/gzip) tornaria o código ilegível para o modelo, pois LLMs de texto não podem descompactar dados. O pipeline atual (oc.em_cascata) envia apenas prompts de texto, sem mecanismo de ane): Compactar os arquivos de código enviados ao planejador (por exemplo, zipando ou base64) para reduzir drasticamente o número de tokens usados no prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_035317 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:10
+  - mudanca: Alterar a rotina que constroi o prompt para o planejador de modo que, antes de concatenar o conteúdo dos arquivos, eles sejam compactados (zip ou gzip) e enviados como string codificada. O plano.py deve descompactar no lado do modelo ou enviar o arquivo zip como anexo, diminuindo o tamanho do texto e o número de tokens.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:compactar os arquivos de código enviados ao planejador (por exemplo, z
+  - categoria: Script
+  - prioridade: 6
