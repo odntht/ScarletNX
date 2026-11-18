@@ -1248,13 +1248,23 @@ rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
   printf 'gpu: a warning\n' > "$HERE/desistidos/$AUTO_JOGO-macos.txt"; printf '[ 0.00] title %s\n' "$AUTO_JOGO" > "$RUN/jogo.log"
   printf '{"outcome": "no failure logged", "missed": [], "warnings": [{"message": "gpu: a warning"}]}\n' > "$RUN/scan.json"
   echo "exploratorio, o aviso em desistidos: $(SNX_EXPLORA=1 objetivo)"
+  # 2026-11-18: a imagem antes do fps. Com a imagem feita, o fps. Com os dois feitos, fim. O simulador sem imagem
+  printf '%s\n' "$dif" > "$RUN/scan.json"; imagem_feito "$AUTO_JOGO" "sem diferenca"
+  echo "exploratorio, a imagem feita: $(SNX_EXPLORA=1 objetivo), $(saida)"
+  fps_feito "$AUTO_JOGO" "sem queda"
+  echo "exploratorio, a imagem e o fps feitos: $(SNX_EXPLORA=1 objetivo)"
+  rm -f "$(imagem_feito_arq "$AUTO_JOGO")" "$(fps_feito_arq "$AUTO_JOGO")"
+  printf '{"outcome": "no failure logged", "missed": [], "warnings": []}\n' > "$RUN/scan.json"
+  echo "exploratorio, o simulador: $(TARGET=sim SNX_EXPLORA=1 objetivo)"
 ) > "$OUT/objetivo-ordem.txt" 2>&1
-printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o fps feito: fps, no failure logged" \
+printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o fps feito: imagem, image differs" \
     "exploratorio, 20 capturas erradas, sem o fps feito: imagem, image differs" \
-    "exploratorio, 19 capturas erradas, sem o fps feito: fps, no failure logged" \
+    "exploratorio, 19 capturas erradas, sem o fps feito: imagem, image differs" \
     "rel: PROXIMA: o objetivo fps esta feito" "exploratorio, com o fps feito: imagem, image differs" \
     "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" \
-    "exploratorio, o aviso em desistidos: fps" > "$OUT/objetivo-ordem.esperado"
+    "exploratorio, o aviso em desistidos: imagem" "rel: PROXIMA: o objetivo imagem esta feito" \
+    "exploratorio, a imagem feita: fps, no failure logged" "rel: PROXIMA: o objetivo fps esta feito" \
+    "exploratorio, a imagem e o fps feitos: fim" "exploratorio, o simulador: fps" > "$OUT/objetivo-ordem.esperado"
 compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
 # o vigia do modo "Ate o erro" (plano modos-de-teste, 2026-11-18): logs feitos a mao, o que ele imprime e o codigo de saida
 casos=$((casos + 1))

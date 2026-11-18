@@ -33,7 +33,7 @@ etapa_auto() {
     # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
     [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
     # o objetivo fps comeca de novo em cada passada exploratoria: o arquivo de fps_feito vale so para a passada que o fez
-    [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")"
+    [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")" "$(imagem_feito_arq "$gid")"
     if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
@@ -333,6 +333,7 @@ etapa_auto() {
         local obj=falha
         # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
         { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
+        [ "$obj" = fim ] && { rel "FIM: sem falha e sem aviso, e os objetivos imagem e fps estao feitos ($(cat "$(imagem_feito_arq "$gid")" 2>/dev/null); $(cat "$(fps_feito_arq "$gid")" 2>/dev/null)). Nada mais a corrigir neste jogo."; exit 0; }
         # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps e objetivo desde
         # 2026-11-13 (plano explora-60fps 1.2, as runs por jogar_com_toques), mas a decisao tambem vem da base desta rodada
         if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
@@ -351,6 +352,7 @@ etapa_auto() {
                 etapa_scan
                 obj=$(objetivo)
                 printf '%s\n' "$obj" > "$RUN/objetivo.txt"
+                [ "$obj" = fim ] && { rel "FIM: sem falha e sem aviso, e os objetivos imagem e fps estao feitos. Nada mais a corrigir neste jogo."; exit 0; }
             fi
             if [ "$obj" = fps ] && [ "$TARGET" = sim ]; then
                 # o FIM diz o que ficou de fora (2026-10-31: "sem falha nem aviso" com 3 avisos desistidos e um patch na base)
@@ -367,7 +369,7 @@ etapa_auto() {
                 rel "FIM: nenhum aviso para tentar ($TARGET). $nd aviso(s) em desistidos/$idnow-$TARGET.txt${dav:+: $dav}, $nb patch(es) aceito(s) na base desta passada. O fps de $TARGET ainda nao e objetivo. Decisao com o log $(cat "$RUN/fonte.txt" 2>/dev/null) ($(date -r "$(stat -f %m "$(cat "$RUN/fonte.txt" 2>/dev/null)" 2>/dev/null || echo 0)" '+%Y-%m-%d %H:%M' 2>/dev/null || echo '?'))."; exit 0
             fi
         fi
-        # o objetivo imagem (plano explora-60fps 1.1): o fps ja esta feito. A rodada corre como a de uma falha, com o
+        # o objetivo imagem (plano explora-60fps 1.1): antes do fps desde 2026-11-18. A rodada corre como a de uma falha, com o
         # veredito da imagem de veredito.py, e objetivo-imagem.txt diz que a falha e a da imagem (o fim da rodada a conta)
         if [ "$obj" = imagem ]; then
             # a base da imagem: 600 s com o roteiro, a resolution 1, o teto do alvo e uma captura por segundo. A run da
@@ -377,11 +379,12 @@ etapa_auto() {
             [ "$BASE_RT" = "$TESTE" ] && limpa_teste
             AUTO_PICK="Da ultima execucao" etapa_log
             etapa_scan
-            if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome')!='image differs')" "$RUN/scan.json"; then
-                rel "FIM: o objetivo fps esta feito, e a imagem nao difere do video de referencia (ou o jogo nao tem referencias/<id>/). Nada a corrigir."; exit 0
+            # "image differs" (referencia.py) e "image wrong" (imagem.py, a tela branca ou preta) sao os dois a imagem
+            if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome') not in ('image differs', 'image wrong'))" "$RUN/scan.json"; then
+                imagem_feito "$gid" "a imagem de 600 s nao difere do video de referencia e nao fica branca nem preta (ou o jogo nao tem referencias/<id>/)"; exit 3
             fi
             printf 'imagem\n' > "$RUN/objetivo-imagem.txt"
-            rel "objetivo ($TARGET): a imagem, a cena que difere do video de referencia (o fps ja esta feito: $(cat "$(fps_feito_arq "$gid")" 2>/dev/null))"
+            rel "objetivo ($TARGET): a imagem, $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print((d.get('failure') or {}).get('fatal') or d.get('signature') or '')" "$RUN/scan.json" 2>/dev/null)"
             obj=falha
         fi
         # o historico de tentativas da ultima rodada com a mesma falha: o que o jogo ja refutou nao se tenta de novo
@@ -502,7 +505,7 @@ PY
               grep -v '^==' "$RUN/fps-base-quedas.txt" 2>/dev/null | head -12; } > "$RUN/fps-quedas-resumo.txt"
             # uma base sem queda cumpre o objetivo fps (plano explora-60fps 1.4): no exploratorio, a passada segue para a imagem
             if [ "$qa" = 0 ]; then
-                [ -n "${SNX_EXPLORA:-}" ] && { fps_feito "$gid" "a base nao tem queda abaixo de $piso fps (media $fpsm fps)"; exit 3; }
+                [ -n "${SNX_EXPLORA:-}" ] && { fps_feito "$gid" "a base nao tem queda abaixo de $piso fps (media $fpsm fps)"; exit 3; }   # a rodada seguinte: fim
                 rel "FIM: a base nao tem queda abaixo de $piso fps em 600 s (media $fpsm fps)."; exit 0
             fi
             rel "objetivo ($TARGET): menos quedas abaixo de $piso fps (mediana $qa, media $fpsm fps, desvio $fpsd, sem o patch, no teto do alvo)"
@@ -1506,7 +1509,7 @@ PY
     if [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}" ] && [ -n "${SNX_EXPLORA:-}" ]; then
         fps_feito "$gid" "$fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}})"
         # as quedas que ficaram vao para o Fernando decidir (plano explora-60fps, o 3 do "depois")
-        rel "fps: $fps_sem rodadas sem patch aceito, a passada segue para a imagem. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo fps "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
+        rel "fps: $fps_sem rodadas sem patch aceito, e a imagem ja estava feita: a rodada seguinte acaba o jogo. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo fps "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
         fps_sem=0 status=3
     elif [ $status -eq 4 ] && [ "$fps_sem" -ge "${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}" ]; then
         rel "FIM: $fps_sem rodadas de fps seguidas sem patch aceito (SNX_FPS_RODADAS, ${SNX_FPS_RODADAS:-${SNX_SEM_PATCH:-5}}). A passada deste jogo acaba, e a passada segue para o jogo seguinte."
@@ -1515,9 +1518,18 @@ PY
     # SNX_SEM_PATCH (5): as rodadas seguidas sem patch aceito antes de a passada desistir de um objetivo e deixar uma
     # entrada em MELHORIAS.md para o Fernando (Fernando, 2026-11-13: 5 rodadas, de modo geral; antes eram 3)
     # o objetivo imagem: SNX_SEM_PATCH rodadas seguidas sem patch aceito, e a cena vai para o Fernando decidir (plano explora-60fps 1.1)
+    # no exploratorio (2026-11-18), a imagem fica feita e a passada segue para o fps (status 3), como o fps fazia antes
     if [ $status -eq 4 ] && [ "$img_sem" -ge "${SNX_SEM_PATCH:-5}" ]; then
-        rel "FIM: $img_sem rodadas da imagem seguidas sem patch aceito. A passada deste jogo acaba. Para o Fernando decidir: $(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo imagem "$RUN" 2>&1 | tail -1) em MELHORIAS.md."
-        img_sem=0 status=0
+        local dimg
+        dimg=$(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo imagem "$RUN" 2>&1 | tail -1)
+        if [ -n "${SNX_EXPLORA:-}" ]; then
+            imagem_feito "$gid" "$img_sem rodadas da imagem seguidas sem patch aceito (SNX_SEM_PATCH)"
+            rel "imagem: $img_sem rodadas sem patch aceito, a passada segue para o fps. Para o Fernando decidir: $dimg em MELHORIAS.md."
+            img_sem=0 status=3
+        else
+            rel "FIM: $img_sem rodadas da imagem seguidas sem patch aceito. A passada deste jogo acaba. Para o Fernando decidir: $dimg em MELHORIAS.md."
+            img_sem=0 status=0
+        fi
     fi
     # depois de SNX_SEM_PATCH (5) rodadas seguidas sem patch de nenhum gerador para a mesma falha, a passada deste jogo acaba (status 0),
     # como no fps, em vez de outra rodada igual

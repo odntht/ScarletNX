@@ -431,23 +431,36 @@ PY
     # remove the first line of the log
     local id
     id=$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null | head -1)
+    # a imagem antes do fps (Fernando, 2026-11-18, plano vigia-fps-imagem): um jogo que desenha errado roda mais rapido
+    # (uma tela preta, um draw pulado), e o fps de uma imagem errada mede a coisa errada. No exploratorio: aviso, imagem
+    # (ate imagem_feito), fps (ate fps_feito), e depois fim. Fora dele, o fps como antes
     if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ] || [ "$o" = "imagem!" ]; then
         if [ -n "$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$RUN/scan.json")" ]; then r=aviso
-        elif [ "$o" = "imagem!" ]; then r=imagem
-        elif [ -z "${SNX_EXPLORA:-}" ] || [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
-        else r=imagem; fi
-        case $o in imagem?) [ "$r" != imagem ] && imagem_adia "$RUN/scan.json" ;; esac
+        elif [ -z "${SNX_EXPLORA:-}" ]; then r=fps
+        # o simulador fica sem o objetivo imagem: o Metal dele desenha preto num drawIndexed com base vertex (jogar_sim)
+        elif [ "${TARGET:-}" != sim ] && [ ! -e "$(imagem_feito_arq "${AUTO_JOGO:-}")" ]; then r=imagem
+        elif [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
+        else r=fim; fi
+        case $o in imagem?|imagem!) [ "$r" != imagem ] && imagem_adia "$RUN/scan.json" ;; esac
         o=$r
     fi
     printf '%s\n' "$o"
 }
+# imagem_feito_arq ID: o arquivo que marca o objetivo imagem como feito nesta passada exploratoria (sem diferenca, ou
+# SNX_SEM_PATCH rodadas sem patch aceito). Depois dele vem o fps
+imagem_feito_arq() { printf '%s/.imagem-feita-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
+# imagem_feito ID MOTIVO: o objetivo imagem acabou, e a passada segue para o fps
+imagem_feito() {
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(imagem_feito_arq "$1")"
+    rel "PROXIMA: o objetivo imagem esta feito ($2). A rodada seguinte parte para o fps ($(imagem_feito_arq "$1"))."
+}
 # fps_feito_arq ID: o arquivo que marca o objetivo fps como feito nesta passada exploratoria (rodadas*/.fps-feito-<id>-<alvo>)
 fps_feito_arq() { printf '%s/.fps-feito-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
-# fps_feito ID MOTIVO: o objetivo fps acabou (a meta, ou SNX_FPS_RODADAS rodadas sem patch). No exploratorio a passada
-# segue para a imagem: antes, cada fim do fps acabava a passada
+# fps_feito ID MOTIVO: o objetivo fps acabou (a meta, ou SNX_FPS_RODADAS rodadas sem patch). Ele vem depois da imagem
+# (2026-11-18): com os dois feitos, o objetivo e fim
 fps_feito() {
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(fps_feito_arq "$1")"
-    rel "PROXIMA: o objetivo fps esta feito ($2). A rodada seguinte parte para a imagem ($(fps_feito_arq "$1"))."
+    rel "PROXIMA: o objetivo fps esta feito ($2). A imagem ja estava feita: a rodada seguinte acaba o jogo ($(fps_feito_arq "$1"))."
 }
 # imagem_adia SCAN: o "image differs" de SCAN espera o objetivo imagem. O resumo volta a "no failure logged", e a falha da
 # imagem fica em referencia.adiada: o veredito do aviso e do fps nao a conta como uma falha do patch
