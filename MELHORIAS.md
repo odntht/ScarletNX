@@ -3585,3 +3585,13 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
   - parte: 2 de 2, junto com M1179
   - chave: need:M1177:parte2
+- **M1181**, aberta: Portar a probe draw-skip-reasons para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-18
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/draw-skip-reasons.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/draw-skip-reasons.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:draw-skip-reasons:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
