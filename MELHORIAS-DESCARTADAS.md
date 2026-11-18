@@ -3825,3 +3825,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:parar a rodada quando o histórico mostra N tentativas com a mesma falh
   - categoria: Script
   - prioridade: 6
+- **M745**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: oc.py is not present in the repository, so the requested change cannot be applied.): Cache dos arquivos enviados ao planejador entre chamadas consecutivas (4, 4r, 4b, 4c) para evitar reenviar os mesmos 18 arquivos e ~26k tokens quatro vezes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Implementar um cache em oc.py que guarda o conteúdo dos arquivos já enviados por rodada. Antes de cada chamada do planejador, comparar o hash dos arquivos com o cache e reusar o texto já formatado se não houver mudança.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:cache dos arquivos enviados ao planejador entre chamadas consecutivas 
+  - categoria: Script
+  - prioridade: 6
