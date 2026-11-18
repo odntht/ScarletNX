@@ -209,7 +209,7 @@ etapa_avaliar() {
 trocar_rodada() {
     titulo "Rodadas"
     local lista=() d
-    while IFS= read -r d; do lista+=("$(basename "$d")"); done < <(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -8)
+    while IFS= read -r d; do [ -n "$d" ] && lista+=("$(basename "$d")"); done <<< "$(ls -1d "$RODADAS"/*/ 2>/dev/null | tail -8)"
     [ ${#lista[@]} -eq 0 ] && { info "Nenhuma rodada."; pausa; return; }
     menu "Qual rodada?" "${lista[@]}" "Voltar"
     [ "$ESCOLHA" -le ${#lista[@]} ] && RUN=$RODADAS/${lista[$((ESCOLHA - 1))]}

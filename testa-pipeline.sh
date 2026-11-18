@@ -1929,6 +1929,23 @@ printf '%s\n' "segunda chamada: 0" runs/2026-01-01_000000-citada runs/2026-01-01
     "== HH:MM limpeza de runs: 1 pasta(s) com mais de 7 dias, 1 com so 3 shots, N MB livres" \
     "== HH:MM limpeza de shots: 1 pasta(s) com mais de 7 dias, 0 com so 3 shots, N MB livres" > "$OUT/limpa-runs.esperado"
 compara limpa-runs "$OUT/limpa-runs.txt" "$OUT/limpa-runs.esperado" || falhas=$((falhas + 1))
+# 2026-11-18: no bash 3.2, cada "done < <(...)" de uma funcao deixa um descritor aberto, e a limpa_runs de 323 pastas
+# passou do limite de 256. Nenhum script do lab usa mais < <(...). A limpa_runs roda com 120 pastas num limite de 64
+casos=$((casos + 1))
+{   ps_pat='< <''('   # partido em dois: esta linha nao conta como um uso
+    grep -nF "$ps_pat" "$HERE"/*.sh "$HERE"/lib/*.sh "$HERE"/etapas/*.sh | grep -v ':[0-9]*: *#' | sed "s|$HERE/||" | sed 's/^/process substitution: /'
+    rm -rf "$OUT/fd"; mkdir -p "$OUT/fd/runs"
+    for i in $(seq -w 1 120); do
+        mkdir "$OUT/fd/runs/fd-teste-$i"; for k in 1 2 3 4 5; do : > "$OUT/fd/runs/fd-teste-$i/shot_000$k.ppm"; done
+        touch -t "$(date -v-2d +%Y%m%d%H%M)" "$OUT/fd/runs/fd-teste-$i"
+    done
+    ( ulimit -n 64; eval "$(awk '/^limpa_runs\(\) *\{/,/^}/' "$HERE/base_main.sh")"; limpa_runs "$OUT/fd/log" "$OUT/fd/runs" ) 2>&1 |
+        sed -E 's/^== [0-9:]+ /== HH:MM /; s|'"$OUT"'|OUT|; s/, [0-9]+ MB livres/, N MB livres/'
+    echo "shots que ficaram: $(ls "$OUT"/fd/runs/*/shot_*.ppm | wc -l | tr -d ' '), os da pasta 001: $(ls "$OUT/fd/runs/fd-teste-001" | tr '\n' ' ')"
+} > "$OUT/descritores.txt" 2>&1
+printf '%s\n' "== HH:MM limpeza de OUT/fd/runs: 0 pasta(s) com mais de 7 dias, 120 com so 3 shots, N MB livres" \
+    "shots que ficaram: 360, os da pasta 001: shot_0001.ppm shot_0003.ppm shot_0005.ppm " > "$OUT/descritores.esperado"
+compara descritores "$OUT/descritores.txt" "$OUT/descritores.esperado" || falhas=$((falhas + 1))
 # 2026-11-16: atualiza_main move a wt-main para a origin/main quando ela esta limpa e nenhuma outra passada vive. Com a
 # trava de uma passada viva (um sleep), ela fica e avisa
 casos=$((casos + 1))

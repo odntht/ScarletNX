@@ -9,6 +9,9 @@ set -uo pipefail
 {
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+# o Terminal do Dock da 256 descritores por processo. Em 2026-11-18 a limpa_runs passou disso ("Too many open files"), e
+# o fetch da passada falhou. A causa saiu (sem < <(...) em lacos), e o teto sobe para 4096 para os filhos tambem
+ulimit -n 4096 2>/dev/null || :
 # o Mac acordado enquanto o script roda, tambem no menu e nas etapas uma por uma (Fernando, 2026-11-04). -w: o
 # caffeinate sai junto com o script. Os testar-*.sh ja tem o deles, e dois juntos nao fazem mal
 # 2026-11-12: o caffeinate numa janela "☕ acordado", como nos outros apps do Scripts (acordado.sh). Sem permissao,
@@ -169,8 +172,8 @@ plataforma() {
         # revisao 4). O menu le so o cache (issues_plataforma.py lista), e testar-issues.sh classifica as novas
         if [ "$onde" = 6 ]; then
             local icats=() iconts=() irodas=() inums=() ic ik ir ins ilinhas=() i
-            while IFS=$'\t' read -r ic ik ir ins; do icats+=("$ic"); iconts+=("$ik"); irodas+=("$ir"); inums+=("$ins"); done \
-                < <(python3 -I "$HERE/issues_plataforma.py" lista)
+            while IFS=$'\t' read -r ic ik ir ins; do [ -n "$ic" ] || continue; icats+=("$ic"); iconts+=("$ik"); irodas+=("$ir"); inums+=("$ins"); done \
+                <<< "$(python3 -I "$HERE/issues_plataforma.py" lista)"
             [ ${#icats[@]} -gt 0 ] || { aviso "Nenhuma issue com categoria (issues/categorias.json)."; pausa; continue; }
             for i in "${!icats[@]}"; do
                 ilinhas+=("${icats[$i]} (${iconts[$i]} issues)$([ "${irodas[$i]}" = nao ] && printf ' (nao roda aqui)')")
@@ -263,7 +266,7 @@ plataforma() {
             info "Decidir melhorias: cada uma recebe a abordagem recomendada (uns 1 a 5 min por entrada sem abordagem)..."
             # cada entrada aparece na hora, no stderr ("# decidir [3 de 25] M170: decidida ...")
             python3 -I "$HERE/decidir.py" auto "$HERE/MELHORIAS.md" > /dev/null
-            while IFS=$'\t' read -r dn dt; do decs+=("$dn: $dt"); done < <(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)
+            while IFS=$'\t' read -r dn dt; do [ -n "$dn" ] && decs+=("$dn: $dt"); done <<< "$(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)"
             # 99 = voltar (2026-11-13): "Quais aplicar?" volta para "Qual categoria?", e esta volta para o menu de cima
             while true; do
             menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" "Voltar"
@@ -276,7 +279,7 @@ plataforma() {
                     i=$((i + 1)); mid=${d%%:*}; ops=()
                     info "[$i de ${#decs[@]}] $d"
                     info "$mid: as abordagens (a primeira vez, um modelo as escreve: uns 1 a 5 min)..."
-                    while IFS= read -r op; do [ -n "$op" ] && ops+=("$op"); done < <(python3 -I "$HERE/decidir.py" opcoes "$HERE/MELHORIAS.md" "$mid")
+                    while IFS= read -r op; do [ -n "$op" ] && ops+=("$op"); done <<< "$(python3 -I "$HERE/decidir.py" opcoes "$HERE/MELHORIAS.md" "$mid")"
                     [ ${#ops[@]} -gt 0 ] || { aviso "Nenhum modelo deu abordagens para $mid. Passo para a proxima."; continue; }
                     menu "Qual abordagem para $mid? (a primeira e a recomendada)" "${ops[@]}" "Descartar a $mid" "Decidir depois (passa para a proxima)" "Cancelar"
                     if [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le ${#ops[@]} ]; then
@@ -345,7 +348,7 @@ plataforma() {
         # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
         if [ "$onde" = 7 ]; then
             local nomes=() titulos=() n t teo alvo
-            while IFS=$'\t' read -r n t; do nomes+=("$n"); titulos+=("$t"); done < <(python3 -I "$HERE/teorias.py" lista)
+            while IFS=$'\t' read -r n t; do [ -n "$n" ] || continue; nomes+=("$n"); titulos+=("$t"); done <<< "$(python3 -I "$HERE/teorias.py" lista)"
             if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
             # Fernando, 2026-11-06: as ideias do Switch 2 (teorias/sw2-*.txt) em fila, para deixar rodando sozinho
             local sw2s=() k

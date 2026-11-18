@@ -32,15 +32,17 @@ limpa_runs() {
             if [ -n "$(find "$p" -maxdepth 0 -mtime +7)" ]; then
                 rm -rf -- "$p" && velhas=$((velhas + 1))
             else
-                local shots=() i
-                while IFS= read -r i; do shots+=("$i"); done < <(find "$p" -maxdepth 1 -name 'shot_*.ppm' | sort)
+                # um glob, nao um laco com < <(...): no bash 3.2 do macOS, cada < <(...) de um laco numa funcao deixa um
+                # descritor aberto. Em 2026-11-18, 323 pastas passaram do limite de 256 do Terminal ("Too many open
+                # files"), e o fetch da passada falhou. O glob vem em ordem, e sem shot nenhum fica so o padrao (1 item)
+                local shots=("$p"/shot_*.ppm) i
                 [ ${#shots[@]} -gt 3 ] || continue
                 for i in "${!shots[@]}"; do
                     [ "$i" -eq 0 ] || [ "$i" -eq $(( ${#shots[@]} / 2 )) ] || [ "$i" -eq $(( ${#shots[@]} - 1 )) ] || rm -f -- "${shots[$i]}"
                 done
                 finas=$((finas + 1))
             fi
-        done < <(find "$d" -mindepth 1 -maxdepth 1 -type d -mtime +1)
+        done <<< "$(find "$d" -mindepth 1 -maxdepth 1 -type d -mtime +1)"
         kb1=$(du -sk "$d" | cut -f1)
         [ $((velhas + finas)) -gt 0 ] && echo "== $(date +%H:%M) limpeza de $d: $velhas pasta(s) com mais de 7 dias, $finas com so 3 shots, $(( (kb0 - kb1) / 1024 )) MB livres" | tee -a "$log"
         velhas=0 finas=0

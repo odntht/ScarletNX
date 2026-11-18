@@ -86,7 +86,7 @@ escolhe_jogo() {
         case " ${ids[*]:-} " in *" $id "*) continue ;; esac
         n=$(basename "$f" | sed -E 's/ *\[.*//')
         nomes+=("$n"); ids+=("$id")
-    done < <(find "$GAMES" -maxdepth 1 \( -iname '*.nsp' -o -iname '*.xci' \) | sort)
+    done <<< "$(find "$GAMES" -maxdepth 1 \( -iname '*.nsp' -o -iname '*.xci' \) | sort)"
     for id in $(sw2_ids); do
         case " ${ids[*]:-} " in *" $id "*) continue ;; esac
         nomes+=("$(sw2_nome "$id")"); ids+=("$id")

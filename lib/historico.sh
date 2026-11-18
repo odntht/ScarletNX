@@ -364,7 +364,7 @@ PY
     while IFS= read -r f; do
         [ -f "$src/$f" ] || continue
         mkdir -p "$tmp/$(dirname "$f")" && cp "$src/$f" "$tmp/$f"
-    done < <(git -C "$src" apply --numstat --recount -C1 "$diff" 2> /dev/null | cut -f3)
+    done <<< "$(git -C "$src" apply --numstat --recount -C1 "$diff" 2> /dev/null | cut -f3)"
     # --index e diff --cached: um arquivo que o patch cria nao esta no indice, e o git diff sem --cached o deixava fora
     git -C "$tmp" add -A && git -C "$tmp" commit -q -m base &&
         git -C "$tmp" apply --recount -C1 --index "$diff" && git -C "$tmp" diff --cached > "$diff.ajustado" &&

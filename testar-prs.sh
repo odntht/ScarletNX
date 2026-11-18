@@ -43,10 +43,11 @@ prs=("$@")
 if [ ${#prs[@]} -eq 0 ]; then
     # numero e head de cada PR aberto que nao e rascunho, do mais novo para o mais velho
     while read -r num headsha; do
+        [ -n "$num" ] || continue
         grep -qxF "$(printf '%s\t%s\t%s\t%s' "$num" "$headsha" "$TARGET" "$id")" "$HERE/prs/testados.tsv" 2>/dev/null && continue
         prs+=("$num")
-    done < <(gh_ pr list -R scarletnx/ScarletNX --state open --limit 100 --json number,headRefOid,isDraft \
-        --jq '.[] | select(.isDraft | not) | "\(.number) \(.headRefOid[0:8])"')
+    done <<< "$(gh_ pr list -R scarletnx/ScarletNX --state open --limit 100 --json number,headRefOid,isDraft \
+        --jq '.[] | select(.isDraft | not) | "\(.number) \(.headRefOid[0:8])"')"
 fi
 echo "passada de PRs: $TARGET, $id, main $main, ${#prs[@]} PR(s): ${prs[*]:-nenhum}" | tee "$passada/passada.log"
 mkdir -p "$HERE/prs"
