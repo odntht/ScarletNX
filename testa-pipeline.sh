@@ -1256,6 +1256,93 @@ printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o 
     "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" \
     "exploratorio, o aviso em desistidos: fps" > "$OUT/objetivo-ordem.esperado"
 compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
+# o vigia do modo "Ate o erro" (plano modos-de-teste, 2026-11-18): logs feitos a mao, o que ele imprime e o codigo de saida
+casos=$((casos + 1))
+rm -rf "$OUT/vg"; mkdir -p "$OUT/vg/desistidos"
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  HERE=$OUT/vg TARGET=macos; id=title-id-B
+  printf 'gpu: format 7 is unsupported\n' > "$HERE/desistidos/$id-macos.txt"
+  caso() {   # caso NOME LINHA: um log com o title ID e LINHA
+      printf '[   0.10] title %s\n[   1.00] %s\n' "$id" "$2" > "$OUT/vg/$1.log"
+      local r; r=$(vigia_jogo "$OUT/vg/run-$1" "$OUT/vg/$1.log"); echo "$1: rc $? ${r:-nada}"
+  }
+  caso fatal 'FATAL: svcBreak reason 0x1 at 0x80001234'
+  caso aviso 'gpu: shader op 12 is unsupported'
+  caso desistido 'gpu: format 7 is unsupported'
+  caso limpo 'vi: present 1'
+  r=$(vigia_jogo "$OUT/vg/run-sem" "$OUT/vg/nenhum.log"); echo "sem log: rc $? ${r:-nada}"
+) > "$OUT/vigia.txt" 2>&1
+printf '%s\n' "fatal: rc 1 falha fatal svcBreak reason N at N" "aviso: rc 1 aviso gpu: shader op 12 is unsupported" \
+    "desistido: rc 0 nada" "limpo: rc 0 nada" "sem log: rc 0 nada" > "$OUT/vigia.esperado"
+compara vigia "$OUT/vigia.txt" "$OUT/vigia.esperado" || falhas=$((falhas + 1))
+# os 3 modos (plano modos-de-teste, 2026-11-18): o menu, o tempo da base e os argumentos do jogo no Mac em cada modo
+casos=$((casos + 1))
+rm -rf "$OUT/md"; mkdir -p "$OUT/md/tools/src/common/cpu/aarch64" "$OUT/md/rod"
+printf '#define SNX_ABI 7\n' > "$OUT/md/tools/src/common/cpu/aarch64/cpu.h"
+printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
+( eval "$(awk '/^escolhe_loop\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
+  . "$HERE/lib/jogar.sh" 2>/dev/null
+  RESP=()   # as respostas da pessoa, uma por pergunta
+  le() { REPLY=${RESP[0]}; RESP=("${RESP[@]:1}"); }
+  menu() { le; ESCOLHA=$REPLY; [ "$ESCOLHA" = 99 ] && ESCOLHA=$(($# - 1)); }
+  pergunta() { le; [ "$REPLY" = 99 ] && return 1; return 0; }
+  titulo_mais() { :; }; erro() { echo "erro: $*"; }
+  for r in "1" "2 10" "2 0 121 abc 5" "2 99 3" "3" "99"; do
+      read -ra RESP <<< "$r"; MODO="" MINUTOS="" LOOP="" EXPLORA="" JOGA=""
+      escolhe_loop; echo "respostas $r: rc $? MODO=$MODO MINUTOS=$MINUTOS LOOP=$LOOP EXPLORA=$EXPLORA JOGA=$JOGA"
+  done
+  for m in "" erro minutos manual; do
+      echo "SNX_MODO=$m: base 1 '$(SNX_MODO=$m base_modo 1)', base 2 '$(SNX_MODO=$m base_modo 2)', secs $(SNX_MODO=$m SNX_MINUTOS=3 secs_base 60)"
+  done
+  echo "secs_roteiro: $(secs_roteiro '600f:1,1500f:2' 60 15) $(secs_roteiro '600f:1' 60 15) $(secs_roteiro '20000f:1' 60 15) $(secs_roteiro '1000:1' 60 15)"
+  info() { :; }; aviso() { echo "aviso: $*"; }; limite() { shift; "$@"; }
+  antes_de_pesar() { :; }; wait_machine_free() { :; }; sem_save() { :; }; is_sw2() { return 1; }
+  HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum
+  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/snx-lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
+  joga() {   # joga MODO_DA_BASE: os argumentos que o runtime recebeu, sem --shot
+      local id=title-id-B
+      mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/md/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
+      echo 7 > "$DATA/recompiled/$id/$id.abi"
+      SNX_JOGA=1 SNX_BASE_MODO=$1 jogar_mac "$id" 60 "$OUT/md/rt" --fps_limit=15; sed -E 's/ --shot=[^ ]*//' "$JOGO_DIR/game.log"
+  }
+  echo "== sem modo"; joga ""
+  echo "== minutos (3)"; SNX_MODO=minutos joga minutos 2>&1 | sed 's/--seconds=60/--seconds=60 (o secs da base)/'
+  echo "== manual"; SNX_MODO=manual joga manual
+  echo "== manual, a run do patch sem a gravacao"; SNX_MODO=manual joga ""
+  mkdir -p "$DATA/recompiled/title-id-B/tas"; : > "$DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas"
+  echo "== manual, a gravacao vazia"; SNX_MODO=manual joga ""
+  echo x > "$DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas"
+  echo "== manual, a run do patch com a gravacao"; SNX_MODO=manual joga ""
+) > "$OUT/modos.txt" 2>&1
+cat > "$OUT/modos.esperado" <<'EOF'
+respostas 1: rc 0 MODO=erro MINUTOS= LOOP=1 EXPLORA=1 JOGA=1
+respostas 2 10: rc 0 MODO=minutos MINUTOS=10 LOOP=1 EXPLORA=1 JOGA=1
+erro: Um numero de 1 a 120.
+erro: Um numero de 1 a 120.
+erro: Um numero de 1 a 120.
+respostas 2 0 121 abc 5: rc 0 MODO=minutos MINUTOS=5 LOOP=1 EXPLORA=1 JOGA=1
+respostas 2 99 3: rc 0 MODO=manual MINUTOS= LOOP=1 EXPLORA=1 JOGA=1
+respostas 3: rc 0 MODO=manual MINUTOS= LOOP=1 EXPLORA=1 JOGA=1
+respostas 99: rc 1 MODO= MINUTOS= LOOP= EXPLORA= JOGA=
+SNX_MODO=: base 1 '', base 2 '', secs 60
+SNX_MODO=erro: base 1 'erro', base 2 'erro', secs 60
+SNX_MODO=minutos: base 1 'minutos', base 2 'minutos', secs 180
+SNX_MODO=manual: base 1 'manual', base 2 '', secs 60
+secs_roteiro: 120 60 900 60
+== sem modo
+args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+== minutos (3)
+args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+== manual
+args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15
+== manual, a run do patch sem a gravacao
+args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+== manual, a gravacao vazia
+args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+== manual, a run do patch com a gravacao
+args: --seconds=60 --stats=2 --input_replay=9 --fps_limit=15
+EOF
+compara modos "$OUT/modos.txt" "$OUT/modos.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 2 (2026-11-13): os argumentos do jogo no Mac (um runtime falso que escreve os seus), os inis
 # que o ios_fps escreve num iPhone falso, e a INVALIDA de uma run com outra resolution
 casos=$((casos + 1))

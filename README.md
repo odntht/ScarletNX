@@ -41,7 +41,13 @@ The second menu has the steps:
 
 ## The automatic mode (menu option 0)
 
-Option 0 asks the loop mode first: Normal (at most `SNX_MAX_RODADAS`, 10 rounds), until fixed (at most 50), exploratory (no limit, Ctrl+C stops it: failure, then warnings, then fps, and each accepted patch becomes the next base), or Noite (see "The night" below). On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
+Option 0 and the menu of each target ask how to test first. All 3 modes run with no round limit, until Ctrl+Esc or Ctrl+C. Each accepted patch becomes the base of the next round.
+
+- **Ate o erro** (`SNX_MODO=erro`): the roteiro plays. Every 10 s, `vigia_jogo` (`lib/jogar.sh`) scans the log. At the first failure or warning that `objetivo()` keeps, it stops the game and writes `vigia.txt` in the run folder. The round fixes that problem or writes a MELHORIAS.md entry, and the next round plays again. The watcher reads only the log. The fps and the image goals come after the run, as before.
+- **Por X minutos** (`SNX_MODO=minutos`, `SNX_MINUTOS`): the base run takes X minutes on each target, and the rounds take its problems one at a time.
+- **Eu jogo** (`SNX_MODO=manual`): the script opens the game and you play. On the Mac, close the game window to end the run. On the iPhone and the Simulator, press Enter. The Mac records the input (`--input_record=9`), and the later runs of the pass replay it. The iPhone and the Simulator play the roteiro in the later runs.
+
+On the iPhone it also asks how to launch: with the passcode, without it (`SNX_IOS_SEM_SENHA`) or without JIT (`SNX_IOS_SEM_JIT`).
 Each round writes its steps to `relatorio.md`. It waits for free memory (up to 2 minutes), and then goes on. Since 2026-11-05 no heavy-job lock exists. Only a large local model waits, at the memory gate (`memoria_mac.py`).
 
 The models climb a ladder of levels (`SNX_NIVEL`): a round that does not change the failure moves up one level.
@@ -78,7 +84,7 @@ An entry has the fields `arquivo:` (the files), `mudanca:` (the change), `decisa
 
 ## The night (`noite.sh`)
 
-`noite.sh [ALVO] [HH:MM|sempre] [JOGO] [--dry]` runs the exploratory pass of ALVO (`macos`, `iphone` or `simulador`) in a loop until HH:MM (08:00 by default), with no questions. With no ALVO, it runs the old night: the iPhone, with no passcode and no JIT. The Noite mode of the loop menu starts `noite.sh <alvo> 08:00` with `caffeinate`.
+`noite.sh [ALVO] [HH:MM|sempre] [JOGO] [--dry]` runs the exploratory pass of ALVO (`macos`, `iphone` or `simulador`) in a loop until HH:MM (08:00 by default), with no questions. With no ALVO, it runs the old night: the iPhone, with no passcode and no JIT. No menu item starts it now (2026-11-18): run it from the command line.
 
 - The default answers go to the top of `noite.log`: the games of the target, "Jogar sozinho?: Sim", "Sem senha" on the iPhone, and the end time. `--dry` prints them and the command, and stops.
 - The iPhone check runs before each game. With no answer, it waits 10 minutes and tries 3 times. Then it stops with "desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca". Set Auto-Lock to Never before the night. The Simulator check (`xcrun simctl bootstatus`) also runs before each game.

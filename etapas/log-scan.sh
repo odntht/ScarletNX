@@ -53,13 +53,20 @@ etapa_scan() {
     tem jogo.log || { aviso "Faca a etapa 1 antes."; pausa; return; }
     [ -x "$SCAN_BIN" ] || { erro "Sem $SCAN_BIN. Rode ~/snx-lab/iphone/install-scarletnx.sh antes."; pausa; return; }
     "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
+    # o modo "Ate o erro" (plano modos-de-teste): o vigia parou o jogo no primeiro problema (vigia.txt na pasta da
+    # execucao). O log cortado nao e um travamento nem uma morte: as 3 checagens disso nao rodam
+    local vg=""
+    if [ -s "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")/vigia.txt" ]; then
+        cp "$(dirname "$(cat "$RUN/fonte.txt")")/vigia.txt" "$RUN/vigia.txt"; vg=1
+        info "O vigia parou o jogo: $(cat "$RUN/vigia.txt")"
+    fi
     # um travamento (sem frame ate o fim, threads esperando) e falha: o resumo so conhece crash e fatal (2026-11-02)
     local trav
-    trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
+    [ -z "$vg" ] && trav=$(python3 -I "$HERE/travamento.py" "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento: $trav (o scan.json o tem como a falha)"
     # o relatorio das threads do guest ("No new frame for 15 seconds", 2026-10-30): o travamento com as esperas, a
     # assinatura estavel, os frames de uma thread que espera e os fatos (hang_scan.py)
-    trav=$(python3 -I "$HERE/hang_scan.py" "$RUN/scan.json" "$RUN/jogo.log" "$RUN/fatos.txt" 2>/dev/null)
+    trav=""; [ -z "$vg" ] && trav=$(python3 -I "$HERE/hang_scan.py" "$RUN/scan.json" "$RUN/jogo.log" "$RUN/fatos.txt" 2>/dev/null)
     [ -n "$trav" ] && aviso "Travamento do guest: $trav (o scan.json o tem como a falha, e os fatos em fatos.txt)"
     # a imagem quase toda branca ou preta por muitas capturas e falha (M697, 2026-11-10): as capturas da execucao ficam na
     # pasta do log de fonte.txt (--shot_every)
@@ -77,7 +84,7 @@ etapa_scan() {
     fi
     # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)
     local morte
-    morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
+    [ -z "$vg" ] && morte=$(python3 -I "$HERE/classify.py" --morte "$RUN/scan.json" "$RUN/jogo.log" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" 2>/dev/null)
     [ -n "$morte" ] && aviso "Morto pelo sistema: $morte (o scan.json o tem como a falha)"
     # o log do jogo com o patch da rodada de antes (PROX_LOG): a morte silenciosa vem da duracao da run no iPhone, e a
     # pasta de fonte.txt e a da rodada, sem o duracao.txt. O scan dessa run ja tem a marca (etapas/jogo.sh): sem ele, a

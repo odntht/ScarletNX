@@ -179,7 +179,7 @@ etapa_auto() {
         if [ $volta -gt 1 ]; then rel "PAROU: Ctrl+Esc, no fim da rodada $((volta - 1))."; else info "Ctrl+Esc: parado antes da rodada 1."; fi
         break
     fi
-    info "== rodada automatica $volta de $maxv =="
+    info "== rodada automatica $volta$([ "$maxv" -lt 1000000 ] && echo " de $maxv") =="   # sem teto: so o numero
     # as probes mudaram depois do app da base (o hash de probes_hash): a base de novo antes da rodada. Em 2026-11-02 a
     # rodada 3 nao teve a probe nova, porque o app da base era mais velho que ela
     BASE_NOVA=""
@@ -268,7 +268,7 @@ etapa_auto() {
             base_rt || { erro "auto: a base com os patches aceitos nao montou ou nao compilou ($RODADAS/build-base.txt)."; limpa_teste; exit 1; }
             if [ -s "$est" ]; then
             trun=$(date +%s)
-            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
             if [ "$(cat "$est")" = 1 ]; then
@@ -277,10 +277,12 @@ etapa_auto() {
             fi
             else
             trun=$(date +%s)
-            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
             primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
-            jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            # o modo "Eu jogo": a pessoa joga uma vez so, e a 2a execucao seria outra partida
+            [ "$(base_modo "$volta")" = manual ] ||
+            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
@@ -304,7 +306,7 @@ etapa_auto() {
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             trun=$(date +%s)
-            jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" ||
+            SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
                 { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
@@ -340,9 +342,9 @@ etapa_auto() {
             if [ "${_fonte##*/}" = jogo-com-patch.log ] || { [ -n "$_fonte" ] && case $_fonte in "$RODADAS"/*) [ "$(printf '%s' "$_fonte" | sed "s|$RODADAS/||; s|/.*||")" != "$(basename "$RUN")" ] ;; *) false ;; esac; }; then
                 rel "1b. o log da etapa 1 ($_fonte) nao e de uma run do app da base desta rodada: o jogo roda com a base e o resumo e refeita"
                 if [ "$TARGET" = ios ]; then
-                    jogar_com_toques "$gid" "${SNX_IOS_SECS:-60}" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null))"; exit 1; }
+                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null))"; exit 1; }
                 else
-                    { base_rt && jogar_local "$gid" 60 "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
+                    { base_rt && SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
                     [ "$BASE_RT" = "$TESTE" ] && limpa_teste
                 fi
                 AUTO_PICK="Da ultima execucao" etapa_log

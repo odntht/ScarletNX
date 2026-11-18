@@ -127,7 +127,7 @@ painel() {
     nome=${PAINEL_NOMES[$e]}
     TITULO_RODADA="R${volta:-?}"
     titulo_janela "$e/10 $nome"
-    printf '\n%s+-- %s | %s | rodada %s de %s | %s%s\n' "$B" "${AUTO_JOGO:-?}" "$TARGET" "${volta:-?}" "${maxv:-10}" "$(date +%H:%M)" "$N"
+    printf '\n%s+-- %s | %s | rodada %s%s | %s%s\n' "$B" "${AUTO_JOGO:-?}" "$TARGET" "${volta:-?}" "$([ "${maxv:-10}" -lt 1000000 ] && echo " de ${maxv:-10}")" "$(date +%H:%M)" "$N"
     printf '%s|%s Etapa %s de 10: %s\n' "$B" "$N" "$e" "$nome"
     printf '%s|%s Verificando: %s\n' "$B" "$N" "$o_que"
     printf '%s|%s Falta: %s\n' "$B" "$N" "${falta#, }"

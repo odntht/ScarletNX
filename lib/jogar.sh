@@ -50,6 +50,22 @@ simlab() { xcrun simctl ${SIMSET:+--set "$SIMSET"} "$@"; }
 # toca na tela) nao enxerga o conjunto do lab (~/snx-lab/sims)
 SIMPLAY_DEV=${SIMPLAY_DEV:-18ECF6D7-933C-4C6A-A5F6-C45FE19CC16D}
 UITEST=$HOME/snx-lab/lab/ios-ui
+# espera_enter TEXTO CAPTURA: o modo "Eu jogo" espera o Enter da pessoa. A cada 5 s roda CAPTURA (um comando com eval,
+# que ve $n, o numero da captura, e $dir/shots). O Ctrl+Esc nao le este Enter (parar_pausa)
+espera_enter() {
+    local n=0 rc
+    mkdir -p "$dir/shots"
+    { : < /dev/tty; } 2>/dev/null || { aviso "Sem terminal para o Enter: a execucao acaba agora."; return 0; }
+    info "$1"
+    parar_pausa
+    while true; do
+        read -r -t 5 _ < /dev/tty; rc=$?
+        [ "$rc" -gt 128 ] || break   # mais de 128: os 5 s passaram. 0 e o Enter, 1 e o fim da entrada (Ctrl+D)
+        eval "$2" >/dev/null 2>&1 || :
+        n=$((n + 1))
+    done
+    parar_volta
+}
 jogar_sim() {
     local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid tipo=""
     export JOGO_DIR=""
@@ -57,6 +73,7 @@ jogar_sim() {
     # probe do nome (Fernando, 2026-11-01: "clicar na tela e fazer tudo como se tivesse jogando")
     local toques=$HERE/roteiros/$gid.toques upid="" SIMSET=$SIMSET SIMDEV=$SIMDEV
     [ "${SNX_JOGA:-}" = 0 ] && toques=/nenhum   # o exploratorio sem jogar sozinho: sem os toques do roteiro
+    [ "${SNX_BASE_MODO:-}" = manual ] && toques=/nenhum   # o modo "Eu jogo": a pessoa joga no simulador
     if [ -s "$toques" ]; then
         SIMSET=""; SIMDEV=$SIMPLAY_DEV
         xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
@@ -151,6 +168,7 @@ jogar_sim() {
     # (SNX_USER_CONFIG de snx_game_files, o que o runtime le e reescreve 3 s depois de abrir). Em 2026-11-01 o roteiro
     # so no de Documents nao chegou ao jogo: o game-A ficou na escolha de idioma. Depois do rsync --delete
     local rot=$HERE/roteiros/$gid.ini sini
+    [ "${SNX_BASE_MODO:-}" = manual ] && rot=/nenhum
     for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
         mkdir -p "${sini%/*}"
         if grep -q '^fps_limit=' "$sini" 2>/dev/null; then sed -i '' 's/^fps_limit=.*/fps_limit=15/' "$sini"
@@ -163,20 +181,23 @@ jogar_sim() {
         fi
     done
     info "Simulador: fps_limit=15 nos dois inis de $gid"
-    if [ -n "$toques" ]; then
-        # os toques no lugar do script=: os inis ficam sem ele
+    if [ -n "$toques" ] || [ "${SNX_BASE_MODO:-}" = manual ]; then
+        # os toques no lugar do script=, ou o modo "Eu jogo": os inis ficam sem ele
         for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
             grep -vE '^(script|press_len|swkbd_text)=' "$sini" > "$sini.tmp" && mv "$sini.tmp" "$sini"
         done
-        [ "$secs" -lt "${SNX_SIM_TOQUES_SECS:-180}" ] && secs=${SNX_SIM_TOQUES_SECS:-180}
-        info "Simulador: os toques de $(basename "$toques") no $SIMDEV, $secs s de jogo"
+        [ -n "$toques" ] && [ "$secs" -lt "${SNX_SIM_TOQUES_SECS:-180}" ] && secs=${SNX_SIM_TOQUES_SECS:-180}
+        [ -n "$toques" ] && info "Simulador: os toques de $(basename "$toques") no $SIMDEV, $secs s de jogo"
     elif [ -s "$rot" ]; then
-        # o roteiro passa dos 60 s (o game-A-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao
+        # o roteiro passa dos 60 s (o game-A-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao. No modo
+        # "Ate o erro", o roteiro todo (secs_roteiro, a 15 fps), e o vigia para o jogo antes
         [ "$secs" -lt "${SNX_SIM_ROTEIRO_SECS:-130}" ] && secs=${SNX_SIM_ROTEIRO_SECS:-130}
+        [ "${SNX_BASE_MODO:-}" = erro ] && secs=$(secs_roteiro "$(sed -n 's/^script=//p' "$rot" | head -1)" "$secs" 15)
         # tipo=: o nome que a probe _lab-type digita na caixa de texto do runtime e confirma, como um jogador (2026-11-01)
         tipo=$(sed -n 's/^tipo=//p' "$rot" | head -1)
         info "Simulador: o roteiro $(basename "$rot") nos dois inis de $gid ($(grep -cE '^[a-z_]+=' "$rot") chaves), $secs s de jogo"
     fi
+    [ "${SNX_BASE_MODO:-}" = minutos ] && secs=$2   # o modo "Por X minutos": o tempo que a pessoa deu, sem os pisos
     for d2 in Documents Library/scarletnx Library/scarletnx/state; do printf '%s' "$gid" > "$cont/$d2/autorun.txt"; done
     # 4. o jogo roda SEGUNDOS, com um print no fim
     antes_de_pesar "o jogo"
@@ -199,7 +220,21 @@ jogar_sim() {
             aviso "Sem o executor de toques ($UITEST/build-sim): o jogo roda sem toques"
         fi
     fi
-    sleep "$secs"
+    # o modo "Eu jogo": ate o Enter, com uma captura a cada 5 s (shots/, como no iPhone). O modo "Ate o erro": o vigia le o
+    # log a cada 10 s, e o primeiro problema acaba a execucao. Os outros: SECS
+    local glog=$cont/Library/scarletnx/state/recompiled/$gid/$gid.log motivo t0=$SECONDS
+    if [ "${SNX_BASE_MODO:-}" = manual ]; then
+        espera_enter "Jogue no simulador. Aperte Enter quando terminar." \
+            'simlab io "$SIMDEV" screenshot "$dir/shots/$(printf %03d $n)-$((SECONDS - t0))s.png"'
+    else
+        while [ $((SECONDS - t0)) -lt "$secs" ]; do
+            sleep $(( secs - (SECONDS - t0) < 10 ? secs - (SECONDS - t0) : 10 ))
+            [ "${SNX_BASE_MODO:-}" = erro ] || continue
+            motivo=$(vigia_jogo "$dir" "$glog") && continue
+            vigia_para "$motivo" "$dir"
+            break
+        done
+    fi
     simlab io "$SIMDEV" screenshot "$dir/shot.png" >/dev/null 2>&1 || :
     simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
     wait "$lpid" 2>/dev/null || :
@@ -226,6 +261,24 @@ jogar_sim() {
     fi
     return 0
 }
+# base_modo VOLTA: o SNX_BASE_MODO da run da base na rodada VOLTA (plano modos-de-teste). O modo "Eu jogo" so na 1a
+# rodada: nas outras, a base toca a entrada gravada (Mac) ou o roteiro (iPhone, simulador), sem pedir outra partida
+base_modo() { [ "${SNX_MODO:-}" = manual ] && [ "$1" != 1 ] && return 0; printf '%s\n' "${SNX_MODO:-}"; }
+# secs_base SECS: o tempo da run da base. O modo "Por X minutos": SNX_MINUTOS * 60. Os outros: SECS
+secs_base() { if [ "${SNX_MODO:-}" = minutos ]; then echo $((${SNX_MINUTOS:-1} * 60)); else echo "$1"; fi; }
+# secs_roteiro SCRIPT SECS FPS: o tempo de uma execucao com o script= SCRIPT. Um script em frames (Nf) dura o roteiro todo:
+# o ultimo frame dividido por FPS (o fps_limit da execucao) mais 20 s de boot, se for maior que SECS. Com roteiro, um
+# jogo vai ate 15 min (Fernando, 2026-11-10). O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o
+# teto sobe para 900 s (2026-11-16). Outro script: SECS
+secs_roteiro() {
+    local s=$2 nf
+    if [[ "$1" == *f:* ]]; then
+        nf=$(printf '%s' "$1" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
+        [ $((nf / $3 + 20)) -gt "$s" ] && s=$((nf / $3 + 20))
+        [ "$s" -gt 900 ] && s=900
+    fi
+    printf '%s\n' "$s"
+}
 jogar_mac() {
     # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
     # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
@@ -244,6 +297,11 @@ jogar_mac() {
         press=$(grep -m1 '^press=' "$rot" | cut -d= -f2-)
         press=${press:-300}
     fi
+    # SNX_BASE_MODO=manual (o modo "Eu jogo", so a run da base): sem roteiro e sem nome, a pessoa joga. As outras runs desse
+    # modo (o patch, o fps, a imagem) tocam a entrada gravada da run manual, quando ela existe (plano modos-de-teste)
+    local replay=""
+    [ "${SNX_MODO:-}" = manual ] && [ -z "${SNX_BASE_MODO:-}" ] && [ -s "$DATA/recompiled/$1/tas/$1.9.snxtas" ] && replay=1
+    if [ "${SNX_BASE_MODO:-}" = manual ] || [ -n "$replay" ]; then toques="" nome=""; fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
     # o objetivo fps: --fps_limit=0 vira o teto do alvo, SNX_FPS_ALVO (120, testar-macos.sh), e --vsync=0, para a tela de
@@ -266,15 +324,8 @@ jogar_mac() {
     fi
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
     # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
-    if [ -n "$toques" ] && [[ "$toques" == *f:* ]]; then
-        local fps=${lim:-15} nf dur
-        nf=$(printf '%s' "$toques" | grep -oE '[0-9]+f:' | tr -d 'f:' | tail -1)
-        dur=$((nf / fps + 20))
-        [ "$dur" -gt "$secs" ] && secs=$dur
-        # com roteiro, um jogo vai ate 15 min (Fernando, 2026-11-10)
-        # O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o teto sobe para 900 s (2026-11-16)
-        [ "$secs" -gt 900 ] && secs=900
-    fi
+    # o modo "Por X minutos" (SNX_BASE_MODO=minutos): o tempo e o que a pessoa deu, nao o do roteiro
+    [ "${SNX_BASE_MODO:-}" != minutos ] && secs=$(secs_roteiro "$toques" "$secs" "${lim:-15}")
     # o exploratorio compara as capturas com um video de gameplay (referencia.py, etapa 2): uma captura a cada 15
     # presents (1 s a 15 fps), nos jogos de Switch 1 e de Switch 2
     if [ -n "${SNX_EXPLORA:-}" ] && [ -z "${SNX_SEM_CAPTURAS:-}" ] && [[ " $* " != *" --shot_every="* ]]; then
@@ -324,14 +375,27 @@ jogar_mac() {
     # o fps quer o Mac livre (Q1 do plano explora-60fps): sem outro build nem recompile, e sem os modelos locais
     [ -n "$fpsrun" ] && wait_machine_free
     antes_de_pesar "o jogo"
-    info "Rodando $gid no Mac por $secs s com $rt..."
+    # o modo "Eu jogo": sem tempo (--seconds=0), ate a pessoa fechar a janela, com a entrada gravada no slot 9
+    # (tas/<id>.9.snxtas na pasta do jogo). As outras runs do modo tocam essa entrada. Um dia de teto no limite
+    local segs=$secs teto=$((secs + 120)) rec=()
+    if [ "${SNX_BASE_MODO:-}" = manual ]; then
+        segs=0 teto=86400 rec=(--input_record=9)
+        info "Jogue no Mac. Feche a janela do jogo quando terminar."
+    elif [ -n "$replay" ]; then
+        rec=(--input_replay=9)
+    fi
+    info "Rodando $gid no Mac por $([ "$segs" = 0 ] && echo "quanto voce jogar" || echo "$secs s") com $rt..."
+    # o modo "Ate o erro" (SNX_BASE_MODO=erro): o vigia roda em segundo plano, e o jogo na frente (o Ctrl+C chega a ele)
+    local vpid=""
+    if [ "${SNX_BASE_MODO:-}" = erro ]; then vigia_mac "$dir" "$gid" "$DATA/state/recompiled/$gid/$gid.log" & vpid=$!; fi
     ( cd "$g" && { [ -z "$vk_icd" ] || export VK_DRIVER_FILES=$vk_icd; } &&
         HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$vk_lib DYLD_LIBRARY_PATH=$vk_dyld \
-        limite $((secs + 120)) nice -n 10 "./$gid" --seconds="$secs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
-            ${nome:+--swkbd_text="$nome"} "$@" > "$dir/run.log" 2>&1 ) || {
-        erro "O jogo estourou o limite de $((secs + 120)) s no Mac"
-        printf '%s\n' "o jogo estourou o limite de $((secs + 120)) s no Mac" > "$HOME/snx-lab/iphone/runs/.parou"
+        limite "$teto" nice -n 10 "./$gid" --seconds="$segs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
+            ${nome:+--swkbd_text="$nome"} ${rec[@]+"${rec[@]}"} "$@" > "$dir/run.log" 2>&1 ) || [ -s "$dir/vigia.txt" ] || {
+        erro "O jogo estourou o limite de $teto s no Mac"
+        printf '%s\n' "o jogo estourou o limite de $teto s no Mac" > "$HOME/snx-lab/iphone/runs/.parou"
     }
+    if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
     cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
@@ -462,6 +526,43 @@ if _skipped:
         f.write("\n".join(dict.fromkeys(_skipped)) + "\n")
 print(cut(name(m[0])) if m else (cut(w[0].get("message", "")) if w else ""))
 PY
+}
+# vigia_mac DIR GID LOG: o vigia do Mac, em segundo plano enquanto o jogo roda. A cada 10 s le LOG (vigia_jogo). No
+# primeiro problema grava DIR/vigia.txt e manda SIGTERM ao jogo: o SDL faz dele um quit, e o jogo sai limpo em 1 s (fase 0
+# do plano modos-de-teste). O jogo e o processo GID com --shot=DIR/shot nos argumentos: so o desta execucao
+vigia_mac() {
+    local dir=$1 gid=$2 log=$3 motivo p pj t
+    while sleep 10; do
+        pj=""
+        for p in $(pgrep -x "$gid"); do
+            ps -o args= -p "$p" 2>/dev/null | grep -qF -- "--shot=$dir/shot" && pj=$p
+        done
+        [ -n "$pj" ] || continue   # o jogo ainda nao abriu, ou ja saiu: jogar_mac para este vigia
+        motivo=$(vigia_jogo "$dir" "$log") && continue
+        vigia_para "$motivo" "$dir"
+        kill -TERM "$pj"
+        for t in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pj" 2>/dev/null || return 0; sleep 1; done
+        kill -KILL "$pj"
+        return 0
+    done
+}
+# vigia_para MOTIVO DIR: o motivo do vigia em DIR/vigia.txt, a pasta da execucao. A etapa 2 le o arquivo pela pasta de
+# fonte.txt, e nao toma uma parada do vigia por morte ou travamento
+vigia_para() { printf '%s\n' "$1" > "$2/vigia.txt"; info "O vigia parou o jogo: $1"; }
+# vigia_jogo RUNDIR LOG: o vigia do modo "Ate o erro" (Fernando, 2026-11-18). Le o log de uma execucao que ainda roda.
+# Uma falha, ou um aviso que o objetivo pegaria: imprime "falha <assinatura>" ou "aviso <texto>" e sai com 1. Nada: sai
+# com 0. O mesmo resumo da etapa 2 e o mesmo alvo_aviso: o objetivo da rodada e o problema que parou o jogo. So o log:
+# o fps e a imagem ficam para depois da execucao (as runs de fps rodam sem o teto de 15 fps, plano modos-de-teste)
+vigia_jogo() {
+    local v=$1/vigia id o
+    mkdir -p "$v" && cp "$2" "$v/jogo.log" 2>/dev/null || return 0
+    "$SCAN_BIN" --scan-log "$v/jogo.log" > "$v/scan.json" 2>/dev/null || return 0
+    o=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("" if d.get("outcome") == "no failure logged" else d.get("signature") or d.get("outcome"))' "$v/scan.json" 2>/dev/null)
+    [ -n "$o" ] && { printf 'falha %s\n' "$o"; return 1; }
+    id=$(grep -m1 -aoE '0[14][0-9A-F]{11}000' "$v/jogo.log" | head -1)
+    o=$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$v/scan.json")
+    [ -n "$o" ] && { printf 'aviso %s\n' "$o"; return 1; }
+    return 0
 }
 # o fps medio do log (linhas "perf:" do --stats), ou vazio
 fps_do() { grep -aoE 'perf: [0-9.]+' "$1" 2>/dev/null | awk '{s+=$2; n++} END{if(n) printf "%.1f", s/n}'; }
@@ -796,7 +897,11 @@ jogar_com_toques() {
     # teorias tipo app). Lidos aqui, nao quando o arquivo carrega: a teoria liga o SNX_IOS_LC no meio da passada
     local proc=ScarletNX.app/scarletnx nome=scarletnx
     [ -n "${SNX_IOS_LC:-}" ] && proc=LiveContainer.app/ nome=livecontainer
-    ios_roteiro "$gid"   # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02)
+    # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02). O modo "Eu jogo": sem roteiro, a pessoa joga
+    if [ "${SNX_BASE_MODO:-}" = manual ]; then SNX_JOGA=0 ios_roteiro "$gid"; else ios_roteiro "$gid"; fi
+    # o modo "Ate o erro": o roteiro todo (a 10 fps), e o vigia para o jogo antes
+    [ "${SNX_BASE_MODO:-}" = erro ] && [ -s "$HERE/roteiros/$gid.ini" ] &&
+        secs=$(secs_roteiro "$(sed -n 's/^script=//p' "$HERE/roteiros/$gid.ini" | head -1)" "$secs" 10)
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
     # SNX_IOS_RES: a resolution do objetivo fps (1). Vazia, os inis ficam com a resolution que tem
@@ -928,21 +1033,36 @@ jogar_com_toques() {
                 grep -a --line-buffered -v -E 'state update|SUPPRESSING|reaper' > "$dir/syslog.txt") &
         slog_pid=$!
     fi
-    local passo=${SNX_IOS_SHOT_S:-10} t_le
-    while [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
+    local passo=${SNX_IOS_SHOT_S:-10} t_le manual="" rc motivo
+    # o modo "Eu jogo": sem tempo e sem a checagem do log parado, ate o Enter da pessoa (ou um crash)
+    if [ "${SNX_BASE_MODO:-}" = manual ] && { : < /dev/tty; } 2>/dev/null; then
+        manual=1
+        info "Jogue no iPhone. Aperte Enter aqui quando terminar."
+        parar_pausa
+    fi
+    while [ -n "$manual" ] || [ $(( $(date +%s) - t0 )) -lt $((secs + 15)) ]; do
         # o print a cada SNX_IOS_SHOT_S (1 s no objetivo imagem, para referencia.py), e o log lido a cada 10 s, como
         # antes: parado conta leituras de 10 s
         t_le=$(( $(date +%s) + 10 ))
         while :; do
-            sleep "$passo"
+            if [ -n "$manual" ]; then
+                read -r -t "$passo" _ < /dev/tty; rc=$?
+                [ "$rc" -gt 128 ] || { fim=manual; break; }   # 0 e o Enter, 1 o fim da entrada
+            else sleep "$passo"; fi
             n=$((n + 1))
             # SNX_SEM_CAPTURAS=1 (as runs do fps): sem o print, que custa frames ao jogo (plano explora-60fps 1.2)
             [ -z "${SNX_SEM_CAPTURAS:-}" ] && { limite 60 xcrun devicectl device capture screenshot --device "$UDID" \
                 --destination "$dir/shots/$(printf %03d $n)-$(( $(date +%s) - t0 ))s.png" >/dev/null 2>&1 || :; }
             [ "$(date +%s)" -ge "$t_le" ] && break
         done
+        if [ "$fim" = manual ]; then phone_get "$glog" "$dir/game.log" || :; fim=ran; break; fi
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
+        # o modo "Ate o erro": o vigia le o log copiado, e o primeiro problema acaba a run e fecha o app
+        if [ "${SNX_BASE_MODO:-}" = erro ] && ! motivo=$(vigia_jogo "$dir" "$dir/game.log"); then
+            vigia_para "$motivo" "$dir"; para_apps_ios || :; fim=vigia; break
+        fi
+        [ -n "$manual" ] && continue
         # the game writes a line each 5 s at the least (perf:): a log that stays the same at two reads in a row, with
         # no FATAL, is an app that the system closed (2026-11-02: a wait of 15 s more than the run hid it). parado.txt
         # tells classify.py --morte
@@ -952,6 +1072,7 @@ jogar_com_toques() {
         # o Switch 2 no iPhone fica 54,6 s sem linha no loading (2026-11-06): 9 leituras (uns 90 s), e nao 2
         if [ "$parado" -ge "$([ "${SNX_SW2:-0}" = 1 ] && echo 9 || echo 2)" ]; then printf '%s\n' "$u" > "$dir/parado.txt"; fim=parado; break; fi
     done
+    [ -n "$manual" ] && parar_volta
     # o tempo da run acabou: mais uma leitura do log, ate 3 tentativas com 10 s entre elas. Uma queda do Wi-Fi no fim da
     # run deixava o log de uma leitura antiga, e classify.py --morte dava KILLED_BY_SYSTEM. Sem leitura, a hora vai para
     # leitura-perdida.txt, e classify.py nao conta a morte

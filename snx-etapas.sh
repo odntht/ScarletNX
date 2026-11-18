@@ -63,38 +63,30 @@ fi
 . "$HERE/etapas/teoria.sh"
 . "$HERE/etapas/pr.sh"
 . "$HERE/etapas/issue.sh"
-# Fernando, 2026-10-31: toda opcao automatica pergunta antes se roda no modo normal ou em loop ate corrigir -> LOOP
-# ("1" ou vazio). O loop antes so aparecia no fim, e so quando a frase dos 3 geradores saia (o simulador nunca a deu)
-# 99 = voltar (2026-11-13): "Jogar sozinho?" volta para "Quantas rodadas?", e "Quantas rodadas?" sai com 1
-# escolhe_loop ALVO (macos, iphone ou simulador): tambem o modo Noite (o plano da sessao automatica, parte D, item 3,
-# 2026-11-15) -> NOITE=ALVO. O menu roda o noite.sh ALVO 08:00 no lugar da passada, sem as outras perguntas. Sem ALVO
-# (a etapa 0 de uma rodada), so os 3 modos
+# escolhe_loop: como testar (Fernando, 2026-11-18, plano modos-de-teste). Os 3 modos rodam sem teto de rodadas, ate o
+# Ctrl+Esc ou o Ctrl+C, e o mesmo laco de antes: LOOP=1 (SNX_ATE_CORRIGIR, as rodadas sem mudanca tentam de novo),
+# EXPLORA=1 (capturas, imagem, aplicador), JOGA=1. MODO diz como a base joga (SNX_MODO): erro (o roteiro, e o vigia para
+# o jogo no primeiro erro do log), minutos (o roteiro por MINUTOS) ou manual (a pessoa joga). 99 = voltar
 escolhe_loop() {
-  local alvo=${1:-} modos=()
   while true; do
-    modos=("Normal: no maximo ${SNX_MAX_RODADAS:-10} rodadas, ate o nivel 3 da escala" \
-        "Ate corrigir: em loop ate o jogo passar da falha (no maximo ${SNX_MAX_RODADAS:-50} rodadas)" \
-        "Exploratorio: sem teto, ate voce parar (Ctrl+Esc ou Ctrl+C) ou nao haver mais nada. Falhas, depois avisos, depois fps (Mac). Cada correcao vira commit e a base da rodada seguinte")
-    [ -n "$alvo" ] && modos+=("Noite: exploratorio sem perguntas ate as 08:00 (jogando sozinho$([ "$alvo" = iphone ] && echo ', sem senha'), noite.sh $alvo)")
-    menu "Quantas rodadas?" "${modos[@]}" "Voltar"
-    [ "$ESCOLHA" = $((${#modos[@]} + 1)) ] && return 1
-    LOOP="" EXPLORA="" NOITE=""
-    [ "$ESCOLHA" = 2 ] && LOOP=1
-    [ "$ESCOLHA" = 3 ] && LOOP=1 EXPLORA=1
-    [ "$ESCOLHA" = 4 ] && { NOITE=$alvo LOOP=1 EXPLORA=1 JOGA=1; titulo_mais Night; return 0; }
-    case $ESCOLHA in 2) titulo_mais "Fix Round" ;; 3) titulo_mais "Explore Round" ;; *) titulo_mais "Normal Round" ;; esac
-    # Fernando, 2026-11-02: no exploratorio, o jogo pode jogar sozinho com o roteiro (roteiros/<id>.ini: os botoes e o
-    # nome), em todas as plataformas -> JOGA. Sem a pergunta (os outros modos), cada plataforma faz o de sempre
-    JOGA=""
-    if [ -n "$EXPLORA" ]; then
-        menu "Jogar sozinho?" \
-            "Sim: o roteiro do jogo aperta os botoes e digita o nome (roteiros/<id>.ini), e o jogo vai alem dos menus" \
-            "Nao: sem entrada, o jogo fica na tela em que abre" "Voltar"
-        [ "$ESCOLHA" = 3 ] && continue
-        JOGA=0
-        [ "$ESCOLHA" = 1 ] && JOGA=1
-        if [ "$JOGA" = 1 ]; then titulo_mais AutoPlay; else titulo_mais "Manual Play"; fi
-    fi
+    menu "Como testar?" \
+        "Ate o erro: o roteiro joga, o jogo para no primeiro erro do log, a rodada corrige ou abre uma melhoria, e joga de novo" \
+        "Por X minutos: o roteiro joga X minutos, e a passada corrige os problemas um por um (ou abre melhorias)" \
+        "Eu jogo: o script abre o jogo, voce joga, e depois a passada corrige os problemas um por um (ou abre melhorias)" \
+        "Voltar"
+    [ "$ESCOLHA" = 4 ] && return 1
+    LOOP=1 EXPLORA=1 JOGA=1 MINUTOS=""
+    case $ESCOLHA in
+    1) MODO=erro; titulo_mais "Until Error" ;;
+    2) MODO=minutos
+       while true; do
+           pergunta "Quantos minutos? (1 a 120; cada rodada roda a base por esse tempo)" || continue 2
+           case $REPLY in '' | *[!0-9]*) ;; *) [ "$REPLY" -ge 1 ] && [ "$REPLY" -le 120 ] && break ;; esac
+           erro "Um numero de 1 a 120."
+       done
+       MINUTOS=$REPLY; titulo_mais "$MINUTOS Minutes" ;;
+    3) MODO=manual; titulo_mais "Manual Play" ;;
+    esac
     return 0
   done
 }
@@ -106,8 +98,6 @@ escolhe_senha() {
         "Sem senha: o link do JIT e o autorun.txt, sem driver de UI (a VPN tem de estar ligada; roda a noite toda)")
     is_sw2 "${JOGO:-}" ||
         itens+=("Sem JIT: o codigo do jogo dentro do app (sem StikDebug, sem VPN, sem senha; o app e refeito a cada patch)")
-    # o modo Noite (escolhe_loop): sem senha, sem a pergunta. O codigo 2 de passos() pula o passo
-    [ -n "${NOITE:-}" ] && { SEM_SENHA=1 SEM_JIT=""; return 2; }
     menu "Como abrir o jogo no iPhone?" "${itens[@]}" "Voltar"
     [ "$ESCOLHA" = $((${#itens[@]} + 1)) ] && return 1
     SEM_SENHA="" SEM_JIT=""
@@ -140,11 +130,11 @@ plataforma() {
         case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
         5) titulo_mais PRs ;; 6) titulo_mais Issues ;; 7) titulo_mais Ideias ;; 8) titulo_mais Melhorias ;; esac
         # 99 = voltar (2026-11-13): cada pergunta volta para a anterior, e a primeira volta para este menu
-        SEM_SENHA="" SEM_JIT="" NOITE=""
+        SEM_SENHA="" SEM_JIT=""
         case $onde in
-        2) passos escolhe_jogo "escolhe_loop iphone" escolhe_senha || continue ;;
-        3) passos escolhe_jogo "escolhe_loop simulador" || continue ;;
-        4) passos escolhe_jogo "escolhe_loop macos" || continue ;;
+        2) passos escolhe_jogo escolhe_loop escolhe_senha || continue ;;
+        3) passos escolhe_jogo escolhe_loop || continue ;;
+        4) passos escolhe_jogo escolhe_loop || continue ;;
         esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 5 ]; then
@@ -420,21 +410,7 @@ plataforma() {
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
-        # o modo Noite: o noite.sh do alvo ate as 08:00, com o caffeinate. Ele escreve as respostas no topo do noite.log
-        if [ -n "${NOITE:-}" ]; then caffeinate -dims bash "$HERE/noite.sh" "$NOITE" 08:00 "$JOGO"; pausa; continue; fi
-        SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
-        # Fernando, 2026-10-30: quando nenhum gerador corrige a falha, perguntar se a passada segue em loop ate corrigir
-        # a pasta mais nova desta plataforma: as passadas rodam juntas desde 2026-11-05, e a mais nova de todas pode
-        # ser a de outra (os nomes: <data>-ios, <data>-sim, <data>-sw2, e <data> do macOS)
-        local ultima suf=""
-        case $onde in 2) suf=-ios ;; 3) suf=-sim ;; esac
-        # um jogo de Switch 2 tem as passadas dele: <data>-sw2 (testar-macos.sh) e <data>-ios-sw2 (testar-iphone.sh)
-        is_sw2 "$JOGO" && case $onde in 2) suf=-ios-sw2 ;; 4) suf=-sw2 ;; esac
-        ultima=$(ls -1td "$HERE"/testes/20*_[0-9][0-9][0-9][0-9]$suf/ 2>/dev/null | head -1)
-        if [ -z "$LOOP" ] && grep -q 'nenhum dos 3 geradores mudou a falha' "${ultima}passada.log" 2>/dev/null &&
-            sim "Nenhum gerador corrigiu a falha. Rodar em loop ate corrigir (no maximo ${SNX_MAX_RODADAS:-50} rodadas)?"; then
-            SNX_ATE_CORRIGIR=1 SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
-        fi
+        SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_MODO=$MODO SNX_MINUTOS=$MINUTOS SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/$script" "$JOGO"
         pausa
     done
 }
@@ -470,7 +446,7 @@ while true; do
     case $ESCOLHA in
     0) SEM_SENHA="" SEM_JIT=""
        if [ "$TARGET" = ios ]; then passos escolhe_loop escolhe_senha || continue; else escolhe_loop || continue; fi
-       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
+       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_MODO=$MODO SNX_MINUTOS=$MINUTOS SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
     7) etapa_patch ;; 8) etapa_teste ;; 9) etapa_instalar_teste; pausa ;; 10) etapa_jogar_teste ;; 11) etapa_avaliar ;;
     # 99 = voltar (2026-11-13): para o menu "Onde testar?". O "Sair" dele sai do script
     12) trocar_rodada ;; *) plataforma ;;
