@@ -3815,3 +3815,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: SKIP com a abordagem do Fernando: o dono escolheu a revisão manual numa sessão do Claude Code, e isso não é uma mudança de script. O loop automático de no
   - decisao: Implementar loop automático em plan.py com limite de tentativas e registro de motivo de parada; custo moderado, risco médio de bugs no controle.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:814` e `etapas/auto.sh:870` (os dois novos loops de revisão) fazem o `plan.py:1223-1224` apagar o `plano-4c-objecoes.md`. O auto-teste não vê isso. - **O que acontece:** o novo loop chama `etapa_plano` com `SNX_REVISAO=$RUN/checagem-plano.txt`. O nome do arquivo não começa c)
+- **M742**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change belongs in the round orchestration script (rodada.py or similar), not in decidir.py. Decidir.py handles improvement entries in MELHORIAS-DECIDIR.md, not round stopping conditions. The evide): Parar a rodada quando o histórico mostra 29 tentativas com a mesma falha e o plano revisado ainda tem problemas na checagem, em vez de gastar mais uma rodada no nível 1.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:6
+  - mudanca: Adicionar uma verificação no decidir.py que conta tentativas consecutivas com a mesma falha e classe. Se ultrapassar um limite (ex: 20) e o plano ainda tiver problemas na checagem, marcar a rodada como PAROU com motivo 'muitas tentativas sem plano válido'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:parar a rodada quando o histórico mostra N tentativas com a mesma falh
+  - categoria: Script
+  - prioridade: 6

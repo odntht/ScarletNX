@@ -492,7 +492,7 @@ sai na proxima vez que ele marca uma.
 - **M715**, aberta: Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-10_213005 (macos)
-  - arquivo: gen_patch.py, testa-pipeline.sh (antes: oc.py)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py, testa-pipeline.sh (antes: oc.py))
   - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:26
   - mudanca: Em oc.py, transformar SNX_GERADOR_LIMITE em uma variável configurável via argumento de linha de comando ou variável de ambiente, e implementar contagem de timeouts consecutivos; após três falhas, o pipeline deve registrar "PAROU: geradores timeout" e encerrar a rodada.
   - origem: modelo ovh-free/gpt-oss-120b
@@ -512,7 +512,7 @@ sai na proxima vez que ele marca uma.
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
-  - arquivo: plan.py
+  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
   - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
   - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
   - origem: modelo ovh-free/gpt-oss-120b
@@ -551,6 +551,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:pular a etapa de medição (N) quando a investigação (N) retorna N condi
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls/etapas/auto.sh)
 - **M740**, aberta: Não chamar o planejador (4b) quando a investigação com valores (5b) retorna 'faltam: nada', pois não há dado novo para fundamentar um plano revisado.
   - data: 2026-11-11
   - rodada: 2026-11-11_015124 (macos)
@@ -569,16 +570,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
-  - categoria: Script
-  - prioridade: 6
-- **M742**, aberta: Parar a rodada quando o histórico mostra 29 tentativas com a mesma falha e o plano revisado ainda tem problemas na checagem, em vez de gastar mais uma rodada no nível 1.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_015124 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:6
-  - mudanca: Adicionar uma verificação no decidir.py que conta tentativas consecutivas com a mesma falha e classe. Se ultrapassar um limite (ex: 20) e o plano ainda tiver problemas na checagem, marcar a rodada como PAROU com motivo 'muitas tentativas sem plano válido'.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:parar a rodada quando o histórico mostra N tentativas com a mesma falh
   - categoria: Script
   - prioridade: 6
 - **M743**, aberta: Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
@@ -3577,3 +3568,13 @@ sai na proxima vez que ele marca uma.
   - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
   - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
   - ordem: o Fernando escolheu a imagem antes do fps com 20 capturas seguidas (commit 8ccfbdf). Falta so a saturacao, para a cor errada com a forma e o brilho certos
+- **M1176**, aberta: Portar a probe audio-session para a wt-iphone (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-17
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/audio-session.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/audio-session.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:audio-session:7c3186dd1
+  - prioridade: 5
+  - categoria: iOS
