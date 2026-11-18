@@ -2790,16 +2790,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Ajustar a etapa de medição para usar o único autorun.txt e a única aplica_probes padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
   - parte: 2 de 2, junto com M1019
   - chave: sessao:egm-389:parte2
-- **M1035**, aberta: o log e a linha do resumo de uma tentativa levam o ID que o --escolhe deu, mas a tentativa roda outra entrada
-  - data: 2026-11-14
-  - rodada: opcao 10, de 2026-11-13 22:21, linha 74 do resumo
-  - arquivo: melhorias-todas.sh:86-89
-  - evidencia: testes/melhorias/2026-11-14_075254-M675.log tem so a M1034 (linha 1 "decidir [1 de 1] M1034", linha 35 "aplica_melhoria: M1034: sem patch"). O resumo diz "74 M675 write_test.py gen_patch.py: aplica_melhoria: M1034: sem patch". A M675 so rodou na linha 75, as 08:05. Causa: o --escolhe deu a M675. Depois, a tentativa (sem --id) decidiu a M1034 de novo, que voltou para a fila como a mais antiga, e rodou a M1034
-  - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
-  - categoria: Script
-  - origem: sessao Claude Code raleigh
-  - prioridade: 9
-  - tentativas: 1 (a ultima: revisao: PROBLEM: melhorias‑todas.sh line ≈ 70 – the log‑file name is built with `${pega%% *}`: ```bash det=$HERE/testes/melhorias/$(date +%Y-%m-%d_%H%M%S)-${pega%% *}.log ``` After the change the script may run **a different entry** (the worker can pick another M‑id). The real entry id is extracted later (`)
 - **M1064**, aberta: Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
@@ -3595,3 +3585,55 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
   - prioridade: 5
   - categoria: SW2
+- **M1182**, aberta: Validar que o diretório de compilação da probe corresponde à plataforma atual e abortar se houver mismatches (ex.: caminho contendo "rodadas‑switch2" ao rodar no macOS).
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Adicionar, antes de iniciar a compilação da probe, um teste que verifica se o caminho base usado para gerar build-fps.txt inclui a string da plataforma corrente (macos, iphone, switch2 etc.). Se detectar um nome de plataforma diferente, registrar erro claro e interromper a etapa, evitando compilação inútil e confusão nos logs.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
+  - categoria: Script
+- **M1183**, aberta: Incluir nas estatísticas de medição de FPS as execuções que terminaram prematuramente devido a falhas de probe ou de compilação, ao invés de ignorá‑las.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Modificar o script de medição para que, ao analisar os logs de cada run, identifique casos em que o jogo não completou (por exemplo, ausência de marcação de fim ou falha na compilação da probe) e registre esses runs como "quedas" nas métricas de FPS, atualizando a média, desvio e contagem total.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
+  - categoria: Script
+- **M1184**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a base com a probe _frame-time nao montou ou nao compilou (~/snx-lab/logcls-noite-macos/rodadas-switch2/2026-11-18_145457/build-fps.txt
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: a base com a probe _frame-time nao montou ou nao compilou (PATH
+  - categoria: SW2
+- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
+- **M1035**, aberta: o log e a linha do resumo de uma tentativa levam o ID que o --escolhe deu, mas a tentativa roda outra entrada
+  - data: 2026-11-14
+  - rodada: opcao 10, de 2026-11-13 22:21, linha 74 do resumo
+  - arquivo: melhorias-todas.sh:86-89
+  - evidencia: testes/melhorias/2026-11-14_075254-M675.log tem so a M1034 (linha 1 "decidir [1 de 1] M1034", linha 35 "aplica_melhoria: M1034: sem patch"). O resumo diz "74 M675 write_test.py gen_patch.py: aplica_melhoria: M1034: sem patch". A M675 so rodou na linha 75, as 08:05. Causa: o --escolhe deu a M675. Depois, a tentativa (sem --id) decidiu a M1034 de novo, que voltou para a fila como a mais antiga, e rodou a M1034
+  - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
+  - categoria: Script
+  - origem: sessao Claude Code raleigh
+  - prioridade: 9
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
+  - decisao antes: Alterar o script para extrair $id da última linha do log e passar --id ao chamar a tentativa, garantindo a entrada correta; custo moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo
+  - decisao: Modificar o script para usar `mv -n` ou verificar existência antes de renomear, criando nome único se necessário; custo baixo, risco mínimo.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
