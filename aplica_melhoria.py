@@ -238,12 +238,25 @@ def pick(entries):
         if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
             if too_big(e):   # Fernando, 2026-11-13: the pipeline splits the entry itself (divide), not a person
                 e["dividir"] = True
-                return e, tries
+                return ocupadas(e, tries)
             if not claim(files_of(e)):
-                print("aplica_melhoria: M%03d pulada: um arquivo esta com outro worker" % e["id"], file=sys.stderr)
+                OCUPADAS.append(e["id"])
                 continue
-            return e, tries
-    return None, 0
+            return ocupadas(e, tries)
+    return ocupadas(None, 0)
+
+
+OCUPADAS = []   # the entries that pick passed over: a file of each one is with another worker
+
+
+def ocupadas(e, tries):
+    """One line for the entries that wait for a file of another worker (Fernando, 2026-11-18: 68 entries name plan.py,
+    and a worker wrote one line for each of them). -> (e, tries)."""
+    if OCUPADAS:
+        print("aplica_melhoria: %d entrada(s) puladas, com um arquivo de outro worker (%s)" % (
+            len(OCUPADAS), " ".join("M%03d" % i for i in OCUPADAS[:8]) + (" ..." if len(OCUPADAS) > 8 else "")),
+            file=sys.stderr)
+    return e, tries
 
 
 def git(*a, d=HERE):

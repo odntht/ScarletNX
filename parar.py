@@ -38,9 +38,26 @@ def diz(s):
     os.write(fd, s.replace("\n", "\r\n").encode())
 
 
+# the keys i and j of the memory wait (memoria_mac.py): this reader takes every key of the terminal, and a worker of
+# melhorias-paralelo.sh runs in the background, so neither can read them (Fernando, 2026-11-18). j: the gate off until the
+# script ends. i: each wait that started before the key ends now
+MEM_I, MEM_J = arq + ".mem-i", arq + ".mem-j"
+
+
+def tecla_memoria(k):
+    if k == b"j":
+        for f in (MEM_J, os.environ.get("SNX_MEM_PULA", "")):
+            if f:
+                open(f, "w").close()
+        diz("\n== Tecla j: as travas de memoria ficam fora ate o script terminar.\n")
+    else:
+        open(MEM_I, "w").close()
+        diz("\n== Tecla i: as esperas de memoria de agora acabam, e os modelos rodam.\n")
+
+
 def fim(*_):
     modo_cru(False)
-    for f in (arq, arq + ".pausa"):
+    for f in (arq, arq + ".pausa", MEM_I, MEM_J):
         try:
             os.unlink(f)
         except OSError:
@@ -112,7 +129,11 @@ while True:
     modo_cru(True)
     if not tem_byte(0.1):
         continue
-    if os.read(fd, 1) != b"\x1b":
+    b = os.read(fd, 1)
+    if b.lower() in (b"i", b"j"):
+        tecla_memoria(b.lower())
+        continue
+    if b != b"\x1b":
         continue   # other keys: no echo and no effect, as before for the keys typed during a pass
     if tem_byte(0.05):   # an arrow or an F key: the rest of its bytes
         while tem_byte(0.01):

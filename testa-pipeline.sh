@@ -809,8 +809,17 @@ print("cabe:", m.cabe(18 * G, False), m.cabe(19 * G, False), m.cabe(25 * G, True
 m.modelo = lambda n: (27, 17e9, False); m.tecla = lambda s: False; m.destaque = lambda *a: None; m.desligada = lambda: False
 m.log = lambda *a: None; m.usada = lambda: 30e9; a = m.espera("x:27b", 2); m.usada = lambda: 1e9
 print("desiste:", a, m.espera("x:27b", 2), m.espera("x:27b"))' "$HERE"
+        # 2026-11-18: parar.py takes the keys i and j, and the workers read its files
+        rm -f "$OUT/pa.mem-i" "$OUT/pa.mem-j"
+        ( sleep 0.5; : > "$OUT/pa.mem-i" ) &
+        PARAR_ARQ=$OUT/pa SNX_MEM_JANELA_S=0.1 SNX_MEM_AMOSTRA_S=0.02 python3 -I -c 'import sys, time; sys.path.insert(0, sys.argv[1]); import memoria_mac as m
+m.modelo = lambda n: (27, 17e9, False); m.tecla = lambda s: (time.sleep(s), "")[1]; m.destaque = lambda *a: None
+m.log = lambda *a: None; m.na_tela = lambda *a: None; m.usada = lambda: 30e9
+t0 = time.time(); print("tecla i:", m.espera("x:27b"), time.time() - t0 < 5)
+open(sys.argv[2] + ".mem-j", "w").close(); print("tecla j:", m.desligada())' "$HERE" "$OUT/pa"
+        wait
     } > "$OUT/memoria-mac.txt" 2>&1
-    printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" > "$OUT/memoria-mac.esperado"
+    printf '%s\n' "esperou: nao" "usada > 1 GB: True" "cabe: True False True" "desiste: False True True" "tecla i: True True" "tecla j: True" > "$OUT/memoria-mac.esperado"
     compara memoria-mac "$OUT/memoria-mac.txt" "$OUT/memoria-mac.esperado" || falhas=$((falhas + 1))
 fi
 # lib/hora.pl: a hora na primeira linha do bloco e em cada secao (== e +--), nada na linha vazia, e "ainda rodando"
@@ -1484,7 +1493,7 @@ time.sleep(120)
     echo "depois do kill: $(SNX_MELHORIA_WORKER=w2 python3 -I "$OUT/cl/wt/aplica_melhoria.py" "$OUT/cl/MELHORIAS.md" --escolhe 2>&1)"
 ) > "$OUT/claim.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/cl/wt"
-printf '%s\n' "w1: M900 plan.py" "w2: aplica_melhoria: M900 pulada: um arquivo esta com outro worker aplica_melhoria: M901 pulada: um arquivo esta com outro worker M902 classify.py " \
+printf '%s\n' "w1: M900 plan.py" "w2: aplica_melhoria: 2 entrada(s) puladas, com um arquivo de outro worker (M900 M901) M902 classify.py " \
     "aplica_melhoria: M903: o lugar certo (plan.py) esta com outro worker, fica para outra passada" \
     "- **M903**, aberta: d" "  - arquivo: critic.py" "depois do kill: M900 plan.py" > "$OUT/claim.esperado"
 compara claim "$OUT/claim.txt" "$OUT/claim.esperado" || falhas=$((falhas + 1))

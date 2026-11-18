@@ -176,9 +176,22 @@ def destaque(name, desde, pico=None):
         pass
 
 
+# the keys of parar.py, the reader of the pass (lib/parar.sh exports PARAR_ARQ): .mem-j turns the gate off, and a .mem-i
+# newer than a wait ends that wait
+PARAR = os.environ.get("PARAR_ARQ", "")
+
+
 def desligada():
     return (os.environ.get("SNX_MEM_GATE") == "0" or os.path.exists(DESLIGA) or bool(PULA and os.path.exists(PULA))
-            or bool(PULA_TTY and os.path.exists(PULA_TTY)))
+            or bool(PULA_TTY and os.path.exists(PULA_TTY)) or bool(PARAR and os.path.exists(PARAR + ".mem-j")))
+
+
+def tecla_i(desde):
+    """True when parar.py took the key i after desde."""
+    try:
+        return bool(PARAR) and os.path.getmtime(PARAR + ".mem-i") >= desde
+    except OSError:
+        return False
 
 
 def espera(name, max_janelas=None):
@@ -220,7 +233,7 @@ def espera(name, max_janelas=None):
             pico = max(pico, usada())
             if time.time() >= fim:
                 break
-            k = tecla(AMOSTRA)
+            k = tecla(AMOSTRA) or ("i" if tecla_i(desde) else "")
             if k == "j":
                 # j: this model and every later one run now, with no wait for memory and never Opus in their place
                 for f in (PULA, PULA_TTY):
