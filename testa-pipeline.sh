@@ -713,6 +713,29 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: sem decisao" "  - arquivo: vere
 python3 -I "$HERE/aplica_melhoria.py" "$OUT/gate/MELHORIAS.md" --escolhe > "$OUT/gate.txt" 2>&1
 printf '%s\n' "M900 veredito.py" > "$OUT/gate.esperado"
 compara portao "$OUT/gate.txt" "$OUT/gate.esperado" || falhas=$((falhas + 1))
+# M1175 (2026-11-17): com o Claude desligado, uma etapa com ferramentas da aos modelos online o agente so-leitura, numa
+# copia dos arquivos que o git segue (nunca a arvore viva). Sem ferramentas, o sem-tools numa pasta vazia
+casos=$((casos + 1))
+rm -rf "$OUT/sl"; mkdir -p "$OUT/sl/bin"
+cat > "$OUT/sl/bin/opencode" <<'SH'
+#!/bin/sh
+a=""; while [ $# -gt 0 ]; do [ "$1" = --agent ] && a=$2; shift; done
+echo "$a $( [ -f plan.py ] && echo com-plan.py || echo vazia ) $( [ -d .git ] && echo com-git || echo sem-git ) $( [ "$(pwd -P)" = "$(cd "$SL_HERE" && pwd -P)" ] && echo viva || echo copia )" >> "$SL_LOG"
+echo resposta
+SH
+chmod +x "$OUT/sl/bin/opencode"
+( unset SNX_CLAUDE; export PATH=$OUT/sl/bin:$PATH SL_LOG=$OUT/sl/log SL_HERE=$HERE SNX_OC_MODEL=teste/x
+  copias() { find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'snx-oc-ler-*' 2>/dev/null | wc -l | tr -d ' '; }; antes=$(copias)
+  python3 -I - "$HERE" 2> /dev/null <<'PY'
+import sys; sys.path.insert(0, sys.argv[1]); import oc
+oc.FREE = ["teste/x"]; oc.ordena = lambda f: list(f)
+ok = lambda t: None
+print(oc.em_cascata("nenhum", "s", "u", ok, tools="Read,Grep,Glob", cwd=sys.argv[1])[1])
+print(oc.em_cascata("nenhum", "s", "u", ok)[1])
+PY
+  cat "$SL_LOG"; echo "copias que ficaram: $(( $(copias) - antes ))" ) > "$OUT/so-leitura.txt" 2>&1
+printf '%s\n' "teste/x" "teste/x" "so-leitura com-plan.py sem-git copia" "sem-tools vazia sem-git copia" "copias que ficaram: 0" > "$OUT/so-leitura.esperado"
+compara so-leitura "$OUT/so-leitura.txt" "$OUT/so-leitura.esperado" || falhas=$((falhas + 1))
 # M1036 (2026-11-17): com a cascata vazia, a linha diz o motivo da ultima recusa. Um bloco para um arquivo fora da
 # entrada vira um MOVE (uma falha da entrada, nao do sistema)
 casos=$((casos + 1))

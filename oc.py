@@ -14,7 +14,7 @@
 # What a caller sends leaves the machine. Never put a game file in a prompt (keys, dumps, extracted files). Game log lines and disassembly go to the
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
-import contextlib, fcntl, os, re, signal, subprocess, sys, tempfile, threading, time
+import contextlib, fcntl, os, re, shutil, signal, subprocess, sys, tempfile, threading, time
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
@@ -328,13 +328,33 @@ def _run(cmd, timeout, input=None, cwd=None, env=None):
 OC_CONFIG = os.path.expanduser("~/.cache/snx-oc-config")
 
 
+# M1175 (2026-11-17): with Claude off, the online models read the code through this agent. It is written into the
+# config folder of each run, not into ~/.config/opencode. Tested with opencode 2.2.6: a read in the work folder works, a
+# read outside it gives "Permission denied: external_directory", and the agent has no write and no shell
+AGENTE_LEITURA = """---
+description: Read-only tools inside the working folder. For oc.py of logcls.
+mode: primary
+permission:
+  "*": deny
+  skill: deny
+  read: allow
+  grep: allow
+  glob: allow
+  list: allow
+  external_directory: deny
+---
+You read the files of the working folder to answer. You never write.
+"""
+
+
 def oc_env():
     """The environment of an opencode run: a config folder with a link to each file of ~/.config/opencode except
-    AGENTS.md, made again on each call (a new provider or key goes in at once)."""
+    AGENTS.md, made again on each call (a new provider or key goes in at once), and the agent so-leitura."""
     real, d = os.path.expanduser("~/.config/opencode"), os.path.join(OC_CONFIG, "opencode")
-    os.makedirs(d, exist_ok=True)
-    names = set(os.listdir(real)) - {"AGENTS.md"} if os.path.isdir(real) else set()
-    for n in set(os.listdir(d)) - names:
+    os.makedirs(os.path.join(d, "agent"), exist_ok=True)
+    open(os.path.join(d, "agent", "so-leitura.md"), "w").write(AGENTE_LEITURA)
+    names = set(os.listdir(real)) - {"AGENTS.md", "agent"} if os.path.isdir(real) else set()
+    for n in set(os.listdir(d)) - names - {"agent"}:
         os.remove(os.path.join(d, n))
     for n in names:
         if not os.path.islink(os.path.join(d, n)):
@@ -342,11 +362,16 @@ def oc_env():
     return dict(os.environ, XDG_CONFIG_HOME=OC_CONFIG, OPENCODE_DISABLE_CLAUDE_CODE="1")
 
 
-def ask(prompt, models=None, timeout=300):
+def ask(prompt, models=None, timeout=300, pasta=None):
+    """pasta: a copy of a tree (copia_leitura) that the model reads with the agent so-leitura (M1175). Without it, the
+    agent sem-tools in an empty folder."""
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
-    prompt = ("Do not use any tool. Answer from the text below only.\n\n" + prompt).replace("@", "＠")
-    work = tempfile.mkdtemp(prefix="snx-oc-")
-    agente = os.environ.get("SNX_OC_AGENT", "sem-tools")
+    regra = ("You can read and search the files of this folder with your tools (read, grep, glob, list). You cannot "
+             "write. Read the callers and the helpers before you answer." if pasta else
+             "Do not use any tool. Answer from the text below only.")
+    prompt = (regra + "\n\n" + prompt).replace("@", "＠")
+    work = pasta or tempfile.mkdtemp(prefix="snx-oc-")
+    agente = "so-leitura" if pasta else os.environ.get("SNX_OC_AGENT", "sem-tools")
     for model in models:
         if _pulado(model):
             continue
@@ -616,7 +641,21 @@ def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
 _ONLINE_FALHOU = False
 
 
-def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None):
+def copia_leitura(src):
+    """A copy of the files that git tracks in src (their text of now), for the agent so-leitura. It is never the live
+    tree (LIVE), and it has no .git and no file that git does not track (keys, game files, rounds). -> the folder."""
+    d = tempfile.mkdtemp(prefix="snx-oc-ler-")
+    nomes = subprocess.run(["git", "-C", src, "ls-files", "-z"], capture_output=True, text=True).stdout.split("\0")
+    for n in filter(None, nomes):
+        f = os.path.join(src, n)
+        if os.path.isfile(f) and not os.path.islink(f):
+            os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
+            shutil.copy2(f, os.path.join(d, n))
+    return d
+
+
+def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
+                    pasta=None):
     """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
     last). Since 2026-11-15 also before a model of 9B or less (decision D1: online, local, Sonnet, Opus). check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
@@ -638,7 +677,7 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
         left = budget - (time.time() - t0)
         if left < 30:
             break
-        text, _ = ask(prompt, [m], timeout=int(min(per, left)))
+        text, _ = ask(prompt, [m], timeout=int(min(per, left)), pasta=pasta)
         if not text:
             continue
         try:
@@ -754,7 +793,16 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     global _ONLINE_FALHOU
     _ONLINE_FALHOU = False   # each question tries the online models again. The calls come one after the other
     so_claude = so_claude and not SEM_CLAUDE   # Claude off: the online and local models answer this question too
-    text, who = (None, None) if so_claude else online_primeiro(local, system + shape, user, check=check, skip=skip)
+    if SEM_CLAUDE and tools and cwd:   # M1175: the read tools go to the online models, with the check of Claude
+        pasta = copia_leitura(cwd)
+        try:
+            # 300 s for each model: with 120 s the reads of a real question ran out of time (2026-11-17)
+            text, who = online_primeiro(local, system + shape, claude_user or user, check=claude_check or check, skip=skip,
+                                        pasta=pasta, per=300)
+        finally:
+            shutil.rmtree(pasta, ignore_errors=True)
+    else:
+        text, who = (None, None) if so_claude else online_primeiro(local, system + shape, user, check=check, skip=skip)
     if text:
         return text, who
     if so_claude:
