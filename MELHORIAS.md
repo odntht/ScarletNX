@@ -3960,3 +3960,13 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:sync-short:fbd0cc457
   - prioridade: 5
   - categoria: SW2
+- **M1228**, aberta: decidir: no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Info-iOS.plist da main aceite so paisagem. Conferir com o app normal da main antes de abrir issue ou PR
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com game-A-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
+  - arquivo: dist/apple/Info-iOS.plist (UISupportedInterfaceOrientations: so LandscapeLeft e LandscapeRight), src/gui/apple.m, src/nx/runtime/platform/backend/sdl3.c, ios_sem_jit.sh (o bundle do app sem JIT)
+  - evidencia: ~/snx-lab/game-A-mem-variants/res/pr2551/r1/game.log: 'vulkan: swapchain 2556x1179' aos 0,46 s e 'vulkan: swapchain 1179x2556' aos 2,25 s. As capturas shots1s/120s.jpg e 303s.jpg mostram a imagem pequena no canto e a mesma cena: os toques do roteiro caem fora e o jogo nao passa da abertura. O Fernando confirmou a imagem pequena no aparelho
+  - mudanca: rodar o app normal da main (install-scarletnx.sh) com o iPhone em pe e depois deitado, e ler as linhas 'swapchain' e 'video: a window' do log. Se o app normal tambem gira: achar o mecanismo (SDL, o plist ou o apple.m) e abrir issue ou PR no ScarletNX. Se so o app sem JIT gira: corrigir o bundle do ios_sem_jit.sh. Ate la, deitar o iPhone antes das rodadas do roteiro
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-rotacao-retrato-pr2551
+  - categoria: iOS
+  - prioridade: media
