@@ -815,6 +815,15 @@ ios_fps() {
 # VPN ao teste de UI: o app da VPN mostra "Connected to 10.7.1.1/32" e o botao "Disconnect" quando ela esta ligada.
 # Desligada, o passo toca em "Connect" (o tapif compara o rotulo inteiro, nunca toca em "Disconnect") e confere de novo.
 # 0 = ligada, 1 = desligada, 2 = o runner de UI nao instala
+# sem_last_run_ios: apaga o registro da run anterior (state/last-run.ini e last-run-N.ini, src/gui/last_run.c). Com
+# ele, o menu abre com o aviso "Last Run" por cima, o toque no jogo cai no aviso, e o jogo nao abre (2026-11-19 11:38:
+# a rodada esperou 5 min na tela e saiu sem log). Cada run que o iOS encerra (jetsam) deixa esse registro
+sem_last_run_ios() {
+    local f
+    for f in last-run.ini last-run-2.ini last-run-3.ini last-run-4.ini last-run-5.ini last-run-6.ini last-run-7.ini last-run-8.ini; do   # GUI_RUN_LOGS 8
+        limite 20 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- rm "Library/scarletnx/state/$f" >/dev/null 2>&1 || :
+    done
+}
 LDV=com.jkcoxson.LocalDevVPN
 ios_vpn() {
     local out t="$HOME/snx-lab/lab/ios-ui/device-test.sh" log="$HOME/snx-lab/lab/ios-ui/device/last.log"
@@ -992,6 +1001,7 @@ jogar_com_toques() {
         # before as this run's
         printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
         phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
+        sem_last_run_ios
         info "Abra o StikDebug, ligue o JIT do ScarletNX e abra o jogo $gid no iPhone."
         read -r -p "Aperte Enter quando o jogo comecar a abrir: " _
         ta=$(date +%s)
@@ -1003,6 +1013,7 @@ jogar_com_toques() {
         # started left the log of the run before as this run's (2026-11-02, a notice of the setup held the autorun)
         printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
         phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
+        sem_last_run_ios
         # o build de lab abre o jogo de Documents/autorun.txt (probes/_autorun-ios.patch) e apaga o arquivo
         printf '%s\n' "$gid" > "$dir/autorun.txt"
         # a queda de conexao do devicectl (CoreDeviceError 7000, "The connection to the remote device was interrupted",
@@ -1042,6 +1053,7 @@ jogar_com_toques() {
     # before as this run's
     printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
     phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
+    sem_last_run_ios
     # Fernando, 2026-10-31, medido com ~/snx-lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
