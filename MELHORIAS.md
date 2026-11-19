@@ -3834,24 +3834,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
   - categoria: Script
-- **M1180**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 2 de 2 da M1178)
-  - data: 2026-11-18
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
-  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
-  - origem: pipeline (linha NEED do modelo)
-  - prioridade: 9
-  - categoria: Script
-  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh (antes: etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh)
-  - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
-  - parte: 2 de 2, junto com M1179
-  - chave: need:M1177:parte2
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
-  - decisao antes: Criar a pasta ~/snx-lab/macos/runs e definir $PLATAFORMA=macos no config central, ajustando scripts para usar $RUNS; custo baixo, risco mínimo.
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
-  - decisao: Criar um link simbólico ~/snx-lab/macos/runs apontando para a pasta de runs da plataforma e definir $PLATAFORMA=macos no config; custo baixo, risco pequeno.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
 - **M1206**, aberta: Ampliar o pipeline para que a M1180 possa ser feita: a definição da variável `$PLATAFORMA` (ou `$RUNS`) no centro (base_main.sh, lib/config.sh) e sua adoção em etapas/medir.sh — arquivos fora dos três pe
   - data: 2026-11-19
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1180)
@@ -3868,6 +3850,7 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
   - decisao: Criar um script wrapper que define $PLATAFORMA conforme a máquina e chama o pipeline, evitando alterações nos arquivos centrais; custo baixo, risco pequeno.
+  - tentativas: 1 (a ultima: o modelo precisa de: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definitio, M1217 aberta)
 - **M1214**, aberta: Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por deslocamento de linhas (ex.: "error: patch failed: src/nx/gpu/vk/surface.c:599"), tentar reaplicar com tolerância de contexto ("git apply -C1" ou "--recount"), e registrar no relatório a tentativa e o resultado antes de abortar.
   - data: 2026-11-19
   - rodada: 2026-11-19_084821 (macos)
@@ -3876,4 +3859,33 @@ sai na proxima vez que ele marca uma.
   - mudanca: Atualizar commit_patch.py para, ao receber um código de erro de "patch does not apply", invocar uma segunda tentativa usando "git apply -C1" ou "git apply --recount"; se a aplicação succeed, continuar o fluxo; se ainda falhar, gravar a saída completa da tentativa no relatório como causa da falha.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
+  - categoria: Script
+- **M1215**, aberta: O vigia do modo "Ate o erro" para o jogo no primeiro fps abaixo do piso (fase 5 do plano vigia-fps-imagem), no Mac e no iPhone, so quando a imagem da run esta boa.
+  - data: 2026-11-19
+  - rodada: nenhuma (pedido do Fernando)
+  - arquivo: lib/jogar.sh, etapas/auto.sh, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/vigia-fps-imagem-plan.md (Design 3 e passo 5). Na rodada de 2026-11-18 do game-B a base tinha fps_limit=15 (run.log: 14,3 fps), entao o jogo nao passou de 60 fps e os "frames over 50 ms" eram falsos
+  - mudanca: (1) a base do modo erro em macos e ios roda sem teto: --fps_limit=0 --resolution=1, so com base_modo=erro e TARGET macos ou ios (as 4 chamadas do Mac e as 2 do iPhone em etapas/auto.sh). (2) secs_roteiro divide pelo piso (fps_piso, 60), nao por 120. (3) nova vigia_fps LOG PISO em lib/jogar.sh: le as linhas "[ t] perf: N frames a second", e depois dos primeiros 60 s, com as 3 ultimas abaixo do PISO, imprime "fps <media> under <PISO> at <t> s" e da 1. Sem linha perf nova por 20 s da 0 (o travamento.py cuida). (4) vigia_jogo chama vigia_fps so sem "draw skipped" no log, sem linha em vigia/imagem.txt, e com o fps ainda nao feito (fps_feito_arq). (5) testes em testa-pipeline.sh: linhas abaixo do piso depois de 60 s param, antes de 60 s nao, 2 linhas abaixo nao, um "draw skipped" nao, o fps feito nao. Os argumentos esperados do caso "modos" mudam no modo erro. (6) README.md: a parte do fps do modo erro. O simulador fica sem vigia de fps
+  - origem: sessao Claude Code raleigh (2026-11-19)
+  - chave: sessao:vigia-fps-modo-erro
+  - categoria: Script
+  - prioridade: 5
+- **M1216**, aberta: Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_105700 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios-switch2/2026-11-19_105700/relatorio.md:3
+  - mudanca: Inserir, no início de etapas/jogo.sh, um laço que verifica periodicamente (por exemplo, a cada 5 s) se o arquivo game.log foi modificado após o horário de início da rodada; continuar tentando até atingir um limite de tempo configurável (ex.: 60 s) com back‑off exponencial. Se o log ainda não for novo, abortar a rodada com mensagem detalhada indicando o caminho esperado e a data da última modificação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
+  - categoria: Script
+- **M1217**, aberta: Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1206
+  - prioridade: 9
   - categoria: Script
