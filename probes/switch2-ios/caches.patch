@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/surface.c b/src/nx/gpu/vk/surface.c
-index c75082809..30b71f619 100644
+index 720b4e206..d4e5c13f6 100644
 --- a/src/nx/gpu/vk/surface.c
 +++ b/src/nx/gpu/vk/surface.c
-@@ -342,6 +342,46 @@ int vk_rt_same_layout(const Surf* s, u32 w, u32 h, int bl, u32 bh, u32 pitch) {
+@@ -386,6 +386,46 @@ int vk_rt_same_layout(const Surf* s, u32 w, u32 h, int bl, u32 bh, u32 pitch) {
      if (!bl) return pitch == s->pitch;
      return (w * s->f.bpp + 63) / 64 == (s->w * s->f.bpp + 63) / 64 && bl_height(h, bh) == bl_height(s->h, s->bh);
  }
@@ -47,9 +47,9 @@ index c75082809..30b71f619 100644
 +        g_held[VK_LRU_RT].n, (unsigned long long)(g_held[VK_LRU_RT].bytes >> 20));
 +}
  /* a surface of w by h pixels with the samples of the sample layout msaa (render targets only: textures have one) */
- static Surf* surf_create_(u64 gva, u32 w, u32 h, VkFmt f, u32 fkey, u32 bl, u32 bh, u32 pitch, int is_rt, u32 layers,
-                          u32 msaa) {
-@@ -452,6 +492,7 @@ static Surf* surf_create_(u64 gva, u32 w, u32 h, VkFmt f, u32 fkey, u32 bl, u32
+ /* s's image (a render target, or a surface of the caches): its create info (vf has to live until it is made), the
+    usage, and the format its storage view takes. It sets what s keeps of them (storage_capable, ms_raw, type, the
+@@ -523,6 +563,7 @@ static Surf* surf_create_(u64 gva, u32 w, u32 h, VkFmt f, u32 fkey, u32 bl, u32
      row_take(s);
      surf_changed(gva);
      if (is_rt) lru_add(s, VK_LRU_RT);
@@ -57,7 +57,7 @@ index c75082809..30b71f619 100644
      return s;
  }
  static Surf* surf_create(u64 gva, u32 w, u32 h, VkFmt f, u32 fkey, u32 bl, u32 bh, u32 pitch, int is_rt, u32 layers,
-@@ -485,9 +526,14 @@ VkImageView vk_rt_attachment(Surf* s, int srgb_write) {
+@@ -613,9 +654,14 @@ VkImageView vk_rt_attachment(Surf* s, int srgb_write) {
      return s->att_linear;
  }
  
@@ -73,7 +73,7 @@ index c75082809..30b71f619 100644
      row_take(s);
      surf_changed(s->gva);
      lru_add(s, VK_LRU_TEX);
-@@ -1970,6 +2016,7 @@ static Surf* rt_create_(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32
+@@ -2274,6 +2320,7 @@ static Surf* rt_create_(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32
  static Surf* rt_create(u64 gva, u32 w, u32 h, u32 fmt, u32 tile, int depth, u32 pitch, u32 layers, u64 layer_size,
                         int volume, u32 msaa) {
      SNX_ZONE(z, "render target");
@@ -81,7 +81,7 @@ index c75082809..30b71f619 100644
      Surf* s = rt_create_(gva, w, h, fmt, tile, depth, pitch, layers, layer_size, volume, msaa);
      SNX_ZONE_END(z);
      return s;
-@@ -2505,6 +2552,18 @@ static u64 tex_give_way(Surf* s, u64 want) {
+@@ -2816,6 +2863,18 @@ static u64 tex_give_way(Surf* s, u64 want) {
  }
  static u64 surf_evict(Surf* s) {
      if (s->row && lru_kind(s->row) == VK_LRU_TEX) vk_tex_evicted(s); /* statistics: one made again later counts */

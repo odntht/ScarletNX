@@ -1,8 +1,8 @@
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index 5206dfe11..20edb45b1 100644
+index e5c009505..f9d2146ce 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -805,6 +805,59 @@ static void memory_floors(void) {
+@@ -812,6 +812,59 @@ static void memory_floors(void) {
      LOG("memory: under %u MiB free: %s, %s\n", under, stats, gpu);
      log_sync();
  }
@@ -62,8 +62,8 @@ index 5206dfe11..20edb45b1 100644
  #if defined(SNX_TRACY)
  /* The plots whose value is a counter's rate: each counter's total now, the unit its rate takes and its name. One base
     per counter and one clock for them all, so a rate reads over the same second of wall time as the others */
-@@ -846,6 +899,9 @@ static void frontend_loop(void) {
-         if (++tick % 60 == 0) ini_poll(0);
+@@ -878,6 +931,9 @@ static void frontend_loop(void) {
+         if (++tick % 60 == 0 || due) ini_poll(0);
          frontend_frame();
          switch_tick();
 +#ifndef _WIN32

@@ -1,9 +1,9 @@
 diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
-index 0003fd2bf..9ec7c55fe 100644
+index eb1bc679e..97c6d93fe 100644
 --- a/src/nx/gpu/vk/render.c
 +++ b/src/nx/gpu/vk/render.c
-@@ -4328,6 +4328,41 @@ static const char* predraw_run(const DsState* ds, const DrawCall* dc, DrawOwner*
-     g_draw.sh.vs = NULL; /* the next draw keeps nothing of these two */
+@@ -5740,6 +5740,41 @@ static const char* predraw_run(const DsState* ds, const DrawCall* dc, DrawOwner*
+     draw_forget(); /* the next draw keeps nothing of these two */
      return saved ? NULL : "had its save draw skipped (the log says why above)";
  }
 +/* LAB PROBE (draw-skip-reasons, not a fix, never commit): the draws skipped with no log line of their own, by
@@ -44,7 +44,7 @@ index 0003fd2bf..9ec7c55fe 100644
  void vk_render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o) {
      SNX_ZONE(z, "draw");
      int heaps = g_vk.has_descriptor_heaps;
-@@ -4351,6 +4386,7 @@ static void render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o, con
+@@ -5773,6 +5808,7 @@ static void render_draw_main(const DsState* ds, const DrawCall* dc, DrawOwner* o
      VkDescriptorSet bset[3];
      if (!count || !instances) return;
      vk_frame_check();
@@ -52,9 +52,9 @@ index 0003fd2bf..9ec7c55fe 100644
      g_mesh_first = VK_NULL_HANDLE; /* an indirect mesh draw's first group is this draw's (mesh_indirect) */
      g_memh_draw++;                 /* and so are the handles from memory (memh_handle) */
      /* an Ounce's mesh draw: the mesh program reads the vertex stage's set and push constants and has bindings of its
-@@ -4407,6 +4443,13 @@ retry:
+@@ -5841,6 +5877,13 @@ retry:
                  draw_differs("shaders");
-                 g_draw.sh.vs = NULL;
+                 draw_drop(found);
              }
 +            { /* LAB PROBE (draw-skip-reasons) */
 +                u64 probe_at;
@@ -66,7 +66,7 @@ index 0003fd2bf..9ec7c55fe 100644
              g_vk_skipped++;
              return;
          }
-@@ -4664,7 +4707,14 @@ retry:
+@@ -6098,7 +6141,14 @@ retry:
              }
              fs = made;
          }
@@ -82,7 +82,7 @@ index 0003fd2bf..9ec7c55fe 100644
          if (fs && fs->failed) {
              LOG_LIMIT(4, "vulkan: the fragment program at %llx isn't translated (%s): draw skipped\n",
                        (unsigned long long)ds->prog.code[5], fs->si.first_unsupported);
-@@ -4714,6 +4764,10 @@ retry:
+@@ -6148,6 +6198,10 @@ retry:
                   (tcs && (tcs->si.gbuf_wmask || tcs->si.nimg)) ||
                   (tes && (tes->si.gbuf_wmask || tes->si.nimg)) || (gs && (gs->si.gbuf_wmask || gs->si.nimg));
      if (!n && !zt && !xfb_on && !stores) {

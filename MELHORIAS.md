@@ -3247,7 +3247,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/_frame-time.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/present.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/gpu.c, src/nx/runtime/present.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_frame-time.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:_frame-time:7c3186dd1
@@ -3257,7 +3257,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/audio-session.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio-session.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:audio-session:7c3186dd1
@@ -3267,7 +3267,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/audio-session.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/audio-session.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:audio-session:7c3186dd1
@@ -3277,7 +3277,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/fs-reads.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/fs-reads.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:fs-reads:7c3186dd1
@@ -3287,7 +3287,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/gpu-waits.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/gpu-waits.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:gpu-waits:7c3186dd1
@@ -3297,7 +3297,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/pipelines-metal.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/pipeline.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/pipeline.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/pipeline.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/pipelines-metal.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:pipelines-metal:7c3186dd1
@@ -3477,7 +3477,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/nvn.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/nvn.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:nvn:7c3186dd1
@@ -3487,7 +3487,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/trim.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/trim.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:trim:7c3186dd1
@@ -3546,7 +3546,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-18
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/draw-skip-reasons.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: (o merge de 3 vias nao deu nada)
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/draw-skip-reasons.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
@@ -3880,3 +3880,33 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de iniciar a etapa que lança o jogo no iphone, verificar se já e
   - categoria: iOS
+- **M1220**, aberta: Portar a probe jit-arena para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/jit-arena.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/jit-arena.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:jit-arena:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1221**, aberta: Portar a probe present-targets para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/present-targets.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/gpu/vk/renderer.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/present-targets.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:present-targets:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1222**, aberta: Portar a probe sync para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/sync.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/hle/kernel/sync.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/sync.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:sync:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
