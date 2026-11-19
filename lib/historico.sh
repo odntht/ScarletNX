@@ -623,6 +623,32 @@ guarda_simbolos() {
 # branch iphone era do 18, e o pre-voo parou sem log. Com outro ABI: recompile-ios.sh com o build de macOS da $TESTE
 # e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt. Um jogo de Switch 2 nao tem NSP em
 # $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
+# container_ios_pronto: o afcclient le a pasta Documents do app. Em 2026-11-18, logo depois do install, o afcclient e o
+# devicectl falharam por menos de 1 min, e o push-game-ios.sh saiu sem mensagem (o phone_put manda a saida do devicectl
+# para /dev/null, e o iphone/ e so leitura). Espera ate 180 s pelo container
+container_ios_pronto() {
+    local i
+    for i in $(seq 1 18); do
+        limite 20 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls Documents >/dev/null 2>&1 && return 0
+        sleep 10
+    done
+    return 1
+}
+# diagnostico_ios: o que o afcclient e o devicectl dizem agora, para o log nomear a causa de um envio que falhou
+diagnostico_ios() {
+    aviso "afcclient ls Documents: $(limite 20 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls Documents 2>&1 | tail -2 | tr '\n' ' ')"
+    aviso "devicectl: $(limite 30 xcrun devicectl device info details --device "$UDID" 2>&1 | grep -E 'Transport Type|Device State|ERROR|rror' | head -3 | tr '\n' ' ')"
+    aviso "app no iPhone: $(limite 30 xcrun devicectl device info apps --device "$UDID" --bundle-id "$BUNDLE" 2>&1 | grep -E "$BUNDLE|ERROR|rror" | head -2 | tr '\n' ' ')"
+}
+# envia_codigo_ios ID: o push-game-ios.sh --code-only, depois que o container do app responde. Se o envio falha, o log
+# recebe o diagnostico, e o envio roda mais uma vez quando o container responde de novo
+envia_codigo_ios() {
+    container_ios_pronto || { erro "O container do app no iPhone não respondeu em 180 s."; diagnostico_ios; return 1; }
+    "$HOME/snx-lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null && return 0
+    aviso "O envio do código de $1 falhou."
+    diagnostico_ios
+    container_ios_pronto && "$HOME/snx-lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null
+}
 # codigo_ja_no_iphone LOCAL ID: o arquivo LOCAL esta em Documents/recompiled/ID/ do app, com o mesmo tamanho e uma
 # data mais nova que a do LOCAL (a copia foi feita depois do build). O ls -l do afcclient da "14 Nov 2026 16:43:40"
 codigo_ja_no_iphone() {
@@ -688,7 +714,7 @@ codigo_ios_abi() {
         SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null
     fi &&
         { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
-          "$HOME/snx-lab/iphone/push-game-ios.sh" "$g" --code-only < /dev/null &&
+          envia_codigo_ios "$g" &&
               cp "$pack/built-from.txt" "$pack/pushed-from.txt"; } ||
         { erro "O código de $g não foi recompilado ou enviado para o ABI $abi_app."; return 1; }
 }
