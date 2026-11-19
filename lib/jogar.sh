@@ -716,6 +716,10 @@ fps_base_build() {
 # Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/snx-lab/iphone/runs.
 TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.281"
+# o OK do aviso "Last Run" (0,837 0,677). Em 2026-11-19 14:17 o aviso apareceu mesmo depois do sem_last_run_ios (o
+# registro de uma run de 14:08:59), e os toques cairam nele. Sem o aviso, o ponto cai no quadro Status do Menu, que
+# nao faz nada
+TOQUE_OK_LAST_RUN="0.837|0.677"
 # ios_fps LIMITE TITLE_ID [RESOLUCAO]: o fps_limit do ini do jogo no iPhone, e a resolution quando RESOLUCAO vem (o
 # objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
@@ -1080,7 +1084,7 @@ jogar_com_toques() {
         return 1
     fi
     UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
-        "at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
+        "at|$BUNDLE|$TOQUE_OK_LAST_RUN;wait|2;at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
     fi
     t0=$(date +%s)
     # tempos.tsv:762: a etapa 1 levou 277 s, e a mediana das ultimas 20 e 127 s. A espera antes do jogo (os inis, a VPN,
