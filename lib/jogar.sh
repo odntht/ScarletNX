@@ -588,14 +588,18 @@ vigia_jogo() {
 # vigia_imagem RUNDIR SHOTS: a checagem da imagem do vigia, sobre uma copia do resumo (vigia/imagem-scan.json): imagem.py
 # (a tela branca ou preta) e, com o video de referencia do jogo, referencia.py (o cache dele deixa a chamada em segundos).
 # --estaveis deixa de fora a captura mais nova e as de menos de 2 s, que o jogo ainda pode escrever. Um "image wrong" ou
-# "image differs" vai para vigia/imagem.txt. vigia/imagem-t tem a hora do fim
+# "image differs" vai para vigia/imagem.txt. vigia/imagem-t tem a hora do fim. Os erros dos dois vao para
+# vigia/imagem.err: em 2026-11-18 o referencia.py nao escreveu nada numa run do game-B com 14 capturas diferentes, e
+# o /dev/null nao disse por que
 vigia_imagem() {
-    local v=$1/vigia s=$2 tid o
+    local v=$1/vigia s=$2 tid o rc
     cp "$v/scan.json" "$v/imagem-scan.json" 2>/dev/null || return 0
-    python3 -I "$HERE/imagem.py" "$v/imagem-scan.json" "$s" --estaveis > /dev/null 2>&1 || :
+    python3 -I "$HERE/imagem.py" "$v/imagem-scan.json" "$s" --estaveis > /dev/null 2>> "$v/imagem.err" ||
+        { rc=$?; printf '%s imagem.py saiu com %s\n' "$(date +%T)" "$rc" >> "$v/imagem.err"; }
     tid=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$v/imagem-scan.json" 2>/dev/null)
     if [ -n "$tid" ] && [ -s "$HERE/referencias/$tid/index.json" ]; then
-        python3 -I "$HERE/referencia.py" compara "$v/imagem-scan.json" "$s" "$HERE/referencias/$tid" --estaveis > /dev/null 2>&1 || :
+        python3 -I "$HERE/referencia.py" compara "$v/imagem-scan.json" "$s" "$HERE/referencias/$tid" --estaveis > /dev/null \
+            2>> "$v/imagem.err" || { rc=$?; printf '%s referencia.py saiu com %s\n' "$(date +%T)" "$rc" >> "$v/imagem.err"; }
     fi
     o=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["failure"]["fatal"] if d.get("outcome") in ("image wrong", "image differs") else "")' "$v/imagem-scan.json" 2>/dev/null)
     [ -n "$o" ] && printf 'imagem %s\n' "$o" > "$v/imagem.txt"
