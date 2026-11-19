@@ -3761,16 +3761,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
   - categoria: Script
-- **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
-  - data: 2026-11-19
-  - rodada: 2026-11-19_045617 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
-  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
-  - origem: regra analista
-  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
-  - categoria: Script
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
 - **M1208**, aberta: Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
   - data: 2026-11-19
   - rodada: 2026-11-19_045617 (macos)
@@ -4028,3 +4018,13 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
   - categoria: Script
+- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
+  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
+  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
+  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:stikdebug-validade-reassina
+  - categoria: iOS
+  - prioridade: alta
