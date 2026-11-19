@@ -701,10 +701,12 @@ fps_base_build() {
 # Em 2026-10-29 o play-ios.sh deixava o app no Menu, e o autorun nao dispara porque a lista de jogos so carrega em
 # Games. As posicoes sao normalizadas, da tela em paisagem (2556x1179), tiradas de um print do app:
 #   Games (aba)        0,1405  0,053
-#   primeiro jogo      0,25    0,196
+#   primeiro jogo      0,25    0,281
+# Em 2026-11-19 a lista ganhou o titulo "Recompiled" no alto, e o primeiro jogo desceu de 0,196 para 0,281 (o centro
+# da linha no print 1179 px de altura: 331 px). O toque antigo caia no titulo, e o jogo nao abria.
 # Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/snx-lab/iphone/runs.
 TOQUE_GAMES="0.1405|0.053"
-TOQUE_JOGO="0.25|0.196"
+TOQUE_JOGO="0.25|0.281"
 # ios_fps LIMITE TITLE_ID [RESOLUCAO]: o fps_limit do ini do jogo no iPhone, e a resolution quando RESOLUCAO vem (o
 # objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
