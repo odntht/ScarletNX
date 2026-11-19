@@ -252,7 +252,7 @@ def anchors(caps_text, ref_text, shape_matches, state=None):
     if state is not None:
         state[:] = [len(caps_text), list(out), at]
     for ci, k, _, _, _ in shape_matches:
-        i = bisect.bisect_left(out, ci, key=lambda a: a[0])   # out stays sorted by capture
+        i = bisect.bisect_left([a[0] for a in out], ci)   # out stays sorted by capture. No key=: /usr/bin/python3 is 3.9
         if k is None or (i < len(out) and out[i][0] == ci):
             continue
         before, after = out[i - 1:i], out[i:i + 1]
@@ -270,7 +270,8 @@ def expected(anc, ci, pace):
     """The second of the video that capture ci should show: between two anchors, the line between them."""
     if not anc:
         return None
-    i, j = bisect.bisect_right(anc, ci, key=lambda a: a[0]), bisect.bisect_left(anc, ci, key=lambda a: a[0])
+    cs = [a[0] for a in anc]   # no key= of bisect: the pass can run /usr/bin/python3, 3.9 (2026-11-19)
+    i, j = bisect.bisect_right(cs, ci), bisect.bisect_left(cs, ci)
     before, after = anc[i - 1:i], anc[j:j + 1]   # anc is sorted by capture: the last at or before ci, the first at or after
     if before and after:
         a, b = before[-1], after[0]
