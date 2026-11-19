@@ -623,6 +623,19 @@ guarda_simbolos() {
 # branch iphone era do 18, e o pre-voo parou sem log. Com outro ABI: recompile-ios.sh com o build de macOS da $TESTE
 # e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt. Um jogo de Switch 2 nao tem NSP em
 # $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
+# codigo_ja_no_iphone LOCAL ID: o arquivo LOCAL esta em Documents/recompiled/ID/ do app, com o mesmo tamanho e uma
+# data mais nova que a do LOCAL (a copia foi feita depois do build). O ls -l do afcclient da "14 Nov 2026 16:43:40"
+codigo_ja_no_iphone() {
+    local o
+    o=$(limite 20 afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- ls -l "Documents/recompiled/$2/${1##*/}" 2>/dev/null) ||
+        return 1
+    printf '%s\n' "$o" | awk -v n="$(wc -c < "$1" | tr -d ' ')" -v l="$(stat -f %m "$1")" '
+        BEGIN { split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", m, " "); for (i in m) mi[m[i]] = i }
+        $5 == n && ($7 in mi) {
+            cmd = "date -j -f \"%Y %m %d %H:%M:%S\" \"" $8 " " mi[$7] " " $6 " " $9 "\" +%s 2>/dev/null"
+            t = ""; cmd | getline t; close(cmd); if (t != "" && t + 0 >= l + 0) f = 1 }
+        END { exit !f }'
+}
 codigo_ios_abi() {
     local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app pushed abi_pushed=
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
@@ -653,6 +666,16 @@ codigo_ios_abi() {
 
     # Se o código que está no iPhone é do ABI do app, não é necessário recompilar nem enviar.
     [ -n "$abi_pushed" ] && [ "$abi_pushed" = "$abi_app" ] && return 0
+
+    # o pack ja e do ABI do app, e o iPhone ja tem o codigo dele (o mesmo tamanho, e uma copia mais nova que o pack):
+    # so grava o pushed-from.txt. Em 2026-11-18, logo depois do install, o afcclient e o devicectl falharam por um
+    # minuto, e o envio de 430 MB que ja estavam no iPhone parou a passada duas vezes. O pack de 2026-11-14 foi enviado
+    # sem gravar o pushed-from.txt, e cada passada enviava o codigo de novo
+    if [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && codigo_ja_no_iphone "$pack/${g}_code.snxobj" "$g"; then
+        info "O código de $g no iPhone já é o do pack ($from): não envia de novo."
+        cp "$pack/built-from.txt" "$pack/pushed-from.txt"
+        return 0
+    fi
 
     if [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ]; then
         :   # o pack já é do ABI do app, mas não chegou ao iPhone: só envia
