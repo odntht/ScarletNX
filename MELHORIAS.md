@@ -4028,3 +4028,24 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:stikdebug-validade-reassina
   - categoria: iOS
   - prioridade: alta
+- **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao: Escrever a regra rule_* no classify.py baseando-se no scan.json e jogo.log, com risco de novos erros de classificação.
+- **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
+  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
+  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
+  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
+  - categoria: Script
+  - prioridade: 10
