@@ -104,8 +104,8 @@ rm -f "$st/libgame.a"
 xcrun ar rcs "$st/libgame.a" "$st"/objs/*.o || die "ar"
 rm -rf "$st/objs"
 sdk=$(xcrun --sdk iphoneos --show-sdk-path)
-# rtlib.c as the iOS build compiles it (src/common/cpu/recompiler/llvm/CMakeLists.txt), with the Mach-O triple
-clang -arch arm64 -isysroot "$sdk" -D_FORTIFY_SOURCE=0 -O2 -fvisibility=hidden -w -fno-semantic-interposition \
+# rtlib.c as the iOS build compiles it (src/common/cpu/recompiler/llvm/CMakeLists.txt, -std=gnu23 since main moved to C23), with the Mach-O triple
+clang -arch arm64 -isysroot "$sdk" -std=gnu23 -D_FORTIFY_SOURCE=0 -O2 -fvisibility=hidden -w -fno-semantic-interposition \
     -foptimize-sibling-calls -fno-stack-protector -mno-outline-atomics -fPIC --target=arm64-apple-ios16.0 \
     -I "$tree/src" -c "$tree/src/common/cpu/recompiler/llvm/rtlib.c" -o "$st/rtlib.o" 2> "$st/rtlib.txt" ||
     die "rtlib.c ($st/rtlib.txt)"
