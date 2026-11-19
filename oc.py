@@ -258,27 +258,41 @@ def registra(model, t0, res):
         pass
 
 
-def ordena(models, dias=7, minimo=5):
+def ordena(models, dias=7, minimo=5, passo=None):
     """models by the rate of used answers in the last dias days, the best first (Fernando, 2026-11-10: the models that
     answer, and answer right, go first). The rate is (used + 1) / (calls + 2). A used call is an ok with no sem-uso
     after it (sem-uso follows the ok of the same call). A cota line is no call, because a quota is not the quality of a
     model. A model with less than minimo calls has the rate PRIOR, and an apinex model PRIOR_APINEX: the 20M tokens a day
-    of apinex go first until its own calls decide. Equal rates keep the order of models."""
+    of apinex go first until its own calls decide. Equal rates keep the order of models.
+    passo: the step (the sixth column). Default: etapa(). A model with minimo calls or more in this step gets the rate
+    of this step, else its rate of all steps (Fernando, 2026-11-19: a model for each step. In aplica_melhoria, with the
+    read tools, Qwen3.5-397B gave a timeout in 166 of 264 calls, but its rate of all steps kept it near the top).
+    SNX_ORDEM_GLOBAL=1: the rate of all steps only, as before."""
     desde = time.strftime("%Y-%m-%d", time.localtime(time.time() - dias * 86400))
-    n, bom = {}, {}
+    if passo is None:
+        passo = "" if os.environ.get("SNX_ORDEM_GLOBAL") == "1" else etapa()
+    n, bom, pn, pbom = {}, {}, {}, {}
     try:
         # shortcut: reads the whole file on each call, fine up to ~100k lines. Rotate the file when it grows past that
         for line in open(CHAMADAS, encoding="utf-8"):
             c = line.rstrip("\n").split("\t")
             if len(c) not in (5, 6) or c[0] < desde:   # 6: the step column, since 2026-11-15
                 continue
-            if c[4] not in ("sem-uso", "cota"):
+            conta = c[4] not in ("sem-uso", "cota")
+            soma = {"ok": 1, "sem-uso": -1}.get(c[4], 0)
+            if conta:
                 n[c[2]] = n.get(c[2], 0) + 1
-            bom[c[2]] = bom.get(c[2], 0) + {"ok": 1, "sem-uso": -1}.get(c[4], 0)
+            bom[c[2]] = bom.get(c[2], 0) + soma
+            if passo and len(c) == 6 and c[5] == passo:
+                if conta:
+                    pn[c[2]] = pn.get(c[2], 0) + 1
+                pbom[c[2]] = pbom.get(c[2], 0) + soma
     except OSError:
         return list(models)
 
     def taxa(m):
+        if pn.get(m, 0) >= minimo:
+            return (pbom.get(m, 0) + 1) / (pn[m] + 2)
         if n.get(m, 0) < minimo:
             return PRIOR_APINEX if m.startswith("apinex/") else PRIOR
         return (bom.get(m, 0) + 1) / (n[m] + 2)
@@ -902,6 +916,20 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(CHAMADAS, "w") as f:
         f.write("".join(l + ("\tplan\n" if i % 2 else "\n") for i, l in enumerate(_l5)))
     assert ordena(["a/1", "b/2", "c/3", "d/4", "e/5", "apinex/x"]) == _o
+    # a model for each step (2026-11-19): x/1 answers in the step "plan" and fails in "aplica". y/2 answers in both
+    _l6 = open(CHAMADAS).read()
+    with open(CHAMADAS, "w") as f:
+        f.write("".join("%s\t10:00:00\tx/1\t3\tok\tplan\n" % hoje for _ in range(20)))
+        f.write("".join("%s\t10:00:00\tx/1\t300\ttimeout\taplica\n" % hoje for _ in range(6)))
+        f.write("".join("%s\t10:00:00\ty/2\t3\tok\t%s\n" % (hoje, p) for _ in range(6) for p in ("plan", "aplica")))
+    assert ordena(["x/1", "y/2"], passo="aplica") == ["y/2", "x/1"]
+    assert ordena(["x/1", "y/2"], passo="plan") == ["x/1", "y/2"]
+    assert ordena(["x/1", "y/2"], passo="outro") == ["y/2", "x/1"]   # all steps: x/1 21/28, y/2 13/14
+    os.environ["SNX_ORDEM_GLOBAL"] = "1"
+    assert ordena(["x/1", "y/2"]) == ["y/2", "x/1"]
+    del os.environ["SNX_ORDEM_GLOBAL"]
+    with open(CHAMADAS, "w") as f:
+        f.write(_l6)
     # the apinex mark lasts 1 h, the mark of another provider the whole day, and an old line of 2 fields still reads
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
@@ -954,7 +982,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     _run = _run_real
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
     asked = []
-    ask = lambda prompt, models, timeout=300: (asked.append(models[0]) or "ok", models[0])
+    ask = lambda prompt, models, timeout=300, pasta=None: (asked.append(models[0]) or "ok", models[0])
     assert online_primeiro("big", "", "u") == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
@@ -965,10 +993,10 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
         if t != "good":
             raise ValueError(t)
     _ONLINE_FALHOU = False
-    ask = lambda prompt, models, timeout=300: ("good" if models[0] == FREE[1] else "bad", models[0])
+    ask = lambda prompt, models, timeout=300, pasta=None: ("good" if models[0] == FREE[1] else "bad", models[0])
     assert em_cascata("big", "s", "u", _no) == ("good", FREE[1])
     _ONLINE_FALHOU = False
-    ask = lambda prompt, models, timeout=300: (None, None)
+    ask = lambda prompt, models, timeout=300, pasta=None: (None, None)
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
                                                        espera=lambda m, j: False)
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (prompt, models[0])
@@ -979,7 +1007,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert em_cascata("big", "s", "u", _no, claude_user="cu", claude_check=lambda t: None) == ("s\n\ncu", "claude/" + CLAUDE[0])
     # plan part A (D1): online, then local, then Sonnet, then Opus. A failed check of Sonnet asks Opus
     order = []
-    ask = lambda prompt, models, timeout=300: (order.append(models[0]) or "bad", models[0])
+    ask = lambda prompt, models, timeout=300, pasta=None: (order.append(models[0]) or "bad", models[0])
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (4, 0), MAX_B=9, MAX_JANELAS=2,
                                                        espera=lambda m, j: True)
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (
@@ -999,11 +1027,11 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert em_cascata("small:4b", "s", "u", _no, so_claude=True) == ("good", "claude/claude-opus-5-5")
     assert order == ["claude-sonnet-5-5", "claude-opus-5-5"], order
     # skip goes to online_primeiro, and each call starts with _ONLINE_FALHOU reset
-    ask = lambda prompt, models, timeout=300: ("good", models[0])
+    ask = lambda prompt, models, timeout=300, pasta=None: ("good", models[0])
     _ONLINE_FALHOU = True
     assert em_cascata("big", "s", "u", _no, skip={FREE[0], FREE[1]}) == ("good", FREE[2])
     # settings goes to ask_claude, and ask_claude puts --settings PATH on the command line
-    ask = lambda prompt, models, timeout=300: (None, None)
+    ask = lambda prompt, models, timeout=300, pasta=None: (None, None)
     got = {}
     ask_claude = lambda prompt, models, timeout=900, tools="", cwd=None, settings=None, dirs=(): (got.update(s=settings) or "good", models[0])
     assert em_cascata("big", "s", "u", _no, settings="/x.json") == ("good", "claude/" + CLAUDE[0]) and got["s"] == "/x.json"
