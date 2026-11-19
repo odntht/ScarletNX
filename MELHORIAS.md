@@ -3530,17 +3530,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:audio-session:7c3186dd1
   - prioridade: 5
   - categoria: iOS
-- **M1177**, aberta: Ampliar o pipeline para que a M819 possa ser feita: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de 
-  - data: 2026-11-18
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M819)
-  - arquivo: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh
-  - evidencia: o modelo da M819 respondeu NEED: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de plataforma/convênção compartilhada por todos os escritores e leitores: hoje todo código fixa `~/snx-lab/iphone/runs` independente da plataforma, não há `$PLATAFORMA` definida em nenhum script, e trocar só lib/jogar.sh, lib/historico.sh e etapas/log-scan.sh dessincronizaria os outros leitores (etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh, base_main.sh) e quebraria os casos fixados do testa-pipeline (teoria-mac, fps-args).
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M819 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M819
-  - prioridade: 9
-  - categoria: Script
-  - tentativas: 1 (a ultima: o modelo precisa de: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/s, M1178 aberta)
 - **M819**, aberta: Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
   - data: 2026-11-11
   - rodada: 2026-11-11_095200 (macos)
@@ -3621,22 +3610,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
   - categoria: Script
-- **M1035**, aberta: o log e a linha do resumo de uma tentativa levam o ID que o --escolhe deu, mas a tentativa roda outra entrada
-  - data: 2026-11-14
-  - rodada: opcao 10, de 2026-11-13 22:21, linha 74 do resumo
-  - arquivo: melhorias-todas.sh:86-89
-  - evidencia: testes/melhorias/2026-11-14_075254-M675.log tem so a M1034 (linha 1 "decidir [1 de 1] M1034", linha 35 "aplica_melhoria: M1034: sem patch"). O resumo diz "74 M675 write_test.py gen_patch.py: aplica_melhoria: M1034: sem patch". A M675 so rodou na linha 75, as 08:05. Causa: o --escolhe deu a M675. Depois, a tentativa (sem --id) decidiu a M1034 de novo, que voltou para a fila como a mais antiga, e rodou a M1034
-  - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
-  - categoria: Script
-  - origem: sessao Claude Code raleigh
-  - prioridade: 9
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
-  - decisao antes: Alterar o script para extrair $id da última linha do log e passar --id ao chamar a tentativa, garantindo a entrada correta; custo moderado, risco baixo.
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo)
-  - decisoes: 2
-  - falha: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo
-  - decisao: Modificar o script para usar `mv -n` ou verificar existência antes de renomear, criando nome único se necessário; custo baixo, risco mínimo.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
 - **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
   - data: 2026-11-18
   - rodada: 2026-11-18_203042 (macos)
@@ -3666,3 +3639,43 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
   - categoria: Script
+- **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: Inserir, no início do script testar-iphone.sh, um teste que verifica a presença de lab/ios-ui/device/build-out/Driver-Runner.app. Se o arquivo não existir, imprimir uma mensagem de erro específica e encerrar o script com código de saída não‑zero, evitando iniciar a corrida do jogo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação pré‑execução da existência do runner de ui antes
+  - categoria: iOS
+- **M1190**, aberta: Separar no relatório o motivo de PAROU como falha de infraestrutura (lab) ao invés de falha de jogo, possibilitando filtragem automática.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: Modificar parar.py para analisar a mensagem de PAROU; quando contiver termos como "runner de UI" ou "Driver-Runner.app" classificar o motivo como "lab_resource_missing" e gravar essa categoria no relatório, permitindo que análises posteriores distingam falhas de ambiente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar no relatório o motivo de parou como falha de infraestrutura (l
+  - categoria: iOS
+- **M1191**, aberta: Implementar fallback automático para o modo 2 (sem senha) quando o Runner de UI não for encontrado, evitando intervenção manual.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: No script testar-iphone.sh, após a verificação de existência do Runner de UI, se a verificação falhar, invocar automaticamente a rotina que executa o jogo no modo 2 (sem usar o Runner), registrando no log que a mudança de modo foi automática.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
+  - categoria: iOS
+- **M1177**, aberta: Ampliar o pipeline para que a M819 possa ser feita: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de 
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M819)
+  - arquivo: lib/config.sh, etapas/auto.sh, base_main.sh (antes: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: lib/config.sh, etapas/auto.sh, etapas/medir.sh (antes: lib/jo)
+  - evidencia: o modelo da M819 respondeu NEED: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de plataforma/convênção compartilhada por todos os escritores e leitores: hoje todo código fixa `~/snx-lab/iphone/runs` independente da plataforma, não há `$PLATAFORMA` definida em nenhum script, e trocar só lib/jogar.sh, lib/historico.sh e etapas/log-scan.sh dessincronizaria os outros leitores (etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh, base_main.sh) e quebraria os casos fixados do testa-pipeline (teoria-mac, fps-args).
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M819 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M819
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou de novo um lugar que ja veio: lib/config.sh etapas/auto.sh etapas/medir.sh)
+  - decisao: Defina a variável $PLATAFORMA em lib/config.sh e ajuste todos os caminhos para usar ~/snx-lab/$PLATAFORMA/runs; custo moderado, risco de regressões nos testes existentes.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 88 caso(s) com diferenca (referencia))
