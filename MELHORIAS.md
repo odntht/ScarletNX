@@ -535,7 +535,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_014004 (macos)
   - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
   - mudanca: Implementar um dicionário de cache (ex.: usando hash SHA256 do conteúdo concatenado) que armazene o payload já enviado; antes de montar a chamada ao planejador, checar se o hash já está no cache e reutilizar o resultado anterior.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas c
@@ -1698,7 +1698,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
   - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:10
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:10 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
   - mudanca: Na escolha dos arquivos do planejador, descartar os caminhos src/android/ quando o title id é de Switch (o alvo da run não é Android). Gravar na linha 'Planejador:' quantos arquivos saíram por esse filtro.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:tirar dos arquivos enviados ao planejador os fontes de outra plataform
@@ -2928,7 +2928,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
   - arquivo: plan.py, investigate.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee) | rodadas-switch2/2026-11-19_000618/relatorio.md:18
   - mudanca: Hoje plan.py e investigate.py nao tem limite total de etapa (so gen_patch.py usa SIGALRM, linhas 41-42). Com a mudanca, um signal.alarm com a constante de oc.py (criada pela M662) limita cada etapa. Fazer so depois da M662.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
   - chave: sessao:egm-358-663
@@ -3542,28 +3542,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
   - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
-- **M1179**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 1 de 2 da M1178)
-  - data: 2026-11-18
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
-  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
-  - origem: pipeline (linha NEED do modelo)
-  - prioridade: 9
-  - categoria: Script
-  - arquivo: lib/config.sh
-  - mudanca: Definir em lib/config.sh a variável compartilhada $PLATAFORMA (por TARGET/SNX_SW2) e dela derivar a pasta de runs $RUNS (~/snx-lab/macos/runs para o Mac), criando ~/snx-lab/macos quando não existe e preservando o comportamento atual do iPhone. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
-  - parte: 1 de 2, junto com M1180
-  - chave: need:M1177:parte1
-- **M1180**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 2 de 2 da M1178)
-  - data: 2026-11-18
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
-  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
-  - origem: pipeline (linha NEED do modelo)
-  - prioridade: 9
-  - categoria: Script
-  - arquivo: etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh
-  - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
-  - parte: 2 de 2, junto com M1179
-  - chave: need:M1177:parte2
 - **M1181**, aberta: Portar a probe draw-skip-reasons para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-18
   - rodada: nenhuma (porta_probes.py)
@@ -3666,16 +3644,236 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
   - categoria: iOS
-- **M1177**, aberta: Ampliar o pipeline para que a M819 possa ser feita: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de 
+- **M1192**, aberta: Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerado, tentando até duas vezes antes de abortar a rodada.
   - data: 2026-11-18
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M819)
-  - arquivo: lib/config.sh, etapas/auto.sh, base_main.sh (antes: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: lib/config.sh, etapas/auto.sh, etapas/medir.sh (antes: lib/jo)
-  - evidencia: o modelo da M819 respondeu NEED: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de plataforma/convênção compartilhada por todos os escritores e leitores: hoje todo código fixa `~/snx-lab/iphone/runs` independente da plataforma, não há `$PLATAFORMA` definida em nenhum script, e trocar só lib/jogar.sh, lib/historico.sh e etapas/log-scan.sh dessincronizaria os outros leitores (etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh, base_main.sh) e quebraria os casos fixados do testa-pipeline (teoria-mac, fps-args).
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M819 depois
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:20
+  - mudanca: Modificar a função que executa a medição para, ao detectar a ausência de valores.txt, reiniciar a medição (com pequeno atraso) até um máximo de 2 retries; se ainda não houver valores, registrar falha e abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
+  - categoria: Script
+- **M1193**, aberta: Remover comentários dos arquivos fonte antes de enviá‑los ao planejador, reduzindo drasticamente o número de tokens do prompt.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:15
+  - mudanca: Antes de concatenar o conteúdo dos arquivos para o prompt, aplicar uma rotina que elimina comentários de linha (//…) e blocos (/* … */) usando expressões regulares, mantendo a formatação de código; isso diminui o tamanho do prompt sem perder a lógica necessária para o modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover comentários dos arquivos fonte antes de enviá‑los ao planejado
+  - categoria: Script
+- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+- **M1195**, aberta: Filtrar lugares propostos pelo planejador que já foram refutados em execuções anteriores antes de aceitar o plano ou de enviá‑lo ao revisor.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:14 | rodadas-switch2/2026-11-19_014645/relatorio.md:13
+  - mudanca: Adicionar, após a geração do plano, uma etapa que verifica cada lugar contra o histórico de falhas (arquivo fatos.txt ou base de dados de runs). Se o lugar aparecer como "refutado" em execuções passadas, removê‑lo do plano e solicitar ao planejador novos lugares, registrando a remoção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar lugares propostos pelo planejador que já foram refutados em ex
+  - categoria: Script
+- **M1196**, aberta: Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:14
+  - mudanca: Adicionar, em validate_step.py, uma verificação que confirme que o caminho do arquivo citado em cada lugar existe e está listado nos arquivos compilados (p.ex. usando build_names.py). Se algum lugar não atender, abortar a rodada com mensagem clara e solicitar novo plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
+  - categoria: Script
+- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
+  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
+  - categoria: Script
+- **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_014645 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_014645/relatorio.md:18
+  - mudanca: No script investigate.py (ou no wrapper etapas/investigar.sh) introduzir uma variável de tempo limite (ex.: INVESTIGATOR_TIMEOUT=120). Envolver a chamada ao modelo em um bloco que monitora o tempo; ao exceder o limite, encerrar o processo, escrever no relatório a linha PAROU com o motivo 'investigador timeout' e prosseguir para a lógica de abortar ou pular as próximas etapas. Isso impede esperas indefinidas quando o modelo ou a infraestrutura falham.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar timeout para a etapa de investigação; se o investigador nã
+  - categoria: Script
+- **M1199**, aberta: Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:13
+  - mudanca: Antes de montar a lista de arquivos para o prompt, coletar os caminhos em um conjunto (set) para eliminar duplicatas, e então gerar o prompt apenas com os arquivos únicos. Também registrar no log a contagem de arquivos únicos enviad​os.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
+  - categoria: Script
+- **M1200**, aberta: Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18 | rodadas-switch2/2026-11-19_060707/relatorio.md:16 | rodadas-switch2/2026-11-19_075317/relatorio.md:19
+  - mudanca: Adicionar lógica que, ao detectar falta de resposta do investigador, aguarde um curto intervalo (ex.: 10 s) e repita a chamada ao investigador uma vez. Se ainda não obtiver resposta, registre a parada como "investigador timeout" e abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar uma tentativa de re‑execução do investigador após timeout 
+  - categoria: Script
+- **M1201**, aberta: Se o investigador não responder, reutilizar os fatos medidos anteriormente (fatos.txt) para continuar a rodada ao invés de abortar imediatamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18
+  - mudanca: Após o timeout do investigador, carregar os fatos já coletados de "fatos.txt" e passá‑los como entrada para a próxima etapa (planejamento). Atualizar o relatório indicando que os fatos foram reaproveitados devido à falha do investigador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o investigador não responder, reutilizar os fatos medidos anteriorm
+  - categoria: Script
+- **M1202**, aberta: Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído na lista de arquivos compilados da base; descartar probes que apontam para arquivos fora da compilação para evitar tentativas inúteis.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_032055 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-19_032055/relatorio.md:20
+  - mudanca: Adicionar, em write_probe.py, uma verificação que consulta o arquivo de compilação (por exemplo, o log de build ou o comando 'git ls-files' filtrado por CMake) para confirmar se o caminho da probe está presente na lista de fontes a serem compiladas; se não estiver, registrar a probe como descartada e pular sua aplicação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar ou aplicar uma probe, verificar se o arquivo alvo está 
+  - categoria: Script
+- **M1203**, aberta: Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela não responder, pular a etapa e registrar a parada como ‘investigador indisponível’ ao invés de aguardar indefinidamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Adicionar uma chamada pré‑verificação (por exemplo, um request HEAD ou um ping) ao serviço de investigação; se falhar, definir um flag de indisponibilidade e abortar a etapa, gravando no relatório a causa ‘investigador indisponível’ com timestamp. Isso evita bloqueios longos quando o serviço está fora.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de chamar o investigador, fazer um health‑check rápido da api e,
+  - categoria: Script
+- **M1204**, aberta: Quando o planejador devolve um plano com “0 problemas na checagem” para uma falha classificada como IMAGE_WRONG, gerar um aviso de que o plano provavelmente não resolve o problema visual e abortar a rodada em vez de prosseguir para investigação e geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:14
+  - mudanca: Após analisar a saída do validador de plano, inserir uma verificação que, se a classe da falha (obtida da etapa de análise) for IMAGE_WRONG e o plano relatar “0 problemas na checagem”, o script registre no relatório uma mensagem de “plano não aplicável a falha visual” e encerre a rodada com status PAROU, evitando etapas inúteis.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o planejador devolve um plano com “N problemas na checagem” par
+  - categoria: Script
+- **M1205**, aberta: Registrar o timestamp exato de início e término de cada passo que termina em ‘PAROU’, inclusive o motivo, para melhorar a análise de onde a parada ocorreu.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Modificar a função que gera linhas de PAROU para incluir duas novas colunas: ‘parou_inicio’ e ‘parou_fim’, preenchidas com o horário atual ao iniciar e ao concluir a parada. Atualizar o gerador de relatório para imprimir esses campos, permitindo correlacionar paradas com atrasos de infraestrutura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
+  - categoria: Script
+- **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
+  - categoria: Script
+- **M1208**, aberta: Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:8
+  - mudanca: Alterar classify.py para, ao receber a classe UNCLASSIFIED, definir um flag de parada e encerrar a rodada antes das etapas 4‑7, registrando no relatório a razão da interrupção.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:tratar a classificação unclassified como término precoce da rodada, pu
+  - categoria: Script
+- **M1209**, aberta: Melhorar a mensagem de parada (PAROU) para incluir o nome da etapa e a causa exata, facilitando a depuração quando o fluxo é abortado por falta de novos valores ou falha de probe.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:21
+  - mudanca: Em parar.py, formatar a saída de parada adicionando o identificador da etapa (ex.: ‘4b’) e uma mensagem clara como ‘PAROU: 4b – nenhuma nova condição ou valor coletado; abortando a rodada’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar a mensagem de parada (parou) para incluir o nome da etapa e a
+  - categoria: Script
+- **M1210**, aberta: Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplicar, garantindo que o repositório volte ao estado limpo antes da próxima tentativa.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:19
+  - mudanca: Adicionar, em commit_patch.py, um passo que execute ‘git apply --check’ antes de aplicar o patch; se falhar, executar ‘git reset --hard’ (ou desfazer o index) para limpar alterações parciais e registrar a falha no relatório antes de prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reverter quaisquer alterações parciais quando um patch (ou probe) falh
+  - categoria: Script
+- **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_065641 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_065641/relatorio.md:22
+  - mudanca: Adicionar no fluxo de decidir.py, após a etapa 6b, uma verificação se a probe foi aplicada com sucesso; caso contrário registrar um motivo de parada (PAROU) indicando falha da probe e encerrar a rodada, pulando as chamadas subsequentes ao planejador e aos geradores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
+  - categoria: Script
+- **M1212**, aberta: Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:17
+  - mudanca: Adicionar validação que impede o avanço para etapa 5 (investigação) quando o plano revisto (4r) ainda possui problemas na checagem. Em vez disso, solicitar novo plano ou parar a rodada com mensagem clara sobre os problemas pendentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não iniciar a investigação quando o plano revisto ainda tem problemas 
+  - categoria: Script
+- **M1213**, aberta: Rejeitar planos que usam lugares já refutados pelo jogo sem apresentar novos fatos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:14
+  - mudanca: Adicionar validação que compara os lugares do plano com o histórico de lugares refutados. Se o plano incluir um lugar já refutado sem apresentar nova evidência (log line) que justifique reconsideração, rejeitar o plano e solicitar revisão com lugares diferentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
+  - categoria: Script
+- **M1180**, aberta: Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 2 de 2 da M1178)
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
   - origem: pipeline (linha NEED do modelo)
-  - chave: need:M819
   - prioridade: 9
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: o modelo apontou de novo um lugar que ja veio: lib/config.sh etapas/auto.sh etapas/medir.sh)
-  - decisao: Defina a variável $PLATAFORMA em lib/config.sh e ajuste todos os caminhos para usar ~/snx-lab/$PLATAFORMA/runs; custo moderado, risco de regressões nos testes existentes.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 88 caso(s) com diferenca (referencia))
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh (antes: etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh)
+  - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
+  - parte: 2 de 2, junto com M1179
+  - chave: need:M1177:parte2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisao antes: Criar a pasta ~/snx-lab/macos/runs e definir $PLATAFORMA=macos no config central, ajustando scripts para usar $RUNS; custo baixo, risco mínimo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Criar um link simbólico ~/snx-lab/macos/runs apontando para a pasta de runs da plataforma e definir $PLATAFORMA=macos no config; custo baixo, risco pequeno.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+- **M1206**, aberta: Ampliar o pipeline para que a M1180 possa ser feita: a definição da variável `$PLATAFORMA` (ou `$RUNS`) no centro (base_main.sh, lib/config.sh) e sua adoção em etapas/medir.sh — arquivos fora dos três pe
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1180)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1180 respondeu NEED: a definição da variável `$PLATAFORMA` (ou `$RUNS`) no centro (base_main.sh, lib/config.sh) e sua adoção em etapas/medir.sh — arquivos fora dos três permitidos (etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — para que os leitores do caminho de runs possam usar a pasta da plataforma (`~/snx-lab/$PLATAFORMA/runs`) em vez de `~/snx-lab/iphone/runs` fixo
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1180 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1180
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisao antes: Adicionar a definição de `$PLATAFORMA` em lib/config.sh e usar a variável em etapas/medir.sh, custo moderado e risco médio de regressão.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Criar um script wrapper que define $PLATAFORMA conforme a máquina e chama o pipeline, evitando alterações nos arquivos centrais; custo baixo, risco pequeno.
+- **M1214**, aberta: Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por deslocamento de linhas (ex.: "error: patch failed: src/nx/gpu/vk/surface.c:599"), tentar reaplicar com tolerância de contexto ("git apply -C1" ou "--recount"), e registrar no relatório a tentativa e o resultado antes de abortar.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_084821 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_084821/relatorio.md:21
+  - mudanca: Atualizar commit_patch.py para, ao receber um código de erro de "patch does not apply", invocar uma segunda tentativa usando "git apply -C1" ou "git apply --recount"; se a aplicação succeed, continuar o fluxo; se ainda falhar, gravar a saída completa da tentativa no relatório como causa da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
+  - categoria: Script
