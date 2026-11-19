@@ -3865,3 +3865,99 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1177
   - prioridade: 9
   - categoria: Script
+- **M1035**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 2 de 88 caso(s) com diferenca (referencia worker, antes: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo): o log e a linha do resumo de uma tentativa levam o ID que o --escolhe deu, mas a tentativa roda outra entrada
+  - data: 2026-11-14
+  - rodada: opcao 10, de 2026-11-13 22:21, linha 74 do resumo
+  - arquivo: melhorias-todas.sh:86-89
+  - evidencia: testes/melhorias/2026-11-14_075254-M675.log tem so a M1034 (linha 1 "decidir [1 de 1] M1034", linha 35 "aplica_melhoria: M1034: sem patch"). O resumo diz "74 M675 write_test.py gen_patch.py: aplica_melhoria: M1034: sem patch". A M675 so rodou na linha 75, as 08:05. Causa: o --escolhe deu a M675. Depois, a tentativa (sem --id) decidiu a M1034 de novo, que voltou para a fila como a mais antiga, e rodou a M1034
+  - mudanca: depois da tentativa, usar o $id que a linha 94-95 ja tira da ultima linha do log: renomear o $det para ...-$id.log e escrever $id (nao ${pega%% *}) no "diga" da linha 89. Ou passar --id ${pega%% *} para a tentativa
+  - categoria: Script
+  - origem: sessao Claude Code raleigh
+  - prioridade: 9
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
+  - decisao antes: Alterar o script para extrair $id da última linha do log e passar --id ao chamar a tentativa, garantindo a entrada correta; custo moderado, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo
+  - decisao: Modificar o script para usar `mv -n` ou verificar existência antes de renomear, criando nome único se necessário; custo baixo, risco mínimo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 88 caso(s) com diferenca (referencia worker))
+- **M1177**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia, antes: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia): Ampliar o pipeline para que a M819 possa ser feita: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de 
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M819)
+  - arquivo: lib/config.sh, etapas/auto.sh, base_main.sh (antes: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: lib/config.sh, etapas/auto.sh, etapas/medir.sh (antes: lib/jo)
+  - evidencia: o modelo da M819 respondeu NEED: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para escrever/ler) e uma variável de plataforma/convênção compartilhada por todos os escritores e leitores: hoje todo código fixa `~/snx-lab/iphone/runs` independente da plataforma, não há `$PLATAFORMA` definida em nenhum script, e trocar só lib/jogar.sh, lib/historico.sh e etapas/log-scan.sh dessincronizaria os outros leitores (etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh, base_main.sh) e quebraria os casos fixados do testa-pipeline (teoria-mac, fps-args).
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M819 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M819
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou de novo um lugar que ja veio: lib/config.sh etapas/auto.sh etapas/medir.sh)
+  - decisao antes: Defina a variável $PLATAFORMA em lib/config.sh e ajuste todos os caminhos para usar ~/snx-lab/$PLATAFORMA/runs; custo moderado, risco de regressões nos testes existentes.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Crie variável $RUN_DIR baseada em $PLATAFORMA em lib/config.sh e use‑a nos caminhos; inclua fallback para mac/iphone; custo baixo, risco pequeno de regressão.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+- **M1179**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia, antes: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia): Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 1 de 2 da M1178)
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
+  - origem: pipeline (linha NEED do modelo)
+  - prioridade: 9
+  - categoria: Script
+  - arquivo: lib/config.sh
+  - mudanca: Definir em lib/config.sh a variável compartilhada $PLATAFORMA (por TARGET/SNX_SW2) e dela derivar a pasta de runs $RUNS (~/snx-lab/macos/runs para o Mac), criando ~/snx-lab/macos quando não existe e preservando o comportamento atual do iPhone. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
+  - parte: 1 de 2, junto com M1180
+  - chave: need:M1177:parte1
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisao antes: Implementar no lib/config.sh a criação automática de ~/snx-lab/macos se ausente e definir $PLATAFORMA e $RUNS, risco baixo, custo de desenvolvimento ~2 dias.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Criar script init_runs.sh que cria ~/snx-lab/macos/runs e exporta $PLATAFORMA/$RUNS antes do pipeline, custo ~1 dia, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+- **M1180**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: The change in `lib/config.sh` sets `RUNS` to `$HOME/snx-lab/$PLATAFORMA/runs` (e.g., `~/snx-lab/macos/runs` for macOS), but the error message in `etapas/medir.sh` (around line 135 in the new file, corresponding to the `erro` call after checking `$depois`) still hardcodes the old path `~/snx, antes: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia): Ampliar o pipeline para que a M1177 possa ser feita: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma va (parte 2 de 2 da M1178)
+  - data: 2026-11-18
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1177)
+  - evidencia: o modelo da M1177 respondeu NEED: a pipeline deve ganhar a pasta de runs da plataforma como lugar para escrever/ler (`~/snx-lab/macos/runs`, hoje nem `~/snx-lab/macos` existe) e uma variável de plataforma compartilhada (`$PLATAFORMA`), definida no centro e adotada por todos os escritores e leitores do caminho de runs (base_main.sh, lib/config.sh, etapas/medir.sh, etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — fora dos três arquivos permitidos — para que uma tentativa posterior possa fazer a M819 sem dessincronizar os leitores e sem quebrar os casos fixados de testa-pipeline (teoria-mac, fps-args).
+  - origem: pipeline (linha NEED do modelo)
+  - prioridade: 9
+  - categoria: Script
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh (antes: etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh)
+  - mudanca: Adotar $RUNS nos leitores do caminho de runs (o pre-voo e a localização das rodadas em auto.sh, a base_run de pr.sh e as pastas de experimentos.sh), trocando o ~/snx-lab/iphone/runs fixo pela pasta da plataforma, sem mudar a semântica dos casos teoria-mac e fps-args. (a mudanca toda da M1178: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1177 depois)
+  - parte: 2 de 2, junto com M1179
+  - chave: need:M1177:parte2
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisao antes: Criar a pasta ~/snx-lab/macos/runs e definir $PLATAFORMA=macos no config central, ajustando scripts para usar $RUNS; custo baixo, risco mínimo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Criar um link simbólico ~/snx-lab/macos/runs apontando para a pasta de runs da plataforma e definir $PLATAFORMA=macos no config; custo baixo, risco pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: The change in `lib/config.sh` sets `RUNS` to `$HOME/snx-lab/$PLATAFORMA/runs` (e.g., `~/snx-lab/macos/runs` for macOS), but the error message in `etapas/medir.sh` (around line 135 in the new file, corresponding to the `erro` call after checking `$depois`) still hardcodes the old path `~/snx)
+- **M1206**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: The change in `lib/config.sh` defines `RUNS_DIR` based on `$PLATAFORMA` (defaulting to `iphone`), but the entry requires the variable to be defined in the center and adopted in `etapas/medir.sh`. The `etapas/medir.sh` script uses `${RUNS_DIR:-$HOME/snx-lab/iphone/runs}`, which means if `PLA, antes: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia): Ampliar o pipeline para que a M1180 possa ser feita: a definição da variável `$PLATAFORMA` (ou `$RUNS`) no centro (base_main.sh, lib/config.sh) e sua adoção em etapas/medir.sh — arquivos fora dos três pe
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1180)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1180 respondeu NEED: a definição da variável `$PLATAFORMA` (ou `$RUNS`) no centro (base_main.sh, lib/config.sh) e sua adoção em etapas/medir.sh — arquivos fora dos três permitidos (etapas/auto.sh, etapas/pr.sh, lib/experimentos.sh) — para que os leitores do caminho de runs possam usar a pasta da plataforma (`~/snx-lab/$PLATAFORMA/runs`) em vez de `~/snx-lab/iphone/runs` fixo
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1180 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1180
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisao antes: Adicionar a definição de `$PLATAFORMA` em lib/config.sh e usar a variável em etapas/medir.sh, custo moderado e risco médio de regressão.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 89 caso(s) com diferenca (referencia
+  - decisao: Criar um script wrapper que define $PLATAFORMA conforme a máquina e chama o pipeline, evitando alterações nos arquivos centrais; custo baixo, risco pequeno.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: The change in `lib/config.sh` defines `RUNS_DIR` based on `$PLATAFORMA` (defaulting to `iphone`), but the entry requires the variable to be defined in the center and adopted in `etapas/medir.sh`. The `etapas/medir.sh` script uses `${RUNS_DIR:-$HOME/snx-lab/iphone/runs}`, which means if `PLA)
+- **M1217**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the required files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the change cannot be made.): Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1206
+  - prioridade: 9
+  - categoria: Script

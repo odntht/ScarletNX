@@ -3862,16 +3862,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
   - categoria: Script
-- **M1217**, aberta: Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
-  - data: 2026-11-19
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
-  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
-  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1206
-  - prioridade: 9
-  - categoria: Script
 - **M1218**, aberta: Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
   - data: 2026-11-19
   - rodada: 2026-11-19_141254 (?)
@@ -3881,3 +3871,12 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o objetivo de imagem é concluído, encerrar a rodada em vez de a
   - categoria: Script
+- **M1219**, aberta: Antes de iniciar a etapa que lança o jogo no iPhone, verificar se já existe um processo do app em execução e, se houver, encerrá‑lo ou abortar com mensagem clara indicando que o app estava ativo antes da run.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_150906 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios-switch2/2026-11-19_150906/relatorio.md:3
+  - mudanca: Adicionar, no início de base_main.sh, um comando que use devicectl (ou ferramenta equivalente) para listar processos do aplicativo alvo; se encontrado, tentar matá‑lo com devicectl kill ou reiniciar o dispositivo. Caso o processo não possa ser encerrado, registrar PAROU com detalhamento "app já em execução" e abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a etapa que lança o jogo no iphone, verificar se já e
+  - categoria: iOS
