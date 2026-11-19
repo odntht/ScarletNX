@@ -843,19 +843,26 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                            tools=tools, cwd=cwd, settings=settings, dirs=dirs)
 
 
+QUEM = None   # the model that gave the last answer of chat()
+
+
 def chat(model, system, user, timeout=900):
     """The answer of a model with a prefix (claude/ or a provider of FREE, remoto()) to a system and a user text, for the
     analyst, the planner and the investigator (Fernando, 2026-10-30: each step offers every model). Their prompts have
     game log lines and disassembly: Claude Code (the tool of this project's own sessions) gets them, and an opencode
     model gets the text of sem_jogo(). Raises when the model gives no answer."""
+    global QUEM
+    QUEM = None
     if model.startswith("claude/") and SEM_CLAUDE:
-        text, _ = em_cascata("qwen3.8:27b", system, user, tem_texto, timeout=timeout)
+        # Claude off: the cascade answers, and QUEM names the model that did (2026-11-19: the plan said
+        # "claude/claude-sonnet-5-5" all night, and no Claude call ran)
+        text, QUEM = em_cascata("qwen3.8:27b", system, user, tem_texto, timeout=timeout)
     elif model.startswith("claude/"):
         # the named Claude model first, then the other one (plan part A, item 2), as gen_patch.py and write_test.py do
         _c = model[len("claude/"):]
-        text, _ = ask_claude(system + "\n\n" + user, [_c] + [m for m in CLAUDE if m != _c], timeout=timeout)
+        text, QUEM = ask_claude(system + "\n\n" + user, [_c] + [m for m in CLAUDE if m != _c], timeout=timeout)
     elif remoto(model):
-        text, _ = ask(sem_jogo(system + "\n\n" + user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else system + "\n\n" + user, [model], timeout=timeout)
+        text, QUEM = ask(sem_jogo(system + "\n\n" + user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else system + "\n\n" + user, [model], timeout=timeout)
     else:
         raise ValueError("oc.chat: no route for %s" % model)
     if not text:

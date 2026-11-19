@@ -963,7 +963,7 @@ for k, v in (("hypothesis", ""), ("evidence", []), ("places", []), ("steps", [])
 plan["places"] = [x for x in plan["places"] if isinstance(x, dict) and {"file", "first", "last"} <= x.keys()]
 for x in plan["places"]:
     x.setdefault("place", ""), x.setdefault("why", "")
-plan["model"] = model
+plan["model"] = getattr(oc, "QUEM", None) or model   # the model that answered, not the one that the menu named
 
 # the check (no model): each evidence must be text of the log, and each place must be inside a block that the
 # model received. A run on 2026-10-29 gave "P1".."P5" as evidence and put the whole plan inside "hypothesis"

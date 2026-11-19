@@ -153,6 +153,8 @@ print(' '.join(out[:4]))" "$RUN/plano.json" 2>/dev/null)
     # uma etapa de mais de 120 s vira um aviso
     local sub=${SUBETAPA_PLANO:-4}
     t4f=$(date +%s)
+    # o modelo que respondeu (plan.py grava em plano.json): com o Claude desligado, "claude/..." do menu vira a cascata
+    m=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("model") or sys.argv[2])' "$RUN/plano.json" "$m" 2>/dev/null || echo "$m")
     printf '%s: %s s antes do planejador (precisa_ollama, memoria_nos_fatos), %s s no plan.py com %s%s\n' \
         "$sub" $((t4p - t4)) $((t4f - t4p)) "$m" "$segunda" >> "$RUN/tempo-plano.txt"
     if [ $((t4f - t4)) -gt 120 ]; then
