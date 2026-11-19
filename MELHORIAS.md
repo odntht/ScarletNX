@@ -3992,3 +3992,39 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
   - decisao: Execute a sessão Claude Code manualmente, respondendo ao investigador quando solicitado, custo baixo e risco mínimo de falha automática.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+- **M1231**, aberta: O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por jogo e plataforma, fora da pasta da run, para a rodada seguinte encontrá-lo mesmo com uma pasta de run nova.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Gravar e ler o marcador em um caminho fixo por jogo e plataforma (por exemplo features/estado/imagem-<id>-<plataforma>) em vez de um arquivo oculto dentro de rodadas-switch2/, e checar esse caminho no início da rodada.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador de objetivo de imagem concluído deve ficar num arquivo de e
+  - categoria: SW2
+- **M1232**, aberta: O marcador do objetivo de imagem deve gravar o commit da base em que a imagem passou, e a rodada só deve pular o objetivo se a base atual for a mesma, porque uma base nova pode quebrar a imagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Incluir o hash da base e a data no conteúdo do marcador; ao encontrá-lo, comparar com o commit da rodada e, se for diferente, descartar o marcador e rodar de novo a verificação de imagem.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador do objetivo de imagem deve gravar o commit da base em que a
+  - categoria: Script
+- **M1233**, aberta: A linha PROXIMA que troca de objetivo deve citar o fps medido na base e a meta lida do arquivo fps-alvo do jogo, em vez de apenas dizer que a rodada seguinte parte para o fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Ao escrever a linha de transição para o objetivo de fps, ler a meta numérica do arquivo fps-alvo/<id>-<alvo>.txt e o fps da base desta rodada e imprimir os dois valores junto do aviso de mudança de objetivo.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a linha proxima que troca de objetivo deve citar o fps medido na base 
+  - categoria: Script
+- **M1234**, aberta: A conclusão do objetivo de imagem deve dizer quantas capturas foram comparadas e em que janela de tempo, para um '600 s sem diferir' não passar com uma ou duas capturas.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Fazer referencia.py devolver, além do veredito, o número de capturas comparadas, o intervalo de tempo coberto e o número de capturas casadas, e gravar esses números na linha do objetivo antes de marcá-lo como feito.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
+  - categoria: Script
