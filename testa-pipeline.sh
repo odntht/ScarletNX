@@ -1285,6 +1285,48 @@ rm -rf "$OUT/vg"; mkdir -p "$OUT/vg/desistidos"
 printf '%s\n' "fatal: rc 1 falha fatal svcBreak reason N at N" "aviso: rc 1 aviso gpu: shader op 12 is unsupported" \
     "desistido: rc 0 nada" "limpo: rc 0 nada" "sem log: rc 0 nada" > "$OUT/vigia.esperado"
 compara vigia "$OUT/vigia.txt" "$OUT/vigia.esperado" || falhas=$((falhas + 1))
+# a imagem no vigia (plano vigia-fps-imagem, parte A): capturas feitas a mao, a checagem em segundo plano e o problema
+# na chamada seguinte. A captura mais nova fica de fora, e sem SHOTS nao ha checagem
+casos=$((casos + 1))
+rm -rf "$OUT/vi"; mkdir -p "$OUT/vi/referencias/title-id-B"
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  L=$HERE HERE=$OUT/vi TARGET=macos SCAN_BIN=$OUT/vi/scan.sh
+  cp "$L/imagem.py" "$HERE/imagem.py"
+  printf '#!/bin/sh\necho %s\n' "'{\"outcome\": \"no failure logged\", \"title_id\": \"title-id-B\"}'" > "$SCAN_BIN"
+  chmod +x "$SCAN_BIN"; : > "$OUT/vi/j.log"
+  cenas() {   # cenas PASTA LETRAS: uma captura de 10x10 por letra (c conteudo, b preta), com 1 min de idade
+      mkdir -p "$1"; python3 -I - "$1" "$2" <<'PY'
+import os, sys, time
+for i, c in enumerate(sys.argv[2]):
+    p = os.path.join(sys.argv[1], "shot_%04d.ppm" % i)
+    px = b"".join(bytes((120, 60, 200) if c == "c" and j % 2 else (0, 0, 0)) for j in range(100))
+    open(p, "wb").write(b"P6\n10 10\n255\n" + px)
+    os.utime(p, (time.time() - 60, time.time() - 60))
+PY
+  }
+  caso() {    # caso NOME [SHOTS]: duas chamadas do vigia, com a espera da checagem em segundo plano entre elas
+      local d=$OUT/vi/run-$1 r n=0
+      vigia_jogo "$d" "$OUT/vi/j.log" ${2:+"$2"} > /dev/null
+      while [ -e "$d/vigia/imagem.rodando" ] && [ $n -lt 100 ]; do sleep 0.2; n=$((n + 1)); done
+      rm -f "$d/vigia/imagem-t"
+      r=$(vigia_jogo "$d" "$OUT/vi/j.log" ${2:+"$2"}); echo "$1: rc $? ${r:-nada}"
+  }
+  cenas "$OUT/vi/run-dez" c$(printf 'b%.0s' 1 2 3 4 5 6 7 8 9 10 11); caso dez "$OUT/vi/run-dez"
+  cenas "$OUT/vi/run-nove" c$(printf 'b%.0s' 1 2 3 4 5 6 7 8 9 10); caso nove "$OUT/vi/run-nove"
+  cenas "$OUT/vi/run-sem" c$(printf 'b%.0s' 1 2 3 4 5 6 7 8 9 10 11); caso sem
+  [ -e "$OUT/vi/run-sem/vigia/imagem-t" ] && echo "sem: checou a imagem"
+  # o video de referencia: um referencia.py falso que da "image differs"
+  printf '{}\n' > "$HERE/referencias/title-id-B/index.json"
+  cat > "$HERE/referencia.py" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[2])); d["outcome"] = "image differs"; d["failure"] = {"fatal": "image differs: 12 s"}
+json.dump(d, open(sys.argv[2], "w"))
+PY
+  cenas "$OUT/vi/run-ref" cccc; caso ref "$OUT/vi/run-ref"
+) > "$OUT/vigia-imagem.txt" 2>&1
+printf '%s\n' "dez: rc 1 imagem image wrong: 10 captures in a row almost all black (shot_0001.ppm to shot_0010.ppm, of 11), no failure in the log" \
+    "nove: rc 0 nada" "sem: rc 0 nada" "ref: rc 1 imagem image differs: 12 s" > "$OUT/vigia-imagem.esperado"
+compara vigia-imagem "$OUT/vigia-imagem.txt" "$OUT/vigia-imagem.esperado" || falhas=$((falhas + 1))
 # os 3 modos (plano modos-de-teste, 2026-11-18): o menu, o tempo da base e os argumentos do jogo no Mac em cada modo
 casos=$((casos + 1))
 rm -rf "$OUT/md"; mkdir -p "$OUT/md/tools/src/common/cpu/aarch64" "$OUT/md/rod"

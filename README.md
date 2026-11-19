@@ -43,7 +43,9 @@ The second menu has the steps:
 
 Option 0 and the menu of each target ask how to test first. All 3 modes run with no round limit, until Ctrl+Esc or Ctrl+C. Each accepted patch becomes the base of the next round.
 
-- **Ate o erro** (`SNX_MODO=erro`): the roteiro plays. Every 10 s, `vigia_jogo` (`lib/jogar.sh`) scans the log. At the first failure or warning that `objetivo()` keeps, it stops the game and writes `vigia.txt` in the run folder. The round fixes that problem or writes a MELHORIAS.md entry, and the next round plays again. The watcher reads only the log. The fps and the image goals come after the run, as before.
+- **Ate o erro** (`SNX_MODO=erro`): the roteiro plays. Every 10 s, `vigia_jogo` (`lib/jogar.sh`) scans the log. At the first failure or warning that `objetivo()` keeps, it stops the game and writes `vigia.txt` in the run folder. The round fixes that problem or writes a MELHORIAS.md entry, and the next round plays again. On the Mac and the iPhone, the watcher also checks the image. Every 30 s, `vigia_imagem` runs `imagem.py` (a white or black screen for 10 captures) and `referencia.py` (the reference video, when the game has one) in the background. A cache in the capture folder keeps the thumbnail and the OCR text of each capture, so each check reads only the new captures. The iPhone takes one capture each second in this mode. The simulator has no image check. The fps check comes after the run, as before.
+
+The goal order of a round is: failure, warning, image, then fps. A game draws faster when it draws wrong, so the fps goal waits until the image goal is done or given up (`.imagem-feita-<id>-<target>` in the round folder).
 - **Por X minutos** (`SNX_MODO=minutos`, `SNX_MINUTOS`): the base run takes X minutes on each target, and the rounds take its problems one at a time.
 - **Eu jogo** (`SNX_MODO=manual`): the script opens the game and you play. On the Mac, close the game window to end the run. On the iPhone and the Simulator, press Enter. The Mac records the input (`--input_record=9`), and the later runs of the pass replay it. The iPhone and the Simulator play the roteiro in the later runs.
 

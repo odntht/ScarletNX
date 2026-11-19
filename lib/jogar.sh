@@ -551,7 +551,7 @@ vigia_mac() {
             ps -o args= -p "$p" 2>/dev/null | grep -qF -- "--shot=$dir/shot" && pj=$p
         done
         [ -n "$pj" ] || continue   # o jogo ainda nao abriu, ou ja saiu: jogar_mac para este vigia
-        motivo=$(vigia_jogo "$dir" "$log") && continue
+        motivo=$(vigia_jogo "$dir" "$log" "$dir") && continue
         vigia_para "$motivo" "$dir"
         kill -TERM "$pj"
         for t in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$pj" 2>/dev/null || return 0; sleep 1; done
@@ -562,10 +562,11 @@ vigia_mac() {
 # vigia_para MOTIVO DIR: o motivo do vigia em DIR/vigia.txt, a pasta da execucao. A etapa 2 le o arquivo pela pasta de
 # fonte.txt, e nao toma uma parada do vigia por morte ou travamento
 vigia_para() { printf '%s\n' "$1" > "$2/vigia.txt"; info "O vigia parou o jogo: $1"; }
-# vigia_jogo RUNDIR LOG: o vigia do modo "Ate o erro" (Fernando, 2026-11-18). Le o log de uma execucao que ainda roda.
-# Uma falha, ou um aviso que o objetivo pegaria: imprime "falha <assinatura>" ou "aviso <texto>" e sai com 1. Nada: sai
-# com 0. O mesmo resumo da etapa 2 e o mesmo alvo_aviso: o objetivo da rodada e o problema que parou o jogo. So o log:
-# o fps e a imagem ficam para depois da execucao (as runs de fps rodam sem o teto de 15 fps, plano modos-de-teste)
+# vigia_jogo RUNDIR LOG [SHOTS]: o vigia do modo "Ate o erro" (Fernando, 2026-11-18). Le o log de uma execucao que ainda
+# roda. Uma falha, ou um aviso que o objetivo pegaria: imprime "falha <assinatura>" ou "aviso <texto>" e sai com 1. Nada:
+# sai com 0. O mesmo resumo da etapa 2 e o mesmo alvo_aviso: o objetivo da rodada e o problema que parou o jogo. Com
+# SHOTS (as capturas: o Mac e o iPhone, nao o simulador), tambem a imagem (plano vigia-fps-imagem, parte A): a cada 30 s
+# vigia_imagem roda em segundo plano, e uma linha dele em vigia/imagem.txt e o problema "imagem <texto>"
 vigia_jogo() {
     local v=$1/vigia id o
     mkdir -p "$v" && cp "$2" "$v/jogo.log" 2>/dev/null || return 0
@@ -575,7 +576,30 @@ vigia_jogo() {
     id=$(grep -m1 -aoE '0[14][0-9A-F]{11}000' "$v/jogo.log" | head -1)
     o=$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$v/scan.json")
     [ -n "$o" ] && { printf 'aviso %s\n' "$o"; return 1; }
+    [ -n "${3:-}" ] || return 0
+    [ -s "$v/imagem.txt" ] && { cat "$v/imagem.txt"; return 1; }
+    # uma checagem por vez, 30 s depois do fim da ultima. A saida vai para /dev/null: o $(...) de quem chama nao espera
+    if [ ! -e "$v/imagem.rodando" ] && [ $(( $(date +%s) - $(cat "$v/imagem-t" 2>/dev/null || echo 0) )) -ge 30 ]; then
+        : > "$v/imagem.rodando"
+        ( vigia_imagem "$1" "$3"; rm -f "$v/imagem.rodando" ) > /dev/null 2>&1 &
+    fi
     return 0
+}
+# vigia_imagem RUNDIR SHOTS: a checagem da imagem do vigia, sobre uma copia do resumo (vigia/imagem-scan.json): imagem.py
+# (a tela branca ou preta) e, com o video de referencia do jogo, referencia.py (o cache dele deixa a chamada em segundos).
+# --estaveis deixa de fora a captura mais nova e as de menos de 2 s, que o jogo ainda pode escrever. Um "image wrong" ou
+# "image differs" vai para vigia/imagem.txt. vigia/imagem-t tem a hora do fim
+vigia_imagem() {
+    local v=$1/vigia s=$2 tid o
+    cp "$v/scan.json" "$v/imagem-scan.json" 2>/dev/null || return 0
+    python3 -I "$HERE/imagem.py" "$v/imagem-scan.json" "$s" --estaveis > /dev/null 2>&1 || :
+    tid=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$v/imagem-scan.json" 2>/dev/null)
+    if [ -n "$tid" ] && [ -s "$HERE/referencias/$tid/index.json" ]; then
+        python3 -I "$HERE/referencia.py" compara "$v/imagem-scan.json" "$s" "$HERE/referencias/$tid" --estaveis > /dev/null 2>&1 || :
+    fi
+    o=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["failure"]["fatal"] if d.get("outcome") in ("image wrong", "image differs") else "")' "$v/imagem-scan.json" 2>/dev/null)
+    [ -n "$o" ] && printf 'imagem %s\n' "$o" > "$v/imagem.txt"
+    date +%s > "$v/imagem-t"
 }
 # o fps medio do log (linhas "perf:" do --stats), ou vazio
 fps_do() { grep -aoE 'perf: [0-9.]+' "$1" 2>/dev/null | awk '{s+=$2; n++} END{if(n) printf "%.1f", s/n}'; }
@@ -1047,6 +1071,8 @@ jogar_com_toques() {
         slog_pid=$!
     fi
     local passo=${SNX_IOS_SHOT_S:-10} t_le manual="" rc motivo
+    # o modo "Ate o erro": um print por segundo, para o vigia da imagem (10 capturas seguidas sao 10 s, como no Mac)
+    [ "${SNX_BASE_MODO:-}" = erro ] && passo=1
     # o modo "Eu jogo": sem tempo e sem a checagem do log parado, ate o Enter da pessoa (ou um crash)
     if [ "${SNX_BASE_MODO:-}" = manual ] && { : < /dev/tty; } 2>/dev/null; then
         manual=1
@@ -1072,7 +1098,7 @@ jogar_com_toques() {
         phone_get "$glog" "$dir/game.log" || continue
         if grep -a -q "FATAL\|Crash (signal" "$dir/game.log"; then fim=crash; break; fi
         # o modo "Ate o erro": o vigia le o log copiado, e o primeiro problema acaba a run e fecha o app
-        if [ "${SNX_BASE_MODO:-}" = erro ] && ! motivo=$(vigia_jogo "$dir" "$dir/game.log"); then
+        if [ "${SNX_BASE_MODO:-}" = erro ] && ! motivo=$(vigia_jogo "$dir" "$dir/game.log" "$dir/shots"); then
             vigia_para "$motivo" "$dir"; para_apps_ios || :; fim=vigia; break
         fi
         [ -n "$manual" ] && continue

@@ -3,7 +3,7 @@
 # video of the Switch 2 game, in place of a guess from a screenshot).
 #   referencia.py prepara VIDEO DIR   one frame each second, as a 64x36 RGB thumbnail, into DIR/frames.raw and
 #                                     DIR/index.json (one ffmpeg call). DIR stays out of git: frames of a game.
-#   referencia.py compara SCAN_JSON SHOT_DIR DIR [OUT_PNG]
+#   referencia.py compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] [--estaveis]
 #                                     each capture of the run (NAME_NNNN.ppm) against the video, in order: the frame
 #                                     of the video with the most alike shape (gray, less its mean, over its spread, so
 #                                     that a wrong exposure still finds its scene), not before the frame of the capture
@@ -27,7 +27,7 @@
 #   the end of the reference, is "scene not found", not a difference. The failure lists each scene of BAD bad captures
 #   in a row, not only the longest.
 #   referencia.py --self-test
-import difflib, json, math, os, re, shutil, subprocess, sys, tempfile
+import bisect, difflib, json, math, os, re, shutil, subprocess, sys, tempfile, time
 
 W, H = 64, 36
 WINDOW = 180   # frames of the video (s) that a capture can move on: the game is slower or faster than the video
@@ -167,11 +167,22 @@ def prepara(video, d):
     print("referencia: %d frames (1 por segundo) em %s, %d com texto" % (n, d, sum(1 for x in lines if x)))
 
 
-def align(caps, ref):
-    """-> one (capture index, frame index or None, correlation, gray of the capture, gray of the frame) per capture."""
-    rs = [shape(f) for f in ref]
+def align(caps, ref, rs=None, prefix=()):
+    """-> one (capture index, frame index or None, correlation, gray of the capture, gray of the frame) per capture.
+    rs: the shapes of ref, when the caller has them. prefix: the (frame index or None, correlation) of the first captures
+    from an earlier call on the same captures. The search goes in order and only forward, so the result of a capture
+    depends only on the captures before it: the prefix stays valid when new captures come after it (the cache)."""
+    rs = rs if rs is not None else [shape(f) for f in ref]
     out, at = [], 0
-    for ci, c in enumerate(caps):
+    for ci, (bk, best) in enumerate(prefix):
+        mc = shape(caps[ci])[1]
+        if bk is not None:
+            at = bk
+            out.append((ci, bk, best, mc, rs[bk][1]))
+        else:
+            out.append((ci, None, best, mc, None))
+    for ci in range(len(prefix), len(caps)):
+        c = caps[ci]
         sc, mc, _ = shape(c)
         best, bk = -2.0, None
         for k in range(at, min(len(ref), at + WINDOW)):
@@ -197,12 +208,16 @@ def alike(x, y):
     return max(whole, difflib.SequenceMatcher(None, x[:n], y[:n]).ratio()) if n >= 6 else whole
 
 
-def anchors(caps_text, ref_text, shape_matches):
+def anchors(caps_text, ref_text, shape_matches, state=None):
     """The pairs (capture, second of the video) that sync the run: a dialog line of a capture and the second of the
     video with the most alike line, after the anchor before (the text comes first). Then the shape matches that keep the
-    order. -> a sorted list of (capture, second, how: "texto: ..." or "forma")."""
-    out, at = [], 0
-    for ci, txt in enumerate(caps_text):
+    order. -> a sorted list of (capture, second, how: "texto: ..." or "forma").
+    state (the cache of compara): [n, text anchors, at] of the first n captures goes in, and the same of all comes out.
+    The text anchors of a capture depend only on the captures before it, so a new call starts at capture n."""
+    n0, out, at = state[:3] if state and state[0] <= len(caps_text) else (0, [], 0)
+    out = [tuple(a) for a in out]
+    for ci in range(n0, len(caps_text)):
+        txt = caps_text[ci]
         if len(txt) < 6:
             continue
         best, bk = 0.0, None
@@ -214,19 +229,20 @@ def anchors(caps_text, ref_text, shape_matches):
         if bk is not None and best >= TEXT:
             out.append((ci, bk, "texto: " + txt[:60]))
             at = bk
+    if state is not None:
+        state[:] = [len(caps_text), list(out), at]
     for ci, k, _, _, _ in shape_matches:
-        if k is None or any(a[0] == ci for a in out):
+        i = bisect.bisect_left(out, ci, key=lambda a: a[0])   # out stays sorted by capture
+        if k is None or (i < len(out) and out[i][0] == ci):
             continue
-        before = [a for a in out if a[0] < ci]
-        after = [a for a in out if a[0] > ci]
+        before, after = out[i - 1:i], out[i:i + 1]
         # a shape match far ahead of the anchor before is a scene that looks alike, not the run catching up: on
         # 2026-11-12 capture 209 matched the video at 373 s, 28 captures after the anchor at 77 s, and the line between
         # them put capture 191 at 182 s (M880). The game at 15 fps shows about 0.5 s of video a capture
         if before and k - before[-1][1] > MAX_PACE * (ci - before[-1][0]) + 10:
             continue
         if (not before or before[-1][1] <= k) and (not after or k <= after[0][1]):
-            out.append((ci, k, "forma"))
-            out.sort()
+            out.insert(i, (ci, k, "forma"))
     return out
 
 
@@ -234,8 +250,8 @@ def expected(anc, ci, pace):
     """The second of the video that capture ci should show: between two anchors, the line between them."""
     if not anc:
         return None
-    before = [a for a in anc if a[0] <= ci]
-    after = [a for a in anc if a[0] >= ci]
+    i, j = bisect.bisect_right(anc, ci, key=lambda a: a[0]), bisect.bisect_left(anc, ci, key=lambda a: a[0])
+    before, after = anc[i - 1:i], anc[j:j + 1]   # anc is sorted by capture: the last at or before ci, the first at or after
     if before and after:
         a, b = before[-1], after[0]
         return a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (ci - a[0]) / (b[0] - a[0])
@@ -273,41 +289,116 @@ def caps_text_paths(paths):
 CAP = re.compile(r"^(?:.*_(\d+)\.ppm|(?:.*-)?(\d+)s\.(?:png|jpg))$")
 
 
-def captures(shot_dir):
-    """-> the captures of the run in order, as (number, name, path of a PPM), and the seconds between two of them (None
-    when the names do not give seconds). A .png or .jpg goes to a PPM in a temporary folder through ffmpeg."""
-    named, conv = [], None
+def captures(shot_dir, estaveis=False):
+    """-> the captures of the run in order, as (number, name, path of the file), and the seconds between two of them
+    (None when the names do not give seconds). estaveis (the watcher, while the game runs): without the newest capture
+    and the ones younger than 2 s, which the game can still write."""
+    named = []
     for f in os.listdir(shot_dir):
         m = CAP.match(f)
-        if not m:
-            continue
-        path = os.path.join(shot_dir, f)
-        if m.group(1) is None:
-            if conv is None:
-                conv = tempfile.mkdtemp(prefix="snx-ref-ppm-")
-            out = os.path.join(conv, f.rsplit(".", 1)[0] + ".ppm")
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, out], capture_output=True)
-            path = out
-        named.append((int(m.group(1) or m.group(2)), f, path))
+        if m:
+            named.append((int(m.group(1) or m.group(2)), f, os.path.join(shot_dir, f)))
     named.sort()
+    if estaveis and named:
+        agora = time.time()
+        named = [c for c in named[:-1] if agora - os.path.getmtime(c[2]) >= 2]
     secs = [n for n, f, _ in named if not f.endswith(".ppm")]
     steps = sorted(b - a for a, b in zip(secs, secs[1:]) if b > a)
     return named, (steps[len(steps) // 2] if steps else None)
 
 
-def compara(scan_path, shot_dir, d, png=None):
+# The cache of compara (plan vigia-fps-imagem, 2026-11-18): the watcher of mode "Ate o erro" runs compara every 30 s on
+# the captures so far. 202 captures took 31 s, 80% of it the OCR and 11% the alignment. SHOT_DIR/.referencia-cache.json
+# keeps, for each capture file (by name, size and mtime), its thumbnail and its OCR line, and the alignment of the
+# captures in order. A new version (W, H, the mtime of bin/ocr) empties it
+CACHE = ".referencia-cache.json"
+
+
+def cache_versao():
+    return [2, W, H, int(os.path.getmtime(OCR)) if os.path.exists(OCR) else 0]
+
+
+def cache_le(shot_dir):
+    try:
+        c = json.load(open(os.path.join(shot_dir, CACHE)))
+        if c.get("v") == cache_versao():
+            return c
+    except (OSError, ValueError):
+        pass
+    return {"v": cache_versao(), "caps": {}, "al": {}}
+
+
+def cache_grava(shot_dir, c):
+    """A new file and a rename: a watcher and etapa 2 can read it at the same time."""
+    tmp = os.path.join(shot_dir, CACHE + ".%d" % os.getpid())
+    try:
+        json.dump(c, open(tmp, "w"))
+        os.replace(tmp, os.path.join(shot_dir, CACHE))
+    except OSError:
+        pass
+
+
+def chave(path):
+    st = os.stat(path)
+    return [st.st_size, st.st_mtime_ns]
+
+
+def thumb_de(path, conv):
+    """The thumbnail of a capture file. A .png or .jpg goes to a PPM in the folder conv first (ffmpeg). None for a file
+    that is not an image yet (the game still writes it)."""
+    if not path.endswith(".ppm"):
+        out = os.path.join(conv, os.path.basename(path).rsplit(".", 1)[0] + ".ppm")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, out], capture_output=True)
+        path = out
+    try:
+        return thumb_ppm(path)
+    except (OSError, IndexError):
+        return None
+
+
+def compara(scan_path, shot_dir, d, png=None, estaveis=False):
     global MAX_PACE
-    found, interval = captures(shot_dir)
+    found, interval = captures(shot_dir, estaveis)
     if interval:
         MAX_PACE = 3 * interval
-    named = [(n, f, p) for n, f, p in found if thumb_ppm(p)]
-    caps = [thumb_ppm(p) for _, _, p in named]
+    cache, conv = cache_le(shot_dir), tempfile.mkdtemp(prefix="snx-ref-ppm-")
+    named, caps, keys, novo = [], [], [], False
+    for n, f, p in found:
+        k, e = chave(p), cache["caps"].get(f)
+        if e and e.get("k") == k:
+            b = bytes.fromhex(e["t"])   # hex: json reads and writes a string much faster than a list of 3000 numbers
+            t = [tuple(b[i:i + 3]) for i in range(0, len(b), 3)]
+        else:
+            t = thumb_de(p, conv)
+            if t is None:   # not cached: the next call reads the file again
+                continue
+            cache["caps"][f] = e = {"k": k, "t": bytes(v for px in t for v in px).hex()}
+            novo = True
+        named.append((n, f, p)); caps.append(t); keys.append([f] + k)
+    shutil.rmtree(conv, ignore_errors=True)
     idx, ref = load_ref(d)
-    res = align(caps, ref)
+    rs = [shape(f) for f in ref]
+    al = cache["al"] if cache["al"].get("ref") == os.path.abspath(d) else {}
+    pre = 0
+    while pre < min(len(keys), len(al.get("keys", []))) and al["keys"][pre] == keys[pre]:
+        pre += 1
+    res = align(caps, ref, rs, [tuple(x) for x in al.get("res", [])[:pre]])
+    novo = novo or pre != len(keys) or len(al.get("keys", [])) != len(keys)
+    st = al.get("anc") if al.get("anc") and al["anc"][0] <= pre else None
     tp = os.path.join(d, "texto.json")
     ref_text = json.load(open(tp)) if os.path.exists(tp) else []
-    ctext = caps_text_paths([p for _, _, p in named]) if ref_text else [""] * len(caps)
-    anc = anchors(ctext, ref_text, res)
+    ctext = [""] * len(caps)
+    if ref_text and os.path.exists(OCR):
+        falta = [i for i, (_, f, _) in enumerate(named) if "o" not in cache["caps"][f]]
+        for i, t in zip(falta, caps_text_paths([named[i][2] for i in falta])):
+            cache["caps"][named[i][1]]["o"] = t
+            novo = True
+        ctext = [cache["caps"][f]["o"] for _, f, _ in named]
+    st = list(st) if st else None
+    anc = anchors(ctext, ref_text, res, st if st is not None else (st := []))
+    if novo:
+        cache["al"] = {"ref": os.path.abspath(d), "keys": keys, "res": [[r[1], r[2]] for r in res], "anc": st}
+        cache_grava(shot_dir, cache)
     matched = [r for r in res if r[1] is not None]
     if len(anc) >= 2 and anc[-1][0] > anc[0][0]:
         pace = max(0.2, (anc[-1][1] - anc[0][1]) / (anc[-1][0] - anc[0][0]))
@@ -316,7 +407,6 @@ def compara(scan_path, shot_dir, d, png=None):
     # each capture from the first anchor on against the frame of the video that it should show (the anchors and the line
     # between them), the best of 2 s around it: a capture with no shape where the video has one, a shape that does not
     # match, or a brightness more than LUMA off is bad
-    rs = [shape(f) for f in ref]
     first = anc[0][0] if anc else None
     bad, near, gaps = [False] * len(caps), [None] * len(caps), []
     last = None   # the video frame of the last good capture
@@ -473,6 +563,8 @@ if __name__ == "__main__":
     elif a[:1] == ["prepara"]:
         prepara(a[1], a[2])
     elif a[:1] == ["compara"]:
-        compara(a[1], a[2], a[3], a[4] if len(a) > 4 else None)
+        est = "--estaveis" in a   # the watcher: without the captures that the game can still write
+        a = [x for x in a if x != "--estaveis"]
+        compara(a[1], a[2], a[3], a[4] if len(a) > 4 else None, est)
     else:
         sys.exit("uso: referencia.py prepara VIDEO DIR | compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] | --self-test")

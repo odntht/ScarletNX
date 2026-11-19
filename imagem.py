@@ -11,7 +11,7 @@
 # over a white 3D scene) and polled hid and audio each frame with no file read, so travamento.py said "loading stuck"
 # for 22 rounds and this never ran. A load screen has content (the old ones gave no run here), a white scene has none.
 # imagem.py --self-test checks it on small images.
-import json, os, re, sys, tempfile
+import json, os, re, subprocess, sys, tempfile, time
 
 WHITE, BLACK, SHARE, RUN = 235, 20, 0.80, 10
 SAMPLES = 20000   # pixels read of each capture
@@ -64,9 +64,28 @@ def grid(path, n=4):
     return "/".join(rows)
 
 
-def shots(d):
-    named = [(int(m.group(1)), f) for f in os.listdir(d) if (m := re.match(r".*_(\d+)\.ppm$", f))]
-    return [os.path.join(d, f) for _, f in sorted(named)]
+def shots(d, estaveis=False):
+    """The captures of d in order: NAME_NNNN.ppm (the Mac), or NNN-Ts.png and .jpg (the iPhone). A png or jpg goes to a
+    PPM in d/.ppm/ one time (ffmpeg), when no PPM newer than it is there. With estaveis (the live check of the watcher),
+    the newest capture and each capture younger than 2 s stay out: the game can still write them."""
+    named = sorted((int(m.group(1) or m.group(2)), f) for f in os.listdir(d)
+                   if (m := re.match(r"^(?:.*_(\d+)\.ppm|(\d+)-\d+s\.(?:png|jpg))$", f)))
+    paths = [os.path.join(d, f) for _, f in named]
+    if estaveis and paths:
+        now = time.time()
+        paths = [p for p in paths[:-1] if now - os.path.getmtime(p) >= 2]
+    out = []
+    for p in paths:
+        if p.endswith(".ppm"):
+            out.append(p)
+            continue
+        ppm = os.path.join(d, ".ppm", os.path.splitext(os.path.basename(p))[0] + ".ppm")
+        if not os.path.exists(ppm) or os.path.getmtime(ppm) < os.path.getmtime(p):
+            os.makedirs(os.path.dirname(ppm), exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, ppm], capture_output=True)
+        if os.path.exists(ppm):
+            out.append(ppm)
+    return out
 
 
 def find(paths):
@@ -89,11 +108,11 @@ def find(paths):
     return None
 
 
-def main(scan_path, shot_dir):
+def main(scan_path, shot_dir, estaveis=False):
     d = json.load(open(scan_path))
     if d.get("outcome") not in ("no failure logged", "loading stuck") or not os.path.isdir(shot_dir):   # 2026-11-11: white beats a poll
         return
-    paths = shots(shot_dir)
+    paths = shots(shot_dir, estaveis)
     r = find(paths)
     if not r:
         return
@@ -134,6 +153,14 @@ def self_test():
     assert scene("cc" + "w" * 10, "loading stuck")["outcome"] == "image wrong", "white beats loading stuck"
     assert scene("cc" + "w" * 10, "hang")["outcome"] == "hang", "a hang stays"
     assert white["image"]["grid"] == "wwww/wwww/wwww/wwww", white["image"]
+    ppm("shot_0099.ppm", (250, 250, 250))       # a png gives the same kind as its PPM
+    t2 = tempfile.mkdtemp(prefix="snx-imagem-png-")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(t, "shot_0099.ppm"),
+                    os.path.join(t2, "001-10s.png")], check=True)
+    t = t2
+    conv = shots(t)
+    assert len(conv) == 1 and conv[0].endswith(".ppm/001-10s.ppm") and kind(conv[0]) == "white", conv
+    assert shots(t, estaveis=True) == [], "the newest capture stays out"
     print("imagem self-test: boot preto: %s, branco: %s, fade curto: %s" % (
         boot["outcome"], white.get("signature"), short["outcome"]))
 
@@ -142,4 +169,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--self-test"]:
         self_test()
     else:
-        main(sys.argv[1], sys.argv[2])
+        a = [x for x in sys.argv[1:] if x != "--estaveis"]
+        main(a[0], a[1], "--estaveis" in sys.argv)
