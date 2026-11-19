@@ -43,6 +43,9 @@ MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the a
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
 JUMP = 0.9     # the likeness of a text anchor that jumps ahead of the pace (MAX_PACE)
+IGUAIS_MIN = 95   # % of the judged captures that must match the video (Fernando, 2026-11-19: 24 game-B runs gave 98.8 to
+                  # 100 for a right image, and 63.6 to 91.7 for a wrong one)
+JULGADAS_MIN = 30 # judged captures, at least, for the % to count
 JUIZ_MAX = 20  # pairs of the image judge, at most (9 s a pair with gemma4:31b)
 JUIZ_BUCKET = 10   # s of video for each pair, at most one
 JUIZ_PROMPT = ("This image has two halves. The LEFT half comes from an emulator. The RIGHT half is the same moment of "
@@ -592,10 +595,13 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     scenes = [r for r in runs if r[1] - r[0] >= BAD]
     best_run = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, 0)
     gap = sum(gaps) / len(gaps) if gaps else 0.0
+    julgadas = sum(1 for x in near if x is not None)
+    iguais_pct = round(100.0 * (julgadas - sum(bad)) / max(1, julgadas), 1)
     facts = {"capturas": len(caps), "casadas": len(matched), "brilho_medio_diferenca": round(gap, 1),
              "ultimo_tempo_casado_s": matched[-1][1] if matched else None, "segundos_de_video_por_captura": round(pace, 2),
              "ancoras": [{"captura": named[c][1], "video_s": k, "por": how} for c, k, how in anc[:12]],
              "nao_encontradas": sum(lost),
+             "julgadas": julgadas, "diferentes": sum(bad), "iguais_pct": iguais_pct,
              "cenas": [{"de": named[x][1], "ate": named[y - 1][1], "capturas": y - x,
                         "video_s": round(expected(anc, min(y - 1, x + 3), pace) or 0.0, 1),
                         "ancoras_perto": sum(1 for _, k2, _ in anc
@@ -623,6 +629,22 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
         video = idx.get("video")
         if png and video and os.path.exists(video):
             side_by_side(named[i][2], video, t, png)
+            d_scan["referencia"]["lado_a_lado"] = png
+        print(d_scan["failure"]["fatal"])
+    elif julgadas >= JULGADAS_MIN and iguais_pct < IGUAIS_MIN and d_scan.get("outcome") == "no failure logged":
+        # the bad captures do not come BAD in a row, but too many of them differ (2026-11-19: a dark scene was 64% equal)
+        first_bad = next(i for i in range(len(caps)) if bad[i])
+        t = expected(anc, first_bad, pace) or 0.0
+        what = ("%.1f%% das %d capturas comparadas iguais ao video, e o minimo e %d%% (%d diferentes, a primeira %s, que "
+                "deveria mostrar o video em %d:%02d)" % (iguais_pct, julgadas, IGUAIS_MIN, sum(bad), named[first_bad][1],
+                                                        int(t) // 60, int(t) % 60))
+        d_scan["outcome"] = "image differs"
+        d_scan["failure"] = {"kind": "image", "frames": [], "fatal": "image differs from the reference: " + what}
+        d_scan["signature"] = "image differs from the reference video"
+        d_scan["referencia"].update({"captura_comparada": named[first_bad][1], "tempo_esperado_s": round(t, 1)})
+        video = idx.get("video")
+        if png and video and os.path.exists(video):
+            side_by_side(named[first_bad][2], video, t, png)
             d_scan["referencia"]["lado_a_lado"] = png
         print(d_scan["failure"]["fatal"])
     # the image judge (--juiz, the image goal and its patch runs): a character or an object that the game draws wrong is
@@ -777,8 +799,23 @@ def self_test():
         del os.environ["SNX_JUIZ_CMD"]
     else:
         os.environ["SNX_JUIZ_CMD"] = old_cmd
-    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s, png e cenas: %s, juiz: %s" % (
-        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt, png, jz))
+    # the % rule (IGUAIS_MIN, 2026-11-19): 40 captures that follow the video, and 8 of them white, never 10 in a row
+    for f in os.listdir(shots):
+        os.remove(os.path.join(shots, f))
+    for i in range(40):
+        ppm(i, [(252, 252, 252)] * (W * H) if i % 5 == 4 else ref[i // 2])
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, shots, t)
+    r8 = json.load(open(s))
+    pct = (r8["outcome"] == "image differs" and "capturas comparadas iguais" in r8["failure"]["fatal"]
+           and r8["referencia"]["iguais_pct"] < IGUAIS_MIN and r8["referencia"]["julgadas"] >= JULGADAS_MIN)
+    for i in range(40):
+        ppm(i, ref[i // 2])
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, shots, t)
+    pct = pct and json.load(open(s))["outcome"] == "no failure logged"
+    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s, png e cenas: %s, juiz: %s, porcentagem: %s" % (
+        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt, png, jz, pct))
 
 
 if __name__ == "__main__":

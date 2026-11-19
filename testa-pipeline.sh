@@ -676,7 +676,7 @@ compara imagem "$OUT/imagem.txt" "$OUT/imagem.esperado" || falhas=$((falhas + 1)
 # acha a cena com a exposicao errada, e mede o brilho a parte
 casos=$((casos + 1))
 python3 -I "$HERE/referencia.py" --self-test 2>&1 | tail -1 > "$OUT/referencia.txt"
-printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True, texto: True, png e cenas: True, juiz: True" > "$OUT/referencia.esperado"
+printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True, texto: True, png e cenas: True, juiz: True, porcentagem: True" > "$OUT/referencia.esperado"
 compara referencia "$OUT/referencia.txt" "$OUT/referencia.esperado" || falhas=$((falhas + 1))
 # 2026-11-19: a passada da noite roda o /usr/bin/python3 (3.9), e o bisect com key= (3.10) quebrou o vigia a noite toda.
 # O self-test roda tambem nele

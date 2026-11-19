@@ -56,7 +56,10 @@ def bad_range(s):
     j = (s.get("referencia") or {}).get("juiz") or {}
     if j.get("rodou") and "image judge" in ((s.get("failure") or {}).get("fatal") or ""):
         return j.get("sim")   # the YES pairs of the image judge (referencia.py --juiz)
-    return max((c.get("capturas") or 0 for c in (s.get("referencia") or {}).get("cenas") or []), default=None)
+    ref = s.get("referencia") or {}
+    if "capturas comparadas iguais" in ((s.get("failure") or {}).get("fatal") or ""):
+        return ref.get("diferentes")   # the % rule (IGUAIS_MIN): the bad captures of the whole run
+    return max((c.get("capturas") or 0 for c in ref.get("cenas") or []), default=None)
 
 
 img = a.get("outcome") in IMG and b.get("outcome") in IMG
