@@ -3,7 +3,7 @@
 # video of the Switch 2 game, in place of a guess from a screenshot).
 #   referencia.py prepara VIDEO DIR   one frame each second, as a 64x36 RGB thumbnail, into DIR/frames.raw and
 #                                     DIR/index.json (one ffmpeg call). DIR stays out of git: frames of a game.
-#   referencia.py compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] [--estaveis]
+#   referencia.py compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] [--estaveis] [--juiz]
 #                                     each capture of the run (NAME_NNNN.ppm) against the video, in order: the frame
 #                                     of the video with the most alike shape (gray, less its mean, over its spread, so
 #                                     that a wrong exposure still finds its scene), not before the frame of the capture
@@ -26,8 +26,12 @@
 #   at least ALIGN anchors within NEAR s of video of the second the capture should show. A capture with fewer, or past
 #   the end of the reference, is "scene not found", not a difference. The failure lists each scene of BAD bad captures
 #   in a row, not only the longest.
+#   --juiz (the image goal and its patch runs, plan juiz-imagem v2, 2026-11-18): with no failure after the thumbnails, a
+#   local vision model (SNX_JUIZ_MODELO, gemma4:31b) gets pairs of a capture and its second of the video (the text
+#   anchors), side by side in one PNG. Two YES in a row make "image differs". DIR/juiz.txt adds text to the question.
+#   referencia.juiz in SCAN_JSON has each answer, and "rodou" false with the cause when the judge did not run.
 #   referencia.py --self-test
-import bisect, difflib, json, math, os, re, shutil, subprocess, sys, tempfile, time
+import bisect, difflib, json, math, os, re, shlex, shutil, subprocess, sys, tempfile, time
 
 W, H = 64, 36
 WINDOW = 180   # frames of the video (s) that a capture can move on: the game is slower or faster than the video
@@ -39,6 +43,12 @@ MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the a
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
 JUMP = 0.9     # the likeness of a text anchor that jumps ahead of the pace (MAX_PACE)
+JUIZ_MAX = 20  # pairs of the image judge, at most (9 s a pair with gemma4:31b)
+JUIZ_BUCKET = 10   # s of video for each pair, at most one
+JUIZ_PROMPT = ("This image has two halves. The LEFT half comes from an emulator. The RIGHT half is the same moment of "
+               "the game on real hardware. The camera zoom and the pose can differ a little. Ignore those. Is a character "
+               "or an object in the LEFT half drawn wrong compared to the RIGHT half: a missing body, a part that floats "
+               "apart, a wrong shape? Answer on the first line with only YES or NO. Then give one sentence.")
 ALIGN = 3      # anchors near the second a capture should show, for the capture to be judged
 NEAR = 30      # s of video around that second where its anchors must be
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -270,11 +280,128 @@ def expected(anc, ci, pace):
     return max(0.0, after[0][1] - (after[0][0] - ci) * pace)
 
 
-def side_by_side(shot, video, t, png):
-    """The capture and the frame of the video at t seconds, each 480x270, side by side as a PNG (ffmpeg)."""
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", shot, "-ss", "%.1f" % t, "-i", video, "-filter_complex",
-                    "[0:v]scale=480:270[a];[1:v]scale=480:270[b];[a][b]hstack", "-frames:v", "1", png],
-                   capture_output=True)
+def side_by_side(shot, video, t, png, size=(480, 270), bar=0):
+    """The capture and the frame of the video at t seconds, each of size, side by side as a PNG (ffmpeg). bar: a white
+    bar of that many pixels between them (the image judge: one image, because Ollama can join two images of one size)."""
+    w, h = size
+    f = "[0:v]scale=%d:%d[a];[1:v]scale=%d:%d[b];" % (w, h, w, h)
+    f += ("[a]pad=iw+%d:ih:0:0:white[c];[c][b]hstack" % bar) if bar else "[a][b]hstack"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", shot, "-ss", "%.1f" % t, "-i", video, "-filter_complex", f,
+                    "-frames:v", "1", png], capture_output=True)
+
+
+def pares(anc, limite=JUIZ_MAX):
+    """The pairs (capture index, second of the video) of the image judge, from the text anchors: the last capture of
+    each second of the video (a line of dialog grows a letter at a time), the last pair of each JUIZ_BUCKET s, and at most
+    limite pairs, spread evenly over the run."""
+    last = {}
+    for c, k, how in anc:
+        if how.startswith("texto"):
+            last[k] = c
+    buckets = {}
+    for k in sorted(last):
+        buckets[k // JUIZ_BUCKET] = (last[k], k)
+    out = sorted(buckets.values())
+    if len(out) > limite:
+        out = [out[round(i * (len(out) - 1) / (limite - 1))] for i in range(limite)]
+    return out
+
+
+def sim_de(resposta):
+    """True when the first word of the answer is YES (any case, with no symbols). Any other answer is NO."""
+    w = re.findall(r"[A-game-A-z]+", resposta or "")
+    return bool(w) and w[0].upper() == "YES"
+
+
+def pergunta(png, model, prompt):
+    """The answer of the judge for one pair PNG. SNX_JUIZ_CMD (the tests): a command that gets the PNG path and prints
+    the answer. Else one call of the local model through oc.pede_local. Raises on a failure."""
+    cmd = os.environ.get("SNX_JUIZ_CMD")
+    if cmd:
+        r = subprocess.run(shlex.split(cmd) + [png], capture_output=True, text=True, timeout=300)
+        if r.returncode:
+            raise RuntimeError("exit %d: %s" % (r.returncode, r.stderr.strip()[:120]))
+        return r.stdout
+    import base64, oc
+    body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0},
+            "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(open(png, "rb").read()).decode()]}]}
+    return oc.pede_local(body, timeout=300)["message"]["content"]
+
+
+def juiz(named, anc, video, d, png):
+    """The image judge (plan juiz-imagem v2, 2026-11-18): a local vision model gets each pair (the capture and the video
+    at the second of its text anchor, side by side) and tells if the capture draws a character or an object wrong.
+    -> (the facts of referencia.juiz, the first pair of 2 YES in a row or None). The pair PNGs go to OUT_PNG less .png,
+    plus -juiz/."""
+    model = os.environ.get("SNX_JUIZ_MODELO", "gemma4:31b")
+    out = {"rodou": False, "causa": None, "modelo": model, "sim": 0, "pares": [], "s_total": 0.0}
+    t0 = time.time()
+    ps = pares(anc)
+    if not ps:
+        out["causa"] = "sem ancoras de texto"
+        return out, None
+    if not video or not os.path.exists(video):
+        out["causa"] = "sem video"
+        return out, None
+    pasta = (png[:-4] if png.endswith(".png") else png) + "-juiz"
+    os.makedirs(pasta, exist_ok=True)
+    prompt = JUIZ_PROMPT
+    extra = os.path.join(d, "juiz.txt")   # what the game allows: another look of the player than in the video
+    if os.path.exists(extra):
+        prompt += " " + open(extra, encoding="utf-8").read().strip()
+    falha = [None]
+
+    def roda():
+        for i, (c, k) in enumerate(ps):
+            p = os.path.join(pasta, "%s-%ds.png" % (named[c][1].rsplit(".", 1)[0], k))
+            side_by_side(named[c][2], video, k, p, (640, 360), 16)
+            t = time.time()
+            try:
+                if not os.path.exists(p):
+                    raise RuntimeError("ffmpeg nao fez o par")
+                resp = pergunta(p, model, prompt)
+            except Exception as e:
+                out["causa"] = "erro na chamada %d: %s" % (i + 1, str(e)[:120])
+                return
+            sim = sim_de(resp)
+            out["pares"].append({"captura": named[c][1], "video_s": k, "png": p, "resposta": resp.strip()[:300],
+                                 "sim": sim, "s": round(time.time() - t, 1)})
+            print("juiz: %s contra o video em %d s: %s" % (named[c][1], k, "SIM" if sim else "NAO"), file=sys.stderr)
+            if sim:
+                out["sim"] += 1
+                if len(out["pares"]) >= 2 and out["pares"][-2]["sim"]:
+                    falha[0] = out["pares"][-2]
+                    break
+        out["rodou"] = True
+
+    if os.environ.get("SNX_JUIZ_CMD"):
+        roda()
+    else:
+        sys.path.insert(0, HERE)   # python3 -I leaves this folder out
+        import memoria_mac, oc
+        try:
+            info = memoria_mac.modelo(model)
+        except Exception:
+            info, out["causa"] = None, "sem ollama"
+        if out["causa"] is None and info is None:
+            out["causa"] = "sem o modelo"
+        if out["causa"] is None:
+            with oc.um_local(model):
+                if not memoria_mac.espera(model, memoria_mac.MAX_JANELAS):
+                    out["causa"] = "sem memoria em %d janelas" % memoria_mac.MAX_JANELAS
+                else:
+                    try:
+                        roda()
+                    finally:   # the 19 GB go before the next game
+                        try:
+                            import urllib.request
+                            urllib.request.urlopen(urllib.request.Request(
+                                "http://localhost:11434/api/generate", json.dumps({"model": model, "keep_alive": 0}).encode(),
+                                {"Content-Type": "application/json"}), timeout=30).read()
+                        except Exception:
+                            pass
+    out["s_total"] = round(time.time() - t0, 1)
+    return out, falha[0]
 
 
 def caps_text(shot_dir, names):
@@ -366,7 +493,7 @@ def thumb_de(path, conv):
         return None
 
 
-def compara(scan_path, shot_dir, d, png=None, estaveis=False):
+def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     global MAX_PACE
     found, interval = captures(shot_dir, estaveis)
     if interval:
@@ -497,6 +624,26 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False):
             side_by_side(named[i][2], video, t, png)
             d_scan["referencia"]["lado_a_lado"] = png
         print(d_scan["failure"]["fatal"])
+    # the image judge (--juiz, the image goal and its patch runs): a character or an object that the game draws wrong is
+    # a few pixels of a thumbnail (2026-11-18: a player with no hair and a hat that floats, in a scene that matched)
+    if com_juiz and d_scan.get("outcome") == "no failure logged":
+        if png:
+            j, par = juiz(named, anc, idx.get("video"), d, png)
+        else:
+            j, par = {"rodou": False, "causa": "sem OUT_PNG"}, None
+        d_scan["referencia"]["juiz"] = j
+        if par:
+            ans = par["resposta"].split("\n", 1)
+            why = (ans[1] if len(ans) > 1 else re.sub(r"^\W*yes\W*", "", ans[0], flags=re.I)).strip()
+            k = par["video_s"]
+            d_scan["outcome"] = "image differs"
+            d_scan["failure"] = {"kind": "image", "frames": [], "fatal": (
+                "image differs from the reference: the image judge (%s) saw a wrong drawing in 2 pairs in a row. Capture "
+                "%s against the video at %d:%02d: %s" % (j["modelo"], par["captura"], k // 60, k % 60, why))}
+            d_scan["signature"] = "image differs from the reference video"
+            shutil.copy(par["png"], png)
+            d_scan["referencia"]["lado_a_lado"] = png
+            print(d_scan["failure"]["fatal"])
     json.dump(d_scan, open(scan_path, "w"), ensure_ascii=False)
 
 
@@ -570,8 +717,67 @@ def self_test():
     f3 = r3.get("referencia", {})
     png = (r3["outcome"] == "image differs" and len(f3.get("cenas", [])) >= 2 and f3.get("nao_encontradas", 0) >= 1
            and MAX_PACE == 3)
-    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s, png e cenas: %s" % (
-        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt, png))
+    # the image judge (plan juiz-imagem v2): the pairs, the parse, and the rule with a fake judge (SNX_JUIZ_CMD)
+    an4 = [(0, 5, "texto: a"), (1, 5, "texto: ab"), (2, 7, "forma"), (3, 8, "texto: c"), (4, 12, "texto: d"),
+           (5, 14, "texto: e"), (6, 31, "texto: f")]
+    jz = pares(an4) == [(3, 8), (5, 14), (6, 31)] and len(pares([(i, i * 10, "texto") for i in range(50)])) == JUIZ_MAX
+    jz = jz and pares([(i, i * 10, "texto") for i in range(50)])[-1] == (49, 490)
+    jz = jz and sim_de("Yes, the hat floats") and not sim_de("**NO**") and not sim_de("I cannot tell") and sim_de("**YES**\nx")
+    vid = os.path.join(t, "v.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=1", "-t", "40", vid],
+                   capture_output=True)
+    resp, calls = os.path.join(t, "respostas.txt"), os.path.join(t, "chamadas.txt")
+    fake = os.path.join(t, "juiz_fake.py")
+    open(fake, "w").write("import sys\nr = open(%r).read().split('\\n')\nopen(%r, 'a').write('x')\n"
+                          "open(%r, 'w').write('\\n'.join(r[1:]))\nif r[0] == 'ERRO':\n    sys.exit(1)\n"
+                          "print(r[0] + '\\nThe hat floats.')\n" % (resp, calls, resp))
+    old_cmd = os.environ.get("SNX_JUIZ_CMD")
+    os.environ["SNX_JUIZ_CMD"] = "%s -I %s" % (sys.executable, fake)
+    nm = [(i, "shot_%04d.ppm" % i, os.path.join(shots, "shot_%04d.ppm" % i)) for i in range(5)]
+    an5 = [(i, 3 + i * 10, "texto: x") for i in range(4)]
+    out_png = os.path.join(t, "ref.png")
+
+    def judge(answers):
+        open(resp, "w").write("\n".join(answers))
+        return juiz(nm, an5, vid, t, out_png)
+    j1, p1 = judge(["NO", "YES", "YES", "YES"])
+    jz = jz and j1["rodou"] and j1["sim"] == 2 and p1 and p1["captura"] == "shot_0001.ppm" and len(j1["pares"]) == 3
+    jz = jz and os.path.exists(p1["png"]) and os.path.dirname(p1["png"]) == os.path.join(t, "ref-juiz")
+    j2, p2 = judge(["YES", "NO", "YES", "NO"])
+    jz = jz and j2["rodou"] and j2["sim"] == 2 and p2 is None
+    j3, p3 = judge(["NO", "ERRO"])
+    jz = jz and not j3["rodou"] and j3["causa"].startswith("erro na chamada 2") and p3 is None and len(j3["pares"]) == 1
+    j4, _ = juiz(nm, [(0, 3, "forma")], vid, t, out_png)
+    jz = jz and j4["causa"] == "sem ancoras de texto"
+    j5, _ = juiz(nm, an5, os.path.join(t, "nada.mp4"), t, out_png)
+    jz = jz and j5["causa"] == "sem video"
+    # compara: a failure of the thumbnails asks the judge nothing, and a scan with no text anchors says why
+    open(calls, "w").write("")
+    for f in os.listdir(shots):
+        os.remove(os.path.join(shots, f))
+    for i in range(12):
+        ppm(i, ref[i // 2])
+    for i in range(12, 24):
+        ppm(i, [(252, 252, 252)] * (W * H))
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, shots, t, out_png, com_juiz=True)
+    r6 = json.load(open(s))
+    jz = jz and r6["outcome"] == "image differs" and "juiz" not in r6["referencia"] and open(calls).read() == ""
+    for i in range(12, 24):
+        ppm(i, ref[i // 2])
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, shots, t, out_png, com_juiz=True)
+    r7 = json.load(open(s))
+    jz = jz and r7["outcome"] == "no failure logged" and r7["referencia"]["juiz"]["causa"] == "sem ancoras de texto"
+    json.dump({"outcome": "no failure logged"}, open(s, "w"))
+    compara(s, shots, t, out_png)
+    jz = jz and "juiz" not in json.load(open(s))["referencia"]
+    if old_cmd is None:
+        del os.environ["SNX_JUIZ_CMD"]
+    else:
+        os.environ["SNX_JUIZ_CMD"] = old_cmd
+    print("referencia self-test: branco: %s, escuro casa: %s, escuro falha: %s, texto: %s, png e cenas: %s, juiz: %s" % (
+        ok, r2["referencia"]["casadas"] == 24, r2["outcome"] == "image differs", txt, png, jz))
 
 
 if __name__ == "__main__":
@@ -586,7 +792,8 @@ if __name__ == "__main__":
         prepara(a[1], a[2])
     elif a[:1] == ["compara"]:
         est = "--estaveis" in a   # the watcher: without the captures that the game can still write
-        a = [x for x in a if x != "--estaveis"]
-        compara(a[1], a[2], a[3], a[4] if len(a) > 4 else None, est)
+        jz = "--juiz" in a        # the image judge: the image goal and its patch runs
+        a = [x for x in a if x not in ("--estaveis", "--juiz")]
+        compara(a[1], a[2], a[3], a[4] if len(a) > 4 else None, est, jz)
     else:
-        sys.exit("uso: referencia.py prepara VIDEO DIR | compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] | --self-test")
+        sys.exit("uso: referencia.py prepara VIDEO DIR | compara SCAN_JSON SHOT_DIR DIR [OUT_PNG] [--estaveis] [--juiz] | --self-test")

@@ -676,7 +676,7 @@ compara imagem "$OUT/imagem.txt" "$OUT/imagem.esperado" || falhas=$((falhas + 1)
 # acha a cena com a exposicao errada, e mede o brilho a parte
 casos=$((casos + 1))
 python3 -I "$HERE/referencia.py" --self-test 2>&1 | tail -1 > "$OUT/referencia.txt"
-printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True, texto: True, png e cenas: True" > "$OUT/referencia.esperado"
+printf '%s\n' "referencia self-test: branco: True, escuro casa: True, escuro falha: True, texto: True, png e cenas: True, juiz: True" > "$OUT/referencia.esperado"
 compara referencia "$OUT/referencia.txt" "$OUT/referencia.esperado" || falhas=$((falhas + 1))
 # o exploratorio comeca sem save (sem_save de lib/jogar.sh, 2026-11-10): os saves vao para save-explora/, e ficam o
 # primeiro e os 3 mais novos
