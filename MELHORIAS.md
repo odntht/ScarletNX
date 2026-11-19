@@ -3427,7 +3427,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-17
   - rodada: 2026-11-17_132157 (macos)
   - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-17_132157/relatorio.md:11
+  - evidencia: rodadas-switch2/2026-11-17_132157/relatorio.md:11 | rodadas-switch2/2026-11-18_203042/relatorio.md:13
   - mudanca: Antes de concatenar os conteúdos dos arquivos no prompt, usar o tokenizador do modelo para contar tokens de cada arquivo; armazenar esse mapeamento em um dicionário e acrescentar ao relatório uma linha como "tokens por arquivo: args.c=123, renderer.c=456, …". Essa informação ajuda a refinar a lista de arquivos enviados e a evitar ultrapassar limites de tokens.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar, ao montar o prompt para o planejador, o número de tokens de
@@ -3637,3 +3637,12 @@ sai na proxima vez que ele marca uma.
   - falha: revisao: PROBLEM: melhorias‑todas.sh lines 112‑119 (the newly added block that renames the log file) can silently overwrite an existing log file when the same entry ID is processed again (e.g., on a retry). The `mv "$det" "$new_det"` call does not check whether `$new_det` already exists, so a previous log fo
   - decisao: Modificar o script para usar `mv -n` ou verificar existência antes de renomear, criando nome único se necessário; custo baixo, risco mínimo.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (worker))
+- **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
