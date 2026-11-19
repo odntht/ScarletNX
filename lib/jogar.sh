@@ -301,6 +301,13 @@ jogar_mac() {
     # modo (o patch, o fps, a imagem) tocam a entrada gravada da run manual, quando ela existe (plano modos-de-teste)
     local replay=""
     [ "${SNX_MODO:-}" = manual ] && [ -z "${SNX_BASE_MODO:-}" ] && [ -s "$DATA/recompiled/$1/tas/$1.9.snxtas" ] && replay=1
+    # sem a gravacao da pessoa, o modo "Eu jogo" nao toca o roteiro no lugar dela (2026-11-19: a run manual nao abriu, e
+    # a run da imagem tocou o roteiro, como se fosse o jogo dela)
+    if [ "${SNX_MODO:-}" = manual ] && [ -z "${SNX_BASE_MODO:-}" ] && [ -z "$replay" ]; then
+        erro "Modo Eu jogo: sem a gravacao $DATA/recompiled/$1/tas/$1.9.snxtas. Jogue a run da base primeiro."
+        printf '%s\n' "modo Eu jogo sem a gravacao da run da base" > "$HOME/snx-lab/iphone/runs/.parou"
+        return 1
+    fi
     if [ "${SNX_BASE_MODO:-}" = manual ] || [ -n "$replay" ]; then toques="" nome=""; fi
     local gid=$1 secs=$2 rt=$3 g dir abi_game abi_src a
     shift 3
@@ -377,20 +384,22 @@ jogar_mac() {
     antes_de_pesar "o jogo"
     # o modo "Eu jogo": sem tempo (--seconds=0), ate a pessoa fechar a janela, com a entrada gravada no slot 9
     # (tas/<id>.9.snxtas na pasta do jogo). As outras runs do modo tocam essa entrada. Um dia de teto no limite
-    local segs=$secs teto=$((secs + 120)) rec=()
+    local segs=$secs teto=$((secs + 120)) rec=() sa=()
     if [ "${SNX_BASE_MODO:-}" = manual ]; then
         segs=0 teto=86400 rec=(--input_record=9)
         info "Jogue no Mac. Feche a janela do jogo quando terminar."
     elif [ -n "$replay" ]; then
         rec=(--input_replay=9)
     fi
+    # sem --seconds, a run nao tem limite: o runtime recusa --seconds=0 ("requires a positive number", 2026-11-19)
+    [ "$segs" = 0 ] || sa=(--seconds="$segs")
     info "Rodando $gid no Mac por $([ "$segs" = 0 ] && echo "quanto voce jogar" || echo "$secs s") com $rt..."
     # o modo "Ate o erro" (SNX_BASE_MODO=erro): o vigia roda em segundo plano, e o jogo na frente (o Ctrl+C chega a ele)
     local vpid=""
     if [ "${SNX_BASE_MODO:-}" = erro ]; then vigia_mac "$dir" "$gid" "$DATA/state/recompiled/$gid/$gid.log" & vpid=$!; fi
     ( cd "$g" && { [ -z "$vk_icd" ] || export VK_DRIVER_FILES=$vk_icd; } &&
         HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$vk_lib DYLD_LIBRARY_PATH=$vk_dyld \
-        limite "$teto" nice -n 10 "./$gid" --seconds="$segs" --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
+        limite "$teto" nice -n 10 "./$gid" ${sa[@]+"${sa[@]}"} --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
             ${nome:+--swkbd_text="$nome"} ${rec[@]+"${rec[@]}"} "$@" > "$dir/run.log" 2>&1 ) || [ -s "$dir/vigia.txt" ] || {
         erro "O jogo estourou o limite de $teto s no Mac"
         printf '%s\n' "o jogo estourou o limite de $teto s no Mac" > "$HOME/snx-lab/iphone/runs/.parou"
