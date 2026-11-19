@@ -78,8 +78,11 @@ etapa_scan() {
     local tid
     tid=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$RUN/scan.json" 2>/dev/null)
     if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$tid" ] && [ -s "$HERE/referencias/$tid/index.json" ]; then
+        # o juiz de imagem (referencia.py --juiz, plano juiz-imagem v2): so no objetivo imagem (SNX_JUIZ=1 em auto.sh).
+        # Fora dele, objetivo() adia cada "image differs", e o juiz gastaria ate 13 min por nada
+        [ -n "${SNX_JUIZ:-}" ] && { precisa_ollama || :; }
         img=$(python3 -I "$HERE/referencia.py" compara "$RUN/scan.json" "$(dirname "$(cat "$RUN/fonte.txt" 2>/dev/null)")" \
-            "$HERE/referencias/$tid" "$RUN/referencia.png" 2>/dev/null)
+            "$HERE/referencias/$tid" "$RUN/referencia.png" ${SNX_JUIZ:+--juiz} 2>/dev/null)
         [ -n "$img" ] && aviso "Diferente do video de referencia: $img (lado a lado em $RUN/referencia.png)"
     fi
     # um log que para antes do fim da execucao, sem FATAL, crash nem shutdown: o iOS fechou o app (jetsam, 2026-11-02)

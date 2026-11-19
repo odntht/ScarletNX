@@ -378,7 +378,12 @@ etapa_auto() {
             { base_rt && fps_jogo "$gid" "$BASE_RT" imagem; } || { rel "FIM adiado: o jogo nao rodou com a base para a imagem"; exit 1; }
             [ "$BASE_RT" = "$TESTE" ] && limpa_teste
             AUTO_PICK="Da ultima execucao" etapa_log
-            etapa_scan
+            SNX_JUIZ=1 etapa_scan
+            # o juiz de imagem nao rodou (sem memoria, sem o Ollama, sem o modelo, sem ancoras de texto): a imagem nao foi
+            # julgada, e nao esta feita (Fernando, 2026-11-18). A proxima passada tenta de novo
+            local semjuiz
+            semjuiz=$(imagem_sem_juiz "$RUN/scan.json")
+            [ -n "$semjuiz" ] && { rel "FIM adiado: a imagem nao foi julgada ($semjuiz)"; exit 1; }
             # "image differs" (referencia.py) e "image wrong" (imagem.py, a tela branca ou preta) sao os dois a imagem
             if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome') not in ('image differs', 'image wrong'))" "$RUN/scan.json"; then
                 imagem_feito "$gid" "a imagem de 600 s nao difere do video de referencia e nao fica branca nem preta (ou o jogo nao tem referencias/<id>/)"; exit 3

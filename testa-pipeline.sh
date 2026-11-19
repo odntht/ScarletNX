@@ -1327,6 +1327,26 @@ PY
 printf '%s\n' "dez: rc 1 imagem image wrong: 10 captures in a row almost all black (shot_0001.ppm to shot_0010.ppm, of 11), no failure in the log" \
     "nove: rc 0 nada" "sem: rc 0 nada" "ref: rc 1 imagem image differs: 12 s" > "$OUT/vigia-imagem.esperado"
 compara vigia-imagem "$OUT/vigia-imagem.txt" "$OUT/vigia-imagem.esperado" || falhas=$((falhas + 1))
+# o juiz de imagem (plano juiz-imagem v2, 2026-11-18): a imagem que o juiz nao julgou nao esta feita (imagem_sem_juiz),
+# e a run com o patch que ele nao julgou, contra uma base que ele reprovou, e INVALIDA (veredito.py)
+casos=$((casos + 1))
+rm -rf "$OUT/jz"; mkdir -p "$OUT/jz"
+( . "$HERE/lib/jogar.sh" 2>/dev/null
+  j() { printf '%s\n' "$1" > "$OUT/jz/s.json"; echo "$2: [$(imagem_sem_juiz "$OUT/jz/s.json")]"; }
+  j '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": false, "causa": "sem memoria em 2 janelas"}}}' "nao rodou"
+  j '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": true, "sim": 1}}}' "rodou"
+  j '{"outcome": "image differs", "referencia": {"juiz": {"rodou": false, "causa": "x"}}}' "falha das miniaturas"
+  j '{"outcome": "no failure logged", "referencia": {}}' "sem video de referencia"
+  b='{"outcome": "image differs", "signature": "image differs from the reference video", "failure": {"kind": "image", "fatal": "image differs from the reference: the image judge (m) saw a wrong drawing"}, "referencia": {"juiz": {"rodou": true, "sim": 2}}}'
+  printf '%s\n' "$b" > "$OUT/jz/scan.json"
+  printf '%s\n' '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": false, "causa": "sem o modelo"}}}' > "$OUT/jz/jogo-com-patch.scan.json"
+  HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/jz" falha "" "" "" | grep -m1 INVALIDA
+  printf '%s\n' '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": true, "sim": 0}}}' > "$OUT/jz/jogo-com-patch.scan.json"
+  HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/jz" falha "" "" "" | grep -c INVALIDA
+) > "$OUT/juiz.txt" 2>&1
+printf '%s\n' "nao rodou: [sem memoria em 2 janelas]" "rodou: []" "falha das miniaturas: []" "sem video de referencia: []" \
+    "INVALIDA: o juiz de imagem nao julgou a run com o patch: sem o modelo" "0" > "$OUT/juiz.esperado"
+compara juiz "$OUT/juiz.txt" "$OUT/juiz.esperado" || falhas=$((falhas + 1))
 # os 3 modos (plano modos-de-teste, 2026-11-18): o menu, o tempo da base e os argumentos do jogo no Mac em cada modo
 casos=$((casos + 1))
 rm -rf "$OUT/md"; mkdir -p "$OUT/md/tools/src/common/cpu/aarch64" "$OUT/md/rod"

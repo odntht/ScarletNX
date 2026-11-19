@@ -474,6 +474,14 @@ if d.get("outcome") == "image differs":
     json.dump(d, open(sys.argv[1], "w"), ensure_ascii=False)
 PY
 }
+# imagem_sem_juiz SCAN: a causa, quando o juiz de imagem (referencia.py --juiz) nao rodou e o resumo nao tem falha de
+# imagem. Vazio quando o juiz rodou, quando ha falha, ou quando o jogo nao tem video de referencia (sem referencia.juiz)
+imagem_sem_juiz() {
+    python3 -I -c "import json,sys
+d=json.load(open(sys.argv[1]))
+j=(d.get('referencia') or {}).get('juiz')
+print(j.get('causa') or 'sem causa' if j is not None and not j.get('rodou') and d.get('outcome') not in ('image differs', 'image wrong') else '')" "$1" 2>/dev/null
+}
 # o alvo de um aviso: o primeiro "missed" ou "warning" do resumo, o texto que tem de sumir
 alvo_aviso() {
     python3 -I - "$1" <<'PY'

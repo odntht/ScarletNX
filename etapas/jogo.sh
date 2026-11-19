@@ -150,8 +150,12 @@ etapa_jogar_teste() {
     local tid9
     tid9=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$RUN/jogo-com-patch.scan.json" 2>/dev/null)
     if [ -n "${SNX_EXPLORA:-}" ] && [ -n "$tid9" ] && [ -s "$HERE/referencias/$tid9/index.json" ]; then
+        # o juiz de imagem na run com o patch de uma rodada de imagem: sem ele, veredito.py da INVALIDA a um patch que a
+        # base reprovou pelo juiz
+        local jz=""
+        [ -e "$RUN/objetivo-imagem.txt" ] && { jz=--juiz; precisa_ollama || :; }
         python3 -I "$HERE/referencia.py" compara "$RUN/jogo-com-patch.scan.json" "${d%/}" "$HERE/referencias/$tid9" \
-            "$RUN/referencia-com-patch.png" > /dev/null 2>&1 || :
+            "$RUN/referencia-com-patch.png" $jz > /dev/null 2>&1 || :
         # a imagem espera o objetivo dela (objetivo): fora dele, o "image differs" da run com o patch nao e uma falha nova
         [ -e "$RUN/objetivo-imagem.txt" ] || imagem_adia "$RUN/jogo-com-patch.scan.json"
     fi

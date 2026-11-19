@@ -53,6 +53,9 @@ IMG = ("image wrong", "image differs")
 def bad_range(s):
     if s.get("outcome") == "image wrong":
         return (s.get("image") or {}).get("count")
+    j = (s.get("referencia") or {}).get("juiz") or {}
+    if j.get("rodou") and "image judge" in ((s.get("failure") or {}).get("fatal") or ""):
+        return j.get("sim")   # the YES pairs of the image judge (referencia.py --juiz)
     return max((c.get("capturas") or 0 for c in (s.get("referencia") or {}).get("cenas") or []), default=None)
 
 
@@ -137,6 +140,12 @@ def invalid_reasons(r):
     ma, mb = told_mib(os.path.join(r, "jogo.log")), told_mib(os.path.join(r, "jogo-com-patch.log"))
     if ma and mb and ma != mb:
         out.append("o jogo com o patch recebeu %d MiB, e a base %d MiB" % (mb, ma))
+    # the image judge (plan juiz-imagem v2, 2026-11-18): a base that the judge failed, and a patch run that it did not
+    # judge, do not test the patch. With no judge, the patch run has no image failure to lose
+    ja = (a.get("referencia") or {}).get("juiz") or {}
+    jb = (b.get("referencia") or {}).get("juiz")
+    if ja.get("rodou") and (ja.get("sim") or 0) >= 2 and (jb is None or not jb.get("rodou")):
+        out.append("o juiz de imagem nao julgou a run com o patch: %s" % ((jb or {}).get("causa") or "sem --juiz"))
     if os.path.exists(os.path.join(r, "probes-jogo-falhou.txt")):
         out.append("o build com as probes falhou (build-jogo.txt)")
     pj, lg = os.path.join(r, "probes-jogo.txt"), os.path.join(r, "jogo-com-patch.log")
