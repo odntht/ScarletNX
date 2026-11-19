@@ -72,11 +72,45 @@ AGENTROUTER = ["agentrouter-resp/gpt-6.1-sol", "agentrouter/gpt-5.6-sol"]
 # 2026-11-17: Coarena (coarena.ai), $1 a day and 10 requests a minute on the free plan, with only these 3 models. They
 # answered the C probe. It keeps and licenses the prompts, so it gets only sem_jogo() (SEM_JOGO_SEMPRE), and comes late
 COARENA = ["coarena/gpt-6-luna", "coarena/gemini-3-8-flash", "coarena/deepseek-v4-1-flash-1017"]
+# 2026-11-19: Kafox (kafox.dev, a gateway in BRL), 5M free tokens a day for each account, 60 requests a minute. Its
+# free models resell free tiers of OpenRouter, Groq and Cohere, with a quota of their own. Cloudflare refuses the
+# Python-urllib User-Agent (error 1010). 15 of 23 answered the C probe over HTTP. Through opencode (agent sem-tools)
+# these 6 answered "ok". gpt-oss-120b and qwen3.8-27b (Groq upstream) gave "temporariamente indisponivel" 5 times
+# with the long prompt of opencode. kafox-free picks a free model and changes route by itself, so it comes last
+KAFOX = ["kafox/nvidia/nemotron-3.5-super-vl-120b-a12b (free)", "kafox/deepseek-freemium (free)",
+         "kafox/glm-4.5-flash (free)", "kafox/nvidia/nemotron-3.5-lightning-30b-a3b (free)",
+         "kafox/openai/gpt-oss-20b (free)", "kafox/kafox-free"]
+# 2026-11-19: the free providers of the GambiarraAPI list (gambiarraapi.cloud/apis) that answered the C probe that
+# day, and then "ok" through opencode (agent sem-tools). BazaarLink: 5 ":free" models. NightRouter: only
+# glm-5.3-flash-free (the others ask for a plan). UnoRouter: 154 ":free" models, but most give "consent_required"
+# until Fernando agrees on unorouter.com/consents (he did, 2026-11-19), and qwen3.5-plus has 50 calls a day. Its free
+# tier allows 1 to 5 calls a minute for each model (429 with Retry-After 60). These 4 answered
+GAMBIARRA = ["bazaarlink/qwen/qwen3.7-flash:free", "bazaarlink/deepseek-v4-flash-0731free",
+             "bazaarlink/stealth/glyph-cluster:free", "bazaarlink/nemotron-3.5-lightning-free",
+             "nightrouter/glm-5.3-flash-free", "unorouter/deepseek-v4.1-flash-1017:free", "unorouter/qwen3.8-27b:free",
+             "unorouter/gpt-oss-120b:free", "unorouter/gemini-3.6-flash:free",
+             "bazaarlink/auto:free"]
+# 2026-11-19: from the free-LLM catalogs (nejib1/Free-LLM, freellm.site and others). All answered the C probe and then
+# "ok" through opencode. Regolo is a trial of 30 days from 2026-11-19 (1M tokens a day). IteraCompute gives Qwen3.8 27B
+# free until 2026-11-24 00:00 PT. After those dates they refuse for balance, and the quota mark skips them.
+# LLMTR has a daily allowance for each model; qwen3.8-27b-free and nemotron-3.5-super-vl-free said "Free models are
+# busy" through opencode that day. MegaNova (wrong answers or "upgrade") and LLM.kiwi ("Pro or VIP key") are not here
+CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b", "regolo/qwen3.8-27b",
+             "regolo/mistral-small-4-119b", "regolo/gemma4-31b", "iteracompute/qwen/qwen3.8-27b",
+             "llmtr/creekside/qwen3.8-27b-creekside-free", "llmtr/creekside/qwen3.6-35b-a3b-creekside-free",
+             "llmtr/creekside/gemma-4-31b-it-creekside-free", "llmtr/qwen/qwen3.8-27b-free",
+             "llmtr/nvidia/nemotron-3.5-super-vl-free"]
+# 2026-11-19: Cohere models only. xkiro gives 30M tokens after a Telegram check and 500k a day. The Cohere trial key
+# has 1000 calls a month, so it comes after xkiro. ZhangYu, Vyce and bike4mind are not here: ZhangYu had no quota,
+# Vyce asks for a Discord or Google check, and bike4mind has no /chat/completions route
+COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere/north-mini-code",
+          "cohere/command-a-plus-05-2026", "cohere/command-a-reasoning-08-2025", "cohere/north-mini-code-1.0",
+          "cohere/command-a-03-2025"]
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VIREONIX
+FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + COHERE + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
@@ -148,10 +182,18 @@ ESGOTADOS = os.environ.get("SNX_OC_ESGOTADOS") or os.path.join(os.path.dirname(o
 COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insufficient|recharge|top.?up|check.?in|"
                   r"sign.?in|payment|billing|isn.?t enough left|complete a quest|quest pollen|"
                   # 2026-11-10: sharellm says "no balance" in Chinese (the pre-charge of the quota failed)
-                  r"额度", re.I)
+                  r"额度|"
+                  # 2026-11-19: Kafox answers in Portuguese (its docs: "cota gratuita do dia esgotada", 429 until
+                  # midnight UTC, and "Saldo insuficiente. Recarregue")
+                  r"cota (gratuita )?(do dia|di[aá]ria)|saldo insuficiente|recarregue|meia-noite", re.I)
 # a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
 PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
-                        r"not available on the .*plan", re.I)
+                        r"not available on the .*plan|"
+                        # 2026-11-19: UnoRouter "This provider ran out of credit on their side. That is on us" (one
+                        # upstream of one model). Kafox in Portuguese: "temporariamente indisponível", "no limite agora.
+                        # Tente de novo em 45s", and its limits of requests "por minuto" and "por hora"
+                        r"on their side|that is on us|temporariamente|no limite agora|tente (de )?novo em \d|"
+                        r"por minuto|por hora", re.I)
 
 
 def cota_do_dia(err):
@@ -376,12 +418,14 @@ def oc_env():
     return dict(os.environ, XDG_CONFIG_HOME=OC_CONFIG, OPENCODE_DISABLE_CLAUDE_CODE="1")
 
 
-def ask(prompt, models=None, timeout=300, pasta=None):
+def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
     """pasta: a copy of a tree (copia_leitura) that the model reads with the agent so-leitura (M1175). Without it, the
-    agent sem-tools in an empty folder."""
+    agent sem-tools in an empty folder. arquivos: files that go with the message (opencode run -f), for example the PNG
+    of the image judge (referencia.py, 2026-11-19). The model reads them with no tool."""
     models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
     regra = ("You can read and search the files of this folder with your tools (read, grep, glob, list). You cannot "
              "write. Read the callers and the helpers before you answer." if pasta else
+             "Do not use any tool. Answer from the attached file and the text below only." if arquivos else
              "Do not use any tool. Answer from the text below only.")
     prompt = (regra + "\n\n" + prompt).replace("@", "＠")
     work = pasta or tempfile.mkdtemp(prefix="snx-oc-")
@@ -407,7 +451,8 @@ def ask(prompt, models=None, timeout=300, pasta=None):
                 registra(model, t0, "cota")
                 continue
         try:
-            r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model, texto_para(model, prompt)], cwd=work,
+            r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model] +
+                     [a for f in arquivos for a in ("-f", os.path.abspath(f))] + [texto_para(model, prompt)], cwd=work,
                      timeout=timeout, env=oc_env())
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
@@ -1104,6 +1149,10 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                 "[complete a quest](<https://enter.pollinations.ai/quests>), then try again."]:
         assert cota_do_dia(err), err
         assert cota_na_resposta(err), err
+    # 2026-11-19: Kafox in Portuguese, from its docs (the daily free quota and the balance)
+    for err in ["Cota gratuita do dia esgotada. Ela renova à meia-noite UTC.",
+                "Saldo insuficiente. Recarregue em Créditos."]:
+        assert cota_do_dia(err), err
     # real answers that name a quota (2026-11-10, the approaches of M546)
     for txt in ['{"opcoes": ["Instale o plugin opencode-quota e integre ao oc.py para ler a cota antes de chamar.", '
                 '"Mantenha o cota-esgotada.tsv manual: custo zero, mas a quota daily de hoje fica sem alerta."]}',
@@ -1114,7 +1163,15 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                 "Provider returned error", "google/gemma-4-31b-it:free is temporarily rate-limited upstream",
                 "Rate limit exceeded", "429 Too Many Requests",
                 "Model @cf/zai-org/glm-5.3 is not available on the Workers Free plan. Upgrade",
-                "maximum context length is 65536 tokens, the request has 90000 tokens (quota)"]:
+                "maximum context length is 65536 tokens, the request has 90000 tokens (quota)",
+                # 2026-11-19, real texts of that day
+                "This provider ran out of credit on their side. That is on us, not you: retry and the request goes "
+                "to another provider.",
+                "Todos os modelos grátis estão no limite agora. Tente de novo em 45s ou use um modelo pago.",
+                "O modelo grátis está temporariamente indisponível por limite do provedor. Tente novamente em 30 "
+                "segundos.",
+                "Limite de requisições por minuto da chave ou cota gratuita do dia esgotada.",
+                "Free models are busy right now. Paid models are not affected."]:
         assert not cota_do_dia(err), err
     # remoto: claude and every provider of FREE, and no local Ollama model
     assert remoto("claude/claude-opus-5-5") and remoto("groq/openai/gpt-oss-120b") and remoto("vireonix/auto")

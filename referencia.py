@@ -317,19 +317,39 @@ def sim_de(resposta):
     return bool(w) and w[0].upper() == "YES"
 
 
+# The free online vision models before the local one (Fernando, 2026-11-19: the local gemma4:31b takes about 19 GB).
+# Test of 2026-11-19 with referencia-hm-are-you.png: the 4 saw the image, 7 to 13 s. llmtr and regolo run the same
+# gemma-4-31b as the local judge, so they go first. SNX_JUIZ_SO_LOCAL=1: only the local model, as before
+JUIZ_ONLINE = os.environ.get("SNX_JUIZ_ONLINE", "llmtr/creekside/gemma-4-31b-it-creekside-free,regolo/gemma4-31b,"
+                             "kafox/nvidia/nemotron-3.5-super-vl-120b-a12b (free),ovh-free/Qwen3.5-397B-A17B").split(",")
+
+
+def _sim_ou_nao(resposta):
+    w = re.findall(r"[A-game-A-z]+", resposta or "")
+    return bool(w) and w[0].upper() in ("YES", "NO")
+
+
 def pergunta(png, model, prompt):
-    """The answer of the judge for one pair PNG. SNX_JUIZ_CMD (the tests): a command that gets the PNG path and prints
-    the answer. Else one call of the local model through oc.pede_local. Raises on a failure."""
+    """The answer of the judge for one pair PNG, and the model that gave it. SNX_JUIZ_CMD (the tests): a command that
+    gets the PNG path and prints the answer. Else the online vision models (JUIZ_ONLINE), then one call of the local
+    model through oc.pede_local. Raises on a failure."""
     cmd = os.environ.get("SNX_JUIZ_CMD")
     if cmd:
         r = subprocess.run(shlex.split(cmd) + [png], capture_output=True, text=True, timeout=300)
         if r.returncode:
             raise RuntimeError("exit %d: %s" % (r.returncode, r.stderr.strip()[:120]))
-        return r.stdout
+        return r.stdout, "cmd"
     import base64, oc
+    if os.environ.get("SNX_JUIZ_SO_LOCAL") != "1":
+        for m in oc.ordena(JUIZ_ONLINE):
+            text, _ = oc.ask(prompt, [m], timeout=90, arquivos=[png])
+            if _sim_ou_nao(text):
+                return text, m
+            if text:
+                oc.registra(m, time.time(), "sem-uso")
     body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0},
             "messages": [{"role": "user", "content": prompt, "images": [base64.b64encode(open(png, "rb").read()).decode()]}]}
-    return oc.pede_local(body, timeout=300)["message"]["content"]
+    return oc.pede_local(body, timeout=300)["message"]["content"], model
 
 
 def juiz(named, anc, video, d, png):
@@ -363,14 +383,14 @@ def juiz(named, anc, video, d, png):
             try:
                 if not os.path.exists(p):
                     raise RuntimeError("ffmpeg nao fez o par")
-                resp = pergunta(p, model, prompt)
+                resp, quem = pergunta(p, model, prompt)
             except Exception as e:
                 out["causa"] = "erro na chamada %d: %s" % (i + 1, str(e)[:120])
                 return
             sim = sim_de(resp)
             out["pares"].append({"captura": named[c][1], "video_s": k, "png": p, "resposta": resp.strip()[:300],
-                                 "sim": sim, "s": round(time.time() - t, 1)})
-            print("juiz: %s contra o video em %d s: %s" % (named[c][1], k, "SIM" if sim else "NAO"), file=sys.stderr)
+                                 "sim": sim, "s": round(time.time() - t, 1), "modelo": quem})
+            print("juiz: %s contra o video em %d s: %s (%s)" % (named[c][1], k, "SIM" if sim else "NAO", quem), file=sys.stderr)
             if sim:
                 out["sim"] += 1
                 if len(out["pares"]) >= 2 and out["pares"][-2]["sim"]:
