@@ -3646,3 +3646,23 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
   - categoria: Script
+- **M1187**, aberta: Antes de declarar o objetivo de imagem como concluído, validar se o diretório de referências existe e, se não, marcar o status como indeterminado em vez de sucesso.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_214406 (?)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:1
+  - mudanca: Adicionar, em referencia.py, uma verificação `if not os.path.isdir(ref_dir):` que define o resultado como "indeterminado" com mensagem explicando a ausência de referências, e só marcar como "feito" quando o diretório existir e a comparação for bem‑sucedida.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de declarar o objetivo de imagem como concluído, validar se o di
+  - categoria: Script
+  - prioridade: 2
+  - triagem: `if not os.path.isdir(ref_dir):` nao esta em referencia.py
+- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
+  - data: 2026-11-18
+  - rodada: 2026-11-18_214406 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
+  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
+  - categoria: Script
