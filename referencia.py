@@ -38,6 +38,7 @@ FLAT = 4.0     # the spread of gray under which an image has no shape (all white
 MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the anchor before (M880)
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
+JUMP = 0.9     # the likeness of a text anchor that jumps ahead of the pace (MAX_PACE)
 ALIGN = 3      # anchors near the second a capture should show, for the capture to be judged
 NEAR = 30      # s of video around that second where its anchors must be
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -205,7 +206,10 @@ def alike(x, y):
     x, y = x.lower(), y.lower()
     n = min(len(x), len(y))
     whole = difflib.SequenceMatcher(None, x, y).ratio()
-    return max(whole, difflib.SequenceMatcher(None, x[:n], y[:n]).ratio()) if n >= 6 else whole
+    # the start counts only with 2 words or more: a frame that shows only the name of the speaker ("Tangrowth", before
+    # its text comes) matched the start of each of its lines, and 8 lines anchored to one second (2026-11-18)
+    short = x if len(x) <= len(y) else y
+    return max(whole, difflib.SequenceMatcher(None, x[:n], y[:n]).ratio()) if n >= 6 and len(short.split()) >= 2 else whole
 
 
 def anchors(caps_text, ref_text, shape_matches, state=None):
@@ -226,9 +230,15 @@ def anchors(caps_text, ref_text, shape_matches, state=None):
                 v = alike(txt, ref_text[k])
                 if v > best:
                     best, bk = v, k
-        if bk is not None and best >= TEXT:
-            out.append((ci, bk, "texto: " + txt[:60]))
-            at = bk
+        if bk is None or best < TEXT:
+            continue
+        # a jump ahead of the pace needs a line that is almost the same: after one wrong anchor far ahead, the search
+        # starts there and loses each line behind it (2026-11-18, captures 75 to 95 of a 600 s run). The rule of the
+        # shape anchors (M880)
+        if out and bk - out[-1][1] > MAX_PACE * (ci - out[-1][0]) + 10 and best < JUMP:
+            continue
+        out.append((ci, bk, "texto: " + txt[:60]))
+        at = bk
     if state is not None:
         state[:] = [len(caps_text), list(out), at]
     for ci, k, _, _, _ in shape_matches:
@@ -315,7 +325,7 @@ CACHE = ".referencia-cache.json"
 
 
 def cache_versao():
-    return [2, W, H, int(os.path.getmtime(OCR)) if os.path.exists(OCR) else 0]
+    return [3, W, H, int(os.path.getmtime(OCR)) if os.path.exists(OCR) else 0]
 
 
 def cache_le(shot_dir):
@@ -522,6 +532,18 @@ def self_test():
     rt = [""] * 30 + ["Rise and shine!"] * 2 + [""] * 14 + ["Oho! A Pokédex-and this model comes with a camera!"] * 2
     an = anchors(["", clean("Rise and shine! SHIRRAKO"), "", "Oho! A Pokéde"], rt, [])
     txt = [(c, k) for c, k, _ in an] == [(1, 30), (3, 46)] and expected(an, 2, 1.0) == 38
+    # 2026-11-18: a frame with only the name of the speaker does not anchor a longer line, and a jump far ahead of the
+    # pace with a likeness under JUMP is no anchor
+    rt2 = [""] * 10 + ["Tangrowth"] * 5 + [""] * 5 + ["Tangrowth Hohoho! I'm sure you and your Trainer"] * 3 + [""] * 200
+    rt2[150] = "Tangrowth Hohoho! I'm sure we will be fine"
+    an2 = anchors(["Tangrowth Hohoho! I'm sure you", "Tangrowth Hohoho! I'm sure your"], rt2, [])
+    txt = txt and [(c, k) for c, k, _ in an2] == [(0, 20), (1, 20)]
+    rt3 = [""] * 5 + ["Rise and shine, my friend"] + [""] * 200
+    caps3 = ["Rise and shine, my friend", "Good morning to all of you"]
+    rt3[150] = "Good evening to all of them"   # 0.77 alike, 145 s ahead: no anchor
+    txt = txt and [(c, k) for c, k, _ in anchors(caps3, rt3, [])] == [(0, 5)]
+    rt3[150] = "Good morning to all of you"    # the same line: the jump is real
+    txt = txt and [(c, k) for c, k, _ in anchors(caps3, rt3, [])] == [(0, 5), (1, 150)]
     # plan explora-60fps 1.5: the iPhone names (NNNs.png, 1 s apart), a capture past the end of the reference is "not
     # found", and the failure lists each scene of BAD bad captures in a row
     p2 = os.path.join(t, "p")
