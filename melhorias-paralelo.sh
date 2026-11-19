@@ -1,15 +1,17 @@
 #!/bin/bash
-# melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas Script do MELHORIAS.md com N workers ao mesmo tempo (3 por
-# padrao, de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13).
+# melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas do MELHORIAS.md com N workers ao mesmo tempo (3 por padrao,
+# de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13). Todas as categorias desde 2026-11-19 (Fernando).
 # Cada worker e um melhorias-todas.sh na sua worktree (~/snx-lab/logcls-wt/wN, branch melhorias/wN), com a lista do main
 # (--lista). O aplica_melhoria.py da worktree reserva os arquivos da entrada (testes/claims do main) e leva o commit ao
 # main por fast-forward, um worker por vez, depois do testa-pipeline.sh sobre o main daquele momento.
 # Cada worktree recebe as copias dos jogo.log de testes-pipeline/ (fora do git, e o testa-pipeline.sh precisa deles) e
 # links para rodadas, rodadas-ios, rodadas-sim e rodadas-switch2 do main (o aplica_melhoria.py le a rodada da entrada).
-# As categorias iOS, MacOS e SW2 ficam de fora: os testes delas fazem build do ScarletNX. Elas seguem uma por vez.
+# Cada categoria vai aos workers: o aplica_melhoria.py so muda arquivos do logcls e do FORA_OK, e o teste de todas e o
+# testa-pipeline.sh, sem build do ScarletNX. O que os workers dividem tem trava: um arquivo (testes/claims), o FORA_OK
+# (a trava FORA do claim), o main e a wt-switch2 (integra). --script: so as Script, como antes de 2026-11-19.
+# --categoria=X: so as entradas da categoria X, tambem nos N workers.
 # --cada=K: cada worker para depois de K entradas (o N de melhorias-todas.sh). A 1a run do plano: 3 workers, --cada=2.
-# --todas: todas as categorias. So com 1 worker: os builds do ScarletNX nao rodam juntos. O fim de cada rodada do
-# exploratorio usa assim (etapas/auto.sh, o plano da sessao automatica, parte C): uma porta de probe e uma entrada SW2.
+# --todas: o padrao, aceito para quem ja chama assim (etapas/auto.sh, 1 worker no fim de cada rodada do exploratorio).
 # --prazo=M: o fim em M minutos (SNX_MELHORIA_ATE), contados aqui, antes das worktrees e da espera pela maquina livre.
 # A espera faz parte dos 30 minutos da decisao D4 (o fim de cada rodada do exploratorio usa --prazo=30), e ela para no
 # prazo. Com o prazo passado, nem o Ollama nem os workers sobem. Um SNX_MELHORIA_ATE de fora vale do mesmo jeito.
@@ -18,18 +20,19 @@
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
-n=3 so_prepara="" cada=() cat=(--categoria Script)
+n=3 so_prepara="" cada=() cat=()
 for a in "$@"; do
     case $a in
     --so-prepara) so_prepara=1 ;;
     --todas) cat=() ;;
+    --script) cat=(--categoria Script) ;;
+    --categoria=?*) cat=(--categoria "${a#--categoria=}") ;;
     [1-5]) n=$a ;;
     --cada=[1-9]*) cada=("${a#--cada=}") ;;
     --prazo=[0-9]*) export SNX_MELHORIA_ATE=$(( $(date +%s) + ${a#--prazo=} * 60 )) ;;
-    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas] [--prazo=M] [--so-prepara]"; exit 2 ;;
+    *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas | --script | --categoria=X] [--prazo=M] [--so-prepara]"; exit 2 ;;
     esac
 done
-[ ${#cat[@]} -eq 0 ] && [ "$n" != 1 ] && { echo "melhorias-paralelo: --todas so com 1 worker"; exit 2; }
 prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os links das rodadas
     local w=$WT/$1 c
     git -C "$HERE" worktree prune

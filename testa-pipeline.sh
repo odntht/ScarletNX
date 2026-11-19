@@ -1663,6 +1663,27 @@ printf '%s\n' "w1: M900 plan.py" "w2: aplica_melhoria: 2 entrada(s) puladas, com
     "aplica_melhoria: M903: o lugar certo (plan.py) esta com outro worker, fica para outra passada" \
     "- **M903**, aberta: d" "  - arquivo: critic.py" "depois do kill: M900 plan.py" > "$OUT/claim.esperado"
 compara claim "$OUT/claim.txt" "$OUT/claim.esperado" || falhas=$((falhas + 1))
+# 2026-11-19 (Fernando: todas as categorias nos workers): um arquivo de FORA_OK, com caminho absoluto, segura tambem a
+# trava FORA. Os workers nao tem copia dessas pastas, entao um segundo worker nao pega outro arquivo de la, mas pega um
+# arquivo do logcls
+casos=$((casos + 1))
+rm -rf "$OUT/cf"; mkdir -p "$OUT/cf/main"; printf '# MELHORIAS\n' > "$OUT/cf/MELHORIAS.md"
+printf '%s\n' 'import importlib.util, sys, time' 'here, md, f, segura = sys.argv[1:5]' \
+    'sys.argv = ["aplica_melhoria.py", md, "--escolhe"]' \
+    'spec = importlib.util.spec_from_file_location("am", here + "/aplica_melhoria.py")' \
+    'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)' \
+    'print("%s %s" % (f, m.claim([f])), flush=True)' 'time.sleep(60 if segura == "1" else 0)' > "$OUT/cf/c.py"
+(   export SNX_MELHORIA_MAIN=$OUT/cf/main
+    SNX_MELHORIA_WORKER=w1 python3 -I "$OUT/cf/c.py" "$HERE" "$OUT/cf/MELHORIAS.md" /fora/a.sh 1 > "$OUT/cf/w1.txt" 2>/dev/null &
+    w1=$!
+    for _ in $(seq 1 100); do grep -q True "$OUT/cf/w1.txt" 2>/dev/null && break; sleep 0.1; done
+    cat "$OUT/cf/w1.txt"
+    SNX_MELHORIA_WORKER=w2 python3 -I "$OUT/cf/c.py" "$HERE" "$OUT/cf/MELHORIAS.md" /fora/b.sh 0 2>/dev/null
+    SNX_MELHORIA_WORKER=w2 python3 -I "$OUT/cf/c.py" "$HERE" "$OUT/cf/MELHORIAS.md" plan.py 0 2>/dev/null
+    kill -9 "$w1"; wait "$w1" 2>/dev/null
+) | grep -v '^aplica_melhoria:' > "$OUT/claim-fora.txt" 2>&1
+printf '%s\n' "/fora/a.sh True" "/fora/b.sh False" "plan.py True" > "$OUT/claim-fora.esperado"
+compara claim-fora "$OUT/claim-fora.txt" "$OUT/claim-fora.esperado" || falhas=$((falhas + 1))
 # plano melhorias-3workers, passo 3 (2026-11-13): a integracao no main, num repositorio de rascunho com um
 # testa-pipeline.sh falso (roda o gancho $GANCHO uma vez, e falha quando $FALHA existe). Um patch bom chega ao main uma
 # vez, com o commit da lista. Um patch que conflita com um commit do main feito no meio da aplicacao conta uma

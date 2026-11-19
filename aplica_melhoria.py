@@ -187,13 +187,15 @@ def so_leitura(e):
 def claim(files):
     """Worker mode: one fcntl lock in MAIN/testes/claims for each file, which this process holds until it ends. A dead
     process frees its locks, so no cleanup is necessary. -> True when this process holds all of them. When one is busy,
-    the locks of this call go free, and -> False. Out of worker mode: True."""
+    the locks of this call go free, and -> False. Out of worker mode: True. A file of FORA_OK also takes the lock FORA:
+    the workers have no copy of those folders, so the test of one worker reads the try of another (Fernando,
+    2026-11-19: every category in the workers)."""
     if not WORKER:
         return True
     d = os.path.join(MAIN, "testes", "claims")
     os.makedirs(d, exist_ok=True)
     novos = {}
-    for f in dict.fromkeys(files):
+    for f in dict.fromkeys(list(files) + (["FORA"] if any(os.path.isabs(x) for x in files) else [])):
         if f in CLAIMS:
             continue
         fh = open(os.path.join(d, hashlib.sha1(f.encode()).hexdigest()[:16] + ".lock"), "w")

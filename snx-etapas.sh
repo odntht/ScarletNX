@@ -324,21 +324,13 @@ plataforma() {
             # o Ollama no ar antes da primeira entrada, como a etapa 3 e o modo automatico (etapas/auto.sh:16). Sem ele, a
             # rodada segue: os modelos online e o Opus ainda servem. O sair() para o ollama serve que este script ligou
             precisa_ollama || aviso "Sigo sem o modelo local: os modelos online e o Opus ainda servem."
-            # Fernando, 2026-11-14: as Script com 3 workers (melhorias-paralelo.sh, plano melhorias-3workers). iOS, MacOS e
-            # SW2 seguem uma por vez (os testes delas fazem build do ScarletNX). Os numeros escolhidos seguem no melhorias-todas.sh
+            # Fernando, 2026-11-19: todas as categorias com 3 workers (melhorias-paralelo.sh). Antes (2026-11-14) so as Script,
+            # e iOS, MacOS e SW2 uma por vez. Os numeros escolhidos seguem no melhorias-todas.sh
             local m_cada=() k m_log=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}/wN/melhorias-todas.log
             case " ${args[*]-} " in *" 5 "*) m_cada=(--cada=2) ;; esac
-            if [ -z "$escolhidos" ] && [ "${args[1]:-}" = Script ]; then
-                bash "$HERE/melhorias-paralelo.sh" ${m_cada[@]+"${m_cada[@]}"}
+            if [ -z "$escolhidos" ]; then   # uma categoria, ou Todas (sem --categoria): nos workers
+                bash "$HERE/melhorias-paralelo.sh" ${args[1]:+"--categoria=${args[1]}"} ${m_cada[@]+"${m_cada[@]}"}
                 info "O registro de cada worker: $m_log"
-            elif [ -z "$escolhidos" ] && [ "${args[0]:-}" != --categoria ]; then
-                # Todas: primeiro as Script com os workers, depois cada outra categoria com entradas abertas, uma por vez
-                [ "${nums[0]}" -gt 0 ] && bash "$HERE/melhorias-paralelo.sh" ${m_cada[@]+"${m_cada[@]}"}
-                for k in "${!cats[@]}"; do
-                    [ "$k" -gt 0 ] && [ "${nums[$k]}" -gt 0 ] || continue
-                    bash "$HERE/melhorias-todas.sh" --categoria "${cats[$k]}" ${args[@]+"${args[@]}"}
-                done
-                info "O registro das Script: $m_log. O das outras: $HERE/melhorias-todas.log"
             else
                 bash "$HERE/melhorias-todas.sh" ${args[@]+"${args[@]}"}
                 info "O registro de cada uma: $HERE/melhorias-todas.log"
