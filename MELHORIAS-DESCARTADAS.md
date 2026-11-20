@@ -4703,3 +4703,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
   - categoria: Script
   - prioridade: 6
+- **M772**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:19
+  - mudanca: Na fase de validação do plano, ler o conteúdo do arquivo .swipc correspondente e procurar o padrão `@stub`. Se o comando alvo já estiver marcado como stub, gerar um erro de validação que indica que o plano está sugerindo um handler desnecessário e solicitar ao planejador que ajuste o plano removendo esse lugar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
+  - categoria: Script
+  - prioridade: 6
