@@ -4868,3 +4868,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
   - categoria: Script
   - prioridade: 6
+- **M771**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change that the pipeline cannot make. The entry asks for the planner to reject plans that only contain places already present in proven facts, but the pipeline does not have acces): Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:10
+  - mudanca: Após gerar o plano, comparar a lista de lugares propostos com a lista de fatos já provados (pcs_needed). Se todos os lugares estiverem presentes nos fatos, marcar o plano como inválido, registrar o motivo no log e reinvocar o planejador com um prompt que peça explicitamente novos locais que ainda não foram testados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
