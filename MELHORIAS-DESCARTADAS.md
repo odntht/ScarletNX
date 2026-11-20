@@ -5056,3 +5056,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
   - categoria: Script
   - prioridade: 6
+- **M873**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files are not available.): O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos lugares não têm ligação com eles, porque aprovou em 19 s um plano que muda o passo da varredura de páginas sujas em mem.c para uma imagem errada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:21
+  - mudanca: Pôr no prompt do 4v a classe do analista (IMAGE_WRONG) e o resumo da etapa 2. Pedir que o revisor diga, para cada lugar, como a mudança naquele lugar altera a imagem, e tratar como PROBLEMA um lugar que fica sem essa ligação.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv deve receber a classe e o resumo da falha e recusar um pl
+  - categoria: Script
+  - prioridade: 6
