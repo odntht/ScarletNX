@@ -4357,3 +4357,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o objetivo de imagem é concluído, encerrar a rodada em vez de a
   - categoria: Script
+- **M1233**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not write the line of the entry.): A linha PROXIMA que troca de objetivo deve citar o fps medido na base e a meta lida do arquivo fps-alvo do jogo, em vez de apenas dizer que a rodada seguinte parte para o fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Ao escrever a linha de transição para o objetivo de fps, ler a meta numérica do arquivo fps-alvo/<id>-<alvo>.txt e o fps da base desta rodada e imprimir os dois valores junto do aviso de mudança de objetivo.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a linha proxima que troca de objetivo deve citar o fps medido na base 
+  - categoria: Script
