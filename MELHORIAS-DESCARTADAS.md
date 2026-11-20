@@ -4899,3 +4899,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
   - categoria: Script
   - prioridade: 6
+- **M827**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs a format that no file of the folder shows.): A linha PROXIMA deve informar quantos patches foram testados no jogo e quantos deram IGUAL, em vez de dizer apenas que geradores não mudaram a falha.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:32
+  - mudanca: Modificar a linha PROXIMA para distinguir entre 'nenhum patch gerado', 'patch gerado mas não testado' e 'patch testado que deu IGUAL', incluindo contagem de patches que chegaram ao jogo e seus resultados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
+  - categoria: Script
+  - prioridade: 6
