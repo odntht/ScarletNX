@@ -5130,3 +5130,31 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
   - categoria: Script
   - prioridade: 6
+- **M859**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: The change needs a new step in the pipeline, which is not possible with the current tools., antes: decisao: a need:M859 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change of the pipeline, not of the file.): Ampliar o pipeline para que a M859 possa ser feita: the file dec): Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_013825 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
+  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao antes: Adicionar rollback automático para versão anterior quando patch aprovado falha no teste, com custo baixo de implementação e risco de atraso mínimo.
+  - tentativas antes da decisao: 1 (a ultima: decisao: a need:M859 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change of the pipeline, not of the file.): Ampliar o pipeline para que a M859 possa ser feita: the file dec)
+  - decisoes: 2
+  - falha: decisao: a need:M859 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change of the pipeline, not of the file.): Ampliar o pipeline para que a M859 possa ser feita: the file dec
+  - decisao: Implementar um mecanismo de rollback automático para versões anteriores quando um patch aprovado falhar no teste, com baixo custo e risco mínimo de atraso.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: The change needs a new step in the pipeline, which is not possible with the current tools.)
+- **M778**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change that the pipeline cannot make.): Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:24
+  - mudanca: Modificar plan.py para armazenar o conjunto de lugares já enviados ao gerador na rodada corrente; ao receber um plano revisado, comparar a lista de lugares; se for idêntica ou subsume a lista anterior, anexar ao prompt uma exigência de incluir ao menos um lugar adicional não tentado anteriormente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao revisar o plano, se ele contém apenas lugares já usados em iteraçõe
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
