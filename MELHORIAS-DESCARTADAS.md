@@ -4546,3 +4546,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
   - categoria: Script
   - prioridade: 6
+- **M755**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:16
+  - mudanca: Inserir, logo após a geração da probe, um passo que invoque o compilador (e.g. clang) apenas sobre o arquivo da probe. Se o compilador retornar erro, registrar a mensagem no log, descartar a probe e pular a etapa 6, evitando a espera de medição inútil.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
+  - categoria: Script
+  - prioridade: 6
