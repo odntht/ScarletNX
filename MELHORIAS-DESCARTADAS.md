@@ -4041,3 +4041,28 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
   - categoria: Script
+- **M1207**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos, antes: o modelo precisa de: the file classify.py, M1240 aberta): nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao antes: Escrever a regra rule_* no classify.py baseando-se no scan.json e jogo.log, com risco de novos erros de classificação.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the file classify.py, M1240 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: the file classify.py, M1240 aberta
+  - decisao: Corrija manualmente via sessão Claude Code, analisando scan.json e jogo.log e editando classify.py localmente; risco: gasto de tempo, porém evita falta de arquivo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M1196**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found): Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:14
+  - mudanca: Adicionar, em validate_step.py, uma verificação que confirme que o caminho do arquivo citado em cada lugar existe e está listado nos arquivos compilados (p.ex. usando build_names.py). Se algum lugar não atender, abortar a rodada com mensagem clara e solicitar novo plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
+  - categoria: Script
