@@ -4791,3 +4791,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas: 1 (a ultima: revisao: PROBLEM: Deleting `probe‑auto.diff` may remove data needed by later steps. File **write_probe.py**, lines **262‑266** (added block): ```python # a probe‑auto.diff of an attempt of before (or of an older run) is not this attempt's probe: only the diff that # this attempt writes is checked and saved ()
+- **M791**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for a change that is not in the style of the file. The file prints nothing, and the entry asks for a print.): Registrar no relatório o tamanho efetivo do plano (número de lugares) e o número de problemas de checagem encontrados antes de prosseguir, para facilitar diagnóstico de planos excessivamente grandes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: critic.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:13
+  - mudanca: Atualizar critic.py para imprimir, logo após a checagem do plano, duas métricas adicionais: "numero_de_lugares" e "numero_de_problemas_de_checagem", e incluí‑las no relatório de rodada, permitindo que o operador veja rapidamente a complexidade do plano antes de avançar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
+  - categoria: Script
+  - prioridade: 6
