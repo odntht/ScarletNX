@@ -3961,3 +3961,67 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1206
   - prioridade: 9
   - categoria: Script
+- **M1194**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a way to make the investigator respond): uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao antes: Execute a sessão Claude Code manualmente, respondendo ao investigador quando solicitado, custo baixo e risco mínimo de falha automática.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a way to make the investigator respond))
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a way to make the investigator respond
+  - decisao: Implementar uma ferramenta automatizada para simular respostas do investigador, custo moderado e risco de incompatibilidade com futuros cenários.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
+- **M1182**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: write_probe.py not found, antes: SKIP com a abordagem do Fernando: the file does not exist): Validar que o diretório de compilação da probe corresponde à plataforma atual e abortar se houver mismatches (ex.: caminho contendo "rodadas‑switch2" ao rodar no macOS).
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Adicionar, antes de iniciar a compilação da probe, um teste que verifica se o caminho base usado para gerar build-fps.txt inclui a string da plataforma corrente (macos, iphone, switch2 etc.). Se detectar um nome de plataforma diferente, registrar erro claro e interromper a etapa, evitando compilação inútil e confusão nos logs.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the file does not exist)
+  - decisao antes: Adicionar um teste manual em uma sessão Claude Code para verificar o diretório de compilação antes de iniciar a probe, evitando mismatches de plataforma. Custo: tempo manual.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the file does not exist
+  - decisao: Adicionar um teste automático no script write_probe.py para verificar o diretório de compilação e abortar se houver mismatches. Custo: desenvolvimento do script.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: write_probe.py not found)
+- **M1183**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the entry asks to change the script to include runs that failed because of a probe or a build, but the script already do, antes: SKIP com a abordagem do Fernando: the files do not exist.): Incluir nas estatísticas de medição de FPS as execuções que terminaram prematuramente devido a falhas de probe ou de compilação, ao invés de ignorá‑las.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Modificar o script de medição para que, ao analisar os logs de cada run, identifique casos em que o jogo não completou (por exemplo, ausência de marcação de fim ou falha na compilação da probe) e registre esses runs como "quedas" nas métricas de FPS, atualizando a média, desvio e contagem total.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the files do not exist.)
+  - decisao antes: Modificar o script de medição para identificar e registrar execuções prematuras como 'quedas' nas métricas de FPS, atualizando a média, desvio e contagem total (custo: baixo).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the files do not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the files do not exist.
+  - decisao: Modificar manualmente o script 'medir.sh' em uma sessão Claude Code para incluir execuções prematuras como 'quedas' (custo: baixo, risco: erro humano).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the entry asks to change the script to include runs that failed because of a probe or a build, but the script already do)
+- **M1207**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: the defect is that `rule_gpu_driver_crash` assumes `scan["failure"]["fatal"]` is a string, but if the field contains a non-string type (e.g., an object or `None`), the `"in"` check will raise an error or fail silently. The self-test only verifies the exact string match case, missing scenari, antes: SKIP com a abordagem do Fernando: the file does not exist): nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao antes: Escrever a regra rule_* no classify.py baseando-se no scan.json e jogo.log, com risco de novos erros de classificação.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the file does not exist
+  - decisao: Escrever a regra rule_* no classify.py usando dados do scan.json e jogo.log, com risco de novos erros de classificação.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the defect is that `rule_gpu_driver_crash` assumes `scan["failure"]["fatal"]` is a string, but if the field contains a non-string type (e.g., an object or `None`), the `"in"` check will raise an error or fail silently. The self-test only verifies the exact string match case, missing scenari)

@@ -3552,24 +3552,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1182**, aberta: Validar que o diretório de compilação da probe corresponde à plataforma atual e abortar se houver mismatches (ex.: caminho contendo "rodadas‑switch2" ao rodar no macOS).
-  - data: 2026-11-18
-  - rodada: 2026-11-18_141021 (macos)
-  - arquivo: write_probe.py
-  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
-  - mudanca: Adicionar, antes de iniciar a compilação da probe, um teste que verifica se o caminho base usado para gerar build-fps.txt inclui a string da plataforma corrente (macos, iphone, switch2 etc.). Se detectar um nome de plataforma diferente, registrar erro claro e interromper a etapa, evitando compilação inútil e confusão nos logs.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
-  - categoria: Script
-- **M1183**, aberta: Incluir nas estatísticas de medição de FPS as execuções que terminaram prematuramente devido a falhas de probe ou de compilação, ao invés de ignorá‑las.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_141021 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
-  - mudanca: Modificar o script de medição para que, ao analisar os logs de cada run, identifique casos em que o jogo não completou (por exemplo, ausência de marcação de fim ou falha na compilação da probe) e registre esses runs como "quedas" nas métricas de FPS, atualizando a média, desvio e contagem total.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
-  - categoria: Script
 - **M1184**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a base com a probe _frame-time nao montou ou nao compilou (~/snx-lab/logcls-noite-macos/rodadas-switch2/2026-11-18_145457/build-fps.txt
   - data: 2026-11-18
   - rodada: 2026-11-18_145457 (macos)
@@ -3579,24 +3561,6 @@ sai na proxima vez que ele marca uma.
   - origem: regra lab
   - chave: lab:parou: a base com a probe _frame-time nao montou ou nao compilou (PATH
   - categoria: SW2
-- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_145457 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
-  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
-  - categoria: Script
-- **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_203042 (macos)
-  - arquivo: snx-etapas.sh
-  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
-  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
-  - categoria: Script
 - **M1187**, aberta: Antes de declarar o objetivo de imagem como concluído, validar se o diretório de referências existe e, se não, marcar o status como indeterminado em vez de sucesso.
   - data: 2026-11-18
   - rodada: 2026-11-18_214406 (?)
@@ -3970,18 +3934,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2
-- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
-  - data: 2026-11-19
-  - rodada: 2026-11-19_000618 (macos)
-  - arquivo: etapas/auto.sh
-  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
-  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
-  - origem: regra lab
-  - chave: lab:parou: o investigador nao respondeu
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
-  - decisao: Execute a sessão Claude Code manualmente, respondendo ao investigador quando solicitado, custo baixo e risco mínimo de falha automática.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
 - **M1231**, aberta: O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por jogo e plataforma, fora da pasta da run, para a rodada seguinte encontrá-lo mesmo com uma pasta de run nova.
   - data: 2026-11-19
   - rodada: 2026-11-19_185856 (?)
@@ -4028,17 +3980,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:stikdebug-validade-reassina
   - categoria: iOS
   - prioridade: alta
-- **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
-  - data: 2026-11-19
-  - rodada: 2026-11-19_045617 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
-  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
-  - origem: regra analista
-  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
-  - decisao: Escrever a regra rule_* no classify.py baseando-se no scan.json e jogo.log, com risco de novos erros de classificação.
 - **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
   - data: 2026-11-19
   - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
@@ -4049,6 +3990,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:testa-pipeline-modos-eu-jogo-1119
   - categoria: Script
   - prioridade: 10
+  - tentativas: 1 (a ultima: revisao: PROBLEM: The change introduces a time limit defect by setting `segs=0` in manual or replay modes, causing the game to run indefinitely. This exceeds the test's time limit, leading to a timeout. The self-test may not catch this due to differing environments, but the pipeline's test fails as the step)
 - **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
   - data: 2026-11-19
   - rodada: 2026-11-19_194622 (macos)
@@ -4079,3 +4021,30 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
+- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the files do not exist.)
+  - decisao: Modificar o script `etapas/medir.sh` manualmente em uma sessão Claude Code para integrar a contagem de frames perdidos ao cálculo do FPS, com risco de erro humano.
+  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: The file `etapas/medir.sh` does not exist.)
+- **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the file does not exist.)
+  - decisao antes: Modificar snx-etapas.sh para usar um contador sequencial único por rodada, evitando resets; custo: baixo risco de quebra, mas requer revisão manual do script.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the files do not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the files do not exist.
+  - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
