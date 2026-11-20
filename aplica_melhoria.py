@@ -517,6 +517,9 @@ def diff_of(e, files, erro="", claude=False):
             raise
 
     def claude_ok(t):
+        if sem_claude() and t.strip().startswith("SKIP:"):   # Fernando, 2026-11-20: cohere/command-a-03-2025 answered
+            # "file not found" first, about 25 times in one afternoon, and the other online models were never asked
+            raise ValueError("um SKIP de um modelo online, pergunta o proximo: %s" % " ".join(t.split())[:100])
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             check(t)
     arvore = arvore_da_probe(e, files) if sem_claude() else ""
