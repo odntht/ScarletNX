@@ -4995,3 +4995,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:exigir que a geração de probes contenha números de linha exatos; se o 
   - categoria: Script
   - prioridade: 6
+- **M850**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Antes de gerar uma probe, validar que as linhas de código especificadas nos lugares do plano realmente existem no arquivo alvo e abortar a criação da probe se o intervalo estiver fora dos limites.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_231539 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_231539/relatorio.md:17
+  - mudanca: Adicionar, em write_probe.py, uma rotina que abre o arquivo indicado, conta o número de linhas e verifica se o intervalo solicitado (ex.: 1611‑1642) está dentro desse limite; caso contrário registrar um aviso e pular a criação da probe, evitando a perda de tempo ao tentar medir linhas inexistentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de gerar uma probe, validar que as linhas de código especificada
+  - categoria: Script
+  - prioridade: 6
