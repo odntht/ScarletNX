@@ -767,7 +767,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-11
   - rodada: 2026-11-11_035317 (macos)
   - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:24
+  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:24 | rodadas-switch2/2026-11-19_231335/relatorio.md:20
   - mudanca: Em decidir.py, após analisar a resposta 4v, verificar se o plano revisado (4c) passou na checagem. Se ainda houver erros, não avançar o nível de geradores; em vez disso, reiniciar a fase de planejamento (chamar 4 novamente) ou abortar a rodada após um número máximo de tentativas.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
@@ -1378,7 +1378,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
   - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16 | rodadas-switch2/2026-11-19_231335/relatorio.md:9
   - mudanca: Inserir no fluxo de decidir.py um teste após a etapa 5 que verifica se o campo "faltam" está vazio. Quando vazio, o orquestrador deve marcar as etapas 6 (medição) e 6b (criação de nova probe) como concluídas sem execução e saltar a chamada subsequente ao plano (etapa 4b), passando direto para a etapa 7 (geração de patches).
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
