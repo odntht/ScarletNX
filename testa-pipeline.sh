@@ -2084,13 +2084,15 @@ printf '%s\n' "FILE: categoria.py" "<<<<<<< OLD" "$(head -1 "$HERE/categoria.py"
     SNX_MELHORIA_RESPOSTA=$cf/nenhum.txt python3 -I "$cf/wt/aplica_melhoria.py" "$cf/MELHORIAS.md" --id 901 2>/dev/null
     SNX_MELHORIA_RESPOSTA=$cf/bom.txt python3 -I "$cf/wt/aplica_melhoria.py" "$cf/MELHORIAS.md" --id 902 2>/dev/null
     git -C "$cf/wt" show --name-only --format= HEAD
+    grep -h '^- \*\*M900\*\*' "$cf/MELHORIAS-DECIDIR.md"   # 2 tentativas do caso: vai para o decidir
 ) 2>&1 | sed -E 's/commit [0-9a-f]{7,}/commit H/' > "$OUT/caso-novo.txt"
 git -C "$HERE" worktree remove --force "$cf/wt"
 printf '%s\n' "aplica_melhoria: M900: desfeito, o caso nao tem a forma: exit" "(o status)" \
     "aplica_melhoria: M900: desfeito, o caso novo passa sem a mudanca" "(o status)" \
     "aplica_melhoria: M901 feita pelo pipeline, commit H (categoria.py)" \
     "aplica_melhoria: M902 feita pelo pipeline, commit H (testes-pipeline/casos/M902.sh categoria.py)" \
-    "categoria.py" "testes-pipeline/casos/M902.sh" > "$OUT/caso-novo.esperado"
+    "categoria.py" "testes-pipeline/casos/M902.sh" \
+    "- **M900**, aberta: decidir (nenhum modelo gratis conseguiu fazer o caso de teste, 2 tentativas): a marca" > "$OUT/caso-novo.esperado"
 compara caso-novo "$OUT/caso-novo.txt" "$OUT/caso-novo.esperado" || falhas=$((falhas + 1))
 # M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
 # fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada

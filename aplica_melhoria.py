@@ -433,6 +433,9 @@ def para_decidir(e, note):
     gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= MAX_TRIES
     if "da trava" in tent or "decisao:" in tent:
         return "pede uma decisao"
+    # plan autonomia, step 4 (Fernando, 2026-11-20): the case of the test first failed in each try, with each free model
+    if gastas and re.search(r"a ultima: .*(o caso nao tem a forma|caso novo)", tent):
+        return "nenhum modelo gratis conseguiu fazer o caso de teste, %d tentativas" % MAX_TRIES
     return "%d tentativas" % MAX_TRIES if gastas else ""
 
 
@@ -441,6 +444,8 @@ assert para_decidir({"ideia": "x", "arquivo": "veredito.py", "decisao": "z"}, "1
 assert para_decidir({"ideia": "x", "arquivo": "/nao/ha", "falta": "/nao/ha is read-only"}, None) == "falta: /nao/ha is read-only"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: y)") == "2 tentativas"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "1 (a ultima: y)") == ""
+assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: no usable answer, the last one was refused: o caso "
+                    "nao tem a forma: exit)") == "nenhum modelo gratis conseguiu fazer o caso de teste, 2 tentativas"
 assert para_decidir({"ideia": "decidir: x", "arquivo": "veredito.py"}, "2 (a ultima: y)") == ""
 assert para_decidir({"ideia": "x", "arquivo": "oc.py", "tentativas": "2 (a ultima: y)"}, None) == "2 tentativas"
 
@@ -587,10 +592,19 @@ def diff_of(e, files, erro="", claude=False):
     # a SKIP, a MOVE, a NEED or a DONE counts only from Claude: Sonnet has the same read tools as Opus (plan part A,
     # item 3, 2026-11-15)
     recusa = [""]   # M1036: the reason of the last answer that the check refused, for the line of a failure
+    caso = next((f for f in files if f.startswith(CASOS)), None)
 
     def check(t):
         try:
-            return blocks_to_diff(t, files)
+            d = blocks_to_diff(t, files)
+            # plan autonomia, step 4 (Fernando, 2026-11-20): an answer with no case, or with a case out of the form, goes
+            # to the next model. So a try that fails here means that no free model wrote the case (para_decidir)
+            if caso and caso not in BODIES:
+                raise ValueError("o patch nao tem o caso novo (%s)" % caso)
+            regra = caso and forma_do_caso(BODIES[caso], os.path.basename(caso)[:-3])
+            if regra:
+                raise ValueError("o caso nao tem a forma: %s" % regra)
+            return d
         except Exception as x:
             recusa[0] = str(x)
             raise
