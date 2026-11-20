@@ -4596,3 +4596,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
   - categoria: Script
   - prioridade: 6
+- **M760**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Validar que cada passo do plano contém informações concretas de arquivo, função e alteração exata; rejeitar planos que omitam esses detalhes, como apontado pelo revisor 4v.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:20
+  - mudanca: Expandir a lógica de validate_step.py para analisar cada passo do plano JSON e garantir que os campos "file", "function" e "change" estejam presentes e não vazios; se faltar algum, registrar um PROBLEMA e impedir que o plano avance para geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
+  - categoria: Script
+  - prioridade: 6
