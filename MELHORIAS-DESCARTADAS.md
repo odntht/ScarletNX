@@ -4693,3 +4693,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
   - categoria: Script
   - prioridade: 6
+- **M770**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change needs a new step of the pipeline, with a place to read and write, and a way to count the tries.): Impedir que o orquestrador aumente o nível de geradores quando o plano revisado ainda apresenta problemas de checagem, forçando nova iteração de planejamento ou encerramento da rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_035317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:24 | rodadas-switch2/2026-11-19_231335/relatorio.md:20
+  - mudanca: Em decidir.py, após analisar a resposta 4v, verificar se o plano revisado (4c) passou na checagem. Se ainda houver erros, não avançar o nível de geradores; em vez disso, reiniciar a fase de planejamento (chamar 4 novamente) ou abortar a rodada após um número máximo de tentativas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
+  - categoria: Script
+  - prioridade: 6
