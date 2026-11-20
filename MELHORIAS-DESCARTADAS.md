@@ -4076,3 +4076,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:remover comentários dos arquivos fonte antes de enviá‑los ao planejado
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M1195**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Filtrar lugares propostos pelo planejador que já foram refutados em execuções anteriores antes de aceitar o plano ou de enviá‑lo ao revisor.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:14 | rodadas-switch2/2026-11-19_014645/relatorio.md:13
+  - mudanca: Adicionar, após a geração do plano, uma etapa que verifica cada lugar contra o histórico de falhas (arquivo fatos.txt ou base de dados de runs). Se o lugar aparecer como "refutado" em execuções passadas, removê‑lo do plano e solicitar ao planejador novos lugares, registrando a remoção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar lugares propostos pelo planejador que já foram refutados em ex
+  - categoria: Script
