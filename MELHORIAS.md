@@ -498,16 +498,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
   - categoria: Script
   - prioridade: 6
-- **M765**, aberta: Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_030717 (macos)
-  - arquivo: validate_step.py
-  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:13
-  - mudanca: No validate_step.py incluir uma checagem da comprimento da string 'hypothesis'; se >500 caracteres, falhar a validação e gerar um prompt de replano solicitando hipótese curta.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
-  - categoria: Script
-  - prioridade: 6
 - **M766**, aberta: Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
@@ -3490,3 +3480,4 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: file not found
   - decisao: Implementar um script para filtrar arquivos relevantes antes de enviar ao modelo, reduzindo tokens e focando no código pertinente, com risco de perder contexto importante.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))

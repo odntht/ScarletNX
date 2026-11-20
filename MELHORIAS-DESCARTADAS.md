@@ -4636,3 +4636,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
   - categoria: Script
   - prioridade: 6
+- **M765**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:13
+  - mudanca: No validate_step.py incluir uma checagem da comprimento da string 'hypothesis'; se >500 caracteres, falhar a validação e gerar um prompt de replano solicitando hipótese curta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
+  - categoria: Script
+  - prioridade: 6
