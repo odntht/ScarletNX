@@ -4955,3 +4955,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:revalidar os lugares (arquivo e linha) do plano depois da etapa de med
   - categoria: Script
   - prioridade: 6
+- **M845**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑execução em rodadas subsequentes, registrando que foram ignoradas por já terem falhado previamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:17
+  - mudanca: Adicionar ao script write_probe.py um mecanismo de armazenamento (por exemplo, um arquivo JSON na pasta de estado da rodada) que registre o hash ou caminho do patch que não aplicou; antes de gerar uma nova probe, verificar esse cache e, se já houver falha registrada para a mesma patch, pular sua criação e anotar no relatório que a probe foi ignorada por falha anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑
+  - categoria: Script
+  - prioridade: 6
