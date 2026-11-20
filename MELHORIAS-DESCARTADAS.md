@@ -4103,3 +4103,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
   - categoria: Script
+- **M1200**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file investigate.py does not exist in the current directory.): Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18 | rodadas-switch2/2026-11-19_060707/relatorio.md:16 | rodadas-switch2/2026-11-19_075317/relatorio.md:19 | rodadas-switch2/2026-11-19_170047/relatorio.md:17
+  - mudanca: Adicionar lógica que, ao detectar falta de resposta do investigador, aguarde um curto intervalo (ex.: 10 s) e repita a chamada ao investigador uma vez. Se ainda não obtiver resposta, registre a parada como "investigador timeout" e abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar uma tentativa de re‑execução do investigador após timeout 
+  - categoria: Script
