@@ -1,6 +1,7 @@
 # Melhorias a decidir
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
+
 - **M1016**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh is read-only): o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -13,7 +14,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - falta: ~/snx-lab/iphone/play-ios.sh is read-only
   - decisao antes: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar – custo baixo, risco de sobrescrita em atualizações.
   - decisao antes: Ajustar as permissões do arquivo play-ios.sh via terminal para permitir a escrita e aplicar a correção, com custo baixo e risco de sobrescrita.
-  - decisao: Habilitar a escrita no arquivo play-ios.sh via terminal e aplicar a correção, com custo baixo e risco de sobrescrita.
+  - decisao antes: Habilitar a escrita no arquivo play-ios.sh via terminal e aplicar a correção, com custo baixo e risco de sobrescrita.
+  - decisao: Fazer a alteração manualmente em uma sessão do Claude Code, com custo de tempo manual e baixo risco.
 - **M1017**, aberta: decidir (falta: ~/snx-lab/iphone/logs-ios.sh is read-only): o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -26,7 +28,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - falta: ~/snx-lab/iphone/logs-ios.sh is read-only
   - decisao antes: Criar um script wrapper gravável que execute os comandos xcrun devicectl e chamá‑lo a partir de logs-ios.sh usando source; custo baixo, risco mínimo.
   - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
-  - decisao: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
+  - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
+  - decisao: Implementar a lógica de cópia manualmente em uma sessão do Claude Code; custo moderado e risco baixo.
 - **M1062**, aberta: decidir (falta: ~/snx-lab/iphone/common.sh is read-only): O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
@@ -40,4 +43,5 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - falta: ~/snx-lab/iphone/common.sh is read-only
   - decisao antes: Edite manualmente common.sh via sessão Claude Code, adicionando '|| true' após grep e conceda permissão de escrita temporária (chmod +w); risco baixo, custo de tempo pequeno.
   - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
-  - decisao: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
+  - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
+  - decisao: Adicionar '|| true' após os pipes com grep em common.sh via sessão Claude Code; custo de tempo pequeno e risco baixo.

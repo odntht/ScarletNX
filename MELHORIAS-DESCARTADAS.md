@@ -3961,3 +3961,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1206
   - prioridade: 9
   - categoria: Script
+- **M1240**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry does not say what classify.py lacks — "dar ao aplica_melhoria.py o que falta" names a change to another step (and reopening an external M1207), with no concrete behavior, format or evidence ): Ampliar o pipeline para que a M1207 possa ser feita: the file classify.py
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1207)
+  - arquivo: classify.py
+  - evidencia: o modelo da M1207 respondeu NEED: the file classify.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1207 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1207
+  - prioridade: 9
+  - categoria: Script
