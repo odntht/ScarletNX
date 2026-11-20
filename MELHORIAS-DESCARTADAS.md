@@ -4484,3 +4484,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
+- **M746**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): A linha PROXIMA deve dizer explicitamente que o plano tem problemas na checagem e por isso os geradores foram bloqueados, em vez de culpar implicitamente os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Reescrever a mensagem para deixar claro que a causa do bloqueio é o plano com problemas, não a falta de geradores disponíveis. Ex: 'PROXIMA: plano com 4 problemas na checagem - geradores bloqueados até plano válido. Rodada seguinte tenta plano novo (nivel 1).'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
+  - categoria: Script
+  - prioridade: 6
