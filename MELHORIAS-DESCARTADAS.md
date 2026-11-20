@@ -4683,3 +4683,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
   - categoria: Script
   - prioridade: 6
+- **M768**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change requires a format or behavior that no file in the folder demonstrates.): Anotar a duração de cada etapa do pipeline (planejamento, medição, geração de patches, teste) no relatório, facilitando a identificação de gargalos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Inserir, em decidir.py, cálculos de tempo entre o início e o fim de cada macro‑etapa (ex.: antes de chamar plan.py, registrar timestamp; ao receber resposta, calcular delta). Atualizar a rotina de escrita do relatório para incluir linhas como "Etapa 4 (planejamento) levou 79s". Garantir que esses valores sejam persistidos no arquivo de log da rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
+  - categoria: Script
+  - prioridade: 6
