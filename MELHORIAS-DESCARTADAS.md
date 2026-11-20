@@ -4494,3 +4494,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
   - categoria: Script
   - prioridade: 6
+- **M748**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:18
+  - mudanca: Modificar write_probe.py (ou o script que inicia a medição) para que, depois de criar a nova probe (ex.: auto-20261111-0152), a variável que indica o arquivo de probe ativo seja substituída e o caminho da probe anterior seja removido da lista de arquivos a ler. Também limpar quaisquer arquivos temporários da probe antiga antes de iniciar a medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
+  - categoria: Script
+  - prioridade: 6
