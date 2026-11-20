@@ -478,16 +478,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M762**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_025615 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:9
-  - mudanca: Em plan.py, antes de montar a lista de arquivos para o prompt, cruzar os lugares do plano com os caminhos de arquivo e selecionar apenas esses arquivos. Remover a inclusão estática de todos os 18 arquivos. Atualizar o log para indicar quantos arquivos foram realmente enviados.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
-  - categoria: Script
-  - prioridade: 6
 - **M771**, aberta: Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -2189,17 +2179,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
   - prioridade: 6
-- **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_091712 (macos)
-  - arquivo: review_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
-  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
-  - categoria: Script
-  - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
-  - prioridade: 6
 - **M842**, aberta: Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -3313,3 +3292,19 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - prioridade: 6
   - decisao: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
+- **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
+  - categoria: Script
+  - decisao antes: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: review_patch.py not found
+  - decisao: Implementar leitura em streaming em review_patch.py para evitar truncamento, com custo de desenvolvimento moderado e risco baixo de regressão.
+  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found)

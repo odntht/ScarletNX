@@ -4832,3 +4832,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M762**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: plan.py não tem uma lista de lugares do plano antes de montar o prompt; os lugares são produzidos pelo próprio planejador a partir dos blocos enviados. Filtrá-los antes exigiria informação que o pipel): Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:9
+  - mudanca: Em plan.py, antes de montar a lista de arquivos para o prompt, cruzar os lugares do plano com os caminhos de arquivo e selecionar apenas esses arquivos. Remover a inclusão estática de todos os 18 arquivos. Atualizar o log para indicar quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
+  - categoria: Script
+  - prioridade: 6
