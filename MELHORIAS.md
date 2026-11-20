@@ -858,6 +858,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo precisa de: the file decidir.py, M1244 aberta)
 - **M854**, aberta: Reduzir a lista de arquivos enviados ao planejador incluindo apenas aqueles que contêm ao menos um dos lugares (arquivo e linha) citados no plano, evitando o envio de arquivos desnecessários.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
