@@ -4458,3 +4458,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: alta
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M1211**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos, antes: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos): Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_065641 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_065641/relatorio.md:22
+  - mudanca: Adicionar no fluxo de decidir.py, após a etapa 6b, uma verificação se a probe foi aplicada com sucesso; caso contrário registrar um motivo de parada (PAROU) indicando falha da probe e encerrar a rodada, pulando as chamadas subsequentes ao planejador e aos geradores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao antes: Adicionar verificação de sucesso da probe em decidir.py, abortando a rodada se falhar, evitando reutilização de planos antigos e reduzindo riscos de patches inválidos (custo: baixo).
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
+  - decisao: Adicionar verificação de sucesso da probe em decidir.py, abortando a rodada se falhar, evitando reutilização de planos antigos e reduzindo riscos de patches inválidos (custo: baixo).
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M1239**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: lib/jogar.sh and README.md not found.): a passada exploratoria nao tem objetivo de estabilidade: depois do fps vem o fim, e nada roda a mesma rota N vezes para provar que um crash intermitente sumiu
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh)
+  - arquivo: lib/jogar.sh:421-457 (objetivo: falha, aviso, imagem, fps, fim), README.md:48
+  - evidencia: objetivo() da "fim" depois do .fps-feito. O CLAUDE.md do ScarletNX pede varias runs para um crash intermitente, e a licao do MoltenVK pede 8 runs de uma rota num save
+  - mudanca: um objetivo estabilidade depois do fps (.estavel-feito-<id>-<alvo>): N runs seguidas (padrao 8) da mesma rota com o mesmo roteiro ou gravacao, sem falha, sem aviso novo e com a imagem certa. Uma run que falha volta ao objetivo falha com essa falha. Teste no testa-pipeline.sh: a ordem fps, estabilidade, fim
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:objetivo-estabilidade-1119
+  - categoria: Script
+  - prioridade: media
