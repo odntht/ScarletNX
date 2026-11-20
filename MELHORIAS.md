@@ -3520,6 +3520,7 @@ sai na proxima vez que ele marca uma.
   - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
   - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
   - ordem: o Fernando escolheu a imagem antes do fps com 20 capturas seguidas (commit 8ccfbdf). Falta so a saturacao, para a cor errada com a forma e o brilho certos
+  - tentativas: 1 (a ultima: o modelo precisa de: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de, M1241 aberta)
 - **M1176**, aberta: Portar a probe audio-session para a wt-iphone (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
@@ -3572,16 +3573,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 2
   - triagem: `if not os.path.isdir(ref_dir):` nao esta em referencia.py
-- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
-  - data: 2026-11-18
-  - rodada: 2026-11-18_214406 (?)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
-  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
-  - categoria: Script
-  - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
 - **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
   - data: 2026-11-18
   - rodada: 2026-11-18_221002 (?)
@@ -3753,6 +3744,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
   - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (so-leitura))
 - **M1212**, aberta: Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
   - data: 2026-11-19
   - rodada: 2026-11-19_075317 (macos)
@@ -4017,6 +4009,7 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: the files do not exist.
   - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: o change apenas declara `local etapa_num=0` (etapas/auto.sh:45) e nunca o usa, incrementa nem imprime — a lógica de numeração das etapas ("1. log", "4. plano", "4. inicio") fica intacta, então a mudança não faz nada pela entrada. I confirmed that `etapa_num` appears nowhere else in the tree)
 - **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -4106,3 +4099,35 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: hang_scan.py:172 — the change reads `d["stderr"]` from the scan JSON, but no script ever writes a `stderr` field into `scan.json`; the measurement error text goes to `$RUN/build-medir.txt`, `$RUN/medir-compila.txt`, and `$RUN/medicao.log` (and `valores_da_medicao` / `etapa_medir` report via)
   - decisao: Atualizar hang_scan.py para ler os arquivos de erro existentes (build-medir.txt, medir-compila.txt, medicao.log) e anexá-los ao relatório. Risco: baixo, pois os arquivos já existem.
+- **M1241**, aberta: Ampliar o pipeline para que a M1166 possa ser feita: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de referencia.py: a saturacao nã
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1166)
+  - arquivo: testa-pipeline.sh, referencia.py
+  - evidencia: o modelo da M1166 respondeu NEED: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de referencia.py: a saturacao não está implementada em nenhum arquivo da pasta (confirmado em referencia.py e nas cópias das worktrees w1/w2/w3; MELHORIAS.md M1166 diz "Falta so a saturacao"), então a nova linha de saída com a saturacao não existe e o formato exato dela não aparece em nenhum arquivo — mudar a linha esperada agora quebraria o teste (o --self-test ainda imprime a linha antiga). O pipeline precisa receber primeiro a mudança de referencia.py que gera a nova linha, para depois sincronizar o esperado em testa-pipeline.sh.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1166 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1166
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nov, M1242 aberta)
+- **M1242**, aberta: Ampliar o pipeline para que a M1241 possa ser feita: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois 
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1241)
+  - arquivo: referencia.py
+  - evidencia: o modelo da M1241 respondeu NEED: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois sincronizar a linha esperada em testa-pipeline.sh:679; o formato exato da nova linha nao aparece em nenhum arquivo
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1241 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1241
+  - prioridade: 9
+  - categoria: Script
+- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
+  - data: 2026-11-18
+  - rodada: 2026-11-18_214406 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
+  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
+  - decisao: Editar diretamente base_main.sh para inverter a ordem do registro de tempo, sem depender de modelo; risco: baixo, tempo: curto.
