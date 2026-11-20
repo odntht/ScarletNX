@@ -4322,3 +4322,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
   - categoria: Script
   - prioridade: 6
+- **M1236**, descartada (pelo pipeline, 2 decisoes falharam: o juiz so muda pelo Claude (o patch veio de inception/mercury-3, antes: o patch muda arquivos fora da entrada (): o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
+  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
+  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
+  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
+  - categoria: Script
+  - prioridade: 10
+  - tentativas antes da decisao: 2 (a ultima: o juiz so muda pelo Claude (o patch veio de nightrouter/glm-5.3-flash-free))
+  - decisao antes: Editar a mão o modos.esperado e o caso modos numa sessão GLM, seguindo o comentário de lib/jogar.sh:304; risco baixo, mas custa tempo humano e depende de leitura cuidadosa.
+  - tentativas antes da decisao: 2 (a ultima: o patch muda arquivos fora da entrada ())
+  - decisoes: 2
+  - falha: o patch muda arquivos fora da entrada (
+  - decisao: Atualizar o modos.esperado e o caso modos conforme o comentário em lib/jogar.sh:304, usando um script automatizado; custo: tempo de desenvolvimento, risco: baixo.
+  - tentativas antes da decisao: 2 (a ultima: o juiz so muda pelo Claude (o patch veio de inception/mercury-3))
+- **M1212**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change requires a validation logic that is not present in the provided files. The pipeline needs to implement a check to prevent advancing to the investigation stage (stage 5) when the revised pla): Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:17
+  - mudanca: Adicionar validação que impede o avanço para etapa 5 (investigação) quando o plano revisto (4r) ainda possui problemas na checagem. Em vez disso, solicitar novo plano ou parar a rodada com mensagem clara sobre os problemas pendentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não iniciar a investigação quando o plano revisto ainda tem problemas 
+  - categoria: Script
