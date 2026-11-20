@@ -4112,3 +4112,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar uma tentativa de re‑execução do investigador após timeout 
   - categoria: Script
+- **M1201**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Se o investigador não responder, reutilizar os fatos medidos anteriormente (fatos.txt) para continuar a rodada ao invés de abortar imediatamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18
+  - mudanca: Após o timeout do investigador, carregar os fatos já coletados de "fatos.txt" e passá‑los como entrada para a próxima etapa (planejamento). Atualizar o relatório indicando que os fatos foram reaproveitados devido à falha do investigador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o investigador não responder, reutilizar os fatos medidos anteriorm
+  - categoria: Script
