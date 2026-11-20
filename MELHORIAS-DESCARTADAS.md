@@ -4130,3 +4130,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de criar ou aplicar uma probe, verificar se o arquivo alvo está 
   - categoria: Script
+- **M1203**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela não responder, pular a etapa e registrar a parada como ‘investigador indisponível’ ao invés de aguardar indefinidamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Adicionar uma chamada pré‑verificação (por exemplo, um request HEAD ou um ping) ao serviço de investigação; se falhar, definir um flag de indisponibilidade e abortar a etapa, gravando no relatório a causa ‘investigador indisponível’ com timestamp. Isso evita bloqueios longos quando o serviço está fora.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de chamar o investigador, fazer um health‑check rápido da api e,
+  - categoria: Script
