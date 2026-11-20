@@ -4965,3 +4965,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑
   - categoria: Script
   - prioridade: 6
+- **M846**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Abortar a rodada imediatamente após a etapa 6b quando nenhuma probe criada passa nas verificações, evitando chamadas subsequentes ao planejador que não acrescentam dados novos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:18
+  - mudanca: Depois de tentar aplicar a nova probe, verificar se o diff foi aplicado com sucesso; se falhar, registrar a falha e encerrar a rodada com mensagem apropriada, pulando as etapas de planejamento, medição e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa Nb quando nenhuma probe cr
+  - categoria: Script
+  - prioridade: 6
