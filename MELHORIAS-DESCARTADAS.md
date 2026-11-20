@@ -4265,3 +4265,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
   - categoria: Script
+- **M1242**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change that needs a file that is not in the folder (aplica_melhoria.py), and the evidence does not show how the change would work with the files that are there.): Ampliar o pipeline para que a M1228 possa ser feita: ios_sem_jit.sh
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1228)
+  - arquivo: ios_sem_jit.sh
+  - evidencia: o modelo da M1228 respondeu NEED: ios_sem_jit.sh
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1228 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1228
+  - prioridade: 9
+  - categoria: Script
