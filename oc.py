@@ -713,7 +713,16 @@ def copia_leitura(src):
         if os.path.isfile(f) and not os.path.islink(f):
             os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
             shutil.copy2(f, os.path.join(d, n))
+    for n, f in LEITURA_EXTRA.items():   # files of other trees (a ScarletNX tree for a probe): the agent does not follow links
+        if os.path.isfile(f):
+            os.makedirs(os.path.dirname(os.path.join(d, n)), exist_ok=True)
+            shutil.copy2(f, os.path.join(d, n))
     return d
+
+
+# name in the copy -> the file to copy. aplica_melhoria.py fills it for a probe (Fernando, 2026-11-20: the online models
+# take the place of Claude, also for the probes, so they read the files of the tree that the probe changes)
+LEITURA_EXTRA = {}
 
 
 def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,

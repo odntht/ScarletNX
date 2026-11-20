@@ -121,7 +121,37 @@ def juiz_ok(diff, who):
     who does not start with claude/. The files outside logcls are in BODIES, not in the diff."""
     nomes = re.findall(r"^\+\+\+ b/(\S+)", diff, re.M) + re.findall(r"^--- a/(\S+)", diff, re.M)
     nomes += [f for f in BODIES if os.path.isabs(f)]
-    return str(who).startswith("claude/") or not any(do_juiz(f) for f in nomes)
+    if str(who).startswith("claude/"):
+        return True
+    if sem_claude():   # Fernando, 2026-11-20: the online models take the place of Claude. 2 of them review (dupla_revisao)
+        return True
+    return not any(do_juiz(f) for f in nomes)
+
+
+def sem_claude():
+    """True when Claude is off: SNX_CLAUDE is not 1, as oc.SEM_CLAUDE (no import, for the copies of the self-test)."""
+    return os.environ.get("SNX_CLAUDE") != "1"
+
+
+def arvore_da_probe(e, files):
+    """With Claude off: the files of the ScarletNX tree that the probes of the entry change, for the read copy of the
+    online models (oc.LEITURA_EXTRA). An existing probe names them in its +++ lines. A new probe takes the src/ paths of
+    the entry's text. -> the text for the prompt, or ""."""
+    import oc
+    oc.LEITURA_EXTRA.clear()
+    for f in files:
+        m = NEW_PROBE.fullmatch(f)
+        if not (m and m.group(1) in PROBE_TREES):
+            continue
+        arv = PROBE_TREES[m.group(1)]
+        p = os.path.join(HERE, f)
+        texto = open(p, encoding="utf-8").read() if os.path.isfile(p) else " ".join(str(v) for v in e.values())
+        for n in set(re.findall(r"^\+\+\+ b/(\S+)", texto, re.M) or re.findall(r"\bsrc/[\w/.-]+\.[ch]\b", texto)):
+            oc.LEITURA_EXTRA["%s/%s" % (arv, n)] = os.path.expanduser("~/snx-lab/%s/%s" % (arv, n))
+    if not oc.LEITURA_EXTRA:
+        return ""
+    return ("\n\nA copy of the files of the ScarletNX tree that the probe changes is in the working folder, under "
+            "these names: %s. Write the probe as a unified diff against them." % ", ".join(sorted(oc.LEITURA_EXTRA)))
 
 
 def files_of(e):
@@ -489,8 +519,9 @@ def diff_of(e, files, erro="", claude=False):
     def claude_ok(t):
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             check(t)
+    arvore = arvore_da_probe(e, files) if sem_claude() else ""
     text, who = oc.em_cascata(LOCAL, system, user, check=check, claude_check=claude_ok,
-                              claude_user=user + tools, tools="Read,Grep,Glob", cwd=HERE,
+                              claude_user=user + tools + arvore, tools="Read,Grep,Glob", cwd=HERE,
                               # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
                               # models wrote a corrupt patch on the first try). Since 2026-11-15 also each file that
                               # only Claude can change (plan part C, items 3, 4, 8 and 9: so_do_claude)
@@ -573,6 +604,8 @@ def review(e, files):
     def first_ok(t):
         if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
             raise ValueError("no OK or PROBLEM in the first line")
+    if any(do_juiz(f) for f in files) and sem_claude():
+        return dupla_revisao(q, first_ok)
     if any(do_juiz(f) for f in files):
         # plan part C, item 6: a judge change gets the other Claude model as its reviewer, with the read tools. The two
         # are both Claude, so their errors can be the same: the old cases of testes_antigos are the second control
@@ -611,6 +644,29 @@ def review(e, files):
         # no answer from Opus: the PROBLEM of the first reviewer stands
     first = text.strip().split("\n")[0].strip()
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
+
+
+def dupla_revisao(q, first_ok):
+    """Fernando, 2026-11-20: with Claude off, a judge change needs OK from 2 free online models of 2 providers. Neither
+    is of the provider of the patch. Both read the folder with the agent so-leitura (a copy). -> None, or the reason."""
+    import oc
+    pasta = oc.copia_leitura(HERE)
+    try:
+        provs = [QUEM[0].split("/", 1)[0]]
+        for k in (1, 2):
+            oc._ONLINE_FALHOU = False   # each reviewer asks the whole list again
+            fora = {m for m in oc.FREE if m.split("/", 1)[0] in provs}
+            text, who = oc.online_primeiro("revisor %d do juiz" % k, "", q, check=first_ok, skip=fora, pasta=pasta)
+            if not text:
+                return "revisao: sem resposta do revisor %d do juiz" % k
+            first = text.strip().split("\n")[0].strip()
+            print("# aplica_melhoria: revisor %d do juiz, %s: %s" % (k, who, first[:120]), file=sys.stderr)
+            if not first.upper().startswith("OK"):
+                return "revisao (%s): %s" % (who, " ".join(text.split())[:300])
+            provs.append(who.split("/", 1)[0])
+        return None
+    finally:
+        shutil.rmtree(pasta, ignore_errors=True)
 
 
 def revisor_do_juiz(who):

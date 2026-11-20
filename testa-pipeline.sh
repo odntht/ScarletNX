@@ -517,7 +517,7 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: online" "  - arquivo: testa-pip
 printf '%s\n' "FILE: testa-pipeline.sh" "<<<<<<< OLD" "exit 0" "=======" "exit 0   # fim" ">>>>>>> NEW" > "$jz/bom.txt"
 printf '%s\n' "FILE: testa-pipeline.sh" "<<<<<<< OLD" \
     '[ "$(bash "$(dirname "$0")/a.sh")" = a ] || { echo "FALHOU a: a.sh"; exit 1; }   # caso a' "=======" "" ">>>>>>> NEW" > "$jz/tira.txt"
-(   export GIT_CONFIG_GLOBAL=/dev/null MARCA=$jz/marca
+(   export GIT_CONFIG_GLOBAL=/dev/null MARCA=$jz/marca SNX_CLAUDE=1   # o juiz com o Claude ligado (sem ele, os online mudam o juiz)
     g() { git -C "$jz/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste
     g add -A; g commit -q -m base
@@ -556,7 +556,7 @@ printf 'def em_cascata():\n    return "", "opencode/x"\n' > "$jo/main/oc.py"
 printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$jo/main/.gitignore"
 printf '%s\n' "# MELHORIAS" "- **M900**, aberta: o quem" "  - arquivo: oc.py" > "$jo/main/MELHORIAS.md"
 printf '%s\n' "FILE: oc.py" "<<<<<<< OLD" '    return "", "opencode/x"' "=======" '    return "", "claude/claude-opus-5-5"' ">>>>>>> NEW" > "$jo/oc.txt"
-(   export GIT_CONFIG_GLOBAL=/dev/null
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_CLAUDE=1
     g() { git -C "$jo/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
     SNX_MELHORIA_QUEM=opencode/x SNX_MELHORIA_RESPOSTA=$jo/oc.txt python3 -I "$jo/main/aplica_melhoria.py" "$jo/main/MELHORIAS.md" --id 900 2>/dev/null
