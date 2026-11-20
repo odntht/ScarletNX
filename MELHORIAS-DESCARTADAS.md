@@ -4014,3 +4014,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
   - categoria: Script
+- **M1186**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not exist.): Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
