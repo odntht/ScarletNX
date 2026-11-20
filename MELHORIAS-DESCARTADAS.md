@@ -4504,3 +4504,45 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
   - categoria: Script
   - prioridade: 6
+- **M744**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: review_patch.py not found, antes: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/etapas/auto.sh): O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
+  - categoria: Script
+  - decisao antes: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/etapas/auto.sh)
+  - decisoes: 2
+  - falha: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/etapas/auto.sh
+  - decisao: Executar manualmente a checagem e revisão 4v em uma sessão Claude Code, garantindo a revalidação dos problemas antes de bloquear os geradores. Custo: tempo manual.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found)
+- **M753**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the file does not exist.): Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: etapas/patch-teste.sh (antes: testa-pipeline.sh)
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+  - decisao antes: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the file does not exist.
+  - decisao: Modificar patch-teste.sh para verificar o código de saída do build e atualizar o resultado para 'FALHOU' se não for zero, custo baixo, risco mínimo.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
+- **M754**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:23
+  - mudanca: Inserir, na lógica de decisão após a etapa 7v, um ramo que reconheça a palavra "PROBLEMA". Nesse caso, chamar a função que gera o plano revisado (4c) e resetar o nível de geradores, impedindo que a fase de teste (etapa 8) continue com o patch não corrigido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
+  - categoria: Script
+  - prioridade: 6

@@ -478,17 +478,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M741**, aberta: Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_015124 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
-  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
-  - categoria: Script
-  - prioridade: 6
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (plano-alvos))
 - **M749**, aberta: Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
   - data: 2026-11-11
   - rodada: 2026-11-11_014437 (macos)
@@ -497,16 +486,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar, em plan.py, um contador de re‑planejamentos que é incrementado a cada chamada ao planejador dentro da rodada. Se o contador ultrapassar o limite configurado (ex.: 2), registrar no relatório que o plano não pôde ser corrigido e encerrar a rodada com status "PAROU". Garantir que o contador seja reiniciado a cada nova rodada.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
-  - categoria: Script
-  - prioridade: 6
-- **M754**, aberta: Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020600 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_020600/relatorio.md:23
-  - mudanca: Inserir, na lógica de decisão após a etapa 7v, um ramo que reconheça a palavra "PROBLEMA". Nesse caso, chamar a função que gera o plano revisado (4c) e resetar o nível de geradores, impedindo que a fase de teste (etapa 8) continue com o patch não corrigido.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
   - categoria: Script
   - prioridade: 6
 - **M755**, aberta: Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
@@ -2439,18 +2418,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
-- **M744**, aberta: O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_015124 (macos)
-  - arquivo: review_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
-  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
-  - categoria: Script
-  - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
-  - prioridade: 6
-  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found.)
 - **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
@@ -2461,17 +2428,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
   - categoria: Script
   - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
-  - prioridade: 6
-- **M753**, aberta: Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020600 (macos)
-  - arquivo: testa-pipeline.sh
-  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
-  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
-  - categoria: Script
-  - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
   - prioridade: 6
 - **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
   - data: 2026-11-11
@@ -3608,3 +3564,19 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - prioridade: 6
   - decisao: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
+- **M741**, aberta: Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao antes: Filtrar arquivos relevantes antes de enviar ao modelo, reduzindo tokens e focando no código pertinente, com risco de perder contexto importante (prioridade 6).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: file not found)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: file not found
+  - decisao: Implementar um script para filtrar arquivos relevantes antes de enviar ao modelo, reduzindo tokens e focando no código pertinente, com risco de perder contexto importante.
