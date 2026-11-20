@@ -478,17 +478,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_010314 (macos)
-  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
-  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
-  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
-  - categoria: Script
-  - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: unexpected indent (plan.py, line 1005))
-  - prioridade: 6
 - **M736**, aberta: Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
   - data: 2026-11-11
   - rodada: 2026-11-11_014004 (macos)
@@ -2502,6 +2491,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
   - prioridade: 6
+  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found.)
 - **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
   - data: 2026-11-11
   - rodada: 2026-11-11_020510 (macos)
@@ -3654,16 +3644,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:o marcador de objetivo de imagem concluído deve ficar num arquivo de e
   - categoria: SW2
-- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
-  - data: 2026-11-19
-  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
-  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
-  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
-  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:stikdebug-validade-reassina
-  - categoria: iOS
-  - prioridade: alta
 - **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
   - data: 2026-11-19
   - rodada: 2026-11-19_194622 (macos)
@@ -3706,3 +3686,15 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - decisao: Adicionar verificação de sucesso da probe em decidir.py, abortando a rodada se falhar, evitando reutilização de planos antigos e reduzindo riscos de patches inválidos (custo: baixo).
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 91 caso(s) com diferenca (decidir decidir-2 modos))
+- **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
+  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - prioridade: 6
+  - decisao: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
