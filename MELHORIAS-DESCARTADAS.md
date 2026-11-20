@@ -4929,3 +4929,29 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
   - categoria: Script
   - prioridade: 6
+- **M842**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file review_patch.py is not available., antes: SKIP com a abordagem do Fernando: review_patch.py not found): Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:23
+  - mudanca: Modificar review_patch.py para capturar a mensagem completa de objeção do revisor (campo "PROBLEMA") e incluí‑la integralmente no relatório da rodada, garantindo que nenhum trecho seja cortado ou perdido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
+  - categoria: Script
+  - decisao antes: Alterar review_patch.py para ler o campo PROBLEMA inteiro e gravá‑lo no relatório, testando localmente; custo de desenvolvimento baixo e risco mínimo.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: review_patch.py not found)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: review_patch.py not found
+  - decisao: Modificar manualmente o relatório em uma sessão Claude Code para incluir a objeção completa; custo baixo, mas risco de inconsistência.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file review_patch.py is not available.)
+- **M844**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change needs a tool that can check the existence of code locations (file and line) in the source code, such as grep or AST analysis. The pipeline does not provide such a tool, and the files do not): Revalidar os lugares (arquivo e linha) do plano depois da etapa de medição/probe e antes de chamar os geradores, abortando e solicitando um novo plano se algum lugar não existir mais no código.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:20
+  - mudanca: Inserir, após a etapa de medição e antes de iniciar a geração de patches, uma verificação que percorra a lista de lugares do plano (arquivo e número da linha) e confirme a existência desses trechos no código‑fonte atual usando grep ou análise de AST; se algum lugar estiver ausente, registrar o problema no relatório e encerrar a rodada solicitando um plano revisto.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:revalidar os lugares (arquivo e linha) do plano depois da etapa de med
+  - categoria: Script
+  - prioridade: 6
