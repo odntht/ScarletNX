@@ -538,6 +538,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo precisa de: the file onde_patch.py, M1243 aberta)
 - **M778**, aberta: Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)

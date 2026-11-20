@@ -4733,3 +4733,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
   - categoria: Script
   - prioridade: 6
+- **M1243**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M777)
+  - arquivo: onde_patch.py
+  - evidencia: o modelo da M777 respondeu NEED: the file onde_patch.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M777 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M777
+  - prioridade: 9
+  - categoria: Script
