@@ -4139,3 +4139,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de chamar o investigador, fazer um health‑check rápido da api e,
   - categoria: Script
+- **M1204**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Quando o planejador devolve um plano com “0 problemas na checagem” para uma falha classificada como IMAGE_WRONG, gerar um aviso de que o plano provavelmente não resolve o problema visual e abortar a rodada em vez de prosseguir para investigação e geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:14
+  - mudanca: Após analisar a saída do validador de plano, inserir uma verificação que, se a classe da falha (obtida da etapa de análise) for IMAGE_WRONG e o plano relatar “0 problemas na checagem”, o script registre no relatório uma mensagem de “plano não aplicável a falha visual” e encerre a rodada com status PAROU, evitando etapas inúteis.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o planejador devolve um plano com “N problemas na checagem” par
+  - categoria: Script
