@@ -81,17 +81,13 @@ veredito() {   # veredito SEM COM: o log de SEM como o sem patch, o de COM como 
     [ -s "$v/tela.txt" ] && cat "$v/tela.txt"
     return 0
 }
-compara() {   # compara NOME RESULTADO ESPERADO
-    if [ -n "$ATUALIZA" ]; then cp "$2" "$3"; echo "ATUALIZADO $1"; return 0; fi
-    if [ ! -f "$3" ]; then echo "FALHOU $1: sem o esperado ($3). Rode com --atualiza e confira o arquivo."; return 1; fi
-    if diff -u "$3" "$2" > "$OUT/diff.txt"; then echo "OK $1"; return 0; fi
-    echo "FALHOU $1:"; head -30 "$OUT/diff.txt"; return 1
-}
+_t0=$SECONDS
+. "$T/compara.sh"   # plano autonomia, passos 3 e 4: a mesma funcao no roda-caso.sh
 
 falhas=0 casos=0
 for c in "$T"/*/; do
     c=${c%/}; n=$(basename "$c")
-    case $n in rodada-*) continue ;; esac   # uma rodada sintetica, para o caso das melhorias abaixo
+    case $n in rodada-*|casos) continue ;; esac   # uma rodada sintetica, para o caso das melhorias abaixo. casos/: os casos de cada entrada, no fim
     casos=$((casos + 1))
     [ -s "$(log_do_caso "$c")" ] || { echo "FALHOU $n: sem $n/jogo.log (o trecho do log fica fora do git)"; falhas=$((falhas + 1)); continue; }
     RUN=$OUT/$n
@@ -2003,7 +1999,7 @@ printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/comm
     echo "antes dos 5 s: $([ $(( $(date +%s) - t0 )) -lt 5 ] && echo sim || echo nao)"
     HOME=$mp/home "$mp/main/melhorias-paralelo.sh" 1 --todas --prazo=0; echo "saida: $?"
 ) 2>&1 | sed -E 's/o teste do main \([0-9a-f]+\)/o teste do main (H)/' > "$OUT/prazo-espera.txt"
-printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 15 min..." \
+printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 4 min..." \
     "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" "saida: 0" \
     "antes dos 5 s: sim" "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" \
     "saida: 0" > "$OUT/prazo-espera.esperado"
@@ -2032,7 +2028,7 @@ printf 'wait_machine_free() { :; }\n' > "$tm/home/snx-lab/iphone/common.sh"
     HOME=$tm/home "$tm/main/melhorias-paralelo.sh" 1 --todas --prazo=0 > /dev/null
     [ -f "$tm/main/testes/marca" ] && echo "o teste rodou de novo" || echo "o teste nao rodou de novo"
 ) 2>&1 | sed -E 's/o teste do main \([0-9a-f]+\)/o teste do main (H)/; s/A entrada: M[0-9]+/A entrada: MN/' > "$OUT/teste-main.txt"
-printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 15 min..." \
+printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 4 min..." \
     "PAROU: o teste falha no main (x). Corrija antes da passada. A entrada: MN." "saida: 1" "1" "chave: teste-main:x:" \
     "prioridade: 10" "sem worker" "saida: 0" "cache: o HEAD" "o teste nao rodou de novo" > "$OUT/teste-main.esperado"
 compara teste-main "$OUT/teste-main.txt" "$OUT/teste-main.esperado" || falhas=$((falhas + 1))
@@ -2052,6 +2048,50 @@ printf '%s\n' "# Passada de 2029-12-31 00:00 (H h)" "- commits: 1, tentativas: 2
     "- modelos com mais respostas usadas: m/a (2)" "- modelos com mais respostas sem uso: m/b (1)" \
     "(o relatorio: 2029-12-31_0000.md)" > "$OUT/relatorio.esperado"
 compara relatorio "$OUT/relatorio.txt" "$OUT/relatorio.esperado" || falhas=$((falhas + 1))
+# plano autonomia, passo 4 (2026-11-20): com o Claude desligado, a resposta traz antes o caso novo
+# testes-pipeline/casos/MNNN.sh. Um caso fora da forma (exit) e um caso que passa sem a mudanca desfazem a tentativa. Um
+# caso que falha antes e passa depois vai no commit. Uma entrada com teste: nenhum segue sem caso. O testa-pipeline.sh
+# da worktree e falso (exit 0): o caso confere os passos do caso novo, e o teste todo tem os seus casos
+casos=$((casos + 1))
+cf=$OUT/cf; rm -rf "$cf"; mkdir -p "$cf"
+git -C "$HERE" worktree add -q --detach "$cf/wt" HEAD
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$cf/wt/"
+mkdir -p "$cf/wt/testes-pipeline"; cp "$T/roda-caso.sh" "$T/compara.sh" "$cf/wt/testes-pipeline/"
+printf '#!/bin/bash\nexit 0\n' > "$cf/wt/testa-pipeline.sh"
+git -C "$cf/wt" add -A . > /dev/null; git -C "$cf/wt" -c user.name=t -c user.email=t@t commit -q -m base
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a marca" "  - arquivo: categoria.py" "  - mudanca: x" \
+    "- **M901**, aberta: outra marca" "  - arquivo: categoria.py" "  - mudanca: y" "  - teste: nenhum" \
+    "- **M902**, aberta: a marca, de novo" "  - arquivo: categoria.py" "  - mudanca: z" > "$cf/MELHORIAS.md"
+resposta() {   # resposta ARQUIVO LINHA_DO_CASO ESPERADO [MARCA]: um caso que conta a marca no categoria.py, e a mudanca
+    { printf '%s\n' "FILE: testes-pipeline/casos/M900.sh" "<<<<<<< OLD" "=======" "# caso M900: a marca no categoria.py" \
+        'casos=$((casos + 1))' '(   unset SNX_CLAUDE' "    $2" ') > "$OUT/M900.txt" 2>&1' \
+        "printf '%s\\n' \"$3\" > \"\$OUT/M900.esperado\"" \
+        'compara M900 "$OUT/M900.txt" "$OUT/M900.esperado" || falhas=$((falhas + 1))' ">>>>>>> NEW"
+      printf '%s\n' "FILE: categoria.py" "<<<<<<< OLD" "$(head -1 "$HERE/categoria.py")" "=======" \
+        "$(head -1 "$HERE/categoria.py")" "# ${4:-marca-M900}" ">>>>>>> NEW"; } > "$1"
+}
+resposta "$cf/exit.txt" 'grep -c marca-M900 "$HERE/categoria.py"; exit 0' 1
+resposta "$cf/passa.txt" 'grep -c marca-M900 "$HERE/categoria.py"' 0
+resposta "$cf/bom.txt" 'grep -c marca-M900 "$HERE/categoria.py"' 1
+sed -i '' 's/M900/M902/g' "$cf/bom.txt"   # a entrada M900 ja tem 2 tentativas
+printf '%s\n' "FILE: categoria.py" "<<<<<<< OLD" "$(head -1 "$HERE/categoria.py")" "=======" \
+    "$(head -1 "$HERE/categoria.py")" "# marca-M901" ">>>>>>> NEW" > "$cf/nenhum.txt"
+(   unset SNX_CLAUDE; export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+    for r in exit passa; do
+        SNX_MELHORIA_RESPOSTA=$cf/$r.txt python3 -I "$cf/wt/aplica_melhoria.py" "$cf/MELHORIAS.md" --id 900 2>/dev/null
+        git -C "$cf/wt" status --porcelain | tr '\n' ' '; echo "(o status)"
+    done
+    SNX_MELHORIA_RESPOSTA=$cf/nenhum.txt python3 -I "$cf/wt/aplica_melhoria.py" "$cf/MELHORIAS.md" --id 901 2>/dev/null
+    SNX_MELHORIA_RESPOSTA=$cf/bom.txt python3 -I "$cf/wt/aplica_melhoria.py" "$cf/MELHORIAS.md" --id 902 2>/dev/null
+    git -C "$cf/wt" show --name-only --format= HEAD
+) 2>&1 | sed -E 's/commit [0-9a-f]{7,}/commit H/' > "$OUT/caso-novo.txt"
+git -C "$HERE" worktree remove --force "$cf/wt"
+printf '%s\n' "aplica_melhoria: M900: desfeito, o caso nao tem a forma: exit" "(o status)" \
+    "aplica_melhoria: M900: desfeito, o caso novo passa sem a mudanca" "(o status)" \
+    "aplica_melhoria: M901 feita pelo pipeline, commit H (categoria.py)" \
+    "aplica_melhoria: M902 feita pelo pipeline, commit H (testes-pipeline/casos/M902.sh categoria.py)" \
+    "categoria.py" "testes-pipeline/casos/M902.sh" > "$OUT/caso-novo.esperado"
+compara caso-novo "$OUT/caso-novo.txt" "$OUT/caso-novo.esperado" || falhas=$((falhas + 1))
 # M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
 # fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada
 casos=$((casos + 1))
@@ -2128,6 +2168,10 @@ printf '%s\n' "a wt-main esta na origin/main" \
     "== HH:MM main: compilando a wt-main de macOS (H)..." > "$OUT/atualiza-main.esperado"
 compara atualiza-main "$OUT/atualiza-main.txt" "$OUT/atualiza-main.esperado" || falhas=$((falhas + 1))
 [ -s "$OUT/probes-lab.txt" ] && sed 's/^/testa-pipeline: AVISO do lab: /' "$OUT/probes-lab.txt"
+# plano autonomia, passo 4 (2026-11-20): o caso de cada entrada que um modelo fez, testes-pipeline/casos/MNNN.sh. O
+# aplica_melhoria.py confere a forma de cada um (forma_do_caso), e roda-caso.sh roda um so
+for c in "$T"/casos/*.sh; do [ -f "$c" ] && . "$c"; done
+mkdir -p "$HERE/testes" && sort -k3 -rn "$OUT/tempos.txt" > "$HERE/testes/tempos-pipeline.txt"   # o $OUT sai no EXIT
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 echo "testa-pipeline: $casos caso(s), todos iguais ao esperado"
 exit 0

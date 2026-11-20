@@ -164,14 +164,78 @@ def too_big(e):
     return len(valid_files(e.get("arquivo", ""), None)) > 3
 
 
+CASOS = "testes-pipeline/casos/"
+
+
+def caso_de(e):
+    """Plan autonomia, step 4 (2026-11-20): with Claude off, the answer of the model brings a new case first,
+    testes-pipeline/casos/MNNN.sh, which fails on the tree before the change and passes after it. An entry with
+    "teste: nenhum" (only a person or a session writes it) has no case. -> the path, or None."""
+    if not sem_claude() or e.get("teste", "").strip() == "nenhum":
+        return None
+    return CASOS + "M%03d.sh" % e["id"]
+
+
+def novo(f):
+    """f is a file that a try makes, so the undo removes it: a new probe (M837) or the case of an entry."""
+    return bool(NEW_PROBE.fullmatch(f) or f.startswith(CASOS)) and not git("ls-files", "--", f).stdout.strip()
+
+
+def forma_do_caso(body, n):
+    """The fixed form of a case file (plan autonomia, Design 4). -> the rule that body breaks, or None."""
+    ls = body.split("\n")
+    linha = 'compara %s "$OUT/%s.txt" "$OUT/%s.esperado" || falhas=$((falhas + 1))' % (n, n, n)
+    for ok, regra in (
+            (ls[0].startswith("# caso %s: " % n), "a 1a linha e '# caso %s: <o que confere>'" % n),
+            ("casos=$((casos + 1))" in ls, "sem a linha casos=$((casos + 1))"),
+            ("unset SNX_CLAUDE" in body, "sem o unset SNX_CLAUDE no subshell"),
+            ('> "$OUT/%s.txt" 2>&1' % n in body, 'sem a saida do subshell em "$OUT/%s.txt"' % n),
+            ('> "$OUT/%s.esperado"' % n in body, 'sem o printf do esperado em "$OUT/%s.esperado"' % n),
+            ([l.strip() for l in ls].count(linha) == 1, "sem uma linha so: " + linha),
+            (not re.search(r"\bexit\b", body), "exit"),
+            (body.count("falhas=") == 1, "falhas= fora da linha do compara"),
+            (body.count("compara ") == 1, "mais de um compara"),
+            ("testes-pipeline" not in body and not re.search(r"\$\{?T\b", body), "escreve em testes-pipeline")):
+        if not ok:
+            return regra
+    return None
+
+
+def confere_caso(caso, e):
+    """Plan autonomia, step 4: the new case has the form, and it fails on a copy of HEAD with the case and no change
+    (roda-caso.sh, in seconds). -> the failure as text, or None."""
+    n = "M%03d" % e["id"]
+    body = open(os.path.join(HERE, caso), encoding="utf-8").read()
+    regra = forma_do_caso(body, n)
+    if regra:
+        return "o caso nao tem a forma: %s" % regra
+    d = tempfile.mkdtemp(prefix="snx-caso-")
+    try:
+        tar = subprocess.run(["git", "-C", HERE, "archive", "HEAD"], capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", d], input=tar, check=True)
+        os.makedirs(os.path.join(d, CASOS), exist_ok=True)
+        open(os.path.join(d, caso), "w", encoding="utf-8").write(body)
+        r = subprocess.run([os.path.join(d, "testes-pipeline", "roda-caso.sh"), n], capture_output=True, text=True,
+                           timeout=300)
+    except (OSError, subprocess.SubprocessError) as x:
+        return "o caso novo nao roda sem a mudanca: %s" % x
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    if re.search(r"^OK %s$" % n, r.stdout, re.M):
+        return "o caso novo passa sem a mudanca"
+    if not re.search(r"^FALHOU %s:" % n, r.stdout, re.M):
+        return "o caso novo nao roda sem a mudanca: %s" % " ".join((r.stdout + r.stderr).split())[-140:]
+    return None
+
+
 LIMPA = []   # the files of this try. They had no change before it (main checks it), so a failure sets them back
 
 
 def desfaz():
     """M364: a try that ends with no commit leaves no change. A model with tools can write the files itself."""
     if LIMPA:
-        for f in dict.fromkeys(LIMPA):   # M837: a new probe has no HEAD version, so the undo removes it
-            if NEW_PROBE.fullmatch(f) and not git("ls-files", "--", f).stdout.strip() and os.path.isfile(os.path.join(HERE, f)):
+        for f in dict.fromkeys(LIMPA):   # M837: a new probe has no HEAD version, so the undo removes it. Also a new case
+            if novo(f) and os.path.isfile(os.path.join(HERE, f)):
                 os.remove(os.path.join(HERE, f))
         git("checkout", "--", *[f for f in dict.fromkeys(LIMPA) if not os.path.isabs(f) and git("ls-files", "--", f).stdout.strip()])
         git("checkout", "--", "testes-pipeline")
@@ -458,6 +522,17 @@ def diff_of(e, files, erro="", claude=False):
     oc.CLAUDE_SEM_COTA = ""   # only the limit of this try
     code = ""
     for f in files:
+        if f.startswith(CASOS) and not os.path.isfile(os.path.join(HERE, f)):   # plan autonomia, step 4
+            n = os.path.basename(f)[:-3]
+            code += ("\n=== %s (a new test case: write it first, with one block with an empty OLD text. It must fail on "
+                     "the files as they are now, and pass after your other blocks. testa-pipeline.sh sources it, with "
+                     "HERE (this folder), OUT (a temporary folder) and the compara function. Use exactly this form, and "
+                     "no exit, no other compara, no write to testes-pipeline:\n# caso %s: <one sentence of what it "
+                     "checks>\ncasos=$((casos + 1))\n(   unset SNX_CLAUDE\n    <commands that run the changed code, "
+                     "for example python3 -I \"$HERE/x.py\" or a function of \"$HERE/y.sh\">\n) > \"$OUT/%s.txt\" 2>&1\n"
+                     "printf '%%s\\n' \"<line 1 of the expected output>\" \"<line 2>\" > \"$OUT/%s.esperado\"\n"
+                     "compara %s \"$OUT/%s.txt\" \"$OUT/%s.esperado\" || falhas=$((falhas + 1))\n" % (f, n, n, n, n, n, n))
+            continue
         if not os.path.isfile(os.path.join(HERE, f)):   # M837: a new probe
             m = NEW_PROBE.fullmatch(f)
             code += ("\n=== %s (a new file: write it with one block with an empty OLD text. It is a unified diff for "
@@ -1023,7 +1098,9 @@ def main():
     if git("status", "--porcelain", "--", *files, "testes-pipeline").stdout.strip():
         print("aplica_melhoria: M%03d: %s tem mudancas sem commit, fica para depois" % (e["id"], " ".join(files)))
         return
-    LIMPA[:] = files
+    caso = caso_de(e)
+    com_caso = lambda fs: fs + [caso] if caso else fs   # not in claim: one file for each entry, no other worker writes it
+    LIMPA[:] = com_caso(files)
     try:
         try:
             # M124: the right files, then the model again with them. 2026-11-13 (Fernando): up to MAX_MOVES places in one
@@ -1032,7 +1109,7 @@ def main():
             vistos = [files]
             while True:
                 try:
-                    diff = diff_of(e, files)
+                    diff = diff_of(e, com_caso(files))
                     break
                 except Move as mv:
                     novos = valid_files(str(mv), None)   # a GATE file too since 2026-11-15: juiz_ok protects it
@@ -1059,13 +1136,13 @@ def main():
                     files = novos
                     vistos.append(novos)
         except ValueError as ex:   # a block that does not apply: one more try with the reason
-            diff = diff_of(e, files, str(ex))
+            diff = diff_of(e, com_caso(files), str(ex))
         # plan part C, item 3 (decision D3): only a patch of Claude changes the judge, a .md file or a file outside
         # logcls. Another model's patch goes once more to the ladder, with Claude directly
         if not juiz_ok(diff, QUEM[0]):
             print("# aplica_melhoria: o juiz so muda pelo Claude, e o patch veio de %s: pergunta o Claude" % QUEM[0],
                   file=sys.stderr)
-            diff = diff_of(e, files, claude=True)
+            diff = diff_of(e, com_caso(files), claude=True)
             if not juiz_ok(diff, QUEM[0]):
                 raise RuntimeError("o juiz so muda pelo Claude (o patch veio de %s)" % QUEM[0])
     except Move as ex:
@@ -1134,7 +1211,7 @@ def main():
         err = git("apply", "--check", "--recount", *ctx, pf).stderr.strip()
         if err and not os.environ.get("SNX_MELHORIA_PATCH"):
             try:
-                diff = diff_of(e, files, err)
+                diff = diff_of(e, com_caso(files), err)
                 open(pf, "w", encoding="utf-8").write(diff)
                 ctx = [] if not git("apply", "--check", "--recount", pf).returncode else ["-C1"]
             except Exception:
@@ -1143,8 +1220,12 @@ def main():
     fora_t = [f for f in BODIES if os.path.isabs(f)]
     touched = [l[6:].strip() for l in diff.split("\n") if l.startswith("+++ b/")] + fora_t
     why, cota = None, ""
-    if not touched or any(t not in files for t in touched):
+    if not touched or any(t not in com_caso(files) for t in touched):
         why = "o patch muda arquivos fora da entrada (%s)" % " ".join(touched)[:120]
+    elif caso and caso not in touched:   # plan autonomia, step 4: the test first
+        why = "o patch nao tem o caso novo (%s)" % caso
+    elif caso and len(touched) < 2:
+        why = "o patch so tem o caso novo, sem a mudanca"
     elif not juiz_ok(diff, QUEM[0]):   # also after the second answer for git apply, above
         why = "o juiz so muda pelo Claude (o patch veio de %s)" % QUEM[0]
     elif "testa-pipeline.sh" in touched and len(touched) > 1:   # M368: the patch cannot change the test that judges it
@@ -1162,7 +1243,7 @@ def main():
                     open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
         else:
             git("apply", "--recount", *ctx, pf)
-        why = checks(touched)
+        why = (confere_caso(caso, e) if caso else None) or checks(touched)
         # an entry can name the self-test cases that it changes ("  - esperados: cruzado"), and only a person or a
         # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
         # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
@@ -1182,8 +1263,8 @@ def main():
             why = review(e, touched)
             cota = why == "revisao: sem resposta do revisor" and sem_cota()
         if why:
-            for t in touched:   # M837: a new probe has no HEAD version
-                if NEW_PROBE.fullmatch(t) and not git("ls-files", "--", t).stdout.strip() and os.path.isfile(os.path.join(HERE, t)):
+            for t in touched:   # M837: a new probe has no HEAD version. Also a new case (step 4)
+                if novo(t) and os.path.isfile(os.path.join(HERE, t)):
                     os.remove(os.path.join(HERE, t))
             git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)

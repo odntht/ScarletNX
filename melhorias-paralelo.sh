@@ -65,7 +65,7 @@ confere_main() {
     local ok=$HERE/testes/.teste-main-ok head out rc casos id
     head=$(git -C "$HERE" rev-parse HEAD)
     [ "$(cat "$ok" 2>/dev/null)" = "$head" ] && return 0
-    echo "melhorias-paralelo: o teste do main ($(git -C "$HERE" rev-parse --short HEAD)), uns 15 min..."
+    echo "melhorias-paralelo: o teste do main ($(git -C "$HERE" rev-parse --short HEAD)), uns 4 min..."
     out=$("$HERE/testa-pipeline.sh" 2>&1); rc=$?
     [ "$rc" = 0 ] && { printf '%s\n' "$head" > "$ok"; return 0; }
     casos=$(sed -n 's/^FALHOU \([^: ]*\).*/\1/p' <<< "$out" | sort -u | tr '\n' ' ')
