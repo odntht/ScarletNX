@@ -4437,3 +4437,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py lines 1175-1182. The change does nothing to limit the files sent to the planner, and it makes the log report the wrong number. - **The prompt is unchanged.** `user` is built from `places` before the planner runs. Line 847 computes `_diag_tokens` from it, and line 850 sets `_diag_fil)
   - prioridade: 6
+- **M738**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Cachear o conjunto de arquivos enviados ao planejador entre chamadas consecutivas para evitar re‑envio duplicado do mesmo conteúdo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
+  - mudanca: Implementar um dicionário de cache (ex.: usando hash SHA256 do conteúdo concatenado) que armazene o payload já enviado; antes de montar a chamada ao planejador, checar se o hash já está no cache e reutilizar o resultado anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas c
+  - categoria: Script
+  - prioridade: 6
