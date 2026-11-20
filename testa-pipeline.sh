@@ -1382,7 +1382,12 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
       local id=title-id-B
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/md/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
       echo 7 > "$DATA/recompiled/$id/$id.abi"
-      SNX_JOGA=1 SNX_BASE_MODO=$1 jogar_mac "$id" 60 "$OUT/md/rt" --fps_limit=15; sed -E 's/ --shot=[^ ]*//' "$JOGO_DIR/game.log"
+      # o modo Eu jogo sem a gravacao para com erro (jogar.sh, 2026-11-19): sem game.log, so o rc. O caminho temporario sai
+      local rc=0
+      SNX_JOGA=1 SNX_BASE_MODO=$1 jogar_mac "$id" 60 "$OUT/md/rt" --fps_limit=15 > "$OUT/md/joga.txt" 2>&1 || rc=$?
+      sed "s|$DATA|DATA|g" "$OUT/md/joga.txt"
+      [ "$rc" = 0 ] || { echo "rc $rc"; return 0; }
+      sed -E 's/ --shot=[^ ]*//' "$JOGO_DIR/game.log"
   }
   echo "== sem modo"; joga ""
   echo "== minutos (3)"; SNX_MODO=minutos joga minutos 2>&1 | sed 's/--seconds=60/--seconds=60 (o secs da base)/'
@@ -1413,11 +1418,13 @@ args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_te
 == minutos (3)
 args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
 == manual
-args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15
+args: --stats=2 --input_record=9 --fps_limit=15
 == manual, a run do patch sem a gravacao
-args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+erro: Modo Eu jogo: sem a gravacao DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas. Jogue a run da base primeiro.
+rc 1
 == manual, a gravacao vazia
-args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+erro: Modo Eu jogo: sem a gravacao DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas. Jogue a run da base primeiro.
+rc 1
 == manual, a run do patch com a gravacao
 args: --seconds=60 --stats=2 --input_replay=9 --fps_limit=15
 EOF
