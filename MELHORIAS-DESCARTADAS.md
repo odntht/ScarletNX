@@ -5015,3 +5015,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M853
   - prioridade: 9
   - categoria: Script
+- **M853**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not show the flow of the pipeline.): Se a investigação não encontrar condições faltantes ("faltam:" vazio), pular imediatamente as etapas de medição, criação de probe e nova chamada ao planejador, avançando direto para a geração de patches.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_234132 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16 | rodadas-switch2/2026-11-19_231335/relatorio.md:9
+  - mudanca: Inserir no fluxo de decidir.py um teste após a etapa 5 que verifica se o campo "faltam" está vazio. Quando vazio, o orquestrador deve marcar as etapas 6 (medição) e 6b (criação de nova probe) como concluídas sem execução e saltar a chamada subsequente ao plano (etapa 4b), passando direto para a etapa 7 (geração de patches).
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo precisa de: the file decidir.py, M1244 aberta)
