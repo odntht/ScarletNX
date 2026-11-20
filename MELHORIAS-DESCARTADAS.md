@@ -4275,3 +4275,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1228
   - prioridade: 9
   - categoria: Script
+- **M1228**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: ios_sem_jit.sh not found., antes: o modelo precisa de: ios_sem_jit.sh, M1242 aberta): no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Info-iOS.plist da main aceite so paisagem. Conferir com o app normal da main antes de abrir issue ou PR
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com game-A-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
+  - arquivo: dist/apple/Info-iOS.plist (UISupportedInterfaceOrientations: so LandscapeLeft e LandscapeRight), src/gui/apple.m, src/nx/runtime/platform/backend/sdl3.c, ios_sem_jit.sh (o bundle do app sem JIT)
+  - evidencia: ~/snx-lab/game-A-mem-variants/res/pr2551/r1/game.log: 'vulkan: swapchain 2556x1179' aos 0,46 s e 'vulkan: swapchain 1179x2556' aos 2,25 s. As capturas shots1s/120s.jpg e 303s.jpg mostram a imagem pequena no canto e a mesma cena: os toques do roteiro caem fora e o jogo nao passa da abertura. O Fernando confirmou a imagem pequena no aparelho, com o iPhone deitado: a causa nao e a posicao do aparelho
+  - mudanca: rodar o app normal da main (install-scarletnx.sh) com o iPhone em pe e depois deitado, e ler as linhas 'swapchain' e 'video: a window' do log. Se o app normal tambem gira: achar o mecanismo (SDL, o plist ou o apple.m) e abrir issue ou PR no ScarletNX. Se so o app sem JIT gira: corrigir o bundle do ios_sem_jit.sh. Deitar o iPhone nao resolve (Fernando, 2026-11-19)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-rotacao-retrato-pr2551
+  - categoria: iOS
+  - prioridade: media
+  - decisao antes: Teste o app normal da main no iPhone em pé e deitado, compare logs e só abra issue/PR se o problema persistir no bundle sem JIT.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: ios_sem_jit.sh, M1242 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: ios_sem_jit.sh, M1242 aberta
+  - decisao: Executar manualmente o teste no Claude Code, comparando logs do app normal e sem JIT, identificando a causa da rotação e propondo correção, com risco de erro humano.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: ios_sem_jit.sh not found.)
+- **M695**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:18
+  - mudanca: Inclua o nome do modelo (ou um índice) no nome do arquivo de resposta de cada tentativa, para não apagar a resposta anterior e permitir diagnosticar qual modelo respondeu o quê.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
+  - prioridade: 6
