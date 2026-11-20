@@ -4377,3 +4377,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls/etapas/auto.sh)
+- **M740**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Não chamar o planejador (4b) quando a investigação com valores (5b) retorna 'faltam: nada', pois não há dado novo para fundamentar um plano revisado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:15
+  - mudanca: Após a etapa 5b, verificar se o resultado é 'faltam: nada'. Se for, pular a etapa 4b e ir direto para a decisão de geradores ou encerramento, pois o planejador não teria informação nova para trabalhar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
+  - categoria: Script
+  - prioridade: 6
