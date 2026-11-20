@@ -3581,6 +3581,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
 - **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
   - data: 2026-11-18
   - rodada: 2026-11-18_221002 (?)
@@ -3643,15 +3644,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar, em validate_step.py, uma verificação que confirme que o caminho do arquivo citado em cada lugar existe e está listado nos arquivos compilados (p.ex. usando build_names.py). Se algum lugar não atender, abortar a rodada com mensagem clara e solicitar novo plano.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
-  - categoria: Script
-- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_005611 (macos)
-  - arquivo: hang_scan.py
-  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
-  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
   - categoria: Script
 - **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
   - data: 2026-11-19
@@ -4010,18 +4002,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
-- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_145457 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
-  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the files do not exist.)
-  - decisao: Modificar o script `etapas/medir.sh` manualmente em uma sessão Claude Code para integrar a contagem de frames perdidos ao cálculo do FPS, com risco de erro humano.
-  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: The file `etapas/medir.sh` does not exist.)
 - **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
   - data: 2026-11-18
   - rodada: 2026-11-18_203042 (macos)
@@ -4037,18 +4017,6 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: the files do not exist.
   - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
-- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
-  - data: 2026-11-19
-  - rodada: 2026-11-19_000618 (macos)
-  - arquivo: investigate.py, etapas/auto.sh
-  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
-  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
-  - origem: regra lab
-  - chave: lab:parou: o investigador nao respondeu
-  - categoria: Script
-  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
-  - prioridade: 10
-  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
 - **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
   - data: 2026-11-05
   - rodada: 2026-11-04_232541 (ios)
@@ -4062,19 +4030,6 @@ sai na proxima vez que ele marca uma.
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
   - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta, antes: 
-- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
-  - data: 2026-11-13
-  - rodada: 2026-11-13_010501 (switch2, macos)
-  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
-  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
-  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
-  - origem: sessao do Claude Code (nukualofa)
-  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
-  - prioridade: alta
-  - categoria: Script
-  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: quando o log_patch_facts.py da saida (etapa 9f), nao chamar commit_patch.py. Guardar o patch em probes/ e escrever isso no relatorio. A M833 so transforma o patch em fato, e a etapa 10 ainda commita um patch que so poe linhas de log
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: test
-  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: the saved probe is not in the format the probe machinery reads, so it measures nothing. It is also left in the base. The defect is in `etapas/auto
 - **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-13
   - rodada: nenhuma (porta_probes.py)
@@ -4110,3 +4065,44 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vm-faults:2026-11-20
   - categoria: iOS
   - prioridade: 7
+- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the files do not exist.)
+  - decisao antes: Modificar o script `etapas/medir.sh` manualmente em uma sessão Claude Code para integrar a contagem de frames perdidos ao cálculo do FPS, com risco de erro humano.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the added loop reads, from `$RUN/medicao.log` (the copy of `game.log`), lines that are only a decimal number (`if [[ $linha =~ ^[0-9]+\.[0-9]+$ ]]`), a format that no script writes — etapas/medir.sh (the inserted block after the `cp "${depois%/}/game.log" "$RUN/medicao.log"` line). The proo)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: the added loop reads, from `$RUN/medicao.log` (the copy of `game.log`), lines that are only a decimal number (`if [[ $linha =~ ^[0-9]+\.[0-9]+$ ]]`), a format that no script writes — etapas/medir.sh (the inserted block after the `cp "${depois%/}/game.log" "$RUN/medicao.log"` line). The proo
+  - decisao: Modificar o script `etapas/medir.sh` para analisar o log de FPS corretamente, identificando intervalos entre frames e ajustando a métrica, com risco de erro de implementação.
+- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: investigate.py, etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
+  - prioridade: 10
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change removes an older behavior. The final retry no longer uses the schema (ask(False) instead of ask(True)), which may prevent valid JSON parsing. Self-tests might not trigger the HTTP 501 path, hiding the regression. investigate.py, line 281<EOS_TOKEN> **Step-by-step explanation:** 1)
+  - decisao: Modificar o script para gravar um investigacao.json vazio antes do exit, evitando a parada da rodada, com risco de regressão em parsing JSON (Custo: baixo).
+  - tentativas: 1 (a ultima: revisao: PROBLEM: the change adds calls to models 'qwen3-coder:30b' and 'claude/claude-sonnet-5-5' without verifying their availability or configuration. In lab environments lacking API keys for Claude or sufficient resources for 30B models, these fallbacks fail silently, leaving the investigator unresponsiv)
+- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
+  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: hang_scan.py:172 — the change reads `d["stderr"]` from the scan JSON, but no script ever writes a `stderr` field into `scan.json`; the measurement error text goes to `$RUN/build-medir.txt`, `$RUN/medir-compila.txt`, and `$RUN/medicao.log` (and `valores_da_medicao` / `etapa_medir` report via)
+  - decisao: Atualizar hang_scan.py para ler os arquivos de erro existentes (build-medir.txt, medir-compila.txt, medicao.log) e anexá-los ao relatório. Risco: baixo, pois os arquivos já existem.
