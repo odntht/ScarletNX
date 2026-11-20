@@ -4743,3 +4743,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M777
   - prioridade: 9
   - categoria: Script
+- **M777**, descartada (pelo pipeline, 2 decisoes falharam: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py, antes: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py): Cachear os lugares encontrados nas análises de probes para reutilizá‑los nas próximas rodadas da mesma base, evitando re‑escaneamento desnecessário.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: Em onde_patch.py, gravar os lugares detectados (arquivo, linha) em um arquivo de cache associado ao hash da base; nas rodadas seguintes, se a base for a mesma, carregar esses lugares em vez de re‑executar a busca, reduzindo tempo de preparação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py)
+  - decisao antes: Implementar um sistema de cache em onde_patch.py usando hash da base para armazenar e reutilizar locais detectados, reduzindo tempo de preparação (custo: médio, risco: baixo).
+  - tentativas antes da decisao: 1 (a ultima: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py)
+  - decisoes: 2
+  - falha: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py
+  - decisao: Implementar um sistema de cache em onde_patch.py usando hash da base para armazenar e reutilizar locais detectados, reduzindo tempo de preparação (custo: médio, risco: baixo).
+  - tentativas antes da decisao: 1 (a ultima: decisao: a need:M777 saiu, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Ampliar o pipeline para que a M777 possa ser feita: the file onde_patch.py)
+- **M780**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The files decidir.py and rodadas-switch2/2026-11-11_041945/relatorio.md do not exist.): Limitar a geração de variantes de temperatura a uma única chamada por modelo, evitando execuções redundantes como qwen3.8‑t0.5 e qwen3.8‑t0.8.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:23
+  - mudanca: Introduzir uma constante MAX_TEMPERATURE_VARIANTS = 1 em decidir.py e modificar o laço que invoca os geradores para chamar cada modelo apenas uma vez por rodada. Caso o primeiro retorno não contenha diff, passar ao próximo modelo em vez de tentar outra variante de temperatura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
+  - categoria: Script
+  - prioridade: 6
