@@ -4673,3 +4673,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
   - categoria: Script
   - prioridade: 6
+- **M767**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: gen_patch.py not found): Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Modificar gen_patch.py para, após analisar a saída do modelo, detectar que o diff está vazio. Nesse caso, registrar o motivo e pular as chamadas subsequentes de qwen3.8 com outras temperaturas (t0.5, t0.8), passando imediatamente ao próximo modelo na fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
+  - categoria: Script
+  - prioridade: 6
