@@ -4066,3 +4066,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
   - categoria: Script
+- **M1193**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs a format or a behavior that no file of the folder shows.): Remover comentários dos arquivos fonte antes de enviá‑los ao planejador, reduzindo drasticamente o número de tokens do prompt.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:15
+  - mudanca: Antes de concatenar o conteúdo dos arquivos para o prompt, aplicar uma rotina que elimina comentários de linha (//…) e blocos (/* … */) usando expressões regulares, mantendo a formatação de código; isso diminui o tamanho do prompt sem perder a lógica necessária para o modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover comentários dos arquivos fonte antes de enviá‑los ao planejado
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
