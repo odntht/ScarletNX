@@ -5046,3 +5046,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
   - categoria: Script
   - prioridade: 6
+- **M872**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): As probes auto-* de rodadas anteriores que não deram nenhum fato devem sair da lista da medição, porque cinco delas se acumulam e a medição leu 0 argumentos.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:15
+  - mudanca: Antes de aplicar as probes, conferir no fatos.txt e no diário da falha se cada probe auto-* já produziu algum fato. Tirar da lista as probes que não produziram nenhum fato em duas medições, e gravar no relatório quais probes saíram.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
+  - categoria: Script
+  - prioridade: 6

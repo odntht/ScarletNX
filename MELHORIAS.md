@@ -478,17 +478,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_040726 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
-  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
-  - categoria: Script
-  - prioridade: 6
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -607,16 +596,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: No código que monta o prompt para o modelo de planejamento (plan.py), eliminar a lógica que insere a frase "special case for one game in step 5: \"this title\"". Isso reduzirá o tamanho do prompt (aprox. 27k tokens) e evitará ruído que pode confundir o modelo.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
-  - categoria: Script
-  - prioridade: 6
-- **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_065813 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
-  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
   - categoria: Script
   - prioridade: 6
 - **M802**, aberta: Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
@@ -987,16 +966,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Quando a classe do analysis.json for IMAGE_WRONG, ler a saída do imagem.py/referencia.py da run. Pôr no prompt do plan.py uma seção com o número do quadro, o tempo, a região e a métrica da diferença, além do caminho das duas capturas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
-  - categoria: Script
-  - prioridade: 6
-- **M872**, aberta: As probes auto-* de rodadas anteriores que não deram nenhum fato devem sair da lista da medição, porque cinco delas se acumulam e a medição leu 0 argumentos.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_061052 (macos)
-  - arquivo: etapas/medir.sh
-  - evidencia: rodadas/2026-11-12_061052/relatorio.md:15
-  - mudanca: Antes de aplicar as probes, conferir no fatos.txt e no diário da falha se cada probe auto-* já produziu algum fato. Tirar da lista as probes que não produziram nenhum fato em duas medições, e gravar no relatório quais probes saíram.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
   - categoria: Script
   - prioridade: 6
 - **M873**, aberta: O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos lugares não têm ligação com eles, porque aprovou em 19 s um plano que muda o passo da varredura de páginas sujas em mem.c para uma imagem errada.
@@ -1998,17 +1967,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
-- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020510 (macos)
-  - arquivo: etapas/auto.sh (antes: veredito.py)
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
-  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
-  - categoria: Script
-  - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
-  - prioridade: 6
 - **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
@@ -3110,6 +3068,37 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:fps-teto-60-title-id-C
   - categoria: Desempenho
   - prioridade: alta
+- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
+  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+  - categoria: Script
+  - decisao antes: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
+  - decisao: Use um sessão Claude Code para inserir manualmente comentários de diagnóstico nas linhas de geração, evitando alterações automáticas que causem diferença nos testes; risco baixo, custo de tempo.
+- **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
+  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 91 caso(s) com diferenca (so-leitura modos))
+  - decisao antes: Implementar cache de hash no script, reutilizando planos idênticos; baixo custo de desenvolvimento, risco pequeno de inconsistências de cache.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
+  - decisao: Estender o cache incluindo o modo de execução no hash, garantindo que planos só sejam reutilizados quando arquivos, prompt e modo coincidirem; baixo custo, risco mínimo.
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
@@ -3121,4 +3110,21 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - prioridade: 6
-  - decisao: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
+  - decisao antes: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the entry asks for a change in the format of the output of the plan, but the file plan.py does not write the output of t)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the entry asks for a change in the format of the output of the plan, but the file plan.py does not write the output of t
+  - decisao: Adicionar um script pós-processamento que converta a saída atual em JSON com linhas separadas; custo baixo, risco baixo.
+- **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
+  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao: Atualizar gen_patch.py para registrar, por modelo, o primeiro diff não‑vazio e pular variantes de temperatura subsequentes; custo baixo, risco moderado de regressão.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
