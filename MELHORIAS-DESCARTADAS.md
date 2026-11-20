@@ -4713,3 +4713,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
   - categoria: Script
   - prioridade: 6
+- **M773**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs a format or a behavior that no file of the folder shows.): Implementar um loop automático de re‑planejamento: se o plano revisado (4c) ainda falhar na checagem, chamar novamente o planejador até um número máximo de tentativas antes de avançar para os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:23
+  - mudanca: No orquestrador, inserir lógica que, ao detectar problemas de checagem após 4c, invoque plan.py novamente. Manter um contador de re‑planejamentos e abortar após, por exemplo, 2 tentativas, registrando no relatório que o plano não pôde ser resolvido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
+  - categoria: Script
+  - prioridade: 6
