@@ -106,11 +106,14 @@ CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b
 COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere/north-mini-code",
           "cohere/command-a-plus-05-2026", "cohere/command-a-reasoning-08-2025", "cohere/north-mini-code-1.0",
           "cohere/command-a-03-2025"]
+# 2026-11-19: Vyce (vyceai.com, marked "super unstable" by GambiarraAPI), after a Discord or Google check. "wave" answered
+# the C probe and "ok" through opencode. glm-5.3-flash, gpt-oss-120b and nemotron-3.5-super-vl gave 503 that day
+VYCE = ["vyce/wave"]
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + COHERE + VIREONIX
+FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
