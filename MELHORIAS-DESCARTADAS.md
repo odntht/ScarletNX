@@ -4247,3 +4247,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
   - categoria: Script
+- **M1232**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): O marcador do objetivo de imagem deve gravar o commit da base em que a imagem passou, e a rodada só deve pular o objetivo se a base atual for a mesma, porque uma base nova pode quebrar a imagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Incluir o hash da base e a data no conteúdo do marcador; ao encontrá-lo, comparar com o commit da rodada e, se for diferente, descartar o marcador e rodar de novo a verificação de imagem.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador do objetivo de imagem deve gravar o commit da base em que a
+  - categoria: Script
