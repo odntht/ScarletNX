@@ -5026,3 +5026,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas: 1 (a ultima: o modelo precisa de: the file decidir.py, M1244 aberta)
+- **M855**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Descartar automaticamente uma probe que falha ao aplicar (patch não aplica) e marcá‑la como descartada para evitar novas tentativas com o mesmo patch.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:17
+  - mudanca: Adicionar, após a tentativa de aplicar a probe, um bloco que captura a falha de ‘patch failed’, registra a probe em um arquivo de probes descartadas e impede que a mesma probe seja reconsiderada em rodadas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
+  - categoria: Script
+  - prioridade: 6
