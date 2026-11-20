@@ -1237,12 +1237,23 @@ PY
             esac
             # M833 (2026-11-11): um patch que so adiciona log vira fato, com as vezes que a linha nova veio no jogo com o
             # patch. Sem isto, o "0 vezes em 379854 pulos" do render.c:3761 sumiu, e a rodada seguinte pediu o mesmo
+            # (Fernando, 2026-11-16, revisao das descartadas): quando o log_patch_facts.py da saida, o patch e so
+            # diagnostico. Ele nao vira commit (a etapa 10 fica de fora), e vira uma probe nova em probes/
             local fp
             fp=$(python3 -I "$HERE/log_patch_facts.py" "$RUN/patch.diff" "$RUN/jogo-com-patch.log" "$modelo" \
                 "$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)" 2>/dev/null)
             if [ -n "$fp" ]; then
                 printf '%s\n' "$fp" >> "$RUN/fatos-patch.txt"; printf '%s\n' "$fp" >> "$RUN/fatos.txt"
                 rel "9f. $fp"
+                # o patch e so log: ele nao e um fix. Guarda como probe e nao chama a etapa 10
+                local probe_nome
+                probe_nome=$(printf '%s' "$modelo" | tr -c 'a-game-A-Z0-9' '-' | sed 's/^-*//; s/-*$//')
+                [ -z "$probe_nome" ] && probe_nome="probe-$(date +%s)"
+                cp "$RUN/patch.diff" "$HERE/probes/${probe_nome}.patch"
+                printf '%s\n' "$fp" > "$HERE/probes/${probe_nome}.txt"
+                rel "9f. o patch e so log: guardado como probe probes/${probe_nome}.patch, sem commit"
+                resultado=""
+                continue
             fi
             # as linhas probe: do jogo com o patch viram fatos tambem (probe_facts.py): em 2026-11-11 o present-targets
             # mostrou para onde a cena ia, e as 2 rodadas seguintes nao receberam isso
