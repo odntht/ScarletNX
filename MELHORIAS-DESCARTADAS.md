@@ -5036,3 +5036,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
   - categoria: Script
   - prioridade: 6
+- **M857**, descartada (pelo pipeline, o codigo ja faz o que ela pede: etapas/medir.sh:243, `if [ "$(stat -f %m "${depois%/}/game.log")" -lt "$inicio" ]; then` aborta antes de usar o log se ele for anterior ao início da medição.): Antes de iniciar a medição, validar se o arquivo game.log usado é mais recente que o horário de início da rodada; se for antigo, aguardar ou abortar a rodada em vez de usar dados de log desatualizados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:3
+  - mudanca: Inserir no início da rotina de execução (base_main.sh) uma verificação que compara a data de modificação de game.log com a hora atual; caso o log seja mais antigo que, por exemplo, 30 s, esperar por um novo log ou registrar PAROU com motivo ‘log antigo’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
+  - categoria: Script
+  - prioridade: 6

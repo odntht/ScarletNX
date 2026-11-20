@@ -488,6 +488,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -866,16 +867,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
-  - categoria: Script
-  - prioridade: 6
-- **M857**, aberta: Antes de iniciar a medição, validar se o arquivo game.log usado é mais recente que o horário de início da rodada; se for antigo, aguardar ou abortar a rodada em vez de usar dados de log desatualizados.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_003014 (macos)
-  - arquivo: base_main.sh
-  - evidencia: rodadas/2026-11-12_003014/relatorio.md:3
-  - mudanca: Inserir no início da rotina de execução (base_main.sh) uma verificação que compara a data de modificação de game.log com a hora atual; caso o log seja mais antigo que, por exemplo, 30 s, esperar por um novo log ou registrar PAROU com motivo ‘log antigo’.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
   - categoria: Script
   - prioridade: 6
 - **M858**, aberta: Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
