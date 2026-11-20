@@ -4606,3 +4606,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
   - categoria: Script
   - prioridade: 6
+- **M761**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Corrigir o caminho do log usado na etapa 1 para usar a pasta correta da plataforma ao invés de sempre /iphone/runs.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:3
+  - mudanca: Alterar a lógica em base_main.sh que seleciona o diretório do log para escolher "iphone/runs" somente para sessões iPhone e "macos/runs" (ou equivalente) para sessões macOS, usando a variável de plataforma já disponível. Incluir validação e mensagem de erro caso o caminho não exista.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do log usado na etapa N para usar a pasta correta d
+  - categoria: Script
+  - prioridade: 6
