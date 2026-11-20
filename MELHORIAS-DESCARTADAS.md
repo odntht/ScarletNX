@@ -4005,3 +4005,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
   - categoria: Script
+- **M1185**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not exist.): Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
