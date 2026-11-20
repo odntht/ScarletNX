@@ -4770,3 +4770,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
   - categoria: Script
   - prioridade: 6
+- **M785**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The files do not exist.): Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:12
+  - mudanca: Adicionar ao início da etapa de medição uma verificação do código de saída; se o código indicar falha ou ausência de gravação, chamar a rotina de parada (parar.py) e registrar o motivo, evitando as etapas subsequentes de investigação e geração de probes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
+  - categoria: Script
+  - prioridade: 6
