@@ -3599,15 +3599,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
   - categoria: iOS
-- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_005611 (macos)
-  - arquivo: hang_scan.py
-  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
-  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
-  - categoria: Script
 - **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
   - data: 2026-11-19
   - rodada: 2026-11-19_065641 (macos)
@@ -3617,6 +3608,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
   - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M1212**, aberta: Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
   - data: 2026-11-19
   - rodada: 2026-11-19_075317 (macos)
@@ -3882,3 +3874,15 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o patch muda arquivos fora da entrada (
   - decisao: Atualizar o modos.esperado e o caso modos conforme o comentário em lib/jogar.sh:304, usando um script automatizado; custo: tempo de desenvolvimento, risco: baixo.
+- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
+  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao: Atualizar hang_scan.py para capturar e anexar stderr ao relatório, permitindo diagnóstico preciso de falhas (baixo risco, custo moderado).
+  - tentativas: 1 (a ultima: o modelo precisa de: the file hang_scan.py, M1241 aberta)

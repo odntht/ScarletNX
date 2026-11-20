@@ -4184,3 +4184,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reverter quaisquer alterações parciais quando um patch (ou probe) falh
   - categoria: Script
+- **M1241**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs the file aplica_melhoria.py, which is not in this folder): Ampliar o pipeline para que a M1197 possa ser feita: the file hang_scan.py
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1197)
+  - arquivo: hang_scan.py
+  - evidencia: o modelo da M1197 respondeu NEED: the file hang_scan.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1197 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1197
+  - prioridade: 9
+  - categoria: Script
