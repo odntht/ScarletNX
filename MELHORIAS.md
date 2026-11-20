@@ -3572,15 +3572,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 2
   - triagem: `if not os.path.isdir(ref_dir):` nao esta em referencia.py
-- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
-  - data: 2026-11-18
-  - rodada: 2026-11-18_214406 (?)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
-  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
-  - categoria: Script
 - **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
   - data: 2026-11-18
   - rodada: 2026-11-18_221002 (?)
@@ -4010,18 +4001,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
-- **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
-  - data: 2026-11-19
-  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
-  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
-  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
-  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
-  - categoria: Script
-  - prioridade: 10
-  - tentativas antes da decisao: 2 (a ultima: o juiz so muda pelo Claude (o patch veio de nightrouter/glm-5.3-flash-free))
-  - decisao: Editar a mão o modos.esperado e o caso modos numa sessão GLM, seguindo o comentário de lib/jogar.sh:304; risco baixo, mas custa tempo humano e depende de leitura cuidadosa.
 - **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
   - data: 2026-11-19
   - rodada: 2026-11-19_045617 (macos)
@@ -4038,3 +4017,19 @@ sai na proxima vez que ele marca uma.
   - falha: o modelo precisa de: the file classify.py, M1240 aberta
   - decisao: Corrija manualmente via sessão Claude Code, analisando scan.json e jogo.log e editando classify.py localmente; risco: gasto de tempo, porém evita falta de arquivo.
   - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: classify.py not found.)
+- **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
+  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
+  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
+  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
+  - categoria: Script
+  - prioridade: 10
+  - tentativas antes da decisao: 2 (a ultima: o juiz so muda pelo Claude (o patch veio de nightrouter/glm-5.3-flash-free))
+  - decisao antes: Editar a mão o modos.esperado e o caso modos numa sessão GLM, seguindo o comentário de lib/jogar.sh:304; risco baixo, mas custa tempo humano e depende de leitura cuidadosa.
+  - tentativas antes da decisao: 2 (a ultima: o patch muda arquivos fora da entrada ())
+  - decisoes: 2
+  - falha: o patch muda arquivos fora da entrada (
+  - decisao: Atualizar o modos.esperado e o caso modos conforme o comentário em lib/jogar.sh:304, usando um script automatizado; custo: tempo de desenvolvimento, risco: baixo.
