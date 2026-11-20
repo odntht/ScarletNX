@@ -4408,3 +4408,32 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: iOS
   - prioridade: alta
   - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: ../iphone/status-ios.sh)
+- **M1166**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the entry asks for a change to referencia.py, but the files of the folder do not show the format or the behavior of the , antes: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia): Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py, testa-pipeline.sh, plan.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - decisao antes: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
+  - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
+  - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
+  - ordem: o Fernando escolheu a imagem antes do fps com 20 capturas seguidas (commit 8ccfbdf). Falta so a saturacao, para a cor errada com a forma e o brilho certos
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the entry asks for a change to referencia.py, but the files of the folder do not show the format or the behavior of the )
+- **M736**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file is not in this folder): Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9
+  - mudanca: Modificar a função que coleta os arquivos para o planejador para que, antes de montar a lista, itere sobre os lugares do plano e inclua apenas os arquivos onde esses lugares ocorrem. Também registrar no log quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o envio de arquivos ao planejador apenas aos arquivos que real
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py lines 1175-1182. The change does nothing to limit the files sent to the planner, and it makes the log report the wrong number. - **The prompt is unchanged.** `user` is built from `places` before the planner runs. Line 847 computes `_diag_tokens` from it, and line 850 sets `_diag_fil)
+  - prioridade: 6
