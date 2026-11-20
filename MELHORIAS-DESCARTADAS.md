@@ -4646,3 +4646,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
   - categoria: Script
   - prioridade: 6
+- **M741**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: file not found, antes: SKIP com a abordagem do Fernando: file not found): Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao antes: Filtrar arquivos relevantes antes de enviar ao modelo, reduzindo tokens e focando no código pertinente, com risco de perder contexto importante (prioridade 6).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: file not found)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: file not found
+  - decisao: Implementar um script para filtrar arquivos relevantes antes de enviar ao modelo, reduzindo tokens e focando no código pertinente, com risco de perder contexto importante.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: file not found)
+- **M766**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs a format that no file of the folder shows.): Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:13
+  - mudanca: Adicionar, no orquestrador decidir.py, comparação entre a lista de lugares do plano atual e do plano anterior; caso sejam idênticos, omitir a chamada das etapas 6 (medição) e 5/5b (investigação), registrando que a medição foi reutilizada. Incluir log explicativo para auditoria.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
+  - categoria: Script
+  - prioridade: 6
