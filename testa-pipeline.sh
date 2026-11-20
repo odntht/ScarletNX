@@ -1723,7 +1723,7 @@ printf 'SKIP: vaga demais\n' > "$ig/skip.txt"
     SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
     g checkout -q -- c.sh
     SNX_MELHORIA_QUEM=claude-opus-5-5 SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 903   # so o SKIP do Claude descarta (2026-11-20)
-    SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 904   # 2026-11-16: com a abordagem do Fernando, o SKIP e uma tentativa
+    SNX_MELHORIA_QUEM=claude-sonnet-5-5 SNX_MELHORIA_RESPOSTA=$ig/skip.txt aplica w2 904   # 2026-11-16: com a abordagem do Fernando, o SKIP e uma tentativa
     printf 'echo b mais\n' > "$ig/main/b.sh"
     printf '%s\n' "cd '$ig/main' && git commit -q -m mais -- b.sh && touch '$ig/falha'" > "$ig/gancho"
     GANCHO=$ig/gancho FALHA=$ig/falha SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
