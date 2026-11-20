@@ -3980,17 +3980,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:stikdebug-validade-reassina
   - categoria: iOS
   - prioridade: alta
-- **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
-  - data: 2026-11-19
-  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
-  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
-  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
-  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
-  - categoria: Script
-  - prioridade: 10
-  - tentativas: 1 (a ultima: revisao: PROBLEM: The change introduces a time limit defect by setting `segs=0` in manual or replay modes, causing the game to run indefinitely. This exceeds the test's time limit, leading to a timeout. The self-test may not catch this due to differing environments, but the pipeline's test fails as the step)
 - **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
   - data: 2026-11-19
   - rodada: 2026-11-19_194622 (macos)
@@ -4048,3 +4037,76 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: the files do not exist.
   - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
+- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: investigate.py, etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
+  - prioridade: 10
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
+- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
+  - data: 2026-11-05
+  - rodada: 2026-11-04_232541 (ios)
+  - arquivo: veredito.py, etapas/jogo.sh (antes: gen_patch.py (antes: veredito.py))
+  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
+  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
+  - categoria: Script
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
+  - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta, antes: 
+- **M965**, aberta: A etapa 10 nao deve fazer commit de um patch que so adiciona linhas de log, como fix, porque o 381b02125 entrou na switch2/aceitos com o titulo "Fix image wrong" e so tem LOG_LIMIT.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (switch2, macos)
+  - arquivo: commit_patch.py, etapas/auto.sh (antes: commit_patch.py, veredito.py)
+  - evidencia: o revisor da 9b escreveu "The patch only adds the three diagnostic LOG_LIMIT lines". A 10 fez o commit 381b02125 assim mesmo.
+  - mudanca: antes do commit, ler o diff: se toda linha nova e um LOG, LOG_LIMIT, WARN ou comentario, nao fazer commit como fix. Guardar o patch como probe nova (probes/, com o texto que ele mede) e seguir a rodada com o que ele mostrou.
+  - origem: sessao do Claude Code (nukualofa)
+  - chave: modelo:a etapa 10 nao deve fazer commit de um patch que so adiciona log
+  - prioridade: alta
+  - categoria: Script
+  - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: quando o log_patch_facts.py da saida (etapa 9f), nao chamar commit_patch.py. Guardar o patch em probes/ e escrever isso no relatorio. A M833 so transforma o patch em fato, e a etapa 10 ainda commita um patch que so poe linhas de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: test
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: the saved probe is not in the format the probe machinery reads, so it measures nothing. It is also left in the base. The defect is in `etapas/auto
+- **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) primeiro comparar o que a probe vk-allocs da com os logs do ledger.c da wt-iphone (memoria por dono e alocacoes do driver, M1009). Se o ledger cobre, responder DONE com o lugar. Se nao, reescrever probes/ios/vk-allocs.patch sobre devmem.c (vk_ledger_allocate e vk_ledger_free) com o mesmo texto de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
+  - decisao: Reescrever manualmente a probe vk-allocs em uma sessão Claude Code, usando o código fonte como referência, evitando patches corrompidos; esforço moderado, risco baixo.
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3, antes: probes/ios/vk-
+- **M1217**, aberta: Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1206
+  - prioridade: 9
+  - categoria: Script
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the required files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the change cannot be made.
+- **M1240**, aberta: a probe probes/ios/vm-faults.patch nao aplica mais na wt-iphone (own.c:891)
+  - data: 2026-11-20
+  - rodada: nenhuma (sessao Claude Code raleigh, triagem das descartadas)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply --check da probe na wt-iphone falha em src/nx/memory/own.c:891. A M1003 portou a probe antes
+  - mudanca: portar a probe para o own.c de agora da wt-iphone, como a M1003, e conferir com git apply --check
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: porta:ios:vm-faults:2026-11-20
+  - categoria: iOS
+  - prioridade: 7
