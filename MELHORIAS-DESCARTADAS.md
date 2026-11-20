@@ -4811,3 +4811,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
   - categoria: Script
   - prioridade: 6
+- **M799**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: write_probe.py not found): Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:16
+  - mudanca: Adicionar, no início de write_probe.py, uma análise que procure pelos símbolos requisitados no código‑fonte do runtime; se não forem encontrados, registrar a causa e encerrar a etapa 6b sem tentar gerar a probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
+  - categoria: Script
+  - prioridade: 6
