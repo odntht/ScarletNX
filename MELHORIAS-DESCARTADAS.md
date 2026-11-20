@@ -4175,3 +4175,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:melhorar a mensagem de parada (parou) para incluir o nome da etapa e a
   - categoria: Script
+- **M1210**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: commit_patch.py not found): Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplicar, garantindo que o repositório volte ao estado limpo antes da próxima tentativa.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:19
+  - mudanca: Adicionar, em commit_patch.py, um passo que execute ‘git apply --check’ antes de aplicar o patch; se falhar, executar ‘git reset --hard’ (ou desfazer o index) para limpar alterações parciais e registrar a falha no relatório antes de prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reverter quaisquer alterações parciais quando um patch (ou probe) falh
+  - categoria: Script
