@@ -82,9 +82,14 @@ fi
 parar_vigia entrada="no fim da entrada" 9>&-   # o leitor sem o fd 9 (a trava). exporta PARAR_ARQ: os workers leem esse arquivo, sem leitor proprio
 pids=()
 para() { for p in ${pids[@]+"${pids[@]}"}; do kill -TERM -- "-$p" 2>/dev/null; done; }
-trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; para' INT TERM
+parado=""
+trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; parado=1; para' INT TERM
 set -m   # cada worker no seu grupo de processos: o kill do grupo chega tambem ao aplica_melhoria.py e ao caffeinate
 for i in $(seq 1 "$n"); do
+    # 15 s entre os workers (Fernando, 2026-11-20): o --escolhe de cada worker solta a trava ao sair, e os 3 no mesmo
+    # segundo davam a mesma entrada na linha "comeca" e no nome do log. Em 15 s o worker de antes ja travou a dele
+    [ "$i" -gt 1 ] && sleep 15
+    [ -n "$parado" ] && break   # um Ctrl+C no sleep nao abre os workers que faltam
     SNX_MELHORIA_WORKER=w$i SNX_MELHORIA_MAIN=$HERE SNX_OC_ESGOTADOS=$HERE/cota-esgotada.tsv \
         SNX_OC_CHAMADAS=$HERE/oc-chamadas.tsv "$WT/w$i/melhorias-todas.sh" ${cat[@]+"${cat[@]}"} --lista "$HERE/MELHORIAS.md" \
         ${cada[@]+"${cada[@]}"} < /dev/null > >(sed -u "s/^/w$i /") 2>&1 &
