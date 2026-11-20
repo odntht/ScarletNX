@@ -4157,3 +4157,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
   - categoria: Script
+- **M1208**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the files do not exist.): Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:8
+  - mudanca: Alterar classify.py para, ao receber a classe UNCLASSIFIED, definir um flag de parada e encerrar a rodada antes das etapas 4‑7, registrando no relatório a razão da interrupção.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:tratar a classificação unclassified como término precoce da rodada, pu
+  - categoria: Script
