@@ -4348,3 +4348,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:não iniciar a investigação quando o plano revisto ainda tem problemas 
   - categoria: Script
+- **M1218**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change needs a file that is not in the folder.): Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_141254 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_141254/relatorio.md:1
+  - mudanca: Adicionar lógica em decidir.py que, ao detectar que o objetivo de imagem foi marcado como concluído, define a flag de término da rodada e impede a criação da próxima etapa (fps). Também ajustar a geração da linha PROXIMA para indicar que a rodada terminou com sucesso ao invés de iniciar o próximo objetivo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o objetivo de imagem é concluído, encerrar a rodada em vez de a
+  - categoria: Script
