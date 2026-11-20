@@ -4576,3 +4576,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
   - categoria: Script
   - prioridade: 6
+- **M758**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Corrigir o caminho dos logs para macOS, usando a pasta correta em vez de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: testar-macos.sh
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:3
+  - mudanca: Alterar a construção do caminho do log em testar-macos.sh para apontar para "macos/runs" (ou diretório equivalente) em vez de "iphone/runs", garantindo que o arquivo game.log da plataforma macOS seja lido corretamente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
+  - categoria: Script
+  - prioridade: 6
