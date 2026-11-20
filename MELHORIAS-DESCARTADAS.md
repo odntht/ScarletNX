@@ -4801,3 +4801,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
   - categoria: Script
   - prioridade: 6
+- **M793**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The files do not exist.): Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_060016 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-11_060016/relatorio.md:3
+  - mudanca: Alterar etapas/jogo.sh para construir o caminho do log com base na variável de plataforma; se a plataforma for macos, usar "macos/runs" em vez de "iphone/runs", garantindo que o log seja lido da pasta correta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
+  - categoria: Script
+  - prioridade: 6
