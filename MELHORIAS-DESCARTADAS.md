@@ -4387,3 +4387,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
   - categoria: Script
   - prioridade: 6
+- **M743**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: porta_probes.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:16
+  - mudanca: Conferir a aplicabilidade do diff da probe logo no início da etapa 6b com 'git apply --check'. Se falhar, registrar o erro e retornar imediatamente sem tentar as demais verificações, poupando tempo da etapa.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:abortar a etapa Nb cedo quando a probe não aplica na base, em vez de e
+  - categoria: Script
+  - prioridade: 6
