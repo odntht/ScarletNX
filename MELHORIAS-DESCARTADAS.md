@@ -4821,3 +4821,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
   - categoria: Script
   - prioridade: 6
+- **M749**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:26
+  - mudanca: Adicionar, em plan.py, um contador de re‑planejamentos que é incrementado a cada chamada ao planejador dentro da rodada. Se o contador ultrapassar o limite configurado (ex.: 2), registrar no relatório que o plano não pôde ser corrigido e encerrar a rodada com status "PAROU". Garantir que o contador seja reiniciado a cada nova rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
