@@ -4780,3 +4780,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
   - categoria: Script
   - prioridade: 6
+- **M786**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The file 'write_probe.py' does not exist in the provided folder.): Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:14
+  - mudanca: Modificar write_probe.py para remover (ou resetar) qualquer arquivo .diff ou patch‑auto gerado nas tentativas anteriores antes de criar uma nova probe, garantindo que apenas o diff corrente seja considerado nas validações subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: revisao: PROBLEM: Deleting `probe‑auto.diff` may remove data needed by later steps. File **write_probe.py**, lines **262‑266** (added block): ```python # a probe‑auto.diff of an attempt of before (or of an older run) is not this attempt's probe: only the diff that # this attempt writes is checked and saved ()
