@@ -4975,3 +4975,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:abortar a rodada imediatamente após a etapa Nb quando nenhuma probe cr
   - categoria: Script
   - prioridade: 6
+- **M847**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Ao receber resposta sem diff de um modelo, interromper imediatamente todas as variantes de temperatura desse modelo e passar para o próximo modelo, reduzindo tempo gasto em chamadas inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:35
+  - mudanca: Na rotina que itera sobre as variantes de temperatura (t0, t0.5, t0.8), inserir verificação logo após a primeira resposta: se o patch‑reply não contiver diff, registrar a ausência e abortar as demais chamadas de temperatura para esse modelo, prosseguindo ao próximo modelo da fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber resposta sem diff de um modelo, interromper imediatamente t
+  - categoria: Script
+  - prioridade: 6
