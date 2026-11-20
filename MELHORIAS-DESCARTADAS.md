@@ -4919,3 +4919,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:issues parecidas repetidas em múltiplas tentativas devem ter sua relev
   - categoria: Script
   - prioridade: 6
+- **M840**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:17
+  - mudanca: Adicionar verificação após a etapa 6b que, se a lista de probes válidas estiver vazia, registre o erro no relatório, salte as etapas subsequentes (4b, 5, 6) e encerre a rodada com status 'PROBE_FALHOU'.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
+  - categoria: Script
+  - prioridade: 6
