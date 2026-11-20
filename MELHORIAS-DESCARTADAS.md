@@ -3996,3 +3996,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
   - categoria: Script
+- **M1183**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Incluir nas estatísticas de medição de FPS as execuções que terminaram prematuramente devido a falhas de probe ou de compilação, ao invés de ignorá‑las.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Modificar o script de medição para que, ao analisar os logs de cada run, identifique casos em que o jogo não completou (por exemplo, ausência de marcação de fim ou falha na compilação da probe) e registre esses runs como "quedas" nas métricas de FPS, atualizando a média, desvio e contagem total.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
+  - categoria: Script
