@@ -4094,3 +4094,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar timeout para a etapa de investigação; se o investigador nã
   - categoria: Script
+- **M1199**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:13
+  - mudanca: Antes de montar a lista de arquivos para o prompt, coletar os caminhos em um conjunto (set) para eliminar duplicatas, e então gerar o prompt apenas com os arquivos únicos. Também registrar no log a contagem de arquivos únicos enviad​os.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
+  - categoria: Script
