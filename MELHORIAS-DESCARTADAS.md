@@ -4032,3 +4032,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
   - categoria: Script
+- **M1192**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: memoria.py not found): Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerado, tentando até duas vezes antes de abortar a rodada.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:20
+  - mudanca: Modificar a função que executa a medição para, ao detectar a ausência de valores.txt, reiniciar a medição (com pequeno atraso) até um máximo de 2 retries; se ainda não houver valores, registrar falha e abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
+  - categoria: Script
