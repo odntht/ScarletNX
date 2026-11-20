@@ -4219,3 +4219,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
   - categoria: Script
+- **M1214**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por deslocamento de linhas (ex.: "error: patch failed: src/nx/gpu/vk/surface.c:599"), tentar reaplicar com tolerância de contexto ("git apply -C1" ou "--recount"), e registrar no relatório a tentativa e o resultado antes de abortar.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_084821 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_084821/relatorio.md:21
+  - mudanca: Atualizar commit_patch.py para, ao receber um código de erro de "patch does not apply", invocar uma segunda tentativa usando "git apply -C1" ou "git apply --recount"; se a aplicação succeed, continuar o fluxo; se ainda falhar, gravar a saída completa da tentativa no relatório como causa da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
+  - categoria: Script
