@@ -3971,3 +3971,28 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1207
   - prioridade: 9
   - categoria: Script
+- **M1194**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos): uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao antes: Execute a sessão Claude Code manualmente, respondendo ao investigador quando solicitado, custo baixo e risco mínimo de falha automática.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
+  - decisao: Implementar mecanismo de timeout e retry na etapa do investigador, permitindo prosseguir se não houver resposta; custo moderado, risco baixo de travamento.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
+- **M1182**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Validar que o diretório de compilação da probe corresponde à plataforma atual e abortar se houver mismatches (ex.: caminho contendo "rodadas‑switch2" ao rodar no macOS).
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Adicionar, antes de iniciar a compilação da probe, um teste que verifica se o caminho base usado para gerar build-fps.txt inclui a string da plataforma corrente (macos, iphone, switch2 etc.). Se detectar um nome de plataforma diferente, registrar erro claro e interromper a etapa, evitando compilação inútil e confusão nos logs.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
+  - categoria: Script
