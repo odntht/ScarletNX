@@ -4723,3 +4723,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
   - categoria: Script
   - prioridade: 6
+- **M776**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The entry asks for a monitor that stops a round when the game process ends in less than a limit, but the file does not have the code of the round. The change belongs in the file that runs the game, no): Abortar a rodada imediatamente se o jogo terminar muito antes do tempo esperado, pois isso indica falha de execução que torna os passos posteriores inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:4
+  - mudanca: Adicionar ao script base_main.sh um monitor de duração que, ao detectar que o processo do jogo encerra em menos de um limite configurável (ex.: 30 s) sem gerar um log de falha, registre o motivo "run curta" e invoque a parada da rodada (PAROU), evitando etapas posteriores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
+  - categoria: Script
+  - prioridade: 6
