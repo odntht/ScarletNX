@@ -4586,3 +4586,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
   - categoria: Script
   - prioridade: 6
+- **M759**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Quando a classificação do analista resulta em IMAGE_WRONG, interromper a rodada e pular as etapas de planejamento, investigação e medição, pois o problema é visual e não de runtime.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:8
+  - mudanca: Adicionar, em classify.py, um caso especial para a categoria IMAGE_WRONG que define next_step como 'PAROU' ou 'FIM' e registra a razão, impedindo a chamada das etapas 4‑6 subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
+  - categoria: Script
+  - prioridade: 6
