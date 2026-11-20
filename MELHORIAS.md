@@ -478,16 +478,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_040556 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
-  - mudanca: No plan.py, após receber o plano, comparar a quantidade de lugares retornados com a lista de fatos provados; se houver menos lugares, gerar um novo prompt para o planejador solicitando que inclua todos os lugares provados e, só então, prosseguir.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
-  - categoria: Script
-  - prioridade: 6
 - **M778**, aberta: Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -838,17 +828,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir a lista de arquivos enviados ao planejador incluindo apenas aq
   - categoria: Script
   - prioridade: 6
-- **M859**, aberta: Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_013825 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
-  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
-  - categoria: Script
-  - prioridade: 6
-  - tentativas: 1 (a ultima: o modelo precisa de: the file decidir.py, M1245 aberta)
 - **M860**, aberta: Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
   - data: 2026-11-12
   - rodada: 2026-11-12_024832 (macos)
@@ -3033,23 +3012,6 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
   - decisao: Use um sessão Claude Code para inserir manualmente comentários de diagnóstico nas linhas de geração, evitando alterações automáticas que causem diferença nos testes; risco baixo, custo de tempo.
-- **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_040726 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
-  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
-  - categoria: Script
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 91 caso(s) com diferenca (so-leitura modos))
-  - decisao antes: Implementar cache de hash no script, reutilizando planos idênticos; baixo custo de desenvolvimento, risco pequeno de inconsistências de cache.
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
-  - decisao: Estender o cache incluindo o modo de execução no hash, garantindo que planos só sejam reutilizados quando arquivos, prompt e modo coincidirem; baixo custo, risco mínimo.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
@@ -3106,3 +3068,15 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: the file does not exist.
   - decisao: Criar o arquivo veredito.py com a função PROXIMA que inclui a mensagem explicativa; risco baixo, custo poucas horas.
+- **M859**, aberta: Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_013825 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
+  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao: Adicionar rollback automático para versão anterior quando patch aprovado falha no teste, com custo baixo de implementação e risco de atraso mínimo.

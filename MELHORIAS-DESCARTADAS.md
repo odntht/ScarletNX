@@ -5103,3 +5103,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M859
   - prioridade: 9
   - categoria: Script
+- **M774**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos, antes: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos): Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
+  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 91 caso(s) com diferenca (so-leitura modos))
+  - decisao antes: Implementar cache de hash no script, reutilizando planos idênticos; baixo custo de desenvolvimento, risco pequeno de inconsistências de cache.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
+  - decisao: Estender o cache incluindo o modo de execução no hash, garantindo que planos só sejam reutilizados quando arquivos, prompt e modo coincidirem; baixo custo, risco mínimo.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M775**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: No plan.py, após receber o plano, comparar a quantidade de lugares retornados com a lista de fatos provados; se houver menos lugares, gerar um novo prompt para o planejador solicitando que inclua todos os lugares provados e, só então, prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
+  - categoria: Script
+  - prioridade: 6
