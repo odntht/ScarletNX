@@ -857,9 +857,11 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if SEM_CLAUDE and tools and cwd:   # M1175: the read tools go to the online models, with the check of Claude
         pasta = copia_leitura(cwd)
         try:
-            # 300 s for each model: with 120 s the reads of a real question ran out of time (2026-11-17)
+            # 120 s for each model (Fernando, 2026-11-20, was 300 s): since every online model goes before the local one,
+            # a slow model costs a whole timeout. Of the 1325 answers of aplica_melhoria from 11-12 to 11-20, 95% came in
+            # 120 s or less (p90 84 s), and its 518 timeouts each cost 300 s
             text, who = online_primeiro(local, system + shape, claude_user or user, check=claude_check or check, skip=skip,
-                                        pasta=pasta, per=300)
+                                        pasta=pasta)
         finally:
             shutil.rmtree(pasta, ignore_errors=True)
     else:
