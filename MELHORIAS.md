@@ -838,26 +838,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir a lista de arquivos enviados ao planejador incluindo apenas aq
   - categoria: Script
   - prioridade: 6
-- **M856**, aberta: Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_003014 (macos)
-  - arquivo: oc.py
-  - evidencia: rodadas/2026-11-12_003014/relatorio.md:24
-  - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
-  - categoria: Script
-  - prioridade: 6
-- **M858**, aberta: Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_010950 (macos)
-  - arquivo: onde_patch.py
-  - evidencia: rodadas/2026-11-12_010950/relatorio.md:17
-  - mudanca: Inserir, em onde_patch.py, um passo que, após ler os lugares (arquivo e linhas) do plano, abra cada arquivo e verifique se o número da linha inicial e final está dentro do número total de linhas do arquivo. Se algum lugar for inválido, registrar um erro claro e abortar a criação da probe, retornando ao planejador para corrigir os locais. Essa verificação deve acontecer antes da chamada ao script write_probe.py.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
-  - categoria: Script
-  - prioridade: 6
 - **M859**, aberta: Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
   - data: 2026-11-12
   - rodada: 2026-11-12_013825 (macos)
@@ -966,16 +946,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Quando a classe do analysis.json for IMAGE_WRONG, ler a saída do imagem.py/referencia.py da run. Pôr no prompt do plan.py uma seção com o número do quadro, o tempo, a região e a métrica da diferença, além do caminho das duas capturas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
-  - categoria: Script
-  - prioridade: 6
-- **M874**, aberta: O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_061052 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas/2026-11-12_061052/relatorio.md:23
-  - mudanca: Achar as chamadas de função dentro de cada intervalo de linhas do plano. Procurar com grep a definição de cada uma em src/ e acrescentar ao prompt as definições que o plano cita nos passos, dentro de um limite de linhas.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
   - categoria: Script
   - prioridade: 6
 - **M876**, aberta: Respostas iguais de 188 bytes em 3 a 4 s de modelos diferentes devem contar como erro da chamada, e o provedor deve ser marcado e pulado nas variantes seguintes, porque não são uma resposta sem diff.
@@ -1968,6 +1938,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
   - prioridade: 6
+  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
 - **M867**, aberta: Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -3089,6 +3060,7 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
   - decisao: Estender o cache incluindo o modo de execução no hash, garantindo que planos só sejam reutilizados quando arquivos, prompt e modo coincidirem; baixo custo, risco mínimo.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
@@ -3118,3 +3090,15 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - decisao: Atualizar gen_patch.py para registrar, por modelo, o primeiro diff não‑vazio e pular variantes de temperatura subsequentes; custo baixo, risco moderado de regressão.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M874**, aberta: O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:23
+  - mudanca: Achar as chamadas de função dentro de cada intervalo de linhas do plano. Procurar com grep a definição de cada uma em src/ e acrescentar ao prompt as definições que o plano cita nos passos, dentro de um limite de linhas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao: Use ferramenta de análise estática (ctags/clangd) para extrair definições das funções e incluí‑las no prompt; esforço moderado, risco baixo.

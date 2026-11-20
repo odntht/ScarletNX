@@ -5066,3 +5066,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:o revisor Nv deve receber a classe e o resumo da falha e recusar um pl
   - categoria: Script
   - prioridade: 6
+- **M856**, descartada (pelo pipeline, 2 decisoes falharam: o modelo apontou outro lugar:  plan.py, melhorias.py, feature.py, antes: SKIP com a abordagem do Fernando: the requested change requires updating multiple scripts (plan.py, generator, measurement, etc.), but only oc.py is liste): Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:24
+  - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: o juiz so muda pelo Claude (o patch veio de inception/mercury-3))
+  - decisao antes: Criar módulo de constantes em oc.py e atualizar scripts via script de substituição automática; baixo custo, risco mínimo de erro de referência.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the requested change requires updating multiple scripts (plan.py, generator, measurement, etc.), but only oc.py is liste)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the requested change requires updating multiple scripts (plan.py, generator, measurement, etc.), but only oc.py is liste
+  - decisao: Editar manualmente via sessão Claude Code todos os scripts (plan.py, generator, measurement etc.) para usar constantes em oc.py; baixo risco, esforço moderado.
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar:  plan.py, melhorias.py, feature.py)
+- **M858**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The file does not contain any logic related to reading places from a plan, validating line numbers in files, or generating probes. It only parses diffs and maps changed lines to functions in source fi): Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_010950 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-12_010950/relatorio.md:17
+  - mudanca: Inserir, em onde_patch.py, um passo que, após ler os lugares (arquivo e linhas) do plano, abra cada arquivo e verifique se o número da linha inicial e final está dentro do número total de linhas do arquivo. Se algum lugar for inválido, registrar um erro claro e abortar a criação da probe, retornando ao planejador para corrigir os locais. Essa verificação deve acontecer antes da chamada ao script write_probe.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
+  - categoria: Script
+  - prioridade: 6
