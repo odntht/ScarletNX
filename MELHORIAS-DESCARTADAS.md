@@ -4556,3 +4556,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
   - categoria: Script
   - prioridade: 6
+- **M756**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Executar três modelos diferentes na etapa de classificação e usar voto majoritário ao invés de confiar em um único modelo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:7
+  - mudanca: Modificar a função que chama o modelo de classificação para instanciar três modelos (por exemplo, claude‑opus‑5‑5, gpt‑oss‑120b, qwen‑3.8) e agregar as respostas. Se houver consenso, usar essa classe; caso contrário, recorrer às regras de classificação ou solicitar nova avaliação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
+  - categoria: Script
+  - prioridade: 6
