@@ -478,6 +478,381 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
+- **M695**, aberta: Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:18
+  - mudanca: Inclua o nome do modelo (ou um índice) no nome do arquivo de resposta de cada tentativa, para não apagar a resposta anterior e permitir diagnosticar qual modelo respondeu o quê.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
+  - prioridade: 6
+- **M715**, aberta: Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py, testa-pipeline.sh (antes: oc.py))
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:26
+  - mudanca: Em oc.py, transformar SNX_GERADOR_LIMITE em uma variável configurável via argumento de linha de comando ou variável de ambiente, e implementar contagem de timeouts consecutivos; após três falhas, o pipeline deve registrar "PAROU: geradores timeout" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
+  - categoria: Script
+  - prioridade: 6
+- **M727**, aberta: Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:4
+  - mudanca: Inserir no script base_main.sh um temporizador que monitora a duração da execução; se o tempo ultrapassar, por exemplo, 120 s sem que o log indique progresso, enviar um sinal de parada ao processo do jogo e registrar o motivo como "timeout de execução".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
+  - categoria: Script
+  - prioridade: 6
+- **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
+  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
+  - categoria: Script
+  - tentativas: 1 (a ultima: plan.py: Sorry: IndentationError: unexpected indent (plan.py, line 1005))
+  - prioridade: 6
+- **M736**, aberta: Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9
+  - mudanca: Modificar a função que coleta os arquivos para o planejador para que, antes de montar a lista, itere sobre os lugares do plano e inclua apenas os arquivos onde esses lugares ocorrem. Também registrar no log quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o envio de arquivos ao planejador apenas aos arquivos que real
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: plan.py lines 1175-1182. The change does nothing to limit the files sent to the planner, and it makes the log report the wrong number. - **The prompt is unchanged.** `user` is built from `places` before the planner runs. Line 847 computes `_diag_tokens` from it, and line 850 sets `_diag_fil)
+  - prioridade: 6
+- **M738**, aberta: Cachear o conjunto de arquivos enviados ao planejador entre chamadas consecutivas para evitar re‑envio duplicado do mesmo conteúdo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
+  - mudanca: Implementar um dicionário de cache (ex.: usando hash SHA256 do conteúdo concatenado) que armazene o payload já enviado; antes de montar a chamada ao planejador, checar se o hash já está no cache e reutilizar o resultado anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas c
+  - categoria: Script
+  - prioridade: 6
+- **M739**, aberta: Pular a etapa de medição (6) quando a investigação (5) retorna 0 condições e 'faltam:' vazio, para não gastar tempo executando uma medição sem condições a medir.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:13
+  - mudanca: Adicionar uma verificação após a etapa 5 que confere se 'condicoes' é 0 e 'faltam:' está vazio. Se ambos forem verdadeiros, pular direto para a etapa 5b/6b sem executar a medição da etapa 6.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:pular a etapa de medição (N) quando a investigação (N) retorna N condi
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls/etapas/auto.sh)
+- **M740**, aberta: Não chamar o planejador (4b) quando a investigação com valores (5b) retorna 'faltam: nada', pois não há dado novo para fundamentar um plano revisado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:15
+  - mudanca: Após a etapa 5b, verificar se o resultado é 'faltam: nada'. Se for, pular a etapa 4b e ir direto para a decisão de geradores ou encerramento, pois o planejador não teria informação nova para trabalhar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
+  - categoria: Script
+  - prioridade: 6
+- **M741**, aberta: Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 84 caso(s) com diferenca (plano-alvos))
+- **M743**, aberta: Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: porta_probes.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:16
+  - mudanca: Conferir a aplicabilidade do diff da probe logo no início da etapa 6b com 'git apply --check'. Se falhar, registrar o erro e retornar imediatamente sem tentar as demais verificações, poupando tempo da etapa.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:abortar a etapa Nb cedo quando a probe não aplica na base, em vez de e
+  - categoria: Script
+  - prioridade: 6
+- **M746**, aberta: A linha PROXIMA deve dizer explicitamente que o plano tem problemas na checagem e por isso os geradores foram bloqueados, em vez de culpar implicitamente os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Reescrever a mensagem para deixar claro que a causa do bloqueio é o plano com problemas, não a falta de geradores disponíveis. Ex: 'PROXIMA: plano com 4 problemas na checagem - geradores bloqueados até plano válido. Rodada seguinte tenta plano novo (nivel 1).'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
+  - categoria: Script
+  - prioridade: 6
+- **M748**, aberta: Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:18
+  - mudanca: Modificar write_probe.py (ou o script que inicia a medição) para que, depois de criar a nova probe (ex.: auto-20261111-0152), a variável que indica o arquivo de probe ativo seja substituída e o caminho da probe anterior seja removido da lista de arquivos a ler. Também limpar quaisquer arquivos temporários da probe antiga antes de iniciar a medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
+  - categoria: Script
+  - prioridade: 6
+- **M749**, aberta: Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:26
+  - mudanca: Adicionar, em plan.py, um contador de re‑planejamentos que é incrementado a cada chamada ao planejador dentro da rodada. Se o contador ultrapassar o limite configurado (ex.: 2), registrar no relatório que o plano não pôde ser corrigido e encerrar a rodada com status "PAROU". Garantir que o contador seja reiniciado a cada nova rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
+  - categoria: Script
+  - prioridade: 6
+- **M754**, aberta: Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:23
+  - mudanca: Inserir, na lógica de decisão após a etapa 7v, um ramo que reconheça a palavra "PROBLEMA". Nesse caso, chamar a função que gera o plano revisado (4c) e resetar o nível de geradores, impedindo que a fase de teste (etapa 8) continue com o patch não corrigido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
+  - categoria: Script
+  - prioridade: 6
+- **M755**, aberta: Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:16
+  - mudanca: Inserir, logo após a geração da probe, um passo que invoque o compilador (e.g. clang) apenas sobre o arquivo da probe. Se o compilador retornar erro, registrar a mensagem no log, descartar a probe e pular a etapa 6, evitando a espera de medição inútil.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
+  - categoria: Script
+  - prioridade: 6
+- **M756**, aberta: Executar três modelos diferentes na etapa de classificação e usar voto majoritário ao invés de confiar em um único modelo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:7
+  - mudanca: Modificar a função que chama o modelo de classificação para instanciar três modelos (por exemplo, claude‑opus‑5‑5, gpt‑oss‑120b, qwen‑3.8) e agregar as respostas. Se houver consenso, usar essa classe; caso contrário, recorrer às regras de classificação ou solicitar nova avaliação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
+  - categoria: Script
+  - prioridade: 6
+- **M757**, aberta: Filtrar as issues sugeridas por relevância de palavras‑chave extraídas do resumo da falha, mostrando apenas aquelas relacionadas ao problema detectado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:8
+  - mudanca: Implementar uma pontuação que compare o texto do resumo da falha (ex.: "loading stuck", "audio") com títulos/descrições das issues armazenadas. Manter apenas as top‑N issues cuja pontuação ultrapasse um limiar, descartando dicas genéricas que não abordam o domínio da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
+  - categoria: Script
+  - prioridade: 6
+- **M758**, aberta: Corrigir o caminho dos logs para macOS, usando a pasta correta em vez de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: testar-macos.sh
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:3
+  - mudanca: Alterar a construção do caminho do log em testar-macos.sh para apontar para "macos/runs" (ou diretório equivalente) em vez de "iphone/runs", garantindo que o arquivo game.log da plataforma macOS seja lido corretamente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
+  - categoria: Script
+  - prioridade: 6
+- **M759**, aberta: Quando a classificação do analista resulta em IMAGE_WRONG, interromper a rodada e pular as etapas de planejamento, investigação e medição, pois o problema é visual e não de runtime.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:8
+  - mudanca: Adicionar, em classify.py, um caso especial para a categoria IMAGE_WRONG que define next_step como 'PAROU' ou 'FIM' e registra a razão, impedindo a chamada das etapas 4‑6 subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
+  - categoria: Script
+  - prioridade: 6
+- **M760**, aberta: Validar que cada passo do plano contém informações concretas de arquivo, função e alteração exata; rejeitar planos que omitam esses detalhes, como apontado pelo revisor 4v.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:20
+  - mudanca: Expandir a lógica de validate_step.py para analisar cada passo do plano JSON e garantir que os campos "file", "function" e "change" estejam presentes e não vazios; se faltar algum, registrar um PROBLEMA e impedir que o plano avance para geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
+  - categoria: Script
+  - prioridade: 6
+- **M761**, aberta: Corrigir o caminho do log usado na etapa 1 para usar a pasta correta da plataforma ao invés de sempre /iphone/runs.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:3
+  - mudanca: Alterar a lógica em base_main.sh que seleciona o diretório do log para escolher "iphone/runs" somente para sessões iPhone e "macos/runs" (ou equivalente) para sessões macOS, usando a variável de plataforma já disponível. Incluir validação e mensagem de erro caso o caminho não exista.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do log usado na etapa N para usar a pasta correta d
+  - categoria: Script
+  - prioridade: 6
+- **M762**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:9
+  - mudanca: Em plan.py, antes de montar a lista de arquivos para o prompt, cruzar os lugares do plano com os caminhos de arquivo e selecionar apenas esses arquivos. Remover a inclusão estática de todos os 18 arquivos. Atualizar o log para indicar quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
+  - categoria: Script
+  - prioridade: 6
+- **M763**, aberta: Corrigir o caminho do game.log para usar a pasta da plataforma correta (macos) ao invés da pasta 'iphone' que está sendo usada indevidamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030050 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_030050/relatorio.md:3
+  - mudanca: Alterar a função que constrói o caminho do log para selecionar o diretório baseado na variável de plataforma (por exemplo, `$PLATAFORMA` ou `macos`), de modo que para execuções macOS o caminho seja `.../macos/runs/...` em vez de `.../iphone/runs/...`. Adicionar uma verificação de consistência que aborta a rodada se o caminho não corresponder à plataforma.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log para usar a pasta da plataforma correta
+  - categoria: Script
+  - prioridade: 6
+- **M764**, aberta: Não criar nova probe (etapa 6b) se a medição anterior (etapa 6) não gravou nenhum valor, pois não há dados novos para investigar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:15
+  - mudanca: Adicionar, antes de gerar a probe, uma verificação que o arquivo de saída da medição contenha valores; se estiver vazio, registrar no log que o passo 6b foi pulado e encerrar a fase de probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
+  - categoria: Script
+  - prioridade: 6
+- **M765**, aberta: Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:13
+  - mudanca: No validate_step.py incluir uma checagem da comprimento da string 'hypothesis'; se >500 caracteres, falhar a validação e gerar um prompt de replano solicitando hipótese curta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
+  - categoria: Script
+  - prioridade: 6
+- **M766**, aberta: Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:13
+  - mudanca: Adicionar, no orquestrador decidir.py, comparação entre a lista de lugares do plano atual e do plano anterior; caso sejam idênticos, omitir a chamada das etapas 6 (medição) e 5/5b (investigação), registrando que a medição foi reutilizada. Incluir log explicativo para auditoria.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
+  - categoria: Script
+  - prioridade: 6
+- **M767**, aberta: Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Modificar gen_patch.py para, após analisar a saída do modelo, detectar que o diff está vazio. Nesse caso, registrar o motivo e pular as chamadas subsequentes de qwen3.8 com outras temperaturas (t0.5, t0.8), passando imediatamente ao próximo modelo na fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
+  - categoria: Script
+  - prioridade: 6
+- **M768**, aberta: Anotar a duração de cada etapa do pipeline (planejamento, medição, geração de patches, teste) no relatório, facilitando a identificação de gargalos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Inserir, em decidir.py, cálculos de tempo entre o início e o fim de cada macro‑etapa (ex.: antes de chamar plan.py, registrar timestamp; ao receber resposta, calcular delta). Atualizar a rotina de escrita do relatório para incluir linhas como "Etapa 4 (planejamento) levou 79s". Garantir que esses valores sejam persistidos no arquivo de log da rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
+  - categoria: Script
+  - prioridade: 6
+- **M770**, aberta: Impedir que o orquestrador aumente o nível de geradores quando o plano revisado ainda apresenta problemas de checagem, forçando nova iteração de planejamento ou encerramento da rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_035317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:24 | rodadas-switch2/2026-11-19_231335/relatorio.md:20
+  - mudanca: Em decidir.py, após analisar a resposta 4v, verificar se o plano revisado (4c) passou na checagem. Se ainda houver erros, não avançar o nível de geradores; em vez disso, reiniciar a fase de planejamento (chamar 4 novamente) ou abortar a rodada após um número máximo de tentativas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
+  - categoria: Script
+  - prioridade: 6
+- **M771**, aberta: Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:10
+  - mudanca: Após gerar o plano, comparar a lista de lugares propostos com a lista de fatos já provados (pcs_needed). Se todos os lugares estiverem presentes nos fatos, marcar o plano como inválido, registrar o motivo no log e reinvocar o planejador com um prompt que peça explicitamente novos locais que ainda não foram testados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
+  - categoria: Script
+  - prioridade: 6
+- **M772**, aberta: Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:19
+  - mudanca: Na fase de validação do plano, ler o conteúdo do arquivo .swipc correspondente e procurar o padrão `@stub`. Se o comando alvo já estiver marcado como stub, gerar um erro de validação que indica que o plano está sugerindo um handler desnecessário e solicitar ao planejador que ajuste o plano removendo esse lugar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
+  - categoria: Script
+  - prioridade: 6
+- **M773**, aberta: Implementar um loop automático de re‑planejamento: se o plano revisado (4c) ainda falhar na checagem, chamar novamente o planejador até um número máximo de tentativas antes de avançar para os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:23
+  - mudanca: No orquestrador, inserir lógica que, ao detectar problemas de checagem após 4c, invoque plan.py novamente. Manter um contador de re‑planejamentos e abortar após, por exemplo, 2 tentativas, registrando no relatório que o plano não pôde ser resolvido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
+  - categoria: Script
+  - prioridade: 6
+- **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
+  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
+  - categoria: Script
+  - prioridade: 6
+- **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: No plan.py, após receber o plano, comparar a quantidade de lugares retornados com a lista de fatos provados; se houver menos lugares, gerar um novo prompt para o planejador solicitando que inclua todos os lugares provados e, só então, prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
+  - categoria: Script
+  - prioridade: 6
+- **M776**, aberta: Abortar a rodada imediatamente se o jogo terminar muito antes do tempo esperado, pois isso indica falha de execução que torna os passos posteriores inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:4
+  - mudanca: Adicionar ao script base_main.sh um monitor de duração que, ao detectar que o processo do jogo encerra em menos de um limite configurável (ex.: 30 s) sem gerar um log de falha, registre o motivo "run curta" e invoque a parada da rodada (PAROU), evitando etapas posteriores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
+  - categoria: Script
+  - prioridade: 6
+- **M777**, aberta: Cachear os lugares encontrados nas análises de probes para reutilizá‑los nas próximas rodadas da mesma base, evitando re‑escaneamento desnecessário.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: Em onde_patch.py, gravar os lugares detectados (arquivo, linha) em um arquivo de cache associado ao hash da base; nas rodadas seguintes, se a base for a mesma, carregar esses lugares em vez de re‑executar a busca, reduzindo tempo de preparação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
+  - categoria: Script
+  - prioridade: 6
+- **M778**, aberta: Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:24
+  - mudanca: Modificar plan.py para armazenar o conjunto de lugares já enviados ao gerador na rodada corrente; ao receber um plano revisado, comparar a lista de lugares; se for idêntica ou subsume a lista anterior, anexar ao prompt uma exigência de incluir ao menos um lugar adicional não tentado anteriormente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao revisar o plano, se ele contém apenas lugares já usados em iteraçõe
+  - categoria: Script
+  - prioridade: 6
 - **M779**, aberta: Impedir que o planejador preencha lugares ausentes usando fatos provados; se o plano não gerar lugares suficientes, abortar e solicitar um novo plano em vez de inserir lugares arbitrários.
   - data: 2026-11-11
   - rodada: 2026-11-11_041945 (macos)
@@ -486,6 +861,16 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar a lógica em plan.py que, ao não encontrar lugares suficientes, copia locais de fatos já provados. Substituir esse comportamento por um erro controlado (ex.: raise InsufficientPlaces) que o orquestrador reconheça e solicite um novo plano com locais reais, evitando que o plano contenha lugares irrelevantes.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:impedir que o planejador preencha lugares ausentes usando fatos provad
+  - categoria: Script
+  - prioridade: 6
+- **M780**, aberta: Limitar a geração de variantes de temperatura a uma única chamada por modelo, evitando execuções redundantes como qwen3.8‑t0.5 e qwen3.8‑t0.8.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:23
+  - mudanca: Introduzir uma constante MAX_TEMPERATURE_VARIANTS = 1 em decidir.py e modificar o laço que invoca os geradores para chamar cada modelo apenas uma vez por rodada. Caso o primeiro retorno não contenha diff, passar ao próximo modelo em vez de tentar outra variante de temperatura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
   - categoria: Script
   - prioridade: 6
 - **M783**, aberta: Adicionar uma checagem de consistência que compare a mensagem "0 problemas na checagem" do plano com a avaliação real do revisor, abortando se houver divergência.
@@ -508,6 +893,27 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:verificar antes de enviar o plano ao modelo se todos os arquivos e lin
   - categoria: Script
   - prioridade: 6
+- **M785**, aberta: Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:12
+  - mudanca: Adicionar ao início da etapa de medição uma verificação do código de saída; se o código indicar falha ou ausência de gravação, chamar a rotina de parada (parar.py) e registrar o motivo, evitando as etapas subsequentes de investigação e geração de probes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
+  - categoria: Script
+  - prioridade: 6
+- **M786**, aberta: Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:14
+  - mudanca: Modificar write_probe.py para remover (ou resetar) qualquer arquivo .diff ou patch‑auto gerado nas tentativas anteriores antes de criar uma nova probe, garantindo que apenas o diff corrente seja considerado nas validações subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 1 (a ultima: revisao: PROBLEM: Deleting `probe‑auto.diff` may remove data needed by later steps. File **write_probe.py**, lines **262‑266** (added block): ```python # a probe‑auto.diff of an attempt of before (or of an older run) is not this attempt's probe: only the diff that # this attempt writes is checked and saved ()
 - **M787**, aberta: Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -536,6 +942,26 @@ sai na proxima vez que ele marca uma.
   - mudanca: Inserir, antes de enviar o prompt ao modelo, uma verificação que, ao gerar lugares referentes a funções de memória, verifique se o código proposto inclui "map_lk" ao redor de chamadas a "mem_map_physical"; se detectar, remover esse lugar ou substituir por instrução que não envolva o lock, e acrescentar uma nota ao prompt proibindo essa prática.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar ao planejador uma regra que impeça sugerir a aquisição de "m
+  - categoria: Script
+  - prioridade: 6
+- **M791**, aberta: Registrar no relatório o tamanho efetivo do plano (número de lugares) e o número de problemas de checagem encontrados antes de prosseguir, para facilitar diagnóstico de planos excessivamente grandes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: critic.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:13
+  - mudanca: Atualizar critic.py para imprimir, logo após a checagem do plano, duas métricas adicionais: "numero_de_lugares" e "numero_de_problemas_de_checagem", e incluí‑las no relatório de rodada, permitindo que o operador veja rapidamente a complexidade do plano antes de avançar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
+  - categoria: Script
+  - prioridade: 6
+- **M793**, aberta: Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_060016 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-11_060016/relatorio.md:3
+  - mudanca: Alterar etapas/jogo.sh para construir o caminho do log com base na variável de plataforma; se a plataforma for macos, usar "macos/runs" em vez de "iphone/runs", garantindo que o log seja lido da pasta correta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
   - categoria: Script
   - prioridade: 6
 - **M794**, aberta: Pular a etapa 4b quando a investigação 5c retornar 'faltam: nada', pois não há novos valores para fundamentar um plano revisado.
@@ -576,6 +1002,26 @@ sai na proxima vez que ele marca uma.
   - mudanca: No código que monta o prompt para o modelo de planejamento (plan.py), eliminar a lógica que insere a frase "special case for one game in step 5: \"this title\"". Isso reduzirá o tamanho do prompt (aprox. 27k tokens) e evitará ruído que pode confundir o modelo.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
+  - categoria: Script
+  - prioridade: 6
+- **M799**, aberta: Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:16
+  - mudanca: Adicionar, no início de write_probe.py, uma análise que procure pelos símbolos requisitados no código‑fonte do runtime; se não forem encontrados, registrar a causa e encerrar a etapa 6b sem tentar gerar a probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
+  - categoria: Script
+  - prioridade: 6
+- **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
+  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
   - categoria: Script
   - prioridade: 6
 - **M802**, aberta: Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
@@ -678,6 +1124,16 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear o resultado do planejador e evitar chamadas repetidas quando o
   - categoria: Script
   - prioridade: 6
+- **M816**, aberta: Interromper a rodada ou replanejar antes de avançar ao nível 2 se o plano revisto ainda contém problemas de checagem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:23
+  - mudanca: Modificar a lógica que decide a próxima etapa: ao receber um plano revisado (4c), checar o número de problemas reportados; se for maior que zero, chamar novamente o planejador (ou abortar a rodada) em vez de avançar para o nível 2, garantindo que somente planos limpos prossigam.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
+  - categoria: Script
+  - prioridade: 6
 - **M817**, aberta: Exigir que o plano revisto altere ao menos um lugar diferente do plano anterior, evitando ciclos de planejamento sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -728,6 +1184,46 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:enviar ao planejador apenas diffs compactados (por exemplo, trechos de
   - categoria: Script
   - prioridade: 6
+- **M825**, aberta: O plano 4b com lugares completamente diferentes do plano 4 original deve passar por nova revisão 4v antes dos geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:10
+  - mudanca: Adicionar uma chamada ao revisor 4v após o plano 4b quando os lugares do 4b forem significativamente diferentes dos lugares do plano 4 original, garantindo que o novo plano seja validado antes de chamar os geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano Nb com lugares completamente diferentes do plano N original de
+  - categoria: Script
+  - prioridade: 6
+- **M826**, aberta: Um erro Python (ValueError) na etapa 8t deve parar a rodada em vez de continuar para a etapa 9.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:24
+  - mudanca: Tratar exceções Python na etapa 8t como falha de laboratório que interrompe a rodada, registrando o erro no relatório e evitando que patches sem teste válido avancem para o jogo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
+  - categoria: Script
+  - prioridade: 6
+- **M827**, aberta: A linha PROXIMA deve informar quantos patches foram testados no jogo e quantos deram IGUAL, em vez de dizer apenas que geradores não mudaram a falha.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:32
+  - mudanca: Modificar a linha PROXIMA para distinguir entre 'nenhum patch gerado', 'patch gerado mas não testado' e 'patch testado que deu IGUAL', incluindo contagem de patches que chegaram ao jogo e seus resultados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
+  - categoria: Script
+  - prioridade: 6
+- **M828**, aberta: Issues parecidas repetidas em múltiplas tentativas devem ter sua relevância reavaliada ou ser suprimidas após N rodadas sem uso no plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:8
+  - mudanca: Adicionar rastreamento de quantas vezes cada issue foi sugerida sem ser usada no plano, e após 3-5 rodadas consecutivas sem uso, remover a issue das dicas ou reduzir sua prioridade na busca.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:issues parecidas repetidas em múltiplas tentativas devem ter sua relev
+  - categoria: Script
+  - prioridade: 6
 - **M829**, aberta: O resumo do plano deve listar todos os lugares quando houver mais de 3, em vez de mostrar apenas os primeiros.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -758,6 +1254,16 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:registrar no relatório o número de arquivos enviados e a contagem de t
   - categoria: Script
   - prioridade: 6
+- **M840**, aberta: Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:17
+  - mudanca: Adicionar verificação após a etapa 6b que, se a lista de probes válidas estiver vazia, registre o erro no relatório, salte as etapas subsequentes (4b, 5, 6) e encerre a rodada com status 'PROBE_FALHOU'.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
+  - categoria: Script
+  - prioridade: 6
 - **M841**, aberta: Cachear a lista de arquivos e seus conteúdos enviados ao planejador para reutilizá‑los nas chamadas subsequentes dentro da mesma rodada, evitando a re‑leitura e re‑envio desnecessário.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
@@ -778,6 +1284,46 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:rejeitar plano revisto que elimina algum lugar previamente identificad
   - categoria: Script
   - prioridade: 6
+- **M844**, aberta: Revalidar os lugares (arquivo e linha) do plano depois da etapa de medição/probe e antes de chamar os geradores, abortando e solicitando um novo plano se algum lugar não existir mais no código.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:20
+  - mudanca: Inserir, após a etapa de medição e antes de iniciar a geração de patches, uma verificação que percorra a lista de lugares do plano (arquivo e número da linha) e confirme a existência desses trechos no código‑fonte atual usando grep ou análise de AST; se algum lugar estiver ausente, registrar o problema no relatório e encerrar a rodada solicitando um plano revisto.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:revalidar os lugares (arquivo e linha) do plano depois da etapa de med
+  - categoria: Script
+  - prioridade: 6
+- **M845**, aberta: Cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑execução em rodadas subsequentes, registrando que foram ignoradas por já terem falhado previamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:17
+  - mudanca: Adicionar ao script write_probe.py um mecanismo de armazenamento (por exemplo, um arquivo JSON na pasta de estado da rodada) que registre o hash ou caminho do patch que não aplicou; antes de gerar uma nova probe, verificar esse cache e, se já houver falha registrada para a mesma patch, pular sua criação e anotar no relatório que a probe foi ignorada por falha anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑
+  - categoria: Script
+  - prioridade: 6
+- **M846**, aberta: Abortar a rodada imediatamente após a etapa 6b quando nenhuma probe criada passa nas verificações, evitando chamadas subsequentes ao planejador que não acrescentam dados novos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:18
+  - mudanca: Depois de tentar aplicar a nova probe, verificar se o diff foi aplicado com sucesso; se falhar, registrar a falha e encerrar a rodada com mensagem apropriada, pulando as etapas de planejamento, medição e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa Nb quando nenhuma probe cr
+  - categoria: Script
+  - prioridade: 6
+- **M847**, aberta: Ao receber resposta sem diff de um modelo, interromper imediatamente todas as variantes de temperatura desse modelo e passar para o próximo modelo, reduzindo tempo gasto em chamadas inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:35
+  - mudanca: Na rotina que itera sobre as variantes de temperatura (t0, t0.5, t0.8), inserir verificação logo após a primeira resposta: se o patch‑reply não contiver diff, registrar a ausência e abortar as demais chamadas de temperatura para esse modelo, prosseguindo ao próximo modelo da fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber resposta sem diff de um modelo, interromper imediatamente t
+  - categoria: Script
+  - prioridade: 6
 - **M848**, aberta: Adicionar fallback automático para um modelo de planejamento mais rápido caso o planejador ultrapasse um limite de tempo, reduzindo a latência da etapa de plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_225204 (macos)
@@ -786,6 +1332,26 @@ sai na proxima vez que ele marca uma.
   - mudanca: Inserir no plan.py um temporizador (ex.: 60 s). Se o modelo claude/claude‑opus‑5‑5 não responder nesse prazo, abortar a chamada e relançar a geração do plano usando um modelo mais rápido (por exemplo, gpt‑oss‑120b). Logar o fallback e marcar no relatório que o plano foi gerado por modelo alternativo.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar fallback automático para um modelo de planejamento mais rápi
+  - categoria: Script
+  - prioridade: 6
+- **M849**, aberta: Exigir que a geração de probes contenha números de linha exatos; se o snippet não indicar linhas, solicitar ao planejador o intervalo correto antes de criar a probe.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_225204 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_225204/relatorio.md:17
+  - mudanca: Modificar write_probe.py para validar que cada trecho de código retornado inclui metadados de linha (início e fim). Caso faltem, chamar um helper que lê o arquivo‑fonte para determinar as linhas ou fazer um novo prompt ao planejador pedindo as linhas corretas. Abortará a criação da probe se não for possível obter linhas precisas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que a geração de probes contenha números de linha exatos; se o 
+  - categoria: Script
+  - prioridade: 6
+- **M850**, aberta: Antes de gerar uma probe, validar que as linhas de código especificadas nos lugares do plano realmente existem no arquivo alvo e abortar a criação da probe se o intervalo estiver fora dos limites.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_231539 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_231539/relatorio.md:17
+  - mudanca: Adicionar, em write_probe.py, uma rotina que abre o arquivo indicado, conta o número de linhas e verifica se o intervalo solicitado (ex.: 1611‑1642) está dentro desse limite; caso contrário registrar um aviso e pular a criação da probe, evitando a perda de tempo ao tentar medir linhas inexistentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de gerar uma probe, validar que as linhas de código especificada
   - categoria: Script
   - prioridade: 6
 - **M851**, aberta: Implementar uma heurística que priorize e envie ao planejador somente os arquivos que foram modificados nas últimas N commits, descartando aqueles que não tiveram mudanças recentes, para melhorar a relevância dos lugares e reduzir o tamanho do prompt.
@@ -808,6 +1374,16 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas p
   - categoria: Script
   - prioridade: 6
+- **M853**, aberta: Se a investigação não encontrar condições faltantes ("faltam:" vazio), pular imediatamente as etapas de medição, criação de probe e nova chamada ao planejador, avançando direto para a geração de patches.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_234132 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16 | rodadas-switch2/2026-11-19_231335/relatorio.md:9
+  - mudanca: Inserir no fluxo de decidir.py um teste após a etapa 5 que verifica se o campo "faltam" está vazio. Quando vazio, o orquestrador deve marcar as etapas 6 (medição) e 6b (criação de nova probe) como concluídas sem execução e saltar a chamada subsequente ao plano (etapa 4b), passando direto para a etapa 7 (geração de patches).
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
+  - categoria: Script
+  - prioridade: 6
 - **M854**, aberta: Reduzir a lista de arquivos enviados ao planejador incluindo apenas aqueles que contêm ao menos um dos lugares (arquivo e linha) citados no plano, evitando o envio de arquivos desnecessários.
   - data: 2026-11-12
   - rodada: 2026-11-11_234132 (macos)
@@ -816,6 +1392,56 @@ sai na proxima vez que ele marca uma.
   - mudanca: Alterar plan.py para, antes de montar o prompt, extrair a lista de arquivos referenciados nos lugares do plano (usando regex para arquivo:linha). Em seguida, ler e incluir no prompt somente esses arquivos. Se nenhum lugar for encontrado, abortar o planejamento com mensagem de erro.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reduzir a lista de arquivos enviados ao planejador incluindo apenas aq
+  - categoria: Script
+  - prioridade: 6
+- **M855**, aberta: Descartar automaticamente uma probe que falha ao aplicar (patch não aplica) e marcá‑la como descartada para evitar novas tentativas com o mesmo patch.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:17
+  - mudanca: Adicionar, após a tentativa de aplicar a probe, um bloco que captura a falha de ‘patch failed’, registra a probe em um arquivo de probes descartadas e impede que a mesma probe seja reconsiderada em rodadas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
+  - categoria: Script
+  - prioridade: 6
+- **M856**, aberta: Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:24
+  - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
+  - categoria: Script
+  - prioridade: 6
+- **M857**, aberta: Antes de iniciar a medição, validar se o arquivo game.log usado é mais recente que o horário de início da rodada; se for antigo, aguardar ou abortar a rodada em vez de usar dados de log desatualizados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:3
+  - mudanca: Inserir no início da rotina de execução (base_main.sh) uma verificação que compara a data de modificação de game.log com a hora atual; caso o log seja mais antigo que, por exemplo, 30 s, esperar por um novo log ou registrar PAROU com motivo ‘log antigo’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
+  - categoria: Script
+  - prioridade: 6
+- **M858**, aberta: Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_010950 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-12_010950/relatorio.md:17
+  - mudanca: Inserir, em onde_patch.py, um passo que, após ler os lugares (arquivo e linhas) do plano, abra cada arquivo e verifique se o número da linha inicial e final está dentro do número total de linhas do arquivo. Se algum lugar for inválido, registrar um erro claro e abortar a criação da probe, retornando ao planejador para corrigir os locais. Essa verificação deve acontecer antes da chamada ao script write_probe.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
+  - categoria: Script
+  - prioridade: 6
+- **M859**, aberta: Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_013825 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
+  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
   - categoria: Script
   - prioridade: 6
 - **M860**, aberta: Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
@@ -916,6 +1542,36 @@ sai na proxima vez que ele marca uma.
   - mudanca: Quando a classe do analysis.json for IMAGE_WRONG, ler a saída do imagem.py/referencia.py da run. Pôr no prompt do plan.py uma seção com o número do quadro, o tempo, a região e a métrica da diferença, além do caminho das duas capturas.
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
+  - categoria: Script
+  - prioridade: 6
+- **M872**, aberta: As probes auto-* de rodadas anteriores que não deram nenhum fato devem sair da lista da medição, porque cinco delas se acumulam e a medição leu 0 argumentos.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:15
+  - mudanca: Antes de aplicar as probes, conferir no fatos.txt e no diário da falha se cada probe auto-* já produziu algum fato. Tirar da lista as probes que não produziram nenhum fato em duas medições, e gravar no relatório quais probes saíram.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
+  - categoria: Script
+  - prioridade: 6
+- **M873**, aberta: O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos lugares não têm ligação com eles, porque aprovou em 19 s um plano que muda o passo da varredura de páginas sujas em mem.c para uma imagem errada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:21
+  - mudanca: Pôr no prompt do 4v a classe do analista (IMAGE_WRONG) e o resumo da etapa 2. Pedir que o revisor diga, para cada lugar, como a mudança naquele lugar altera a imagem, e tratar como PROBLEMA um lugar que fica sem essa ligação.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv deve receber a classe e o resumo da falha e recusar um pl
+  - categoria: Script
+  - prioridade: 6
+- **M874**, aberta: O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:23
+  - mudanca: Achar as chamadas de função dentro de cada intervalo de linhas do plano. Procurar com grep a definição de cada uma em src/ e acrescentar ao prompt as definições que o plano cita nos passos, dentro de um limite de linhas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
   - categoria: Script
   - prioridade: 6
 - **M876**, aberta: Respostas iguais de 188 bytes em 3 a 4 s de modelos diferentes devem contar como erro da chamada, e o provedor deve ser marcado e pulado nas variantes seguintes, porque não são uma resposta sem diff.
@@ -1897,6 +2553,72 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
+- **M744**, aberta: O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
+  - categoria: Script
+  - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
+  - prioridade: 6
+- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
+  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+  - categoria: Script
+  - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
+  - prioridade: 6
+- **M753**, aberta: Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+  - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+  - prioridade: 6
+- **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
+  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
+  - categoria: Script
+  - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
+  - prioridade: 6
+- **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
+  - categoria: Script
+  - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
+  - prioridade: 6
+- **M842**, aberta: Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:23
+  - mudanca: Modificar review_patch.py para capturar a mensagem completa de objeção do revisor (campo "PROBLEMA") e incluí‑la integralmente no relatório da rodada, garantindo que nenhum trecho seja cortado ou perdido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
+  - categoria: Script
+  - decisao: Alterar review_patch.py para ler o campo PROBLEMA inteiro e gravá‑lo no relatório, testando localmente; custo de desenvolvimento baixo e risco mínimo.
+  - prioridade: 6
 - **M867**, aberta: Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -2781,6 +3503,23 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
   - prioridade: 6
+- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
+  - data: 2026-11-17
+  - rodada: 2026-11-17_140030 (macos)
+  - arquivo: referencia.py, testa-pipeline.sh, plan.py
+  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
+  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
+  - origem: Fernando (2026-11-17)
+  - chave: referencia:cor-e-brilho-por-captura
+  - categoria: Script
+  - decisao antes: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
+  - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
+  - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
+  - ordem: o Fernando escolheu a imagem antes do fps com 20 capturas seguidas (commit 8ccfbdf). Falta so a saturacao, para a cor errada com a forma e o brilho certos
 - **M1176**, aberta: Portar a probe audio-session para a wt-iphone (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
@@ -2813,6 +3552,24 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
   - prioridade: 5
   - categoria: SW2
+- **M1182**, aberta: Validar que o diretório de compilação da probe corresponde à plataforma atual e abortar se houver mismatches (ex.: caminho contendo "rodadas‑switch2" ao rodar no macOS).
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Adicionar, antes de iniciar a compilação da probe, um teste que verifica se o caminho base usado para gerar build-fps.txt inclui a string da plataforma corrente (macos, iphone, switch2 etc.). Se detectar um nome de plataforma diferente, registrar erro claro e interromper a etapa, evitando compilação inútil e confusão nos logs.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que o diretório de compilação da probe corresponde à plataform
+  - categoria: Script
+- **M1183**, aberta: Incluir nas estatísticas de medição de FPS as execuções que terminaram prematuramente devido a falhas de probe ou de compilação, ao invés de ignorá‑las.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_141021 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_141021/relatorio.md:9
+  - mudanca: Modificar o script de medição para que, ao analisar os logs de cada run, identifique casos em que o jogo não completou (por exemplo, ausência de marcação de fim ou falha na compilação da probe) e registre esses runs como "quedas" nas métricas de FPS, atualizando a média, desvio e contagem total.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir nas estatísticas de medição de fps as execuções que terminaram
+  - categoria: Script
 - **M1184**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: a base com a probe _frame-time nao montou ou nao compilou (~/snx-lab/logcls-noite-macos/rodadas-switch2/2026-11-18_145457/build-fps.txt
   - data: 2026-11-18
   - rodada: 2026-11-18_145457 (macos)
@@ -2822,6 +3579,24 @@ sai na proxima vez que ele marca uma.
   - origem: regra lab
   - chave: lab:parou: a base com a probe _frame-time nao montou ou nao compilou (PATH
   - categoria: SW2
+- **M1185**, aberta: Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
+- **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
 - **M1187**, aberta: Antes de declarar o objetivo de imagem como concluído, validar se o diretório de referências existe e, se não, marcar o status como indeterminado em vez de sucesso.
   - data: 2026-11-18
   - rodada: 2026-11-18_214406 (?)
@@ -2833,6 +3608,15 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 2
   - triagem: `if not os.path.isdir(ref_dir):` nao esta em referencia.py
+- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
+  - data: 2026-11-18
+  - rodada: 2026-11-18_214406 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
+  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
+  - categoria: Script
 - **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
   - data: 2026-11-18
   - rodada: 2026-11-18_221002 (?)
@@ -2860,6 +3644,186 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
   - categoria: iOS
+- **M1192**, aberta: Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerado, tentando até duas vezes antes de abortar a rodada.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: memoria.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:20
+  - mudanca: Modificar a função que executa a medição para, ao detectar a ausência de valores.txt, reiniciar a medição (com pequeno atraso) até um máximo de 2 retries; se ainda não houver valores, registrar falha e abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
+  - categoria: Script
+- **M1193**, aberta: Remover comentários dos arquivos fonte antes de enviá‑los ao planejador, reduzindo drasticamente o número de tokens do prompt.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_232638 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:15
+  - mudanca: Antes de concatenar o conteúdo dos arquivos para o prompt, aplicar uma rotina que elimina comentários de linha (//…) e blocos (/* … */) usando expressões regulares, mantendo a formatação de código; isso diminui o tamanho do prompt sem perder a lógica necessária para o modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover comentários dos arquivos fonte antes de enviá‑los ao planejado
+  - categoria: Script
+- **M1195**, aberta: Filtrar lugares propostos pelo planejador que já foram refutados em execuções anteriores antes de aceitar o plano ou de enviá‑lo ao revisor.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:14 | rodadas-switch2/2026-11-19_014645/relatorio.md:13
+  - mudanca: Adicionar, após a geração do plano, uma etapa que verifica cada lugar contra o histórico de falhas (arquivo fatos.txt ou base de dados de runs). Se o lugar aparecer como "refutado" em execuções passadas, removê‑lo do plano e solicitar ao planejador novos lugares, registrando a remoção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar lugares propostos pelo planejador que já foram refutados em ex
+  - categoria: Script
+- **M1196**, aberta: Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:14
+  - mudanca: Adicionar, em validate_step.py, uma verificação que confirme que o caminho do arquivo citado em cada lugar existe e está listado nos arquivos compilados (p.ex. usando build_names.py). Se algum lugar não atender, abortar a rodada com mensagem clara e solicitar novo plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
+  - categoria: Script
+- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
+  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
+  - categoria: Script
+- **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_014645 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_014645/relatorio.md:18
+  - mudanca: No script investigate.py (ou no wrapper etapas/investigar.sh) introduzir uma variável de tempo limite (ex.: INVESTIGATOR_TIMEOUT=120). Envolver a chamada ao modelo em um bloco que monitora o tempo; ao exceder o limite, encerrar o processo, escrever no relatório a linha PAROU com o motivo 'investigador timeout' e prosseguir para a lógica de abortar ou pular as próximas etapas. Isso impede esperas indefinidas quando o modelo ou a infraestrutura falham.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar timeout para a etapa de investigação; se o investigador nã
+  - categoria: Script
+- **M1199**, aberta: Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:13
+  - mudanca: Antes de montar a lista de arquivos para o prompt, coletar os caminhos em um conjunto (set) para eliminar duplicatas, e então gerar o prompt apenas com os arquivos únicos. Também registrar no log a contagem de arquivos únicos enviad​os.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
+  - categoria: Script
+- **M1200**, aberta: Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18 | rodadas-switch2/2026-11-19_060707/relatorio.md:16 | rodadas-switch2/2026-11-19_075317/relatorio.md:19 | rodadas-switch2/2026-11-19_170047/relatorio.md:17
+  - mudanca: Adicionar lógica que, ao detectar falta de resposta do investigador, aguarde um curto intervalo (ex.: 10 s) e repita a chamada ao investigador uma vez. Se ainda não obtiver resposta, registre a parada como "investigador timeout" e abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar uma tentativa de re‑execução do investigador após timeout 
+  - categoria: Script
+- **M1201**, aberta: Se o investigador não responder, reutilizar os fatos medidos anteriormente (fatos.txt) para continuar a rodada ao invés de abortar imediatamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:18
+  - mudanca: Após o timeout do investigador, carregar os fatos já coletados de "fatos.txt" e passá‑los como entrada para a próxima etapa (planejamento). Atualizar o relatório indicando que os fatos foram reaproveitados devido à falha do investigador.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o investigador não responder, reutilizar os fatos medidos anteriorm
+  - categoria: Script
+- **M1202**, aberta: Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído na lista de arquivos compilados da base; descartar probes que apontam para arquivos fora da compilação para evitar tentativas inúteis.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_032055 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-19_032055/relatorio.md:20
+  - mudanca: Adicionar, em write_probe.py, uma verificação que consulta o arquivo de compilação (por exemplo, o log de build ou o comando 'git ls-files' filtrado por CMake) para confirmar se o caminho da probe está presente na lista de fontes a serem compiladas; se não estiver, registrar a probe como descartada e pular sua aplicação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar ou aplicar uma probe, verificar se o arquivo alvo está 
+  - categoria: Script
+- **M1203**, aberta: Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela não responder, pular a etapa e registrar a parada como ‘investigador indisponível’ ao invés de aguardar indefinidamente.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Adicionar uma chamada pré‑verificação (por exemplo, um request HEAD ou um ping) ao serviço de investigação; se falhar, definir um flag de indisponibilidade e abortar a etapa, gravando no relatório a causa ‘investigador indisponível’ com timestamp. Isso evita bloqueios longos quando o serviço está fora.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de chamar o investigador, fazer um health‑check rápido da api e,
+  - categoria: Script
+- **M1204**, aberta: Quando o planejador devolve um plano com “0 problemas na checagem” para uma falha classificada como IMAGE_WRONG, gerar um aviso de que o plano provavelmente não resolve o problema visual e abortar a rodada em vez de prosseguir para investigação e geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:14
+  - mudanca: Após analisar a saída do validador de plano, inserir uma verificação que, se a classe da falha (obtida da etapa de análise) for IMAGE_WRONG e o plano relatar “0 problemas na checagem”, o script registre no relatório uma mensagem de “plano não aplicável a falha visual” e encerre a rodada com status PAROU, evitando etapas inúteis.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o planejador devolve um plano com “N problemas na checagem” par
+  - categoria: Script
+- **M1205**, aberta: Registrar o timestamp exato de início e término de cada passo que termina em ‘PAROU’, inclusive o motivo, para melhorar a análise de onde a parada ocorreu.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Modificar a função que gera linhas de PAROU para incluir duas novas colunas: ‘parou_inicio’ e ‘parou_fim’, preenchidas com o horário atual ao iniciar e ao concluir a parada. Atualizar o gerador de relatório para imprimir esses campos, permitindo correlacionar paradas com atrasos de infraestrutura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
+  - categoria: Script
+- **M1208**, aberta: Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:8
+  - mudanca: Alterar classify.py para, ao receber a classe UNCLASSIFIED, definir um flag de parada e encerrar a rodada antes das etapas 4‑7, registrando no relatório a razão da interrupção.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:tratar a classificação unclassified como término precoce da rodada, pu
+  - categoria: Script
+- **M1209**, aberta: Melhorar a mensagem de parada (PAROU) para incluir o nome da etapa e a causa exata, facilitando a depuração quando o fluxo é abortado por falta de novos valores ou falha de probe.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:21
+  - mudanca: Em parar.py, formatar a saída de parada adicionando o identificador da etapa (ex.: ‘4b’) e uma mensagem clara como ‘PAROU: 4b – nenhuma nova condição ou valor coletado; abortando a rodada’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar a mensagem de parada (parou) para incluir o nome da etapa e a
+  - categoria: Script
+- **M1210**, aberta: Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplicar, garantindo que o repositório volte ao estado limpo antes da próxima tentativa.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:19
+  - mudanca: Adicionar, em commit_patch.py, um passo que execute ‘git apply --check’ antes de aplicar o patch; se falhar, executar ‘git reset --hard’ (ou desfazer o index) para limpar alterações parciais e registrar a falha no relatório antes de prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reverter quaisquer alterações parciais quando um patch (ou probe) falh
+  - categoria: Script
+- **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_065641 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_065641/relatorio.md:22
+  - mudanca: Adicionar no fluxo de decidir.py, após a etapa 6b, uma verificação se a probe foi aplicada com sucesso; caso contrário registrar um motivo de parada (PAROU) indicando falha da probe e encerrar a rodada, pulando as chamadas subsequentes ao planejador e aos geradores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
+  - categoria: Script
+- **M1212**, aberta: Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:17
+  - mudanca: Adicionar validação que impede o avanço para etapa 5 (investigação) quando o plano revisto (4r) ainda possui problemas na checagem. Em vez disso, solicitar novo plano ou parar a rodada com mensagem clara sobre os problemas pendentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não iniciar a investigação quando o plano revisto ainda tem problemas 
+  - categoria: Script
+- **M1213**, aberta: Rejeitar planos que usam lugares já refutados pelo jogo sem apresentar novos fatos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:14
+  - mudanca: Adicionar validação que compara os lugares do plano com o histórico de lugares refutados. Se o plano incluir um lugar já refutado sem apresentar nova evidência (log line) que justifique reconsideração, rejeitar o plano e solicitar revisão com lugares diferentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
+  - categoria: Script
+- **M1214**, aberta: Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por deslocamento de linhas (ex.: "error: patch failed: src/nx/gpu/vk/surface.c:599"), tentar reaplicar com tolerância de contexto ("git apply -C1" ou "--recount"), e registrar no relatório a tentativa e o resultado antes de abortar.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_084821 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_084821/relatorio.md:21
+  - mudanca: Atualizar commit_patch.py para, ao receber um código de erro de "patch does not apply", invocar uma segunda tentativa usando "git apply -C1" ou "git apply --recount"; se a aplicação succeed, continuar o fluxo; se ainda falhar, gravar a saída completa da tentativa no relatório como causa da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
+  - categoria: Script
 - **M1215**, aberta: O vigia do modo "Ate o erro" para o jogo no primeiro fps abaixo do piso (fase 5 do plano vigia-fps-imagem), no Mac e no iPhone, so quando a imagem da run esta boa.
   - data: 2026-11-19
   - rodada: nenhuma (pedido do Fernando)
@@ -2870,6 +3834,24 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:vigia-fps-modo-erro
   - categoria: Script
   - prioridade: 5
+- **M1216**, aberta: Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_105700 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios-switch2/2026-11-19_105700/relatorio.md:3
+  - mudanca: Inserir, no início de etapas/jogo.sh, um laço que verifica periodicamente (por exemplo, a cada 5 s) se o arquivo game.log foi modificado após o horário de início da rodada; continuar tentando até atingir um limite de tempo configurável (ex.: 60 s) com back‑off exponencial. Se o log ainda não for novo, abortar a rodada com mensagem detalhada indicando o caminho esperado e a data da última modificação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
+  - categoria: Script
+- **M1218**, aberta: Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_141254 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_141254/relatorio.md:1
+  - mudanca: Adicionar lógica em decidir.py que, ao detectar que o objetivo de imagem foi marcado como concluído, define a flag de término da rodada e impede a criação da próxima etapa (fps). Também ajustar a geração da linha PROXIMA para indicar que a rodada terminou com sucesso ao invés de iniciar o próximo objetivo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o objetivo de imagem é concluído, encerrar a rodada em vez de a
+  - categoria: Script
 - **M1219**, aberta: Antes de iniciar a etapa que lança o jogo no iPhone, verificar se já existe um processo do app em execução e, se houver, encerrá‑lo ou abortar com mensagem clara indicando que o app estava ativo antes da run.
   - data: 2026-11-19
   - rodada: 2026-11-19_150906 (?)
@@ -2959,6 +3941,26 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:sync-short:fbd0cc457
   - prioridade: 5
   - categoria: SW2
+- **M1229**, aberta: Registrar a duração da etapa de investigação (tempo de início e fim) no relatório para identificar gargalos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_170047 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_170047/relatorio.md:17
+  - mudanca: Adicionar marcadores de timestamp no início e no fim da função que realiza a chamada ao investigador e calcular a diferença; escrever esse intervalo no relatório de rodada junto com a mensagem de parada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
+  - categoria: Script
+- **M1228**, aberta: no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Info-iOS.plist da main aceite so paisagem. Conferir com o app normal da main antes de abrir issue ou PR
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com game-A-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
+  - arquivo: dist/apple/Info-iOS.plist (UISupportedInterfaceOrientations: so LandscapeLeft e LandscapeRight), src/gui/apple.m, src/nx/runtime/platform/backend/sdl3.c, ios_sem_jit.sh (o bundle do app sem JIT)
+  - evidencia: ~/snx-lab/game-A-mem-variants/res/pr2551/r1/game.log: 'vulkan: swapchain 2556x1179' aos 0,46 s e 'vulkan: swapchain 1179x2556' aos 2,25 s. As capturas shots1s/120s.jpg e 303s.jpg mostram a imagem pequena no canto e a mesma cena: os toques do roteiro caem fora e o jogo nao passa da abertura. O Fernando confirmou a imagem pequena no aparelho, com o iPhone deitado: a causa nao e a posicao do aparelho
+  - mudanca: rodar o app normal da main (install-scarletnx.sh) com o iPhone em pe e depois deitado, e ler as linhas 'swapchain' e 'video: a window' do log. Se o app normal tambem gira: achar o mecanismo (SDL, o plist ou o apple.m) e abrir issue ou PR no ScarletNX. Se so o app sem JIT gira: corrigir o bundle do ios_sem_jit.sh. Deitar o iPhone nao resolve (Fernando, 2026-11-19)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-rotacao-retrato-pr2551
+  - categoria: iOS
+  - prioridade: media
+  - decisao: Teste o app normal da main no iPhone em pé e deitado, compare logs e só abra issue/PR se o problema persistir no bundle sem JIT.
 - **M1230**, aberta: Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
   - data: 2026-11-19
   - rodada: 2026-11-19_175022 (?)
@@ -2968,6 +3970,18 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2
+- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao: Execute a sessão Claude Code manualmente, respondendo ao investigador quando solicitado, custo baixo e risco mínimo de falha automática.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
 - **M1231**, aberta: O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por jogo e plataforma, fora da pasta da run, para a rodada seguinte encontrá-lo mesmo com uma pasta de run nova.
   - data: 2026-11-19
   - rodada: 2026-11-19_185856 (?)
@@ -2977,6 +3991,74 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:o marcador de objetivo de imagem concluído deve ficar num arquivo de e
   - categoria: SW2
+- **M1232**, aberta: O marcador do objetivo de imagem deve gravar o commit da base em que a imagem passou, e a rodada só deve pular o objetivo se a base atual for a mesma, porque uma base nova pode quebrar a imagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Incluir o hash da base e a data no conteúdo do marcador; ao encontrá-lo, comparar com o commit da rodada e, se for diferente, descartar o marcador e rodar de novo a verificação de imagem.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador do objetivo de imagem deve gravar o commit da base em que a
+  - categoria: Script
+- **M1233**, aberta: A linha PROXIMA que troca de objetivo deve citar o fps medido na base e a meta lida do arquivo fps-alvo do jogo, em vez de apenas dizer que a rodada seguinte parte para o fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Ao escrever a linha de transição para o objetivo de fps, ler a meta numérica do arquivo fps-alvo/<id>-<alvo>.txt e o fps da base desta rodada e imprimir os dois valores junto do aviso de mudança de objetivo.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a linha proxima que troca de objetivo deve citar o fps medido na base 
+  - categoria: Script
+- **M1234**, aberta: A conclusão do objetivo de imagem deve dizer quantas capturas foram comparadas e em que janela de tempo, para um '600 s sem diferir' não passar com uma ou duas capturas.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Fazer referencia.py devolver, além do veredito, o número de capturas comparadas, o intervalo de tempo coberto e o número de capturas casadas, e gravar esses números na linha do objetivo antes de marcá-lo como feito.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
+  - categoria: Script
+- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
+  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
+  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
+  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:stikdebug-validade-reassina
+  - categoria: iOS
+  - prioridade: alta
+- **M1207**, aberta: nenhuma regra do classify.py classificou a falha: fatal vulkan: the GPU device was lost (driver reset or crash)
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:fatal vulkan: the gpu device was lost (driver reset or crash
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 90 caso(s) com diferenca (modos))
+  - decisao: Escrever a regra rule_* no classify.py baseando-se no scan.json e jogo.log, com risco de novos erros de classificação.
+- **M1236**, aberta: o caso modos do testa-pipeline.sh falha desde as mudancas de 2026-11-19 no modo Eu jogo, e com ele toda entrada falha no teste e nenhum worker faz commit
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, testa-pipeline.sh depois do commit 5f7edfa)
+  - arquivo: lib/jogar.sh:300-312 (o modo manual sem a gravacao para com erro, e a run da base nao passa --seconds=0), testa-pipeline.sh:1340-1424 (o caso modos e o modos.esperado)
+  - evidencia: testa-pipeline.sh deu "1 de 91 caso(s) com diferenca", FALHOU modos (log em testes/tp-2026-11-19-modos.log). Esperado "== manual / args: --seconds=0 --stats=2 --input_record=9 --fps_limit=15", veio sem --seconds=0. Esperado nas runs do patch sem a gravacao e com a gravacao vazia "args: --seconds=120 ... --script=600f:1,1500f:2", veio "erro: Modo Eu jogo: sem a gravacao .../tas/title-id-B.9.snxtas. Jogue a run da base primeiro." e "sed: /game.log: No such file or directory". O caso le so o escolhe_loop do snx-etapas.sh e o lib/jogar.sh. O 5f7edfa (os workers) nao muda nenhum dos dois
+  - mudanca: decidir qual lado esta certo pelo pedido do Fernando de 2026-11-19 (o comentario em lib/jogar.sh:304: sem a gravacao, o modo Eu jogo nao toca o roteiro no lugar da pessoa). Se o jogar.sh novo esta certo: atualizar o modos.esperado (a run da base sem --seconds, ou com --seconds=0 de volta no jogar.sh, se o 0 era o que deixa a pessoa jogar sem fim), e as runs sem gravacao esperam a linha de erro. Tirar o "sed: /game.log" do caso, que le o game.log de uma run que nao rodou. Depois, rodar o testa-pipeline.sh inteiro: 0 de 91 com diferenca
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:testa-pipeline-modos-eu-jogo-1119
+  - categoria: Script
+  - prioridade: 10
+- **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta
 - **M1238**, aberta: o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
   - data: 2026-11-19
   - rodada: run 2026-11-19_230446-title-id-C-mac (o Fernando jogou, 526 s)
@@ -2987,74 +4069,13 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:fps-teto-60-title-id-C
   - categoria: Desempenho
   - prioridade: alta
-- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020510 (macos)
-  - arquivo: etapas/auto.sh (antes: veredito.py)
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
-  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+- **M1239**, aberta: a passada exploratoria nao tem objetivo de estabilidade: depois do fps vem o fim, e nada roda a mesma rota N vezes para provar que um crash intermitente sumiu
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh)
+  - arquivo: lib/jogar.sh:421-457 (objetivo: falha, aviso, imagem, fps, fim), README.md:48
+  - evidencia: objetivo() da "fim" depois do .fps-feito. O CLAUDE.md do ScarletNX pede varias runs para um crash intermitente, e a licao do MoltenVK pede 8 runs de uma rota num save
+  - mudanca: um objetivo estabilidade depois do fps (.estavel-feito-<id>-<alvo>): N runs seguidas (padrao 8) da mesma rota com o mesmo roteiro ou gravacao, sem falha, sem aviso novo e com a imagem certa. Uma run que falha volta ao objetivo falha com essa falha. Teste no testa-pipeline.sh: a ordem fps, estabilidade, fim
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
-  - decisao antes: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos
-  - decisao: Use um sessão Claude Code para inserir manualmente comentários de diagnóstico nas linhas de geração, evitando alterações automáticas que causem diferença nos testes; risco baixo, custo de tempo.
-- **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_010314 (macos)
-  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
-  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
-  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-  - prioridade: 6
-  - decisao antes: Modificar a função em plan.py para separar lugares e problemas em linhas distintas usando JSON, removendo texto redundante (custo: baixo, risco: baixo).
-  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the entry asks for a change in the format of the output of the plan, but the file plan.py does not write the output of t)
-  - decisoes: 2
-  - falha: SKIP com a abordagem do Fernando: the entry asks for a change in the format of the output of the plan, but the file plan.py does not write the output of t
-  - decisao: Adicionar um script pós-processamento que converta a saída atual em JSON com linhas separadas; custo baixo, risco baixo.
-- **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_065813 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
-  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
-  - categoria: Script
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-  - decisao: Atualizar gen_patch.py para registrar, por modelo, o primeiro diff não‑vazio e pular variantes de temperatura subsequentes; custo baixo, risco moderado de regressão.
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-- **M874**, aberta: O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
-  - data: 2026-11-12
-  - rodada: 2026-11-12_061052 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas/2026-11-12_061052/relatorio.md:23
-  - mudanca: Achar as chamadas de função dentro de cada intervalo de linhas do plano. Procurar com grep a definição de cada uma em src/ e acrescentar ao prompt as definições que o plano cita nos passos, dentro de um limite de linhas.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
-  - categoria: Script
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
-  - decisao: Use ferramenta de análise estática (ctags/clangd) para extrair definições das funções e incluí‑las no prompt; esforço moderado, risco baixo.
-- **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_044345 (macos)
-  - arquivo: etapas/auto.sh (antes: veredito.py)
-  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
-  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
-  - categoria: Script
-  - decisao antes: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
-  - decisoes: 2
-  - falha: SKIP com a abordagem do Fernando: the file does not exist.
-  - decisao: Criar o arquivo veredito.py com a função PROXIMA que inclui a mensagem explicativa; risco baixo, custo poucas horas.
+  - prioridade: media
