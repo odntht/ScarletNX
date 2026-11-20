@@ -5093,3 +5093,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
   - categoria: Script
   - prioridade: 6
+- **M1245**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry asks for a change of the pipeline, not of the file.): Ampliar o pipeline para que a M859 possa ser feita: the file decidir.py
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M859)
+  - arquivo: decidir.py
+  - evidencia: o modelo da M859 respondeu NEED: the file decidir.py
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M859 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M859
+  - prioridade: 9
+  - categoria: Script

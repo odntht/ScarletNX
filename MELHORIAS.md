@@ -848,6 +848,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: o modelo precisa de: the file decidir.py, M1245 aberta)
 - **M860**, aberta: Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
   - data: 2026-11-12
   - rodada: 2026-11-12_024832 (macos)
@@ -1927,18 +1928,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
-- **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_044345 (macos)
-  - arquivo: etapas/auto.sh (antes: veredito.py)
-  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
-  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
-  - categoria: Script
-  - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
-  - prioridade: 6
-  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
 - **M867**, aberta: Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
   - data: 2026-11-12
   - rodada: 2026-11-12_044425 (macos)
@@ -3102,3 +3091,18 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - decisao: Use ferramenta de análise estática (ctags/clangd) para extrair definições das funções e incluí‑las no prompt; esforço moderado, risco baixo.
+- **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
+  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
+  - categoria: Script
+  - decisao antes: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file does not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the file does not exist.
+  - decisao: Criar o arquivo veredito.py com a função PROXIMA que inclui a mensagem explicativa; risco baixo, custo poucas horas.
