@@ -4166,3 +4166,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:tratar a classificação unclassified como término precoce da rodada, pu
   - categoria: Script
+- **M1209**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Melhorar a mensagem de parada (PAROU) para incluir o nome da etapa e a causa exata, facilitando a depuração quando o fluxo é abortado por falta de novos valores ou falha de probe.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:21
+  - mudanca: Em parar.py, formatar a saída de parada adicionando o identificador da etapa (ex.: ‘4b’) e uma mensagem clara como ‘PAROU: 4b – nenhuma nova condição ou valor coletado; abortando a rodada’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar a mensagem de parada (parou) para incluir o nome da etapa e a
+  - categoria: Script
