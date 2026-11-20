@@ -342,6 +342,10 @@ def no_main(files):
     if r.returncode:
         git("reset", "-q", "--hard", head)
         return "falhou", "merge --ff-only no main: " + " ".join(r.stderr.split())[:120]
+    # plan autonomia, step 1: the tree of the new HEAD of main passed testa-pipeline.sh (checks of this try, or the run
+    # above). melhorias-paralelo.sh does not test this HEAD again at the start of the next pass
+    with open(os.path.join(MAIN, "testes", ".teste-main-ok"), "w") as f:
+        f.write(git("rev-parse", "HEAD", d=MAIN).stdout.strip() + "\n")
     return None
 
 

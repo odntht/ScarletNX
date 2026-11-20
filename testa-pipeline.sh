@@ -1992,6 +1992,8 @@ compara noite-alvos "$OUT/noite-alvos.txt" "$OUT/noite-alvos.esperado" || falhas
 casos=$((casos + 1))
 mp=$OUT/mp; rm -rf "$mp"; mkdir -p "$mp/main" "$mp/home/snx-lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$mp/main/"
+printf '#!/bin/bash\nexit 0\n' > "$mp/main/testa-pipeline.sh"; chmod +x "$mp/main/testa-pipeline.sh"   # o teste do main passa
+printf 'testes/\n' > "$mp/main/.gitignore"
 printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/common.sh"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$mp/wt
     g() { git -C "$mp/main" "$@"; }
@@ -2000,11 +2002,56 @@ printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/comm
     HOME=$mp/home SNX_MELHORIA_ATE=$((t0 + 1)) "$mp/main/melhorias-paralelo.sh" 1 --todas; echo "saida: $?"
     echo "antes dos 5 s: $([ $(( $(date +%s) - t0 )) -lt 5 ] && echo sim || echo nao)"
     HOME=$mp/home "$mp/main/melhorias-paralelo.sh" 1 --todas --prazo=0; echo "saida: $?"
-) > "$OUT/prazo-espera.txt" 2>&1
-printf '%s\n' "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" "saida: 0" \
+) 2>&1 | sed -E 's/o teste do main \([0-9a-f]+\)/o teste do main (H)/' > "$OUT/prazo-espera.txt"
+printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 15 min..." \
+    "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" "saida: 0" \
     "antes dos 5 s: sim" "melhorias-paralelo: fim: 0 entrada(s), o prazo SNX_MELHORIA_ATE passou na espera pela maquina livre" \
     "saida: 0" > "$OUT/prazo-espera.esperado"
 compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || falhas=$((falhas + 1))
+# plano autonomia, passo 1 (2026-11-20): um teste que falha no main para a passada antes dos workers, com uma linha e
+# uma entrada de prioridade 10. Um teste que passa grava o HEAD em testes/.teste-main-ok, e o mesmo HEAD nao roda o
+# teste de novo (a marca do teste falso nao aparece na 3a run)
+casos=$((casos + 1))
+tm=$OUT/tm; rm -rf "$tm"; mkdir -p "$tm/main" "$tm/home/snx-lab/iphone"
+cp "$HERE/melhorias-paralelo.sh" "$HERE/teste_main.py" "$HERE/melhorias.py" "$HERE/arquiva_melhorias.py" "$HERE/categoria.py" "$tm/main/"
+printf '#!/bin/bash\necho rodou >> "$(dirname "$0")/testes/marca"; [ -f "$(dirname "$0")/passa" ] && exit 0\necho "FALHOU x:"; exit 1\n' > "$tm/main/testa-pipeline.sh"
+chmod +x "$tm/main/testa-pipeline.sh"; printf 'testes/\npassa\n__pycache__/\n*.lock\n' > "$tm/main/.gitignore"
+printf '# Melhorias\n' > "$tm/main/MELHORIAS.md"
+printf 'wait_machine_free() { :; }\n' > "$tm/home/snx-lab/iphone/common.sh"
+(   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$tm/wt
+    g() { git -C "$tm/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    mkdir -p "$tm/main/testes"
+    HOME=$tm/home "$tm/main/melhorias-paralelo.sh" 1 --todas --prazo=0; echo "saida: $?"
+    grep -c '^- \*\*M' "$tm/main/MELHORIAS.md"; grep -o 'chave: teste-main:x:' "$tm/main/MELHORIAS.md"
+    grep -o 'prioridade: 10' "$tm/main/MELHORIAS.md"; ls "$tm/wt/w1/melhorias-todas.log" 2>/dev/null || echo "sem worker"
+    touch "$tm/main/passa"; rm -f "$tm/main/testes/marca"
+    HOME=$tm/home "$tm/main/melhorias-paralelo.sh" 1 --todas --prazo=0 > /dev/null; echo "saida: $?"
+    [ "$(cat "$tm/main/testes/.teste-main-ok")" = "$(g rev-parse HEAD)" ] && echo "cache: o HEAD"
+    rm -f "$tm/main/testes/marca"
+    HOME=$tm/home "$tm/main/melhorias-paralelo.sh" 1 --todas --prazo=0 > /dev/null
+    [ -f "$tm/main/testes/marca" ] && echo "o teste rodou de novo" || echo "o teste nao rodou de novo"
+) 2>&1 | sed -E 's/o teste do main \([0-9a-f]+\)/o teste do main (H)/; s/A entrada: M[0-9]+/A entrada: MN/' > "$OUT/teste-main.txt"
+printf '%s\n' "melhorias-paralelo: o teste do main (H), uns 15 min..." \
+    "PAROU: o teste falha no main (x). Corrija antes da passada. A entrada: MN." "saida: 1" "1" "chave: teste-main:x:" \
+    "prioridade: 10" "sem worker" "saida: 0" "cache: o HEAD" "o teste nao rodou de novo" > "$OUT/teste-main.esperado"
+compara teste-main "$OUT/teste-main.txt" "$OUT/teste-main.esperado" || falhas=$((falhas + 1))
+# plano autonomia, passo 2 (2026-11-20): relatorio_passada.py le os logs de tentativa depois do INICIO (o de antes fica
+# fora), a origem de cada entrada e o oc-chamadas.tsv da passada (ok +1, sem-uso -1, e a linha de outro passo fica fora)
+casos=$((casos + 1))
+rp=$OUT/rp; rm -rf "$rp"; mkdir -p "$rp/main" "$rp/wt/w1/testes/melhorias" "$rp/wt/w2/testes/melhorias"
+printf -- '- **M1**, aberta: a\n  - origem: modelo x\n- **M2**, aberta: b\n  - origem: sessao Claude\n' > "$rp/main/MELHORIAS.md"
+printf 'aplica_melhoria: M1: velho\n' > "$rp/wt/w1/testes/melhorias/2020-01-01_000000-M1.log"
+printf 'linha\naplica_melhoria: M1: comeca\naplica_melhoria: M1: desfeito, testa-pipeline: 2 de 91 caso(s)\n' > "$rp/wt/w1/testes/melhorias/2030-01-01_000000-M1.log"
+printf 'aplica_melhoria: M2 feita pelo pipeline, commit abc (x.py)\n' > "$rp/wt/w2/testes/melhorias/2030-01-01_000100-M2.log"
+printf '2030-01-01\t00:00:10\tm/a\t5\tok\taplica_melhoria\n2030-01-01\t00:00:20\tm/a\t5\tok\taplica_melhoria\n2030-01-01\t00:00:30\tm/b\t120\ttimeout\taplica_melhoria\n2030-01-01\t00:00:40\tm/c\t5\tok\ttriagem\n2020-01-01\t00:00:00\tm/b\t5\tok\taplica_melhoria\n' > "$rp/main/oc-chamadas.tsv"
+python3 -I "$HERE/relatorio_passada.py" "$(python3 -c 'import time; print(int(time.mktime(time.strptime("2029-12-31", "%Y-%m-%d"))))')" "$rp/wt" "$rp/main" 2>&1 |
+    sed -E 's/\([0-9.-]+ h\)/(H h)/; s/\(([0-9.]+|-[0-9.]+) por hora\)/(N por hora)/; s#\(o relatorio: .*/#(o relatorio: #' > "$OUT/relatorio.txt"
+printf '%s\n' "# Passada de 2029-12-31 00:00 (H h)" "- commits: 1, tentativas: 2 (N por hora)" \
+    "- falhas mais comuns: desfeito, testa-pipeline (1)" "- por origem (commits/tentativas): modelo 0/1, sessao 1/1" \
+    "- modelos com mais respostas usadas: m/a (2)" "- modelos com mais respostas sem uso: m/b (1)" \
+    "(o relatorio: 2029-12-31_0000.md)" > "$OUT/relatorio.esperado"
+compara relatorio "$OUT/relatorio.txt" "$OUT/relatorio.esperado" || falhas=$((falhas + 1))
 # M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
 # fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada
 casos=$((casos + 1))
