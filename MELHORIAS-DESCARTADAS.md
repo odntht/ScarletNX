@@ -4985,3 +4985,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:ao receber resposta sem diff de um modelo, interromper imediatamente t
   - categoria: Script
   - prioridade: 6
+- **M849**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Exigir que a geração de probes contenha números de linha exatos; se o snippet não indicar linhas, solicitar ao planejador o intervalo correto antes de criar a probe.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_225204 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_225204/relatorio.md:17
+  - mudanca: Modificar write_probe.py para validar que cada trecho de código retornado inclui metadados de linha (início e fim). Caso faltem, chamar um helper que lê o arquivo‑fonte para determinar as linhas ou fazer um novo prompt ao planejador pedindo as linhas corretas. Abortará a criação da probe se não for possível obter linhas precisas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que a geração de probes contenha números de linha exatos; se o 
+  - categoria: Script
+  - prioridade: 6
