@@ -4909,3 +4909,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
   - categoria: Script
   - prioridade: 6
+- **M828**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Issues parecidas repetidas em múltiplas tentativas devem ter sua relevância reavaliada ou ser suprimidas após N rodadas sem uso no plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:8
+  - mudanca: Adicionar rastreamento de quantas vezes cada issue foi sugerida sem ser usada no plano, e após 3-5 rodadas consecutivas sem uso, remover a issue das dicas ou reduzir sua prioridade na busca.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:issues parecidas repetidas em múltiplas tentativas devem ter sua relev
+  - categoria: Script
+  - prioridade: 6
