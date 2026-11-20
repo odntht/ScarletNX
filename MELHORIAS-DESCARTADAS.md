@@ -4194,3 +4194,28 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1197
   - prioridade: 9
   - categoria: Script
+- **M1197**, descartada (pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: File not found., antes: SKIP com a abordagem do Fernando: the file hang_scan.py does not exist in this folder.): Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_005611 (macos)
+  - arquivo: hang_scan.py
+  - evidencia: rodadas-switch2/2026-11-19_005611/relatorio.md:20
+  - mudanca: Em hang_scan.py (etapa 6), capturar a saída de erro da medição (stderr) e anexá‑la ao relatório da rodada como uma seção "Erro da medição". Atualizar a geração do relatório para imprimir esse texto, permitindo que operadores vejam por que valores.txt não foi criado.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o motivo detalhado da falha da medição, incluin
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao antes: Atualizar hang_scan.py para capturar e anexar stderr ao relatório, permitindo diagnóstico preciso de falhas (baixo risco, custo moderado).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the file hang_scan.py does not exist in this folder.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the file hang_scan.py does not exist in this folder.
+  - decisao: Atualizar o script de geração de relatório para capturar stderr e anexá-lo ao relatório, garantindo diagnóstico preciso (custo moderado, risco baixo).
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: File not found.)
+- **M1213**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Rejeitar planos que usam lugares já refutados pelo jogo sem apresentar novos fatos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:14
+  - mudanca: Adicionar validação que compara os lugares do plano com o histórico de lugares refutados. Se o plano incluir um lugar já refutado sem apresentar nova evidência (log line) que justifique reconsideração, rejeitar o plano e solicitar revisão com lugares diferentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
+  - categoria: Script
