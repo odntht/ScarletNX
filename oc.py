@@ -713,7 +713,7 @@ def copia_leitura(src):
     return d
 
 
-def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
+def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
                     pasta=None):
     """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
     last). Since 2026-11-15 also before a model of 9B or less (decision D1: online, local, Sonnet, Opus). check(text) raises
@@ -721,6 +721,8 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
     skip: the online models that already answered in this round. They wait, so that each generator of level 1 gets
     another model (Fernando, 2026-11-05: 3 patches of one OVH model are no 3 attempts). primeiro: the model that wrote
     the last answer. It goes first when a reviewer sends that answer back (SNX_REVISAO).
+    budget: the seconds for all the online models. None (Fernando, 2026-11-20): every online model, before the local one.
+    With 600 s, 2 timeouts of 300 s ended the step, and the local model ran with 107 online models not asked.
     -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
     global _ONLINE_FALHOU
     if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
@@ -733,7 +735,7 @@ def online_primeiro(model, system, user, check=None, budget=STEP_BUDGET, per=ONL
     t0 = time.time()
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     for m in ordem:
-        left = budget - (time.time() - t0)
+        left = per if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
         text, _ = ask(prompt, [m], timeout=int(min(per, left)), pasta=pasta)
