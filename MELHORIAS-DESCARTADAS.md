@@ -4879,3 +4879,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M825**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The file does not contain any logic related to the pipeline stages mentioned in the entry (plan, review, generators). It only handles decision-making for improvements, not the execution flow of the pi): O plano 4b com lugares completamente diferentes do plano 4 original deve passar por nova revisão 4v antes dos geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:10
+  - mudanca: Adicionar uma chamada ao revisor 4v após o plano 4b quando os lugares do 4b forem significativamente diferentes dos lugares do plano 4 original, garantindo que o novo plano seja validado antes de chamar os geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano Nb com lugares completamente diferentes do plano N original de
+  - categoria: Script
+  - prioridade: 6
