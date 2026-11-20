@@ -4148,3 +4148,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o planejador devolve um plano com “N problemas na checagem” par
   - categoria: Script
+- **M1205**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change needs a function that prints the timestamp, and the pipeline cannot give it.): Registrar o timestamp exato de início e término de cada passo que termina em ‘PAROU’, inclusive o motivo, para melhorar a análise de onde a parada ocorreu.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Modificar a função que gera linhas de PAROU para incluir duas novas colunas: ‘parou_inicio’ e ‘parou_fim’, preenchidas com o horário atual ao iniciar e ao concluir a parada. Atualizar o gerador de relatório para imprimir esses campos, permitindo correlacionar paradas com atrasos de infraestrutura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
+  - categoria: Script
