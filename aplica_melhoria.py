@@ -1040,6 +1040,11 @@ def main():
             save(e["id"], None, "%d (a ultima: SKIP com a abordagem do Fernando: %s)" % (tries + 1, str(ex)[:120]), e["ideia"])
             print("aplica_melhoria: M%03d: fica aberta, SKIP com a abordagem do Fernando: %s" % (e["id"], ex))
             return
+        if not QUEM[0].startswith("claude-"):   # Fernando, 2026-11-20: a SKIP counts only from Claude. With Claude off,
+            # 79 entries in one night went out on "file not found" from free models that did not read the file
+            save(e["id"], None, "%d (a ultima: SKIP de %s: %s)" % (tries + 1, QUEM[0] or "?", str(ex)[:120]), e["ideia"])
+            print("aplica_melhoria: M%03d: fica aberta, SKIP de %s, que nao e o Claude: %s" % (e["id"], QUEM[0] or "?", ex))
+            return
         with integra():
             save(e["id"], "descartada", "pelo pipeline, o modelo nao achou como mudar sem adivinhar: %s" % ex, e["ideia"])
             commit_lista("melhorias: M%03d descartada pelo modelo" % e["id"])
