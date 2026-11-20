@@ -4228,3 +4228,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
   - categoria: Script
+- **M1216**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist): Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_105700 (?)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas-ios-switch2/2026-11-19_105700/relatorio.md:3
+  - mudanca: Inserir, no início de etapas/jogo.sh, um laço que verifica periodicamente (por exemplo, a cada 5 s) se o arquivo game.log foi modificado após o horário de início da rodada; continuar tentando até atingir um limite de tempo configurável (ex.: 60 s) com back‑off exponencial. Se o log ainda não for novo, abortar a rodada com mensagem detalhada indicando o caminho esperado e a data da última modificação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
+  - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))

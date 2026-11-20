@@ -3599,16 +3599,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
   - categoria: iOS
-- **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_065641 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-19_065641/relatorio.md:22
-  - mudanca: Adicionar no fluxo de decidir.py, após a etapa 6b, uma verificação se a probe foi aplicada com sucesso; caso contrário registrar um motivo de parada (PAROU) indicando falha da probe e encerrar a rodada, pulando as chamadas subsequentes ao planejador e aos geradores.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
-  - categoria: Script
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
 - **M1212**, aberta: Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
   - data: 2026-11-19
   - rodada: 2026-11-19_075317 (macos)
@@ -3628,15 +3618,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:vigia-fps-modo-erro
   - categoria: Script
   - prioridade: 5
-- **M1216**, aberta: Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_105700 (?)
-  - arquivo: etapas/jogo.sh
-  - evidencia: rodadas-ios-switch2/2026-11-19_105700/relatorio.md:3
-  - mudanca: Inserir, no início de etapas/jogo.sh, um laço que verifica periodicamente (por exemplo, a cada 5 s) se o arquivo game.log foi modificado após o horário de início da rodada; continuar tentando até atingir um limite de tempo configurável (ex.: 60 s) com back‑off exponencial. Se o log ainda não for novo, abortar a rodada com mensagem detalhada indicando o caminho esperado e a data da última modificação.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
-  - categoria: Script
 - **M1218**, aberta: Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
   - data: 2026-11-19
   - rodada: 2026-11-19_141254 (?)
@@ -3856,3 +3837,15 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: o patch muda arquivos fora da entrada (
   - decisao: Atualizar o modos.esperado e o caso modos conforme o comentário em lib/jogar.sh:304, usando um script automatizado; custo: tempo de desenvolvimento, risco: baixo.
+  - tentativas: 1 (a ultima: o juiz so muda pelo Claude (o patch veio de nightrouter/glm-5.3-flash-free))
+- **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_065641 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_065641/relatorio.md:22
+  - mudanca: Adicionar no fluxo de decidir.py, após a etapa 6b, uma verificação se a probe foi aplicada com sucesso; caso contrário registrar um motivo de parada (PAROU) indicando falha da probe e encerrar a rodada, pulando as chamadas subsequentes ao planejador e aos geradores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a criação da nova probe falhar ao aplicar e não produzir valores, a
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+  - decisao: Adicionar verificação de sucesso da probe em decidir.py, abortando a rodada se falhar, evitando reutilização de planos antigos e reduzindo riscos de patches inválidos (custo: baixo).
