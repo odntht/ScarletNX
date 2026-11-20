@@ -47,6 +47,13 @@ only_cat = sys.argv[_ica + 1].lower() if _ica > 0 and len(sys.argv) > _ica + 1 e
 _ipu = sys.argv.index("--pula") if "--pula" in sys.argv else -1
 pula = {int(x.lstrip("Mm")) for x in sys.argv[_ipu + 1].split(",") if x} if _ipu > 0 and len(sys.argv) > _ipu + 1 else set()
 MAX_TRIES = 2
+MAX_TRIES_CASO = 3   # Fernando, 2026-11-20: an entry whose last try failed on the new case (step 4) gets one try more
+CASO_FALHOU = re.compile(r"a ultima: .*(o caso nao tem a forma|caso novo)")
+
+
+def limite(tent):
+    """The tries of an entry, by its tentativas field: MAX_TRIES_CASO when the last one failed on the case."""
+    return MAX_TRIES_CASO if CASO_FALHOU.search(tent) else MAX_TRIES
 MAX_MOVES = 3   # the places that one try follows (MOVE of the model)
 WORKER = os.environ.get("SNX_MELHORIA_WORKER", "")
 MAIN = os.path.abspath(os.environ.get("SNX_MELHORIA_MAIN") or HERE)
@@ -331,7 +338,7 @@ def pick(entries):
         if e["id"] in pula:
             continue
         tries = int((re.match(r"(\d+)", e.get("tentativas", "0")) or ["", "0"])[1])
-        if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < MAX_TRIES and files_of(e):
+        if e["estado"] == "aberta" and not e["ideia"].lower().startswith("decidir") and tries < limite(e.get("tentativas", "")) and files_of(e):
             if too_big(e):   # Fernando, 2026-11-13: the pipeline splits the entry itself (divide), not a person
                 e["dividir"] = True
                 return ocupadas(e, tries)
@@ -430,12 +437,12 @@ def para_decidir(e, note):
     if e.get("falta") and not files_of(e):
         return "falta: " + e["falta"][:80]
     tent = note if note is not None else e.get("tentativas", "")
-    gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= MAX_TRIES
+    gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= limite(tent)
     if "da trava" in tent or "decisao:" in tent:
         return "pede uma decisao"
     # plan autonomia, step 4 (Fernando, 2026-11-20): the case of the test first failed in each try, with each free model
-    if gastas and re.search(r"a ultima: .*(o caso nao tem a forma|caso novo)", tent):
-        return "nenhum modelo gratis conseguiu fazer o caso de teste, %d tentativas" % MAX_TRIES
+    if gastas and CASO_FALHOU.search(tent):
+        return "nenhum modelo gratis conseguiu fazer o caso de teste, %d tentativas" % MAX_TRIES_CASO
     return "%d tentativas" % MAX_TRIES if gastas else ""
 
 
@@ -444,8 +451,9 @@ assert para_decidir({"ideia": "x", "arquivo": "veredito.py", "decisao": "z"}, "1
 assert para_decidir({"ideia": "x", "arquivo": "/nao/ha", "falta": "/nao/ha is read-only"}, None) == "falta: /nao/ha is read-only"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: y)") == "2 tentativas"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "1 (a ultima: y)") == ""
-assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: no usable answer, the last one was refused: o caso "
-                    "nao tem a forma: exit)") == "nenhum modelo gratis conseguiu fazer o caso de teste, 2 tentativas"
+assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: o caso nao tem a forma: exit)") == ""
+assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "3 (a ultima: no usable answer, the last one was refused: o caso "
+                    "nao tem a forma: exit)") == "nenhum modelo gratis conseguiu fazer o caso de teste, 3 tentativas"
 assert para_decidir({"ideia": "decidir: x", "arquivo": "veredito.py"}, "2 (a ultima: y)") == ""
 assert para_decidir({"ideia": "x", "arquivo": "oc.py", "tentativas": "2 (a ultima: y)"}, None) == "2 tentativas"
 
