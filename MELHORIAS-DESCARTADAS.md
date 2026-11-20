@@ -4256,3 +4256,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:o marcador do objetivo de imagem deve gravar o commit da base em que a
   - categoria: Script
+- **M1234**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: referencia.py not found.): A conclusão do objetivo de imagem deve dizer quantas capturas foram comparadas e em que janela de tempo, para um '600 s sem diferir' não passar com uma ou duas capturas.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Fazer referencia.py devolver, além do veredito, o número de capturas comparadas, o intervalo de tempo coberto e o número de capturas casadas, e gravar esses números na linha do objetivo antes de marcá-lo como feito.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
+  - categoria: Script
