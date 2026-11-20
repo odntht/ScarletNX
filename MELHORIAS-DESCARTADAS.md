@@ -4302,3 +4302,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
   - prioridade: 6
+- **M715**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the file does not exist.): Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py, testa-pipeline.sh (antes: oc.py))
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:26
+  - mudanca: Em oc.py, transformar SNX_GERADOR_LIMITE em uma variável configurável via argumento de linha de comando ou variável de ambiente, e implementar contagem de timeouts consecutivos; após três falhas, o pipeline deve registrar "PAROU: geradores timeout" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
+  - categoria: Script
+  - prioridade: 6
