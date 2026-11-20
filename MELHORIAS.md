@@ -4049,3 +4049,33 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:testa-pipeline-modos-eu-jogo-1119
   - categoria: Script
   - prioridade: 10
+- **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta
+- **M1238**, aberta: o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
+  - data: 2026-11-19
+  - rodada: run 2026-11-19_230446-title-id-C-mac (o Fernando jogou, 526 s)
+  - arquivo: o runtime (o ritmo do present em src/nx/runtime/present.c e src/nx/gpu/vk/renderer.c), e o objetivo fps do pipeline
+  - evidencia: game.log:11 (fps_limit=120, vsync=0), :1005 (present interval 1), :1057 (a tela a 120 Hz), :27028 (599 intervalos de 16.87 ms, percentil 99 de 33.70 ms, 53 frames fora de 2 refreshes, 26.5 ms da liberacao ao present). O jogo segura cada frame por 2 refreshes de 120 Hz, entao o teto de 120 nao vale
+  - mudanca: (1) achar com tools/disasm.py se o jogo conta o tempo por vsync ou por delta time. Se conta por vsync, mais de 60 fps acelera o jogo, e o objetivo fps deste jogo e "60 sem queda". (2) se usa delta time, achar por que o runtime segue o present interval 1 com fps_limit=120. (3) as quedas a 30 fps: medir com o snx-profile o caminho de 26.5 ms da liberacao ao present, maior que os 16.7 ms de um frame a 60 fps
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-teto-60-title-id-C
+  - categoria: Desempenho
+  - prioridade: alta
+- **M1239**, aberta: a passada exploratoria nao tem objetivo de estabilidade: depois do fps vem o fim, e nada roda a mesma rota N vezes para provar que um crash intermitente sumiu
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh)
+  - arquivo: lib/jogar.sh:421-457 (objetivo: falha, aviso, imagem, fps, fim), README.md:48
+  - evidencia: objetivo() da "fim" depois do .fps-feito. O CLAUDE.md do ScarletNX pede varias runs para um crash intermitente, e a licao do MoltenVK pede 8 runs de uma rota num save
+  - mudanca: um objetivo estabilidade depois do fps (.estavel-feito-<id>-<alvo>): N runs seguidas (padrao 8) da mesma rota com o mesmo roteiro ou gravacao, sem falha, sem aviso novo e com a imagem certa. Uma run que falha volta ao objetivo falha com essa falha. Teste no testa-pipeline.sh: a ordem fps, estabilidade, fim
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:objetivo-estabilidade-1119
+  - categoria: Script
+  - prioridade: media
