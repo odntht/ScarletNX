@@ -4566,3 +4566,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
   - categoria: Script
   - prioridade: 6
+- **M757**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: issues.py not found): Filtrar as issues sugeridas por relevância de palavras‑chave extraídas do resumo da falha, mostrando apenas aquelas relacionadas ao problema detectado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:8
+  - mudanca: Implementar uma pontuação que compare o texto do resumo da falha (ex.: "loading stuck", "audio") com títulos/descrições das issues armazenadas. Manter apenas as top‑N issues cuja pontuação ultrapasse um limiar, descartando dicas genéricas que não abordam o domínio da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
+  - categoria: Script
+  - prioridade: 6
