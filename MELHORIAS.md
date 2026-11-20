@@ -3716,15 +3716,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:sync-short:fbd0cc457
   - prioridade: 5
   - categoria: SW2
-- **M1229**, aberta: Registrar a duração da etapa de investigação (tempo de início e fim) no relatório para identificar gargalos.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_170047 (macos)
-  - arquivo: investigate.py
-  - evidencia: rodadas-switch2/2026-11-19_170047/relatorio.md:17
-  - mudanca: Adicionar marcadores de timestamp no início e no fim da função que realiza a chamada ao investigador e calcular a diferença; escrever esse intervalo no relatório de rodada junto com a mensagem de parada.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
-  - categoria: Script
 - **M1228**, aberta: no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Info-iOS.plist da main aceite so paisagem. Conferir com o app normal da main antes de abrir issue ou PR
   - data: 2026-11-19
   - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com game-A-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
@@ -3849,3 +3840,4 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
   - decisao: Adicionar verificação de sucesso da probe em decidir.py, abortando a rodada se falhar, evitando reutilização de planos antigos e reduzindo riscos de patches inválidos (custo: baixo).
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 3 de 91 caso(s) com diferenca (decidir decidir-2 modos))

@@ -4238,3 +4238,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 91 caso(s) com diferenca (modos))
+- **M1229**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: File not found.): Registrar a duração da etapa de investigação (tempo de início e fim) no relatório para identificar gargalos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_170047 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_170047/relatorio.md:17
+  - mudanca: Adicionar marcadores de timestamp no início e no fim da função que realiza a chamada ao investigador e calcular a diferença; escrever esse intervalo no relatório de rodada junto com a mensagem de parada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
+  - categoria: Script
