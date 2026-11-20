@@ -4121,3 +4121,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o investigador não responder, reutilizar os fatos medidos anteriorm
   - categoria: Script
+- **M1202**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: file not found): Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído na lista de arquivos compilados da base; descartar probes que apontam para arquivos fora da compilação para evitar tentativas inúteis.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_032055 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-19_032055/relatorio.md:20
+  - mudanca: Adicionar, em write_probe.py, uma verificação que consulta o arquivo de compilação (por exemplo, o log de build ou o comando 'git ls-files' filtrado por CMake) para confirmar se o caminho da probe está presente na lista de fontes a serem compiladas; se não estiver, registrar a probe como descartada e pular sua aplicação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar ou aplicar uma probe, verificar se o arquivo alvo está 
+  - categoria: Script
