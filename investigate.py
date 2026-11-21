@@ -22,6 +22,8 @@ scan = json.load(open(os.path.join(run, "scan.json")))
 plan = json.load(open(os.path.join(run, "plano.json"))) if os.path.exists(os.path.join(run, "plano.json")) else {}
 # skip the investigation when the planner lists no missing conditions
 if not (plan.get("missing") or []):
+    json.dump({"conditions": [], "values_needed": [], "functions": []},
+              open(os.path.join(run, "investigacao.json"), "w"), ensure_ascii=False, indent=1)
     print("faltam: nada")
     sys.exit(0)
 frames = ((scan.get("failure") or {}).get("frames") or [])
