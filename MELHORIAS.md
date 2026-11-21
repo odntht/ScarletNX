@@ -11,6 +11,56 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
+- **M1244**, aberta: valida_item.sh faz as checagens mecanicas de uma rodada do implementa.py, e so um patch que passa em todas chega na revisao do Claude
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, perf gate (Fase 2), item 1 e 2 escritos por modelos gratis
+  - arquivo: implementa.py (novo: valida_item.sh, chamado depois do patch aplicar)
+  - evidencia: em cada rodada do perf gate, o Claude revisou o diff, fez o build, rodou o ctest e a verificacao do item. O item 2a teve o crash do parse() na linha de contagem, e o Claude achou esse crash a mao no arquivo de 4 min do game-B.
+  - mudanca: valida_item.sh ITEM ARVORE aplica o patch numa branch e roda em ordem: o build, o ctest -R do item, clang-format --dry-run nos arquivos do diff, um grep das regras do CLAUDE.md do ScarletNX no diff (getenv fora da lista, -fwrapv, -fno-strict-aliasing, memset ou memcpy de struct inteiro, helper que ja existe em common/utilities/) e o comando de verificacao do item (por exemplo frame_gate.py num frame_log real). Uma falha manda a saida exata para a proxima rodada do implementa.py, com outro modelo gratis (--pula), sem o Claude. O Claude so revisa o diff quando tudo passa. Ler antes como o implementa.py passa os erros para a proxima rodada.
+  - teste: um caso com um patch que nao compila e um com um getenv novo, os dois recusados antes da revisao
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 8
+- **M1245**, aberta: status.sh responde "teve progresso?" durante a passada, sem o Claude ler os logs
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, passadas de 2026-11-19 e 2026-11-20
+  - arquivo: novo status.sh e uma opcao no menu Etapas (lib/menu.sh). Ler o relatorio da passada (melhorias-paralelo.sh, 0dfa184) e o oc-chamadas.tsv
+  - evidencia: o Fernando perguntou "teve progresso?" 4 vezes em 2 dias. Cada resposta foi o Claude contando commits, lendo o log de cada worker e o funil das etapas (447 geracoes, 67 testes, 2 commits). O relatorio da passada so sai no fim.
+  - mudanca: status.sh mostra a qualquer momento da passada: os commits feita desde o inicio, a entrada e o estado de cada worker com ha quanto tempo, as 3 causas de falha mais comuns, o funil das etapas e um placar dos modelos das ultimas 24 h (chamadas, ok, sem-uso, timeout, tempo medio) do oc-chamadas.tsv. O ordena() do oc.py ja reordena a cascata, entao o placar so mostra. Uma secao "git" lista o que falta commitar ou fazer push, branches sem merge e stashes no logcls e nos workspaces do ScarletNX (o que o Claude conferiu a mao em "ha algo a comitar?").
+  - teste: um caso com um oc-chamadas.tsv e logs de worker falsos, e a saida esperada
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 7
+- **M1246**, aberta: checar todas as probes logo depois de atualizar a base, e gravar cada passo do fps_base_build no build-fps.txt
+  - data: 2026-11-20
+  - rodada: rodadas-switch2/2026-11-19_194622 e as seguintes
+  - arquivo: base_main.sh (depois de mover a base), lib/jogar.sh (fps_base_build), probes/
+  - evidencia: 21 commits "probes: porta" em 7 dias. A _frame-time e a vm-faults ficaram quebradas, e a M1237 parou 5 das 36 rodadas do Switch 2. O relatorio apontou para o build-fps.txt, que nao existia, porque a falha veio antes do build (checkout ou git apply).
+  - mudanca: depois de mover a base, rodar git apply --check de cada probe contra ela. Uma probe que nao aplica vira entrada de prioridade 9 com o nome da probe e a saida do git apply, antes da proxima rodada usar a probe. O fps_base_build escreve no build-fps.txt cada passo (checkout, git apply de cada probe, build) com a saida, e cria o arquivo antes do primeiro passo. Relacionada: M743, M1237. O recompile por SNX_ABI ja existe no jogar_mac (lib/jogar.sh:349), nao repetir.
+  - teste: um caso com uma probe que nao aplica numa base falsa, e a entrada esperada
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 7
+- **M1247**, aberta: tas.py corta o tempo parado no comeco de uma gravacao do modo Eu jogo, guarda o fps_limit da gravacao e grava a entrada tambem nas runs automaticas com janela
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, slot 9 do Switch 2 (title-id-C.9.snxtas), 2026-11-19
+  - arquivo: novo tas.py, lib/jogar.sh (onde o modo Eu jogo passa --input_record), o formato .snxtas do runtime (linhas present:botoes:lx,ly,rx,ry)
+  - evidencia: o primeiro clique da gravacao estava no present 13973 (15 min parado). O Claude deslocou a gravacao a mao para 1000 e depois para 700, com uma run curta que mostrou o primeiro clique aceito no present 631, e guardou o .original. Na run das 23:04 (modo automatico, 120 fps) o Fernando jogou, e nada foi gravado, porque so o modo Eu jogo passa --input_record. A gravacao foi feita a 15 fps e a run de fps roda sem limite, entao a replay sai de fase.
+  - mudanca: (1) tas.py trim ARQUIVO --primeiro N: guarda ARQUIVO.original se nao existe e desloca todos os eventos para o primeiro cair em N, com os intervalos iguais. N padrao: o primeiro present aceito da ultima gravacao curta mais 70. (2) A gravacao escreve o fps_limit da run num comentario no comeco. A replay avisa no log e no relatorio quando o fps_limit da run e outro. (3) Toda run com janela grava a entrada num slot rotativo (por exemplo o slot 8), que nao substitui o slot 9. Ler antes como o runtime le um comentario no .snxtas.
+  - teste: um caso com uma gravacao falsa de primeiro evento no 13973 que sai com o primeiro no 700 e os mesmos intervalos
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 5
+- **M1248**, aberta: lint_melhorias.py manda para o decidir uma entrada sem arquivo, lugar ou resultado esperado, e junta as entradas repetidas, sem modelo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, analise do script de 2026-11-20
+  - arquivo: novo lint_melhorias.py, chamado no comeco da passada (melhorias-paralelo.sh). Ver triagem e split_entry, que ja existem
+  - evidencia: 392 entradas abertas, 301 escritas por modelos. So 47% das ideias de modelo que fecharam viraram melhoria, contra 69% das de sessao. Os modelos gratis falham mais nas entradas vagas. O passo 5 do plano de autonomia (refinar as entradas) espera 2 relatorios de passada.
+  - mudanca: sem chamar modelo: (1) uma entrada aberta sem campo arquivo com caminho que existe, ou sem campo mudanca, vai para o MELHORIAS-DECIDIR.md com o motivo "lint: falta arquivo" ou "lint: falta mudanca". (2) Duas entradas abertas com o mesmo arquivo e texto parecido (difflib ratio >= 0.8 na ideia) ficam numa so: a mais antiga recebe as evidencias da outra, e a outra vira descartada com "repetida de MNNN". So as entradas com origem de modelo entram no (2). Um --seco mostra o que mudaria, sem gravar.
+  - teste: um caso com 3 entradas falsas (uma sem arquivo, duas repetidas) e o resultado esperado nos 3 arquivos
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 6
 - **M1243**, aberta: o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
