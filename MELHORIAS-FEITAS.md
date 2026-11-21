@@ -5036,3 +5036,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh: quando o log_patch_facts.py da saida (etapa 9f), nao chamar commit_patch.py. Guardar o patch em probes/ e escrever isso no relatorio. A M833 so transforma o patch em fato, e a etapa 10 ainda commita um patch que so poe linhas de log
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 3 de 80 caso(s) com diferenca (aplica-move juiz-claude noite-wt, antes: testa-pipeline: test
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: the saved probe is not in the format the probe machinery reads, so it measures nothing. It is also left in the base. The defect is in `etapas/auto
+- **M1273**, feita (commit 481ebc2, por uma sessao do Claude Code): o testa-pipeline.sh falha no main limpo (plano-alvos), e a passada nao comeca
+  - data: 2026-11-21
+  - rodada: nenhuma (teste_main.py, melhorias-paralelo.sh)
+  - arquivo: MELHORIAS-DECIDIR.md, MELHORIAS.md
+  - evidencia: testa-pipeline.sh no main c13985d melhorias: M1249 and M1251 wait for a decision, M1272 opens: FALHOU plano-alvos
+  - mudanca: achar o commit que quebrou o caso (o ultimo commit e c13985d melhorias: M1249 and M1251 wait for a decision, M1272 opens) e corrigir o codigo ou o caso. Rodar testa-pipeline.sh antes do commit
+  - origem: pipeline (teste_main.py)
+  - chave: teste-main:plano-alvos:2026-11-21
+  - prioridade: 10
+  - categoria: Script
