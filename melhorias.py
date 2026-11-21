@@ -2,7 +2,8 @@
 # melhorias.py RUN MELHORIAS_MD RODADAS [TEMPOS_OFFSET]: the last step of each automatic round. It writes possible
 # improvements of the pipeline into MELHORIAS_MD, one entry for each improvement. It never changes a script itself:
 # aplica_melhoria.py implements one open entry after it (Fernando, 2026-11-02), and a Claude Code session can too.
-# First the rules (no model), then one local model gives more ideas from the round report, with no limit on the count.
+# First the rules (no model), then one local model gives more ideas from the round report. Since 2026-11-21 a
+# candidate needs a second round (VEZES), and a night gets at most TETO new entries.
 # An entry that already exists (the same key, the same idea in other words, or the same change for a model) does not go
 # in again: adiciona(), which porta_probes.py and decidir_sem_jogo.py call too, gives the ID of each new entry.
 # TEMPOS_OFFSET: the count of lines of tempos.tsv at the start of the round, for the rule of the slow step.
@@ -552,6 +553,54 @@ def adiciona(md, cands):
     return added
 
 
+# Fernando, 2026-11-21: fewer entries. On 2026-11-21 the list had 421 open entries, and 318 of the 432 commits of 7
+# days were entries. A candidate of this script becomes an entry only when another round saw it before (VEZES), and
+# at most TETO entries come in a night (since SNX_NOITE_INICIO, else in the last 12 h). Both files live in testes/ of
+# the tree of MELHORIAS.md (the night worktree has a link there). porta_probes.py and decidir_sem_jogo.py do not pass here
+VEZES = int(os.environ.get("SNX_MELHORIAS_VEZES") or 2)
+TETO = int(os.environ.get("SNX_MELHORIAS_TETO") or 5)   # 0: no limit
+
+
+def _estado(nome):
+    d = os.path.join(os.path.dirname(os.path.realpath(md)), "testes")
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, nome)
+
+
+def _linhas(path):
+    try:
+        return [l.rstrip("\n").split("\t") for l in open(path, encoding="utf-8") if l.strip()]
+    except OSError:
+        return []
+
+
+def repetidas(cands):
+    """The candidates that another round saw before (VEZES - 1 times or more). Each candidate of this round goes into
+    melhorias-vistas.tsv (epoch, key, idea, round)."""
+    path, rodada = _estado("melhorias-vistas.tsv"), os.path.basename(run)
+    vistas = [v for v in _linhas(path) if len(v) >= 4 and v[3] != rodada]
+    out = []
+    for c in cands:
+        n = sum(1 for v in vistas if v[1] == c["chave"] or
+                ((c["chave"].startswith("modelo:") or v[1].startswith("modelo:")) and same_idea(c, {"ideia": v[2]})))
+        if n + 1 >= VEZES:
+            out.append(c)
+    with open(path, "a", encoding="utf-8") as f:
+        for c in cands:
+            f.write("%d\t%s\t%s\t%s\n" % (time.time(), c["chave"], " ".join(c["ideia"].split())[:300], rodada))
+    return out
+
+
+def vagas():
+    """The entries that this night can still get (TETO minus melhorias-novas.tsv lines of the night), or None (no limit)."""
+    if TETO <= 0:
+        return None
+    ini = os.environ.get("SNX_NOITE_INICIO", "")
+    desde = int(ini) if ini.isdigit() else time.time() - 12 * 3600
+    feitas = sum(1 for v in _linhas(_estado("melhorias-novas.tsv")) if v[0].isdigit() and int(v[0]) >= desde)
+    return max(0, TETO - feitas)
+
+
 def main():
     rep = report(run)
     cands = []
@@ -570,7 +619,19 @@ def main():
         cands += model_ideas(existing_pre + antigas_pre + cands)
     except Exception as ex:
         errors.append("modelo: %s" % str(ex)[:160])
+    vistas = len(cands)
+    cands = repetidas_ok = repetidas(cands)
+    livres = vagas()
+    if livres is not None:
+        cands = cands[:livres]
+    if len(cands) < vistas:
+        print("melhorias: %d candidata(s), %d entra(m): %d vista(s) antes, %s" % (
+            vistas, len(cands), len(repetidas_ok), "sem teto" if livres is None else "%d vaga(s) nesta noite" % livres),
+            file=sys.stderr)
     added = adiciona(md, cands)
+    with open(_estado("melhorias-novas.tsv"), "a", encoding="utf-8") as f:
+        for c in added:
+            f.write("%d\tM%03d\n" % (time.time(), c["id"]))
     if added:
         arquiva_melhorias.arquiva(md)   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
     for c in added:

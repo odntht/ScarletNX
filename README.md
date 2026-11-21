@@ -16,15 +16,17 @@ Run: start `ollama serve`, then `cd ~/snx-lab/logcls && python3 -I eval.py herme
 `snx-etapas.sh` (the app "ScarletNX Etapas" in ~/Applications opens it in Terminal) runs the steps one at a time.
 [`pipeline.html`](pipeline.html) draws one round of the automatic mode.
 
-The first menu asks where to test: 1 semi-automatic, 2 iPhone (`testar-iphone.sh`), 3 iOS Simulator (`testar-simulador.sh`), 4 macOS (`testar-macos.sh`), 5 pull requests, 6 issues, 7 ideas and tests, 8 improvements. Options 2 to 4 ask for the game and the loop mode first. The game list has the Switch 1 dumps and the extracted Switch 2 games. The title ID tells if a game is a Switch 2 game (`is_sw2`, `04...`), and then the script sets `SNX_SW2=1`.
+The menu asks where to test: 1 iPhone (`testar-iphone.sh`), 2 iOS Simulator (`testar-simulador.sh`), 3 macOS (`testar-macos.sh`), 4 pull requests, 5 issues, 6 improvements. Options 1 to 3 ask for the game and the loop mode first. No option is for Switch 1 or Switch 2: the game list has the Switch 1 dumps and the extracted Switch 2 games, and the title ID tells if a game is a Switch 2 game (`is_sw2`, `04...`). Then the script sets `SNX_SW2=1`. Since 2026-11-21 the menu has no semi-automatic mode (the steps one at a time) and no ideas option.
 Each run has a folder in `rodadas/<date>/` (macOS), `rodadas-ios/` (iPhone) or `rodadas-switch2/` (Switch 2). The patch worktree is `wt-test`, `wt-test-ios` or `wt-test-switch2`.
 
-The second menu has the steps:
+**Claude Code: never.** Since 2026-11-21 the entry scripts (`snx-etapas.sh`, `noite.sh`, `melhorias-paralelo.sh`, the `testar-*.sh`) unset `SNX_CLAUDE`, so `oc.ask_claude` gives no answer and each step asks the online and local models only. Only a session sets `SNX_CLAUDE=1`, when Fernando asks for it. `testa-pipeline.sh` puts a fake `claude` first in `PATH`.
+
+A round has these steps:
 
 1. Get the log.
 2. Summary: `scarletnx --scan-log` writes `scan.json` and `scan.md`.
 3. Analyst: the rules of `classify.py` classify the failure, with no model. A summary with no failure line gives `NO_FAILURE`. A summary that no rule matches gives `UNCLASSIFIED`, and `melhorias.py` writes an entry for a new rule. The menu still offers each model. `analysis.json` keeps the answer.
-4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The default is Claude Code, Sonnet 5.5 and then Opus 5.5. The two critic models (qwen3.6 and Gemma4) are off by default (`SNX_CRITIC=off`). `SNX_CRITIC=on` turns them on. Then they flag the plan only when both find a contradiction with the log.
+4. Planner: finds the source lines that print the log (no model), and a model writes `plano.json`. The online models answer first, then the local models (Claude Code is off). The two critic models (qwen3.6 and Gemma4) are off by default (`SNX_CRITIC=off`). `SNX_CRITIC=on` turns them on. Then they flag the plan only when both find a contradiction with the log.
 5. Investigator: disassembles the functions of the frames (`tools/disasm.py`) and lists the conditions and the missing values (`investigacao.json`).
 6. Measure: applies a diagnostic patch from `probes/` in the test worktree, runs the game and writes the `probe:` lines to `valores.txt`. In the automatic mode, when the step-1 log already has `probe:` lines, they are the measure.
 7. Patch generator: a model writes `patch.diff` (`gen_patch.py`). `regras.py` then checks the diff against the hard rules of AGENTS.md (title ID, sleep, retry, SPDX, game data), with no model.
@@ -60,10 +62,10 @@ The models climb a ladder of levels (`SNX_NIVEL`): a round that does not change 
 |---|---|---|
 | 1 | kilo auto, OVH Qwen3.5-397B, OVH gpt-oss-120b (free, online) | free opencode models, plus the "causa" question: does the change fix the cause or hide the symptom |
 | 2 | qwen3.8, gpt-oss, qwen3.6 (local) | devstral-small-2:24b (local, `SNX_REVISOR_LOCAL`), one question |
-| 3 | Claude Code: Sonnet 5.5, then Opus 5.5 | Claude Code, plus the "causa" question |
+| 3 | Claude Code (off since 2026-11-21: no answer, the online and local models only) | the online and local models |
 
-Each AI step asks the models in one order. First the free online models (opencode, OpenRouter and the others), then the local models (Ollama), then Sonnet, then Opus. A check that fails on the answer of one model asks the next model. Only Sonnet and Opus get tools. A reviewer never reviews a plan or a patch that it wrote (`online-usados.txt`). `oc-chamadas.tsv` records each call, with the step name in the sixth column (`SNX_PASSO`).
-From level 2 the investigator is Claude Code too (Sonnet, then Opus). A reviewer PROBLEMA, or a `regras.py` fault, sends the step back to the same generator once.
+Each AI step asks the models in one order. First the free online models (opencode, OpenRouter and the others), then the local models (Ollama). Claude Code is off. A check that fails on the answer of one model asks the next model. The online models read a copy of the tree with the `so-leitura` agent. The local models have no tools. A reviewer never reviews a plan or a patch that it wrote (`online-usados.txt`). `oc-chamadas.tsv` records each call, with the step name in the sixth column (`SNX_PASSO`).
+A reviewer PROBLEMA, or a `regras.py` fault, sends the step back to the same generator once.
 A round tries up to 3 generators, with the ctest filter `memory`. Patches that passed ctest with no game verdict wait in a queue (`candidatos/`), and the next round with the same failure tests them first.
 After the game says MELHOROU or MUDOU, 3 free models review the patch at the same time (`review_patch.py`, `SNX_CONSELHO`). One RECUSA refuses it, and the round goes to the next generator. An approved patch becomes a local commit on `logcls/aceitos` (`commit_patch.py`, 1Password must be unlocked, or the patch waits in `pendentes/`).
 
@@ -102,3 +104,10 @@ An entry has the fields `arquivo:` (the files), `mudanca:` (the change), `decisa
 ## The open issues (menu option 6)
 
 Option 6, "Issues abertas", tries the open GitHub issues of ScarletNX that this lab can test. `issues_plataforma.py` gives each issue a platform category (iOS, Simulador, macOS, SW2 or Qualquer, and the platforms that this lab cannot run). The menu reads that cache, and you choose a category, one issue or all of them, the automatic mode or a confirmation before each, and a game for each platform. `testar-issues.sh` runs each issue on each platform of its category (`snx-etapas.sh --issue`, `etapas/issue.sh`). The first platform makes the Elephant-Goldfish design (`feature.py desenho-issue`) and the steps (`rodada_feature`). Each platform then runs the build, ctest, the game and the review. Version 1 accepts a fix when there is no regression and the check of each step passed. An accepted fix becomes a local commit on `issue-<N>-<date>` (`issue_commit.sh`), with `(partial)` when some platforms did not accept it. Each issue gets `issues/runs/<date>-issue<N>/RELATORIO.md` and an English draft, `rascunho-pr.md`. Nothing goes to GitHub. The pass skips the issues with `preview-effort: large` (`SNX_ISSUES_GRANDES=1` keeps them), the issues that an open PR names, and the issues that it tried before on the same base (`issues/tentadas.tsv`). It stops after `SNX_ISSUES_MAX` issues (10) or `SNX_ISSUES_HORAS` hours (8).
+
+## Limits that save rounds and calls (2026-11-21)
+
+- `melhorias.py` writes an entry only for a candidate that another round saw before (`SNX_MELHORIAS_VEZES`, 2), and at most `SNX_MELHORIAS_TETO` (5) entries in a night. The state is `testes/melhorias-vistas.tsv` and `testes/melhorias-novas.tsv`.
+- `SNX_SEM_IGUAL` (3) rounds in a row of one failure, each with a patch in the game and the verdict IGUAL, end the pass of the game. `decidir_sem_jogo.py --tipo igual` writes a "decidir" entry with the files of the refuted patches.
+- `oc.py` skips a model until tomorrow after `SNX_OC_TIMEOUTS_DIA` (3) timeouts today (the mark "disjuntor" in `cota-esgotada.tsv`).
+- The `RELATORIO.md` of a night starts with the result: the accepted game patches, the model calls, the calls for each patch and the new entries.

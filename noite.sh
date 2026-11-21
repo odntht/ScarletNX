@@ -10,6 +10,8 @@
 # runs from the worktree logcls-noite-ALVO (testar-*.sh, lib/noite-wt.sh). --dry prints the answers and the command only.
 # When an iPhone pre-flight PAROU (devicectl not responding), the loop goes to macos for 30 min before retrying iPhone.
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 dry="" args=()
 for a in "$@"; do case $a in --dry) dry=1 ;; *) args+=("$a") ;; esac; done
@@ -60,7 +62,17 @@ padroes > "$dir/noite.log"
 say "ate $(date -r "$fim" '+%d/%m %H:%M'), alvo $alvo, jogo ${jogo:-todos}"
 relatorio() {   # noites/<data>/RELATORIO.md: the rounds, the accepted patches, the entries done or dropped, each stop
     local r l
-    {   printf '# Noite %s (%s)\n\n## Rodadas\n\n' "$(basename "$dir")" "$alvo"
+    # Fernando, 2026-11-21: o resultado primeiro. Os patches do jogo que a noite aceitou, as chamadas de modelo da noite
+    # (oc-chamadas.tsv desde o inicio) e as entradas novas de MELHORIAS.md (testes/melhorias-novas.tsv, melhorias.py)
+    local np nc ne ini
+    np=$(grep '^## .*, patch [0-9]' "$HERE/PATCHES.md" 2>/dev/null | tail -n +"$((patches0 + 1))" | grep -c .)
+    ini=$(date -r "$SNX_NOITE_INICIO" '+%Y-%m-%d %H:%M:%S')
+    nc=$(awk -F'\t' -v ini="$ini" '($1 " " $2) >= ini' "$HERE/oc-chamadas.tsv" 2>/dev/null | grep -c .)
+    ne=$(awk -F'\t' -v ini="$SNX_NOITE_INICIO" '$1 >= ini' "$HERE/testes/melhorias-novas.tsv" 2>/dev/null | grep -c .)
+    {   printf '# Noite %s (%s)\n\n## Resultado\n\n' "$(basename "$dir")" "$alvo"
+        printf -- '- patches do jogo aceitos: %d\n- chamadas de modelo: %d (%s)\n- entradas novas em MELHORIAS.md: %d\n' \
+            "$np" "$nc" "$([ "$np" -gt 0 ] && echo "$((nc / np)) por patch" || echo "nenhum patch")" "$ne"
+        printf '\n## Rodadas\n\n'
         for r in $(find "$HERE"/rodadas "$HERE"/rodadas-ios "$HERE"/rodadas-sim "$HERE"/rodadas-switch2 "$HERE"/rodadas-ios-switch2 \
             -mindepth 1 -maxdepth 1 -type d -newer "$dir/.inicio" 2>/dev/null | sort); do
             printf -- '- %s: %s\n' "${r#"$HERE"/}" "$(grep -E '^- .* (FIM|PAROU|PROXIMA)' "$r/relatorio.md" 2>/dev/null | tail -1 | cut -c1-200)"

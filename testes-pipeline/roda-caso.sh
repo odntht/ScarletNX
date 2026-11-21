@@ -15,6 +15,9 @@ c=$T/casos/$1.sh
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 export HERE SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv" SNX_CLAUDE=1 SNX_LLM_LOCAL_TRAVA="$OUT/llm-local.lock"
+# Fernando, 2026-11-21: um caso sem o claude falso no PATH nunca chama o Claude Code de verdade
+mkdir -p "$OUT/sem-claude" && printf '#!/bin/sh\necho "claude bloqueado no teste" >&2\nexit 97\n' > "$OUT/sem-claude/claude" &&
+    chmod +x "$OUT/sem-claude/claude" && export PATH="$OUT/sem-claude:$PATH"
 ATUALIZA="" falhas=0 casos=0 _t0=$SECONDS
 . "$T/compara.sh"
 . "$c"

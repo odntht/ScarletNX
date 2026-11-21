@@ -41,6 +41,7 @@ etapa_auto() {
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
     local sem_ger=0 sig_sem="" sig_agora=""   # rodadas de falha seguidas sem patch de nenhum gerador, com a mesma assinatura
     local sem_jogo=0 sig_jogo="" runs_jogo=()   # M497: rodadas de falha seguidas sem patch no jogo, com a mesma assinatura
+    local sem_igual=0 sig_igual="" runs_igual=()   # 2026-11-21: rodadas seguidas da mesma falha com patch no jogo e IGUAL
     local volta=1 status=2 acum="$RODADAS/acumulado-$(date +%Y%m%d_%H%M%S).diff" prox="" src0=$SRC
     : > "$acum"
     # a passada parte da main de agora com os patches aceitos por cima (aceitos_diff, Fernando, 2026-10-31)
@@ -1485,6 +1486,17 @@ PY
     elif [ -n "$sj" ]; then sem_jogo=1; runs_jogo=("$RUN")
     else sem_jogo=0; runs_jogo=(); fi
     sig_jogo=$sj
+    # Fernando, 2026-11-21: a mesma falha em rodadas seguidas, cada uma com patch no jogo (jogo-com-patch.log) e o veredito
+    # IGUAL. Subir de nivel so gastava mais rodadas: 83 dos 116 veredictos de novembro foram IGUAL
+    local si=""
+    if [ $status -eq 4 ] && [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = falha ] && [ -s "$RUN/jogo-com-patch.log" ] &&
+        grep -q '^IGUAL' "$RUN/jogo.txt" 2>/dev/null; then
+        si=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('signature') or '')" "$RUN/scan.json" 2>/dev/null)
+    fi
+    if [ -n "$si" ] && [ "$si" = "$sig_igual" ]; then sem_igual=$((sem_igual + 1)); runs_igual+=("$RUN")
+    elif [ -n "$si" ]; then sem_igual=1; runs_igual=("$RUN")
+    else sem_igual=0; runs_igual=(); fi
+    sig_igual=$si
     # a linha PROXIMA: plano novo (plano-novo.txt): a rodada seguinte pede um plano novo no mesmo nivel dos geradores
     # a parada por problema na checagem do plano revisto (checagem-parou.txt, sem gerador) tambem nao sobe o nivel
     [ $status -eq 4 ] && [ -n "$RUN" ] && { [ -s "$RUN/plano-novo.txt" ] || [ -e "$RUN/checagem-parou.txt" ]; } && falhas=$((falhas - 1))
@@ -1495,7 +1507,7 @@ PY
     if [ $status -eq 4 ] && [ -n "$RUN" ] &&
         grep -qsE '"category": *"(GPU_OOM|KILLED_BY_SYSTEM|HOST_ABORT_OOM_OR_DRIVER)"' "$RUN/analysis.json"; then
         falhas=2   # NIVEL=$((falhas % 3 + 1)) da 3
-        info "Morte por memoria: a rodada seguinte usa o nivel 3 (o Opus)."
+        info "Morte por memoria: a rodada seguinte usa o nivel 3."
     fi
     diario_junta   # as tentativas desta rodada entram no diario da falha
     # a etapa das melhorias (2026-11-02): o melhorias.py escreve em MELHORIAS.md as melhorias possiveis do pipeline, pelas
@@ -1557,6 +1569,13 @@ PY
         local dec
         dec=$(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" "${runs_jogo[@]}" 2>&1 | tail -1)
         rel "FIM: $sem_jogo rodadas seguidas da mesma falha sem patch testado no jogo ($sig_jogo, M497). A passada deste jogo acaba, e a passada segue para o jogo seguinte. Para o Fernando decidir: $dec em MELHORIAS.md."
+        status=0
+    fi
+    # SNX_SEM_IGUAL (3): a falha fica para uma sessao, com os arquivos dos patches que o jogo refutou (decidir_sem_jogo.py)
+    if [ $status -eq 4 ] && [ "$sem_igual" -ge "${SNX_SEM_IGUAL:-3}" ]; then
+        local deci
+        deci=$(python3 -I "$HERE/decidir_sem_jogo.py" "$HERE/MELHORIAS.md" --tipo igual "${runs_igual[@]}" 2>&1 | tail -1)
+        rel "FIM: $sem_igual rodadas seguidas da mesma falha com patch no jogo e veredito IGUAL ($sig_igual, SNX_SEM_IGUAL). A passada deste jogo acaba, e a passada segue para o jogo seguinte. Para uma sessao decidir: $deci em MELHORIAS.md."
         status=0
     fi
     tem relatorio.md && { printf '\n'; cat "$RUN/relatorio.md"; }

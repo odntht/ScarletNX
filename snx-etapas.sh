@@ -3,6 +3,8 @@
 # Cada rodada fica numa pasta em ~/snx-lab/logcls/rodadas/<data>/. O menu mostra o que a rodada atual ja tem.
 # Uso: ~/snx-lab/logcls/snx-etapas.sh   (ou o app "ScarletNX Etapas" em ~/Applications)
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 
 # O script inteiro fica dentro de { }: o bash le tudo antes de executar.
 # Assim, editar este arquivo com uma rodada aberta nao quebra a rodada.
@@ -110,37 +112,32 @@ escolhe_senha() {
     return 0
 }
 # o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o game-A, depois o script dessa plataforma (Fernando,
-# 2026-10-30). Os scripts usam a escala de modelos (locais, online gratis, Claude Code), e cada alvo espera o lock dele
+# 2026-10-30). Os scripts usam os modelos online e os locais, nunca o Claude Code (2026-11-21), e cada alvo espera o lock dele
 plataforma() {
     while true; do
         titulo_zera
         titulo "ScarletNX Etapas"
-        # Fernando, 2026-10-30: o semi-automatico (a pessoa escolhe cada etapa) e o 1. Os automaticos vem depois
-        # "evite rodar com": as opcoes sem trava entre si (Fernando, 2026-11-07). A 1 nao pega a .lock-ios, a 8 muda
-        # os scripts que as outras leem, e duas 4 (um jogo de Switch 1 e um de Switch 2) dividem a GPU do Mac (o fps). As
-        # outras esperam na trava sozinhas
-        # 2026-11-16: sem as opcoes do Switch 2. O jogo diz se ele e de Switch 1 ou de Switch 2 (is_sw2, o title ID)
-        menu "Onde testar?" "Etapas uma por uma  -  semi-automatico (evite rodar com 2, 5-7 no iPhone, 8)" \
-            "iPhone  -  automatico (evite rodar com 1, 8)" "Simulador de iOS  -  automatico (evite rodar com 8)" \
-            "macOS  -  automatico (evite rodar com outra 4 se o fps importa, 8)" \
-            "Pull requests abertos  -  automatico (evite rodar com 1 se for no iPhone, 8)" \
-            "Issues abertas  -  automatico (evite rodar com 1 se for no iPhone, 8)" \
-            "Ideias e testes  -  so o relatorio (evite rodar com 1 se for no iPhone, 8)" \
+        # Fernando, 2026-11-21: 6 alvos, sem o semi-automatico e sem as ideias. Nenhum alvo e de Switch 1 ou de Switch 2:
+        # o jogo escolhido diz isso (is_sw2, o title ID). "evite rodar com": as opcoes sem trava entre si (2026-11-07).
+        # A 6 muda os scripts que as outras leem, e duas 3 (dois jogos no Mac) dividem a GPU do Mac (o fps)
+        menu "Onde testar?" "iPhone  -  automatico (evite rodar com 6)" "Simulador de iOS  -  automatico (evite rodar com 6)" \
+            "macOS  -  automatico (evite rodar com outra 3 se o fps importa, 6)" \
+            "Pull requests abertos  -  automatico (evite rodar com 6)" \
+            "Issues abertas  -  automatico (evite rodar com 6)" \
             "Melhorias e pendencias  -  MELHORIAS.md (evite rodar com qualquer outra opcao)" "Abrir pastas" "Sair"
         local onde=$ESCOLHA script
         # Fernando, 2026-11-12: a opcao "Abrir pastas" de todos os scripts do app Scripts
-        if [ "$onde" = 9 ]; then sh ~/Downloads/02-Pessoal/scripts/lib/pastas.sh "Rodadas=$HERE/rodadas" "Testes=$HERE/testes" "Lab=$HERE"; continue; fi
-        case $onde in 1) titulo_mais iOS-Semi ;; 2) titulo_mais iOS ;; 3) titulo_mais Simulador ;; 4) titulo_mais MacOS ;;
-        5) titulo_mais PRs ;; 6) titulo_mais Issues ;; 7) titulo_mais Ideias ;; 8) titulo_mais Melhorias ;; esac
+        if [ "$onde" = 7 ]; then sh ~/Downloads/02-Pessoal/scripts/lib/pastas.sh "Rodadas=$HERE/rodadas" "Testes=$HERE/testes" "Lab=$HERE"; continue; fi
+        case $onde in 1) titulo_mais iOS ;; 2) titulo_mais Simulador ;; 3) titulo_mais MacOS ;;
+        4) titulo_mais PRs ;; 5) titulo_mais Issues ;; 6) titulo_mais Melhorias ;; esac
         # 99 = voltar (2026-11-13): cada pergunta volta para a anterior, e a primeira volta para este menu
         SEM_SENHA="" SEM_JIT=""
         case $onde in
-        2) passos escolhe_jogo escolhe_loop escolhe_senha || continue ;;
-        3) passos escolhe_jogo escolhe_loop || continue ;;
-        4) passos escolhe_jogo escolhe_loop || continue ;;
+        1) passos escolhe_jogo escolhe_loop escolhe_senha || continue ;;
+        2 | 3) passos escolhe_jogo escolhe_loop || continue ;;
         esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
-        if [ "$onde" = 5 ]; then
+        if [ "$onde" = 4 ]; then
             # 99 = voltar (2026-11-13): os passos de passos(), cada um volta para o anterior
             local alvo lista=""
             pr_alvo() {
@@ -170,7 +167,7 @@ plataforma() {
         fi
         # Fernando, 2026-11-06: as issues abertas do GitHub, por categoria de plataforma (plano issues-option.md
         # revisao 4). O menu le so o cache (issues_plataforma.py lista), e testar-issues.sh classifica as novas
-        if [ "$onde" = 6 ]; then
+        if [ "$onde" = 5 ]; then
             local icats=() iconts=() irodas=() inums=() ic ik ir ins ilinhas=() i
             while IFS=$'\t' read -r ic ik ir ins; do [ -n "$ic" ] || continue; icats+=("$ic"); iconts+=("$ik"); irodas+=("$ir"); inums+=("$ins"); done \
                 <<< "$(python3 -I "$HERE/issues_plataforma.py" lista)"
@@ -212,24 +209,26 @@ plataforma() {
             iss_onde() {
                 iplats=()
                 if [ "$icat" != Qualquer ]; then
-                    local inome
-                    for p in macos sw2 sim ios; do
-                        case $p in macos) inome=macOS ;; sw2) inome=SW2 ;; sim) inome=Simulador ;; ios) inome=iOS ;; esac
-                        case " + $icat + " in *" + $inome + "*) iplats+=("$p") ;; esac
+                    # Fernando, 2026-11-21: a categoria SW2 roda no macOS. O jogo escolhido diz se e de Switch 2
+                    local inome k
+                    for p in macos sim ios; do
+                        case $p in macos) inome="macOS SW2" ;; sim) inome=Simulador ;; ios) inome=iOS ;; esac
+                        for k in $inome; do
+                            case " + $icat + " in *" + $k + "*) iplats+=("$p"); break ;; esac
+                        done
                     done
                     return 2
                 fi
-                # sem o Switch 2 no menu (2026-11-16): um jogo de Switch 2 no macOS vira a plataforma sw2 (iss_jogo)
                 menu "Onde testar?" "macOS" "Simulador de iOS" "iPhone" "Voltar"
                 case $ESCOLHA in 1) iplats=(macos) ;; 2) iplats=(sim) ;; 3) iplats=(ios) ;; *) return 1 ;; esac
             }
-            # iss_jogo N PLAT: o jogo da plataforma N da lista, no lugar N de iargs (a volta nao repete a entrada)
+            # iss_jogo N PLAT: o jogo da plataforma N da lista, no lugar N de iargs (a volta nao repete a entrada).
+            # Um jogo de Switch 2 no macOS vira a plataforma sw2 do testar-issues.sh
             iss_jogo() {
                 info "O jogo para $2:"
-                # a categoria SW2 pede um jogo de Switch 2. Na Qualquer, o jogo diz se o macOS e o sw2
-                if [ "$2" = sw2 ]; then escolhe_jogo_sw2 || return 1; else escolhe_jogo || return 1; fi
+                escolhe_jogo || return 1
                 local p=$2
-                [ "$p" = macos ] && [ "$icat" = Qualquer ] && is_sw2 "$JOGO" && p=sw2
+                [ "$p" = macos ] && is_sw2 "$JOGO" && p=sw2
                 iargs[$1]="$p=$JOGO"
             }
             iss_jogos() {
@@ -247,12 +246,12 @@ plataforma() {
             SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-issues.sh" "$imodo" "${iargs[@]}" -- $ilista
             pausa; continue
         fi
-        # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py: opencode, o local, depois o Opus), uma
+        # Fernando, 2026-11-06: o proprio script aplica as melhorias do pipeline (aplica_melhoria.py: opencode, depois o local), uma
         # por vez, cada uma com o testa-pipeline.sh e um commit. Para em 2 seguidas sem commit e espera outra sessao
-        if [ "$onde" = 8 ]; then
+        if [ "$onde" = 6 ]; then
             local abertas args=() cats=(Script iOS MacOS SW2 Simulador Mini) c contas=() nums=() nc
             abertas=$(grep -cE '^- \*\*M[0-9]+\*\*, aberta' "$HERE/MELHORIAS.md")
-            info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local, depois o Opus), mais uns 2 min do teste."
+            info "$abertas entradas abertas em MELHORIAS.md. Cada uma leva de 2 a 10 min do modelo (opencode, depois o local), mais uns 2 min do teste."
             # a categoria de cada entrada (categoria.py, Fernando 2026-11-06): o script em si ou uma plataforma
             for c in "${cats[@]}"; do
                 nc=$(awk -v c="$c" '/^- \*\*M[0-9]+\*\*, /{a=($0 ~ /, aberta/)} a && $0 == "  - categoria: " c {n++} END{print n+0}' "$HERE/MELHORIAS.md")
@@ -322,8 +321,8 @@ plataforma() {
             break
             done
             # o Ollama no ar antes da primeira entrada, como a etapa 3 e o modo automatico (etapas/auto.sh:16). Sem ele, a
-            # rodada segue: os modelos online e o Opus ainda servem. O sair() para o ollama serve que este script ligou
-            precisa_ollama || aviso "Sigo sem o modelo local: os modelos online e o Opus ainda servem."
+            # rodada segue: os modelos online ainda servem. O sair() para o ollama serve que este script ligou
+            precisa_ollama || aviso "Sigo sem o modelo local: os modelos online ainda servem."
             # Fernando, 2026-11-19: todas as categorias com 3 workers (melhorias-paralelo.sh). Antes (2026-11-14) so as Script,
             # e iOS, MacOS e SW2 uma por vez. Os numeros escolhidos seguem no melhorias-todas.sh
             local m_cada=() k m_log=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}/wN/melhorias-todas.log
@@ -337,71 +336,10 @@ plataforma() {
             fi
             pausa; continue
         fi
-        # Fernando, 2026-11-05: as ideias e os testes futuros, uma teoria por arquivo em teorias/ (teorias.py)
-        if [ "$onde" = 7 ]; then
-            local nomes=() titulos=() n t teo alvo
-            while IFS=$'\t' read -r n t; do [ -n "$n" ] || continue; nomes+=("$n"); titulos+=("$t"); done <<< "$(python3 -I "$HERE/teorias.py" lista)"
-            if [ ${#nomes[@]} -eq 0 ]; then aviso "Nenhuma ideia valida em $HERE/teorias/ (veja teorias/README.md)."; pausa; continue; fi
-            # Fernando, 2026-11-06: as ideias do Switch 2 (teorias/sw2-*.txt) em fila, para deixar rodando sozinho
-            local sw2s=() k
-            for k in "${nomes[@]}"; do case $k in sw2-*) sw2s+=("$k") ;; esac; done
-            # 99 = voltar (2026-11-13): os passos de passos(), cada um volta para o anterior. fila = as sw2-* em fila
-            local fila=""
-            teo_ideia() {
-                while true; do
-                    menu "Qual ideia ou teste?" "Todas as do Switch 2 em fila (${#sw2s[@]} ideias sw2-*, uma depois da outra)" \
-                        "${titulos[@]}" "Voltar"
-                    [ "$ESCOLHA" -le $(( ${#nomes[@]} + 1 )) ] || return 1
-                    fila=""
-                    if [ "$ESCOLHA" = 1 ]; then
-                        [ ${#sw2s[@]} -gt 0 ] && { fila=1; titulo_mais "Switch 2"; return 0; }
-                        aviso "Nenhuma ideia sw2-* valida."; continue
-                    fi
-                    teo=${nomes[$((ESCOLHA - 2))]}
-                    titulo_mais "$teo"
-                    eval "$(python3 -I "$HERE/teorias.py" le "$teo")"
-                    return 0
-                done
-            }
-            teo_onde() {
-                [ -n "$fila" ] && { alvo=sw2; return 2; }
-                # o tipo app compara os jeitos de rodar o jogo no iPhone (2026-11-06): so iPhone, e a passada escolhe a
-                # senha e o JIT de cada variante
-                [ "$TEO_TIPO" = app ] && { alvo=ios; return 2; }
-                # sem o Switch 2 no menu (2026-11-16): com um jogo de Switch 2, o testar-teorias.sh usa a base wt-switch2
-                menu "Onde testar?" "iPhone" "macOS" "Voltar"
-                case $ESCOLHA in 1) alvo=ios ;; 2) alvo=macos ;; *) return 1 ;; esac
-            }
-            teo_jogo() {
-                # a fila sw2-* pede um jogo de Switch 2
-                case $alvo in sw2) titulo_mais "Switch 2"; escolhe_jogo_sw2; return ;; ios) titulo_mais iOS ;; *) titulo_mais MacOS ;; esac
-                escolhe_jogo
-            }
-            teo_senha() { SEM_SENHA="" SEM_JIT=""; [ "$alvo" = ios ] && [ "$TEO_TIPO" != app ] || return 2; escolhe_senha; }
-            passos teo_ideia teo_onde teo_jogo teo_senha || continue
-            if [ -n "$fila" ]; then
-                info "Fila: ${sw2s[*]}. Cada uma leva de 15 a 60 min (as com patch: compilam um runtime por variante)."
-                local feitas=0 falhas=0
-                parar_vigia corrida="no fim da corrida" ideia="no fim da ideia"
-                for k in "${sw2s[@]}"; do
-                    parar_pedido && { info "Ctrl+Esc: a fila para antes da ideia $k."; break; }
-                    info "== ideia $((feitas + falhas + 1)) de ${#sw2s[@]}: $k"
-                    if bash "$HERE/testar-teorias.sh" macos "$JOGO" "$k"; then feitas=$((feitas + 1)); else falhas=$((falhas + 1)); fi
-                done
-                parar_solta
-                info "Fila do Switch 2: $feitas com relatorio, $falhas sem relatorio. Os relatorios: $HERE/teorias/resultados/<ideia>/"
-                pausa; continue
-            fi
-            local s=60; [ "$TEO_DESEMPENHO" = 1 ] && s=90; [ -n "${TEO_SEGUNDOS:-}" ] && s=$TEO_SEGUNDOS
-            info "Estimativa: ${#TEO_VARIANTES[@]} variantes x $TEO_CORRIDAS corridas de $s s = $(( ${#TEO_VARIANTES[@]} * TEO_CORRIDAS * (s + 60) / 60 )) min com a espera de cada corrida$([ "$TEO_TIPO" = recompile ] && printf ', mais de 4 a 60 min por recompile (o tempo depende do tamanho do jogo)')$([ "$TEO_TIPO" = runtime ] && printf ', mais de 2 a 20 min por build quando uma variante tem patch:')$([ "$alvo" = ios ] && [ "$TEO_TIPO" = recompile ] && printf ', mais uns 2 min para por o codigo de cada corrida no iPhone')."
-            SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} bash "$HERE/testar-teorias.sh" "$alvo" "$JOGO" "$teo"
-            pausa; continue
-        fi
         case $onde in
-        1) return ;;
-        2) script=testar-iphone.sh ;;
-        3) script=testar-simulador.sh ;;
-        4) script=testar-macos.sh ;;
+        1) script=testar-iphone.sh ;;
+        2) script=testar-simulador.sh ;;
+        3) script=testar-macos.sh ;;
         *) sair ;;
         esac
         if [ ! -x "$HERE/$script" ]; then aviso "Falta o $script."; pausa; continue; fi
@@ -420,31 +358,6 @@ if [ -n "$orfaos" ]; then
         for p in $orfaos; do mata_filhos "$p"; kill "$p" 2>/dev/null; done
     fi
 fi
+# Fernando, 2026-11-21: sem o menu das etapas uma por uma. O plataforma() so sai pelo Sair
 plataforma
-while true; do
-    parar_solta   # uma passada da opcao 0 que voltou cedo (um return antes do fim) deixa o leitor do Ctrl+Esc
-    estado
-    MENU_MIN=0 menu "Qual etapa? (0 = tudo automatico)" \
-        "$(marca jogo.log 'Pegar o log')" \
-        "$(marca scan.json 'Resumo do log (--scan-log)')" \
-        "$(marca analysis.json 'Analista: as regras classificam o erro')" \
-        "$(marca plano.json 'Planejador: onde mexer no codigo e o plano')" \
-        "$(marca investigacao.json 'Investigador: o que o codigo do jogo confere')" \
-        "$(marca valores.txt "Medir: os valores que faltam, no $(alvo_nome)")" \
-        "$(marca patch.diff 'Gerador: propor um patch')" \
-        "$(marca teste.txt 'Testador: compilar e rodar o ctest')" \
-        "$(marca .instalado "$([ "$TARGET" = ios ] && echo 'Instalar no iPhone o build do teste (o jogo nao abre)' || echo "Instalar: nada a fazer no $(alvo_nome)")")" \
-        "$(marca jogo.txt 'Rodar o jogo com o build do teste (o script ou voce)')" \
-        "Avaliar os modelos do analista" \
-        "Trocar de rodada" \
-        "Voltar"
-    case $ESCOLHA in
-    0) SEM_SENHA="" SEM_JIT=""
-       if [ "$TARGET" = ios ]; then passos escolhe_loop escolhe_senha || continue; else escolhe_loop || continue; fi
-       SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_MODO=$MODO SNX_MINUTOS=$MINUTOS SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} etapa_auto ;; 1) etapa_log ;; 2) etapa_scan ;; 3) etapa_analista ;; 4) etapa_plano ;; 5) etapa_investigar ;; 6) etapa_medir ;;
-    7) etapa_patch ;; 8) etapa_teste ;; 9) etapa_instalar_teste; pausa ;; 10) etapa_jogar_teste ;; 11) etapa_avaliar ;;
-    # 99 = voltar (2026-11-13): para o menu "Onde testar?". O "Sair" dele sai do script
-    12) trocar_rodada ;; *) plataforma ;;
-    esac
-done
 }

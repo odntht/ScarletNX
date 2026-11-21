@@ -29,6 +29,9 @@ OUT=$(mktemp -d)
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
 export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)
 export SNX_LLM_LOCAL_TRAVA="$OUT/llm-local.lock"   # a fake local call of a case does not wait for a real one (oc.um_local)
+# Fernando, 2026-11-21: um caso sem o claude falso no PATH nunca chama o Claude Code de verdade
+mkdir -p "$OUT/sem-claude" && printf '#!/bin/sh\necho "claude bloqueado no teste" >&2\nexit 97\n' > "$OUT/sem-claude/claude" &&
+    chmod +x "$OUT/sem-claude/claude" && export PATH="$OUT/sem-claude:$PATH"
 trap 'rm -rf "$OUT"' EXIT
 # as funcoes de snx-etapas.sh que o teste usa, e um rel que nao escreve nada
 eval "$(awk '/^(t_falha|secs_do_teste|memoria_nos_fatos|probes_sempre|probes_hash|probe_patch|uma_run)\(\) *\{/,/^}/' "$HERE/snx-etapas.sh" "$HERE"/lib/*.sh "$HERE"/etapas/*.sh)"
@@ -133,7 +136,7 @@ print("%s: %s" % (a["category"], a["evidence"][0]))
 '
     done
     printf '{"category": "UNCLASSIFIED", "evidence": ["nn::x abort at 0x10"]}\n' > "$b1/uc/rodadas/r1/analysis.json"
-    SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$b1/uc/rodadas/r1" "$b1/uc/MELHORIAS.md" "$b1/uc/rodadas" |
+    SNX_MELHORIAS_VEZES=1 SNX_MELHORIAS_TETO=0 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$b1/uc/rodadas/r1" "$b1/uc/MELHORIAS.md" "$b1/uc/rodadas" |
         sed -E 's/^M[0-9]+ /MNNN /'
     grep -c 'arquivo: classify.py' "$b1/uc/MELHORIAS.md"
     echo "chamadas de modelo: $(cat "$b1/chamou" "$b1/ch" 2> /dev/null | wc -l | tr -d ' ')"
@@ -393,12 +396,30 @@ if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     r=$(ls -1d "$OUT/rm/rodadas-exemplo"/*/ | tail -1)
     {   for vez in 1 2; do
             echo "== vez $vez"
-            SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "${r%/}" "$OUT/rm/MELHORIAS.md" "$OUT/rm/rodadas-exemplo"
+            SNX_MELHORIAS_VEZES=1 SNX_MELHORIAS_TETO=0 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "${r%/}" "$OUT/rm/MELHORIAS.md" "$OUT/rm/rodadas-exemplo"
             echo "saida: $?"
         done
         echo "== MELHORIAS.md"; sed -E 's/^  - data: [0-9-]+$/  - data: DATA/' "$OUT/rm/MELHORIAS.md"
     } 2>&1 | sed "s#$OUT/rm/#RM/#g" > "$OUT/melhorias.txt"
     compara melhorias "$OUT/melhorias.txt" "$T/melhorias.esperado.txt" || falhas=$((falhas + 1))
+fi
+# Fernando, 2026-11-21: uma candidata so vira entrada na segunda rodada que a ve, e a noite tem no maximo TETO entradas
+if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
+    casos=$((casos + 1))
+    rm -rf "$OUT/rv"; cp -R "$T/rodada-melhorias" "$OUT/rv"
+    r=$(ls -1d "$OUT/rv/rodadas-exemplo"/*/ | tail -1); r=${r%/}
+    {   echo "== rodada 1"
+        SNX_MELHORIAS_TETO=2 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$r" "$OUT/rv/MELHORIAS.md" "$OUT/rv/rodadas-exemplo"
+        echo "== a mesma rodada de novo"
+        SNX_MELHORIAS_TETO=2 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$r" "$OUT/rv/MELHORIAS.md" "$OUT/rv/rodadas-exemplo"
+        cp -R "$r" "$OUT/rv/rodadas-exemplo/2026-01-01_130000"
+        echo "== rodada 2"
+        SNX_MELHORIAS_TETO=2 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$OUT/rv/rodadas-exemplo/2026-01-01_130000" "$OUT/rv/MELHORIAS.md" "$OUT/rv/rodadas-exemplo"
+        echo "== rodada 2 de novo, sem vaga"
+        SNX_MELHORIAS_TETO=2 SNX_MELHORIAS_MODELO=nenhum python3 -I "$HERE/melhorias.py" "$OUT/rv/rodadas-exemplo/2026-01-01_130000" "$OUT/rv/MELHORIAS.md" "$OUT/rv/rodadas-exemplo"
+        echo "entradas: $(grep -c '^- \*\*M' "$OUT/rv/MELHORIAS.md")"
+    } > "$OUT/rv.txt" 2>&1
+    compara melhorias-vezes "$OUT/rv.txt" "$T/melhorias-vezes.esperado.txt" || falhas=$((falhas + 1))
 fi
 # os lugares do plano numa morte por memoria (alvos.txt): as funcoes das linhas de probe vem primeiro, sem modelo
 if [ -d "$T/rodada-plano-alvos" ] && [ -d "$HOME/snx-lab/wt-main/src" ]; then

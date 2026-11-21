@@ -5,6 +5,8 @@
 #   --after PID   espera o processo PID (por exemplo um testar-macos.sh que ja roda) antes de comecar
 # Um lock (testes/.lock-ios) deixa so uma passada do iPhone por vez. A do Mac tem o testes/.lock e as pastas dela (2026-10-30).
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts

@@ -7,6 +7,8 @@
 # O caffeinate deixa o Mac acordado. Cada passada fica em testes/<data>-sim/. Nada entra no git, fora o commit local
 # de um patch aceito (commit_patch.py).
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts

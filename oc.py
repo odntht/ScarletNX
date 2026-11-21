@@ -273,14 +273,14 @@ def _fim_da_marca(alvo, err, agora):
     return agora + RECARGA[prov] if prov in RECARGA else None
 
 
-def _esgota(model, err, so_modelo=False):
+def _esgota(model, err, so_modelo=False, motivo=None):
     """Skip the provider of model until _fim_da_marca. so_modelo: skip only that model, until tomorrow (it is gone from
-    the provider)."""
+    the provider, or it gave TIMEOUTS_DIA timeouts today). motivo: the word of the message."""
     alvo = model if so_modelo else model.split("/", 1)[0]
     agora = time.time()
     fim = None if so_modelo else _fim_da_marca(alvo, err, agora)
     quando = "ate %s" % time.strftime("%d/%m %H:%M", time.localtime(fim)) if fim else "ate amanha"
-    print("# %s: %s, pulado %s (%s)" % (alvo, "sumiu" if so_modelo else "sem cota", quando, err[-120:]),
+    print("# %s: %s, pulado %s (%s)" % (alvo, motivo or ("sumiu" if so_modelo else "sem cota"), quando, err[-120:]),
           file=sys.stderr)
     with open(ESGOTADOS, "a", encoding="utf-8") as f:
         f.write("%s\t%s\t%d%s\n" % (time.strftime("%Y-%m-%d"), alvo, agora, "\t%d" % fim if fim else ""))
@@ -304,6 +304,24 @@ CHAMADAS = os.environ.get("SNX_OC_CHAMADAS") or os.path.join(os.path.dirname(os.
 # as the file of a feature step
 def etapa():
     return os.environ.get("SNX_ETAPA") or os.path.basename(sys.argv[0] if sys.argv and sys.argv[0] else "").replace(".py", "") or "?"
+
+
+# the circuit breaker (Fernando, 2026-11-21): a model with TIMEOUTS_DIA timeouts today is skipped until tomorrow. On
+# 2026-11-21 the record had 2966 timeouts in 14281 calls, and each timeout costs the whole timeout of the step
+TIMEOUTS_DIA = int(os.environ.get("SNX_OC_TIMEOUTS_DIA") or 3)
+
+
+def timeouts_hoje(model):
+    """The timeout lines of model in CHAMADAS with the date of today."""
+    hoje, n = time.strftime("%Y-%m-%d"), 0
+    try:
+        for line in open(CHAMADAS, encoding="utf-8"):
+            c = line.split("\t")
+            if len(c) >= 5 and c[0] == hoje and c[2] == model and c[4].strip() == "timeout":
+                n += 1
+    except OSError:
+        pass
+    return n
 
 
 def registra(model, t0, res):
@@ -475,6 +493,8 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
             registra(model, t0, "timeout")
+            if timeouts_hoje(model) >= TIMEOUTS_DIA:
+                _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
             continue
         text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
         if r.returncode or not text:
@@ -515,7 +535,8 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
 CLAUDE = ["claude-sonnet-5-5", "claude-opus-5-5"]
 # Claude off (Fernando, 2026-11-17): only the opencode models and the local models answer. ask_claude() answers
 # nothing, and the steps that started with Claude (the feature design and its reviewers) go to em_cascata().
-# SNX_CLAUDE=1 turns Claude on again
+# SNX_CLAUDE=1 turns Claude on again. Since 2026-11-21 the entry scripts unset it: only a session sets it, when
+# Fernando asks for it in the chat
 SEM_CLAUDE = os.environ.get("SNX_CLAUDE") != "1"
 
 
@@ -1011,6 +1032,21 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
     assert _esgotados() == {"groq", "kilo-free"}, _esgotados()
+    # the circuit breaker (2026-11-21): the third timeout of today marks only that model, until tomorrow
+    _ch0, _esg0 = open(CHAMADAS).read(), open(ESGOTADOS).read()
+    with open(CHAMADAS, "a") as f:
+        f.write("".join("%s\t10:00:00\tlento/m\t600\ttimeout\tplan\n" % hoje for _ in range(2)))
+        f.write("%s\t10:00:00\tlento/m\t600\ttimeout\tplan\n" % velho)
+    assert timeouts_hoje("lento/m") == 2 and not _pulado("lento/m")
+    _run0 = _run
+
+    def _run(cmd, timeout, input=None, cwd=None, env=None):
+        raise subprocess.TimeoutExpired(cmd, timeout)
+    assert ask("p", ["lento/m"], timeout=1) == (None, None)
+    assert timeouts_hoje("lento/m") == 3 and _pulado("lento/m") and not _pulado("lento/outro")
+    _run = _run0
+    open(CHAMADAS, "w").write(_ch0)
+    open(ESGOTADOS, "w").write(_esg0)
     assert cota_do_dia("Error: 预扣费额度失败, 用户剩余额度: ¥0.000042")
     with open(ESGOTADOS, "a") as f:
         f.write("%s\tapinex\t%d\n" % (hoje, time.time() - 60))

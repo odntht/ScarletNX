@@ -98,18 +98,6 @@ escolhe_jogo() {
     info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
     titulo_mais "$(jogo_curto "$JOGO" "${nomes[$((ESCOLHA - 1))]}")"
 }
-# escolhe_jogo_sw2 -> JOGO: um menu so com os jogos de Switch 2 ja extraidos em $SW2_DATA/cache/work/04* (common.sh).
-# A fila das ideias sw2-* e a categoria SW2 das issues pedem um jogo de Switch 2
-escolhe_jogo_sw2() {
-    local nomes=() ids=() id
-    for id in $(sw2_ids); do nomes+=("$(sw2_nome "$id")"); ids+=("$id"); done
-    [ ${#ids[@]} -gt 0 ] || { erro "Nenhum jogo de Switch 2 extraido em $SW2_DATA/cache/work/04*."; return 1; }
-    menu "Qual jogo de Switch 2?" "${nomes[@]}" "Voltar"
-    [ "$ESCOLHA" -le ${#ids[@]} ] || return 1
-    JOGO=${ids[$((ESCOLHA - 1))]}
-    info "${nomes[$((ESCOLHA - 1))]}: $JOGO"
-    titulo_mais "$(jogo_curto "$JOGO" "${nomes[$((ESCOLHA - 1))]}")"
-}
 pergunta_jogo() {
     # sem o modo automatico, a lista da pasta dos NSPs
     if [ -z "$AUTO" ]; then escolhe_jogo; return; fi

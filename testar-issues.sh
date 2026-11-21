@@ -8,6 +8,8 @@
 # Cada issue: issues/runs/<data>-issue<N>/ (RELATORIO.md e rascunho-pr.md, em ingles). A passada:
 # testes/<data>-issues/RELATORIO.md. Um ACEITO vira um commit local em issue-<N>-<data> (issue_commit.sh). Nada vai ao GitHub.
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 . "$HERE/lib/trava.sh"

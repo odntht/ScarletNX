@@ -6,6 +6,8 @@
 # jogo com o PR contra a main. Cada PR fica em prs/<TARGET>/<data>-pr<N>-<jogo>/ (RELATORIO.md e comentario.md, o
 # rascunho em ingles). A passada fica em testes/<data>-prs-<TARGET>/RELATORIO.md. Nada vai ao GitHub.
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HOME/snx-lab/iphone/common.sh"
 [ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }

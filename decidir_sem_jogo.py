@@ -6,6 +6,7 @@
 # --tipo fps|imagem (plan explora-60fps, 2026-11-13): SNX_FPS_RODADAS rounds of the fps goal, or 3 rounds of the image
 # goal, with no accepted patch. The entry gives the findings: the drops of the base (fps-quedas-resumo.txt) or the scene
 # that differs from the reference video (the failure of scan.json).
+# --tipo igual (2026-11-21): SNX_SEM_IGUAL rounds of one failure, each with a patch in the game and the verdict IGUAL.
 # --teste: a self-test in a temporary folder.
 import glob, json, os, re, sys, tempfile
 
@@ -43,6 +44,8 @@ def entry(runs, tipo=""):
             if re.match(r"(SEM_CORRECAO|NONE)\b", t) and t[:200] not in asks:
                 asks.append(t[:200])
     names = ", ".join(os.path.basename(r.rstrip("/")) for r in runs)
+    if tipo == "igual":
+        return entry_igual(runs, sig, names, places)
     return ("aberta: decidir: %d rodadas seguidas da mesma falha sem patch testado no jogo (%s). A passada deste jogo "
             "acabou (M497)" % (len(runs), sig),
             ["  - data: %s" % os.path.basename(last)[:10],
@@ -54,6 +57,32 @@ def entry(runs, tipo=""):
              "comparador, e se a passada deste jogo volta",
              "  - origem: regra M497",
              "  - chave: sem-jogo:%s" % sig[:80],
+             "  - categoria: Script"])
+
+
+def entry_igual(runs, sig, names, places):
+    """Fernando, 2026-11-21: SNX_SEM_IGUAL rounds in a row of one failure, each with a patch in the game and the verdict
+    IGUAL. The ladder only spent more rounds there: 83 of 116 verdicts of November were IGUAL. The entry parks the
+    failure for a session, with the files of the patches that the game refuted."""
+    tried = []
+    for r in runs:
+        try:
+            for l in open(os.path.join(r, "patch.diff"), errors="replace"):
+                if l.startswith("+++ b/") and l[6:].strip() not in tried:
+                    tried.append(l[6:].strip())
+        except OSError:
+            pass
+    return ("aberta: decidir: %d rodadas seguidas da mesma falha com patch no jogo e veredito IGUAL (%s). A passada "
+            "deste jogo acabou" % (len(runs), sig),
+            ["  - data: %s" % os.path.basename(runs[-1])[:10],
+             "  - rodada: %s" % names,
+             "  - arquivo: nenhum (decisao do Fernando)",
+             "  - evidencia: os relatorio.md e jogo.txt dessas rodadas. Lugares dos planos: %s" % (", ".join(places[:8]) or "nenhum"),
+             "  - patches refutados pelo jogo: %s" % (", ".join(tried[:8]) or "nenhum patch.diff"),
+             "  - mudanca: decidir numa sessao (sdk-scout, crash-triage) qual mecanismo os patches nao tocaram, e se a "
+             "passada deste jogo volta",
+             "  - origem: regra sem-igual",
+             "  - chave: igual:%s" % sig[:80],
              "  - categoria: Script"])
 
 
@@ -121,6 +150,14 @@ def self_test():
     t = open(md).read()
     ok = ok and fps == "M012" and img == "M013" and fps2 is None and "median of 7 drops | at 71 s" in t \
         and "chave: imagem:title-id-B" in t and "12 capturas" in t
+    # IGUAL with a patch in the game (2026-11-21): the files of the patches go into the entry, once
+    for r in runs[:3]:
+        json.dump({"signature": "guest crash at 0x10"}, open(os.path.join(r, "scan.json"), "w"))
+        open(os.path.join(r, "patch.diff"), "w").write("--- a/src/b.c\n+++ b/src/b.c\n@@ -1 +1 @@\n-x\n+y\n")
+    ig, ig2 = write(md, runs[:3], "igual"), write(md, runs[:3], "igual")
+    t = open(md).read()
+    ok = ok and ig == "M014" and ig2 is None and "veredito IGUAL (guest crash at 0x10)" in t \
+        and "patches refutados pelo jogo: src/b.c\n" in t and "chave: igual:guest crash at 0x10" in t
     print("decidir_sem_jogo self-test: %s" % ("ok" if ok else "FALHOU"))
     sys.exit(0 if ok else 1)
 

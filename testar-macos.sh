@@ -4,6 +4,8 @@
 # O caffeinate deixa o Mac acordado enquanto o script roda. No fim, RELATORIO.md junta o relatorio de cada
 # jogo. Cada passada fica em testes/<data>/. Nada entra no git.
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts

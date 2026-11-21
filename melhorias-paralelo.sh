@@ -18,6 +18,8 @@
 # --so-prepara: so faz as worktrees, sem os workers (testa-pipeline.sh). SNX_MELHORIA_WT: outra pasta de worktrees.
 # Ctrl+C para todos os workers agora, e o patch de cada um e desfeito. Ctrl+Esc: cada worker para no fim da sua entrada.
 set -uo pipefail
+# Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
+unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
 n=3 so_prepara="" cada=() cat=() inicio=$(date +%s)
