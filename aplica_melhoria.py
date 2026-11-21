@@ -757,10 +757,10 @@ def dupla_revisao(q, first_ok):
     import oc
     pasta = oc.copia_leitura(HERE)
     try:
-        provs = [QUEM[0].split("/", 1)[0]]
+        usados = [QUEM[0]]
         for k in (1, 2):
             oc._ONLINE_FALHOU = False   # each reviewer asks the whole list again
-            fora = {m for m in oc.FREE if m.split("/", 1)[0] in provs}
+            fora = fora_revisao(oc.FREE, usados)
             text, who = oc.online_primeiro("revisor %d do juiz" % k, "", q, check=first_ok, skip=fora, pasta=pasta)
             if not text:
                 return "revisao: sem resposta do revisor %d do juiz" % k
@@ -768,10 +768,27 @@ def dupla_revisao(q, first_ok):
             print("# aplica_melhoria: revisor %d do juiz, %s: %s" % (k, who, first[:120]), file=sys.stderr)
             if not first.upper().startswith("OK"):
                 return "revisao (%s): %s" % (who, " ".join(text.split())[:300])
-            provs.append(who.split("/", 1)[0])
+            usados.append(who)
         return None
     finally:
         shutil.rmtree(pasta, ignore_errors=True)
+
+
+def familia(m):
+    """The model family of a model id: "opencode-go/glm-5.3-flash" -> "glm"."""
+    return re.match(r"[a-z]*", m.split("/")[-1].lower()).group()
+
+
+def fora_revisao(models, usados):
+    """The models that cannot review: the provider of each used model, but OpenCode Go only for the same family
+    (Fernando, 2026-11-21: a glm-5.3 patch can get a deepseek or kimi review of Go, never a glm one)."""
+    provs = {u.split("/", 1)[0] for u in usados} - {"opencode-go"}
+    fams = {familia(u) for u in usados if u.startswith("opencode-go/")}
+    return {m for m in models if m.split("/", 1)[0] in provs or (m.startswith("opencode-go/") and familia(m) in fams)}
+
+
+assert fora_revisao(["opencode-go/glm-5.3-flash", "opencode-go/kimi-k3.1-pro", "cohere/c", "agnes/a"],
+                    ["opencode-go/glm-5.3", "cohere/x"]) == {"opencode-go/glm-5.3-flash", "cohere/c"}
 
 
 def revisor_do_juiz(who):
