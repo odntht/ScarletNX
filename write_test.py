@@ -106,7 +106,7 @@ def _ask(user_msg):
         _c = model[len("claude/"):]
         t, _ = oc.ask_claude(SYSTEM + "\n\n" + user_msg, [_c] + [m for m in oc.CLAUDE if m != _c])
         return t
-    if model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    if model.startswith(("opencode/", "opencode-go/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         import oc
         t, _ = oc.ask(SYSTEM + "\n\n" + user_msg, [model] + [m for m in oc.FREE if m != model],
                       timeout=oc.TESTADOR_ONLINE_TIMEOUT)

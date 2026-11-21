@@ -393,7 +393,7 @@ open(os.path.join(run, "prompt-gerador.txt"), "w", encoding="utf-8").write(_info
 
 if os.environ.get("SNX_GEN_RESPOSTA"):   # the self-test: an answer from a file, no model
     text = open(os.environ["SNX_GEN_RESPOSTA"], encoding="utf-8").read()
-elif model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
+elif model.startswith(("opencode/", "opencode-go/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/", "claude/")):
     # Fernando, 2026-10-30: the round after a failed round of the local models asks a free opencode model for the
     # patch. What leaves the machine, as in review_patch.py: the goal, the facts, the plan, the patches tried, the
     # measured values and the runtime source (a public repository). Only SNX_FILTRA_JOGO=1 removes the game log lines
@@ -511,7 +511,7 @@ def _call_again(extra, messages=None):
         t, _ = oc.ask_claude(SYSTEM + "\n\n" + oc_user + extra, [_c] + [m for m in oc.CLAUDE if m != _c])
         return t or ""
     # model in oc.FREE: an online model that answered first (groq/, tokenharbor/...) asks again online, not the local one
-    if model in oc.FREE or model.startswith(("opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    if model in oc.FREE or model.startswith(("opencode/", "opencode-go/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         t, _ = oc.ask(SYSTEM + "\n\n" + oc_user + extra, [model] + [m for m in oc.FREE if m != model], timeout=oc.orcamento_gerador())
         return t or ""
     b = dict(body)

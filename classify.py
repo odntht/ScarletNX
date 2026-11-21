@@ -300,7 +300,7 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}]}
     t = time.time()
-    if model.startswith(("claude/", "opencode/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
+    if model.startswith(("claude/", "opencode/", "opencode-go/", "openrouter/", "apinex/", "moonmath-zro/", "kilo-free/", "ovh-free/", "google/")):
         # Claude Code (Fernando, 2026-10-30): no schema, so the keys of the schema go in the prompt
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import oc

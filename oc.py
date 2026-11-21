@@ -118,8 +118,15 @@ AGNES_AION = ["agnes/agnes-3.0-flash", "agnes/agnes-2.5-flash", "aionlabs/aion-l
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
+# 2026-11-21: OpenCode Go (US$ 10 a month, Fernando subscribed that day). Monthly allowance for each model, with 20% in
+# 5 h and 50% in a week: GLM-5.3 $500, DeepSeek V4.1 Flash $100, Kimi K3.1 Pro $15 (about 147 requests in 5 h). All 9
+# answered "ok" through opencode (agent sem-tools). The DeepSeek models need the region Global in the console. Retention
+# is 0 days for GLM, Kimi and DeepSeek. ordena() keeps these before all the free models (Fernando: Go first, then free)
+GO = ["opencode-go/glm-5.3", "opencode-go/deepseek-v4.1-flash", "opencode-go/deepseek-v4-pro", "opencode-go/qwen4-max",
+      "opencode-go/kimi-k3.1-pro", "opencode-go/minimax-m3", "opencode-go/gemini-4-argon",
+      "opencode-go/claude-haiku-5-5", "opencode-go/glm-5.3-flash"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX
+FREE = GO + APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
@@ -347,7 +354,8 @@ def ordena(models, dias=7, minimo=5, passo=None):
         if n.get(m, 0) < minimo:
             return PRIOR_APINEX if m.startswith("apinex/") else PRIOR
         return (bom.get(m, 0) + 1) / (n[m] + 2)
-    return sorted(models, key=lambda m: -taxa(m))   # sorted is stable: equal rates keep their order
+    # the paid Go models first, by their rate, then the free ones (Fernando, 2026-11-21). sorted is stable
+    return sorted(models, key=lambda m: (not m.startswith("opencode-go/"), -taxa(m)))
 
 
 # the rate of a model with less than minimo calls (ordena). 2026-11-10: the 4 best models had 0.72 to 0.86, and most
@@ -990,6 +998,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
         f.write("".join("%s\t10:00:00\tx/1\t300\ttimeout\taplica\n" % hoje for _ in range(6)))
         f.write("".join("%s\t10:00:00\ty/2\t3\tok\t%s\n" % (hoje, p) for _ in range(6) for p in ("plan", "aplica")))
     assert ordena(["x/1", "y/2"], passo="aplica") == ["y/2", "x/1"]
+    assert ordena(["e/5", "opencode-go/b", "apinex/x", "opencode-go/a"])[:2] == ["opencode-go/b", "opencode-go/a"]
     assert ordena(["x/1", "y/2"], passo="plan") == ["x/1", "y/2"]
     assert ordena(["x/1", "y/2"], passo="outro") == ["y/2", "x/1"]   # all steps: x/1 21/28, y/2 13/14
     os.environ["SNX_ORDEM_GLOBAL"] = "1"

@@ -16,7 +16,8 @@ MODELOS=(hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K
     apinex/free/kimi-k3 apinex/free/qwen-3.8-max apinex/free/gpt-6-luna apinex/free/glm-5.3 apinex/free/deepseek-v4.1-flash
     apinex/free/minimax-m3.1-flash moonmath-zro/deepseek-v4.1-flash
     kilo-free/kilo-auto/free ovh-free/Qwen3.5-397B-A17B ovh-free/gpt-oss-120b google/gemini-3.5-flash
-    kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free)
+    kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free
+    opencode-go/glm-5.3 opencode-go/deepseek-v4.1-flash opencode-go/kimi-k3.1-pro)
 MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (local)" "qwen3.6 35B MoE (local)"
     "qwen3.8 27B (local)" "gpt-oss 20B (local)" "qwen3-coder 30B (local)"
     "opencode glm-5.3-flash (gratis, fora da maquina)" "opencode deepseek-v4.1-flash (gratis, fora da maquina)"
@@ -29,7 +30,9 @@ MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (
     "moonmath-zro deepseek-v4.1-flash (gratis, fora da maquina)"
     "kilo auto, o roteador escolhe (gratis, fora da maquina)" "OVH Qwen3.5-397B (gratis, fora da maquina)"
     "OVH gpt-oss-120b (gratis, fora da maquina)" "Google gemini-3.5-flash (gratis, fora da maquina)"
-    "kilo nemotron-3-ultra-550b (gratis, fora da maquina)")
+    "kilo nemotron-3-ultra-550b (gratis, fora da maquina)"
+    "OpenCode Go glm-5.3 (pago, fora da maquina)" "OpenCode Go deepseek-v4.1-flash (pago, fora da maquina)"
+    "OpenCode Go kimi-k3.1-pro (pago, fora da maquina)")
 # escolhe_modelo TITULO PADRAO [PRIMEIRA]: MODELO recebe o modelo escolhido. PADRAO e o numero na lista MODELOS.
 # PRIMEIRA e uma opcao a mais no topo (o analista: os 3 leves). Com ela escolhida, MODELO fica vazio
 escolhe_modelo() {
@@ -48,7 +51,7 @@ escolhe_modelo() {
     [ "$ESCOLHA" -le "$base" ] && return 0
     MODELO=${MODELOS[$((ESCOLHA - base - 1))]}
 }
-remoto() { case $1 in claude/* | opencode/* | openrouter/* | apinex/* | moonmath-zro/* | kilo-free/* | ovh-free/* | google/*) return 0 ;; esac; return 1; }
+remoto() { case $1 in claude/* | opencode/* | opencode-go/* | openrouter/* | apinex/* | moonmath-zro/* | kilo-free/* | ovh-free/* | google/*) return 0 ;; esac; return 1; }
 etapa_analista() {
     titulo "Etapa 3: analista (as regras do classify.py)"
     tem scan.json || { aviso "Faca a etapa 2 antes."; pausa; return; }
