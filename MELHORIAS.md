@@ -4317,3 +4317,30 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 2
+- **M1263**, aberta: aplica_melhoria.py perde o patch com "erro: embedded null byte"
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
+  - arquivo: aplica_melhoria.py
+  - evidencia: 4 vezes "aplica_melhoria: erro: embedded null byte", logo depois de "o patch veio de kilo-free/kilo-auto/free": logcls-wt/w1/testes/melhorias/2026-11-21_015630-M1194.log:14, w1/2026-11-21_032741-M1241.log, w2/2026-11-21_045805-M1194.log, w3/2026-11-21_025011-M1217.log. O w1/melhorias-resposta.txt das 03:34 (a resposta da tentativa que falhou as 03:38) nao tem byte NUL, entao o NUL possivelmente vem de outro texto: um caminho tirado da resposta, a saida de um comando ou um arquivo lido
+  - mudanca: o except do fim (aplica_melhoria.py:1354) imprime so str(ex), e o traceback some. Imprimir o arquivo e a linha do erro (traceback.extract_tb, a ultima linha) no log das etapas. Achar o open, os.path ou subprocess que recebe o NUL e tirar o NUL antes (ou tratar o caso como falha da entrada, nao do sistema). Um caso novo no testa-pipeline.sh com uma resposta que tem um NUL
+  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+- **M1264**, aberta: a passada repete as mesmas entradas puladas por falta de modelo
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
+  - arquivo: etapas/melhorias.sh, aplica_melhoria.py
+  - evidencia: em 9 h, 0 entradas aplicadas e 17 "fica para outra passada" (o Claude esta sem cota). A M1194 comecou 6 vezes, a M1241 e a M1217 5 vezes cada, a M1242 e a M1244 3 vezes. So 9 entradas rodaram das 332 escolhidas. Cada tentativa levou de 20 a 75 min
+  - mudanca: guardar na passada as entradas puladas por "fica para outra passada" (falha do sistema, nao da entrada) e nao dar a mesma entrada de novo na mesma passada. O worker passa para a proxima da ordem do aplica_melhoria.py. Confirmar onde fica o laco que escolhe a proxima entrada antes de mudar (o arquivo pode ser outro)
+  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+- **M1265**, aberta: parar a passada quando nenhum modelo tem cota
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
+  - arquivo: oc.py, aplica_melhoria.py
+  - evidencia: logcls-wt/w1/testes/melhorias/2026-11-21_044625-M1241.log: uns 45 modelos online falharam (limite diario em regolo, coarena, llmtr e cohere, "no answer in 120 s" no resto, groq recusa 25 mil tokens com limite de 8 mil por minuto). O local qwen3.8:27b deu "the answer has no block", e o Claude esta desligado. A regra "para em 10 seguidas com falha do sistema" nao parou a passada em 9 h
+  - mudanca: em oc.py, guardar por provedor o erro de limite diario ("Daily token limit", "free allowance", "usd_per_day", "rate limits ... Production key") com a hora, e pular o provedor ate o dia seguinte nas outras chamadas da passada (tambem nos outros workers). Contar "fica para outra passada" como falha do sistema na regra das 10 seguidas, e parar a passada com uma linha clara: nenhum modelo com cota, tentar amanha ou ligar SNX_CLAUDE=1
+  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
