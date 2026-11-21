@@ -1,5 +1,5 @@
 #!/bin/bash
-# melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas do MELHORIAS.md com N workers ao mesmo tempo (3 por padrao,
+# melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas do MELHORIAS.md com N workers ao mesmo tempo (1 por padrao desde 2026-11-21,
 # de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13). Todas as categorias desde 2026-11-19 (Fernando).
 # Cada worker e um melhorias-todas.sh na sua worktree (~/snx-lab/logcls-wt/wN, branch melhorias/wN), com a lista do main
 # (--lista). O aplica_melhoria.py da worktree reserva os arquivos da entrada (testes/claims do main) e leva o commit ao
@@ -22,7 +22,7 @@ set -uo pipefail
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
-n=3 so_prepara="" cada=() cat=() inicio=$(date +%s)
+n=1 so_prepara="" cada=() cat=() inicio=$(date +%s)
 for a in "$@"; do
     case $a in
     --so-prepara) so_prepara=1 ;;
