@@ -4322,6 +4322,7 @@ sai na proxima vez que ele marca uma.
   - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
   - arquivo: aplica_melhoria.py
   - evidencia: 4 vezes "aplica_melhoria: erro: embedded null byte", logo depois de "o patch veio de kilo-free/kilo-auto/free": logcls-wt/w1/testes/melhorias/2026-11-21_015630-M1194.log:14, w1/2026-11-21_032741-M1241.log, w2/2026-11-21_045805-M1194.log, w3/2026-11-21_025011-M1217.log. O w1/melhorias-resposta.txt das 03:34 (a resposta da tentativa que falhou as 03:38) nao tem byte NUL, entao o NUL possivelmente vem de outro texto: um caminho tirado da resposta, a saida de um comando ou um arquivo lido
+  - pista (2026-11-21, mesma sessao): o erro vem sempre depois de "o patch veio de", ou seja, na revisao do patch. O prompt da revisao usa o marcador "\0DIFF\0" (aplica_melhoria.py:707, troca em 716, 727, 728 e 737). Um texto que chega ao opencode com o marcador ainda dentro (por exemplo, um prompt montado de q sem o replace) da esse erro no subprocess. Nao provado. Trocar o marcador por um texto sem NUL (por exemplo "@@DIFF@@") tira essa causa de vez
   - mudanca: o except do fim (aplica_melhoria.py:1354) imprime so str(ex), e o traceback some. Imprimir o arquivo e a linha do erro (traceback.extract_tb, a ultima linha) no log das etapas. Achar o open, os.path ou subprocess que recebe o NUL e tirar o NUL antes (ou tratar o caso como falha da entrada, nao do sistema). Um caso novo no testa-pipeline.sh com uma resposta que tem um NUL
   - origem: sessao Claude Code, analise da passada pedida pelo Fernando
   - categoria: Script
@@ -4344,3 +4345,57 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, analise da passada pedida pelo Fernando
   - categoria: Script
   - prioridade: 8
+- **M1266**, aberta: o apinex fica pulado ate 00:00 UTC quando falta o check-in
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: cota-esgotada.tsv tem uma marca do apinex por dia de 2026-11-15 a 2026-11-20, cada uma ate a proxima 00:00 UTC. O erro e "Insufficient balance. Top up your balance to continue: https://apinex.bond/billing". O oc-chamadas.tsv tem 119 ok do apinex em 2026-11-14 e, depois, 1 chamada por dia, com cota. O apinex pede um check-in diario do Fernando em apinex.bond/airdrop, e sem ele responde "Insufficient balance"
+  - mudanca: _fim_da_marca (oc.py:250-258) da 1 h so a um erro com "check-in", mas o apinex sem check-in responde "Insufficient balance". Dar 1 h tambem a "Insufficient balance", para que um check-in feito durante o dia seja usado na hora seguinte, e nao so as 21:00. Quando a marca do apinex vem de "Insufficient balance", imprimir uma vez na passada: "apinex: falta o check-in diario em https://apinex.bond/airdrop". Um caso novo no testa-pipeline.sh para _fim_da_marca com esse erro
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+- **M1267**, aberta: o limite de um modelo marca o provedor inteiro
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: logcls-wt/w*/testes/melhorias/2026-11-2[01]_*.log: "kafox: sem cota, pulado ate amanha (... so unico por conta). Continue com deepseek-ai/DeepSeek-V4.1-Flash-1017 usando saldo". O erro e de um modelo so, e os outros modelos da lista KAFOX (oc.py:80) ficaram de fora ate amanha. Duas marcas tambem tem texto de modelo depois do erro: "moonmath-zro: sem cota (... /billing I'll start by exploring the folder structure ...)" e "opencode: sem cota (... switch models. The grep was too broad ...)". Essas duas podem vir de uma resposta do modelo que cita um erro, e nao de um erro do provedor. Nao provado
+  - mudanca: em _esgota e na chamada dele, marcar so o modelo (so_modelo) quando o erro fala de um modelo e manda usar outro (kafox: "Continue com", "so unico por conta"). Procurar o padrao de cota (COTA, oc.py:203) so no stderr do opencode ou na linha "Error:", nao no texto da resposta. Um caso novo no testa-pipeline.sh para cada uma das duas formas
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+- **M1268**, aberta: 6 provedores do opencode.json nunca entram na lista do oc.py
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: ~/.config/opencode/opencode.json tem os provedores cerebras, cloudflare-workers-ai, gonka (3 modelos), huggingface, nous (4 modelos) e ollama-cloud-free (6 modelos). oc.py nao cita nenhum deles, e o oc-chamadas.tsv nao tem nenhuma chamada a eles. A lista FREE (oc.py:116) so tem os provedores que estao nas listas do arquivo
+  - mudanca: testar cada modelo desses provedores com o teste curto que ja existe (o "C probe" e o "ok" pelo opencode, como em oc.py:75-79), e por numa lista nova do FREE so os que responderam, com um comentario da data e do resultado. Nao mudar o opencode.json (o Fernando muda as chaves). Se o teste nao roda sem rede no testa-pipeline.sh, deixar o teste fora dele e escrever o resultado no comentario
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+- **M1269**, aberta: o prompt do aplica_melhoria.py e grande demais para os modelos gratis e o local
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: aplica_melhoria.py, oc.py
+  - evidencia: nos logs da passada (logcls-wt/w*/testes/melhorias/2026-11-21_*.log), o groq recusou prompts de 14.453 a 51.778 tokens ("request exceeds token limit per minute", limite de 7.000 a 8.000). O local roda com num_ctx 32768 (em_cascata, oc.py:844), entao um prompt de 44 mil tokens possivelmente fica cortado no Ollama. Nao provado
+  - mudanca: no prompt do patch, mandar so as funcoes ou os trechos que a entrada cita (os arquivo:linha dos campos mudanca, mudanca agora e evidencia), com uns 40 linhas de contexto e os numeros de linha, e nao o arquivo inteiro. Mandar o arquivo inteiro so quando ele tem ate 300 linhas. Estimar os tokens do prompt (len/3.5) antes da chamada ao local. Se passa do num_ctx menos o num_predict, cortar o contexto ou pular o local com uma linha clara no log. Um caso novo no testa-pipeline.sh com um arquivo grande e uma entrada que cita uma linha
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+- **M1270**, aberta: medir por que o modelo local responde sem bloco
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: na passada, o local qwen3.8:27b rodou 21 vezes. 14 vezes deu "the answer has no block" (aplica_melhoria.py:805), e so 2 vezes deu um patch. Duas causas possiveis, nenhuma provada: o prompt passa do num_ctx 32768 e fica cortado (M1269), ou o "think" gasta o num_predict 4096 antes do bloco
+  - mudanca: em pede_local (oc.py:796), gravar no oc-chamadas.tsv o prompt_eval_count, o eval_count e o done_reason da resposta do Ollama, e o num_ctx e o num_predict do pedido, em colunas novas no fim da linha (as leituras do arquivo usam so as colunas de 1 a 6). Com isso, prompt_eval_count perto do num_ctx mostra um corte, e done_reason "length" mostra um num_predict pequeno demais
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+- **M1271**, aberta: o prompt do patch nao tem um exemplo da forma do caso de teste
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: aplica_melhoria.py
+  - evidencia: na passada, 4 vezes "o modelo local falhou (o caso nao tem a forma: sem o unset SNX_CLAUDE no subshell)". A regra vem de forma_do_caso (chamada em aplica_melhoria.py:611)
+  - mudanca: quando a entrada pede um caso novo, por no prompt do patch um caso curto que ja passa em forma_do_caso, copiado de um arquivo de CASOS que existe, com a frase "write the new case in this form". Um caso novo no testa-pipeline.sh que confirma que o exemplo do prompt passa em forma_do_caso
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 7
