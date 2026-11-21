@@ -155,6 +155,9 @@ STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
 ONLINE_BUDGET_PER = 180
 ONLINE_PRIMEIRO_PER = 120
+# the OpenCode Go models get 600 s (Fernando, 2026-11-21: on 11-21 8 of 9 gave a timeout at 120 s in aplica_melhoria,
+# with the read tools). The free models keep ONLINE_PRIMEIRO_PER
+GO_PER = 600
 # Per-request timeout (in seconds) of a local Ollama call (critic.py:123,241 use 600 today)
 OLLAMA_TIMEOUT = 600
 # The memory wait window (in seconds) and the windows that a caller with a fallback waits (memoria_mac.py:18,21 use
@@ -761,10 +764,11 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     t0 = time.time()
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     for m in ordem:
-        left = per if budget is None else budget - (time.time() - t0)
+        p = GO_PER if m.startswith("opencode-go/") else per
+        left = p if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
-        text, _ = ask(prompt, [m], timeout=int(min(per, left)), pasta=pasta)
+        text, _ = ask(prompt, [m], timeout=int(min(p, left)), pasta=pasta)
         if not text:
             continue
         try:
