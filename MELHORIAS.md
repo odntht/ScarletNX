@@ -11,6 +11,15 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
+- **M1243**, aberta: o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
+  - arquivo: <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
+  - evidencia: o perf_gate.py herdou o --frames=-1 e o runtime respondeu "--frames requires a whole number, not -1". O teste bench_nvn_game_test.py nao pega, porque o runtime falso aceita -1 (linha 175).
+  - mudanca: no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 3
 - **M887**, aberta: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
   - data: 2026-11-12
   - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
