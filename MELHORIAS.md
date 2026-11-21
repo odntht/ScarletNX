@@ -11,16 +11,6 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
-- **M1251**, aberta: no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh, teste do item 4 do perf gate (frame_log no iPhone), runs 2026-11-20_222628 e 2026-11-20_232007 em ~/snx-lab/iphone/runs/
-  - arquivo: ~/snx-lab/packs-ios/title-id-A/title-id-A.ini (renderdoc=snx e renderdoc_frames=3), o mesmo .ini no iPhone (Library/scarletnx/config/recompiled/title-id-A/), ~/snx-lab/iphone/push-game-ios.sh (o --code-only copia o .ini do pack)
-  - evidencia: em ~/snx-lab/iphone/runs/2026-11-20_232007-title-id-A/game.log, a linha 15 diz "renderdoc=snx, renderdoc_frames=3" e a linha 535 "renderdoc: Metal capture". Depois, "perf: 0.0 frames a second (1 shown in all)" aos 18 s, e o log para ai, numa run de 228 s. A run 222628 deixou o game.log com 0 bytes. Nao confirmado: nenhuma run sem a captura foi feita. O .ini do iPhone tambem ficou com frame_log=frames.txt (linha 1168), sobra de uma run com FRAME_LOG=1 que nao devolveu o .ini.
-  - espera: a mudanca sem commit em src/common/cpu/recompiler/llvm/code_loader.c (ios_low_runs, IOS_EXEC_TOP) no raleigh, da sessao 05dfe6f2. Primeiro o build com ela e a leitura da maior faixa baixa livre. So depois testar sem renderdoc
-  - mudanca: (1) tirar renderdoc e renderdoc_frames do .ini do pack e do iPhone, e rodar o game-A de novo com FRAME_LOG=1 play-ios.sh game-A 300. Se ele passar do quadro 1, a causa e a captura. (2) O recompile-ios.sh ou o push-game-ios.sh avisa quando o .ini do pack tem renderdoc ligado. (3) Com o game-A rodando, fechar o teste do item 4: o frames.txt aparece ao lado do log do jogo e o frame_gate.py julga ele.
-  - origem: Fernando, 2026-11-20
-  - categoria: iOS
-  - prioridade: 2
 - **M1250**, aberta: rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
@@ -29,15 +19,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
   - origem: Fernando, 2026-11-20 (o script faz a run completa, nao a sessao)
   - categoria: MacOS
-  - prioridade: 3
-- **M1249**, aberta: o play-ios.sh nao confere a validade dos perfis do StikDebug e do ScarletNX antes da run, e um perfil vencido sai como uma falha de launch sem causa
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh, item 4 do perf gate, game-A no iPhone com FRAME_LOG=1
-  - arquivo: ~/snx-lab/iphone/play-ios.sh (antes do "opening StikDebug"), ~/snx-lab/iphone/install-scarletnx.sh, ~/snx-lab/lab/stikdebug-nightly-17b1e1d/ (StikDebug-17b1e1d.ipa e as pastas signed-*)
-  - evidencia: o StikDebug assinado em 2026-11-12 tinha o perfil vencido em 2026-11-19 (7 dias). O devicectl respondeu CoreDeviceError 10002 "invalid code signature, inadequate entitlements or its profile has not been explicitly trusted", e o play-ios.sh deu rc 1 sem dizer a causa. O script tambem parou antes de devolver o .ini do jogo (o passo do FRAME_LOG), e a sessao devolveu o ini-before.ini a mao.
-  - mudanca: (1) antes da run, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug e da ultima ~/snx-lab/ios-signed/*/scarletnx.app (security cms -D -i), e parar com "o perfil do X vence/venceu em DATA: reassine" quando falta menos de 1 dia. (2) Um script reassina-stikdebug.sh com o comando que funcionou: sh $SRC/scripts/apple-resign.sh StikDebug-17b1e1d.ipa --team $TEAM --bundle $STIK --identity "$IDENTITY" --device $UDID --out signed-<data>. (3) Com FRAME_LOG=1, devolver o .ini num trap EXIT, para que uma falha no meio nao deixe o frame_log ligado.
-  - origem: Fernando, 2026-11-20
-  - categoria: iOS
   - prioridade: 3
 - **M1244**, aberta: valida_item.sh faz as checagens mecanicas de uma rodada do implementa.py, e so um patch que passa em todas chega na revisao do Claude
   - data: 2026-11-20
@@ -4160,21 +4141,6 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: revisao: PROBLEM: the added loop reads, from `$RUN/medicao.log` (the copy of `game.log`), lines that are only a decimal number (`if [[ $linha =~ ^[0-9]+\.[0-9]+$ ]]`), a format that no script writes — etapas/medir.sh (the inserted block after the `cp "${depois%/}/game.log" "$RUN/medicao.log"` line). The proo
   - decisao: Modificar o script `etapas/medir.sh` para analisar o log de FPS corretamente, identificando intervalos entre frames e ajustando a métrica, com risco de erro de implementação.
-- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
-  - data: 2026-11-19
-  - rodada: 2026-11-19_000618 (macos)
-  - arquivo: investigate.py, etapas/auto.sh
-  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
-  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
-  - origem: regra lab
-  - chave: lab:parou: o investigador nao respondeu
-  - categoria: Script
-  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
-  - prioridade: 10
-  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
-  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change removes an older behavior. The final retry no longer uses the schema (ask(False) instead of ask(True)), which may prevent valid JSON parsing. Self-tests might not trigger the HTTP 501 path, hiding the regression. investigate.py, line 281<EOS_TOKEN> **Step-by-step explanation:** 1)
-  - decisao: Modificar o script para gravar um investigacao.json vazio antes do exit, evitando a parada da rodada, com risco de regressão em parsing JSON (Custo: baixo).
-  - tentativas: 1 (a ultima: revisao: PROBLEM: the change adds calls to models 'qwen3-coder:30b' and 'claude/claude-sonnet-5-5' without verifying their availability or configuration. In lab environments lacking API keys for Claude or sufficient resources for 30B models, these fallbacks fail silently, leaving the investigator unresponsiv)
 - **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
   - data: 2026-11-19
   - rodada: 2026-11-19_005611 (macos)
@@ -4399,3 +4365,30 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, analise pedida pelo Fernando
   - categoria: Script
   - prioridade: 7
+- **M1272**, aberta: na aplica_melhoria, a tela mostra so "ainda rodando, sem saida ha N min" enquanto cada modelo espera ate 600 s
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, rodada do menu Etapas de 2026-11-21 11:52
+  - arquivo: oc.py, lib/hora.pl, lib/config.sh
+  - evidencia: das 12:32 as 13:02 a tela teve so 7 linhas "ainda rodando, sem saida ha 5..35 min". No oc-chamadas.tsv, no mesmo tempo, a cascata trocou de modelo 4 vezes (agnes 600 s timeout, agnes-2.5 ok, glm-5.3 ok, glm-5.3 600 s timeout). O lib/hora.pl ja mostra a ultima linha de um log quando a etapa grava o caminho em SNX_ANDAMENTO (andamento, lib/config.sh:191), mas as chamadas do oc.py nao gravam nada
+  - mudanca: no ask do oc.py, antes de cada chamada de modelo, escrever uma linha num log de andamento, com a hora, a etapa (o nome da coluna 6 do oc-chamadas.tsv), o modelo, a posicao na lista (n de N) e o limite em s. Depois da chamada, escrever o resultado e o tempo (ok, timeout, erro). Gravar o caminho desse log em SNX_ANDAMENTO quando a variavel existe, para o lib/hora.pl mostrar a ultima linha a cada minuto. Mostrar tambem os minutos passados da chamada atual (por exemplo "aplica_melhoria M1194: opencode-go/glm-5.3 (1 de 9), 4 min de 600 s"). Um caso novo no testa-pipeline.sh, com SNX_HORA_QUIETO=2, que confirma a linha do modelo na tela
+  - origem: Fernando, 2026-11-21 ("fica parecendo que nao ta avancando nada")
+  - categoria: Script
+  - prioridade: 8
+- **M1194**, aberta: uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: investigate.py, etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
+  - prioridade: 10
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change removes an older behavior. The final retry no longer uses the schema (ask(False) instead of ask(True)), which may prevent valid JSON parsing. Self-tests might not trigger the HTTP 501 path, hiding the regression. investigate.py, line 281<EOS_TOKEN> **Step-by-step explanation:** 1)
+  - decisao antes: Modificar o script para gravar um investigacao.json vazio antes do exit, evitando a parada da rodada, com risco de regressão em parsing JSON (Custo: baixo).
+  - tentativas antes da decisao: 2 (a ultima: revisao (agnes/agnes-2.5-flash): PROBLEM: defect not applied — five of six `investigate.py` copies still exit without writing `investigacao.json` when `plano.json` lacks `"missing"`, causing `auto.sh:688` to stop the round with "PAROU: o investigador nao respondeu" Affected files and lines: - `~/snx-lab/logcls/inv)
+  - decisoes: 2
+  - falha: revisao (agnes/agnes-2.5-flash): PROBLEM: defect not applied — five of six `investigate.py` copies still exit without writing `investigacao.json` when `plano.json` lacks `"missing"`, causing `auto.sh:688` to stop the round with "PAROU: o investigador nao respondeu" Affected files and lines: - `~/snx-lab/logcls/inv
+  - decisao: Fazer manualmente numa sessão Claude Code: gravar investigacao.json vazio antes do exit no investigate.py deste repo (as outras 5 cópias são checkouts, que o git atualiza; correção da sessão Claude Code, 2026-11-21); custo: esforço manual moderado.

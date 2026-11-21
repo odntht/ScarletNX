@@ -2,6 +2,27 @@
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
 
+- **M1251**, aberta: decidir (falta: ~/snx-lab/iphone/push-game-ios.sh is read-only): no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, teste do item 4 do perf gate (frame_log no iPhone), runs 2026-11-20_222628 e 2026-11-20_232007 em ~/snx-lab/iphone/runs/
+  - arquivo: ~/snx-lab/packs-ios/title-id-A/title-id-A.ini (renderdoc=snx e renderdoc_frames=3), o mesmo .ini no iPhone (Library/scarletnx/config/recompiled/title-id-A/), ~/snx-lab/iphone/push-game-ios.sh (o --code-only copia o .ini do pack)
+  - evidencia: em ~/snx-lab/iphone/runs/2026-11-20_232007-title-id-A/game.log, a linha 15 diz "renderdoc=snx, renderdoc_frames=3" e a linha 535 "renderdoc: Metal capture". Depois, "perf: 0.0 frames a second (1 shown in all)" aos 18 s, e o log para ai, numa run de 228 s. A run 222628 deixou o game.log com 0 bytes. Nao confirmado: nenhuma run sem a captura foi feita. O .ini do iPhone tambem ficou com frame_log=frames.txt (linha 1168), sobra de uma run com FRAME_LOG=1 que nao devolveu o .ini.
+  - espera: a mudanca sem commit em src/common/cpu/recompiler/llvm/code_loader.c (ios_low_runs, IOS_EXEC_TOP) no raleigh, da sessao 05dfe6f2. Primeiro o build com ela e a leitura da maior faixa baixa livre. So depois testar sem renderdoc
+  - mudanca: (1) tirar renderdoc e renderdoc_frames do .ini do pack e do iPhone, e rodar o game-A de novo com FRAME_LOG=1 play-ios.sh game-A 300. Se ele passar do quadro 1, a causa e a captura. (2) O recompile-ios.sh ou o push-game-ios.sh avisa quando o .ini do pack tem renderdoc ligado. (3) Com o game-A rodando, fechar o teste do item 4: o frames.txt aparece ao lado do log do jogo e o frame_gate.py julga ele.
+  - origem: Fernando, 2026-11-20
+  - categoria: iOS
+  - prioridade: 2
+  - falta: ~/snx-lab/iphone/push-game-ios.sh is read-only
+- **M1249**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh, ~/snx-lab/ipho): o play-ios.sh nao confere a validade dos perfis do StikDebug e do ScarletNX antes da run, e um perfil vencido sai como uma falha de launch sem causa
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 4 do perf gate, game-A no iPhone com FRAME_LOG=1
+  - arquivo: ~/snx-lab/iphone/play-ios.sh (antes do "opening StikDebug"), ~/snx-lab/iphone/install-scarletnx.sh, ~/snx-lab/lab/stikdebug-nightly-17b1e1d/ (StikDebug-17b1e1d.ipa e as pastas signed-*)
+  - evidencia: o StikDebug assinado em 2026-11-12 tinha o perfil vencido em 2026-11-19 (7 dias). O devicectl respondeu CoreDeviceError 10002 "invalid code signature, inadequate entitlements or its profile has not been explicitly trusted", e o play-ios.sh deu rc 1 sem dizer a causa. O script tambem parou antes de devolver o .ini do jogo (o passo do FRAME_LOG), e a sessao devolveu o ini-before.ini a mao.
+  - mudanca: (1) antes da run, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug e da ultima ~/snx-lab/ios-signed/*/scarletnx.app (security cms -D -i), e parar com "o perfil do X vence/venceu em DATA: reassine" quando falta menos de 1 dia. (2) Um script reassina-stikdebug.sh com o comando que funcionou: sh $SRC/scripts/apple-resign.sh StikDebug-17b1e1d.ipa --team $TEAM --bundle $STIK --identity "$IDENTITY" --device $UDID --out signed-<data>. (3) Com FRAME_LOG=1, devolver o .ini num trap EXIT, para que uma falha no meio nao deixe o frame_log ligado.
+  - origem: Fernando, 2026-11-20
+  - categoria: iOS
+  - prioridade: 3
+  - falta: ~/snx-lab/iphone/play-ios.sh, ~/snx-lab/iphone/install-scarletnx.sh is read-only
 - **M1016**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh is read-only): o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -15,7 +36,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar – custo baixo, risco de sobrescrita em atualizações.
   - decisao antes: Ajustar as permissões do arquivo play-ios.sh via terminal para permitir a escrita e aplicar a correção, com custo baixo e risco de sobrescrita.
   - decisao antes: Habilitar a escrita no arquivo play-ios.sh via terminal e aplicar a correção, com custo baixo e risco de sobrescrita.
-  - decisao: Adicionar ao script verificação do código 70 e invocar `xcodebuild build-for-testing` antes; custo moderado, risco de introduzir nova lógica bugada.
+  - decisao antes: Adicionar ao script verificação do código 70 e invocar `xcodebuild build-for-testing` antes; custo moderado, risco de introduzir nova lógica bugada.
+  - decisao: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar; custo baixo, risco de sobrescrita em atualizações.
 - **M1017**, aberta: decidir (falta: ~/snx-lab/iphone/logs-ios.sh is read-only): o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -29,7 +51,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Criar um script wrapper gravável que execute os comandos xcrun devicectl e chamá‑lo a partir de logs-ios.sh usando source; custo baixo, risco mínimo.
   - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
   - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
-  - decisao: Adicionar ao pipeline um script externo chamado por logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
+  - decisao antes: Adicionar ao pipeline um script externo chamado por logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
+  - decisao: Criar um script externo que execute os comandos xcrun devicectl e chamá-lo a partir de logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
 - **M1062**, aberta: decidir (falta: ~/snx-lab/iphone/common.sh is read-only): O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
@@ -44,4 +67,5 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Edite manualmente common.sh via sessão Claude Code, adicionando '|| true' após grep e conceda permissão de escrita temporária (chmod +w); risco baixo, custo de tempo pequeno.
   - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
   - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
-  - decisao: Adicione pré‑verificação de conectividade Wi‑Fi antes de chamar need_phone_wifi, evitando execução quando iPhone inatingível; risco moderado, custo de implementação médio.
+  - decisao antes: Adicione pré‑verificação de conectividade Wi‑Fi antes de chamar need_phone_wifi, evitando execução quando iPhone inatingível; risco moderado, custo de implementação médio.
+  - decisao: Adicionar '|| true' após o pipe do grep na linha 95 de common.sh e esperar o iPhone antes do push; risco baixo, custo de tempo pequeno.
