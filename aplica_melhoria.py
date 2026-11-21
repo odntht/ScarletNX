@@ -709,7 +709,8 @@ def review(e, files):
         if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
             raise ValueError("no OK or PROBLEM in the first line")
     if any(do_juiz(f) for f in files) and sem_claude():
-        return dupla_revisao(q, first_ok)
+        # the diff goes in first: with "\0DIFF\0" in the prompt, the opencode argv raised "embedded null byte" (M1263)
+        return dupla_revisao(q.replace("\0DIFF\0", diff()), first_ok)
     if any(do_juiz(f) for f in files):
         # plan part C, item 6: a judge change gets the other Claude model as its reviewer, with the read tools. The two
         # are both Claude, so their errors can be the same: the old cases of testes_antigos are the second control
