@@ -120,11 +120,11 @@ AGNES_AION = ["agnes/agnes-3.0-flash", "agnes/agnes-2.5-flash", "aionlabs/aion-l
 VIREONIX = ["vireonix/auto"]
 # 2026-11-21: OpenCode Go (US$ 10 a month, Fernando subscribed that day). Monthly allowance for each model, with 20% in
 # 5 h and 50% in a week: GLM-5.3 $500, DeepSeek V4.1 Flash $100, Kimi K3.1 Pro $15 (about 147 requests in 5 h). All 9
-# answered "ok" through opencode (agent sem-tools). The DeepSeek models need the region Global in the console. Retention
+# answered "ok" through opencode (agent sem-tools), and 8 stay here. The DeepSeek models need the region Global in the console. Retention
 # is 0 days for GLM, Kimi and DeepSeek. ordena() keeps these before all the free models (Fernando: Go first, then free)
 GO = ["opencode-go/glm-5.3", "opencode-go/deepseek-v4.1-flash", "opencode-go/deepseek-v4-pro", "opencode-go/qwen4-max",
       "opencode-go/kimi-k3.1-pro", "opencode-go/minimax-m3", "opencode-go/gemini-4-argon",
-      "opencode-go/claude-haiku-5-5", "opencode-go/glm-5.3-flash"]
+      "opencode-go/glm-5.3-flash"]   # no claude-haiku-5-5: no Claude model at all (Fernando, 2026-11-21)
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
 FREE = GO + APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX
 

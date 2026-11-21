@@ -23,7 +23,7 @@ MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (
     "opencode glm-5.3-flash (gratis, fora da maquina)" "opencode deepseek-v4.1-flash (gratis, fora da maquina)"
     "opencode nemotron-3.5-lightning (gratis, fora da maquina)" "OpenRouter nemotron-3-ultra-550b (gratis, fora da maquina)"
     "OpenRouter inkling (gratis, fora da maquina)" "OpenRouter free, o roteador escolhe (gratis, fora da maquina)"
-    "Claude Code Sonnet 5.5, depois Opus 5.5 (fora da maquina)"
+    "Claude desligado: usa a cascata, OpenCode Go primeiro (fora da maquina)"
     "apinex kimi-k3 (gratis, fora da maquina)" "apinex qwen-3.8-max (gratis, fora da maquina)"
     "apinex gpt-6-luna (gratis, fora da maquina)" "apinex glm-5.3 (gratis, fora da maquina)"
     "apinex deepseek-v4.1-flash (gratis, fora da maquina)" "apinex minimax-m3.1-flash (gratis, fora da maquina)"
