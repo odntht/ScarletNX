@@ -393,8 +393,10 @@ _count = sorted(((sum(1 for _l in _tail if rx.search(_l)), fns, why) for rx, fns
 _put = 0
 for _n, _fns, _why in [x for x in _count if x[0]][:3]:
     for _fn in _fns:
-        _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(_fn), "--", "src/*.c",
-                             "src/**/*.c"], capture_output=True, text=True)
+        # "file:function" names one file: two files can define a static function with the same name (2026-11-21)
+        _file, _, _fn = _fn.rpartition(":")
+        _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(_fn), "--"]
+                            + ([_file] if _file else ["src/*.c", "src/**/*.c"]), capture_output=True, text=True)
         _hit = next((h for h in _r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
         if _hit and not any(p.get("why", "").startswith("alvos.txt: %s()" % _fn) for p in places):
             _path, _num, _ = _hit.split(":", 2)
