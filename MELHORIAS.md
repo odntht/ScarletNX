@@ -4218,3 +4218,102 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
   - decisao: Editar diretamente base_main.sh para inverter a ordem do registro de tempo, sem depender de modelo; risco: baixo, tempo: curto.
+- **M1252**, aberta: limitar o tamanho dos scripts: um arquivo acima de 300 linhas ou uma funcao acima de 60 nao pode crescer
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: tamanho.py (novo), testa-pipeline.sh
+  - evidencia: 22 scripts do logcls passam de 300 linhas (wc -l em 2026-11-20). Os maiores: testa-pipeline.sh 2180, etapas/auto.sh 1610, lib/jogar.sh 1386, aplica_melhoria.py 1354
+  - mudanca: (1) tamanho.py le cada .sh, .py e .pl do git ls-files e conta as linhas do arquivo e de cada funcao (ast no Python, a linha 'nome() {' ate a '}' na coluna 0 no shell). (2) Ele guarda os tamanhos de hoje em testes/tamanho-base.json. Falha quando um arquivo ou uma funcao acima do limite cresce, ou quando um arquivo novo passa do limite. Quando um arquivo diminui, o base diminui junto. (3) O testa-pipeline.sh chama o tamanho.py como uma checagem a mais. Assim cada divisao abaixo fica e nenhum patch volta a crescer o bloco. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 1
+- **M1253**, aberta: dividir o etapas/auto.sh: a funcao etapa_auto tem 1587 linhas, quase o arquivo todo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: etapas/auto.sh, etapas/auto/ (novo)
+  - evidencia: etapas/auto.sh tem 1610 linhas e 2 funcoes. A etapa_auto vai da linha 1 ate perto do fim (1587 linhas)
+  - mudanca: Uma funcao para cada fase do modo automatico (preparar a passada, uma rodada, avaliar a rodada, fechar a passada), cada uma no seu arquivo em etapas/auto/, com source no auto.sh. A etapa_auto fica so com o laco que chama as fases. Se uma fase passar de 300 linhas, dividir de novo. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 1
+- **M1254**, aberta: decidir: dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. A funcao veredito tem 1067 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: testa-pipeline.sh, testes/checa/ (novo)
+  - evidencia: testa-pipeline.sh tem 2180 linhas e 12 funcoes. A veredito tem 1067 linhas, a um_local 10
+  - mudanca: Um arquivo por grupo de checagem em testes/checa/ (sintaxe, menus, scripts do iPhone, melhorias, modelos), cada um ate 300 linhas. O testa-pipeline.sh chama cada grupo e soma o resultado. Fernando decide antes, porque e a unica trava do aplicador: conferir que a lista de checagens que rodam e a mesma antes e depois (contar as linhas OK e FALHA da saida). Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 1
+- **M1255**, aberta: dividir aplica_melhoria.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: aplica_melhoria.py
+  - evidencia: aplica_melhoria.py 1354 linhas. a main tem 274 linhas, a diff_of 133 (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1256**, aberta: dividir lib/jogar.sh, lib/historico.sh, lib/experimentos.sh em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: lib/jogar.sh, lib/historico.sh, lib/experimentos.sh
+  - evidencia: lib/jogar.sh 1386 linhas, lib/historico.sh 868 linhas, lib/experimentos.sh 476 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1257**, aberta: dividir oc.py, plan.py, referencia.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: oc.py, plan.py, referencia.py
+  - evidencia: oc.py 1227 linhas, plan.py 1224 linhas, referencia.py 857 linhas. oc.py: em_cascata 75 linhas, ask 68 (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1258**, aberta: dividir gen_patch.py, feature.py, melhorias.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: gen_patch.py, feature.py, melhorias.py
+  - evidencia: gen_patch.py 721 linhas, feature.py 656 linhas, melhorias.py 590 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1259**, aberta: dividir teorias.py, etapas/teoria.sh, validate_step.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: teorias.py, etapas/teoria.sh, validate_step.py
+  - evidencia: teorias.py 552 linhas, etapas/teoria.sh 519 linhas, validate_step.py 514 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1260**, aberta: dividir snx-etapas.sh, veredito.py, classify.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: snx-etapas.sh, veredito.py, classify.py
+  - evidencia: snx-etapas.sh 450 linhas, veredito.py 421 linhas, classify.py 414 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1261**, aberta: dividir issues.py, etapas/patch-teste.sh, investigate.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: issues.py, etapas/patch-teste.sh, investigate.py
+  - evidencia: issues.py 369 linhas, etapas/patch-teste.sh 342 linhas, investigate.py 312 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1262**, aberta: dividir write_probe.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: write_probe.py
+  - evidencia: write_probe.py 302 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
