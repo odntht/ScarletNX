@@ -5046,3 +5046,21 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: teste-main:plano-alvos:2026-11-21
   - prioridade: 10
   - categoria: Script
+- **M1194**, feita (commit a707f9d, pelo pipeline): uma etapa falhou por causa do lab, nao do jogo: PAROU: o investigador nao respondeu
+  - data: 2026-11-19
+  - rodada: 2026-11-19_000618 (macos)
+  - arquivo: investigate.py, etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: o investigador nao respondeu
+  - categoria: Script
+  - mudanca agora: com plano.json sem missing, investigate.py:24-26 sai com 0 e nao grava investigacao.json, e etapas/auto.sh:688 para a rodada. Gravar um investigacao.json vazio (conditions [], faltam nada) antes do exit
+  - prioridade: 10
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: SKIP com a abordagem do Fernando: the file does not exist., antes: SKIP com a abordagem do Fernando: the change needs a tool that this pipeline cannot give you (a w
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the change removes an older behavior. The final retry no longer uses the schema (ask(False) instead of ask(True)), which may prevent valid JSON parsing. Self-tests might not trigger the HTTP 501 path, hiding the regression. investigate.py, line 281<EOS_TOKEN> **Step-by-step explanation:** 1)
+  - decisao antes: Modificar o script para gravar um investigacao.json vazio antes do exit, evitando a parada da rodada, com risco de regressão em parsing JSON (Custo: baixo).
+  - tentativas antes da decisao: 2 (a ultima: revisao (agnes/agnes-2.5-flash): PROBLEM: defect not applied — five of six `investigate.py` copies still exit without writing `investigacao.json` when `plano.json` lacks `"missing"`, causing `auto.sh:688` to stop the round with "PAROU: o investigador nao respondeu" Affected files and lines: - `~/snx-lab/logcls/inv)
+  - decisoes: 2
+  - falha: revisao (agnes/agnes-2.5-flash): PROBLEM: defect not applied — five of six `investigate.py` copies still exit without writing `investigacao.json` when `plano.json` lacks `"missing"`, causing `auto.sh:688` to stop the round with "PAROU: o investigador nao respondeu" Affected files and lines: - `~/snx-lab/logcls/inv
+  - decisao: Fazer manualmente numa sessão Claude Code: gravar investigacao.json vazio antes do exit no investigate.py deste repo (as outras 5 cópias são checkouts, que o git atualiza; correção da sessão Claude Code, 2026-11-21); custo: esforço manual moderado.
