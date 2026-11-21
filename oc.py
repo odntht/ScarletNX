@@ -109,11 +109,17 @@ COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere
 # 2026-11-19: Vyce (vyceai.com, marked "super unstable" by GambiarraAPI), after a Discord or Google check. "wave" answered
 # the C probe and "ok" through opencode. glm-5.3-flash, gpt-oss-120b and nemotron-3.5-super-vl gave 503 that day
 VYCE = ["vyce/wave"]
+# 2026-11-21: from the awesome-freellm-apis list. Both answered a tool call over HTTP and "ok" through opencode (agent
+# sem-tools). Agnes: only the flash models (the pro ones say "Insufficient user quota"), about 1 s each. Aion Labs has a
+# daily token limit ("Daily token limit exceeded" on aion-3.5 once that day), and Cloudflare refuses the Python-urllib
+# User-Agent (error 1010). AIMLAPI is not here: its 4 free models said "run out of funds"
+AGNES_AION = ["agnes/agnes-3.0-flash", "agnes/agnes-2.5-flash", "aionlabs/aion-labs/aion-3.5",
+              "aionlabs/aion-labs/aion-3.5-mini", "aionlabs/aion-labs/aion-3.0"]
 # 2026-11-07: Vireonix, with no key (20M input and 200k output tokens each hour for each IP). It answered "Say hi",
 # but gave a fast 502 ("temporarily unavailable") to the C probe 6 times that day. A 502 costs less than 1 s, so it is last
 VIREONIX = ["vireonix/auto"]
 # apinex first (Fernando, 2026-11-06): about 20M tokens a day after the daily check-in on its site
-FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + VIREONIX
+FREE = APINEX + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
