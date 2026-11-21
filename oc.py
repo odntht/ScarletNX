@@ -103,9 +103,8 @@ CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b
 # 2026-11-19: Cohere models only. xkiro gives 30M tokens after a Telegram check and 500k a day. The Cohere trial key
 # has 1000 calls a month, so it comes after xkiro. ZhangYu, Vyce and bike4mind are not here: ZhangYu had no quota,
 # Vyce asks for a Discord or Google check, and bike4mind has no /chat/completions route
-COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere/north-mini-code",
-          "cohere/command-a-plus-05-2026", "cohere/command-a-reasoning-08-2025", "cohere/north-mini-code-1.0",
-          "cohere/command-a-03-2025"]
+# 2026-11-21 (Fernando): no direct cohere/ models. The trial key gave "upgrade to a Production key" at each call
+COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere/north-mini-code"]
 # 2026-11-19: Vyce (vyceai.com, marked "super unstable" by GambiarraAPI), after a Discord or Google check. "wave" answered
 # the C probe and "ok" through opencode. glm-5.3-flash, gpt-oss-120b and nemotron-3.5-super-vl gave 503 that day
 VYCE = ["vyce/wave"]

@@ -698,6 +698,8 @@ def review(e, files):
         return ((git("diff", *ctx, "--", *d).stdout if d else "") + fora_d)[:60000]
     q = ("You review a change to the scripts of a test pipeline in this folder. The self-test passed. Find a defect "
          "that the self-test does not see. Read the callers and the other files of the folder with your tools.\n"
+         "Only the files of this folder count. The other checkouts of this repo (logcls-wt/w1, w2, w3 and "
+         "logcls-noite-*) get the change through git, so their old text is never a defect.\n"
          "These are defects:\n- The change reads a file, a field or a format that no script writes.\n"
          "- A time limit stops a step that can take longer: an Opus call takes minutes, and memoria_mac.py waits 300 s "
          "or more before a local model of more than 9B runs.\n- The change removes or skips an older behavior.\n"
