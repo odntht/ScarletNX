@@ -762,7 +762,7 @@ LEITURA_EXTRA = {}
 
 
 def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
-                    pasta=None):
+                    pasta=None, depois_do_local=False):
     """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
     last). Since 2026-11-15 also before a model of 9B or less (decision D1: online, local, Sonnet, Opus). check(text) raises
     on an answer that the caller cannot use, and the next model answers. SNX_LOCAL_PRIMEIRO=1 keeps the old order.
@@ -774,6 +774,17 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     -> (text, "provider/model"), or (None, None) and the caller asks the local model."""
     global _ONLINE_FALHOU
     if os.environ.get("SNX_LOCAL_PRIMEIRO") == "1":
+        return None, None
+    # Fernando, 2026-11-21: a step of 9B or less goes straight to its local model again (it was online first since
+    # 2026-11-15, D1). With the OpenCode Go quota spent, 118 online models of 600 s each held one entry for 1.5 h.
+    # depois_do_local: the local model of 9B or less failed, and the online models answer before Claude
+    try:
+        import memoria_mac
+        _info = memoria_mac.modelo(model) if model else None
+    except Exception:
+        _info = None   # Ollama does not answer: the online models, as before
+    if _info and _info[0] <= memoria_mac.MAX_B and not depois_do_local:
+        print("# %s: 9B ou menos, roda o local direto" % model, file=sys.stderr)
         return None, None
     if _ONLINE_FALHOU:   # this step asked them all already (a retry without the schema, or with randomness)
         return None, None
@@ -950,6 +961,10 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                     print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
             else:
                 print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+        if not tools:   # a local model of 9B or less went first: now the online models, then Claude (2026-11-21)
+            text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
+            if text:
+                return text, who
     return claude_em_ordem(system + shape + "\n\n" + (claude_user or user), claude_check or check, timeout=timeout,
                            tools=tools, cwd=cwd, settings=settings, dirs=dirs)
 
@@ -1100,6 +1115,11 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
+    # a model of 9B or less asks no online model (2026-11-21)
+    _ONLINE_FALHOU, asked[:] = False, []
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (4, 0), MAX_B=9)
+    assert online_primeiro("small", "", "u") == (None, None) and asked == [] and not _ONLINE_FALHOU
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
     # em_cascata: an online answer that fails check goes to the next one, and with no memory for the local model Opus
     # answers (with claude_user)
     def _no(t):
@@ -1131,8 +1151,8 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                                                         io.BytesIO(b'{"message": {"content": "bad"}}'))
     assert em_cascata("small:4b", "s", "u", _no) == ("good", "claude/claude-opus-5-5")
     urllib.request.urlopen = _urlopen0
-    assert order == FREE + ["small:4b", "claude-sonnet-5-5", "claude-opus-5-5"], order[-4:]
-    assert open(CHAMADAS).read().split("\n")[-2].split("\t")[2:5:2] == ["small:4b", "ok"]   # the local call is recorded
+    assert order == ["small:4b"] + FREE + ["claude-sonnet-5-5", "claude-opus-5-5"], order[:2] + order[-3:]
+    assert ["small:4b", "ok"] in [l.split("\t")[2:5:2] for l in open(CHAMADAS)]   # the local call is recorded
     order.clear()
     assert ask_fora("p") == ("bad", "claude/claude-sonnet-5-5") and order[-1] == "claude-sonnet-5-5"   # no check
     _ONLINE_FALHOU = False
