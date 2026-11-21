@@ -11,6 +11,15 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
+- **M1249**, aberta: o play-ios.sh nao confere a validade dos perfis do StikDebug e do ScarletNX antes da run, e um perfil vencido sai como uma falha de launch sem causa
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 4 do perf gate, game-A no iPhone com FRAME_LOG=1
+  - arquivo: ~/snx-lab/iphone/play-ios.sh (antes do "opening StikDebug"), ~/snx-lab/iphone/install-scarletnx.sh, ~/snx-lab/lab/stikdebug-nightly-17b1e1d/ (StikDebug-17b1e1d.ipa e as pastas signed-*)
+  - evidencia: o StikDebug assinado em 2026-11-12 tinha o perfil vencido em 2026-11-19 (7 dias). O devicectl respondeu CoreDeviceError 10002 "invalid code signature, inadequate entitlements or its profile has not been explicitly trusted", e o play-ios.sh deu rc 1 sem dizer a causa. O script tambem parou antes de devolver o .ini do jogo (o passo do FRAME_LOG), e a sessao devolveu o ini-before.ini a mao.
+  - mudanca: (1) antes da run, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug e da ultima ~/snx-lab/ios-signed/*/scarletnx.app (security cms -D -i), e parar com "o perfil do X vence/venceu em DATA: reassine" quando falta menos de 1 dia. (2) Um script reassina-stikdebug.sh com o comando que funcionou: sh $SRC/scripts/apple-resign.sh StikDebug-17b1e1d.ipa --team $TEAM --bundle $STIK --identity "$IDENTITY" --device $UDID --out signed-<data>. (3) Com FRAME_LOG=1, devolver o .ini num trap EXIT, para que uma falha no meio nao deixe o frame_log ligado.
+  - origem: Fernando, 2026-11-20
+  - categoria: iOS
+  - prioridade: 3
 - **M1244**, aberta: valida_item.sh faz as checagens mecanicas de uma rodada do implementa.py, e so um patch que passa em todas chega na revisao do Claude
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, perf gate (Fase 2), item 1 e 2 escritos por modelos gratis
