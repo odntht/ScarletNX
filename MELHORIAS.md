@@ -4236,12 +4236,12 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 1
-- **M1254**, aberta: decidir: dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. A funcao veredito tem 1067 linhas
+- **M1254**, aberta: dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. A funcao veredito tem 1067 linhas
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
   - arquivo: testa-pipeline.sh, testes/checa/ (novo)
   - evidencia: testa-pipeline.sh tem 2180 linhas e 12 funcoes. A veredito tem 1067 linhas, a um_local 10
-  - mudanca: Um arquivo por grupo de checagem em testes/checa/ (sintaxe, menus, scripts do iPhone, melhorias, modelos), cada um ate 300 linhas. O testa-pipeline.sh chama cada grupo e soma o resultado. Fernando decide antes, porque e a unica trava do aplicador: conferir que a lista de checagens que rodam e a mesma antes e depois (contar as linhas OK e FALHA da saida). Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - mudanca: Um arquivo por grupo de checagem em testes/checa/ (sintaxe, menus, scripts do iPhone, melhorias, modelos), cada um ate 300 linhas. O testa-pipeline.sh chama cada grupo e soma o resultado. Fernando aprovou (2026-11-20: qualquer script pode ser dividido). Como e a unica trava do aplicador, conferir que a lista de checagens que rodam e a mesma antes e depois (contar as linhas OK e FALHA da saida). Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 1
