@@ -153,9 +153,10 @@ for _m in _DESCOBERTA_MODELS:
 STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
 ONLINE_BUDGET_PER = 180
-# 600 s for each online model (Fernando, 2026-11-21, was 120 s): on 11-21 8 of the 9 OpenCode Go models gave a timeout at
-# 120 s in aplica_melhoria, with the read tools
-ONLINE_PRIMEIRO_PER = 600
+ONLINE_PRIMEIRO_PER = 120
+# the OpenCode Go models get 600 s (Fernando, 2026-11-21: on 11-21 8 of 9 gave a timeout at 120 s in aplica_melhoria,
+# with the read tools). The free models keep ONLINE_PRIMEIRO_PER
+GO_PER = 600
 # Per-request timeout (in seconds) of a local Ollama call (critic.py:123,241 use 600 today)
 OLLAMA_TIMEOUT = 600
 # The memory wait window (in seconds) and the windows that a caller with a fallback waits (memoria_mac.py:18,21 use
@@ -794,10 +795,11 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     t0 = time.time()
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     for m in ordem:
-        left = per if budget is None else budget - (time.time() - t0)
+        p = GO_PER if m.startswith("opencode-go/") else per
+        left = p if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
-        text, _ = ask(prompt, [m], timeout=int(min(per, left)), pasta=pasta)
+        text, _ = ask(prompt, [m], timeout=int(min(p, left)), pasta=pasta)
         if not text:
             continue
         try:
@@ -916,7 +918,7 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if SEM_CLAUDE and tools and cwd:   # M1175: the read tools go to the online models, with the check of Claude
         pasta = copia_leitura(cwd)
         try:
-            # ONLINE_PRIMEIRO_PER for each model (600 s since 2026-11-21. On 2026-11-20 Fernando set 120 s, was 300 s): since every online model goes before the local one,
+            # 120 s for each model (Fernando, 2026-11-20, was 300 s): since every online model goes before the local one,
             # a slow model costs a whole timeout. Of the 1325 answers of aplica_melhoria from 11-12 to 11-20, 95% came in
             # 120 s or less (p90 84 s), and its 518 timeouts each cost 300 s
             text, who = online_primeiro(local, system + shape, claude_user or user, check=claude_check or check, skip=skip,
