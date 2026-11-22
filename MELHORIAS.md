@@ -4105,17 +4105,6 @@ sai na proxima vez que ele marca uma.
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
   - decisao: Reescrever manualmente a probe vk-allocs em uma sessão Claude Code, usando o código fonte como referência, evitando patches corrompidos; esforço moderado, risco baixo.
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3, antes: probes/ios/vk-
-- **M1217**, aberta: Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
-  - data: 2026-11-19
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
-  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
-  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1206
-  - prioridade: 9
-  - categoria: Script
-  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the required files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the change cannot be made.
 - **M1240**, aberta: a probe probes/ios/vm-faults.patch nao aplica mais na wt-iphone (own.c:891)
   - data: 2026-11-20
   - rodada: nenhuma (sessao Claude Code raleigh, triagem das descartadas)
@@ -4163,16 +4152,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: 9
   - categoria: Script
   - tentativas: 1 (a ultima: o modelo precisa de: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nov, M1242 aberta)
-- **M1242**, aberta: Ampliar o pipeline para que a M1241 possa ser feita: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois 
-  - data: 2026-11-20
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1241)
-  - arquivo: referencia.py
-  - evidencia: o modelo da M1241 respondeu NEED: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois sincronizar a linha esperada em testa-pipeline.sh:679; o formato exato da nova linha nao aparece em nenhum arquivo
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1241 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1241
-  - prioridade: 9
-  - categoria: Script
 - **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
   - data: 2026-11-18
   - rodada: 2026-11-18_214406 (?)
@@ -4293,15 +4272,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, analise da passada pedida pelo Fernando
   - categoria: Script
   - prioridade: 9
-- **M1264**, aberta: a passada repete as mesmas entradas puladas por falta de modelo
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
-  - arquivo: etapas/melhorias.sh, aplica_melhoria.py
-  - evidencia: em 9 h, 0 entradas aplicadas e 17 "fica para outra passada" (o Claude esta sem cota). A M1194 comecou 6 vezes, a M1241 e a M1217 5 vezes cada, a M1242 e a M1244 3 vezes. So 9 entradas rodaram das 332 escolhidas. Cada tentativa levou de 20 a 75 min
-  - mudanca: guardar na passada as entradas puladas por "fica para outra passada" (falha do sistema, nao da entrada) e nao dar a mesma entrada de novo na mesma passada. O worker passa para a proxima da ordem do aplica_melhoria.py. Confirmar onde fica o laco que escolhe a proxima entrada antes de mudar (o arquivo pode ser outro)
-  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 9
+  - tentativas: 1 (a ultima: o caso novo passa sem a mudanca)
 - **M1265**, aberta: parar a passada quando nenhum modelo tem cota
   - data: 2026-11-21
   - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
@@ -4374,3 +4345,30 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-21 ("fica parecendo que nao ta avancando nada")
   - categoria: Script
   - prioridade: 8
+- **M1274**, aberta: Ampliar o pipeline para que a M1242 possa ser feita: write access to modify referencia.py (add saturation comparison function using HSV, update `compara` to track saturation differences per capture, add 
+  - data: 2026-11-22
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1242)
+  - arquivo: referencia.py, testa-pipeline.sh
+  - evidencia: o modelo da M1242 respondeu NEED: write access to modify referencia.py (add saturation comparison function using HSV, update `compara` to track saturation differences per capture, add a self-test case with desaturated white captures that fail, and update the final print line) and testa-pipeline.sh (update the expected output at line 696 to include the new saturation test result); the exact format of the new output line cannot be determined without implementing the feature first.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1242 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1242
+  - prioridade: 9
+  - categoria: Script
+- **M1242**, aberta: Ampliar o pipeline para que a M1241 possa ser feita: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois 
+  - data: 2026-11-20
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1241)
+  - arquivo: testa-pipeline.sh (antes: referencia.py)
+  - evidencia: o modelo da M1241 respondeu NEED: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois sincronizar a linha esperada em testa-pipeline.sh:679; o formato exato da nova linha nao aparece em nenhum arquivo
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1241 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1241
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 98 caso(s) com diferenca (referencia referencia-python39))
+  - decisao antes: Implementar manualmente em uma sessão Claude Code: adicionar a saturacao ao referencia.py e o caso de teste correspondente no --self-test, sincronizando depois a linha esperada no testa-pipeline.sh:679, com custo de tempo humano mas controle preciso sobre o formato exato.
+  - tentativas antes da decisao: 2 (a ultima: referencia.py: SyntaxError: EOL while scanning string literal)
+  - decisoes: 2
+  - falha: referencia.py: SyntaxError: EOL while scanning string literal
+  - decisao: Executar o pipeline automático pedindo ao modelo que gere o patch completo de referencia.py e --self-test, com custo de iterações mas sem erro sintático manual.
+  - tentativas: 2 (a ultima: o modelo precisa de: a saturacao (M1166) em referencia.py, com o caso novo no --self-test: o formato exato da nova linha nao aparece em nenhu)

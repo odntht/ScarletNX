@@ -3951,3 +3951,30 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: SKIP com a abordagem do Fernando: the file does not exist
   - decisao: Escrever a regra rule_* no classify.py usando dados do scan.json e jogo.log, com risco de novos erros de classificação.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the defect is that `rule_gpu_driver_crash` assumes `scan["failure"]["fatal"]` is a string, but if the field contains a non-string type (e.g., an object or `None`), the `"in"` check will raise an error or fail silently. The self-test only verifies the exact string match case, missing scenari)
+- **M1217**, descartada (pelo pipeline, 2 decisoes falharam: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161,229` — `RUNS_DIR` is used to find the run, but the callers’ run writers still create it under `~/snx-lab/iphone/runs` (`lib/jogar.sh:204,365,1004`). With a custom `RUNS_DIR`, measuring cannot find the run it just started and fails; the self-test misses this because the, antes: revisao (opencode-go/qwen4-max): PROBLEM: the new `RUNS` directory variable collides with `game-A-mem-variants/run.sh`, which already uses `RUNS` as a run *count* and sources `lib/config.sh`. Let me confirm the caller chain before finalizing. PROBLEM: `lib/config.sh:7` introduces `RUNS` as a runs *directory*, but `game-A-mem-variants/run.s): Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple
+  - data: 2026-11-19
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
+  - arquivo: base_main.sh, lib/config.sh, etapas/medir.sh
+  - evidencia: o modelo da M1206 respondeu NEED: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be implemented without adding those scripts.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1206
+  - prioridade: 9
+  - categoria: Script
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the required files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the change cannot be made.
+  - tentativas antes da decisao: 2 (a ultima: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161` — it now looks for runs under `$RUNS`, but the game-run writers still create them under `~/snx-lab/iphone/runs` (`lib/jogar.sh:365,1004`). If `RUNS` points to another platform’s directory, the measurement step won’t find the run it just created; its before/after check)
+  - decisao antes: Fazer manualmente numa sessao Claude Code: criar base_main.sh, lib/config.sh e etapas/medir.sh e corrigir RUNS; custo: tempo manual.
+  - tentativas antes da decisao: 2 (a ultima: revisao (opencode-go/qwen4-max): PROBLEM: the new `RUNS` directory variable collides with `game-A-mem-variants/run.sh`, which already uses `RUNS` as a run *count* and sources `lib/config.sh`. Let me confirm the caller chain before finalizing. PROBLEM: `lib/config.sh:7` introduces `RUNS` as a runs *directory*, but `game-A-mem-variants/run.s)
+  - decisoes: 2
+  - falha: revisao (opencode-go/qwen4-max): PROBLEM: the new `RUNS` directory variable collides with `game-A-mem-variants/run.sh`, which already uses `RUNS` as a run *count* and sources `lib/config.sh`. Let me confirm the caller chain before finalizing. PROBLEM: `lib/config.sh:7` introduces `RUNS` as a runs *directory*, but `game-A-mem-variants/run.s
+  - decisao: Numa sessão Claude Code, mapear chamadores, criar os scripts com RUNS_DIR exclusivo e alinhar gravadores e medição; custa trabalho manual e testes contra regressões.
+  - tentativas antes da decisao: 2 (a ultima: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161,229` — `RUNS_DIR` is used to find the run, but the callers’ run writers still create it under `~/snx-lab/iphone/runs` (`lib/jogar.sh:204,365,1004`). With a custom `RUNS_DIR`, measuring cannot find the run it just started and fails; the self-test misses this because the)
+- **M1264**, descartada (pelo pipeline, o codigo ja faz o que ela pede: melhorias-todas.sh:122, `pulas="$pulas$id,"` (linha 122) guarda as entradas "fica para outra passada" e a linha 85 as passa como `--pula` ao aplica_melhoria.py, que as pula no `pick` (aplica_melhoria.py:338) — não repetindo a mesma entrada na mesma passada (confirmado nos logs de w2: após "pulada: M): a passada repete as mesmas entradas puladas por falta de modelo
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
+  - arquivo: melhorias-todas.sh (antes: etapas/melhorias.sh, aplica_melhoria.py)
+  - evidencia: em 9 h, 0 entradas aplicadas e 17 "fica para outra passada" (o Claude esta sem cota). A M1194 comecou 6 vezes, a M1241 e a M1217 5 vezes cada, a M1242 e a M1244 3 vezes. So 9 entradas rodaram das 332 escolhidas. Cada tentativa levou de 20 a 75 min
+  - mudanca: guardar na passada as entradas puladas por "fica para outra passada" (falha do sistema, nao da entrada) e nao dar a mesma entrada de novo na mesma passada. O worker passa para a proxima da ordem do aplica_melhoria.py. Confirmar onde fica o laco que escolhe a proxima entrada antes de mudar (o arquivo pode ser outro)
+  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
