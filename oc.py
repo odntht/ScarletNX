@@ -464,7 +464,9 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
              "write. Read the callers and the helpers before you answer." if pasta else
              "Do not use any tool. Answer from the attached file and the text below only." if arquivos else
              "Do not use any tool. Answer from the text below only.")
-    prompt = (regra + "\n\n" + prompt).replace("@", "＠")
+    # M1263: a NUL in the prompt (a marker, or a file with a NUL in a diff) made the argv of opencode raise "embedded null
+    # byte", and the patch was lost
+    prompt = (regra + "\n\n" + prompt).replace("@", "＠").replace("\0", "")
     work = pasta or tempfile.mkdtemp(prefix="snx-oc-")
     agente = "so-leitura" if pasta else os.environ.get("SNX_OC_AGENT", "sem-tools")
     for model in models:
@@ -932,37 +934,43 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if so_claude:
         print("# a tentativa antes falhou: pergunta o Claude direto (Sonnet, depois Opus)", file=sys.stderr)
     else:
-        with um_local(local):
-            if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
-                body = {"model": local, "stream": False, "think": think,
-                        "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
-                        "messages": [{"role": "system", "content": system + ("" if format else shape)},
-                                     {"role": "user", "content": user}]}
-                if format:
-                    body["format"] = format
-                if keep_alive is not None:
-                    body["keep_alive"] = keep_alive
+        # M1269: a prompt longer than the context of the local model is cut by Ollama, and the answer had no block
+        _tokens = len(system + shape + user) // 3.5
+        if _tokens > num_ctx - num_predict:
+            print("# %s: o prompt tem uns %d tokens, mais que o num_ctx %d menos %d da resposta: pula o local" % (
+                local, _tokens, num_ctx, num_predict), file=sys.stderr)
+        else:
+            with um_local(local):
+                if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
+                    body = {"model": local, "stream": False, "think": think,
+                            "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
+                            "messages": [{"role": "system", "content": system + ("" if format else shape)},
+                                         {"role": "user", "content": user}]}
+                    if format:
+                        body["format"] = format
+                    if keep_alive is not None:
+                        body["keep_alive"] = keep_alive
 
-                def _pede():
-                    return pede_local(body, timeout)["message"]["content"]
-                try:
+                    def _pede():
+                        return pede_local(body, timeout)["message"]["content"]
                     try:
-                        text = _pede()
-                    except urllib.error.HTTPError as e:
-                        if e.code != 501 or "format" not in body:
-                            raise
-                        print("# %s: this model cannot take a JSON schema (HTTP 501): asking without it" % local,
-                              file=sys.stderr)
-                        del body["format"]
-                        body["messages"][0]["content"] += shape
-                        text = _pede()
-                    check(text)
-                    print("# %s: respondeu o modelo local" % local, file=sys.stderr)
-                    return text, local
-                except Exception as e:
-                    print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
-            else:
-                print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+                        try:
+                            text = _pede()
+                        except urllib.error.HTTPError as e:
+                            if e.code != 501 or "format" not in body:
+                                raise
+                            print("# %s: this model cannot take a JSON schema (HTTP 501): asking without it" % local,
+                                  file=sys.stderr)
+                            del body["format"]
+                            body["messages"][0]["content"] += shape
+                            text = _pede()
+                        check(text)
+                        print("# %s: respondeu o modelo local" % local, file=sys.stderr)
+                        return text, local
+                    except Exception as e:
+                        print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
+                else:
+                    print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
         if not tools:   # a local model of 9B or less went first: now the online models, then Claude (2026-11-21)
             text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
             if text:
@@ -1109,6 +1117,9 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert ask("p", ["m/3"]) == ("resposta", "m/3")
     assert [l.split("\t")[4].strip() for l in open(CHAMADAS)] == ["sumido", "erro", "erro", "ok"]
     assert {l.rstrip("\n").split("\t")[5] for l in open(CHAMADAS)} == {"oc"}   # the step: the script, with no SNX_ETAPA
+    _calls.clear()
+    _run = _fake("", "x", 1)
+    assert ask("a\0DIFF\0b", ["m/9"]) == (None, None) and "\0" not in _calls[0][-1] and "aDIFFb" in _calls[0][-1]   # M1263
     _run = _run_real
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9)
     asked = []

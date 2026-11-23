@@ -29,7 +29,7 @@
 # Sonnet reviews a judge change of Opus, Opus one of Sonnet. A change to testa-pipeline.sh also runs the cases of the
 # base commit (testes_antigos). Env: SNX_MELHORIA_QUEM, the model of SNX_MELHORIA_RESPOSTA (the self-test).
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import contextlib, fcntl, hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time
+import contextlib, fcntl, hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
@@ -520,6 +520,46 @@ def sem_cota():
     return getattr(oc, "CLAUDE_SEM_COTA", "") if oc else ""
 
 
+INTEIRO = 300   # lines: a file up to this goes to the model whole (M1269)
+PERTO = 40      # lines of context around each place that the entry names (M1269)
+
+
+def trechos(f, body, e):
+    """M1269: the parts of a file of more than INTEIRO lines that the entry names, as [(first, end)] (0-based, end out),
+    with PERTO lines around each. A place is file:line (file:1,2 and file:1-2 too) or name() of a function that the
+    file defines. On 2026-11-21 the prompts had 14 to 52 thousand tokens: groq refused them, and the local model has
+    32768. [] when the file is short or the entry names no place in it: then the file goes whole, as before."""
+    if len(body) <= INTEIRO:
+        return []
+    texto = "\n".join(str(e.get(k, "")) for k in ("ideia", "evidencia", "mudanca", "decisao", "pista", "reaberta", "falha"))
+    linhas = set()
+    for nome in {f, os.path.basename(f)}:
+        for m in re.finditer(r"(?<![\w/.])%s:(\d+(?:[,-]\d+)*)" % re.escape(nome), texto):
+            for x in re.split(r"[,-]", m.group(1)):
+                if 0 < int(x) <= len(body):
+                    linhas.add(int(x) - 1)
+    palavras = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{3,}", texto))
+    for k, l in enumerate(body):   # a function of the file that the entry names (python def, or a shell function)
+        m = re.match(r"\s*(?:def ([A-game-A-z_]\w*)\(|(?:function )?([A-game-A-z_]\w*)\(\) *\{)", l)
+        if m and (m.group(1) or m.group(2)) in palavras:
+            linhas.add(k)
+    out = []
+    for k in sorted(linhas):
+        a, b = max(0, k - PERTO), min(len(body), k + PERTO + 1)
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+assert trechos("x.sh", ["l"] * 300, {"mudanca": "x.sh:5"}) == []
+assert trechos("lib/x.sh", ["l"] * 400, {"mudanca": "lib/x.sh:100,120 e x.sh:390"}) == [(59, 160), (349, 400)]
+assert trechos("x.py", ["l"] * 200 + ["def fazer(a):"] + ["l"] * 200, {"ideia": "fazer() perde a linha"}) == [(160, 241)]
+assert trechos("x.py", ["l"] * 400, {"ideia": "y.x.py:5 e x.py:0"}) == []
+assert trechos("x.sh", ["l"] * 350 + ["need_wifi() {"] + ["l"] * 50, {"ideia": "o need_wifi sai calado"}) == [(310, 391)]
+
+
 def diff_of(e, files, erro="", claude=False):
     """claude: go to Claude directly (oc.em_cascata so_claude), as for a file of so_do_claude (plan part C)."""
     if os.environ.get("SNX_MELHORIA_PATCH"):
@@ -552,6 +592,11 @@ def diff_of(e, files, erro="", claude=False):
                      "git apply in %s, made from the code of that tree)\n" % (f, os.path.expanduser("~/snx-lab/" + PROBE_TREES[m.group(1)])))
             continue
         body = open(os.path.join(HERE, f), encoding="utf-8", errors="replace").read().split("\n")
+        partes = trechos(f, body, e)
+        if partes:
+            code += "\n=== %s (%d lines, only the parts that the entry names. Copy each OLD text from these lines)\n%s\n" % (
+                f, len(body), "\n".join("--- lines %d to %d ---\n%s" % (a + 1, b, "\n".join(body[a:b])) for a, b in partes))
+            continue
         code += "\n=== %s (%d lines%s)\n%s\n" % (f, len(body), ", the first %d" % MAX_LINES if len(body) > MAX_LINES else "",
                                               "\n".join(body[:MAX_LINES]))
     # blocks of old and new text, not a unified diff: a diff of a model missed its context lines or line numbers in a
@@ -1371,4 +1416,7 @@ except BaseException as ex:   # also a timeout of checks() and a Ctrl+C (M364)
         sys.exit(130)
     if not isinstance(ex, Exception):
         raise
-    print("aplica_melhoria: erro: %s" % str(ex)[:200])
+    # M1263: the file and the line of the error, so that the next "embedded null byte" names its call
+    _tb = traceback.extract_tb(ex.__traceback__)
+    print("aplica_melhoria: erro: %s%s" % (str(ex)[:200], " (%s:%d)" % (os.path.basename(_tb[-1].filename), _tb[-1].lineno)
+                                             if _tb else ""))
