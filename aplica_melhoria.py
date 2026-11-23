@@ -1008,8 +1008,14 @@ def diff_dos_casos(saida):
         elif l.startswith(("OK ", "testa-pipeline:", "ATUALIZADO ")):
             dentro = False
         if dentro and not l.startswith(("---", "+++", "@@")):
-            partes.append(l.strip())
-    return (": " + " | ".join(p for p in partes if p))[:800] if partes else ""
+            partes.append(TMP_OUT.sub("$OUT", l.strip()))
+    # an external AI gets the whole diff in its next prompt (2026-11-23: the cut at 800 kept the expected lines, full of
+    # temporary paths, and lost the error at the end). The paths are $OUT, as the case writes them
+    return (": " + " | ".join(p for p in partes if p))[:4000 if EXTERNA else 800] if partes else ""
+
+
+TMP_OUT = re.compile(r"(?:/private)?/var/folders/[^/\s]+/[^/\s]+/T/tmp\.[A-game-A-z0-9]+")
+assert TMP_OUT.sub("$OUT", "-ios|/var/folders/n4/_42wd/T/tmp.NgFmuAwZAq/home | x") == "-ios|$OUT/home | x"
 
 
 assert diff_dos_casos("OK a\nFALHOU b:\n--- e\n+++ r\n@@ -1 +1,2 @@\n+# x: rc 1\n ok\nOK c\ntesta-pipeline: 1") == \
