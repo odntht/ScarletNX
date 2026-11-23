@@ -969,6 +969,8 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
                         return text, local
                     except Exception as e:
                         print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
+                        if text:   # its first line: on 2026-11-23 the "no block" answers were a SKIP of the local model
+                            print("#   | " + text.strip().split("\n")[0][:200], file=sys.stderr)
                 else:
                     print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
         if not tools:   # a local model of 9B or less went first: now the online models, then Claude (2026-11-21)
