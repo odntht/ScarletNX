@@ -998,6 +998,25 @@ def doc_entries(e, h):
     return out
 
 
+def diff_dos_casos(saida):
+    """The diff that compara printed under each FALHOU line, on one line (2026-11-23: an external AI got only "1 de 99
+    caso(s) com diferenca (M1265)" two times, and its case kept the stderr of oc.ask in the output). -> "" or ": ..."."""
+    partes, dentro = [], False
+    for l in saida.split("\n"):
+        if l.startswith("FALHOU "):
+            dentro = True
+        elif l.startswith(("OK ", "testa-pipeline:", "ATUALIZADO ")):
+            dentro = False
+        if dentro and not l.startswith(("---", "+++", "@@")):
+            partes.append(l.strip())
+    return (": " + " | ".join(p for p in partes if p))[:800] if partes else ""
+
+
+assert diff_dos_casos("OK a\nFALHOU b:\n--- e\n+++ r\n@@ -1 +1,2 @@\n+# x: rc 1\n ok\nOK c\ntesta-pipeline: 1") == \
+    ": FALHOU b: | +# x: rc 1 | ok"
+assert diff_dos_casos("OK a\ntesta-pipeline: 0") == ""
+
+
 def checks(files):
     """The syntax of each changed file, then the self-test. The first failure as text, or None."""
     for f in files:
@@ -1045,8 +1064,8 @@ def checks(files):
         if r.returncode == 0 or set(casos) <= {"probes-switch2"}:
             print("aplica_melhoria: o caso probes-switch2 falha por uma base que mudou, nao pela entrada", flush=True)
             return testes_antigos(files)
-    return "testa-pipeline: %s%s" % ((r.stdout.strip().split("\n") or ["?"])[-1][:160],
-                                     " (%s)" % " ".join(casos) if casos else "")
+    return "testa-pipeline: %s%s%s" % ((r.stdout.strip().split("\n") or ["?"])[-1][:160],
+                                       " (%s)" % " ".join(casos) if casos else "", diff_dos_casos(r.stdout))
 
 
 def testes_antigos(files):
