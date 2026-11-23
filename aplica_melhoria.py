@@ -1398,7 +1398,7 @@ def main():
         return
     except Skip as ex:   # a person can open the entry again with a clearer change
         desfaz()
-        if not QUEM[0].startswith("claude-"):   # Fernando, 2026-11-20: a SKIP counts only from Claude. With Claude off,
+        if not QUEM[0].startswith("claude/"):   # Fernando, 2026-11-20: a SKIP counts only from Claude. With Claude off,
             # 79 entries in one night went out on "file not found" from free models that did not read the file. As a
             # try, it still went out after 2 decisions (M1194). So no try counts: the next pass asks again
             print("aplica_melhoria: M%03d: SKIP de %s, que nao e o Claude (%s), fica para outra passada" % (
