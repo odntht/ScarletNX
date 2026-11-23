@@ -625,6 +625,25 @@ printf '%s\n' "aplica_melhoria: M900: prompt em EX/main/testes/externa/M900/prom
     "aplica_melhoria: M900 feita por externo/teste, commit H (x.sh)" "x.sh: echo dois" "melhorias: M900 feita (H)" \
     "melhorias: M900 by externo/teste, o x.sh diz dois" > "$OUT/externa.esperado"
 compara externa "$OUT/externa.txt" "$OUT/externa.esperado" || falhas=$((falhas + 1))
+# externa_varias (Fernando, 2026-11-23: a IA externa com as escolhas das categorias): 5 segue a ordem do --escolhe e
+# pula as que ja deu, todas para quando o --escolhe nao da mais nenhuma, e o Voltar (melhoria_externa da 1) para a lista
+casos=$((casos + 1))
+(   ev=$OUT/ev; rm -rf "$ev"; mkdir -p "$ev"
+    printf '%s\n' 'import sys' 'a = sys.argv' 'p = set(a[a.index("--pula") + 1].split(",")) if "--pula" in a else set()' \
+        'l = [m for m in ("M3", "M1", "M2") if m[1:] not in p]' \
+        'print("%s x.sh" % l[0] if l else "aplica_melhoria: nenhuma entrada aberta para o pipeline")' > "$ev/aplica_melhoria.py"
+    . "$HERE/externa.sh"
+    HERE=$ev
+    info() { echo "$*"; }
+    melhoria_externa() { echo "fez $1"; [ "$1" != M9 ]; }
+    externa_varias 9 "" --categoria iOS 2
+    externa_varias 3 ""
+    externa_varias 0 1 M7 M9 M8
+) > "$OUT/externa-varias.txt" 2>&1
+printf '%s\n' "[1 de 2] M3" "fez M3" "[2 de 2] M1" "fez M1" \
+    "[1 de 3] M3" "fez M3" "[2 de 3] M1" "fez M1" "[3 de 3] M2" "fez M2" "Nenhuma entrada aberta a mais." \
+    "[1 de 3] M7" "fez M7" "[2 de 3] M9" "fez M9" > "$OUT/externa-varias.esperado"
+compara externa-varias "$OUT/externa-varias.txt" "$OUT/externa-varias.esperado" || falhas=$((falhas + 1))
 # o plano da sessao automatica, parte C, item 9 (2026-11-15): um arquivo fora do logcls, numa pasta de FORA_OK (aqui uma
 # pasta de rascunho). So um arquivo que se pode escrever vai ao modelo. O bloco dele vira o texto novo, sem diff do git,
 # e so o Claude o muda (juiz_ok)

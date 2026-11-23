@@ -268,16 +268,18 @@ plataforma() {
             python3 -I "$HERE/decidir.py" auto "$HERE/MELHORIAS.md" > /dev/null
             while IFS=$'\t' read -r dn dt; do [ -n "$dn" ] && decs+=("$dn: $dt"); done <<< "$(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)"
             # 99 = voltar (2026-11-13): "Quais aplicar?" volta para "Qual categoria?", e esta volta para o menu de cima
+            local externa="" extra=()
             while true; do
-            menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" \
-                "Fazer uma entrada fora do script, com uma IA externa (Gemini, ChatGPT)" "Voltar"
+            extra=("Decidir melhorias (${#decs[@]} a decidir)" "Fazer entradas fora do script, com uma IA externa (Gemini, ChatGPT)")
+            [ -n "$externa" ] && extra=()
+            menu "Qual categoria?${externa:+ (IA externa)}" "Todas" "${contas[@]}" ${extra[@]+"${extra[@]}"} "Voltar"
             args=()
-            # Fernando, 2026-11-23: o script da o prompt, ele cola numa IA externa, e o script checa a resposta (externa.sh)
-            if [ "$ESCOLHA" = $(( ${#cats[@]} + 3 )) ]; then
-                melhoria_externa
-                pausa; continue
+            # Fernando, 2026-11-23: o script da o prompt, ele cola numa IA externa, e o script checa a resposta (externa.sh).
+            # A IA externa tem as mesmas escolhas das categorias: a categoria, e depois 5, todas ou os numeros
+            if [ -z "$externa" ] && [ "$ESCOLHA" = $(( ${#cats[@]} + 3 )) ]; then
+                externa=1; continue
             fi
-            if [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
+            if [ -z "$externa" ] && [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
                 [ ${#decs[@]} -gt 0 ] || { info "Nenhuma melhoria a decidir."; pausa; continue 2; }
                 # Fernando, 2026-11-09: por ordem numerica, uma depois da outra, ate ele cancelar
                 local d mid ops=() op i=0
@@ -300,7 +302,11 @@ plataforma() {
                 done
                 pausa; continue 2
             fi
-            [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ] || continue 2
+            # o Voltar da lista da IA externa volta para a lista de sempre
+            if ! { [ "$ESCOLHA" -ge 1 ] 2>/dev/null && [ "$ESCOLHA" -le $(( ${#cats[@]} + 1 )) ]; }; then
+                [ -n "$externa" ] && { externa=""; continue; }
+                continue 2
+            fi
             nc=$abertas
             [ "$ESCOLHA" -gt 1 ] && { args=(--categoria "${cats[$((ESCOLHA - 2))]}"); nc=${nums[$((ESCOLHA - 2))]}; }
             # Fernando, 2026-11-07: com mais de 5, tambem a opcao de todas, na mesma ordem de prioridade. Com 5 ou menos, a
@@ -327,6 +333,10 @@ plataforma() {
             [ -n "$volta" ] && continue
             break
             done
+            if [ -n "$externa" ]; then
+                externa_varias "$nc" "$escolhidos" ${args[@]+"${args[@]}"}
+                pausa; continue
+            fi
             # o Ollama no ar antes da primeira entrada, como a etapa 3 e o modo automatico (etapas/auto.sh:16). Sem ele, a
             # rodada segue: os modelos online ainda servem. O sair() para o ollama serve que este script ligou
             precisa_ollama || aviso "Sigo sem o modelo local: os modelos online ainda servem."

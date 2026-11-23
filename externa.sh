@@ -18,12 +18,40 @@ externa_resposta() {
     printf '%s\n' "$REPLY" | grep -qE '^[[:space:]`]*(FILE|SKIP|MOVE|NEED|DONE):' || return 1
 }
 
+# externa_varias TOTAL ESCOLHIDOS ARGS...: the entries of "Quais aplicar?", one after the other, until Voltar (Fernando,
+# 2026-11-23: the same choices as the categories). ESCOLHIDOS=1: ARGS are the numbers. Else ARGS are [--categoria X]
+# [5], in the order of aplica_melhoria.py --escolhe, with each entry that it gave in --pula
+externa_varias() {
+    local total=$1 escolhidos=$2 cat=() max=0 ids=() pula="" mid i=0
+    shift 2
+    if [ -n "$escolhidos" ]; then
+        ids=("$@"); total=${#ids[@]}
+    else
+        [ "${1-}" = --categoria ] && { cat=(--categoria "$2"); shift 2; }
+        max=${1:-0}; [ "$max" -gt 0 ] && total=$max
+    fi
+    while true; do
+        if [ -n "$escolhidos" ]; then
+            [ "$i" -lt "${#ids[@]}" ] || break
+            mid=${ids[$i]}
+        else
+            [ "$max" -gt 0 ] && [ "$i" -ge "$max" ] && break
+            mid=$(python3 -I "$HERE/aplica_melhoria.py" "$HERE/MELHORIAS.md" --escolhe ${cat[@]+"${cat[@]}"} \
+                ${pula:+--pula "$pula"} 2>/dev/null | awk 'NR==1 && $1 ~ /^M[0-9]+$/ {print $1}')
+            [ -n "$mid" ] || { info "Nenhuma entrada aberta a mais."; break; }
+            pula=${pula:+$pula,}${mid#M}
+        fi
+        i=$((i + 1))
+        info "[$i de $total] $mid"
+        melhoria_externa "$mid" || break
+    done
+}
+
+# melhoria_externa MNNN: one entry. It returns 1 when Fernando picks Voltar, and externa_varias stops
 melhoria_externa() {
-    local prox mid dir prompt quem resp n linha log ap=$HERE/aplica_melhoria.py
-    prox=$(python3 -I "$ap" "$HERE/MELHORIAS.md" --escolhe 2>/dev/null | awk 'NR==1{print $1}')
-    pergunta "Numero da entrada (MNNN)" "$prox" || return 0
-    mid=${REPLY#[Mm]}
-    case $mid in '' | *[!0-9]*) aviso "Numero invalido: $REPLY"; return 0 ;; esac
+    local mid dir prompt quem resp n linha log ap=$HERE/aplica_melhoria.py
+    mid=${1#[Mm]}
+    case $mid in '' | *[!0-9]*) aviso "Numero invalido: $1"; return 0 ;; esac
     mid=$((10#$mid))
     dir=$(printf '%s/testes/externa/M%03d' "$HERE" "$mid")
     mkdir -p "$dir"
@@ -53,7 +81,7 @@ melhoria_externa() {
             3) pergunta "Nome da IA" || continue; quem=$(printf '%s' "$REPLY" | tr -cd 'A-game-A-z0-9._-') ;;
             # Fernando, 2026-11-23: the prompt again, after the clipboard took something else
             4) pbcopy < "$prompt"; info "M$mid: o prompt esta de novo na area de transferencia"; continue ;;
-            *) return 0 ;;
+            *) return 1 ;;
             esac
             [ -n "$quem" ] || continue
             externa_resposta "$prompt" && break
