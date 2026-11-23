@@ -3571,24 +3571,6 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir no relatório a hipótese completa fornecida pelo planejador, pa
   - categoria: Script
   - prioridade: 6
-- **M1166**, aberta: Detectar cor errada e imagem escura por captura no referencia.py, alem da media de brilho: comparar a saturacao e o matiz de cada captura com o frame casado do video, e marcar 'image differs' quando muitas capturas seguidas ficam fora
-  - data: 2026-11-17
-  - rodada: 2026-11-17_140030 (macos)
-  - arquivo: referencia.py, testa-pipeline.sh, plan.py
-  - evidencia: rodadas-switch2/2026-11-17_140030/referencia-com-patch.png (game-B, macOS, cena da Pokedex no sonho): o jogo mostra a Pokedex vermelho-escura e sem saturacao, o video mostra vermelho vivo, tela azul clara e botoes coloridos. O Ditto tambem sai roxo-escuro. Mesmo assim o resultado foi 'no failure logged': 130 de 203 capturas casaram, brilho_medio_diferenca -12.4, abaixo de LUMA=40. A media de toda a rodada dilui as cenas escuras, e a forma (cinza menos a media, sobre o desvio) casa mesmo com a cor errada. Visto pelo Fernando na janela do jogo e confirmado no PNG lado a lado
-  - mudanca: referencia.py compara: para cada captura casada, medir a diferenca de brilho e de saturacao (HSV, media das celulas de uma grade 8x8) contra o frame do video. BAD capturas seguidas com brilho mais de LUMA fora OU saturacao mais de um limite novo fora viram 'image differs', com a captura pior no OUT_PNG. Guardar nos fatos brilho e saturacao por captura (min, mediana). Um caso no --self-test: a mesma cena escurecida e dessaturada falha, a mesma cena com exposicao um pouco menor passa. Reaberta 2026-11-17 (Fernando): as 2 decisoes falharam no teste, nao na ideia. Causa: o --self-test ganha um caso novo, e a ultima linha dele muda, mas testa-pipeline.sh:670-671 espera a linha antiga. Mudar a linha esperada do caso referencia em testa-pipeline.sh junto. Pôr os fatos de saturacao antes dos outros (ou subir o corte de 600 em plan.py:836), para o planejador ve-los, e escrever a falha de saturacao como saturacao, nao como brilho
-  - origem: Fernando (2026-11-17)
-  - chave: referencia:cor-e-brilho-por-captura
-  - categoria: Script
-  - decisao antes: Alterar plan.py para aumentar o limite e inserir os fatos de saturação antes de truncar, garantindo que o planejador receba esses dados.
-  - prioridade: 6
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia))
-  - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 1 de 82 caso(s) com diferenca (referencia
-  - decisao: Atualizar o script testa-pipeline.sh para reconhecer a nova linha de saída do --self-test, ajustando a verificação de caso referência.
-  - correcao: 2026-11-17, 20:55 (sessao Claude Code raleigh). A comparacao PEGOU a cena: jogo-com-patch.scan.json tem referencia.adiada com 'image differs', 20 capturas seguidas (shot_0117 a shot_0136, video 0:47, a Pokedex). O imagem_adia de lib/jogar.sh devolveu o resumo a 'no failure logged', porque no exploratorio a imagem espera o fim do objetivo fps, e nenhuma rodada-switch2 tem o .fps-feito. O -12.4 e a media de todas as capturas, nao o teste. A saturacao continua util so para a cor errada com a forma e o brilho certos. Antes de fazer, o Fernando decide se a imagem passa na frente do fps
-  - ordem: o Fernando escolheu a imagem antes do fps com 20 capturas seguidas (commit 8ccfbdf). Falta so a saturacao, para a cor errada com a forma e o brilho certos
-  - tentativas: 1 (a ultima: o modelo precisa de: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de, M1241 aberta)
 - **M1176**, aberta: Portar a probe audio-session para a wt-iphone (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
@@ -4141,17 +4123,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: hang_scan.py:172 — the change reads `d["stderr"]` from the scan JSON, but no script ever writes a `stderr` field into `scan.json`; the measurement error text goes to `$RUN/build-medir.txt`, `$RUN/medir-compila.txt`, and `$RUN/medicao.log` (and `valores_da_medicao` / `etapa_medir` report via)
   - decisao: Atualizar hang_scan.py para ler os arquivos de erro existentes (build-medir.txt, medir-compila.txt, medicao.log) e anexá-los ao relatório. Risco: baixo, pois os arquivos já existem.
-- **M1241**, aberta: Ampliar o pipeline para que a M1166 possa ser feita: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de referencia.py: a saturacao nã
-  - data: 2026-11-20
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1166)
-  - arquivo: testa-pipeline.sh, referencia.py
-  - evidencia: o modelo da M1166 respondeu NEED: a linha esperada do caso referencia em testa-pipeline.sh (679) não pode ser atualizada sem o caso novo no --self-test de referencia.py: a saturacao não está implementada em nenhum arquivo da pasta (confirmado em referencia.py e nas cópias das worktrees w1/w2/w3; MELHORIAS.md M1166 diz "Falta so a saturacao"), então a nova linha de saída com a saturacao não existe e o formato exato dela não aparece em nenhum arquivo — mudar a linha esperada agora quebraria o teste (o --self-test ainda imprime a linha antiga). O pipeline precisa receber primeiro a mudança de referencia.py que gera a nova linha, para depois sincronizar o esperado em testa-pipeline.sh.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1166 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1166
-  - prioridade: 9
-  - categoria: Script
-  - tentativas: 1 (a ultima: o modelo precisa de: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nov, M1242 aberta)
 - **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
   - data: 2026-11-18
   - rodada: 2026-11-18_214406 (?)
@@ -4262,71 +4233,6 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 2
-- **M1263**, aberta: aplica_melhoria.py perde o patch com "erro: embedded null byte"
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
-  - arquivo: aplica_melhoria.py
-  - evidencia: 4 vezes "aplica_melhoria: erro: embedded null byte", logo depois de "o patch veio de kilo-free/kilo-auto/free": logcls-wt/w1/testes/melhorias/2026-11-21_015630-M1194.log:14, w1/2026-11-21_032741-M1241.log, w2/2026-11-21_045805-M1194.log, w3/2026-11-21_025011-M1217.log. O w1/melhorias-resposta.txt das 03:34 (a resposta da tentativa que falhou as 03:38) nao tem byte NUL, entao o NUL possivelmente vem de outro texto: um caminho tirado da resposta, a saida de um comando ou um arquivo lido
-  - pista (2026-11-21, mesma sessao): o erro vem sempre depois de "o patch veio de", ou seja, na revisao do patch. O prompt da revisao usa o marcador "\0DIFF\0" (aplica_melhoria.py:707, troca em 716, 727, 728 e 737). Um texto que chega ao opencode com o marcador ainda dentro (por exemplo, um prompt montado de q sem o replace) da esse erro no subprocess. Nao provado. Trocar o marcador por um texto sem NUL (por exemplo "@@DIFF@@") tira essa causa de vez
-  - mudanca: o except do fim (aplica_melhoria.py:1354) imprime so str(ex), e o traceback some. Imprimir o arquivo e a linha do erro (traceback.extract_tb, a ultima linha) no log das etapas. Achar o open, os.path ou subprocess que recebe o NUL e tirar o NUL antes (ou tratar o caso como falha da entrada, nao do sistema). Um caso novo no testa-pipeline.sh com uma resposta que tem um NUL
-  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 9
-  - tentativas: 1 (a ultima: o caso novo passa sem a mudanca)
-- **M1265**, aberta: parar a passada quando nenhum modelo tem cota
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
-  - arquivo: oc.py, aplica_melhoria.py
-  - evidencia: logcls-wt/w1/testes/melhorias/2026-11-21_044625-M1241.log: uns 45 modelos online falharam (limite diario em regolo, coarena, llmtr e cohere, "no answer in 120 s" no resto, groq recusa 25 mil tokens com limite de 8 mil por minuto). O local qwen3.8:27b deu "the answer has no block", e o Claude esta desligado. A regra "para em 10 seguidas com falha do sistema" nao parou a passada em 9 h
-  - mudanca: em oc.py, guardar por provedor o erro de limite diario ("Daily token limit", "free allowance", "usd_per_day", "rate limits ... Production key") com a hora, e pular o provedor ate o dia seguinte nas outras chamadas da passada (tambem nos outros workers). Contar "fica para outra passada" como falha do sistema na regra das 10 seguidas, e parar a passada com uma linha clara: nenhum modelo com cota, tentar amanha ou ligar SNX_CLAUDE=1
-  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 8
-- **M1266**, aberta: o apinex fica pulado ate 00:00 UTC quando falta o check-in
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
-  - arquivo: oc.py
-  - evidencia: cota-esgotada.tsv tem uma marca do apinex por dia de 2026-11-15 a 2026-11-20, cada uma ate a proxima 00:00 UTC. O erro e "Insufficient balance. Top up your balance to continue: https://apinex.bond/billing". O oc-chamadas.tsv tem 119 ok do apinex em 2026-11-14 e, depois, 1 chamada por dia, com cota. O apinex pede um check-in diario do Fernando em apinex.bond/airdrop, e sem ele responde "Insufficient balance"
-  - mudanca: _fim_da_marca (oc.py:250-258) da 1 h so a um erro com "check-in", mas o apinex sem check-in responde "Insufficient balance". Dar 1 h tambem a "Insufficient balance", para que um check-in feito durante o dia seja usado na hora seguinte, e nao so as 21:00. Quando a marca do apinex vem de "Insufficient balance", imprimir uma vez na passada: "apinex: falta o check-in diario em https://apinex.bond/airdrop". Um caso novo no testa-pipeline.sh para _fim_da_marca com esse erro
-  - origem: sessao Claude Code, analise pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 9
-- **M1267**, aberta: o limite de um modelo marca o provedor inteiro
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
-  - arquivo: oc.py
-  - evidencia: logcls-wt/w*/testes/melhorias/2026-11-2[01]_*.log: "kafox: sem cota, pulado ate amanha (... so unico por conta). Continue com deepseek-ai/DeepSeek-V4.1-Flash-1017 usando saldo". O erro e de um modelo so, e os outros modelos da lista KAFOX (oc.py:80) ficaram de fora ate amanha. Duas marcas tambem tem texto de modelo depois do erro: "moonmath-zro: sem cota (... /billing I'll start by exploring the folder structure ...)" e "opencode: sem cota (... switch models. The grep was too broad ...)". Essas duas podem vir de uma resposta do modelo que cita um erro, e nao de um erro do provedor. Nao provado
-  - mudanca: em _esgota e na chamada dele, marcar so o modelo (so_modelo) quando o erro fala de um modelo e manda usar outro (kafox: "Continue com", "so unico por conta"). Procurar o padrao de cota (COTA, oc.py:203) so no stderr do opencode ou na linha "Error:", nao no texto da resposta. Um caso novo no testa-pipeline.sh para cada uma das duas formas
-  - origem: sessao Claude Code, analise pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 8
-- **M1268**, aberta: 6 provedores do opencode.json nunca entram na lista do oc.py
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
-  - arquivo: oc.py
-  - evidencia: ~/.config/opencode/opencode.json tem os provedores cerebras, cloudflare-workers-ai, gonka (3 modelos), huggingface, nous (4 modelos) e ollama-cloud-free (6 modelos). oc.py nao cita nenhum deles, e o oc-chamadas.tsv nao tem nenhuma chamada a eles. A lista FREE (oc.py:116) so tem os provedores que estao nas listas do arquivo
-  - mudanca: testar cada modelo desses provedores com o teste curto que ja existe (o "C probe" e o "ok" pelo opencode, como em oc.py:75-79), e por numa lista nova do FREE so os que responderam, com um comentario da data e do resultado. Nao mudar o opencode.json (o Fernando muda as chaves). Se o teste nao roda sem rede no testa-pipeline.sh, deixar o teste fora dele e escrever o resultado no comentario
-  - origem: sessao Claude Code, analise pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 8
-- **M1269**, aberta: o prompt do aplica_melhoria.py e grande demais para os modelos gratis e o local
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
-  - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: nos logs da passada (logcls-wt/w*/testes/melhorias/2026-11-21_*.log), o groq recusou prompts de 14.453 a 51.778 tokens ("request exceeds token limit per minute", limite de 7.000 a 8.000). O local roda com num_ctx 32768 (em_cascata, oc.py:844), entao um prompt de 44 mil tokens possivelmente fica cortado no Ollama. Nao provado
-  - mudanca: no prompt do patch, mandar so as funcoes ou os trechos que a entrada cita (os arquivo:linha dos campos mudanca, mudanca agora e evidencia), com uns 40 linhas de contexto e os numeros de linha, e nao o arquivo inteiro. Mandar o arquivo inteiro so quando ele tem ate 300 linhas. Estimar os tokens do prompt (len/3.5) antes da chamada ao local. Se passa do num_ctx menos o num_predict, cortar o contexto ou pular o local com uma linha clara no log. Um caso novo no testa-pipeline.sh com um arquivo grande e uma entrada que cita uma linha
-  - origem: sessao Claude Code, analise pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 9
-- **M1270**, aberta: medir por que o modelo local responde sem bloco
-  - data: 2026-11-21
-  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
-  - arquivo: oc.py
-  - evidencia: na passada, o local qwen3.8:27b rodou 21 vezes. 14 vezes deu "the answer has no block" (aplica_melhoria.py:805), e so 2 vezes deu um patch. Duas causas possiveis, nenhuma provada: o prompt passa do num_ctx 32768 e fica cortado (M1269), ou o "think" gasta o num_predict 4096 antes do bloco
-  - mudanca: em pede_local (oc.py:796), gravar no oc-chamadas.tsv o prompt_eval_count, o eval_count e o done_reason da resposta do Ollama, e o num_ctx e o num_predict do pedido, em colunas novas no fim da linha (as leituras do arquivo usam so as colunas de 1 a 6). Com isso, prompt_eval_count perto do num_ctx mostra um corte, e done_reason "length" mostra um num_predict pequeno demais
-  - origem: sessao Claude Code, analise pedida pelo Fernando
-  - categoria: Script
-  - prioridade: 8
 - **M1271**, aberta: o prompt do patch nao tem um exemplo da forma do caso de teste
   - data: 2026-11-21
   - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
@@ -4345,34 +4251,7 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-21 ("fica parecendo que nao ta avancando nada")
   - categoria: Script
   - prioridade: 8
-- **M1274**, aberta: Ampliar o pipeline para que a M1242 possa ser feita: write access to modify referencia.py (add saturation comparison function using HSV, update `compara` to track saturation differences per capture, add 
-  - data: 2026-11-22
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1242)
-  - arquivo: referencia.py, testa-pipeline.sh
-  - evidencia: o modelo da M1242 respondeu NEED: write access to modify referencia.py (add saturation comparison function using HSV, update `compara` to track saturation differences per capture, add a self-test case with desaturated white captures that fail, and update the final print line) and testa-pipeline.sh (update the expected output at line 696 to include the new saturation test result); the exact format of the new output line cannot be determined without implementing the feature first.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1242 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1242
-  - prioridade: 9
-  - categoria: Script
-- **M1242**, aberta: Ampliar o pipeline para que a M1241 possa ser feita: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois 
-  - data: 2026-11-20
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1241)
-  - arquivo: referencia.py, testa-pipeline.sh
-  - evidencia: o modelo da M1241 respondeu NEED: a saturacao (M1166) precisa de ser implementada em referencia.py primeiro, com o caso novo no --self-test que gera a nova linha de saida, para depois sincronizar a linha esperada em testa-pipeline.sh:679; o formato exato da nova linha nao aparece em nenhum arquivo
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1241 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1241
-  - prioridade: 9
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 98 caso(s) com diferenca (referencia referencia-python39))
-  - decisao antes: Implementar manualmente em uma sessão Claude Code: adicionar a saturacao ao referencia.py e o caso de teste correspondente no --self-test, sincronizando depois a linha esperada no testa-pipeline.sh:679, com custo de tempo humano mas controle preciso sobre o formato exato.
-  - tentativas antes da decisao: 2 (a ultima: referencia.py: SyntaxError: EOL while scanning string literal)
-  - decisoes: 2
-  - falha: referencia.py: SyntaxError: EOL while scanning string literal
-  - decisao: Executar o pipeline automático pedindo ao modelo que gere o patch completo de referencia.py e --self-test, com custo de iterações mas sem erro sintático manual.
-  - tentativas: 2 (a ultima: o modelo precisa de: a saturacao (M1166) em referencia.py, com o caso novo no --self-test: o formato exato da nova linha nao aparece em nenhu)
-  - pista: 2026-11-22 (sessao Claude Code): 5 tentativas falharam nos casos referencia e referencia-python39 do testa-pipeline.sh. O self-test do referencia.py ganha uma checagem nova, e a linha esperada em testa-pipeline.sh:696 precisa mudar no mesmo patch (por isso os 2 arquivos). O referencia.py roda tambem no /usr/bin/python3 (3.9): nada de sintaxe ou API de 3.10 ou mais (match, X | Y em tipos, bisect com key=)
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1272))
 - **M1275**, aberta: Ampliar o pipeline para que a M1206 possa ser feita: the files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the variable definition and adoption cannot be imple (parte 1 de 4 da M1217)
   - data: 2026-11-19
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
@@ -4445,3 +4324,35 @@ sai na proxima vez que ele marca uma.
   - mudanca: make `limpa_runs` clean the folder named by `RUNS_DIR` instead of the hardcoded `iphone/runs`, with the same fallback when unset. (a mudanca toda da M1217: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois)
   - parte: 4 de 4, junto com M1275, M1276, M1277
   - chave: need:M1206:parte4
+- **M1265**, aberta: parar a passada quando nenhum modelo tem cota
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, passada da opcao 8 de 2026-11-20 23:56 a 2026-11-21 08:51
+  - arquivo: oc.py, aplica_melhoria.py, melhorias-todas.sh (antes: oc.py, aplica_melhoria.py)
+  - evidencia: logcls-wt/w1/testes/melhorias/2026-11-21_044625-M1241.log: uns 45 modelos online falharam (limite diario em regolo, coarena, llmtr e cohere, "no answer in 120 s" no resto, groq recusa 25 mil tokens com limite de 8 mil por minuto). O local qwen3.8:27b deu "the answer has no block", e o Claude esta desligado. A regra "para em 10 seguidas com falha do sistema" nao parou a passada em 9 h
+  - mudanca: em oc.py, guardar por provedor o erro de limite diario ("Daily token limit", "free allowance", "usd_per_day", "rate limits ... Production key") com a hora, e pular o provedor ate o dia seguinte nas outras chamadas da passada (tambem nos outros workers). Contar "fica para outra passada" como falha do sistema na regra das 10 seguidas, e parar a passada com uma linha clara: nenhum modelo com cota, tentar amanha ou ligar SNX_CLAUDE=1
+  - origem: sessao Claude Code, analise da passada pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+  - tentativas antes da decisao: 2 (a ultima: revisao (coarena/gpt-6-luna): PROBLEM: `melhorias-todas.sh:130` — o aviso “nenhum modelo com cota” só é emitido quando a última linha contém `o Claude esta sem cota`. Quando os provedores do OpenCode esgotam a cota, `oc.ask()` pula esses provedores e a chamada acaba no fallback local/sem Claude; `aplica_melhoria.py` não gera ess)
+  - decisao: Marcar cada provedor esgotado pela mensagem real de cota (não pela última linha) e abortar a passada com aviso explícito; risco: mapear mensagens de erro de todos os provedores.
+- **M1281**, aberta: Ampliar o pipeline para que a M1280 possa ser feita: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-
+  - data: 2026-11-23
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1280)
+  - arquivo: oc.py
+  - evidencia: o modelo da M1280 respondeu NEED: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-cloud-free, with network access and their keys in ~/.config/opencode/opencode.json, then report which models answered, so oc.py can add the new FREE list and a dated result comment; the offline test pipeline (roda-caso.sh/testa-pipeline.sh) cannot reach those providers nor know the answers, which are live and non-deterministic
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1280 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1280
+  - prioridade: 9
+  - categoria: Script
+- **M1268**, aberta: 6 provedores do opencode.json nunca entram na lista do oc.py
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: ~/.config/opencode/opencode.json tem os provedores cerebras, cloudflare-workers-ai, gonka (3 modelos), huggingface, nous (4 modelos) e ollama-cloud-free (6 modelos). oc.py nao cita nenhum deles, e o oc-chamadas.tsv nao tem nenhuma chamada a eles. A lista FREE (oc.py:116) so tem os provedores que estao nas listas do arquivo
+  - mudanca: testar cada modelo desses provedores com o teste curto que ja existe (o "C probe" e o "ok" pelo opencode, como em oc.py:75-79), e por numa lista nova do FREE so os que responderam, com um comentario da data e do resultado. Nao mudar o opencode.json (o Fernando muda as chaves). Se o teste nao roda sem rede no testa-pipeline.sh, deixar o teste fora dele e escrever o resultado no comentario
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+  - tentativas antes da decisao: 2 (a ultima: decisao: a need:M1268 saiu, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: run the live "C probe"/"ok" test by hand in a Claude Code session with the models of cerebras, cloudflare-workers-ai, go, antes: o )
+  - decisao: Automatizar o teste "C probe" num script independente que chama o opencode por provedor, sem sessão manual interativa; custo: tempo de escrita do script.

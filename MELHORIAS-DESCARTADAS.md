@@ -3977,3 +3977,85 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: Numa sessão Claude Code, mapear chamadores, criar os scripts com RUNS_DIR exclusivo e alinhar gravadores e medição; custa trabalho manual e testes contra regressões.
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161,229` — `RUNS_DIR` is used to find the run, but the callers’ run writers still create it under `~/snx-lab/iphone/runs` (`lib/jogar.sh:204,365,1004`). With a custom `RUNS_DIR`, measuring cannot find the run it just started and fails; the self-test misses this because the)
   - reaberta: 2026-11-22 (sessao Claude Code): as 6 tentativas de 11-21 e 11-22 cairam na revisao por 2 motivos. (1) os gravadores das runs em lib/jogar.sh:204,365,1004 ainda criam em ~/snx-lab/iphone/runs, e lib/jogar.sh nao estava em arquivo (agora esta). (2) game-A-mem-variants/run.sh ja usa RUNS como contagem e le lib/config.sh: a variavel nova precisa de outro nome (RUNS_DIR)
+- **M1266**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266, antes: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266): o apinex fica pulado ate 00:00 UTC quando falta o check-in
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: cota-esgotada.tsv tem uma marca do apinex por dia de 2026-11-15 a 2026-11-20, cada uma ate a proxima 00:00 UTC. O erro e "Insufficient balance. Top up your balance to continue: https://apinex.bond/billing". O oc-chamadas.tsv tem 119 ok do apinex em 2026-11-14 e, depois, 1 chamada por dia, com cota. O apinex pede um check-in diario do Fernando em apinex.bond/airdrop, e sem ele responde "Insufficient balance"
+  - mudanca: _fim_da_marca (oc.py:250-258) da 1 h so a um erro com "check-in", mas o apinex sem check-in responde "Insufficient balance". Dar 1 h tambem a "Insufficient balance", para que um check-in feito durante o dia seja usado na hora seguinte, e nao so as 21:00. Quando a marca do apinex vem de "Insufficient balance", imprimir uma vez na passada: "apinex: falta o check-in diario em https://apinex.bond/airdrop". Um caso novo no testa-pipeline.sh para _fim_da_marca com esse erro
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266))
+  - decisao antes: Corrigir manualmente o teste em testa-pipeline.sh para alinhar a expectativa com a lógica atual, evitando falhas de integração.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266
+  - decisao: Implementar a lógica de 1h para 'Insufficient balance' e ajustar o teste para validar a nova marcação, evitando a falha de expectativa.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266))
+- **M1267**, descartada (pelo pipeline, 2 decisoes falharam: revisao (opencode-go/gemini-4-argon): PROBLEM: `oc.py:472,562,570` — `_confirma_cota` skips the older behavior of marking a single-model provider when its quota is exhausted: for any provider with only one model in `FREE` (such as `orcarouter`, `vyce`, `vireonix`, `nightrouter`, `iteracompute`, `beatapi`, `routeway`, `inception`, `googl, antes: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1267): o limite de um modelo marca o provedor inteiro
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: logcls-wt/w*/testes/melhorias/2026-11-2[01]_*.log: "kafox: sem cota, pulado ate amanha (... so unico por conta). Continue com deepseek-ai/DeepSeek-V4.1-Flash-1017 usando saldo". O erro e de um modelo so, e os outros modelos da lista KAFOX (oc.py:80) ficaram de fora ate amanha. Duas marcas tambem tem texto de modelo depois do erro: "moonmath-zro: sem cota (... /billing I'll start by exploring the folder structure ...)" e "opencode: sem cota (... switch models. The grep was too broad ...)". Essas duas podem vir de uma resposta do modelo que cita um erro, e nao de um erro do provedor. Nao provado
+  - mudanca: em _esgota e na chamada dele, marcar so o modelo (so_modelo) quando o erro fala de um modelo e manda usar outro (kafox: "Continue com", "so unico por conta"). Procurar o padrao de cota (COTA, oc.py:203) so no stderr do opencode ou na linha "Error:", nao no texto da resposta. Um caso novo no testa-pipeline.sh para cada uma das duas formas
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1267))
+  - decisao antes: Marcar só o modelo em _esgota ao citar modelo e ler cota só no stderr/'Error:', com os dois casos no teste; risco: parsing pode perder erro real.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1267))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1267
+  - decisao: Testar outro modelo do mesmo provedor e só bloqueá-lo se esse também acusar cota; caso contrário, pular apenas o primeiro; custo: chamada extra, latência e possível consumo.
+  - tentativas antes da decisao: 2 (a ultima: revisao (opencode-go/gemini-4-argon): PROBLEM: `oc.py:472,562,570` — `_confirma_cota` skips the older behavior of marking a single-model provider when its quota is exhausted: for any provider with only one model in `FREE` (such as `orcarouter`, `vyce`, `vireonix`, `nightrouter`, `iteracompute`, `beatapi`, `routeway`, `inception`, `googl)
+- **M1279**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: run the live "C probe"/"ok" test by hand in a Claude Code session with the models of cerebras, cloudflare-workers-ai, go, antes: o modelo precisa de: live network access and the providers' keys in ~/.config/opencode/opencode.json so oc.py can run the short "C probe"/"ok): Ampliar o pipeline para que a M1268 possa ser feita: run the short "C probe"/"ok" test through opencode for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous, and ollama-cloud-free 
+  - data: 2026-11-23
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1268)
+  - arquivo: oc.py
+  - evidencia: o modelo da M1268 respondeu NEED: run the short "C probe"/"ok" test through opencode for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous, and ollama-cloud-free (from ~/.config/opencode/opencode.json and `opencode models`), then report which models answered so oc.py can add a new FREE list with only those models and a dated result comment.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1268 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1268
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka,)
+  - decisao antes: Fazer o teste 'C probe' à mão numa sessão opencode, perguntando a cada modelo e registrando os que respondem; custo: tempo manual, mas resolve já.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: live network access and the providers' keys in ~/.config/opencode/opencode.json so oc.py can run the short "C probe"/"ok)
+  - decisoes: 2
+  - falha: o modelo precisa de: live network access and the providers' keys in ~/.config/opencode/opencode.json so oc.py can run the short "C probe"/"ok
+  - decisao: Fazer à mão numa sessão de Claude Code só com os modelos cujas chaves já estão ativas e verificadas; custo: tempo manual, mas sem exigir todas as chaves.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: run the live "C probe"/"ok" test by hand in a Claude Code session with the models of cerebras, cloudflare-workers-ai, go)
+- **M1280**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka,, antes: o modelo precisa de: network access and the providers' keys (cerebras, cloudflare-workers-ai, gonka, huggingface, nous, ollama-cloud-free) in): Ampliar o pipeline para que a M1279 possa ser feita: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-
+  - data: 2026-11-23
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1279)
+  - arquivo: oc.py
+  - evidencia: o modelo da M1279 respondeu NEED: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-cloud-free, with network access and their keys in ~/.config/opencode/opencode.json, then report which models answered, so oc.py can add the new FREE list and a dated result comment; the offline test pipeline (roda-caso.sh/testa-pipeline.sh) cannot reach those providers nor know the answers, which are live and non-deterministic.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1279 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1279
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka,)
+  - decisao antes: Fazer o teste C probe manualmente numa sessão opencode com rede e chaves, coletar respostas e atualizar oc.py; risco de tempo manual.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: network access and the providers' keys (cerebras, cloudflare-workers-ai, gonka, huggingface, nous, ollama-cloud-free) in)
+  - decisoes: 2
+  - falha: o modelo precisa de: network access and the providers' keys (cerebras, cloudflare-workers-ai, gonka, huggingface, nous, ollama-cloud-free) in
+  - decisao: Inserir as chaves dos provedores em ~/.config/opencode/opencode.json e rodar o teste C probe numa sessão opencode com rede; risco baixo de configuração manual.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka,)
+- **M1270**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1270, antes: revisao: sem resposta do revisor 1 do juiz): medir por que o modelo local responde sem bloco
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py, relatorio_passada.py (antes: oc.py)
+  - evidencia: na passada, o local qwen3.8:27b rodou 21 vezes. 14 vezes deu "the answer has no block" (aplica_melhoria.py:805), e so 2 vezes deu um patch. Duas causas possiveis, nenhuma provada: o prompt passa do num_ctx 32768 e fica cortado (M1269), ou o "think" gasta o num_predict 4096 antes do bloco
+  - mudanca: em pede_local (oc.py:796), gravar no oc-chamadas.tsv o prompt_eval_count, o eval_count e o done_reason da resposta do Ollama, e o num_ctx e o num_predict do pedido, em colunas novas no fim da linha (as leituras do arquivo usam so as colunas de 1 a 6). Com isso, prompt_eval_count perto do num_ctx mostra um corte, e done_reason "length" mostra um num_predict pequeno demais
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao antes: Implantar a gravação de prompt_eval_count, eval_count e done_reason em oc.py e rodar a passada; custo baixo, confirma a causa sem depender de revisor.
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisoes: 2
+  - falha: revisao: sem resposta do revisor 1 do juiz
+  - decisao: Fazer manualmente numa sessão Claude Code a gravação das métricas em oc.py e rodar a passada; custo baixo, exige validação manual, mas evita depender do revisor.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1270))
