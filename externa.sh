@@ -33,18 +33,26 @@ melhoria_externa() {
         rm -f "$prompt"
         linha=$(SNX_MELHORIA_EXTERNA_PROMPT=$prompt python3 -I "$ap" "$HERE/MELHORIAS.md" --id "$mid" 2>>"$log" | tail -1)
         [ -s "$prompt" ] || { aviso "${linha:-o aplica_melhoria.py nao escreveu o prompt (veja $log)}"; return 0; }
+        # Fernando, 2026-11-23: a copy of the rendered answer of Gemini lost the ======= line, the >>>>>>> NEW line and
+        # the indentation (Markdown). The copy button of a code block gives the raw text
+        printf '\n%s\n' 'Put your whole answer inside one single ```text code block. Put no text outside the block.' >> "$prompt"
         local seg
         seg=$(externa_segredo "$prompt")
         [ -z "$seg" ] || { aviso "O prompt tem algo que parece chave ou dump, e nao sai daqui:"; printf '%s\n' "$seg"; return 0; }
         pbcopy < "$prompt"
         info "M$mid: o prompt esta na area de transferencia (uns $(( $(wc -c < "$prompt") / 4 )) tokens): $prompt"
-        info "Cole na IA externa. Copie a resposta inteira (o botao de copiar da IA) e escolha a IA abaixo."
+        info "Cole na IA externa. Copie a resposta pelo icone de copiar do bloco de codigo, e escolha a IA abaixo."
         info "Depois a checagem leva de 5 a 15 min (os testes e a revisao)."
+        # Fernando, 2026-11-23: the folder of the prompt, before the question of the AI
+        menu "Abrir a pasta do prompt?" "Sim" "Nao"
+        if [ "$ESCOLHA" = 1 ]; then open "$dir"; fi
         while true; do
-            menu "Qual IA respondeu?" "gemini" "chatgpt" "outra" "Voltar"
+            menu "Qual IA respondeu?" "gemini" "chatgpt" "outra" "Copiar o prompt de novo" "Voltar"
             case $ESCOLHA in
             1) quem=gemini ;; 2) quem=chatgpt ;;
             3) pergunta "Nome da IA" || continue; quem=$(printf '%s' "$REPLY" | tr -cd 'A-game-A-z0-9._-') ;;
+            # Fernando, 2026-11-23: the prompt again, after the clipboard took something else
+            4) pbcopy < "$prompt"; info "M$mid: o prompt esta de novo na area de transferencia"; continue ;;
             *) return 0 ;;
             esac
             [ -n "$quem" ] || continue
