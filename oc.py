@@ -157,6 +157,8 @@ ONLINE_PRIMEIRO_PER = 120
 # the OpenCode Go models get 600 s (Fernando, 2026-11-21: on 11-21 8 of 9 gave a timeout at 120 s in aplica_melhoria,
 # with the read tools). The free models keep ONLINE_PRIMEIRO_PER
 GO_PER = 600
+# the free models with the read tools (pasta: the patch and the review), 2026-11-23: they read files for minutes
+LEITURA_PER = 300
 # Per-request timeout (in seconds) of a local Ollama call (critic.py:123,241 use 600 today)
 OLLAMA_TIMEOUT = 600
 # The memory wait window (in seconds) and the windows that a caller with a fallback waits (memoria_mac.py:18,21 use
@@ -212,6 +214,9 @@ PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|tempor
                         # Tente de novo em 45s", and its limits of requests "por minuto" and "por hora"
                         r"on their side|that is on us|temporariamente|no limite agora|tente (de )?novo em \d|"
                         r"por minuto|por hora", re.I)
+
+
+SO_DO_MODELO = re.compile(r"uso unico|uso único|one.?time|does not reset|this account's free allowance for", re.I)
 
 
 def cota_do_dia(err):
@@ -495,8 +500,10 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
                      timeout=timeout, env=oc_env())
         except subprocess.TimeoutExpired:
             print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
-            registra(model, t0, "timeout")
-            if timeouts_hoje(model) >= TIMEOUTS_DIA:
+            # 2026-11-23: a call with the read tools (pasta) can take minutes. Its timeouts put 22 models that answer a
+            # short question in 2 to 19 s out of every step until the next day. They do not count for the breaker
+            registra(model, t0, "timeout-leitura" if pasta else "timeout")
+            if not pasta and timeouts_hoje(model) >= TIMEOUTS_DIA:
                 _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
             continue
         text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
@@ -514,7 +521,9 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
                 _esgota(model, err.replace("\n", " "), so_modelo=True)
                 res = "sumido"
             elif cota_do_dia(err):
-                _esgota(model, err.replace("\n", " "))
+                # a quota of one model only (kafox: "uso unico por conta", llmtr: "does not reset during this offer"):
+                # on 2026-11-23 one model of kafox marked the provider, and its 5 other models answered
+                _esgota(model, err.replace("\n", " "), so_modelo=bool(SO_DO_MODELO.search(err)))
                 res = "cota"
             registra(model, t0, res)
             continue
@@ -797,7 +806,7 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     t0 = time.time()
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     for m in ordem:
-        p = GO_PER if m.startswith("opencode-go/") else per
+        p = GO_PER if m.startswith("opencode-go/") else LEITURA_PER if pasta else per
         left = p if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
@@ -1119,6 +1128,9 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert ask("p", ["m/3"]) == ("resposta", "m/3")
     assert [l.split("\t")[4].strip() for l in open(CHAMADAS)] == ["sumido", "erro", "erro", "ok"]
     assert {l.rstrip("\n").split("\t")[5] for l in open(CHAMADAS)} == {"oc"}   # the step: the script, with no SNX_ETAPA
+    _calls.clear()
+    _run = _fake("", "see kafox.dev/dashboard#credits Error: voce ja usou os 1000000 tokens gratis do deepseek-freemium (uso unico por conta)", 1)
+    assert ask("p", ["kafox/a"]) == (None, None) and _pulado("kafox/a") and not _pulado("kafox/b")   # one model only
     _calls.clear()
     _run = _fake("", "x", 1)
     assert ask("a\0DIFF\0b", ["m/9"]) == (None, None) and "\0" not in _calls[0][-1] and "aDIFFb" in _calls[0][-1]   # M1263
