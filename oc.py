@@ -155,9 +155,9 @@ STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
 ONLINE_BUDGET_PER = 180
 ONLINE_PRIMEIRO_PER = 120
-# the OpenCode Go models get 600 s (Fernando, 2026-11-21: on 11-21 8 of 9 gave a timeout at 120 s in aplica_melhoria,
-# with the read tools). The free models keep ONLINE_PRIMEIRO_PER
-GO_PER = 600
+# the OpenCode Go models with no read tools (Fernando, 2026-11-21: 600 s, after 8 of 9 gave a timeout at 120 s in
+# aplica_melhoria with the read tools). 2026-11-23: 180 s, and LEITURA_PER with the read tools, as the free models
+GO_PER = 180
 # the free models with the read tools (pasta: the patch and the review), 2026-11-23: they read files for minutes
 LEITURA_PER = 300
 # Per-request timeout (in seconds) of a local Ollama call (critic.py:123,241 use 600 today)
@@ -316,6 +316,12 @@ def etapa():
 # the circuit breaker (Fernando, 2026-11-21): a model with TIMEOUTS_DIA timeouts today is skipped until tomorrow. On
 # 2026-11-21 the record had 2966 timeouts in 14281 calls, and each timeout costs the whole timeout of the step
 TIMEOUTS_DIA = int(os.environ.get("SNX_OC_TIMEOUTS_DIA") or 3)
+# 2026-11-23: online_primeiro asks at most this many online models, then the local model answers. On 11-23 one entry
+# waited more than 1 h while the cascade went from model to model. Only a real call counts (TENTATIVA): a model that
+# _pulado, the groq TPM check, a quota or a model that is gone skips at once costs no time
+MAX_ONLINE_TENTATIVAS = int(os.environ.get("SNX_OC_MAX_TENTATIVAS") or 4)
+TENTATIVA = ("ok", "timeout", "timeout-leitura", "erro")
+_TENTATIVAS = [0]   # the real calls of this process (registra)
 
 
 def timeouts_hoje(model):
@@ -334,6 +340,8 @@ def timeouts_hoje(model):
 def registra(model, t0, res):
     """One line in oc-chamadas.tsv. res: ok, timeout, erro, cota, sumido, or sem-uso (online_primeiro: the check
     refused the text)."""
+    if res in TENTATIVA:
+        _TENTATIVAS[0] += 1
     try:
         with open(CHAMADAS, "a", encoding="utf-8") as f:
             f.write("%s\t%s\t%d\t%s\t%s\n" % (time.strftime("%Y-%m-%d\t%H:%M:%S"), model, time.time() - t0, res,
@@ -806,8 +814,13 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
         prompt = sem_jogo(prompt)
     t0 = time.time()
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
+    inicio = _TENTATIVAS[0]
     for m in ordem:
-        p = GO_PER if m.startswith("opencode-go/") else LEITURA_PER if pasta else per
+        if _TENTATIVAS[0] - inicio >= MAX_ONLINE_TENTATIVAS:
+            print("# %s: %d modelos online sem resposta util, roda o local" % (model, MAX_ONLINE_TENTATIVAS),
+                  file=sys.stderr)
+            break
+        p = LEITURA_PER if pasta else GO_PER if m.startswith("opencode-go/") else per
         left = p if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
@@ -1143,6 +1156,17 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
+    # 2026-11-23: at most MAX_ONLINE_TENTATIVAS real calls, and a quota costs no try. GO_PER with no read tools,
+    # LEITURA_PER with them
+    def _ask_t(prompt, models, timeout=300, pasta=None):
+        asked.append((models[0], timeout))
+        registra(models[0], time.time(), "cota" if len(asked) <= 2 else "timeout")
+        return None, None
+    ask, asked[:], _ONLINE_FALHOU = _ask_t, [], False
+    assert online_primeiro("big", "", "u") == (None, None) and len(asked) == 2 + MAX_ONLINE_TENTATIVAS, asked
+    assert asked[0] == (FREE[0], GO_PER) and FREE[0].startswith("opencode-go/") and GO_PER == 180, asked[0]
+    asked[:], _ONLINE_FALHOU = [], False
+    assert online_primeiro("big", "", "u", pasta="/x") == (None, None) and asked[0][1] == LEITURA_PER, asked[0]
     # a model of 9B or less asks no online model (2026-11-21)
     _ONLINE_FALHOU, asked[:] = False, []
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (4, 0), MAX_B=9)

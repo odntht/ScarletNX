@@ -511,6 +511,20 @@ def round_context(rodada):
 
 
 QUEM = [""]   # the model of the last answer of diff_of (juiz_ok, and the reviewer of a judge change)
+TRIES = [0]   # the tries of the entry before this one (main)
+
+
+def leitura(arvore=""):
+    """2026-11-23: the first try (TRIES 0) asks the online models with no read tools, for the patch and the review. With
+    the tools they read files for minutes, and one entry waited more than 1 h. The second try reads the folder. A new
+    probe (arvore) always reads, because it needs the ScarletNX tree. Claude on: always the tools, as before."""
+    return not sem_claude() or TRIES[0] >= 1 or bool(arvore)
+
+
+assert leitura() == (not sem_claude()) and leitura("tree")
+TRIES[0] = 1
+assert leitura()
+TRIES[0] = 0
 
 
 def sem_cota():
@@ -669,8 +683,10 @@ def diff_of(e, files, erro="", claude=False):
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             check(t)
     arvore = arvore_da_probe(e, files) if sem_claude() else ""
+    le = leitura(arvore)
     text, who = oc.em_cascata(LOCAL, system, user, check=check, claude_check=claude_ok,
-                              claude_user=user + tools + arvore, tools="Read,Grep,Glob", cwd=HERE,
+                              claude_user=user + tools + arvore, tools="Read,Grep,Glob" if le else "",
+                              cwd=HERE if le else None,
                               # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
                               # models wrote a corrupt patch on the first try). Since 2026-11-15 also each file that
                               # only Claude can change (plan part C, items 3, 4, 8 and 9: so_do_claude)
@@ -773,7 +789,8 @@ def review(e, files):
     no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
                          " The diff has each changed file whole, and it is all that you get.")
     text, who = oc.em_cascata(LOCAL, "", no_tools.replace("\0DIFF\0", diff("-U100000")), check=first_ok,
-                              claude_user=q.replace("\0DIFF\0", diff()), tools="Read,Grep,Glob", cwd=HERE, timeout=1200)
+                              claude_user=q.replace("\0DIFF\0", diff()), tools="Read,Grep,Glob" if leitura() else "",
+                              cwd=HERE if leitura() else None, timeout=1200)
     if not text:
         return "revisao: sem resposta do revisor"
     print("# aplica_melhoria: a revisao veio de %s" % who, file=sys.stderr)
@@ -1165,6 +1182,7 @@ def main():
     if not e:
         print("aplica_melhoria: nenhuma entrada aberta para o pipeline")
         return
+    TRIES[0] = tries
     files = files_of(e)
     if only_pick:
         print("M%03d %s" % (e["id"], " ".join(valid_files(e.get("arquivo", ""), None) if e.get("dividir") else files)))
