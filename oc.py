@@ -126,7 +126,22 @@ GO = ["opencode-go/glm-5.3", "opencode-go/deepseek-v4.1-flash", "opencode-go/dee
       "opencode-go/glm-5.3-flash"]   # no claude-haiku-5-5: no Claude model at all (Fernando, 2026-11-21)
 # apinex is out (Fernando, 2026-11-23): its free models now need a subscription or a top-up of US$ 5, and he will not
 # pay. APINEX stays for the tests of its marks
-FREE = GO + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX
+# M1268 (2026-11-23): the 6 providers of opencode.json that oc.py never used, each model with the short test (only the
+# word "ok"). cloudflare-workers-ai: 10 of 17 answered in 8 to 19 s (the Workers Free plan: 10000 neurons a day). The
+# other 7 need a paid plan, a model agreement or another body. huggingface (91 models) gave HTTP 401, ollama-cloud-free
+# "Unauthorized", gonka "Missing API key", cerebras "Wrong API Key" and nous "Payment required": their keys in
+# opencode.json do not work today. Fernando changes the keys, then a new test can add them
+CLOUDFLARE = ["cloudflare-workers-ai/@cf/ibm-granite/granite-4.0-h-micro",
+              "cloudflare-workers-ai/@cf/google/gemma-4-26b-a4b-it",
+              "cloudflare-workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+              "cloudflare-workers-ai/@cf/zai-org/glm-4.7-flash",
+              "cloudflare-workers-ai/@cf/mistralai/mistral-small-3.1-24b-instruct",
+              "cloudflare-workers-ai/@cf/meta/llama-4-scout-17b-16e-instruct",
+              "cloudflare-workers-ai/@cf/openai/gpt-oss-120b",
+              "cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct",
+              "cloudflare-workers-ai/@cf/openai/gpt-oss-20b",
+              "cloudflare-workers-ai/@cf/qwen/qwen3.8-27b"]
+FREE = GO + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX + CLOUDFLARE
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.
