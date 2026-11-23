@@ -590,6 +590,41 @@ printf '%s\n' "aplica_melhoria: M900: sem patch, o juiz so muda pelo Claude (o p
     "oc.py:     return \"\", \"opencode/x\", commits: base " \
     "['oc.py', 'repair_diff.py', 'arquiva_melhorias.py', 'seguro.py', 'testes-pipeline/c/esperado.txt']" > "$OUT/juiz-oc.esperado"
 compara juiz-oc "$OUT/juiz-oc.txt" "$OUT/juiz-oc.esperado" || falhas=$((falhas + 1))
+# a entrada feita com uma IA externa (externa.sh, Fernando 2026-11-23): o prompt sai com o arquivo inteiro e sem linha
+# de log do jogo, um SKIP da IA nao muda nada, um arquivo que mudou depois do prompt pede outro, e a resposta boa vira
+# feita com o commit "by externo/teste". Num repositorio de rascunho, com um oc.py falso (o revisor responde OK)
+casos=$((casos + 1))
+ex=$OUT/ex; rm -rf "$ex"; mkdir -p "$ex/main"
+cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$ex/main/"
+printf '#!/bin/bash\nexit 0\n' > "$ex/main/testa-pipeline.sh"; chmod +x "$ex/main/testa-pipeline.sh"
+printf '%s\n' 'import re' 'CLAUDE_SEM_COTA = ""' 'def em_cascata(*a, **k):' '    return "OK", "teste/x"' \
+    'def sem_jogo(t):' '    return "\n".join(l for l in t.split("\n") if "LINHA_DO_JOGO" not in l)' > "$ex/main/oc.py"
+printf 'echo um\n' > "$ex/main/x.sh"
+printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$ex/main/.gitignore"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: o x.sh diz dois" "  - arquivo: x.sh" "  - evidencia: LINHA_DO_JOGO 4.42" \
+    "  - teste: nenhum" > "$ex/main/MELHORIAS.md"
+printf '%s\n' '```' "FILE: x.sh" "<<<<<<< OLD" "echo um" "=======" "echo dois" ">>>>>>> NEW" '```' > "$ex/bom.txt"
+printf 'SKIP: nao sei\n' > "$ex/skip.txt"
+(   export GIT_CONFIG_GLOBAL=/dev/null; unset SNX_CLAUDE
+    g() { git -C "$ex/main" "$@"; }
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    am() { python3 -I "$ex/main/aplica_melhoria.py" "$ex/main/MELHORIAS.md" --id 900 2>/dev/null | sed "s#$ex#EX#g; s/commit [0-9a-f]\{7,\}/commit H/"; }
+    d=$ex/main/testes/externa/M900; mkdir -p "$d"
+    SNX_MELHORIA_EXTERNA_PROMPT=$d/prompt.md am
+    echo "prompt: arquivo inteiro $(grep -c '^echo um$' "$d/prompt.md"), log do jogo $(grep -c 'LINHA_DO_JOGO' "$d/prompt.md")"
+    SNX_MELHORIA_EXTERNA=$ex/skip.txt SNX_MELHORIA_QUEM=externo/teste am
+    echo 'echo outro' > "$ex/main/x.sh"; g commit -q -am outro
+    SNX_MELHORIA_EXTERNA=$ex/bom.txt SNX_MELHORIA_QUEM=externo/teste am
+    g reset -q --hard HEAD~1
+    SNX_MELHORIA_EXTERNA=$ex/bom.txt SNX_MELHORIA_QUEM=externo/teste am
+    echo "x.sh: $(cat "$ex/main/x.sh")"
+    g log --format=%s | head -2 | sed 's/([0-9a-f]*)/(H)/'
+) > "$OUT/externa.txt" 2>&1
+printf '%s\n' "aplica_melhoria: M900: prompt em EX/main/testes/externa/M900/prompt.md" "prompt: arquivo inteiro 1, log do jogo 0" \
+    "aplica_melhoria: M900: a IA externa respondeu: SKIP: nao sei" "aplica_melhoria: M900: os arquivos mudaram, gere outro prompt" \
+    "aplica_melhoria: M900 feita por externo/teste, commit H (x.sh)" "x.sh: echo dois" "melhorias: M900 feita (H)" \
+    "melhorias: M900 by externo/teste, o x.sh diz dois" > "$OUT/externa.esperado"
+compara externa "$OUT/externa.txt" "$OUT/externa.esperado" || falhas=$((falhas + 1))
 # o plano da sessao automatica, parte C, item 9 (2026-11-15): um arquivo fora do logcls, numa pasta de FORA_OK (aqui uma
 # pasta de rascunho). So um arquivo que se pode escrever vai ao modelo. O bloco dele vira o texto novo, sem diff do git,
 # e so o Claude o muda (juiz_ok)

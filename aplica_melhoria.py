@@ -29,7 +29,7 @@
 # Sonnet reviews a judge change of Opus, Opus one of Sonnet. A change to testa-pipeline.sh also runs the cases of the
 # base commit (testes_antigos). Env: SNX_MELHORIA_QUEM, the model of SNX_MELHORIA_RESPOSTA (the self-test).
 # Prints one line, which the caller puts in the round report. It never stops the round.
-import contextlib, fcntl, hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time, traceback
+import contextlib, fcntl, glob, hashlib, os, re, shutil, signal, subprocess, sys, tempfile, time, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCAL = os.environ.get("SNX_MELHORIA_LOCAL", "qwen3.8:27b")
@@ -465,14 +465,17 @@ def mark(lines, e, state, note):
     if state:
         lines[n] = re.sub(r"\*\*, aberta(.*?): ", "**, %s (%s): " % (state, note), lines[n], count=1)
         return
+    campo = "externa" if EXTERNA else "tentativas"   # an external try has its own count, and never goes to decidir
     k = n + 1
     while k < len(lines) and lines[k].startswith("  - "):
-        if lines[k].startswith("  - tentativas: "):
-            lines[k] = "  - tentativas: %s" % note
+        if lines[k].startswith("  - %s: " % campo):
+            lines[k] = "  - %s: %s" % (campo, note)
             break
         k += 1
     else:
-        lines.insert(k, "  - tentativas: %s" % note)
+        lines.insert(k, "  - %s: %s" % (campo, note))
+    if EXTERNA:
+        return
     porque = para_decidir(e, note)
     if porque:
         lines[n] = re.sub(r"\*\*, aberta: ", "**, aberta: decidir (%s): " % porque, lines[n], count=1)
@@ -511,6 +514,12 @@ def round_context(rodada):
 
 
 QUEM = [""]   # the model of the last answer of diff_of (juiz_ok, and the reviewer of a judge change)
+# an entry done with an external AI (externa.sh, Fernando 2026-11-23): SNX_MELHORIA_EXTERNA_PROMPT writes the prompt
+# and stops, SNX_MELHORIA_EXTERNA reads the answer, and SNX_MELHORIA_QUEM is externo/<name>. These are real tries
+# (the lock, the checks, the review, the commit), with their own count, the externa: field, at most EXTERNA_MAX
+EXTERNA_PROMPT = os.environ.get("SNX_MELHORIA_EXTERNA_PROMPT")
+EXTERNA = os.environ.get("SNX_MELHORIA_EXTERNA")
+EXTERNA_MAX = 3
 TRIES = [0]   # the tries of the entry before this one (main)
 
 
@@ -606,7 +615,7 @@ def diff_of(e, files, erro="", claude=False):
                      "git apply in %s, made from the code of that tree)\n" % (f, os.path.expanduser("~/snx-lab/" + PROBE_TREES[m.group(1)])))
             continue
         body = open(os.path.join(HERE, f), encoding="utf-8", errors="replace").read().split("\n")
-        partes = trechos(f, body, e)
+        partes = [] if (EXTERNA_PROMPT or EXTERNA) else trechos(f, body, e)   # an external AI gets the files whole
         if partes:
             code += "\n=== %s (%d lines, only the parts that the entry names. Copy each OLD text from these lines)\n%s\n" % (
                 f, len(body), "\n".join("--- lines %d to %d ---\n%s" % (a + 1, b, "\n".join(body[a:b])) for a, b in partes))
@@ -682,6 +691,21 @@ def diff_of(e, files, erro="", claude=False):
             raise ValueError("um SKIP de um modelo online, pergunta o proximo: %s" % " ".join(t.split())[:100])
         if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             check(t)
+    if EXTERNA_PROMPT:
+        erros = sorted(glob.glob(os.path.join(externa_dir(e["id"]), "erro-*.txt")))
+        if erros:   # the error of the external try before, whole
+            user += "\n\nYour answer before was refused for this reason. Do not make the same defect:\n%s" % open(
+                erros[-1], encoding="utf-8").read()
+        open(EXTERNA_PROMPT, "w", encoding="utf-8").write(oc.sem_jogo(system + "\n\n" + user))
+        raise Prompt(EXTERNA_PROMPT)
+    if EXTERNA:
+        if erro:   # no second answer in the same run: the error goes to the next prompt (erro-N.txt)
+            raise RuntimeError(erro)
+        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "externo/?")
+        t = tira_cercas(open(EXTERNA, encoding="utf-8").read()).strip()
+        if t.startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
+            raise Externa(" ".join(t.split("\n")[0].split())[:300])
+        return check(t)
     arvore = arvore_da_probe(e, files) if sem_claude() else ""
     le = leitura(arvore)
     text, who = oc.em_cascata(LOCAL, system, user, check=check, claude_check=claude_ok,
@@ -736,6 +760,34 @@ class Done(Exception):
 
 class Need(Exception):
     """NEED: the change needs a thing that the pipeline cannot give the model. A new entry asks for it (2026-11-10)."""
+
+
+class Prompt(Exception):   # the prompt for an external AI is written (SNX_MELHORIA_EXTERNA_PROMPT)
+    pass
+
+
+class Externa(Exception):   # an external AI answered SKIP, MOVE, NEED or DONE: no effect, and no try
+    pass
+
+
+def externa_dir(n):
+    return os.path.join(HERE, "testes", "externa", "M%03d" % n)
+
+
+def externa_base(e, files):
+    """The HEAD and the SHA-1 of each file of the entry, for the check of the answer run (the files must not change
+    between the prompt and the answer)."""
+    return "\n".join([git("rev-parse", "HEAD").stdout.strip()] + [
+        "%s %s" % (hashlib.sha1(open(os.path.join(HERE, f), "rb").read()).hexdigest() if os.path.isfile(
+            os.path.join(HERE, f)) else "-", f) for f in files]) + "\n"
+
+
+def tira_cercas(t):
+    """An answer copied from a browser, with no code fence lines (```, ```diff)."""
+    return re.sub(r"(?m)^\s*```[\w+-]*\s*$\n?", "", t)
+
+
+assert tira_cercas("```diff\nFILE: x\n```\n") == "FILE: x\n"
 
 
 class Busy(Exception):
@@ -1058,6 +1110,10 @@ def save(eid, state, note, ideia=None):
         if e:
             mark(lines, e, state, note)
             write(lines)
+            if EXTERNA and not state:   # the whole reason, for the second prompt (externa.sh)
+                os.makedirs(externa_dir(eid), exist_ok=True)
+                open(os.path.join(externa_dir(eid), "erro-%s.txt" % note.split(" ")[0]), "w", encoding="utf-8").write(
+                    re.sub(r"^\d+ \(a ultima: (.*)\)$", r"\1", note, flags=re.S) + "\n")
             if not state:
                 arquiva_melhorias.arquiva(md, travado=True)   # an entry that went to decidir (mark): MELHORIAS-DECIDIR.md
 
@@ -1140,6 +1196,42 @@ def split_entry(e, parts, who):
     return novos
 
 
+def autor():
+    """Who wrote the patch, for the commit: an external AI by its name (R3), else the pipeline (the old form)."""
+    return QUEM[0] if EXTERNA and QUEM[0].startswith("externo/") else "the pipeline"
+
+
+def externa_recusa(e, files):
+    """The reason why an external AI cannot do entry e, or "" (externa.sh, design R4 and E5)."""
+    if e.get("dividir"):
+        return "tem mais de 3 arquivos: divida a entrada antes (uma passada divide sozinha)"
+    if any(NEW_PROBE.fullmatch(f) and not os.path.isfile(os.path.join(HERE, f)) for f in files):
+        return "precisa de uma probe nova: so um modelo que le a arvore do ScarletNX a escreve"
+    n = int((re.match(r"(\d+)", e.get("externa", "0")) or ["", "0"])[1])
+    if EXTERNA and n >= EXTERNA_MAX:
+        return "ja teve %d tentativas externas" % n
+    return ""
+
+
+def de_volta_do_decidir(lines, n):
+    """Entry n of MELHORIAS-DECIDIR.md back in MELHORIAS.md, with no "decidir (...):" head, for an external try (R4).
+    -> the lines of MELHORIAS.md."""
+    dec = os.path.join(os.path.dirname(os.path.abspath(md)), "MELHORIAS-DECIDIR.md")
+    if not os.path.exists(dec):
+        return lines
+    t = open(dec, encoding="utf-8").read()
+    m = re.search(r"(?ms)^- \*\*M%03d\*\*, .*?(?=^- \*\*M|\Z)" % n, t)
+    if not m:
+        return lines
+    bloco = re.sub(r"\*\*, aberta: decidir \([^)]*\): ", "**, aberta: ", m.group(0), count=1)
+    bloco = re.sub(r"\*\*, aberta: decidir: ", "**, aberta: ", bloco, count=1)
+    open(dec, "w", encoding="utf-8").write(t[:m.start()] + t[m.end():])
+    lines = lines + [l for l in bloco.rstrip("\n").split("\n")]
+    write(lines)
+    print("aplica_melhoria: M%03d volta do Decidir melhorias para a tentativa externa" % n)
+    return open(md, encoding="utf-8").read().split("\n")
+
+
 def main():
     global BASE
     os.makedirs(os.path.join(HERE, "testes"), exist_ok=True)
@@ -1153,7 +1245,7 @@ def main():
             return
         # Fernando, 2026-11-13: an entry that went to MELHORIAS-DECIDIR.md comes back with its recommended approach
         # (decidir.auto), so that no entry waits for a choice that a model can make. Not in the test modes
-        if not os.environ.get("SNX_MELHORIA_DIVISAO"):
+        if not (os.environ.get("SNX_MELHORIA_DIVISAO") or EXTERNA or EXTERNA_PROMPT):
             import decidir
             decidir.auto(md)   # it prints each entry on stderr
     with open(md + ".lock", "w") as lock:
@@ -1170,7 +1262,10 @@ def main():
             write(lines)
             lines = open(md, encoding="utf-8").read().split("\n")
         # an open entry with only files that Fernando opens is never picked: it goes to decidir now (para_decidir)
-        travadas = [x for x in parse(lines) if x["estado"] == "aberta" and para_decidir(x, None)]
+        if (EXTERNA or EXTERNA_PROMPT) and only_id is not None and not any(x["id"] == only_id for x in parse(lines)):
+            lines = de_volta_do_decidir(lines, only_id)
+        travadas = [x for x in parse(lines) if x["estado"] == "aberta" and para_decidir(x, None)
+                    and not ((EXTERNA or EXTERNA_PROMPT) and x["id"] == only_id)]
         if travadas and not only_pick:
             for x in travadas:
                 lines[x["at"]] = re.sub(r"\*\*, aberta: ", "**, aberta: decidir (%s): " % para_decidir(x, None), lines[x["at"]], count=1)
@@ -1187,6 +1282,13 @@ def main():
     if only_pick:
         print("M%03d %s" % (e["id"], " ".join(valid_files(e.get("arquivo", ""), None) if e.get("dividir") else files)))
         return
+    if EXTERNA or EXTERNA_PROMPT:
+        recusa = externa_recusa(e, files)
+        if recusa:
+            print("aplica_melhoria: M%03d: %s" % (e["id"], recusa))
+            return
+        tries = int((re.match(r"(\d+)", e.get("externa", "0")) or ["", "0"])[1])
+        TRIES[0] = tries
     if e.get("dividir"):
         parts, who = divide(e)
         with integra():
@@ -1205,6 +1307,13 @@ def main():
         return
     caso = caso_de(e)
     com_caso = lambda fs: fs + [caso] if caso else fs   # not in claim: one file for each entry, no other worker writes it
+    if EXTERNA_PROMPT:
+        os.makedirs(externa_dir(e["id"]), exist_ok=True)
+    if EXTERNA:
+        bp = os.path.join(externa_dir(e["id"]), "base.txt")
+        if not os.path.exists(bp) or open(bp, encoding="utf-8").read() != externa_base(e, com_caso(files)):
+            print("aplica_melhoria: M%03d: os arquivos mudaram, gere outro prompt" % e["id"])
+            return
     LIMPA[:] = com_caso(files)
     try:
         try:
@@ -1270,6 +1379,15 @@ def main():
     except Busy as ex:
         desfaz()
         print("aplica_melhoria: M%03d: %s, fica para outra passada" % (e["id"], ex))
+        return
+    except Prompt as ex:
+        desfaz()
+        open(os.path.join(externa_dir(e["id"]), "base.txt"), "w", encoding="utf-8").write(externa_base(e, com_caso(files)))
+        print("aplica_melhoria: M%03d: prompt em %s" % (e["id"], ex))
+        return
+    except Externa as ex:
+        desfaz()
+        print("aplica_melhoria: M%03d: a IA externa respondeu: %s" % (e["id"], ex))
         return
     except Done as ex:   # M1041: an old entry whose change is already in the code, with the place as its proof
         desfaz()
@@ -1374,6 +1492,9 @@ def main():
             git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
             git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
             devolve_fora()
+    if why and EXTERNA and why.startswith("revisao: sem resposta"):   # R7: no try, the same answer runs again later
+        print("aplica_melhoria: M%03d: nenhum revisor respondeu, rode a mesma resposta de novo depois" % e["id"])
+        return
     if why and cota:   # plan part C, item 10: no review for the Claude limit is not a try of the entry
         print("aplica_melhoria: M%03d: o Claude esta sem cota (%s), fica para outra passada" % (e["id"], cota))
         return
@@ -1385,7 +1506,7 @@ def main():
     dentro = [t for t in touched if not os.path.isabs(t)]   # git has only the files of logcls
     if dentro:
         git("add", "--", *dentro)
-        c = git("commit", "-q", "-m", "melhorias: M%03d by the pipeline, %s" % (e["id"], e["ideia"][:70]), "--", *dentro)
+        c = git("commit", "-q", "-m", "melhorias: M%03d by %s, %s" % (e["id"], autor(), e["ideia"][:70]), "--", *dentro)
         if c.returncode:
             git("reset", "-q", "--", *dentro)
             git("checkout", "--", *dentro)
@@ -1410,10 +1531,10 @@ def main():
             return
         h = git("log", "-1", "--format=%h").stdout.strip() if dentro else "nenhum"   # worker mode: as the main tree has it
         docs = doc_entries(e, h)
-        save(e["id"], "feita", "commit %s, pelo pipeline%s" % (h, "".join(", fora do logcls: %s (a copia: %s)" % (f, c)
+        save(e["id"], "feita", "commit %s, %s%s" % (h, "por " + QUEM[0] if EXTERNA else "pelo pipeline", "".join(", fora do logcls: %s (a copia: %s)" % (f, c)
                                                                        for f, c in copias.items())), e["ideia"])
         commit_lista("melhorias: M%03d feita (%s)" % (e["id"], h))
-    print("aplica_melhoria: M%03d feita pelo pipeline, commit %s (%s)%s" % (e["id"], h, " ".join(touched),
+    print("aplica_melhoria: M%03d feita %s, commit %s (%s)%s" % (e["id"], "por " + QUEM[0] if EXTERNA else "pelo pipeline", h, " ".join(touched),
           "".join(", doc desatualizada: M%03d" % i for i in docs)))
 
 

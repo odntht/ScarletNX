@@ -55,6 +55,7 @@ fi
 . "$HERE/lib/config.sh"
 . "$HERE/lib/parar.sh"
 . "$HERE/lib/menu.sh"
+. "$HERE/externa.sh"
 . "$HERE/etapas/log-scan.sh"
 . "$HERE/etapas/analista-plano.sh"
 . "$HERE/etapas/investigar.sh"
@@ -268,8 +269,14 @@ plataforma() {
             while IFS=$'\t' read -r dn dt; do [ -n "$dn" ] && decs+=("$dn: $dt"); done <<< "$(python3 -I "$HERE/decidir.py" lista "$HERE/MELHORIAS.md" | sort -t$'\t' -k1.2n)"
             # 99 = voltar (2026-11-13): "Quais aplicar?" volta para "Qual categoria?", e esta volta para o menu de cima
             while true; do
-            menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" "Voltar"
+            menu "Qual categoria?" "Todas" "${contas[@]}" "Decidir melhorias (${#decs[@]} a decidir)" \
+                "Fazer uma entrada fora do script, com uma IA externa (Gemini, ChatGPT)" "Voltar"
             args=()
+            # Fernando, 2026-11-23: o script da o prompt, ele cola numa IA externa, e o script checa a resposta (externa.sh)
+            if [ "$ESCOLHA" = $(( ${#cats[@]} + 3 )) ]; then
+                melhoria_externa
+                pausa; continue
+            fi
             if [ "$ESCOLHA" = $(( ${#cats[@]} + 2 )) ]; then
                 [ ${#decs[@]} -gt 0 ] || { info "Nenhuma melhoria a decidir."; pausa; continue 2; }
                 # Fernando, 2026-11-09: por ordem numerica, uma depois da outra, ate ele cancelar
