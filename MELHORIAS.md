@@ -4269,6 +4269,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: define a new `RUNS_DIR` variable in the center (defaulting to `$HOME/snx-lab/iphone/runs`, honoring `TARGET`/`SNX_SW2`), so passes can point runs to an exclusive folder. (a mudanca toda da M1217: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois)
   - parte: 1 de 4, junto com M1276, M1277, M1278
   - chave: need:M1206:parte1
+  - externa: 4 (a ultima: testa-pipeline: testa-pipeline: 1 de 101 caso(s) com diferenca (M1275): FALHOU M1275: | -ios|0|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/home-m1275/snx-lab/iphone/runs-ios | -macos|0|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/home-m1275/snx-lab/iphone/runs | -sim|0|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/home-m1275/snx-lab/iphone/runs-sim | -macos|1|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/home-m1275/snx-lab/iphone/runs-switch2 | -ios|1|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/home-m1275/snx-lab/iphone/runs-ios-switch2 | -custom|/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/tmp.NgFmuAwZAq/custom-runs | +~/snx-lab/logcls/lib/config.sh: line 116: SRC: unbound variable | +~/snx-lab/logcls/lib/config.sh: line 136)
 - **M1276**, aberta: RUNS_DIR, a pasta das runs num lugar so, que uma passada pode mudar (parte 2 de 4 da M1217)
   - data: 2026-11-19
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
@@ -4286,6 +4287,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: adopt `RUNS_DIR` (with `${RUNS_DIR:-$HOME/snx-lab/iphone/runs}` fallback) when scanning `antes`/`depois` for the newest run, so measurement follows the configured folder. (a mudanca toda da M1217: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1206 depois)
   - parte: 2 de 4, junto com M1275, M1277, M1278
   - chave: need:M1206:parte2
+  - externa: 1 (a ultima: o caso nao tem a forma: exit)
 - **M1277**, aberta: RUNS_DIR, a pasta das runs num lugar so, que uma passada pode mudar (parte 3 de 4 da M1217)
   - data: 2026-11-19
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1206)
@@ -4331,3 +4333,4 @@ sai na proxima vez que ele marca uma.
   - prioridade: 8
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/gpt-6-luna): PROBLEM: `melhorias-todas.sh:130` — o aviso “nenhum modelo com cota” só é emitido quando a última linha contém `o Claude esta sem cota`. Quando os provedores do OpenCode esgotam a cota, `oc.ask()` pula esses provedores e a chamada acaba no fallback local/sem Claude; `aplica_melhoria.py` não gera ess)
   - decisao: Marcar cada provedor esgotado pela mensagem real de cota (não pela última linha) e abortar a passada com aviso explícito; risco: mapear mensagens de erro de todos os provedores.
+  - externa: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 99 caso(s) com diferenca (M1265))
