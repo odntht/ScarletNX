@@ -13,8 +13,7 @@ MODELOS=(hf.co/HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K
     opencode/glm-5.3-flash-free opencode/deepseek-v4.1-flash-free opencode/nemotron-3.5-lightning-free
     openrouter/nvidia/nemotron-3-ultra-550b-a55b:free openrouter/thinkingmachines/inkling:free openrouter/openrouter/free
     claude/claude-sonnet-5-5
-    apinex/free/kimi-k3 apinex/free/qwen-3.8-max apinex/free/gpt-6-luna apinex/free/glm-5.3 apinex/free/deepseek-v4.1-flash
-    apinex/free/minimax-m3.1-flash moonmath-zro/deepseek-v4.1-flash
+    moonmath-zro/deepseek-v4.1-flash
     kilo-free/kilo-auto/free ovh-free/Qwen3.5-397B-A17B ovh-free/gpt-oss-120b google/gemini-3.5-flash
     kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free
     opencode-go/glm-5.3 opencode-go/deepseek-v4.1-flash opencode-go/kimi-k3.1-pro)
@@ -24,9 +23,6 @@ MODELOS_NOME=("Gemma4 26B (local)" "qwen3.5 27B (local)" "devstral-small-2 24B (
     "opencode nemotron-3.5-lightning (gratis, fora da maquina)" "OpenRouter nemotron-3-ultra-550b (gratis, fora da maquina)"
     "OpenRouter inkling (gratis, fora da maquina)" "OpenRouter free, o roteador escolhe (gratis, fora da maquina)"
     "Claude desligado: usa a cascata, OpenCode Go primeiro (fora da maquina)"
-    "apinex kimi-k3 (gratis, fora da maquina)" "apinex qwen-3.8-max (gratis, fora da maquina)"
-    "apinex gpt-6-luna (gratis, fora da maquina)" "apinex glm-5.3 (gratis, fora da maquina)"
-    "apinex deepseek-v4.1-flash (gratis, fora da maquina)" "apinex minimax-m3.1-flash (gratis, fora da maquina)"
     "moonmath-zro deepseek-v4.1-flash (gratis, fora da maquina)"
     "kilo auto, o roteador escolhe (gratis, fora da maquina)" "OVH Qwen3.5-397B (gratis, fora da maquina)"
     "OVH gpt-oss-120b (gratis, fora da maquina)" "Google gemini-3.5-flash (gratis, fora da maquina)"
