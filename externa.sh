@@ -47,9 +47,10 @@ externa_varias() {
     done
 }
 
-# melhoria_externa MNNN: one entry. It returns 1 when Fernando picks Voltar, and externa_varias stops
+# melhoria_externa MNNN: one entry. It returns 1 when Fernando picks Voltar, and externa_varias stops. After each 3
+# external tries, Fernando picks 3 more or the next entry (2026-11-23)
 melhoria_externa() {
-    local mid dir prompt quem resp n linha log ap=$HERE/aplica_melhoria.py
+    local mid dir prompt quem resp n linha log ap=$HERE/aplica_melhoria.py max=3
     mid=${1#[Mm]}
     case $mid in '' | *[!0-9]*) aviso "Numero invalido: $1"; return 0 ;; esac
     mid=$((10#$mid))
@@ -59,7 +60,12 @@ melhoria_externa() {
     while true; do
         prompt=$dir/prompt.md
         rm -f "$prompt"
-        linha=$(SNX_MELHORIA_EXTERNA_PROMPT=$prompt python3 -I "$ap" "$HERE/MELHORIAS.md" --id "$mid" 2>>"$log" | tail -1)
+        linha=$(SNX_MELHORIA_EXTERNA_MAX=$max SNX_MELHORIA_EXTERNA_PROMPT=$prompt python3 -I "$ap" "$HERE/MELHORIAS.md" \
+            --id "$mid" 2>>"$log" | tail -1)
+        case $linha in *" tentativas externas"*)
+            menu "M$mid: ${linha##*: }. E agora?" "Mais 3 tentativas" "Ir para a proxima melhoria" "Voltar"
+            case $ESCOLHA in 1) max=$((max + 3)); continue ;; 2) return 0 ;; *) return 1 ;; esac ;;
+        esac
         [ -s "$prompt" ] || { aviso "${linha:-o aplica_melhoria.py nao escreveu o prompt (veja $log)}"; return 0; }
         # Fernando, 2026-11-23: a copy of the rendered answer of Gemini lost the ======= line, the >>>>>>> NEW line and
         # the indentation (Markdown). The copy button of a code block gives the raw text
@@ -92,7 +98,7 @@ melhoria_externa() {
         printf '%s\n' "$REPLY" > "$resp"
         while true; do
             info "M$mid: checando a resposta de externo/$quem ($resp)..."
-            linha=$(SNX_MELHORIA_EXTERNA=$resp SNX_MELHORIA_QUEM=externo/$quem python3 -I "$ap" "$HERE/MELHORIAS.md" \
+            linha=$(SNX_MELHORIA_EXTERNA_MAX=$max SNX_MELHORIA_EXTERNA=$resp SNX_MELHORIA_QUEM=externo/$quem python3 -I "$ap" "$HERE/MELHORIAS.md" \
                 --id "$mid" 2>>"$log" | tail -1)
             info "${linha:-sem resultado (veja $log)}"
             case $linha in

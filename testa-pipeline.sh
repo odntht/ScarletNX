@@ -644,6 +644,24 @@ printf '%s\n' "[1 de 2] M3" "fez M3" "[2 de 2] M1" "fez M1" \
     "[1 de 3] M3" "fez M3" "[2 de 3] M1" "fez M1" "[3 de 3] M2" "fez M2" "Nenhuma entrada aberta a mais." \
     "[1 de 3] M7" "fez M7" "[2 de 3] M9" "fez M9" > "$OUT/externa-varias.esperado"
 compara externa-varias "$OUT/externa-varias.txt" "$OUT/externa-varias.esperado" || falhas=$((falhas + 1))
+# o limite das tentativas externas (Fernando, 2026-11-23): com 3 feitas, o prompt nao sai, e SNX_MELHORIA_EXTERNA_MAX=6
+# (o "Mais 3 tentativas" do externa.sh) da o prompt de novo
+casos=$((casos + 1))
+(   el=$OUT/el; rm -rf "$el"; mkdir -p "$el/testes/externa/M901"
+    cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$HERE/oc.py" "$el/"
+    printf 'echo um\n' > "$el/x.sh"
+    printf '%s\n' "# MELHORIAS" "- **M901**, aberta: o x.sh diz dois" "  - arquivo: x.sh" "  - evidencia: teste" \
+        "  - externa: 3 (o caso nao tem a forma)" > "$el/MELHORIAS.md"
+    pr=$el/testes/externa/M901/prompt.md
+    SNX_MELHORIA_EXTERNA_PROMPT=$pr python3 -I "$el/aplica_melhoria.py" "$el/MELHORIAS.md" --id 901 2>/dev/null | tail -1
+    echo "prompt com 3: $([ -s "$pr" ] && echo sim || echo nao)"
+    SNX_MELHORIA_EXTERNA_MAX=6 SNX_MELHORIA_EXTERNA_PROMPT=$pr python3 -I "$el/aplica_melhoria.py" "$el/MELHORIAS.md" --id 901 \
+        > /dev/null 2>&1
+    echo "prompt com 6: $([ -s "$pr" ] && echo sim || echo nao)"
+) > "$OUT/externa-limite.txt" 2>&1
+printf '%s\n' "aplica_melhoria: M901: ja teve 3 tentativas externas" "prompt com 3: nao" "prompt com 6: sim" \
+    > "$OUT/externa-limite.esperado"
+compara externa-limite "$OUT/externa-limite.txt" "$OUT/externa-limite.esperado" || falhas=$((falhas + 1))
 # o plano da sessao automatica, parte C, item 9 (2026-11-15): um arquivo fora do logcls, numa pasta de FORA_OK (aqui uma
 # pasta de rascunho). So um arquivo que se pode escrever vai ao modelo. O bloco dele vira o texto novo, sem diff do git,
 # e so o Claude o muda (juiz_ok)

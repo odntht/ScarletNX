@@ -519,7 +519,7 @@ QUEM = [""]   # the model of the last answer of diff_of (juiz_ok, and the review
 # (the lock, the checks, the review, the commit), with their own count, the externa: field, at most EXTERNA_MAX
 EXTERNA_PROMPT = os.environ.get("SNX_MELHORIA_EXTERNA_PROMPT")
 EXTERNA = os.environ.get("SNX_MELHORIA_EXTERNA")
-EXTERNA_MAX = 3
+EXTERNA_MAX = int(os.environ.get("SNX_MELHORIA_EXTERNA_MAX") or 3)   # externa.sh gives 3 more when Fernando asks
 TRIES = [0]   # the tries of the entry before this one (main)
 
 
@@ -1227,7 +1227,7 @@ def externa_recusa(e, files):
     if any(NEW_PROBE.fullmatch(f) and not os.path.isfile(os.path.join(HERE, f)) for f in files):
         return "precisa de uma probe nova: so um modelo que le a arvore do ScarletNX a escreve"
     n = int((re.match(r"(\d+)", e.get("externa", "0")) or ["", "0"])[1])
-    if EXTERNA and n >= EXTERNA_MAX:
+    if (EXTERNA or EXTERNA_PROMPT) and n >= EXTERNA_MAX:   # also before the prompt, so no answer is lost
         return "ja teve %d tentativas externas" % n
     return ""
 
