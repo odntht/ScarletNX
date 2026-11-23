@@ -5141,3 +5141,24 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: Executar o pipeline automático pedindo ao modelo que gere o patch completo de referencia.py e --self-test, com custo de iterações mas sem erro sintático manual.
   - tentativas: 2 (a ultima: o modelo precisa de: a saturacao (M1166) em referencia.py, com o caso novo no --self-test: o formato exato da nova linha nao aparece em nenhu)
   - pista: 2026-11-22 (sessao Claude Code): 5 tentativas falharam nos casos referencia e referencia-python39 do testa-pipeline.sh. O self-test do referencia.py ganha uma checagem nova, e a linha esperada em testa-pipeline.sh:696 precisa mudar no mesmo patch (por isso os 2 arquivos). O referencia.py roda tambem no /usr/bin/python3 (3.9): nada de sintaxe ou API de 3.10 ou mais (match, X | Y em tipos, bisect com key=)
+- **M1281**, feita (commit d8d4dc5, por uma sessao do Claude Code): Ampliar o pipeline para que a M1280 possa ser feita: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-
+  - data: 2026-11-23
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1280)
+  - arquivo: oc.py
+  - evidencia: o modelo da M1280 respondeu NEED: run the "C probe"/"ok" test through the real opencode (oc.ask) for each model of cerebras, cloudflare-workers-ai, gonka, huggingface, nous and ollama-cloud-free, with network access and their keys in ~/.config/opencode/opencode.json, then report which models answered, so oc.py can add the new FREE list and a dated result comment; the offline test pipeline (roda-caso.sh/testa-pipeline.sh) cannot reach those providers nor know the answers, which are live and non-deterministic
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1280 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1280
+  - prioridade: 9
+  - categoria: Script
+- **M1268**, feita (commit d8d4dc5, por uma sessao do Claude Code): 6 provedores do opencode.json nunca entram na lista do oc.py
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: oc.py
+  - evidencia: ~/.config/opencode/opencode.json tem os provedores cerebras, cloudflare-workers-ai, gonka (3 modelos), huggingface, nous (4 modelos) e ollama-cloud-free (6 modelos). oc.py nao cita nenhum deles, e o oc-chamadas.tsv nao tem nenhuma chamada a eles. A lista FREE (oc.py:116) so tem os provedores que estao nas listas do arquivo
+  - mudanca: testar cada modelo desses provedores com o teste curto que ja existe (o "C probe" e o "ok" pelo opencode, como em oc.py:75-79), e por numa lista nova do FREE so os que responderam, com um comentario da data e do resultado. Nao mudar o opencode.json (o Fernando muda as chaves). Se o teste nao roda sem rede no testa-pipeline.sh, deixar o teste fora dele e escrever o resultado no comentario
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+  - tentativas antes da decisao: 2 (a ultima: decisao: a need:M1268 saiu, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: run the live "C probe"/"ok" test by hand in a Claude Code session with the models of cerebras, cloudflare-workers-ai, go, antes: o )
+  - decisao: Automatizar o teste "C probe" num script independente que chama o opencode por provedor, sem sessão manual interativa; custo: tempo de escrita do script.
