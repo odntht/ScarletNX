@@ -824,9 +824,13 @@ def review(e, files):
     def first_ok(t):
         if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
             raise ValueError("no OK or PROBLEM in the first line")
+    # the models with no tools get each changed file whole in the diff: with 3 lines of context, a reviewer said 3 times on
+    # 2026-11-07 that WT of commit_patch.py was not defined (line 13 defines it), and undid a good M370 patch
+    no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
+                         " The diff has each changed file whole, and it is all that you get.")
     if any(do_juiz(f) for f in files) and sem_claude():
         # the diff goes in first: with "\0DIFF\0" in the prompt, the opencode argv raised "embedded null byte" (M1263)
-        return dupla_revisao(q.replace("\0DIFF\0", diff()), first_ok)
+        return dupla_revisao(q.replace("\0DIFF\0", diff()), first_ok, no_tools.replace("\0DIFF\0", diff("-U100000")))
     if any(do_juiz(f) for f in files):
         # plan part C, item 6: a judge change gets the other Claude model as its reviewer, with the read tools. The two
         # are both Claude, so their errors can be the same: the old cases of testes_antigos are the second control
@@ -837,10 +841,6 @@ def review(e, files):
         print("# aplica_melhoria: a revisao do juiz veio de %s" % who, file=sys.stderr)
         first = text.strip().split("\n")[0].strip()
         return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
-    # the models with no tools get each changed file whole in the diff: with 3 lines of context, a reviewer said 3 times on
-    # 2026-11-07 that WT of commit_patch.py was not defined (line 13 defines it), and undid a good M370 patch
-    no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
-                         " The diff has each changed file whole, and it is all that you get.")
     text, who = oc.em_cascata(LOCAL, "", no_tools.replace("\0DIFF\0", diff("-U100000")), check=first_ok,
                               claude_user=q.replace("\0DIFF\0", diff()), tools="Read,Grep,Glob" if leitura() else "",
                               cwd=HERE if leitura() else None, timeout=1200)
@@ -868,9 +868,17 @@ def review(e, files):
     return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
 
 
-def dupla_revisao(q, first_ok):
+# the local reviewers of an external try, one for each reviewer of the judge, of 2 families (validate_step.py has the
+# same defaults)
+REVISORES_LOCAIS = (os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"),
+                    os.environ.get("SNX_REVISOR_LOCAL_ALT", "gpt-oss:20b").split(",")[0])
+
+
+def dupla_revisao(q, first_ok, q_local=""):
     """Fernando, 2026-11-20: with Claude off, a judge change needs OK from 2 free online models of 2 providers. Neither
-    is of the provider of the patch. Both read the folder with the agent so-leitura (a copy). -> None, or the reason."""
+    is of the provider of the patch. Both read the folder with the agent so-leitura (a copy). An external try
+    (Fernando, 2026-11-23): when no online model answers a reviewer, a local model of REVISORES_LOCAIS reviews q_local,
+    which has the changed files whole. -> None, or the reason."""
     import oc
     pasta = oc.copia_leitura(HERE)
     try:
@@ -879,6 +887,8 @@ def dupla_revisao(q, first_ok):
             oc._ONLINE_FALHOU = False   # each reviewer asks the whole list again
             fora = fora_revisao(oc.FREE, usados)
             text, who = oc.online_primeiro("revisor %d do juiz" % k, "", q, check=first_ok, skip=fora, pasta=pasta)
+            if not text and EXTERNA and q_local:   # skip=FREE: no online model again, only the local one
+                text, who = oc.em_cascata(REVISORES_LOCAIS[k - 1], "", q_local, check=first_ok, skip=oc.FREE)
             if not text:
                 return "revisao: sem resposta do revisor %d do juiz" % k
             first = text.strip().split("\n")[0].strip()

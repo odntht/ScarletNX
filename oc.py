@@ -835,7 +835,7 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     inicio = _TENTATIVAS[0]
     for m in ordem:
-        if _TENTATIVAS[0] - inicio >= MAX_ONLINE_TENTATIVAS:
+        if MAX_ONLINE_TENTATIVAS and _TENTATIVAS[0] - inicio >= MAX_ONLINE_TENTATIVAS:   # 0: no limit (externa.sh)
             print("# %s: %d modelos online sem resposta util, roda o local" % (model, MAX_ONLINE_TENTATIVAS),
                   file=sys.stderr)
             break
@@ -1186,6 +1186,10 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert asked[0] == (FREE[0], GO_PER) and FREE[0].startswith("opencode-go/") and GO_PER == 180, asked[0]
     asked[:], _ONLINE_FALHOU = [], False
     assert online_primeiro("big", "", "u", pasta="/x") == (None, None) and asked[0][1] == LEITURA_PER, asked[0]
+    # MAX_ONLINE_TENTATIVAS 0 (externa.sh, 2026-11-23): every online model is asked
+    _max, MAX_ONLINE_TENTATIVAS, asked[:], _ONLINE_FALHOU = MAX_ONLINE_TENTATIVAS, 0, [], False
+    assert online_primeiro("big", "", "u") == (None, None) and len(asked) == len(FREE), (len(asked), len(FREE))
+    MAX_ONLINE_TENTATIVAS = _max
     # a model of 9B or less asks no online model (2026-11-21)
     _ONLINE_FALHOU, asked[:] = False, []
     sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (4, 0), MAX_B=9)

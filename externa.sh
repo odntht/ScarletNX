@@ -98,7 +98,9 @@ melhoria_externa() {
         printf '%s\n' "$REPLY" > "$resp"
         while true; do
             info "M$mid: checando a resposta de externo/$quem ($resp)..."
-            linha=$(SNX_MELHORIA_EXTERNA_MAX=$max SNX_MELHORIA_EXTERNA=$resp SNX_MELHORIA_QUEM=externo/$quem python3 -I "$ap" "$HERE/MELHORIAS.md" \
+            # Fernando, 2026-11-23: no limit of online models for the review of an external answer (SNX_OC_MAX_TENTATIVAS
+            # 0), and a local reviewer after them (aplica_melhoria.py dupla_revisao)
+            linha=$(SNX_OC_MAX_TENTATIVAS=0 SNX_MELHORIA_EXTERNA_MAX=$max SNX_MELHORIA_EXTERNA=$resp SNX_MELHORIA_QUEM=externo/$quem python3 -I "$ap" "$HERE/MELHORIAS.md" \
                 --id "$mid" 2>>"$log" | tail -1)
             info "${linha:-sem resultado (veja $log)}"
             case $linha in
