@@ -775,9 +775,10 @@ def externa_dir(n):
 
 
 def externa_base(e, files):
-    """The HEAD and the SHA-1 of each file of the entry, for the check of the answer run (the files must not change
-    between the prompt and the answer)."""
-    return "\n".join([git("rev-parse", "HEAD").stdout.strip()] + [
+    """The SHA-1 of each file of the entry, for the check of the answer run (the files must not change between the
+    prompt and the answer). No HEAD (2026-11-23): a commit of another file, by a worker or a session, refused the
+    answer of M1275 with its files the same."""
+    return "\n".join([
         "%s %s" % (hashlib.sha1(open(os.path.join(HERE, f), "rb").read()).hexdigest() if os.path.isfile(
             os.path.join(HERE, f)) else "-", f) for f in files]) + "\n"
 
