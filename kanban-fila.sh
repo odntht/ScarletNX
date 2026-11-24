@@ -103,7 +103,8 @@ integra() {   # integra ID BRANCH: rebase, test and fast-forward under the integ
     fi
     out=$(cd "$WT" && ./testa-pipeline.sh 2>&1) ||
         { exec 8>&-; echo "testa-pipeline: $(grep -m3 '^FALHOU' <<< "$out" | tr '\n' ' ' | cut -c1-200)"; return; }
-    [ -z "$(g status --porcelain --untracked-files=no)" ] || { exec 8>&-; echo "o main ficou com mudancas"; return; }
+    # the list files may change meanwhile (decidir.py, melhorias.py): a card never touches them, so the merge can go on
+    [ -z "$(g status --porcelain --untracked-files=no -- . ':!MELHORIAS*.md')" ] || { exec 8>&-; echo "o main ficou com mudancas"; return; }
     g merge -q --ff-only "$b" || { exec 8>&-; echo "merge --ff-only falhou"; return; }
     g rev-parse HEAD > "$HERE/testes/.teste-main-ok"
     exec 8>&-

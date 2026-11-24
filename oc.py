@@ -98,7 +98,7 @@ GAMBIARRA = ["bazaarlink/qwen/qwen3.7-flash:free", "bazaarlink/deepseek-v4-flash
 CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b", "regolo/qwen3.8-27b",
              "regolo/mistral-small-4-119b", "regolo/gemma4-31b", "iteracompute/qwen/qwen3.8-27b",
              "llmtr/creekside/qwen3.8-27b-creekside-free", "llmtr/creekside/qwen3.6-35b-a3b-creekside-free",
-             "llmtr/creekside/gemma-4-31b-it-creekside-free", "llmtr/qwen/qwen3.8-27b-free",
+             "llmtr/qwen/qwen3.8-27b-free",
              "llmtr/nvidia/nemotron-3.5-super-vl-free"]
 # 2026-11-19: Cohere models only. xkiro gives 30M tokens after a Telegram check and 500k a day. The Cohere trial key
 # has 1000 calls a month, so it comes after xkiro. ZhangYu, Vyce and bike4mind are not here: ZhangYu had no quota,

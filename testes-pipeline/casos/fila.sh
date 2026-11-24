@@ -13,6 +13,7 @@ case "\$2" in
     case "\$FAKE_IMPL" in
       cota) echo '{"status":"ERROR","response":"","error":"quota exhausted"}'; exit 1 ;;
       ok) echo x > x.txt; git add x.txt; git commit -q -m "[M10] x" ;;
+      meio) echo x > x.txt; git add x.txt; git commit -q -m "[M10] x"; echo "- **M11**, aberta: nova" >> "\$FAKE_R/MELHORIAS.md" ;;
       main) echo y > "\$FAKE_R/y.txt"; git -C "\$FAKE_R" add y.txt; git -C "\$FAKE_R" commit -q -m "[M99] y" ;;
     esac
     echo '{"status":"SUCCESS","response":"feito"}' ;;
@@ -57,6 +58,7 @@ AGY
     novo login; echo "== login"; roda login ok login; echo "tentativas: $(grep -c tentativas "$R/MELHORIAS.md")"
     novo lista; echo "== lista suja"; echo "- **M11**, aberta: nova" >> "$R/MELHORIAS.md"; roda lista ok OK | sed -n 1p
     echo "commit da lista: $(git -C "$R" log --format=%s | grep -c 'antes da fila')"
+    novo meio; echo "== lista no meio"; roda meio meio OK | grep -E 'feita|falhou'; echo "M11 na lista: $(grep -c 'M11' "$R/MELHORIAS.md")"
     novo volta; echo "== volta"; echo z > "$R/z.txt"; git -C "$R" add z.txt; git -C "$R" commit -q -m "[M10] z"; roda volta nada OK
     echo "worktrees: $(git -C "$R" worktree list | wc -l | tr -d ' ')"
 ) > "$OUT/fila.txt" 2>&1
@@ -81,5 +83,6 @@ printf '%s\n' "== ok" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao 
     "== login" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao claude-sonnet-5-5-medium), branch fila/M10-Flash-T" \
     "kanban-fila: o agy nao tem login: abra o agy no Terminal uma vez e entre na conta" "kanban-fila: fim: 0 de 1 card(s) feito(s)" "tentativas: 0" \
     "== lista suja" "kanban-fila: commit das mudancas da lista (MELHORIAS.md)" "commit da lista: 1" \
+    "== lista no meio" "kanban-fila: M10 feita: H" "M11 na lista: 1" \
     "== volta" "$TM" "kanban-fila: M10 ja estava no main (H): feita" "kanban-fila: fim: 1 de 1 card(s) feito(s)" "worktrees: 1" > "$OUT/fila.esperado"
 compara fila "$OUT/fila.txt" "$OUT/fila.esperado" || falhas=$((falhas + 1))

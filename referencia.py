@@ -333,7 +333,7 @@ def sim_de(resposta):
 # The free online vision models before the local one (Fernando, 2026-11-19: the local gemma4:31b takes about 19 GB).
 # Test of 2026-11-19 with referencia-hm-are-you.png: the 4 saw the image, 7 to 13 s. llmtr and regolo run the same
 # gemma-4-31b as the local judge, so they go first. SNX_JUIZ_SO_LOCAL=1: only the local model, as before
-JUIZ_ONLINE = os.environ.get("SNX_JUIZ_ONLINE", "llmtr/creekside/gemma-4-31b-it-creekside-free,regolo/gemma4-31b,"
+JUIZ_ONLINE = os.environ.get("SNX_JUIZ_ONLINE", "regolo/gemma4-31b,"
                              "kafox/nvidia/nemotron-3.5-super-vl-120b-a12b (free),ovh-free/Qwen3.5-397B-A17B").split(",")
 
 
