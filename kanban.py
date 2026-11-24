@@ -33,6 +33,18 @@ def sonnet_esgotado(caminho=None):
         pass
     return False
 
+def pede_instalacao(e_txt, titulo):
+    """M1289: True when an entry asks to install a program/plugin or modifies files outside repo (~/.config)."""
+    t = titulo.lower()
+    dec = re.search(r"^  - decisao.*?: (.*)$", e_txt, re.M)
+    d = dec.group(1).lower() if dec else ""
+    if t.startswith("instalar") or d.startswith("instalar"):
+        return True
+    arq = re.search(r"^  - arquivo: (.*)$", e_txt, re.M)
+    if arq and ("~/.config" in arq.group(1) or "/.config" in arq.group(1)):
+        return True
+    return False
+
 def entradas(texto, minimo):
     """The open entries with priority >= minimo (no priority = -1), as (id, prioridade, titulo, parte, ids, categoria,
     agente, arquivos, depende)."""
@@ -45,7 +57,7 @@ def entradas(texto, minimo):
         p = re.search(r"^  - prioridade: (\d+)", e, re.M)
         prio = int(p.group(1)) if p else -1
         titulo = m.group(2).strip()
-        if prio < minimo or titulo.lower().startswith("decidir"):
+        if prio < minimo or titulo.lower().startswith("decidir") or pede_instalacao(e, titulo):
             continue
         parte = re.search(r"^  - parte: (\d+) de \d+, junto com (.*)$", e, re.M)
         res.append((m.group(1), prio, titulo, int(parte.group(1)) if parte else 0,
@@ -192,9 +204,11 @@ def teste():
     board = "## In progress\n\n- [ ] [Flash] M10: fazer a\n  Implement M10.\n\n## Done\n\n- [x] M99: velha\n"
     b = monta(texto, board, 7)
     back = b.split("## Backlog")[1].split("## In progress")[0]
-    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", back, re.M) == ["M12", "M13", "M14", "M15"], back
+    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", back, re.M) == ["M13", "M14", "M15"], back
+    assert pede_instalacao("- **M12**, aberta: instalar o plugin c", "instalar o plugin c")
+    assert not pede_instalacao("- **M10**, aberta: fazer a", "fazer a")
     todos = monta(texto + "\n- **M18**, aberta: sem prio\n  - categoria: Script", "", -1).split("## In progress")[0]
-    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", todos, re.M) == ["M12", "M13", "M14", "M15", "M10", "M16", "M18"], todos
+    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", todos, re.M) == ["M13", "M14", "M15", "M10", "M16", "M18"], todos
     assert "group: sem prioridade" in todos and "Category: iOS" in todos, todos
     assert agente("  - arquivo: a.sh", "x", 0) == "agy Flash"
     assert agente("  - arquivo: a.sh\n  - teste: um caso", "x", 0) == "agy Flash High"
