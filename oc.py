@@ -870,6 +870,13 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     if os.environ.get("SNX_FILTRA_JOGO") == "1":
         prompt = sem_jogo(prompt)
     t0 = time.time()
+    # M1287: in aplica_melhoria, agy Sonnet comes before the free models
+    if etapa() == "aplica_melhoria" and "agy/" + _agy().SONNET not in skip:
+        text, who = _agy().em_ordem(sys.modules[__name__], prompt, _agy().SONNET, check,
+                                   timeout=180 if not pasta else 300)
+        if text:
+            _ONLINE_FALHOU = False
+            return text, who
     ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     inicio = _TENTATIVAS[0]
     for m in ordem:
