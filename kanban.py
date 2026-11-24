@@ -3,9 +3,8 @@
 # (each category) with a priority of N or more (default: all), highest first (Fernando, 2026-11-23). An entry with no
 # priority goes last. Each card names one entry, and TAREFA.md gives the rules of the task (a task that needs an install
 # or a device asks Fernando). The cards in "In progress", "Review" and "Done" stay as they are. Backlog gets the entries
-# that are in no other column, and a checked card there stays as it is. Each entry has 2 cards: the implementation
-# (TAREFA.md) and its review by a new agent of the other model family (REVISAO.md), which waits for the implementation.
-# The implementation waits (depends:) for the review of the part before it ("parte: K de N"), of each entry of its
+# that are in no other column, and a checked card there stays as it is. Each entry has 1 card: the implementation
+# (TAREFA.md). The implementation waits (depends:) for the part before it ("parte: K de N"), of each entry of its
 # "depende:" line, and of the last higher entry that changes one of its files (Fernando, 2026-11-24: never start a card
 # on top of a change that is not done).
 import os, re, sys
@@ -91,6 +90,10 @@ def colunas(board):
         if atual is None:
             continue
         if re.match(r"^- \[[ xX]\] ", linha):
+            # Ignore review cards
+            if re.match(r"^- \[[ xX]\] (?:\[[^]]*\] )?Review ", linha):
+                card = None
+                continue
             card = [linha]
             cols[atual].append(card)
         elif card is not None and (linha.startswith("  ") or not linha.strip()):
@@ -120,18 +123,15 @@ def ultimos_por_arquivo(lista):
 
 
 def cards(e, por_id, antes, tit):
-    """The implementation card and the review card of e, as raw lines."""
+    """The implementation card of e, as raw lines."""
     eid, prio, titulo, cat, ag = e[0], e[1], e[2], e[5], e[6]
     grupo = "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")
     impl = ["- [ ] " + titulo_card(eid, titulo, ag),
             "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
             grupo]
     for j in dict.fromkeys(espera(e, por_id) + antes):
-        impl.append("  depends: " + tit.get("R " + j, titulo_card(j, por_id[j][2], por_id[j][6], True)))
-    rev = ["- [ ] " + titulo_card(eid, titulo, ag, True),
-           "  Review the change of the entry %s of MELHORIAS.md. First read REVISAO.md in this folder, and follow it." % eid,
-           grupo, "  depends: " + tit.get(eid, titulo_card(eid, titulo, ag))]
-    return impl, rev
+        impl.append("  depends: " + tit.get(j, titulo_card(j, por_id[j][2], por_id[j][6])))
+    return [impl]
 
 
 def monta(texto, board, minimo):
@@ -147,7 +147,7 @@ def monta(texto, board, minimo):
         out += ["## " + c, ""]
         if c == "Backlog":
             for e in lista:
-                for k, linhas in zip((e[0], "R " + e[0]), cards(e, por_id, antes[e[0]], tit)):
+                for k, linhas in zip([e[0]], cards(e, por_id, antes[e[0]], tit)):
                     if k in marcados:
                         out += [l for l in marcados[k] if l.strip()] + [""]
                     elif k not in fora:
@@ -181,10 +181,9 @@ def teste():
     assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0) == "agy Sonnet"
     assert agente("  - arquivo: a.sh\n  - externa: 2", "x", 0) == "agy Sonnet"
     assert agente("", "x", 2) == "agy Sonnet"
-    assert "depends: [Flash High] Review M14: parte 1" in back, back
-    assert "- [ ] [Sonnet] Review M12: instalar o plugin c\n  Review the change of the entry M12" in back, back
-    assert "depends: [Flash] M10: fazer a" in back, "the review of M10 names the In progress card"
-    # files: M21 waits for the review of M20 (a.sh), M22 for M21 (b.py) and for its depende line, M23 for nothing
+    assert "depends: [Sonnet] M14: parte 1" in back, back
+    assert "Review" not in back, back
+    # files: M21 waits for M20 (a.sh), M22 for M21 (b.py) and for its depende line, M23 for nothing
     arq = "\n".join([
         "- **M20**, aberta: um", "  - prioridade: 9", "  - categoria: Script", "  - arquivo: a.sh",
         "- **M21**, aberta: dois", "  - prioridade: 8", "  - categoria: Script", "  - arquivo: a.sh, b.py",
@@ -193,9 +192,8 @@ def teste():
     b2 = monta(arq, "", -1)
     dep = {}
     for bloco in b2.split("\n- [ ] ")[1:]:
-        dep[chave("- [ ] " + bloco)] = re.findall(r"depends: .*?((?:Review )?M\d+):", bloco)
-    assert dep == {"M20": [], "R M20": ["M20"], "M21": ["Review M20"], "R M21": ["M21"],
-                   "M22": ["Review M23", "Review M21"], "R M22": ["M22"], "M23": [], "R M23": ["M23"]}, dep
+        dep[chave("- [ ] " + bloco)] = re.findall(r"depends: .*?(M\d+):", bloco)
+    assert dep == {"M20": [], "M21": ["M20"], "M22": ["M23", "M21"], "M23": []}, dep
     marcado = "## Backlog\n\n- [x] [Flash] M20: um\n  feito a mao\n"
     assert "- [x] [Flash] M20: um\n  feito a mao" in monta(arq, marcado, -1), "a checked Backlog card stays"
     assert "[Flash] M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
