@@ -115,6 +115,7 @@ while :; do
     diga "$n $rotulo: $linha"
     diga "   as etapas: $det"
     case $linha in
+    *"parar a passada: nenhum modelo com cota"*) diga "parou: ${linha#*parar a passada: }"; break ;;
     *"tem mudancas sem commit, fica para depois"*)
         [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, os arquivos tem mudancas de outra sessao"; }
         continue ;;

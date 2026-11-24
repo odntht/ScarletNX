@@ -543,6 +543,12 @@ def sem_cota():
     return getattr(oc, "CLAUDE_SEM_COTA", "") if oc else ""
 
 
+def sem_modelo_com_cota():
+    """M1265: oc.nenhum_com_cota() (every online provider marked out of quota, Claude off), else "". """
+    oc = sys.modules.get("oc")
+    return oc.nenhum_com_cota() if oc and hasattr(oc, "nenhum_com_cota") else ""
+
+
 INTEIRO = 300   # lines: a file up to this goes to the model whole (M1269)
 PERTO = 40      # lines of context around each place that the entry names (M1269)
 
@@ -1454,6 +1460,11 @@ def main():
         if sem_cota():   # plan part C, item 10: no answer for the Claude limit is not a try of the entry
             desfaz()
             print("aplica_melhoria: M%03d: o Claude esta sem cota (%s), fica para outra passada" % (e["id"], sem_cota()))
+            return
+        fim = sem_modelo_com_cota()
+        if fim:   # M1265: no provider has quota, so the try is not the fault of the entry; melhorias-todas.sh stops
+            desfaz()
+            print("aplica_melhoria: M%03d: parar a passada: %s" % (e["id"], fim))
             return
         why = " ".join(str(ex).split())[:160]
         save(e["id"], None, "%d (a ultima: %s)" % (tries + 1, why), e["ideia"])

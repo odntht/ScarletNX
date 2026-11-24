@@ -317,6 +317,20 @@ def _pulado(model):
     return model in s or model.split("/", 1)[0] in s
 
 
+def nenhum_com_cota(esgotados=None):
+    """M1265: the reason when the pass can stop, else "". Every online provider is marked as out of quota (the real
+    message of its provider, see _esgota) and Claude is off, so each call of the rest of the pass ends in the local model
+    or in nothing. 2026-11-21: a pass of 9 h with ~45 providers out kept trying, and the rule of 10 failures never fired."""
+    s = _esgotados() if esgotados is None else esgotados
+    if not SEM_CLAUDE:
+        return ""
+    falta = sorted(p for p in REMOTOS - {"claude"} if p not in s)
+    if falta:
+        return ""
+    return "nenhum modelo com cota (os %d provedores online estao pulados), tentar amanha ou ligar SNX_CLAUDE=1" % (
+        len(REMOTOS) - 1)
+
+
 # a model that the provider no longer has (opencode 2.2.6: "Error: Model unavailable: groq/x"). It fails at once, but
 # FREE is fixed in this file, so the mark stops the extra call for the rest of the day
 SUMIDO = re.compile(r"Model unavailable: |model[^.]{0,40}not (found|exist)|no such model|unknown model", re.I)
@@ -578,6 +592,7 @@ CLAUDE = ["claude-sonnet-5-5", "claude-opus-5-5"]
 # SNX_CLAUDE=1 turns Claude on again. Since 2026-11-21 the entry scripts unset it: only a session sets it, when
 # Fernando asks for it in the chat
 SEM_CLAUDE = os.environ.get("SNX_CLAUDE") != "1"
+assert not SEM_CLAUDE or (nenhum_com_cota(set(REMOTOS)) and not nenhum_com_cota(REMOTOS - {"groq"}) and not nenhum_com_cota(set()))   # M1265
 
 
 def tem_texto(text):
