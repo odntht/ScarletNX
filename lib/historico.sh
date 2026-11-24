@@ -621,8 +621,9 @@ guarda_simbolos() {
 # codigo_ios_abi: o codigo do jogo no iPhone tem de ser do SNX_ABI do app da base, ou o app sai antes do log ("The
 # recompiled code is from another ScarletNX version"). Em 2026-11-13 o pack era de 269ce0d21 (ABI 17), o app da
 # branch iphone era do 18, e o pre-voo parou sem log. Com outro ABI: recompile-ios.sh com o build de macOS da $TESTE
-# e push-game-ios.sh --code-only. O ABI do pack vem do commit de built-from.txt. Um jogo de Switch 2 nao tem NSP em
-# $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
+# e push-game-ios.sh --code-only. O ABI do codigo no iPhone vem do commit gravado em pushed-from.txt (se faltar, ou
+# se for de outro ABI, o codigo e enviado de novo; o built-from.txt do pack so diz se precisa recompilar). Um jogo de
+# Switch 2 nao tem NSP em $GAMES: ele recompila a pasta extraida $DATA/cache/work/<ID>, como o recompila-mac.sh (M1060)
 # container_ios_pronto: o afcclient le a pasta Documents do app. Em 2026-11-18, logo depois do install, o afcclient e o
 # devicectl falharam por menos de 1 min, e o push-game-ios.sh saiu sem mensagem (o phone_put manda a saida do devicectl
 # para /dev/null, e o iphone/ e so leitura). Espera ate 180 s pelo container
