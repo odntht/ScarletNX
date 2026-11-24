@@ -1,5 +1,5 @@
 diff --git a/src/common/cpu/recompiler/llvm/code_loader.c b/src/common/cpu/recompiler/llvm/code_loader.c
-index 702d7387e..d3d0b2b43 100644
+index 369f2b691..c4c9e4574 100644
 --- a/src/common/cpu/recompiler/llvm/code_loader.c
 +++ b/src/common/cpu/recompiler/llvm/code_loader.c
 @@ -13,6 +13,7 @@
@@ -10,7 +10,7 @@ index 702d7387e..d3d0b2b43 100644
  #include <stddef.h>
  #include <stdio.h>
  #include <stdlib.h>
-@@ -92,6 +93,71 @@ typedef char snx_code_loader_needs_64_bits[sizeof(size_t) >= 8 ? 1 : -1];
+@@ -94,6 +95,71 @@ typedef char snx_code_loader_needs_64_bits[sizeof(size_t) >= 8 ? 1 : -1];
  #define REGIONS SNX_CODE_REGIONS
  typedef SnxCodeRegion Region;
  
@@ -82,7 +82,7 @@ index 702d7387e..d3d0b2b43 100644
  #ifdef _WIN32
  /* Windows 10 1803's placeholder calls, found at run time (memoryapi.h declares them only for newer targets) */
  typedef void*(WINAPI* VirtualAlloc2Fn)(HANDLE, void*, SIZE_T, ULONG, ULONG, void*, ULONG);
-@@ -173,6 +239,7 @@ static int apple_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -175,6 +241,7 @@ static int apple_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
      void* base =
          mmap(NULL, loader->reserved, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
      if (base == MAP_FAILED) {
@@ -90,7 +90,7 @@ index 702d7387e..d3d0b2b43 100644
          snprintf(error, error_size, "cannot map %lu MiB of JIT memory for code",
                   (unsigned long)(loader->reserved >> 20));
          return -1;
-@@ -180,6 +247,7 @@ static int apple_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -182,6 +249,7 @@ static int apple_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
      loader->base = (unsigned char*)base;
      if (mmap(loader->base + loader->region[DATA].start, loader->region[DATA].size, PROT_NONE,
               MAP_PRIVATE | MAP_ANON | MAP_FIXED, -1, 0) == MAP_FAILED) {
@@ -98,7 +98,7 @@ index 702d7387e..d3d0b2b43 100644
          snprintf(error, error_size, "cannot map the code arena's data");
          return -1;
      }
-@@ -215,6 +283,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -251,6 +319,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
      vm_address_t alias = 0;
      vm_prot_t cur, max;
      if (!debugger_attached()) {
@@ -106,7 +106,7 @@ index 702d7387e..d3d0b2b43 100644
          snprintf(error, error_size,
                   "iOS makes memory executable only for an attached debugger: enable JIT for this app (StikDebug, with "
                   "universal.js assigned to it) before opening a game");
-@@ -226,6 +295,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -266,6 +335,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
      unsigned char* base = (unsigned char*)ios_jit_prepare(NULL, loader->reserved);
      fprintf(stderr, "jit arena: the debugger answered %p\n", (void*)base);
      if (!base || base == (unsigned char*)(size_t)-1 || (size_t)base % loader->page) {
@@ -114,7 +114,7 @@ index 702d7387e..d3d0b2b43 100644
          snprintf(error, error_size, "the debugger did not prepare %lu MiB of code memory",
                   (unsigned long)(loader->reserved >> 20));
          return -1;
-@@ -234,7 +304,11 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -281,7 +351,11 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
      kern_return_t kr = vm_remap(mach_task_self(), &alias, code, 0, VM_FLAGS_ANYWHERE, mach_task_self(),
                                  (vm_address_t)base, FALSE,
                    &cur, &max, VM_INHERIT_NONE);
@@ -127,7 +127,7 @@ index 702d7387e..d3d0b2b43 100644
      if (kr != KERN_SUCCESS) {
          snprintf(error, error_size, "cannot map the prepared code memory writable (%d)", (int)kr);
          return -1;
-@@ -249,8 +323,12 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -296,8 +370,12 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
          memset((void*)data, 0, loader->region[DATA].size);
          kr = vm_protect(mach_task_self(), data, loader->region[DATA].size, FALSE, VM_PROT_NONE);
      } else {
@@ -140,7 +140,7 @@ index 702d7387e..d3d0b2b43 100644
          if (!freed && !mapped)
              kr = vm_protect(mach_task_self(), data, loader->region[DATA].size, FALSE, VM_PROT_NONE);
          else {
-@@ -262,6 +340,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
+@@ -309,6 +387,7 @@ static int ios_arena(SnxCodeLoader* loader, char* error, size_t error_size) {
          }
      }
      if (kr != KERN_SUCCESS) {
@@ -148,7 +148,7 @@ index 702d7387e..d3d0b2b43 100644
          snprintf(error, error_size, "cannot protect the code arena's data (%d)", (int)kr);
          return -1;
      }
-@@ -514,11 +593,13 @@ static SnxCodeLoader* new_loader(size_t reserve, const size_t* sizes, unsigned m
+@@ -566,11 +645,13 @@ static SnxCodeLoader* new_loader(size_t reserve, const size_t* sizes, unsigned m
         reaches all of it; a shared TOC is the AOT module's, whose functions loads then call directly */
      loader->toc = toc ? toc : (uint64_t)(size_t)loader->base + reserve / 2;
      loader->toc_shared = shared;
@@ -162,7 +162,7 @@ index 702d7387e..d3d0b2b43 100644
      snx_gdb_jit_remove(loader);
  #ifdef _WIN32
      /* each part of the arena goes as it was made: the views, the data reservation, a placeholder left over */
-@@ -624,11 +705,13 @@ int snx_code_commit(SnxCodeLoader* loader, uint64_t end, char* error, size_t err
+@@ -676,11 +757,13 @@ int snx_code_commit(SnxCodeLoader* loader, uint64_t end, char* error, size_t err
      if (need <= loader->committed) return 0;
      if (plat_mem_protect(loader->region[DATA].write + loader->committed, need - loader->committed,
                           PLAT_MEM_READ | PLAT_MEM_WRITE)) {
@@ -176,7 +176,7 @@ index 702d7387e..d3d0b2b43 100644
      return 0;
  }
  
-@@ -1207,6 +1290,7 @@ static int load(SnxCodeLoader* loader, const SnxLinkInput* inputs, size_t count,
+@@ -1261,6 +1344,7 @@ static int load(SnxCodeLoader* loader, const SnxLinkInput* inputs, size_t count,
      /* a region the unit put nothing into keeps its next free byte, so an empty load uses nothing */
      for (size_t i = 0; i < REGIONS; ++i)
          if (end[i] > start[i]) loader->region[i].used = (size_t)(end[i] - ld.arena_start - loader->region[i].start);
@@ -185,10 +185,10 @@ index 702d7387e..d3d0b2b43 100644
      if (loader->machine == HOST_MACHINE)
          for (size_t i = 0; i < count; ++i) gdb_register(loader, &ld.objs[i]);
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index 5206dfe11..2ca14fd34 100644
+index e5c009505..36f22ff96 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -287,6 +287,32 @@ static const SnxModule* load_pack(const char* path) {
+@@ -289,6 +289,32 @@ static const SnxModule* load_pack(const char* path) {
  }
  #endif
  
@@ -221,17 +221,17 @@ index 5206dfe11..2ca14fd34 100644
  static const SnxModule* load_module(const char* path) {
      void *lib, *sym;
      ModuleFn get;
-@@ -884,6 +910,9 @@ static void frontend_loop(void) {
+@@ -916,6 +942,9 @@ static void frontend_loop(void) {
          if (tick % 900 == 0 && g_settings.log_level >= 2) write_threads(tick / VI_REFRESH_HZ);
          now = plat_ns();
-         shown = __atomic_load_n(&g_frames, __ATOMIC_RELAXED);
+         shown = atomic_load_explicit(&g_frames, memory_order_relaxed);
 +#ifdef __APPLE__
 +        probe_jit_arena_tick(probe_ns()); /* LAB PROBE (not a fix, never commit) */
 +#endif
          /* the pace the game is shown at, in the log every five seconds: a phone has no overlay to read it from */
          if (now - rate_at >= 5000000000u) {
              LOG("perf: %.1f frames a second over %.1f s (%d shown in all)\n",
-@@ -1381,6 +1410,9 @@ int snx_main(int argc, char** argv) {
+@@ -1435,6 +1464,9 @@ int snx_main(int argc, char** argv) {
      /* the guest's address space before the game's code, which would take a share of a small one: a pack's arena with its
         write alias leaves an iOS app's 13 GiB or so no run of the 5 GiB the guest needs */
      mem_reserve();

@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
-index 4904bf5d4..30d16f9ec 100644
+index 8a249a683..02138224c 100644
 --- a/src/nx/gpu/vk/cmd.c
 +++ b/src/nx/gpu/vk/cmd.c
-@@ -587,6 +587,9 @@ static int stage_cached(void) {
+@@ -701,6 +701,9 @@ static int stage_cached(void) {
  }
  /* a new buffer of size bytes for ring, handed out to slot (a frame slot plus one): in device memory the CPU maps when
     bar, else in host memory (the device ring's in device memory). Its entry's index plus one, 0 when none was made */
@@ -12,15 +12,25 @@ index 4904bf5d4..30d16f9ec 100644
  static u32 chunk_new(u32 ring, u64 size, int bar, u32 slot) {
      VkBufferCreateInfo bci = {.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
                                .size = size,
-@@ -619,6 +622,7 @@ static u32 chunk_new(u32 ring, u64 size, int bar, u32 slot) {
-         g_cmd.chunk = grown;
-         g_cmd.capchunk = cap;
-     }
+@@ -744,11 +747,16 @@ static u32 chunk_new(u32 ring, u64 size, int bar, u32 slot) {
+        then still happens: without a chunk a copy engine's copy was skipped ("could not stage its source"), and the
+        texture or the buffer it fills kept the bytes it had */
+     u32 spilled = 0;
 +    t_probe_vk_use = PROBE_VK_RING + 1; /* LAB PROBE (not a fix, never commit): vk-allocs */
-     if (!VK_OK(vk_buffer_create(&bci, &aci, &buf, &mem, &info))) return 0;
-     vk_mem_track(mem, VK_OWN_STAGING);
-     if (ring == XRING_STAGE && !g_cmd.stage_told) {
-@@ -642,6 +646,35 @@ static u32 chunk_new(u32 ring, u64 size, int bar, u32 slot) {
+     VkResult made = vk_buffer_create(&bci, &aci, &buf, &mem, &info);
+     if (made != VK_SUCCESS && ring == XRING_DEVICE && g_vk.mem_model != VK_MEM_UMA) {
+-        if (vk_own_make_room()) made = vk_buffer_create(&bci, &aci, &buf, &mem, &info);
++        if (vk_own_make_room()) {
++            t_probe_vk_use = PROBE_VK_RING + 1; /* LAB PROBE (not a fix, never commit): vk-allocs */
++            made = vk_buffer_create(&bci, &aci, &buf, &mem, &info);
++        }
+         if (made != VK_SUCCESS) {
+             aci.at = DM_HOST;
++            t_probe_vk_use = PROBE_VK_RING + 1; /* LAB PROBE (not a fix, never commit): vk-allocs */
+             made = vk_buffer_create(&bci, &aci, &buf, &mem, &info);
+             spilled = made == VK_SUCCESS;
+             g_cmd.spilled += spilled;
+@@ -782,6 +790,35 @@ static u32 chunk_new(u32 ring, u64 size, int bar, u32 slot) {
      g_cmd.made++;
      return i + 1;
  }
@@ -56,7 +66,7 @@ index 4904bf5d4..30d16f9ec 100644
  static void chunk_destroy(Chunk* c) {
      if (c->flush) g_cmd.unflushed--;
      vk_mem_untrack(c->mem);
-@@ -706,6 +739,7 @@ static u32 chunk_take(u32 ring, u64 size, int big, int bar, u32 slot) {
+@@ -853,6 +890,7 @@ static u32 chunk_take(u32 ring, u64 size, int big, int bar, u32 slot) {
      if (!here && !bar) here = lend;
      if (!here) {
          if ((here = chunk_new(ring, size, bar, slot))) g_cmd.chunk[here - 1].big = (u32)big;
@@ -64,12 +74,12 @@ index 4904bf5d4..30d16f9ec 100644
          return here;
      }
      g_cmd.chunk[here - 1].slot = slot;
-@@ -841,9 +875,11 @@ static void pool_recycle(Frame* f) {
+@@ -990,9 +1028,11 @@ static void pool_recycle(Frame* f) {
              held[c->ring][c->big]++;
              continue;
          }
--        if ((!c->big && c->size != size) || (c->bar && !bar_room(budget, 0, 0)))
-+        if ((!c->big && c->size != size) || (c->bar && !bar_room(budget, 0, 0))) {
+-        if ((!c->big && c->size != size) || (c->bar && !bar_room(budget, 0, 0)) || c->spilled)
++        if ((!c->big && c->size != size) || (c->bar && !bar_room(budget, 0, 0)) || c->spilled) {
 +            /* LAB PROBE (not a fix, never commit): vk-allocs */
 +            probe_vk_chunk(c->big ? "freed (bar without room)" : "freed (off size or bar without room)", c);
              chunk_destroy(c);
@@ -78,7 +88,7 @@ index 4904bf5d4..30d16f9ec 100644
              if (c->slot) c->freed = g_frame_id;
              c->slot = 0;
              pooled[c->ring][c->big]++;
-@@ -859,6 +895,7 @@ static void pool_recycle(Frame* f) {
+@@ -1008,6 +1048,7 @@ static void pool_recycle(Frame* f) {
                          (!oldest || c->freed < g_cmd.chunk[oldest - 1].freed))
                          oldest = i + 1;
                  }
@@ -86,7 +96,7 @@ index 4904bf5d4..30d16f9ec 100644
                  chunk_destroy(&g_cmd.chunk[oldest - 1]);
              }
      memset(f->ring, 0, sizeof f->ring);
-@@ -1512,6 +1549,7 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
+@@ -1780,6 +1821,7 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
      g_rb_small = g_rb_cap > STAGE_MIN && size <= g_rb_cap / 8 ? g_rb_small + 1 : 0;
      if (size > g_rb_cap || g_rb_small >= 64) {
          if (g_rb) vk_defer_buffer(g_rb, g_rb_mem);
@@ -94,7 +104,7 @@ index 4904bf5d4..30d16f9ec 100644
          u64 cap = size > g_rb_cap ? (g_rb_cap ? g_rb_cap : STAGE_MIN) : STAGE_MIN;
          g_rb_small = 0;
          while (cap < size) cap *= 2;
-@@ -1523,6 +1561,7 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
+@@ -1791,6 +1833,7 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
                                    .sharingMode = VK_SHARING_MODE_EXCLUSIVE};
          DevMemWant aci = {.at = DM_CACHED, .mapped = 1};
          DevMemInfo info;
@@ -102,7 +112,7 @@ index 4904bf5d4..30d16f9ec 100644
          if (!VK_OK(vk_buffer_create(&bci, &aci, &g_rb, &g_rb_mem, &info))) {
              g_rb = VK_NULL_HANDLE;
              g_rb_cap = 0;
-@@ -1532,6 +1571,9 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
+@@ -1800,6 +1843,9 @@ u8* vk_readback_buffer(u64 size, VkBuffer* buf) {
          g_rb_ptr = info.ptr;
          g_rb_cap = cap;
          g_rb_in = xfer_where(&info);
@@ -113,7 +123,7 @@ index 4904bf5d4..30d16f9ec 100644
      g_xfer[XRING_READBACK][g_rb_in] += size;
      *buf = g_rb;
 diff --git a/src/nx/gpu/vk/descriptors.c b/src/nx/gpu/vk/descriptors.c
-index 736913fc6..69be7c879 100644
+index 885f0a9ad..802fee0f8 100644
 --- a/src/nx/gpu/vk/descriptors.c
 +++ b/src/nx/gpu/vk/descriptors.c
 @@ -55,6 +55,10 @@ static struct {
@@ -157,20 +167,20 @@ index 736913fc6..69be7c879 100644
      g_descriptors.frame[slot].address = address(g_descriptors.frame[slot].buffer);
      g_descriptors.frame[slot].capacity = capacity;
 diff --git a/src/nx/gpu/vk/devmem.c b/src/nx/gpu/vk/devmem.c
-index 050b2701b..4101cdda7 100644
+index 7202c3a78..e9946f629 100644
 --- a/src/nx/gpu/vk/devmem.c
 +++ b/src/nx/gpu/vk/devmem.c
-@@ -280,6 +280,9 @@ static VkResult block_memory(u32 type, u64 size, int image, VkBuffer buf, VkImag
+@@ -379,6 +379,9 @@ static VkResult block_memory(u32 type, u64 size, int image, int low, VkBuffer bu
+     }
+     return vk_ledger_allocate(g_vk.dev, &ai, NULL, mem);
  }
- /* mem, of size bytes, enters the table as a block of units, or as the memory of one allocation (units 0), mapped at
-    ptr when it is: its index plus one, or 0 without memory for the table (the caller gives mem back) */
 +/* LAB PROBE (not a fix, never commit): vk-allocs, in memory.c */
 +void probe_vk_block_alloc(u32 type, u64 size, int image, u32 units);
 +void probe_vk_block_free(u32 type, u64 size);
- static u32 block_add(u32 type, u64 size, int image, u32 units, VkDeviceMemory mem, void* ptr) {
-     u32 slot = block_slot();
-     if (!slot) return 0;
-@@ -290,6 +293,7 @@ static u32 block_add(u32 type, u64 size, int image, u32 units, VkDeviceMemory me
+ /* mem, of size bytes, enters the table as a block of units, or as the memory of one allocation (units 0), mapped at
+    ptr when it is: its index plus one, or 0 without memory for the table (the caller gives mem back) */
+ static u32 block_add(u32 type, u64 size, int image, int low, u32 units, VkDeviceMemory mem, void* ptr) {
+@@ -399,6 +402,7 @@ static u32 block_add(u32 type, u64 size, int image, int low, u32 units, VkDevice
      u32 heap = g_devmem.mp.memoryTypes[type].heapIndex;
      g_devmem.block_bytes[heap] += size;
      g_devmem.blocks[heap]++;
@@ -178,7 +188,7 @@ index 050b2701b..4101cdda7 100644
      return slot;
  }
  /* size bytes of the driver's memory of a type, as a block (of that many units) or as the memory of one allocation
-@@ -313,6 +317,7 @@ static u32 block_new(u32 type, u64 size, int image, u32 units, VkBuffer buf, VkI
+@@ -422,6 +426,7 @@ static u32 block_new(u32 type, u64 size, int image, int low, u32 units, VkBuffer
  }
  static void block_gone(Block* k) {
      u32 heap = g_devmem.mp.memoryTypes[k->type].heapIndex;
@@ -187,10 +197,10 @@ index 050b2701b..4101cdda7 100644
         5 to 21 ms on the renderer's thread */
      if (g_devmem.ahead.on && g_devmem.ahead.ngone < sizeof g_devmem.ahead.gone / sizeof *g_devmem.ahead.gone) {
 diff --git a/src/nx/gpu/vk/memory.c b/src/nx/gpu/vk/memory.c
-index a93b55425..6b3a65d68 100644
+index afd0108b2..e39b08b3b 100644
 --- a/src/nx/gpu/vk/memory.c
 +++ b/src/nx/gpu/vk/memory.c
-@@ -463,6 +463,104 @@ static int image_in_pieces(const VkImageCreateInfo* ii, VkImage* img, u32 owner,
+@@ -499,6 +499,104 @@ static int image_in_pieces(const VkImageCreateInfo* ii, VkImage* img, u32 owner,
      return 1;
  }
  
@@ -295,7 +305,7 @@ index a93b55425..6b3a65d68 100644
  int vk_image_create(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem) {
      VkResult res;
      return vk_image_create_r(ii, img, mem, VK_OWN_IMAGE_OTHER, &res);
-@@ -478,7 +576,11 @@ static int image_create_r(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem
+@@ -516,7 +614,11 @@ static int image_create_r(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem
      vkGetDeviceImageMemoryRequirements(g_vk.dev, &q, &req);
      vk_resource_end(VK_RESOURCE_IMAGE_QUERY, query);
      if (req.memoryRequirements.size > g_vk.alloc_cap) {
@@ -308,8 +318,8 @@ index a93b55425..6b3a65d68 100644
          /* without sparse binding the one allocation is the only way: the driver may still take it */
          LOG_LIMIT(4, "vulkan: a %llu MiB image in one allocation, past the %llu MiB cap\n",
                    (unsigned long long)(req.memoryRequirements.size >> 20), (unsigned long long)(g_vk.alloc_cap >> 20));
-@@ -486,6 +588,15 @@ static int image_create_r(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem
-     DevMemWant aci = {.at = DM_DEVICE};
+@@ -525,6 +627,15 @@ static int image_create_r(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem
+     const DevMemWant aci = {.at = DM_DEVICE, .low = vk_mem_owner_prio(owner) == DM_PRIO_LOW, .moves = moves};
      *res = vk_devmem_image(ii, &aci, img, mem);
      if (VK_OK(*res)) vk_mem_track(*mem, owner);
 +    { /* LAB PROBE (not a fix, never commit): vk-allocs */
@@ -324,7 +334,7 @@ index a93b55425..6b3a65d68 100644
      return VK_OK(*res);
  }
  int vk_image_create_r(const VkImageCreateInfo* ii, VkImage* img, DevMem* mem, u32 owner, VkResult* res) {
-@@ -1069,6 +1180,11 @@ static int sparse_destroy(VkImage img) {
+@@ -1362,6 +1473,11 @@ static int sparse_destroy(VkImage img) {
  }
  
  static void image_destroy(VkImage img, DevMem mem) {

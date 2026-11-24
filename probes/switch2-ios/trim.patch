@@ -1,9 +1,9 @@
 diff --git a/src/nx/gpu/vk/surface.c b/src/nx/gpu/vk/surface.c
-index 4df078296..f2e90eaa5 100644
+index 720b4e206..4649b6535 100644
 --- a/src/nx/gpu/vk/surface.c
 +++ b/src/nx/gpu/vk/surface.c
-@@ -2572,6 +2572,31 @@ static u32 g_oom;       /* the present an image allocation last found no memory
- static u64 g_oom_bytes; /* the smallest size that found none in that present */
+@@ -3058,6 +3058,31 @@ static u32 g_oom_target; /* the same of render targets */
+ static u64 g_oom_target_bytes;
  u64 vk_mem_trimmed(void) { return g_trimmed; }
  u64 vk_mem_trim_start(u64 budget) { return budget - trim_head(budget); }
 +/* LAB PROBE (not a fix, never commit): each vk_mem_trim that frees memory, one line each second at most with the trims
@@ -31,10 +31,10 @@ index 4df078296..f2e90eaa5 100644
 +        (unsigned long long)(g_trimmed >> 20));
 +    trims = bytes = ns = 0;
 +}
- void vk_mem_trim(u64 extra, int force) {
-     u64 usage, budget, need = 0;
-     if (force) {
-@@ -2590,6 +2615,7 @@ void vk_mem_trim(u64 extra, int force) {
+ /* The caches' trim takes only what the last presents didn't use, and on a GPU of 2 GB a racing game's working set
+    didn't fit: its depth targets found no memory, and most of its draws were skipped. Its terrain textures, bound by
+    tiles, are the memory that can give way without a hole: a level coarser, a quarter of the bytes */
+@@ -3190,6 +3215,7 @@ void vk_mem_trim(u64 extra, int force) {
      } else if (usage <= vk_mem_trim_start(budget))
          return;
      SNX_ZONE_V(z, "vk mem trim", force);
@@ -42,12 +42,12 @@ index 4df078296..f2e90eaa5 100644
      /* What goes first is what can be had again without loss: textures (loaded again from memory), own buffers (copied
         again), then render targets memory holds. Those unused for a second go down to two heads under the budget
         (trim_head), room for what comes next. The working set itself (unused for eight presents) goes only to stay
-@@ -2656,6 +2682,8 @@ void vk_mem_trim(u64 extra, int force) {
+@@ -3295,6 +3321,8 @@ void vk_mem_trim(u64 extra, int force) {
          vk_bc1_tight("a trim took textures and targets the last eight presents used");
      vk_astc_auto_trimmed(usage, snx_astc_trim_left(usage, extra, freed, force), budget, force);
      if (short_of) g_trim_dry = g_vk_present + 1;
 +    if (freed) /* LAB PROBE (not a fix, never commit): usage is before the trim, with extra in it */
 +        probe_trim(usage - extra, budget, extra, force, short_of, freed, by, superseded, probe_ns() - probe_t0);
-     if (freed || short_of)
-         LOG_LIMIT(20,
-                   "vulkan: %llu of %llu MB budgeted in use%s: freed %llu MB of textures, %llu of buffers, %llu of "
+     if (force || short_of || (usage > freed ? usage - freed : 0) > budget) g_short_at = g_vk_present + 1;
+     g_left_big = step_big;
+     g_left_back = step_back;

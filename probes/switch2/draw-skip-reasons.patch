@@ -1,10 +1,11 @@
 diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
+index eb1bc679e..97c6d93fe 100644
 --- a/src/nx/gpu/vk/render.c
 +++ b/src/nx/gpu/vk/render.c
-@@ -3678,6 +3678,41 @@ static int capture_supported(const DrawShaders* shaders, const DsState* ds, const DrawCall* dc, u32 colors) {
-     return viewport.minDepth == 0 && viewport.maxDepth == 1;
+@@ -5740,6 +5740,41 @@ static const char* predraw_run(const DsState* ds, const DrawCall* dc, DrawOwner*
+     draw_forget(); /* the next draw keeps nothing of these two */
+     return saved ? NULL : "had its save draw skipped (the log says why above)";
  }
- 
 +/* LAB PROBE (draw-skip-reasons, not a fix, never commit): the draws skipped with no log line of their own, by
 +   reason, for ~/snx-lab/logcls. Once in 600 presents a line with the count of each */
 +enum { PROBE_SKIP_SHADERS, PROBE_SKIP_TEXTURE_FS, PROBE_SKIP_NO_TARGET, PROBE_SKIPS };
@@ -40,10 +41,10 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
 +    *addr = 0;
 +    return "unknown";
 +}
- /* a draw as a profiler zone (SNX_TRACY builds), around its many ways out */
  void vk_render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o) {
      SNX_ZONE(z, "draw");
-@@ -3702,6 +3737,7 @@ static void render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o, const DrawTexture* texture) {
+     int heaps = g_vk.has_descriptor_heaps;
+@@ -5773,6 +5808,7 @@ static void render_draw_main(const DsState* ds, const DrawCall* dc, DrawOwner* o
      VkDescriptorSet bset[3];
      if (!count || !instances) return;
      vk_frame_check();
@@ -51,9 +52,9 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
      g_mesh_first = VK_NULL_HANDLE; /* an indirect mesh draw's first group is this draw's (mesh_indirect) */
      g_memh_draw++;                 /* and so are the handles from memory (memh_handle) */
      /* an Ounce's mesh draw: the mesh program reads the vertex stage's set and push constants and has bindings of its
-@@ -3758,6 +3794,13 @@ static void render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o, const DrawTexture* texture) {
+@@ -5841,6 +5877,13 @@ retry:
                  draw_differs("shaders");
-                 g_draw.sh.vs = NULL;
+                 draw_drop(found);
              }
 +            { /* LAB PROBE (draw-skip-reasons) */
 +                u64 probe_at;
@@ -65,7 +66,7 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
              g_vk_skipped++;
              return;
          }
-@@ -3957,7 +4000,14 @@ static void render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o, const DrawTexture* texture) {
+@@ -6098,7 +6141,14 @@ retry:
              }
              fs = made;
          }
@@ -81,7 +82,7 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
          if (fs && fs->failed) {
              LOG_LIMIT(4, "vulkan: the fragment program at %llx isn't translated (%s): draw skipped\n",
                        (unsigned long long)ds->prog.code[5], fs->si.first_unsupported);
-@@ -3998,6 +4048,10 @@ static void render_draw(const DsState* ds, const DrawCall* dc, DrawOwner* o, const DrawTexture* texture) {
+@@ -6148,6 +6198,10 @@ retry:
                   (tcs && (tcs->si.gbuf_wmask || tcs->si.nimg)) ||
                   (tes && (tes->si.gbuf_wmask || tes->si.nimg)) || (gs && (gs->si.gbuf_wmask || gs->si.nimg));
      if (!n && !zt && !xfb_on && !stores) {

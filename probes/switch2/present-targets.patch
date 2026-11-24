@@ -1,7 +1,8 @@
 diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
+index eb1bc679e..d46cd921a 100644
 --- a/src/nx/gpu/vk/render.c
 +++ b/src/nx/gpu/vk/render.c
-@@ -155,6 +155,57 @@
+@@ -158,6 +158,57 @@ static struct {
      Surf *rt[8], *zt;
  } g_targets;
  u64 g_vk_targets_kept;
@@ -59,7 +60,7 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
  /* the surfaces of the targets ds names, without opening anything: a multisampled one's pixels are its samples
     (DsSurf's sizes) by its sample layout's block */
  static void read_targets(const DsState* ds, Surf** rt, Surf** zt, u32* n) {
-@@ -3783,6 +3834,7 @@
+@@ -5870,6 +5921,7 @@ retry:
      Surf* zt;
      u32 n;
      read_targets(ds, rt, &zt, &n);
@@ -68,9 +69,10 @@ diff --git a/src/nx/gpu/vk/render.c b/src/nx/gpu/vk/render.c
      if (!zt && requested_depth->gva && requested_depth->width && requested_depth->height &&
          (ds->dyn.depth_test || ds->dyn.depth_write || ds->dyn.stencil_test ||
 diff --git a/src/nx/gpu/vk/renderer.c b/src/nx/gpu/vk/renderer.c
+index 719af0bd8..0a1ae2571 100644
 --- a/src/nx/gpu/vk/renderer.c
 +++ b/src/nx/gpu/vk/renderer.c
-@@ -39,6 +39,8 @@
+@@ -48,6 +48,8 @@ static Surf* g_cpu_img;
  static Surf* g_last;
  static u32 g_last_x, g_last_y, g_last_w, g_last_h;
  static u32 g_last_transform;
@@ -78,8 +80,8 @@ diff --git a/src/nx/gpu/vk/renderer.c b/src/nx/gpu/vk/renderer.c
 +void vk_probe_present_targets(const Surf* src);
  /* vk_lock once around the hooks: each takes it again only as a depth count. Each took and dropped it on its own, and
     every drop let the lock go (vk_let_go) on the GPU thread's writes, the constant buffer uploads before most draws */
- static void vkr_before_write(u64 gva, u64 size) {
-@@ -673,6 +675,14 @@
+ /* Each hook below only lands what the renderer holds over the bytes and hasn't written to guest memory yet: buffer and
+@@ -819,6 +821,14 @@ static void show(Surf* src, const SnxHdrFrame* hdr, u32 fw, u32 fh, u32 transfor
          resource_was = resource_is;
          last_present_ns = now_ns;
          g_vk_present++;
@@ -91,6 +93,6 @@ diff --git a/src/nx/gpu/vk/renderer.c b/src/nx/gpu/vk/renderer.c
 +                LOG("probe: present-src at present %u: none\n", g_vk_present);
 +            vk_probe_present_targets(src);
 +        }
+         atomic_fetch_add_explicit(&g_vk_texture_epoch, 1,
+                                   memory_order_relaxed); /* a frame's snapshots never outlive it */
          {
-             SnxStatsGpu gpu = {0};
-             if (__atomic_load_n(&g_settings.stats, __ATOMIC_RELAXED)) { /* read only while the box shows */
