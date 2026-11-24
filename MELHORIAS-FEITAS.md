@@ -5433,3 +5433,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 8
+- **M1293**, feita (commit f89b24a, sessao agy Flash): um card do KANBAN.md roda depois que a entrada dele foi para o MELHORIAS-DECIDIR.md
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547, segunda vez (worktree sonnet-review-m547-...-154d33)
+  - arquivo: arquiva_melhorias.py, kanban.py
+  - evidencia: o commit 268ff00 moveu a M547 para o MELHORIAS-DECIDIR.md, mas o KANBAN.md ficou com os 2 cards dela no Backlog. O Parallel Code abriu de novo a revisao da M547. O revisor viu que a entrada estava no MELHORIAS-DECIDIR.md (linha 85) e ainda assim fez a revisao inteira e rodou o testa-pipeline.sh. A mesma implementacao (22878f6) teve 2 revisoes, e a segunda gastou a ultima cota do agy Sonnet (M1294).
+  - mudanca: (1) o arquiva_melhorias.py roda o kanban.py depois de mover uma entrada para DECIDIR, FEITAS ou DESCARTADAS, e o kanban.py tira do Backlog um card sem marca cuja entrada nao esta aberta no MELHORIAS.md. (2) O TAREFA.md e o REVISAO.md mandam, no primeiro passo, procurar a entrada no MELHORIAS.md: se ela nao esta la como aberta, responder SKIP e parar.
+  - teste: no teste do kanban.py, uma entrada que muda de "aberta" para "aberta: decidir" some do Backlog no KANBAN.md seguinte.
+  - origem: sessao Claude Code (raleigh), segundo log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 8
