@@ -27,9 +27,9 @@ etapa_log() {
         # a ultima execucao desta plataforma: runs/ e de todas as passadas. Em 2026-10-30 a passada do iPhone pegou o log
         # de uma execucao no Mac da outra passada (-mac), e a rodada viu "sem falha"
         if [ "$TARGET" = ios ]; then
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            d=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
         else
-            d=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+            d=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
         fi
         f=${d%/}/game.log
         ;;

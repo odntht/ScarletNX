@@ -127,7 +127,7 @@ etapa_auto() {
             titulo_janela "Pre-voo, tentativa $tent de 2"
             info "Pre-voo, tentativa $tent de 2: o jogo abre e roda 25 s no iPhone (uns 5 min com a espera do menu)..."
             AUTO=1 jogar_com_toques "$gid" 25 > /dev/null 2>&1
-            pv=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$gid"/ 2>/dev/null | head -1)
+            pv=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-"$gid"/ 2>/dev/null | head -1)
             [ -n "$pv" ] || { aviso "Pre-voo, tentativa $tent: o jogo nao criou pasta de run"; continue; }
             info "Pre-voo, tentativa $tent de 2: o jogo saiu. Lendo o log e a hora dele no iPhone..."
             # 3 more reads, 10 s apart: on 2026-11-04 12:05 the game ran (the captures), and all reads of the run failed
@@ -158,7 +158,7 @@ etapa_auto() {
         done
         # so a marca da limpeza (1 linha, sem "[ hora") nao e log: o jogo nao abriu (2026-11-09, o JIT nao veio)
         if [ -z "$pv" ] || ! grep -a -q '^\[ *[0-9]' "${pv}game.log" 2>/dev/null; then
-            erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null) (pasta $pv)"
+            erro "Pre-voo: o jogo nao deu log no iPhone. $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null) (pasta $pv)"
             info "Confira: iPhone desbloqueado, LocalDevVPN ligado, nenhum aviso do iOS na tela."
             rel "PAROU: o pre-voo nao obteve log do jogo no iPhone. confira o iPhone, a VPN e o JIT, e tente de novo."
             pausa; return 1
@@ -280,14 +280,14 @@ etapa_auto() {
             trun=$(date +%s)
             SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
-            primeiro=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
+            primeiro=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             # o modo "Eu jogo": a pessoa joga uma vez so, e a 2a execucao seria outra partida
             [ "$(base_modo "$volta")" = manual ] ||
             SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
-            segundo=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ | head -1)
+            segundo=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             if [ "$segundo" != "$primeiro" ] && [ ! -s "${segundo}game.log" ] && [ -s "${primeiro}game.log" ]; then
                 aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
                 rm -rf "$segundo"; unico=1
@@ -308,11 +308,11 @@ etapa_auto() {
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             trun=$(date +%s)
             SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
-                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
         fi
-        novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+        novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         # o nome do jogo ao lado do id, como nos menus: o Switch 2 por sw2_nome, o resto pelo nome do NSP em $GAMES
         local gnome=""
         if is_sw2 "$gid" 2>/dev/null; then gnome=$(sw2_nome "$gid" 2>/dev/null)
@@ -344,7 +344,7 @@ etapa_auto() {
             if [ "${_fonte##*/}" = jogo-com-patch.log ] || { [ -n "$_fonte" ] && case $_fonte in "$RODADAS"/*) [ "$(printf '%s' "$_fonte" | sed "s|$RODADAS/||; s|/.*||")" != "$(basename "$RUN")" ] ;; *) false ;; esac; }; then
                 rel "1b. o log da etapa 1 ($_fonte) nao e de uma run do app da base desta rodada: o jogo roda com a base e o resumo e refeita"
                 if [ "$TARGET" = ios ]; then
-                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null))"; exit 1; }
+                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
                 else
                     { base_rt && SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
                     [ "$BASE_RT" = "$TESTE" ] && limpa_teste

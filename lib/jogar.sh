@@ -152,7 +152,7 @@ jogar_sim() {
     fi
     # 3. o simulador: ligado, com o app novo e o jogo
     simlab boot "$SIMDEV" >/dev/null 2>&1 || :
-    limite 180 simlab bootstatus "$SIMDEV" -b >/dev/null 2>&1 || { erro "O simulador $SIMDEV nao ligou."; printf '%s\n' "o simulador $SIMDEV nao ligou em 180 s" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
+    limite 180 simlab bootstatus "$SIMDEV" -b >/dev/null 2>&1 || { erro "O simulador $SIMDEV nao ligou."; printf '%s\n' "o simulador $SIMDEV nao ligou em 180 s" > "$RUNS_DIR/.parou"; return 1; }
     simlab terminate "$SIMDEV" "$SIMAPP_ID" >/dev/null 2>&1 || :
     simlab install "$SIMDEV" "$app" > "$RODADAS/sim-install.txt" 2>&1 ||
         { erro "Nao consegui instalar o app no simulador ($RODADAS/sim-install.txt)."; return 1; }
@@ -201,7 +201,7 @@ jogar_sim() {
     for d2 in Documents Library/scarletnx Library/scarletnx/state; do printf '%s' "$gid" > "$cont/$d2/autorun.txt"; done
     # 4. o jogo roda SEGUNDOS, com um print no fim
     antes_de_pesar "o jogo"
-    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-sim
+    dir=$RUNS_DIR/$(date +%Y-%m-%d_%H%M%S)-$gid-sim
     mkdir -p "$dir"
     export JOGO_DIR=$dir
     info "Rodando $gid no simulador por $secs s com o app de $raiz..."
@@ -305,7 +305,7 @@ jogar_mac() {
     # a run da imagem tocou o roteiro, como se fosse o jogo dela)
     if [ "${SNX_MODO:-}" = manual ] && [ -z "${SNX_BASE_MODO:-}" ] && [ -z "$replay" ]; then
         erro "Modo Eu jogo: sem a gravacao $DATA/recompiled/$1/tas/$1.9.snxtas. Jogue a run da base primeiro."
-        printf '%s\n' "modo Eu jogo sem a gravacao da run da base" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "modo Eu jogo sem a gravacao da run da base" > "$RUNS_DIR/.parou"
         return 1
     fi
     if [ "${SNX_BASE_MODO:-}" = manual ] || [ -n "$replay" ]; then toques="" nome=""; fi
@@ -362,7 +362,7 @@ jogar_mac() {
         vk_nome=KosmicKrisp
         [ -f "$vk_lib" ] && [ -f "$vk_icd" ] || { erro "Sem o KosmicKrisp em $vk_dyld."; return 1; }
     fi
-    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
+    dir=$RUNS_DIR/$(date +%Y-%m-%d_%H%M%S)-$gid-mac
     mkdir -p "$dir"
     export JOGO_DIR=$dir
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
@@ -402,7 +402,7 @@ jogar_mac() {
         limite "$teto" nice -n 10 "./$gid" ${sa[@]+"${sa[@]}"} --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
             ${nome:+--swkbd_text="$nome"} ${rec[@]+"${rec[@]}"} "$@" > "$dir/run.log" 2>&1 ) || [ -s "$dir/vigia.txt" ] || {
         erro "O jogo estourou o limite de $teto s no Mac"
-        printf '%s\n' "o jogo estourou o limite de $teto s no Mac" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "o jogo estourou o limite de $teto s no Mac" > "$RUNS_DIR/.parou"
     }
     if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
     cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
@@ -979,7 +979,7 @@ jogar_com_toques() {
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
     # SNX_IOS_RES: a resolution do objetivo fps (1). Vazia, os inis ficam com a resolution que tem
     ios_fps "${SNX_IOS_FPS:-10}" "$gid" "${SNX_IOS_RES:-}" || {
-        printf '%s\n' "o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/$gid/$gid.ini)" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/$gid/$gid.ini)" > "$RUNS_DIR/.parou"
         return 1
     }
     # Fernando, 2026-10-30: no modo manual, o script pergunta antes se abre o jogo sozinho ou se a pessoa abre
@@ -997,11 +997,11 @@ jogar_com_toques() {
     [ -n "$mao" ] && sem_senha=""
     if [ -z "$mao" ] && [ -z "$sem_senha" ] && ! ios_vpn; then
         erro "$IOS_PAROU"
-        mkdir -p "$HOME/snx-lab/iphone/runs"; printf '%s\n' "$IOS_PAROU" > "$HOME/snx-lab/iphone/runs/.parou"
+        mkdir -p "$RUNS_DIR"; printf '%s\n' "$IOS_PAROU" > "$RUNS_DIR/.parou"
         return 1
     fi
-    rm -f "$HOME/snx-lab/iphone/runs/.parou"
-    dir=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$gid
+    rm -f "$RUNS_DIR/.parou"
+    dir=$RUNS_DIR/$(date +%Y-%m-%d_%H%M%S)-$gid
     mkdir -p "$dir/shots"
     export JOGO_DIR=$dir
     # o terceiro canal do log (probes/_logsink-ios.patch): o receptor no Mac e o logsink.txt no iPhone, em todos os
@@ -1022,7 +1022,7 @@ jogar_com_toques() {
         ta=$(date +%s)
     elif [ -n "$sem_senha" ]; then
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
-        para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
+        para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
         # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
         # started left the log of the run before as this run's (2026-11-02, a notice of the setup held the autorun)
@@ -1040,7 +1040,7 @@ jogar_com_toques() {
             phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" && break
             if [ "$tent_a" -eq 5 ]; then
                 erro_a=$(grep -v -E '^[[:space:]-]*$' "$dir/autorun.err" | tail -1 | sed 's/^[[:space:]]*//')
-                printf '%s\n' "falha ao transferir autorun.txt depois de 5 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$HOME/snx-lab/iphone/runs/.parou"
+                printf '%s\n' "falha ao transferir autorun.txt depois de 5 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$RUNS_DIR/.parou"
                 return 1
             fi
             aviso "O autorun.txt nao foi para o iPhone (tentativa $tent_a de 5): espero $espera_a s e confiro o iPhone."
@@ -1063,7 +1063,7 @@ jogar_com_toques() {
     info "Abrindo o StikDebug, ligando o JIT e tocando em Games e no jogo (sem toque seu)..."
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
     # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
-    para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$HOME/snx-lab/iphone/runs/.parou"; return 1; }
+    para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
     # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
     # before as this run's
     printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
@@ -1080,7 +1080,7 @@ jogar_com_toques() {
     sleep 6
     if ! espera_menu "$dir" 120; then
         erro "O menu do ScarletNX nao apareceu em 120 s depois do toque no JIT (as capturas estao em $dir/shots)."
-        printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$RUNS_DIR/.parou"
         return 1
     fi
     UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
@@ -1320,12 +1320,12 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
         # da base (instala_base_ios, que o exploratorio refaz numa parada) o gera (ios_sem_jit_hints.sh faz o mesmo)
         printf '%s\n' "$falta" >> "$HOME/snx-lab/packs-ios-static/$gid/$gid.hints"
         erro "Sem JIT: o jogo chegou ao codigo $falta, que o AOT nao gerou. Ele entrou nos hints; o proximo app da base o tem."
-        printf '%s\n' "faltou o codigo $falta no app sem JIT (agora nos hints)" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "faltou o codigo $falta no app sem JIT (agora nos hints)" > "$RUNS_DIR/.parou"
         return 1
     fi
     if grep -a -q "only for an attached debugger" "$dir/game.log" 2>/dev/null && [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
         erro "O JIT nao ligou: o LocalDevVPN esta ligado? (pasta $dir)"
-        printf '%s\n' "o JIT nao ligou (o LocalDevVPN esta ligado?)" > "$HOME/snx-lab/iphone/runs/.parou"
+        printf '%s\n' "o JIT nao ligou (o LocalDevVPN esta ligado?)" > "$RUNS_DIR/.parou"
         return 1
     fi
     info "Resultado: $fim (pasta $dir)"

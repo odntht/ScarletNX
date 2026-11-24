@@ -120,13 +120,13 @@ experimentos_da_falha() {
             rm -rf "$tmp"
             jogar_com_toques "$gid" "$secs"; rc=$?
             exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; return 1; }
-            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            dir=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
         else
             jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"; rc=0   # a idade do log decide, como na etapa 10
-            dir=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*-$RUNSUF/ 2>/dev/null | head -1)
+            dir=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
         fi
         if [ $rc -ne 0 ] || [ -z "$dir" ] || [ ! -s "${dir%/}/game.log" ] || [ "$(stat -f %m "${dir%/}/game.log")" -lt "$antes" ]; then
-            rel "3e. experimento $kv: sem resultado (o jogo nao abriu ou o log e antigo). $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)"
+            rel "3e. experimento $kv: sem resultado (o jogo nao abriu ou o log e antigo). $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)"
             printf '## %s, experimento %s sem resultado: o jogo nao abriu ou o log e antigo\n\n' "$(date '+%H:%M')" "$kv" >> "$RUN/tentativas.txt"
             continue
         fi

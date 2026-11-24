@@ -2,6 +2,8 @@
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 # 6 jobs de build, nao 10: o build roda com os modelos locais no mesmo Mac de 36 GB (Fernando, 2026-10-30)
 JOBS=${JOBS:-6}
+# RUNS_DIR: a pasta das runs do jogo (game.log, shots, .parou). Uma passada pode mudar. Nao use RUNS: game-A-mem-variants/run.sh usa RUNS como contagem
+: "${RUNS_DIR:=$HOME/snx-lab/iphone/runs}"; export RUNS_DIR
 . "$HOME/snx-lab/iphone/common.sh"   # SRC, LLVM_MACOS, PATH do cmake e ninja, wait_machine_free, game_id
 RODADAS=$HERE/rodadas
 TESTE=$HOME/snx-lab/wt-test          # worktree onde o testador aplica o patch e compila

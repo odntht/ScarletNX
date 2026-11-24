@@ -15,7 +15,7 @@ hints=$HOME/snx-lab/packs-ios-static/$id/$id.hints
 glog=Library/scarletnx/state/recompiled/$id/$id.log
 say() { printf '== %s %s\n' "$(date +%H:%M)" "$*"; }
 for volta in $(seq 1 "$voltas"); do
-    d=$HOME/snx-lab/iphone/runs/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
+    d=${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
     mkdir -p "$d"
     pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk '/ScarletNX.app\/scarletnx/ {print $1; exit}')
     [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" > /dev/null 2>&1

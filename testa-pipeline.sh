@@ -1465,7 +1465,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
   echo "secs_roteiro: $(secs_roteiro '600f:1,1500f:2' 60 15) $(secs_roteiro '600f:1' 60 15) $(secs_roteiro '20000f:1' 60 15) $(secs_roteiro '1000:1' 60 15)"
   info() { :; }; aviso() { echo "aviso: $*"; }; limite() { shift; "$@"; }
   antes_de_pesar() { :; }; wait_machine_free() { :; }; sem_save() { :; }; is_sw2() { return 1; }
-  HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum
+  HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum RUNS_DIR=$OUT/md/home/snx-lab/iphone/runs
   HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/snx-lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
   joga() {   # joga MODO_DA_BASE: os argumentos que o runtime recebeu, sem --shot
       local id=title-id-B
@@ -1529,7 +1529,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
   antes_de_pesar() { :; }; wait_machine_free() { echo "wait_machine_free"; }
   is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
   SW2_ARGS="--resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2"
-  HOME=$OUT/fa/home DATA=$OUT/fa/data TOOLS=$OUT/fa/tools RODADAS=$OUT/fa/rod L=/nenhum LAB_HOME=/nenhum SNX_JOGA=""
+  HOME=$OUT/fa/home DATA=$OUT/fa/data TOOLS=$OUT/fa/tools RODADAS=$OUT/fa/rod L=/nenhum LAB_HOME=/nenhum SNX_JOGA="" RUNS_DIR=$OUT/fa/home/snx-lab/iphone/runs
   joga() {   # joga ID ARGS...: os argumentos que o runtime recebeu, sem --seconds e --shot
       local id=$1; shift
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/fa/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"

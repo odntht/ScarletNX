@@ -158,7 +158,7 @@ etapa_medir() {
         fi
     fi
     local antes inicio
-    antes=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | head -1)
+    antes=$(ls -1dt "$RUNS_DIR"/*/ 2>/dev/null | head -1)
     inicio=$(date +%s)
     if [ "$TARGET" = sim ]; then
         :   # o simulador: o jogar_sim compila o app da wt-test, com o diagnostico
@@ -226,9 +226,9 @@ etapa_medir() {
             aviso "O codigo do jogo ficou com o gancho: a proxima passada recompila sem ele ($RUN/recompile-pcs.txt)."
     fi
     local depois
-    depois=$(ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | head -1)
+    depois=$(ls -1dt "$RUNS_DIR"/*/ 2>/dev/null | head -1)
     if [ -z "$depois" ] || [ "$depois" = "$antes" ]; then
-        erro "O play-ios.sh nao fez nenhuma execucao nova em ~/snx-lab/iphone/runs."; pausa; return
+        erro "O play-ios.sh nao fez nenhuma execucao nova em $RUNS_DIR."; pausa; return
     fi
     if [ ! -s "${depois%/}/game.log" ]; then
         # log vazio: o jogo nao abriu. Em 2026-10-29 um aviso do iOS ("Apple Account Sign In Requested") ficou na

@@ -75,7 +75,7 @@ base_run() {
         mkdir -p "$base"
         if [ "$TARGET" = ios ]; then
             instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
-                { echo "a base nao rodou no iPhone: $(cat "$HOME/snx-lab/iphone/runs/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
+                { echo "a base nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
             d=$(ultima_run iphone)
         else
             jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||

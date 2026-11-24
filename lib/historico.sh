@@ -827,9 +827,9 @@ secs_do_teste() {
 # -sim no fim do nome). SUF: uma run neste Mac (-mac ou -sim, o RUNSUF). Nada quando nao ha nenhuma
 ultima_run() {
     if [ "$1" = iphone ]; then
-        ls -1dt "$HOME/snx-lab/iphone/runs"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1
+        ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1
     else
-        ls -1dt "$HOME/snx-lab/iphone/runs"/*-"$1"/ 2>/dev/null | head -1
+        ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-"$1"/ 2>/dev/null | head -1
     fi
 }
 repete_tarde() {

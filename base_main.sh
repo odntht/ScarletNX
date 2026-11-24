@@ -20,7 +20,7 @@ limpa_runs() {
     [ -n "${LIMPA_FEITO:-}" ] && return 0
     LIMPA_FEITO=1
     # o teste so limpa as pastas que ele mesmo da: sem DIR, o testa-pipeline.sh nao toca nas runs de verdade
-    [ $# -gt 0 ] || { [ -n "${SNX_TESTA_LIMPO:-}" ] && return 0; set -- "$HOME/snx-lab/iphone/runs" "$HOME/snx-lab/shots"; }
+    [ $# -gt 0 ] || { [ -n "${SNX_TESTA_LIMPO:-}" ] && return 0; set -- "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}" "$HOME/snx-lab/shots"; }
     cit=$(cat "$HOME/snx-lab/logcls/MELHORIAS.md" "$HOME/snx-lab/logcls/aceitos/"* 2>/dev/null)
     for d in "$@"; do
         [ -d "$d" ] || continue
