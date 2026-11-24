@@ -2517,17 +2517,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: Instalar o plugin opencode-dynamic-context-pruning, executar comparativo de compressões e adotar se reduzir significativamente; baixo custo de tempo, risco mínimo após aprovação do Fernando.
   - prioridade: 7
-- **M547**, aberta: instalar o plugin opencode-skillful no opencode
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
-  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-opencode-skillful
-  - categoria: Script
-  - decisao: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
-  - prioridade: 7
 - **M549**, aberta: instalar o plugin opencode-lmstudio no opencode
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
@@ -4314,3 +4303,43 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-24 (opcao a)
   - categoria: Script
   - prioridade: 8
+- **M1289**, aberta: o kanban.py nao faz card de implementacao para uma entrada que pede instalacao
+  - data: 2026-11-24
+  - rodada: card [Flash High] M547 e sua revisao [Sonnet] (KANBAN.md)
+  - arquivo: kanban.py
+  - evidencia: a M547 pede instalar o plugin opencode-skillful. O TAREFA.md (linha 22) manda nao instalar e escrever a pergunta. O Flash High ignorou a regra e commitou um template opencode/skillful.json que nada le. A revisao do Sonnet pegou o erro (PROBLEM), mas as duas chamadas foram gastas. A M549 e a entrada do dcp tem o mesmo formato.
+  - mudanca: no kanban.py, uma entrada cujo titulo ou decisao comeca com "instalar", ou cujo campo arquivo cita um caminho fora do repo (~/.config), vai para MELHORIAS-DECIDIR.md com "decidir: instalar X?" em vez de virar 2 cards. Checagem deterministica, sem depender do modelo ler o TAREFA.md.
+  - teste: no teste do kanban.py (a linha 166 ja usa "instalar o plugin c"), a entrada M12 nao gera card e aparece na lista de decidir.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 8
+- **M1290**, aberta: o revisor do agy nao achou o REVISAO.md "in this folder"
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy, worktree sonnet-review-m547-...-a2281c)
+  - arquivo: kanban.py
+  - evidencia: o primeiro comando (pwd; ls; cat REVISAO.md) falhou, e o modelo disse '"This folder" is unclear; search the workspaces'. O REVISAO.md existe na worktree. O modelo gastou 5 comandos para achar o arquivo.
+  - mudanca: o texto do card usa o caminho absoluto do REVISAO.md e do TAREFA.md da worktree, nao "in this folder". Conferir tambem por que o cat falhou (sandbox do agy ou cwd diferente).
+  - teste: no teste do kanban.py, o texto do card tem um caminho que comeca com "/" e termina em REVISAO.md.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 6
+- **M1291**, aberta: testa-pipeline.sh falha 3 casos numa worktree de task
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547, ./testa-pipeline.sh (3 de 104 diferem)
+  - arquivo: testa-pipeline.sh
+  - evidencia: gpu-oom e morte-silenciosa falham porque o jogo.log deles e ignorado pelo git e nao existe na worktree. O caso alvos tambem falha (cerca de 2 linhas contra 34 esperadas). O diff da M547 so tocava um JSON que nenhum script le, entao a falha vem do ambiente. Cada revisor precisa explicar essas falhas, e uma falha real pode ficar escondida entre elas.
+  - mudanca: o testa-pipeline.sh pula (e conta como pulado, nao como falha) o caso que precisa de um arquivo ignorado que nao existe. Ou o kanban-fila.sh copia esses jogo.log do checkout principal para a worktree. Achar a causa do caso alvos na worktree (o plan.py le $HOME/snx-lab/wt-main, que pode estar em outro commit).
+  - teste: rodar ./testa-pipeline.sh numa worktree limpa de task: 0 falhas, com os casos pulados listados.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 7
+- **M1292**, aberta: o revisor do agy espera o teste com timers em vez da notificacao
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy)
+  - arquivo: REVISAO.md
+  - evidencia: o revisor marcou 6 timers (120 s a 240 s) e checou a task 5 vezes enquanto o testa-pipeline.sh rodava. Depois um timer velho (task-48) gerou uma segunda resposta repetida, em portugues. O revisor tambem deixou 2 achados "nao verificados" (chave plugin x plugins, nome do pacote) que uma leitura do README do plugin resolvia.
+  - mudanca: o REVISAO.md manda rodar o testa-pipeline.sh em primeiro plano, com timeout, e responder uma vez so. Um achado sobre um formato externo cita a doc lida (URL), ou sai do relatorio.
+  - teste: nenhum automatico. Conferir no log da proxima revisao do agy que nao ha "Scheduled timer".
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 5
