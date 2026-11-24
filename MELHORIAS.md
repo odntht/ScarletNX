@@ -4162,7 +4162,7 @@ sai na proxima vez que ele marca uma.
   - rodada: card [Flash High] M547 e sua revisao [Sonnet] (KANBAN.md)
   - arquivo: kanban.py
   - evidencia: a M547 pede instalar o plugin opencode-skillful. O TAREFA.md (linha 22) manda nao instalar e escrever a pergunta. O Flash High ignorou a regra e commitou um template opencode/skillful.json que nada le. A revisao do Sonnet pegou o erro (PROBLEM), mas as duas chamadas foram gastas. A M549 e a entrada do dcp tem o mesmo formato.
-  - mudanca: no kanban.py, uma entrada cujo titulo ou decisao comeca com "instalar", ou cujo campo arquivo cita um caminho fora do repo (~/.config), vai para MELHORIAS-DECIDIR.md com "decidir: instalar X?" em vez de virar 2 cards. Checagem deterministica, sem depender do modelo ler o TAREFA.md.
+  - mudanca: no kanban.py, uma entrada cujo titulo ou decisao comeca com "instalar", ou cujo campo arquivo cita um caminho fora do repo (~/.config), vai para MELHORIAS-DECIDIR.md com "decidir: instalar X?" em vez de virar 2 cards. Checagem deterministica, sem depender do modelo ler o TAREFA.md. A entrada leva uma linha falta: (o OK do Fernando para instalar X), porque o decidir.py auto decide toda entrada do DECIDIR sem falta: (a M547 voltou com "sem plugin novo" sem ele escolher).
   - teste: no teste do kanban.py (a linha 166 ja usa "instalar o plugin c"), a entrada M12 nao gera card e aparece na lista de decidir.
   - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
   - categoria: Script
@@ -4197,20 +4197,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 5
-- **M547**, aberta: instalar o plugin opencode-skillful no opencode
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
-  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-opencode-skillful
-  - categoria: Script
-  - decisao antes: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
-  - prioridade: 7
-  - decisoes: 2
-  - falha: pede uma decisao: instalar o plugin no ~/.config/opencode?
-  - decisao: Use tools disasm.py e symbols.py diretamente, sem plugin novo: custo zero, risco funcional limitado.
 - **M1293**, aberta: um card do KANBAN.md roda depois que a entrada dele foi para o MELHORIAS-DECIDIR.md
   - data: 2026-11-24
   - rodada: card [Sonnet] Review M547, segunda vez (worktree sonnet-review-m547-...-154d33)
