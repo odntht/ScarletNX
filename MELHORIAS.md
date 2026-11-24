@@ -11,16 +11,6 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
-- **M1282**, aberta: o agy (Antigravity CLI) entra na cascata do oc.py: Gemini 3.8 Flash depois dos modelos gratis, e Claude Sonnet 5.5 pelo agy depois do local (o lugar do Sonnet na ordem de 2026-11-15), com um teto de chamadas por dia
-  - data: 2026-11-23
-  - rodada: sessao Claude Code raleigh (Parallel Code e agy)
-  - arquivo: oc.py (em_cascata, online_primeiro, registra, _esgota), lib/config.sh (o teto), testa-pipeline.sh (um agy falso no PATH, como o claude falso)
-  - evidencia: a cota semanal do OpenCode Go acabou em 2026-11-23 e volta em 2026-11-29 as 21h. O agy usa a cota do Google AI Pro, outra assinatura fixa. Teste de 2026-11-23: agy -p "Reply with the single word: ok" --model gemini-3.8-flash-low --mode plan --output-format json --print-timeout 60s, numa pasta vazia, respondeu em 5 s: {"status":"SUCCESS","response":"ok\n","usage":{"input_tokens":9499,...}}. Cada chamada gasta uns 9500 tokens de entrada so com o prompt de sistema do agy. Os IDs dos modelos saem de agy models (gemini-3.8-flash-low/medium/high, claude-sonnet-5-5-low/medium/high).
-  - mudanca: (1) oc.ask_agy(prompt, model, timeout, pasta) roda ~/.local/bin/agy -p PROMPT --model MODEL --mode plan --output-format json --print-timeout Ns numa pasta vazia (como o agente sem-tools do opencode), le "response" e "status" do JSON e grava a chamada no oc-chamadas.tsv com registra(). Um status que nao e SUCCESS ou uma mensagem de cota chama _esgota(). (2) Na cascata: os gratis do opencode, depois agy gemini-3.8-flash-medium, depois o local (trava de memoria), depois agy claude-sonnet-5-5-medium. (3) Um teto por dia de chamadas do agy (SNX_AGY_MAX_DIA em lib/config.sh, padrao 60), contado no oc-chamadas.tsv. No teto, a cascata pula o agy. A cota do Google AI Pro tambem serve as tasks do Parallel Code. (4) SNX_AGY=0 desliga o agy. (5) O agy Sonnet nao e o Claude Code: a regra de 2026-11-21 (o script nunca chama o Claude Code) continua, e SNX_CLAUDE continua desligado.
-  - teste: um agy falso no PATH do testa-pipeline.sh: um caso responde SUCCESS e a cascata para no agy, um caso responde com cota esgotada e a cascata vai para o proximo, e um caso com o teto atingido nao chama o agy
-  - origem: Fernando, 2026-11-23 (o agy Sonnet entra na cascata)
-  - categoria: Script
-  - prioridade: 8
 - **M1250**, aberta: rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
