@@ -11,6 +11,7 @@ AGY_BIN = os.environ.get("SNX_AGY_BIN") or "~/.local/bin/agy"
 GEMINI = "gemini-3.8-flash-medium"
 SONNET = "claude-sonnet-5-5-medium"
 MAX_DIA = 60
+ERROS = os.environ.get("SNX_AGY_ERROS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "agy-erros.log")
 QUOTA = re.compile(r"quota|rate.?limit|exhausted|resource.?exhausted|usage limit|limit reached|credits?|429|"
                    r"too many requests|upgrade", re.I)
 
@@ -93,6 +94,16 @@ def ask_agy(oc, prompt, model=GEMINI, timeout=180, pasta=None):
     if status == "SUCCESS" and text and not oc.cota_na_resposta(text):
         oc.registra(quem, t0, "ok")
         return text, quem
+    passo = oc.etapa() if hasattr(oc, "etapa") else (os.environ.get("SNX_ETAPA") or "plan")
+    linha_log = "%s	%s	%s	%s	rc %d	%s	stdout: %s	stderr: %s\n" % (
+        time.strftime("%Y-%m-%d"), time.strftime("%H:%M:%S"), model, passo, r.returncode, status or "NONE",
+        (r.stdout or "")[:300].replace("\n", " ").replace("\t", " "),
+        (r.stderr or "")[-500:].replace("\n", " ").replace("\t", " "))
+    try:
+        with open(ERROS, "a", encoding="utf-8") as f:
+            f.write(linha_log)
+    except OSError:
+        pass
     err = " ".join((status + " " + (str(d.get("error") or d.get("message") or "")) + " " + r.stderr + " " +
                     (text if status != "SUCCESS" else "")).split())
     print("# %s: rc %d, %s" % (quem, r.returncode, err[-200:]), file=sys.stderr)
