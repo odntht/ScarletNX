@@ -870,7 +870,8 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
         _ONLINE_FALHOU = False
         return text, m
     # M1282: after the free models, agy Gemini (the quota of Google AI Pro), before the local model
-    text, who = _agy().em_ordem(sys.modules[__name__], prompt, _agy().GEMINI, check, timeout=180 if not pasta else 300)
+    text, who = (None, None) if "agy/" + _agy().GEMINI in skip else _agy().em_ordem(
+        sys.modules[__name__], prompt, _agy().GEMINI, check, timeout=180 if not pasta else 300)
     if text:
         _ONLINE_FALHOU = False
         return text, who
