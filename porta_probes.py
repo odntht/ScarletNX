@@ -23,6 +23,13 @@ def applies(tree, patch, *extra):
     return git(tree, "apply", "--check", "--recount", *extra, patch).returncode == 0
 
 
+def check_apply(tree, patch, *extra):
+    """-> (ok: bool, output: str)"""
+    r = git(tree, "apply", "--check", "--recount", *extra, patch)
+    out = (r.stdout + r.stderr).strip()
+    return r.returncode == 0, out
+
+
 def port(tree, patch):
     """-> (new patch text, None), or (None, the conflicted files)."""
     head = git(tree, "rev-parse", "HEAD").stdout.strip()
@@ -68,7 +75,50 @@ def entry(md, tree, d, name, bad, categoria):
     return added[0]["id"] if added else None
 
 
-def main(tree, d, categoria, md, main_dir=None):
+def entry_probe_falha(md, tree, d, name, patch_file, err_out, categoria):
+    """An open entry of priority 9 for a probe that does not apply against the base."""
+    head = git(tree, "rev-parse", "--short=9", "HEAD").stdout.strip()
+    chave = "probe-falha:%s:%s:%s" % (os.path.basename(d), name, head)
+    rel = os.path.relpath(patch_file, os.path.dirname(md))
+    ideia = "Corrigir a probe %s para a %s (%s), porque ela nao aplica." % (
+        name, os.path.basename(tree), head)
+    ev = "git apply --check da probe %s em %s (%s) falhou:\n%s" % (
+        name, os.path.basename(tree), head, err_out)
+    mud = ("ler as funcoes afetadas em %s (so leitura), atualizar a probe %s para essa base "
+           "e gravar em %s. git apply --check --recount na %s deve passar." % (
+               tree, name, rel, os.path.basename(tree)))
+
+    def block(n):
+        return ("- **M%d**, aberta: %s\n  - data: %s\n  - rodada: nenhuma (porta_probes.py)\n  - arquivo: %s\n"
+                "  - evidencia: %s\n  - mudanca: %s\n  - origem: pipeline (porta_probes.py)\n  - chave: %s\n"
+                "  - prioridade: 9\n  - categoria: %s\n" % (
+                    n, ideia, time.strftime("%Y-%m-%d"), rel, ev.replace("\n", "\n    "), mud, chave, categoria))
+
+    added = melhorias.adiciona(md, [{"chave": chave, "ideia": ideia, "arquivo": rel, "evidencia": ev, "mudanca": mud,
+                                     "origem": "pipeline (porta_probes.py)", "prioridade": 9, "categoria": categoria,
+                                     "render": block}])
+    return added[0]["id"] if added else None
+
+
+def checa_probes(tree, d, categoria, md):
+    """Check git apply --check on all probes in d.
+
+    Opens priority 9 entry for any probe that fails.
+    """
+    todo = [(os.path.join(d, f), f) for f in sorted(os.listdir(d))
+            if f.endswith(".patch") and not f.startswith("auto-")]
+    for p, f in todo:
+        name = f[:-6]
+        ok, err = check_apply(tree, p)
+        if not ok:
+            n = entry_probe_falha(md, tree, d, name, p, err, categoria)
+            print("checa_probes: %s falhou em %s%s" % (f, os.path.basename(tree), ", M%d aberta" % n if n else ""))
+
+
+def main(tree, d, categoria, md, main_dir=None, so_checa=False):
+    if so_checa:
+        checa_probes(tree, d, categoria, md)
+        return
     todo = [(os.path.join(d, f), f) for f in sorted(os.listdir(d)) if f.endswith(".patch")]
     if main_dir:
         # the same -C1 fallback as the case probes-switch2 and aplica_lab (etapas/medir.sh)
@@ -134,5 +184,9 @@ if __name__ == "__main__":
     else:
         a = sys.argv[1:]
         cat = a[a.index("--categoria") + 1] if "--categoria" in a else "Script"
+        mdf = a[a.index("--md") + 1] if "--md" in a else os.path.join(HERE, "MELHORIAS.md")
+        so_checa = "--checa-probes" in a
+        if so_checa:
+            a.remove("--checa-probes")
         mdir = os.path.abspath(a[a.index("--main") + 1]) if "--main" in a else None
-        main(os.path.abspath(a[0]), os.path.abspath(a[1]), cat, os.path.join(HERE, "MELHORIAS.md"), mdir)
+        main(os.path.abspath(a[0]), os.path.abspath(a[1]), cat, mdf, mdir, so_checa)

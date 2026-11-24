@@ -79,6 +79,7 @@ atualiza_main() {
     else
         echo "== $(date +%H:%M) main: o fetch falhou (rede?), sem a conta de commits atras. A passada usa a wt-main local ($depois)" | tee -a "$log"
     fi
+    porta_probes_de "$log" "$w"
     # a build de macOS da wt-main e o recompilador, o --scan-log e os headers gerados que o check_compile.py le. Velha,
     # ela deu "no member named ir_stats" numa probe sem erro (2026-10-31): a medicao parou sem rodar
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-main" 2>/dev/null)" != "$depois" ]; then
@@ -107,6 +108,7 @@ porta_probes_de() {
         wt-switch2) d=$L/probes/switch2 c=SW2 m=$L/probes ;;
         wt-switch2-ios) d=$L/probes/switch2-ios c=SW2 ;;
         wt-iphone) d=$L/probes/ios c=iOS ;;
+        wt-main) d=$L/probes c=Script ;;
         *) return 0 ;;
     esac
     [ -d "$d" ] || return 0

@@ -697,12 +697,15 @@ fps_jogo() {
 # contarem as quedas (plano explora-60fps 1.3). O build vai para RUN/build-fps.txt. 1 quando a probe nao aplica ou o
 # build falha: a medida da base nao vale
 fps_base_build() {
-    local p
-    limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" && apply_base || return 1
-    for p in _probe-ns _frame-time; do aplica_lab "$TESTE" "$(probe_patch "$p")" || return 1; done
+    local p f="$RUN/build-fps.txt"
+    mkdir -p "$RUN"; : > "$f"
+    limpa_teste >> "$f" 2>&1 || return 1
+    git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" >> "$f" 2>&1 || return 1
+    apply_base >> "$f" 2>&1 || return 1
+    for p in _probe-ns _frame-time; do aplica_lab "$TESTE" "$(probe_patch "$p")" >> "$f" 2>&1 || return 1; done
     wait_machine_free
     antes_de_pesar "o build" && (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
-        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RUN/build-fps.txt" 2>&1 < /dev/null
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") >> "$f" 2>&1 < /dev/null
 }
 
 # jogar_com_toques TITLE_ID SEGUNDOS: abre o ScarletNX com JIT e o jogo, sem um toque da pessoa. Numa sessao de UI
