@@ -25,8 +25,23 @@ def entradas(texto, minimo):
             continue
         parte = re.search(r"^  - parte: (\d+) de \d+, junto com (.*)$", e, re.M)
         res.append((m.group(1), prio, titulo, int(parte.group(1)) if parte else 0,
-                    re.findall(r"M\d+", parte.group(2)) if parte else [], cat.group(1) if cat else "sem categoria"))
+                    re.findall(r"M\d+", parte.group(2)) if parte else [], cat.group(1) if cat else "sem categoria",
+                    agente(e, titulo, parte)))
     return sorted(res, key=lambda r: (-r[1], int(r[0][1:])))
+
+
+def agente(e_txt, titulo, parte):
+    """The cheapest agent that fits (Fernando, 2026-11-23: Sonnet level at most, the cheap ones first). agy Sonnet for an
+    entry that failed before, a split entry or 3 files or more. agy Flash for a doc entry, or 1 file with no test.
+    agy Flash High for the rest."""
+    arq = re.search(r"^  - arquivo: (.*)$", e_txt, re.M)
+    n_arq = len(re.findall(r"[\w./-]+\.(?:sh|py|c|h|md|txt|json)\b", arq.group(1))) if arq else 0
+    falhas = len(re.findall(r"^  - (?:tentativas|externa|reaberta)", e_txt, re.M))
+    if falhas or parte or n_arq >= 3:
+        return "agy Sonnet"
+    if titulo.lower().startswith("a documentacao") or (n_arq <= 1 and "  - teste:" not in e_txt):
+        return "agy Flash"
+    return "agy Flash High"
 
 
 def titulo_card(eid, titulo):
@@ -64,9 +79,10 @@ def ids_do_board(cols, nomes):
 
 
 def card(e, por_id):
-    eid, prio, titulo, parte, junto, cat = e
+    eid, prio, titulo, parte, junto, cat, ag = e
     linhas = ["- [ ] " + titulo_card(eid, titulo),
               "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
+              "  Agent: %s. If it fails, use the next one: agy Flash, agy Flash High, agy Sonnet." % ag,
               "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")]
     if parte > 1:
         antes = [j for j in junto if j in por_id and por_id[j][3] == parte - 1]
@@ -111,6 +127,11 @@ def teste():
     todos = monta(texto + "\n- **M18**, aberta: sem prio\n  - categoria: Script", "", -1).split("## In progress")[0]
     assert re.findall(r"^- \[ \] (M\d+)", todos, re.M) == ["M12", "M13", "M14", "M15", "M10", "M16", "M18"], todos
     assert "group: sem prioridade" in todos and "Category: iOS" in todos, todos
+    assert agente("  - arquivo: a.sh", "x", 0) == "agy Flash"
+    assert agente("  - arquivo: a.sh\n  - teste: um caso", "x", 0) == "agy Flash High"
+    assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0) == "agy Sonnet"
+    assert agente("  - arquivo: a.sh\n  - externa: 2", "x", 0) == "agy Sonnet"
+    assert agente("", "x", 2) == "agy Sonnet"
     assert "depends: M14: parte 1" in back, back
     assert "M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
     assert "- [x] M99: velha" in b.split("## Done")[1], b
