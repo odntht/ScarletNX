@@ -1,16 +1,17 @@
 # Rules for a task that reviews the work of another task
 
-This task starts on the branch of the task to review. You did not write that change, and you know nothing of it but
-the diff and the repo. Read the diff as a new reader. This folder is a worktree of the repo `~/snx-lab/logcls`. Work only
+The prompt names the branch of the task to review (`task/...`). You did not write that change, and you know nothing of
+it but the diff and the repo. Read the diff as a new reader. This folder is a worktree of the repo `~/snx-lab/logcls`. Work only
 in this folder.
 
 ## Steps
 
-1. Run `git log --oneline main..HEAD` and `git diff main...HEAD`. This is the change to review.
+1. Run `git log --oneline main..BRANCH` and `git diff main...BRANCH`, with the branch of the prompt. This is the change to review.
+   To read a changed file whole, use `git show BRANCH:path`.
 2. Find the entry in `MELHORIAS.md` (the `[M<number>]` of the commit subject). Read all its fields.
 3. Read `TAREFA.md`. The change must follow it.
 4. Review the change through the 3 lenses below. For each lens, read the files and the callers that the lens needs.
-5. Run `./testa-pipeline.sh`. In a worktree, the cases `gpu-oom` and `morte-silenciosa` fail, because their `jogo.log` is ignored by git. All the other cases must pass.
+5. Run `git checkout --detach BRANCH`, then `./testa-pipeline.sh`. In a worktree, the cases `gpu-oom` and `morte-silenciosa` fail, because their `jogo.log` is ignored by git. All the other cases must pass.
 
 ## The 3 lenses
 
