@@ -4264,3 +4264,13 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/gpt-6-luna): PROBLEM: `melhorias-todas.sh:130` — o aviso “nenhum modelo com cota” só é emitido quando a última linha contém `o Claude esta sem cota`. Quando os provedores do OpenCode esgotam a cota, `oc.ask()` pula esses provedores e a chamada acaba no fallback local/sem Claude; `aplica_melhoria.py` não gera ess)
   - decisao: Marcar cada provedor esgotado pela mensagem real de cota (não pela última linha) e abortar a passada com aviso explícito; risco: mapear mensagens de erro de todos os provedores.
   - externa: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 99 caso(s) com diferenca (M1265))
+- **M1283**, aberta: parar a passada quando os modelos online so dao timeout, e contar "fica para outra passada" na regra das 10 seguidas
+  - data: 2026-11-23
+  - rodada: sessao Claude Code raleigh, revisao da M1265 (task/m1265-parar-a-passada-quando-nenhum-modelo-tem-cota-375c8f, commits 6fa5c7c e 4d2a46c)
+  - arquivo: oc.py, melhorias-todas.sh
+  - evidencia: a M1265 para a passada so quando cada provedor online esta marcado no cota-esgotada.tsv, e so a mensagem real de cota marca um provedor. Na passada de 2026-11-21 (logcls-wt/w1/testes/melhorias/2026-11-21_044625-M1241.log) a maior parte das falhas foi "no answer in 120 s", que nao marca nada, entao essa passada continuaria. A parte da M1265 que pedia contar "fica para outra passada" como falha do sistema nao foi feita: melhorias-todas.sh:121 ainda pula a linha sem contar
+  - mudanca: (1) em melhorias-todas.sh, contar como falha do sistema na regra das 10 seguidas a linha "o Claude esta sem cota (...), fica para outra passada". A linha de arquivo preso por outro worker continua pulada sem contar. (2) Achar por que a regra das 10 seguidas nao parou a passada de 2026-11-21 em 9 h: ler no log o tipo_falha de cada entrada. Mudar so o que esse log mostra
+  - teste: testes-pipeline/casos/M1283.sh com 10 entradas que dao a linha do Claude sem cota (a passada para) e 10 que dao a linha do arquivo preso (a passada segue)
+  - origem: sessao Claude Code, Fernando escolheu aceitar a M1265 parcial e abrir esta entrada
+  - categoria: Script
+  - prioridade: 8
