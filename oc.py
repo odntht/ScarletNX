@@ -367,6 +367,20 @@ TENTATIVA = ("ok", "timeout", "timeout-leitura", "erro")
 _TENTATIVAS = [0]   # the real calls of this process (registra)
 
 
+def timeouts_provedor_hoje(prov):
+    """The set of models of provider prov that gave a timeout today in CHAMADAS."""
+    hoje, modelos = time.strftime("%Y-%m-%d"), set()
+    try:
+        for line in open(CHAMADAS, encoding="utf-8"):
+            c = line.split("\t")
+            if len(c) >= 5 and c[0] == hoje and c[4].strip() == "timeout":
+                m = c[2]
+                if m.split("/", 1)[0] == prov:
+                    modelos.add(m)
+    except OSError:
+        pass
+    return modelos
+
 def timeouts_hoje(model):
     """The timeout lines of model in CHAMADAS with the date of today."""
     hoje, n = time.strftime("%Y-%m-%d"), 0
@@ -557,8 +571,12 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
             # 2026-11-23: a call with the read tools (pasta) can take minutes. Its timeouts put 22 models that answer a
             # short question in 2 to 19 s out of every step until the next day. They do not count for the breaker
             registra(model, t0, "timeout-leitura" if pasta else "timeout")
-            if not pasta and timeouts_hoje(model) >= TIMEOUTS_DIA:
-                _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
+            if not pasta:
+                prov = model.split("/", 1)[0] if "/" in model else None
+                if prov and len(timeouts_provedor_hoje(prov)) >= 2:
+                    _esgota(prov, "2 modelos com timeout hoje", so_modelo=False, motivo="disjuntor-provedor")
+                elif timeouts_hoje(model) >= TIMEOUTS_DIA:
+                    _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
             continue
         text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
         if r.returncode or not text:
