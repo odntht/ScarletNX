@@ -5254,3 +5254,130 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/gpt-6-luna): PROBLEM: `melhorias-todas.sh:130` — o aviso “nenhum modelo com cota” só é emitido quando a última linha contém `o Claude esta sem cota`. Quando os provedores do OpenCode esgotam a cota, `oc.ask()` pula esses provedores e a chamada acaba no fallback local/sem Claude; `aplica_melhoria.py` não gera ess)
   - decisao: Marcar cada provedor esgotado pela mensagem real de cota (não pela última linha) e abortar a passada com aviso explícito; risco: mapear mensagens de erro de todos os provedores.
   - externa: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 99 caso(s) com diferenca (M1265))
+- **M214**, feita (3cac0c2, etapas/auto.sh:338-340, conferido na sessao Claude Code de 2026-11-24): Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_084049 (ios)
+  - arquivo: lib/jogar.sh, etapas/auto.sh (antes: lib/jogar.sh, etapas/auto.sh)
+  - revisao de 2026-11-07: o regras.py confere as regras do diff (7r). A decisao do objetivo fps esta em lib/jogar.sh:248-260 e etapas/auto.sh:262-271.
+  - evidencia: rodadas-ios/2026-11-05_084049/relatorio.md:8
+  - mudanca: No ramo etapas/auto.sh:308 (TARGET=sim ou ios com obj=fps) o FIM diz que o fps de ios nao e objetivo, e a medicao do ramo etapas/auto.sh:401 usa jogar_local no Mac. Para o iOS virar objetivo, o ramo elif obj=fps tem de medir o antes com jogar_com_toques e fps_do no iPhone (nao jogar_local), e etapas/jogo.sh:96 tem de medir o depois no iPhone com o mesmo limite de fps. Sem isso nao mexer.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando não sobra aviso para tentar no ios, abrir o fps do ios como obj
+  - categoria: iOS
+  - tentativas: 1 (a ultima: revisao: PROBLEM: etapas/auto.sh:377 e :380. Com `TARGET=ios`, o novo ramo cai no `elif [ "$obj" = fps ]`, que mede o fps "antes" no Mac e não no iPhone. Depois, etapas/jogo.sh:96 mede o "depois" no iPhone, limitado a 10 fps. A comparação mistura duas plataformas, e o fps do iOS não vira objetivo de verdade.)
+  - prioridade: 1
+  - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo porque o jogar_local do fps roda no Mac; a tentativa 1 mostrou que a medicao antes e depois mistura plataformas.
+- **M1138**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe _frame-time para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_frame-time.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/gpu.c, src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_frame-time.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_frame-time:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1141**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe fs-reads para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/fs-reads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/fs-reads.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:fs-reads:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1142**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe gpu-waits para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/gpu-waits.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/gpu-waits.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:gpu-waits:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1143**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe pipelines-metal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/pipelines-metal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/pipeline.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/pipeline.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/pipelines-metal.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:pipelines-metal:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1144**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe shaders para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/shaders.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/compute.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/pipeline.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/shaders.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:shaders:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1162**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe nvn para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-17
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/nvn.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:nvn:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1163**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe trim para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-17
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/trim.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/trim.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:trim:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1221**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe present-targets para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/present-targets.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/gpu/vk/renderer.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/present-targets.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:present-targets:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1222**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe sync para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/sync.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/hle/kernel/sync.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/sync.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:sync:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1002**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-13
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:f31c13d85
+  - prioridade: alta
+  - categoria: iOS
+  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) primeiro comparar o que a probe vk-allocs da com os logs do ledger.c da wt-iphone (memoria por dono e alocacoes do driver, M1009). Se o ledger cobre, responder DONE com o lugar. Se nao, reescrever probes/ios/vk-allocs.patch sobre devmem.c (vk_ledger_allocate e vk_ledger_free) com o mesmo texto de log
+  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
+  - decisao: Reescrever manualmente a probe vk-allocs em uma sessão Claude Code, usando o código fonte como referência, evitando patches corrompidos; esforço moderado, risco baixo.
+  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3, antes: probes/ios/vk-
+- **M1240**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): a probe probes/ios/vm-faults.patch nao aplica mais na wt-iphone (own.c:891)
+  - data: 2026-11-20
+  - rodada: nenhuma (sessao Claude Code raleigh, triagem das descartadas)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply --check da probe na wt-iphone falha em src/nx/memory/own.c:891. A M1003 portou a probe antes
+  - mudanca: portar a probe para o own.c de agora da wt-iphone, como a M1003, e conferir com git apply --check
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: porta:ios:vm-faults:2026-11-20
+  - categoria: iOS
+  - prioridade: 7

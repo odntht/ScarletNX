@@ -4059,3 +4059,23 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: sem resposta do revisor 1 do juiz
   - decisao: Fazer manualmente numa sessão Claude Code a gravação das métricas em oc.py e rodar a passada; custo baixo, exige validação manual, mas evita depender do revisor.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1270))
+- **M947**, descartada (2026-11-24, sessao Claude Code: a mesma mudanca da M940, que fica com o que falta): Adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentativas com back‑off antes de abortar a rodada quando o iPhone não responde.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_023248 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-13_023248/relatorio.md:3
+  - mudanca: No script testar-iphone.sh, envolver a transferência de autorun.txt em um loop que tenta até N vezes (configurável) com atraso exponencial, após cada tentativa verificar a presença do arquivo no dispositivo (por exemplo, usando `devicectl ls`). Se todas as tentativas falharem, registrar um erro claro e encerrar a rodada com código de saída específico, indicando que o iPhone está inacessível.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentat
+  - categoria: iOS
+  - prioridade: 3
+- **M949**, descartada (2026-11-24, sessao Claude Code: a mesma mudanca da M940, que fica com o que falta): Após copiar autorun.txt para o iPhone, verificar sua integridade com checksum e, se houver divergência, refazer a cópia até N tentativas antes de abortar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Adicionar, logo após o comando que envia autorun.txt via devicectl, um cálculo de hash (ex.: md5sum) no host e no dispositivo, comparando-os. Caso o hash diverja, remover o arquivo no iPhone e repetir a cópia, limitando a um número configurável de tentativas (ex.: 5). Registrar cada tentativa no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após copiar autorun.txt para o iphone, verificar sua integridade com c
+  - categoria: iOS
+  - prioridade: 3
