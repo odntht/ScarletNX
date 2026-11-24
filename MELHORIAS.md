@@ -4283,3 +4283,34 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, Fernando escolheu aceitar a M1265 parcial e abrir esta entrada
   - categoria: Script
   - prioridade: 8
+- **M1286**, aberta: o agy.py grava o stderr e o JSON de cada chamada que nao da SUCCESS num arquivo, para a causa da falha ficar depois da passada
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: agy.py (ask_agy)
+  - evidencia: em 2026-11-24 o agy deu erro 3 vezes no aplica_melhoria (12:57 Sonnet 9 s, 13:05 Gemini 17 s, 13:11 Sonnet 8 s). A linha "# agy/...: rc N, ..." foi so para o stderr do terminal, e nenhum arquivo a guardou. O log do agy (~/.gemini/antigravity-cli/log) mostra so o fim do stream, sem o motivo. A mesma chamada com um prompt curto ("pong"), modo plan e pasta vazia deu SUCCESS em 8 s. A causa continua aberta (talvez o modo plan com um pedido de implementacao, nao provado)
+  - mudanca: quando status != SUCCESS ou o texto esta vazio, ask_agy acrescenta em agy-erros.log uma linha com data, hora, modelo, passo, rc, status, os 300 primeiros caracteres de r.stdout e os 500 ultimos de r.stderr. O arquivo fica fora do git (.gitignore)
+  - teste: um caso com um AGY_BIN falso (SNX_AGY_BIN) que da status ERROR e um stderr: agy-erros.log tem a linha, e uma chamada SUCCESS nao escreve nada
+  - origem: Fernando, 2026-11-24 ("porque pelo script parece mais dar errado do que o Parallel Code e mais lento")
+  - categoria: Script
+  - prioridade: 9
+- **M1287**, aberta: no aplica_melhoria, o agy Sonnet vem antes dos modelos gratis da cascata
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: oc.py (ask, ordena), aplica_melhoria.py, agy.py
+  - evidencia: oc-chamadas.tsv de 2026-11-20 a 2026-11-24, passo aplica_melhoria: 664 ok (60887 s), 1844 timeout (272878 s, 76 h), 2239 erro (54558 s). So 14% das chamadas deram ok. Em 2026-11-24 uma chamada esperou 12 min em timeouts (kafox, ovh, regolo) antes de chegar ao agy. No Parallel Code o agy Sonnet implementa e passa no testa-pipeline.sh (M1272)
+  - mudanca: no passo aplica_melhoria, a ordem e agy SONNET, depois a cascata de hoje (gratis, agy GEMINI, local). O teto SNX_AGY_MAX_DIA continua: quando ele acaba, a ordem volta a de hoje. Os outros passos (analista, critico, juiz) nao mudam
+  - teste: um caso com SNX_AGY_BIN falso que responde SUCCESS: no passo aplica_melhoria a primeira linha de oc-chamadas.tsv e agy/claude-sonnet-5-5-medium. Com o teto ja gasto, a primeira linha e um modelo gratis
+  - depende: M1286
+  - origem: Fernando, 2026-11-24 (opcao a)
+  - categoria: Script
+  - prioridade: 8
+- **M1288**, aberta: o disjuntor de timeouts conta por provedor, nao so por modelo
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: oc.py (ask, timeouts_hoje, _esgota, TIMEOUTS_DIA)
+  - evidencia: o disjuntor marca um modelo depois de 3 timeouts no dia (TIMEOUTS_DIA). De 2026-11-20 a 2026-11-24, 84 modelos deram timeout. Um provedor parado (kafox, ovh-free, regolo, xkiro) tem muitos modelos, e cada um gasta ate 3 x 120 s antes do disjuntor. xkiro/cohere/command-a sozinho deu 168 timeouts
+  - mudanca: quando 2 modelos do mesmo provedor (o texto antes da primeira "/") dao timeout na mesma passada, _esgota marca o provedor inteiro ate o fim do dia, com motivo "disjuntor-provedor". Um provedor com um so modelo segue a regra de hoje
+  - teste: um caso com 2 modelos falsos de um provedor que dao timeout: o terceiro modelo do mesmo provedor e pulado, e um modelo de outro provedor e chamado
+  - origem: Fernando, 2026-11-24 (opcao a)
+  - categoria: Script
+  - prioridade: 8
