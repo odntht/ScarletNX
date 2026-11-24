@@ -28,6 +28,7 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
 export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)
+export SNX_AGY=0   # M1282: um caso sem o agy falso nunca chama o agy de verdade (o caso M1282 liga)
 export SNX_LLM_LOCAL_TRAVA="$OUT/llm-local.lock"   # a fake local call of a case does not wait for a real one (oc.um_local)
 # Fernando, 2026-11-21: um caso sem o claude falso no PATH nunca chama o Claude Code de verdade
 mkdir -p "$OUT/sem-claude" && printf '#!/bin/sh\necho "claude bloqueado no teste" >&2\nexit 97\n' > "$OUT/sem-claude/claude" &&

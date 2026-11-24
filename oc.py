@@ -160,7 +160,7 @@ if _DESCOBERTA_MODELS:
     FREE = _DESCOBERTA_MODELS + FREE
 # the prefixes (the text before the first "/") of the online models: Claude Code and each provider of FREE. A local
 # Ollama model ("qwen3.8:27b", "huihui_ai/...", "hf.co/...") has none of them
-REMOTOS = {"claude"} | {m.split("/", 1)[0] for m in FREE}
+REMOTOS = {"claude", "agy"} | {m.split("/", 1)[0] for m in FREE}
 # Also include providers from discovered models (they may have new prefixes)
 for _m in _DESCOBERTA_MODELS:
     if "/" in _m:
@@ -801,6 +801,17 @@ def copia_leitura(src):
 LEITURA_EXTRA = {}
 
 
+def _agy():
+    import agy
+    return agy
+
+
+def ask_agy(prompt, model=None, timeout=180, pasta=None):
+    """M1282: one call of the agy (Antigravity CLI) in plan mode, in an empty folder. -> (text, "agy/model")."""
+    a = _agy()
+    return a.ask_agy(sys.modules[__name__], prompt, model or a.GEMINI, timeout, pasta)
+
+
 def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
                     pasta=None, depois_do_local=False):
     """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
@@ -858,6 +869,11 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
         print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
         _ONLINE_FALHOU = False
         return text, m
+    # M1282: after the free models, agy Gemini (the quota of Google AI Pro), before the local model
+    text, who = _agy().em_ordem(sys.modules[__name__], prompt, _agy().GEMINI, check, timeout=180 if not pasta else 300)
+    if text:
+        _ONLINE_FALHOU = False
+        return text, who
     print("# %s: nenhum modelo online respondeu, roda o local" % model, file=sys.stderr)
     _ONLINE_FALHOU = True
     return None, None
@@ -1019,6 +1035,11 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
             text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
             if text:
                 return text, who
+    if not so_claude:   # M1282: agy Sonnet after the local model, the place of Sonnet in the order of 2026-11-15
+        text, who = _agy().em_ordem(sys.modules[__name__], system + shape + "\n\n" + (claude_user or user),
+                                    _agy().SONNET, claude_check or check, timeout=min(timeout, 600))
+        if text:
+            return text, who
     return claude_em_ordem(system + shape + "\n\n" + (claude_user or user), claude_check or check, timeout=timeout,
                            tools=tools, cwd=cwd, settings=settings, dirs=dirs)
 

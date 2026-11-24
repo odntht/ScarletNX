@@ -1,0 +1,121 @@
+"""M1282: the agy (Antigravity CLI) in the cascade of oc.py. Fernando, 2026-11-23: the OpenCode Go quota ended, and agy
+uses the quota of Google AI Pro (another fixed subscription). Each call costs about 9500 input tokens of the agy system
+prompt alone, so a cap per day (SNX_AGY_MAX_DIA, lib/config.sh, default 60) counts the calls in oc-chamadas.tsv.
+The order: the free models of opencode, agy GEMINI, the local model, agy SONNET. SNX_AGY=0 turns agy off.
+This is not Claude Code: the rule of 2026-11-21 (the script never calls Claude Code) stays, and SNX_CLAUDE stays off.
+The functions get the module oc as a parameter (oc.py may run as __main__, and a second import would be a second copy).
+"""
+import json, os, re, shutil, subprocess, sys, tempfile, time
+
+AGY_BIN = os.environ.get("SNX_AGY_BIN") or "~/.local/bin/agy"
+GEMINI = "gemini-3.8-flash-medium"
+SONNET = "claude-sonnet-5-5-medium"
+MAX_DIA = 60
+QUOTA = re.compile(r"quota|rate.?limit|exhausted|resource.?exhausted|usage limit|limit reached|credits?|429|"
+                   r"too many requests|upgrade", re.I)
+
+
+def ligado():
+    return os.environ.get("SNX_AGY", "1") != "0"
+
+
+def max_dia():
+    try:
+        return int(os.environ.get("SNX_AGY_MAX_DIA") or MAX_DIA)
+    except ValueError:
+        return MAX_DIA
+
+
+def chamadas_hoje(oc):
+    """The real agy calls of today in oc.CHAMADAS (the model column starts with agy/)."""
+    hoje, n = time.strftime("%Y-%m-%d"), 0
+    try:
+        for line in open(oc.CHAMADAS, encoding="utf-8"):
+            c = line.split("\t")
+            if len(c) >= 5 and c[0] == hoje and c[2].startswith("agy/") and c[4].strip() in oc.TENTATIVA:
+                n += 1
+    except OSError:
+        pass
+    return n
+
+
+def disponivel(oc):
+    """The reason agy is not asked now, or \"\"."""
+    if not ligado():
+        return "SNX_AGY=0"
+    if oc._pulado("agy/x"):
+        return "sem cota"
+    if chamadas_hoje(oc) >= max_dia():
+        return "SNX_AGY_MAX_DIA: %d chamadas hoje" % max_dia()
+    return ""
+
+
+def _json(out):
+    """The JSON object of the stdout of agy (it may have a line before it), or None."""
+    out = out.strip()
+    for i in [0] + [m.start() for m in re.finditer(r"^\{", out, re.M)]:
+        try:
+            d = json.loads(out[i:])
+            if isinstance(d, dict):
+                return d
+        except ValueError:
+            continue
+    return None
+
+
+def ask_agy(oc, prompt, model=GEMINI, timeout=180, pasta=None):
+    """One call of agy in plan mode, in an empty folder (or pasta). -> (text, \"agy/model\") or (None, None). A status
+    that is not SUCCESS, or a quota message, marks the provider agy with oc._esgota. Each call goes in oc-chamadas.tsv."""
+    why = disponivel(oc)
+    if why:
+        print("# agy/%s: pulado (%s)" % (model, why), file=sys.stderr)
+        return None, None
+    quem = "agy/" + model
+    work = pasta or tempfile.mkdtemp(prefix="snx-agy-")
+    t0 = time.time()
+    try:
+        r = oc._run([AGY_BIN, "-p", prompt.replace("\0", ""), "--model", model, "--mode", "plan", "--output-format",
+                     "json", "--print-timeout", "%ds" % timeout], cwd=work, timeout=timeout + 30)
+    except subprocess.TimeoutExpired:
+        print("# %s: no answer in %d s" % (quem, timeout), file=sys.stderr)
+        oc.registra(quem, t0, "timeout")
+        return None, None
+    except OSError as e:
+        print("# %s: nao roda (%s)" % (quem, e), file=sys.stderr)
+        oc.registra(quem, t0, "erro")
+        return None, None
+    finally:
+        if not pasta:
+            shutil.rmtree(work, ignore_errors=True)
+    d = _json(r.stdout) or {}
+    text = str(d.get("response") or "").strip()
+    status = str(d.get("status") or "")
+    if status == "SUCCESS" and text and not oc.cota_na_resposta(text):
+        oc.registra(quem, t0, "ok")
+        return text, quem
+    err = " ".join((status + " " + (str(d.get("error") or d.get("message") or "")) + " " + r.stderr + " " +
+                    (text if status != "SUCCESS" else "")).split())
+    print("# %s: rc %d, %s" % (quem, r.returncode, err[-200:]), file=sys.stderr)
+    if (status and status != "SUCCESS" and QUOTA.search(err)) or oc.cota_na_resposta(text):
+        oc._esgota("agy/" + model, err)   # the provider agy: both models share the quota of Google AI Pro
+        oc.registra(quem, t0, "cota")
+    else:
+        oc.registra(quem, t0, "erro")
+    return None, None
+
+
+def em_ordem(oc, prompt, model, check=None, timeout=180):
+    """ask_agy, then check(text). -> (text, \"agy/model\") or (None, None). A text that fails check is no answer."""
+    text, quem = ask_agy(oc, prompt, model, timeout)
+    if not text:
+        return None, None
+    try:
+        if check:
+            check(text)
+    except Exception as e:
+        print("# %s: resposta sem uso (%s), pergunta o proximo" % (quem, str(e)[:100]), file=sys.stderr)
+        print("\n".join("#   | " + l for l in text.split("\n")[:40]), file=sys.stderr)
+        oc.registra(quem, time.time(), "sem-uso")
+        return None, None
+    print("# %s: respondeu" % quem, file=sys.stderr)
+    return text, quem
