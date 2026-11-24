@@ -240,7 +240,15 @@ def teste():
         tf.flush()
         assert sonnet_esgotado(tf.name)
         assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0, sem_sonnet=True) == "agy Flash High"
+        # M1293: an entry that becomes decidir disappears from Backlog in next KANBAN.md
+    t_m1293 = "- **M30**, aberta: tarefa normal\n  - prioridade: 9\n  - categoria: Script\n"
+    b_m1293 = monta(t_m1293, "", -1)
+    assert "M30" in b_m1293
+    t_m1293_dec = "- **M30**, aberta: decidir: tarefa normal\n  - prioridade: 9\n  - categoria: Script\n"
+    b_m1293_dec = monta(t_m1293_dec, b_m1293, -1)
+    assert "M30" not in b_m1293_dec
     print("kanban.py: teste ok")
+
 
 
 def main(argv):

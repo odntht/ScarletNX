@@ -5,7 +5,7 @@ the repo `~/snx-lab/logcls`. Work only in this folder.
 
 ## Steps
 
-1. Find the entry in `MELHORIAS.md` (search for `**M<number>**`). Read all its fields.
+1. Find the entry in `MELHORIAS.md` (search for `**M<number>**`). If the entry is not open in `MELHORIAS.md` (it is in `MELHORIAS-DECIDIR.md`, `MELHORIAS-FEITAS.md`, or not found), reply SKIP and stop. Read all its fields.
 2. Read the "tentativas", "externa" and "reaberta" lines first, if the entry has them. They tell why the earlier attempts failed.
 3. Read each file that the "arquivo" field names before you change it.
 4. Find each caller of the code that you change (`grep -rn`). A script that runs with `set -u` and does not source `lib/config.sh` needs a default value for each variable of `lib/config.sh` (`${NAME:-default}`).

@@ -11,7 +11,7 @@ in this folder.
    With no branch or with 2 branches, stop, and write the question in your last reply.
    Then run `git log --oneline main..BRANCH` and `git diff main...BRANCH`. This is the change to review.
    To read a changed file whole, use `git show BRANCH:path`.
-2. Find the entry in `MELHORIAS.md` (the `[M<number>]` of the commit subject). Read all its fields.
+2. Find the entry in `MELHORIAS.md` (the `[M<number>]` of the commit subject). If the entry is not open in `MELHORIAS.md` (it is in `MELHORIAS-DECIDIR.md`, `MELHORIAS-FEITAS.md`, or not found), reply SKIP and stop. Read all its fields.
 3. Read `TAREFA.md`. The change must follow it.
 4. Review the change through the 3 lenses below. For each lens, read the files and the callers that the lens needs.
 5. Run `git checkout --detach BRANCH`, then `./testa-pipeline.sh`. In a worktree, the cases `gpu-oom` and `morte-silenciosa` fail, because their `jogo.log` is ignored by git. All the other cases must pass.
