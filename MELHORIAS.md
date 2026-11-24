@@ -3322,7 +3322,7 @@ sai na proxima vez que ele marca uma.
   - chave: doc:M541:MELHORIAS.md
   - categoria: Script
   - prioridade: 7
-- **M1138**, aberta: Portar a probe _frame-time para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1138**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe _frame-time para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/_frame-time.patch
@@ -3352,7 +3352,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:audio-session:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1141**, aberta: Portar a probe fs-reads para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1141**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe fs-reads para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/fs-reads.patch
@@ -3362,7 +3362,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:fs-reads:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1142**, aberta: Portar a probe gpu-waits para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1142**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe gpu-waits para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/gpu-waits.patch
@@ -3372,7 +3372,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:gpu-waits:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1143**, aberta: Portar a probe pipelines-metal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1143**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe pipelines-metal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/pipelines-metal.patch
@@ -3382,7 +3382,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:pipelines-metal:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1144**, aberta: Portar a probe shaders para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1144**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe shaders para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/shaders.patch
@@ -3552,7 +3552,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:saltar a fase de geração de patches quando o plano retornado é meramen
   - categoria: Script
   - prioridade: 6
-- **M1162**, aberta: Portar a probe nvn para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1162**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe nvn para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/nvn.patch
@@ -3562,7 +3562,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:nvn:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1163**, aberta: Portar a probe trim para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1163**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe trim para a wt-switch2-ios (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/trim.patch
@@ -3880,7 +3880,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:jit-arena:fbd0cc457
   - prioridade: 5
   - categoria: SW2
-- **M1221**, aberta: Portar a probe present-targets para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1221**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe present-targets para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/present-targets.patch
@@ -3890,7 +3890,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2-ios:present-targets:fbd0cc457
   - prioridade: 5
   - categoria: SW2
-- **M1222**, aberta: Portar a probe sync para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1222**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe sync para a wt-switch2-ios (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/sync.patch
@@ -4084,7 +4084,7 @@ sai na proxima vez que ele marca uma.
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
   - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta, antes: 
-- **M1002**, aberta: Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1002**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): Portar a probe vk-allocs para a wt-iphone (f31c13d85), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-13
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vk-allocs.patch
@@ -4098,7 +4098,7 @@ sai na proxima vez que ele marca uma.
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: In f31c13d85 VMA is gone: vk_buffer_create takes a DevMemWant, and devmem.c (block_memory, block_gon
   - decisao: Reescrever manualmente a probe vk-allocs em uma sessão Claude Code, usando o código fonte como referência, evitando patches corrompidos; esforço moderado, risco baixo.
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: A way to run `git apply --check --recount probes/ios/vk-allocs.patch` inside `~/snx-lab/wt-iphone` (f3, antes: probes/ios/vk-
-- **M1240**, aberta: a probe probes/ios/vm-faults.patch nao aplica mais na wt-iphone (own.c:891)
+- **M1240**, feita (ee53f20, portada para a apple 683f63d92 na sessao Claude Code de 2026-11-24): a probe probes/ios/vm-faults.patch nao aplica mais na wt-iphone (own.c:891)
   - data: 2026-11-20
   - rodada: nenhuma (sessao Claude Code raleigh, triagem das descartadas)
   - arquivo: probes/ios/vm-faults.patch
