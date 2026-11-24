@@ -5402,3 +5402,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 9
   - decisao: Usar modelo gratuito do oc.py como revisor alternativo, aceitando possível redução na qualidade da revisão para manter o fluxo.
+- **M1287**, feita (commit 63564e2, sessao agy Flash): no aplica_melhoria, o agy Sonnet vem antes dos modelos gratis da cascata
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: oc.py (ask, ordena), aplica_melhoria.py, agy.py
+  - evidencia: oc-chamadas.tsv de 2026-11-20 a 2026-11-24, passo aplica_melhoria: 664 ok (60887 s), 1844 timeout (272878 s, 76 h), 2239 erro (54558 s). So 14% das chamadas deram ok. Em 2026-11-24 uma chamada esperou 12 min em timeouts (kafox, ovh, regolo) antes de chegar ao agy. No Parallel Code o agy Sonnet implementa e passa no testa-pipeline.sh (M1272)
+  - mudanca: no passo aplica_melhoria, a ordem e agy SONNET, depois a cascata de hoje (gratis, agy GEMINI, local). O teto SNX_AGY_MAX_DIA continua: quando ele acaba, a ordem volta a de hoje. Os outros passos (analista, critico, juiz) nao mudam
+  - teste: um caso com SNX_AGY_BIN falso que responde SUCCESS: no passo aplica_melhoria a primeira linha de oc-chamadas.tsv e agy/claude-sonnet-5-5-medium. Com o teto ja gasto, a primeira linha e um modelo gratis
+  - depende: M1286
+  - origem: Fernando, 2026-11-24 (opcao a)
+  - categoria: Script
+  - prioridade: 8
