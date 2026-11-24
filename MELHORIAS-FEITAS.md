@@ -5443,3 +5443,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code (raleigh), segundo log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 8
+- **M1245**, feita (commit 632fc4b, kanban-fila): status.sh responde "teve progresso?" durante a passada, sem o Claude ler os logs
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, passadas de 2026-11-19 e 2026-11-20
+  - arquivo: novo status.sh e uma opcao no menu Etapas (lib/menu.sh). Ler o relatorio da passada (melhorias-paralelo.sh, 0dfa184) e o oc-chamadas.tsv
+  - evidencia: o Fernando perguntou "teve progresso?" 4 vezes em 2 dias. Cada resposta foi o Claude contando commits, lendo o log de cada worker e o funil das etapas (447 geracoes, 67 testes, 2 commits). O relatorio da passada so sai no fim.
+  - mudanca: status.sh mostra a qualquer momento da passada: os commits feita desde o inicio, a entrada e o estado de cada worker com ha quanto tempo, as 3 causas de falha mais comuns, o funil das etapas e um placar dos modelos das ultimas 24 h (chamadas, ok, sem-uso, timeout, tempo medio) do oc-chamadas.tsv. O ordena() do oc.py ja reordena a cascata, entao o placar so mostra. Uma secao "git" lista o que falta commitar ou fazer push, branches sem merge e stashes no logcls e nos workspaces do ScarletNX (o que o Claude conferiu a mao em "ha algo a comitar?").
+  - teste: um caso com um oc-chamadas.tsv e logs de worker falsos, e a saida esperada
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 7
+- **M1246**, feita (commit fb63b42, kanban-fila): checar todas as probes logo depois de atualizar a base, e gravar cada passo do fps_base_build no build-fps.txt
+  - data: 2026-11-20
+  - rodada: rodadas-switch2/2026-11-19_194622 e as seguintes
+  - arquivo: base_main.sh (depois de mover a base), lib/jogar.sh (fps_base_build), probes/
+  - evidencia: 21 commits "probes: porta" em 7 dias. A _frame-time e a vm-faults ficaram quebradas, e a M1237 parou 5 das 36 rodadas do Switch 2. O relatorio apontou para o build-fps.txt, que nao existia, porque a falha veio antes do build (checkout ou git apply).
+  - mudanca: depois de mover a base, rodar git apply --check de cada probe contra ela. Uma probe que nao aplica vira entrada de prioridade 9 com o nome da probe e a saida do git apply, antes da proxima rodada usar a probe. O fps_base_build escreve no build-fps.txt cada passo (checkout, git apply de cada probe, build) com a saida, e cria o arquivo antes do primeiro passo. Relacionada: M743, M1237. O recompile por SNX_ABI ja existe no jogar_mac (lib/jogar.sh:349), nao repetir.
+  - teste: um caso com uma probe que nao aplica numa base falsa, e a entrada esperada
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 7
