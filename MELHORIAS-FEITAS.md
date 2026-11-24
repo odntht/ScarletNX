@@ -5413,3 +5413,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-24 (opcao a)
   - categoria: Script
   - prioridade: 8
+- **M1288**, feita (commit 815e8b0, sessao agy Flash): o disjuntor de timeouts conta por provedor, nao so por modelo
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: oc.py (ask, timeouts_hoje, _esgota, TIMEOUTS_DIA)
+  - evidencia: o disjuntor marca um modelo depois de 3 timeouts no dia (TIMEOUTS_DIA). De 2026-11-20 a 2026-11-24, 84 modelos deram timeout. Um provedor parado (kafox, ovh-free, regolo, xkiro) tem muitos modelos, e cada um gasta ate 3 x 120 s antes do disjuntor. xkiro/cohere/command-a sozinho deu 168 timeouts
+  - mudanca: quando 2 modelos do mesmo provedor (o texto antes da primeira "/") dao timeout na mesma passada, _esgota marca o provedor inteiro ate o fim do dia, com motivo "disjuntor-provedor". Um provedor com um so modelo segue a regra de hoje
+  - teste: um caso com 2 modelos falsos de um provedor que dao timeout: o terceiro modelo do mesmo provedor e pulado, e um modelo de outro provedor e chamado
+  - origem: Fernando, 2026-11-24 (opcao a)
+  - categoria: Script
+  - prioridade: 8
