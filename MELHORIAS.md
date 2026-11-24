@@ -4243,6 +4243,16 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, analise pedida pelo Fernando
   - categoria: Script
   - prioridade: 7
+- **M1272**, aberta: na aplica_melhoria, a tela mostra so "ainda rodando, sem saida ha N min" enquanto cada modelo espera ate 600 s
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, rodada do menu Etapas de 2026-11-21 11:52
+  - arquivo: oc.py, lib/hora.pl, lib/config.sh
+  - evidencia: das 12:32 as 13:02 a tela teve so 7 linhas "ainda rodando, sem saida ha 5..35 min". No oc-chamadas.tsv, no mesmo tempo, a cascata trocou de modelo 4 vezes (agnes 600 s timeout, agnes-2.5 ok, glm-5.3 ok, glm-5.3 600 s timeout). O lib/hora.pl ja mostra a ultima linha de um log quando a etapa grava o caminho em SNX_ANDAMENTO (andamento, lib/config.sh:191), mas as chamadas do oc.py nao gravam nada
+  - mudanca: no ask do oc.py, antes de cada chamada de modelo, escrever uma linha num log de andamento, com a hora, a etapa (o nome da coluna 6 do oc-chamadas.tsv), o modelo, a posicao na lista (n de N) e o limite em s. Depois da chamada, escrever o resultado e o tempo (ok, timeout, erro). Gravar o caminho desse log em SNX_ANDAMENTO quando a variavel existe, para o lib/hora.pl mostrar a ultima linha a cada minuto. Mostrar tambem os minutos passados da chamada atual (por exemplo "aplica_melhoria M1194: opencode-go/glm-5.3 (1 de 9), 4 min de 600 s"). Um caso novo no testa-pipeline.sh, com SNX_HORA_QUIETO=2, que confirma a linha do modelo na tela
+  - origem: Fernando, 2026-11-21 ("fica parecendo que nao ta avancando nada")
+  - categoria: Script
+  - prioridade: 8
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1272))
 - **M1283**, aberta: parar a passada quando os modelos online so dao timeout, e contar "fica para outra passada" na regra das 10 seguidas
   - data: 2026-11-23
   - rodada: sessao Claude Code raleigh, revisao da M1265 (task/m1265-parar-a-passada-quando-nenhum-modelo-tem-cota-375c8f, commits 6fa5c7c e 4d2a46c)
