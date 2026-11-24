@@ -4,6 +4,7 @@
 #   fila.py agy MODEL DIR TIMEOUT PROMPT -> the answer on stdout. Exit 0 ok, 3 stop the queue (quota or the daily cap),
 #                                   4 timeout, 1 another error. Each call is a row of oc-chamadas.tsv (agy/<model>)
 #   fila.py marca MD M<n> feita NOTE | tentativa REASON -> the list files to commit, one in each line
+#   fila.py tentou MD M<n>            -> exit 0 when the entry has a tentativas line of kanban-fila
 #   fila.py --teste
 # The queue calls the agy binary directly (auto mode, in the worktree of the card), not agy.ask_agy (plan mode, an
 # empty folder). The quota and the cap are the ones of agy.py, so the cascade and the queue share them.
@@ -127,6 +128,10 @@ def main(a):
     if a[:1] == ["proximo"]:
         print(proximo(a[1]))
         return 0
+    if a[:1] == ["tentou"]:   # exit 0 when the entry has a tentativas line of kanban-fila
+        texto = open(a[1], encoding="utf-8").read()
+        m = re.search(r"^- \*\*%s\*\*.*?(?=^- \*\*M|\Z)" % a[2], texto, re.M | re.S)
+        return 0 if m and re.search(r"^  - tentativas: .*kanban-fila", m.group(0), re.M) else 1
     if a[:1] == ["agy"]:
         rc, text = roda_agy(a[1], os.path.abspath(a[2]), int(a[3]), a[4])
         print(text)

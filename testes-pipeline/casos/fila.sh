@@ -21,14 +21,14 @@ esac
 AGY
     chmod +x "$F/agy"
     novo() {   # novo NAME: a draft repo with the queue files and one entry, M10 (1 file, so a Flash card)
-        R=$F/$1; mkdir -p "$R/lib" "$R/testes-pipeline"
+        R=$F/$1; mkdir -p "$R/lib" "$R/testes-pipeline" "$R/rodadas"   # rodadas: faz_worktree links it (2026-11-24)
         for f in kanban-fila.sh fila.py kanban.py oc.py agy.py arquiva_melhorias.py teste_main.py TAREFA.md REVISAO.md; do
             cp "$HERE/$f" "$R/"
         done
         cp "$HERE/lib/worktree.sh" "$R/lib/"
         printf '#!/bin/sh\nexit 0\n' > "$R/testa-pipeline.sh"; chmod +x "$R/testa-pipeline.sh"
         printf '# x\n\n- **M10**, aberta: fazer x\n  - arquivo: x.txt\n  - prioridade: 8\n  - categoria: Script\n' > "$R/MELHORIAS.md"
-        printf 'KANBAN.md\n.worktrees/\ntestes/\n__pycache__/\noc-chamadas.tsv\ncota-esgotada.tsv\n' > "$R/.gitignore"
+        printf 'rodadas/\nKANBAN.md\n.worktrees/\ntestes/\n__pycache__/\noc-chamadas.tsv\ncota-esgotada.tsv\n' > "$R/.gitignore"
         git -C "$R" init -q -b main; git -C "$R" config user.name t; git -C "$R" config user.email t@t
         git -C "$R" add -A; git -C "$R" commit -q -m base
     }
@@ -51,6 +51,9 @@ AGY
     novo trava; echo "== trava"; mkdir -p "$R/testes"
     ( exec 8> "$R/testes/.melhorias-paralelo.lock"; python3 -I -c 'import fcntl; fcntl.flock(8, fcntl.LOCK_EX)'; roda trava ok OK )
     novo task; echo "== task aberta"; mkdir -p "$R/.worktrees/task/t1"; roda task ok OK
+    novo reusa; echo "== reusa"; git -C "$R" branch fila/M10-Flash-000000; git -C "$R" checkout -q fila/M10-Flash-000000
+    echo x > "$R/x.txt"; git -C "$R" add x.txt; git -C "$R" commit -q -m "[M10] x"; git -C "$R" checkout -q main
+    : > "$F/argv"; roda reusa nada OK; echo "implementou: $(grep -c '^-p Implement' "$F/argv"), x no main: $(git -C "$R" show main:x.txt)"
     novo volta; echo "== volta"; echo z > "$R/z.txt"; git -C "$R" add z.txt; git -C "$R" commit -q -m "[M10] z"; roda volta nada OK
     echo "worktrees: $(git -C "$R" worktree list | wc -l | tr -d ' ')"
 ) > "$OUT/fila.txt" 2>&1
@@ -69,5 +72,8 @@ printf '%s\n' "== ok" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao 
     "kanban-fila: sem cota ou no teto do agy: paro a fila" "kanban-fila: fim: 0 de 1 card(s) feito(s)" "tentativas: 0, esgotado: agy" \
     "== trava" "kanban-fila: outra passada (melhorias-paralelo.sh ou kanban-fila.sh) roda agora, esta sai" \
     "== task aberta" "kanban-fila: uma task do Parallel Code esta aberta (.worktrees/task/). Termine ou feche antes" \
+    "== reusa" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao claude-sonnet-5-5-medium), branch fila/M10-Flash-T" \
+    "kanban-fila: M10: uso o commit da branch fila/M10-Flash-T" "kanban-fila: M10 feita: H" "kanban-fila: fim: 1 de 1 card(s) feito(s)" \
+    "implementou: 0, x no main: x" \
     "== volta" "$TM" "kanban-fila: M10 ja estava no main (H): feita" "kanban-fila: fim: 1 de 1 card(s) feito(s)" "worktrees: 1" > "$OUT/fila.esperado"
 compara fila "$OUT/fila.txt" "$OUT/fila.esperado" || falhas=$((falhas + 1))

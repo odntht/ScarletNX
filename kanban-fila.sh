@@ -79,7 +79,9 @@ confere_commit() {   # confere_commit ID BASE: "" or the reason of a bad result 
     assuntos=$(git -C "$WT" log --format=%s "main..HEAD") arquivos=$(git -C "$WT" diff --name-only "main...HEAD")
     grep -qv "^\[$id\]" <<< "$assuntos" && { echo "assunto fora de [$id]"; return; }
     grep -qE '^(MELHORIAS[^/]*\.md|KANBAN\.md|\.claude/)' <<< "$arquivos" && { echo "arquivo proibido"; return; }
-    [ -z "$(git -C "$WT" status --porcelain -- . ':!.claude')" ] || { echo "sobras sem commit"; return; }
+    # the links of faz_worktree (rodadas*) are untracked on purpose: on 2026-11-24 they failed the 3 first cards
+    [ -z "$(git -C "$WT" status --porcelain -- . ':!.claude' ':!rodadas' ':!rodadas-ios' ':!rodadas-sim' ':!rodadas-switch2')" ] ||
+        { echo "sobras sem commit: $(git -C "$WT" status --porcelain | head -3 | uma_linha)"; return; }
     echo ""
 }
 
@@ -100,7 +102,7 @@ integra() {   # integra ID BRANCH: rebase, test and fast-forward under the integ
 }
 
 um_card() {   # um_card: 0 merged, 1 failed, 3 stop the queue
-    local linha id modelo rev rotulo b base porque h f
+    local linha id modelo rev rotulo b base porque h f velha
     python3 -I "$HERE/kanban.py" > /dev/null
     linha=$(python3 -I "$HERE/fila.py" proximo "$HERE/MELHORIAS.md")
     [ -n "$linha" ] || { diga "nenhum card no Backlog"; return 3; }
@@ -116,9 +118,16 @@ um_card() {   # um_card: 0 merged, 1 failed, 3 stop the queue
     rm -f "$WT.resposta" "$WT.err"
     faz_worktree "$WT" "$b" || { diga "a worktree falhou"; return 3; }
     base=$(g rev-parse main)
-    agy_bg "$modelo" "$IMPL_S" "Implement the entry $id of MELHORIAS.md. First read TAREFA.md in this folder, and follow it."
-    case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; 4) falha "$id" "implementar: timeout"; return 1 ;;
-        *) falha "$id" "implementar: $(tail -c 200 "$WT.resposta")"; return 1 ;; esac
+    # a kept branch of this entry with no kanban-fila try on the entry (a failure of the queue itself, then reverted):
+    # its commit goes on, with no new implementation
+    velha=$(g for-each-ref --sort=-committerdate --format='%(refname:short)' "refs/heads/fila/$id-*" | grep -vx "$b" | head -1)
+    if [ -n "$velha" ] && ! python3 -I "$HERE/fila.py" tentou "$HERE/MELHORIAS.md" "$id"; then
+        git -C "$WT" reset -q --hard "$velha" && g branch -q -D "$velha" && diga "$id: uso o commit da branch $velha"
+    else
+        agy_bg "$modelo" "$IMPL_S" "Implement the entry $id of MELHORIAS.md. First read TAREFA.md in this folder, and follow it."
+        case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; 4) falha "$id" "implementar: timeout"; return 1 ;;
+            *) falha "$id" "implementar: $(tail -c 200 "$WT.resposta")"; return 1 ;; esac
+    fi
     porque=$(confere_commit "$id" "$base")
     [ "$porque" = "commit no main" ] && { diga "$id: o agente fez commit no main. Paro a fila: confira o main"; return 3; }
     [ -n "$porque" ] && { falha "$id" "$porque"; return 1; }
