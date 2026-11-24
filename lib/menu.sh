@@ -257,5 +257,6 @@ v=a.get('votes'); print('Analise:', a.get('category'), '| %s de %s modelos' % (a
 " "$RUN/analysis.json"
     fi
     tem teste.txt && info "Teste: $(head -1 "$RUN/teste.txt")"
+    [ -x "$HERE/status.sh" ] && "$HERE/status.sh"
 }
 
