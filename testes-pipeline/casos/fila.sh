@@ -16,7 +16,8 @@ case "\$2" in
       main) echo y > "\$FAKE_R/y.txt"; git -C "\$FAKE_R" add y.txt; git -C "\$FAKE_R" commit -q -m "[M99] y" ;;
     esac
     echo '{"status":"SUCCESS","response":"feito"}' ;;
-  Review*) echo "{\"status\":\"SUCCESS\",\"response\":\"\$FAKE_REV\"}" ;;
+  Review*) [ "\$FAKE_REV" = login ] && { echo "Waiting for authentication (timeout 60s)... Error: authentication timed out." >&2; exit 1; }
+    echo "{\"status\":\"SUCCESS\",\"response\":\"\$FAKE_REV\"}" ;;
 esac
 AGY
     chmod +x "$F/agy"
@@ -54,6 +55,9 @@ AGY
     novo reusa; echo "== reusa"; git -C "$R" branch fila/M10-Flash-000000; git -C "$R" checkout -q fila/M10-Flash-000000
     echo x > "$R/x.txt"; git -C "$R" add x.txt; git -C "$R" commit -q -m "[M10] x"; git -C "$R" checkout -q main
     : > "$F/argv"; roda reusa nada OK; echo "implementou: $(grep -c '^-p Implement' "$F/argv"), x no main: $(git -C "$R" show main:x.txt)"
+    novo login; echo "== login"; roda login ok login; echo "tentativas: $(grep -c tentativas "$R/MELHORIAS.md")"
+    novo lista; echo "== lista suja"; echo "- **M11**, aberta: nova" >> "$R/MELHORIAS.md"; roda lista ok OK | sed -n 1p
+    echo "commit da lista: $(git -C "$R" log --format=%s | grep -c 'antes da fila')"
     novo volta; echo "== volta"; echo z > "$R/z.txt"; git -C "$R" add z.txt; git -C "$R" commit -q -m "[M10] z"; roda volta nada OK
     echo "worktrees: $(git -C "$R" worktree list | wc -l | tr -d ' ')"
 ) > "$OUT/fila.txt" 2>&1
@@ -75,5 +79,8 @@ printf '%s\n' "== ok" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao 
     "== reusa" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao claude-sonnet-5-5-medium), branch fila/M10-Flash-T" \
     "kanban-fila: M10: uso o commit da branch fila/M10-Flash-T" "kanban-fila: M10 feita: H" "kanban-fila: fim: 1 de 1 card(s) feito(s)" \
     "implementou: 0, x no main: x" \
+    "== login" "$TM" "kanban-fila: M10 com gemini-3.8-flash-low (revisao claude-sonnet-5-5-medium), branch fila/M10-Flash-T" \
+    "kanban-fila: o agy nao tem login: abra o agy no Terminal uma vez e entre na conta" "kanban-fila: fim: 0 de 1 card(s) feito(s)" "tentativas: 0" \
+    "== lista suja" "kanban-fila: commit das mudancas da lista (MELHORIAS.md)" "commit da lista: 1" \
     "== volta" "$TM" "kanban-fila: M10 ja estava no main (H): feita" "kanban-fila: fim: 1 de 1 card(s) feito(s)" "worktrees: 1" > "$OUT/fila.esperado"
 compara fila "$OUT/fila.txt" "$OUT/fila.esperado" || falhas=$((falhas + 1))

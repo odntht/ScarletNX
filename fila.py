@@ -2,7 +2,7 @@
 # fila.py: the Python half of kanban-fila.sh (plan kanban-fila, revision 2, Fernando, 2026-11-23).
 #   fila.py proximo MD           -> "M<n> <model> <reviewer> <label>" of the first board entry, or nothing
 #   fila.py agy MODEL DIR TIMEOUT PROMPT -> the answer on stdout. Exit 0 ok, 3 stop the queue (quota or the daily cap),
-#                                   4 timeout, 1 another error. Each call is a row of oc-chamadas.tsv (agy/<model>)
+#                                   4 timeout, 5 stop: agy has no login, 1 another error. Each call is a row of oc-chamadas.tsv (agy/<model>)
 #   fila.py marca MD M<n> feita NOTE | tentativa REASON -> the list files to commit, one in each line
 #   fila.py tentou MD M<n>            -> exit 0 when the entry has a tentativas line of kanban-fila
 #   fila.py --teste
@@ -16,6 +16,7 @@ import agy, arquiva_melhorias, kanban, oc   # noqa: E402
 
 MODELOS = {"agy Flash": "gemini-3.8-flash-low", "agy Flash High": "gemini-3.8-flash-high",
            "agy Sonnet": "claude-sonnet-5-5-medium"}
+LOGIN = re.compile(r"authenticat|not logged in|authorization code|sign.?in", re.I)
 MAX_TENTATIVAS = 2   # then the entry goes to decidir, as para_decidir of aplica_melhoria.py
 
 
@@ -58,6 +59,9 @@ def roda_agy(modelo, pasta, timeout, prompt):
         oc.registra(quem, t0, "ok")
         return 0, text
     err = " ".join((status + " " + str(d.get("error") or d.get("message") or "") + " " + r.stderr).split())
+    if LOGIN.search(err + " " + r.stdout):   # 2026-11-24: agy logged out, and each review failed "sem resposta"
+        oc.registra(quem, t0, "erro")
+        return 5, "o agy nao tem login: abra o agy no Terminal uma vez e entre na conta"
     if agy.QUOTA.search(err) or oc.cota_na_resposta(text):
         oc._esgota(quem, err)
         oc.registra(quem, t0, "cota")

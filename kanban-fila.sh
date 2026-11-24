@@ -35,7 +35,16 @@ python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)' 2> /
 ls -d "$HERE"/.worktrees/task/*/ > /dev/null 2>&1 &&
     { diga "uma task do Parallel Code esta aberta (.worktrees/task/). Termine ou feche antes"; exit 1; }
 [ "$(g branch --show-current)" = main ] || { diga "o checkout do logcls nao esta no main"; exit 1; }
-[ -z "$(g status --porcelain --untracked-files=no)" ] || { diga "o main tem mudancas sem commit"; exit 1; }
+# 2026-11-24: the Melhorias menu runs decidir.py auto before this, and it changes the list with no commit. Only the list
+# files changed: commit them under the list lock. Any other change stops the queue
+sujos=$(g status --porcelain --untracked-files=no | cut -c4-)
+if [ -n "$sujos" ]; then
+    grep -qvE '^MELHORIAS[^/]*\.md$' <<< "$sujos" && { diga "o main tem mudancas sem commit: $(uma_linha <<< "$sujos")"; exit 1; }
+    (exec 7> "$HERE/MELHORIAS.md.lock"; python3 -I -c 'import fcntl; fcntl.flock(7, fcntl.LOCK_EX)'
+     # shellcheck disable=SC2086
+     cd "$HERE" && git commit -q -m "melhorias: as mudancas da lista antes da fila" -- $sujos) || { diga "o commit da lista falhou"; exit 1; }
+    diga "commit das mudancas da lista ($(uma_linha <<< "$sujos"))"
+fi
 confere_main kanban-fila || exit 1
 
 pid=""
@@ -125,14 +134,16 @@ um_card() {   # um_card: 0 merged, 1 failed, 3 stop the queue
         git -C "$WT" reset -q --hard "$velha" && g branch -q -D "$velha" && diga "$id: uso o commit da branch $velha"
     else
         agy_bg "$modelo" "$IMPL_S" "Implement the entry $id of MELHORIAS.md. First read TAREFA.md in this folder, and follow it."
-        case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; 4) falha "$id" "implementar: timeout"; return 1 ;;
+        case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; 5) diga "$(cat "$WT.resposta")"; return 3 ;;
+            4) falha "$id" "implementar: timeout"; return 1 ;;
             *) falha "$id" "implementar: $(tail -c 200 "$WT.resposta")"; return 1 ;; esac
     fi
     porque=$(confere_commit "$id" "$base")
     [ "$porque" = "commit no main" ] && { diga "$id: o agente fez commit no main. Paro a fila: confira o main"; return 3; }
     [ -n "$porque" ] && { falha "$id" "$porque"; return 1; }
     agy_bg "$rev" "$REV_S" "Review the branch $b. First read REVISAO.md in this folder, and follow it. Skip its step 5: the queue runs the tests."
-    case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; *) falha "$id" "revisao: sem resposta"; return 1 ;; esac
+    case $? in 0) ;; 3) diga "sem cota ou no teto do agy: paro a fila"; return 3 ;; 5) diga "$(cat "$WT.resposta")"; return 3 ;;
+        *) falha "$id" "revisao: sem resposta: $(tail -c 200 "$WT.err" | uma_linha)"; return 1 ;; esac
     if [ "$(sed -n '/[^[:space:]]/{s/[*#[:space:]]//g;p;q;}' "$WT.resposta")" != OK ]; then
         falha "$id" "revisao ($rev): $(uma_linha < "$WT.resposta" | cut -c1-250)"; return 1
     fi
