@@ -3,7 +3,11 @@
 # (each category) with a priority of N or more (default: all), highest first (Fernando, 2026-11-23). An entry with no
 # priority goes last. Each card names one entry, and TAREFA.md gives the rules of the task (a task that needs an install
 # or a device asks Fernando). The cards in "In progress", "Review" and "Done" stay as they are. Backlog gets the entries
-# that are in no other column. A "parte: K de N, junto com ..." entry depends on the card of the part before it.
+# that are in no other column, and a checked card there stays as it is. Each entry has 2 cards: the implementation
+# (TAREFA.md) and its review by a new agent of the other model family (REVISAO.md), which waits for the implementation.
+# The implementation waits (depends:) for the review of the part before it ("parte: K de N"), of each entry of its
+# "depende:" line, and of the last higher entry that changes one of its files (Fernando, 2026-11-24: never start a card
+# on top of a change that is not done).
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -11,7 +15,8 @@ COLUNAS = ["Backlog", "In progress", "Review", "Done"]
 
 
 def entradas(texto, minimo):
-    """The open entries with priority >= minimo (no priority = -1), as (id, prioridade, titulo, parte, ids, categoria)."""
+    """The open entries with priority >= minimo (no priority = -1), as (id, prioridade, titulo, parte, ids, categoria,
+    agente, arquivos, depende)."""
     res = []
     for e in re.split(r"\n(?=- \*\*M\d+\*\*)", texto):
         m = re.match(r"- \*\*(M\d+)\*\*, aberta: (.*)", e)
@@ -26,16 +31,31 @@ def entradas(texto, minimo):
         parte = re.search(r"^  - parte: (\d+) de \d+, junto com (.*)$", e, re.M)
         res.append((m.group(1), prio, titulo, int(parte.group(1)) if parte else 0,
                     re.findall(r"M\d+", parte.group(2)) if parte else [], cat.group(1) if cat else "sem categoria",
-                    agente(e, titulo, parte)))
+                    agente(e, titulo, parte), arquivos(e), depende(e)))
     return sorted(res, key=lambda r: (-r[1], int(r[0][1:])))
+
+
+def arquivos(e_txt):
+    arq = re.search(r"^  - arquivo: (.*)$", e_txt, re.M)
+    return re.findall(r"[\w./-]+\.(?:sh|py|c|h|md|txt|json)\b", arq.group(1)) if arq else []
+
+
+def depende(e_txt):
+    d = re.search(r"^  - depende: (.*)$", e_txt, re.M)
+    return re.findall(r"M\d+", d.group(1)) if d else []
+
+
+def espera(e, por_id):
+    """The open entries that e needs done first: the part before it, and its depende line."""
+    antes = [j for j in e[4] if j in por_id and por_id[j][3] == e[3] - 1] if e[3] > 1 else []
+    return [j for j in dict.fromkeys(antes + e[8]) if j in por_id and j != e[0]]
 
 
 def agente(e_txt, titulo, parte):
     """The cheapest agent that fits (Fernando, 2026-11-23: Sonnet level at most, the cheap ones first). agy Sonnet for an
     entry that failed before, a split entry or 3 files or more. agy Flash for a doc entry, or 1 file with no test.
     agy Flash High for the rest."""
-    arq = re.search(r"^  - arquivo: (.*)$", e_txt, re.M)
-    n_arq = len(re.findall(r"[\w./-]+\.(?:sh|py|c|h|md|txt|json)\b", arq.group(1))) if arq else 0
+    n_arq = len(arquivos(e_txt))
     falhas = len(re.findall(r"^  - (?:tentativas|externa|reaberta)", e_txt, re.M))
     if falhas or parte or n_arq >= 3:
         return "agy Sonnet"
@@ -44,10 +64,19 @@ def agente(e_txt, titulo, parte):
     return "agy Flash High"
 
 
-def titulo_card(eid, titulo, ag):
-    """The agent goes first in the title: Fernando picks it in the New Task form, and the task cannot change its own model."""
+def titulo_card(eid, titulo, ag, revisao=False):
+    """The agent goes first in the title: Fernando picks it in the New Task form, and the task cannot change its own model.
+    The reviewer is of the other family, as revisor() of fila.py: Sonnet for a Gemini card, Flash High for a Sonnet one."""
     curto = titulo if len(titulo) <= 80 else titulo[:77].rstrip() + "..."
-    return "[%s] %s: %s" % (ag.replace("agy ", ""), eid, curto.replace("`", "'"))
+    if revisao:
+        ag = "Flash High" if ag == "agy Sonnet" else "Sonnet"
+    return "[%s] %s%s: %s" % (ag.replace("agy ", ""), "Review " if revisao else "", eid, curto.replace("`", "'"))
+
+
+def chave(linha):
+    """The key of a card line: M<n> for an implementation, R M<n> for a review, None for another card."""
+    m = re.match(r"^- \[[ xX]\] (?:\[[^]]*\] )?(Review )?(M\d+):", linha)
+    return ("R " if m.group(1) else "") + m.group(2) if m else None
 
 
 def colunas(board):
@@ -69,40 +98,60 @@ def colunas(board):
     return cols
 
 
-def ids_do_board(cols, nomes):
-    ids = set()
-    for c in nomes:
-        for card in cols[c]:
-            m = re.match(r"^- \[[ xX]\] (?:\[[^]]*\] )?(M\d+):", card[0])
-            if m:
-                ids.add(m.group(1))
-    return ids
+def titulos(cols):
+    """The title on the board of each card key, in each column. A depends line must name the title as it is."""
+    res = {}
+    for c in COLUNAS:
+        for linhas in cols[c]:
+            k = chave(linhas[0])
+            if k:
+                res[k] = re.sub(r"^- \[[ xX]\] ", "", linhas[0]).strip()
+    return res
 
 
-def card(e, por_id):
-    eid, prio, titulo, parte, junto, cat, ag = e
-    linhas = ["- [ ] " + titulo_card(eid, titulo, ag),
-              "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
-              "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")]
-    if parte > 1:
-        antes = [j for j in junto if j in por_id and por_id[j][3] == parte - 1]
-        if antes:
-            linhas.append("  depends: " + titulo_card(antes[0], por_id[antes[0]][2], por_id[antes[0]][6]))
-    return linhas
+def ultimos_por_arquivo(lista):
+    """For each entry, the higher entries that last changed each of its files (lista is highest first)."""
+    ultimo, res = {}, {}
+    for e in lista:
+        res[e[0]] = [ultimo[f] for f in dict.fromkeys(e[7]) if f in ultimo]
+        for f in e[7]:
+            ultimo[f] = e[0]
+    return res
+
+
+def cards(e, por_id, antes, tit):
+    """The implementation card and the review card of e, as raw lines."""
+    eid, prio, titulo, cat, ag = e[0], e[1], e[2], e[5], e[6]
+    grupo = "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")
+    impl = ["- [ ] " + titulo_card(eid, titulo, ag),
+            "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
+            grupo]
+    for j in dict.fromkeys(espera(e, por_id) + antes):
+        impl.append("  depends: " + tit.get("R " + j, titulo_card(j, por_id[j][2], por_id[j][6], True)))
+    rev = ["- [ ] " + titulo_card(eid, titulo, ag, True),
+           "  Review the change of the entry %s of MELHORIAS.md. First read REVISAO.md in this folder, and follow it." % eid,
+           grupo, "  depends: " + tit.get(eid, titulo_card(eid, titulo, ag))]
+    return impl, rev
 
 
 def monta(texto, board, minimo):
     cols = colunas(board)
-    outros = ids_do_board(cols, COLUNAS[1:])
+    tit = titulos(cols)
+    fora = {chave(c[0]) for n in COLUNAS[1:] for c in cols[n]}
+    marcados = {chave(c[0]): c for c in cols["Backlog"] if re.match(r"^- \[[xX]\]", c[0]) and chave(c[0])}
     lista = entradas(texto, minimo)
     por_id = {e[0]: e for e in lista}
+    antes = ultimos_por_arquivo(lista)
     out = ["# Kanban", "", "Made by kanban.py from MELHORIAS.md, highest priority first. Each card starts a Parallel Code task.", ""]
     for c in COLUNAS:
         out += ["## " + c, ""]
         if c == "Backlog":
             for e in lista:
-                if e[0] not in outros:
-                    out += card(e, por_id) + [""]
+                for k, linhas in zip((e[0], "R " + e[0]), cards(e, por_id, antes[e[0]], tit)):
+                    if k in marcados:
+                        out += [l for l in marcados[k] if l.strip()] + [""]
+                    elif k not in fora:
+                        out += linhas + [""]
         else:
             for linhas in cols[c]:
                 out += [l for l in linhas if l.strip()] + [""]
@@ -132,7 +181,23 @@ def teste():
     assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0) == "agy Sonnet"
     assert agente("  - arquivo: a.sh\n  - externa: 2", "x", 0) == "agy Sonnet"
     assert agente("", "x", 2) == "agy Sonnet"
-    assert "depends: [Sonnet] M14: parte 1" in back, back
+    assert "depends: [Flash High] Review M14: parte 1" in back, back
+    assert "- [ ] [Sonnet] Review M12: instalar o plugin c\n  Review the change of the entry M12" in back, back
+    assert "depends: [Flash] M10: fazer a" in back, "the review of M10 names the In progress card"
+    # files: M21 waits for the review of M20 (a.sh), M22 for M21 (b.py) and for its depende line, M23 for nothing
+    arq = "\n".join([
+        "- **M20**, aberta: um", "  - prioridade: 9", "  - categoria: Script", "  - arquivo: a.sh",
+        "- **M21**, aberta: dois", "  - prioridade: 8", "  - categoria: Script", "  - arquivo: a.sh, b.py",
+        "- **M22**, aberta: tres", "  - prioridade: 7", "  - categoria: Script", "  - arquivo: b.py", "  - depende: M23",
+        "- **M23**, aberta: quatro", "  - prioridade: 6", "  - categoria: Script", "  - arquivo: c.sh"])
+    b2 = monta(arq, "", -1)
+    dep = {}
+    for bloco in b2.split("\n- [ ] ")[1:]:
+        dep[chave("- [ ] " + bloco)] = re.findall(r"depends: .*?((?:Review )?M\d+):", bloco)
+    assert dep == {"M20": [], "R M20": ["M20"], "M21": ["Review M20"], "R M21": ["M21"],
+                   "M22": ["Review M23", "Review M21"], "R M22": ["M22"], "M23": [], "R M23": ["M23"]}, dep
+    marcado = "## Backlog\n\n- [x] [Flash] M20: um\n  feito a mao\n"
+    assert "- [x] [Flash] M20: um\n  feito a mao" in monta(arq, marcado, -1), "a checked Backlog card stays"
     assert "[Flash] M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
     assert "- [x] M99: velha" in b.split("## Done")[1], b
     assert "group: prioridade 9" in back, back

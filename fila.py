@@ -28,7 +28,11 @@ def revisor(modelo):
 def proximo(md, hoje=None):
     hoje = hoje or time.strftime("%Y-%m-%d")
     texto = open(md, encoding="utf-8").read()
-    for e in kanban.entradas(texto, -1):
+    lista = kanban.entradas(texto, -1)
+    por_id = {e[0]: e for e in lista}
+    for e in lista:
+        if kanban.espera(e, por_id):
+            continue   # the part before it or its depende line is still open
         bloco = re.search(r"^- \*\*%s\*\*.*?(?=^- \*\*M|\Z)" % e[0], texto, re.M | re.S).group(0)
         if re.search(r"^  - tentativas: .*kanban-fila %s" % hoje, bloco, re.M):
             continue   # it failed in the queue today: Fernando reads the reason first
@@ -122,6 +126,8 @@ def teste():
     marca(md, "M11", "feita", "commit abc, kanban-fila")
     assert "**M11**" not in open(md).read() and "**M11**, feita (commit abc, kanban-fila)" in open(
         os.path.join(d, "MELHORIAS-FEITAS.md")).read()
+    open(md, "w").write("- **M12**, aberta: c\n  - prioridade: 9\n  - depende: M13\n- **M13**, aberta: d\n  - prioridade: 1\n")
+    assert proximo(md).startswith("M13 "), "M12 waits for its depende line"
     assert revisor("gemini-3.8-flash-low").startswith("claude") and revisor("claude-x").startswith("gemini")
     print("fila.py: teste ok")
 

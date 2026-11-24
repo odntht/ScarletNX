@@ -1,12 +1,15 @@
 # Rules for a task that reviews the work of another task
 
-The prompt names the branch of the task to review (`task/...`). You did not write that change, and you know nothing of
+The prompt names the branch or the entry of the task to review. You did not write that change, and you know nothing of
 it but the diff and the repo. Read the diff as a new reader. This folder is a worktree of the repo `~/snx-lab/logcls`. Work only
 in this folder.
 
 ## Steps
 
-1. Run `git log --oneline main..BRANCH` and `git diff main...BRANCH`, with the branch of the prompt. This is the change to review.
+1. Find the branch. The prompt names it, or it names only the entry (a review card of the board). For an entry, run
+   `git for-each-ref --format='%(refname:short) %(subject)' refs/heads/task/ refs/heads/fila/ | grep -F '[M<number>]'`.
+   With no branch or with 2 branches, stop, and write the question in your last reply.
+   Then run `git log --oneline main..BRANCH` and `git diff main...BRANCH`. This is the change to review.
    To read a changed file whole, use `git show BRANCH:path`.
 2. Find the entry in `MELHORIAS.md` (the `[M<number>]` of the commit subject). Read all its fields.
 3. Read `TAREFA.md`. The change must follow it.
