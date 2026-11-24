@@ -1,7 +1,6 @@
 # Melhorias a decidir
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
-
 - **M1016**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh is read-only): o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -18,7 +17,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Adicionar ao script verificação do código 70 e invocar `xcodebuild build-for-testing` antes; custo moderado, risco de introduzir nova lógica bugada.
   - decisao antes: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar; custo baixo, risco de sobrescrita em atualizações.
   - decisao antes: Criar um wrapper gravável que rode build-for-testing do Driver antes de chamar o play-ios.sh intacto e trate o código 70 com mensagem clara; custo baixo, risco de duplicar lógica.
-  - decisao: Crie um wrapper gravável que execute o build-for-testing do Driver antes de chamar o play-ios.sh intacto.
+  - decisao antes: Crie um wrapper gravável que execute o build-for-testing do Driver antes de chamar o play-ios.sh intacto.
+  - decisao: Modifique o script play-ios.sh para verificar código 70 e invocar build-for-testing automaticamente - custo moderado, risco de introduzir nova lógica bugada.
 - **M1017**, aberta: decidir (falta: ~/snx-lab/iphone/logs-ios.sh is read-only): o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -35,7 +35,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Adicionar ao pipeline um script externo chamado por logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
   - decisao antes: Criar um script externo que execute os comandos xcrun devicectl e chamá-lo a partir de logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
   - decisao antes: Criar um script separado e gravável (pull-gputrace.sh) que copia cada Documents/*.gputrace com xcrun devicectl para a pasta do run e chamá-lo direto do pipeline; custo baixo, risco mínimo.
-  - decisao: Remover a restrição de leitura do logs-ios.sh com chmod u+w e implementar a lógica de cópia diretamente; custo baixo, risco de perda de controle de versão.
+  - decisao antes: Remover a restrição de leitura do logs-ios.sh com chmod u+w e implementar a lógica de cópia diretamente; custo baixo, risco de perda de controle de versão.
+  - decisao: Criar novo script com permissões de escrita e chamar a partir do logs-ios.sh existente; custo baixo, risco mínimo de controle de versão.
 - **M1062**, aberta: decidir (falta: ~/snx-lab/iphone/common.sh is read-only): O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
@@ -53,7 +54,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes: Adicione pré‑verificação de conectividade Wi‑Fi antes de chamar need_phone_wifi, evitando execução quando iPhone inatingível; risco moderado, custo de implementação médio.
   - decisao antes: Adicionar '|| true' após o pipe do grep na linha 95 de common.sh e esperar o iPhone antes do push; risco baixo, custo de tempo pequeno.
   - decisao antes: Implementar no codigo_ios_abi checagem prévia que espera o iPhone (desbloqueado, no Wi-Fi) e aborta com aviso claro antes do push, sem editar o common.sh; risco baixo, custo pequeno.
-  - decisao: Implemente a verificação de conectividade diretamente no push-game-ios.sh, ignorando o common.sh; risco baixo, custo pequeno.
+  - decisao antes: Implemente a verificação de conectividade diretamente no push-game-ios.sh, ignorando o common.sh; risco baixo, custo pequeno.
+  - decisao: Implemente verificação de conectividade diretamente no push-game-ios.sh, ignorando o common.sh; risco baixo, custo pequeno.
 - **M1249**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh, ~/snx-lab/ipho): o play-ios.sh nao confere a validade dos perfis do StikDebug e do ScarletNX antes da run, e um perfil vencido sai como uma falha de launch sem causa
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, item 4 do perf gate, game-A no iPhone com FRAME_LOG=1
@@ -65,7 +67,8 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - prioridade: 3
   - falta: ~/snx-lab/iphone/play-ios.sh, ~/snx-lab/iphone/install-scarletnx.sh is read-only
   - decisao antes: Criar um wrapper gravável que cheque os perfis, reassine os vencidos, chame o play-ios.sh e restaure o .ini num trap EXIT; risco: rodarem o play-ios.sh direto.
-  - decisao: Editar play-ios.sh e install-scarletnx.sh removendo read-only via chmod, implementando a verificação de perfil e o trap EXIT; risco: perda de proteção contra edições acidentais.
+  - decisao antes: Editar play-ios.sh e install-scarletnx.sh removendo read-only via chmod, implementando a verificação de perfil e o trap EXIT; risco: perda de proteção contra edições acidentais.
+  - decisao: Criar wrapper que gerencia perfis sem modificar scripts originais; risco: complexidade adicional na pipeline.
 - **M1251**, aberta: decidir (falta: ~/snx-lab/iphone/push-game-ios.sh is read-only): no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, teste do item 4 do perf gate (frame_log no iPhone), runs 2026-11-20_222628 e 2026-11-20_232007 em ~/snx-lab/iphone/runs/
@@ -77,4 +80,5 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: iOS
   - prioridade: 2
   - falta: ~/snx-lab/iphone/push-game-ios.sh is read-only
-  - decisao: Criar script próprio que remove renderdoc/renderdoc_frames e frame_log do .ini do pack antes de cada push; custo: mais um script pequeno para manter e lembrar de rodar.
+  - decisao antes: Criar script próprio que remove renderdoc/renderdoc_frames e frame_log do .ini do pack antes de cada push; custo: mais um script pequeno para manter e lembrar de rodar.
+  - decisao: Criar script separado que modifica cópia temporária do .ini antes de enviar para iPhone; custo: gerenciar arquivos temporários.
