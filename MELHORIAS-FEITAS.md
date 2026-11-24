@@ -5381,3 +5381,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: porta:ios:vm-faults:2026-11-20
   - categoria: iOS
   - prioridade: 7
+- **M1286**, feita (commit f654cfb, sessao agy Flash): o agy.py grava o stderr e o JSON de cada chamada que nao da SUCCESS num arquivo, para a causa da falha ficar depois da passada
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh
+  - arquivo: .gitignore (antes: agy.py (ask_agy))
+  - evidencia: em 2026-11-24 o agy deu erro 3 vezes no aplica_melhoria (12:57 Sonnet 9 s, 13:05 Gemini 17 s, 13:11 Sonnet 8 s). A linha "# agy/...: rc N, ..." foi so para o stderr do terminal, e nenhum arquivo a guardou. O log do agy (~/.gemini/antigravity-cli/log) mostra so o fim do stream, sem o motivo. A mesma chamada com um prompt curto ("pong"), modo plan e pasta vazia deu SUCCESS em 8 s. A causa continua aberta (talvez o modo plan com um pedido de implementacao, nao provado)
+  - mudanca: quando status != SUCCESS ou o texto esta vazio, ask_agy acrescenta em agy-erros.log uma linha com data, hora, modelo, passo, rc, status, os 300 primeiros caracteres de r.stdout e os 500 ultimos de r.stderr. O arquivo fica fora do git (.gitignore)
+  - teste: um caso com um AGY_BIN falso (SNX_AGY_BIN) que da status ERROR e um stderr: agy-erros.log tem a linha, e uma chamada SUCCESS nao escreve nada
+  - origem: Fernando, 2026-11-24 ("porque pelo script parece mais dar errado do que o Parallel Code e mais lento")
+  - categoria: Script
+  - prioridade: 9
