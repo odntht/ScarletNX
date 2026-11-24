@@ -649,7 +649,7 @@ compara externa-varias "$OUT/externa-varias.txt" "$OUT/externa-varias.esperado" 
 # (o "Mais 3 tentativas" do externa.sh) da o prompt de novo
 casos=$((casos + 1))
 (   el=$OUT/el; rm -rf "$el"; mkdir -p "$el/testes/externa/M901"
-    cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$HERE/oc.py" "$el/"
+    cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$HERE/oc.py" "$HERE/oc_andamento.py" "$el/"
     printf 'echo um\n' > "$el/x.sh"
     printf '%s\n' "# MELHORIAS" "- **M901**, aberta: o x.sh diz dois" "  - arquivo: x.sh" "  - evidencia: teste" \
         "  - externa: 3 (o caso nao tem a forma)" > "$el/MELHORIAS.md"
@@ -939,6 +939,25 @@ if [ -f "$HERE/lib/hora.pl" ]; then
         awk '{ if (seen[$0]++) print "repetida: " $0; u = $0 } END { print "ultima: " u }'; } > "$OUT/hora-and.txt" 2>&1
     printf '%s\n' "ultima: ainda rodando, and.log: fase 3" > "$OUT/hora-and.esperado"
     compara hora-and "$OUT/hora-and.txt" "$OUT/hora-and.esperado" || falhas=$((falhas + 1))
+fi
+# M1272: o ask do oc.py grava a linha do modelo (n de N, limite) num log de andamento e o caminho dele em SNX_ANDAMENTO,
+# e o lib/hora.pl mostra a ultima linha na tela (SNX_HORA_QUIETO=2). Um opencode falso dorme 3 s. Depois da chamada o
+# resultado vai no log e o caminho de antes volta para SNX_ANDAMENTO
+if [ -f "$HERE/lib/hora.pl" ] && [ -f "$HERE/oc_andamento.py" ]; then
+    casos=$((casos + 1))
+    mkdir -p "$OUT/M1272-bin"; printf '#!/bin/sh\nsleep 3\necho resposta\n' > "$OUT/M1272-bin/opencode"; chmod +x "$OUT/M1272-bin/opencode"
+    rm -f "$OUT/M1272-oc-andamento.log" "$OUT/M1272-ch.tsv"; mkdir -p "$OUT/M1272-d"; rm -f "$OUT/M1272-d/oc-andamento.log"
+    echo "$OUT/M1272-d/antes.log" > "$OUT/M1272-d/and"
+    { ( printf 'a\n'; ( cd "$HERE" && PATH="$OUT/M1272-bin:$PATH" SNX_OC_CHAMADAS="$OUT/M1272-ch.tsv" SNX_OC_ESGOTADOS="$OUT/M1272-es.tsv" \
+            SNX_ETAPA=aplica_melhoria SNX_ANDAMENTO="$OUT/M1272-d/and" SNX_OC_ANDAMENTO_PASSO=1 \
+            python3 -c "import oc; oc.ask('oi', ['m/um', 'm/dois'], timeout=600)" ); sleep 2.5 ) |
+        SNX_HORA_QUIETO=2 SNX_ANDAMENTO="$OUT/M1272-d/and" perl "$HERE/lib/hora.pl" | grep 'ainda rodando, oc-andamento.log:' |
+        sed -E 's/^[0-9]{2}:[0-9]{2} //; s/log: [0-9:]{8} /log: HH:MM:SS /' | sort -u
+      echo "ultima do log: $(tail -1 "$OUT/M1272-d/oc-andamento.log" | sed -E 's/^[0-9:]{8} //')"
+      echo "caminho de antes: $(sed "s|$OUT|OUT|" "$OUT/M1272-d/and")"; } > "$OUT/M1272.txt" 2>&1
+    printf '%s\n' "ainda rodando, oc-andamento.log: HH:MM:SS aplica_melhoria: m/um (1 de 2), 0 min de 600 s" \
+        "ultima do log: aplica_melhoria: m/um ok em 3 s" "caminho de antes: OUT/M1272-d/antes.log" > "$OUT/M1272.esperado"
+    compara M1272 "$OUT/M1272.txt" "$OUT/M1272.esperado" || falhas=$((falhas + 1))
 fi
 # feature.py pendente: uma resposta que deixa blocos para depois volta para o modelo (2026-11-05, #836 passo 4)
 if [ -f "$HERE/feature.py" ]; then

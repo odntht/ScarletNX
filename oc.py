@@ -15,6 +15,12 @@
 # opencode models as they are (Fernando, 2026-11-04: the steps and the fallback need them). SNX_FILTRA_JOGO=1 removes
 # them with sem_jogo().
 import contextlib, fcntl, os, re, shutil, signal, subprocess, sys, tempfile, threading, time
+try:
+    import oc_andamento
+except ImportError:   # a copy of oc.py alone (a test, a worktree): no progress log
+    class oc_andamento:
+        inicio = staticmethod(lambda *a: None)
+        fim = staticmethod(lambda *a: None)
 
 FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
@@ -379,6 +385,7 @@ def registra(model, t0, res):
     refused the text)."""
     if res in TENTATIVA:
         _TENTATIVAS[0] += 1
+    oc_andamento.fim(t0, res)
     try:
         with open(CHAMADAS, "a", encoding="utf-8") as f:
             f.write("%s\t%s\t%d\t%s\t%s\n" % (time.strftime("%Y-%m-%d\t%H:%M:%S"), model, time.time() - t0, res,
@@ -520,7 +527,7 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
     prompt = (regra + "\n\n" + prompt).replace("@", "＠").replace("\0", "")
     work = pasta or tempfile.mkdtemp(prefix="snx-oc-")
     agente = "so-leitura" if pasta else os.environ.get("SNX_OC_AGENT", "sem-tools")
-    for model in models:
+    for pos, model in enumerate(models, 1):
         if _pulado(model):
             continue
         t0 = time.time()
@@ -540,6 +547,7 @@ def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
                       file=sys.stderr)
                 registra(model, t0, "cota")
                 continue
+        oc_andamento.inicio(etapa(), model, pos, len(models), timeout)   # M1272: the screen shows the model that waits
         try:
             r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model] +
                      [a for f in arquivos for a in ("-f", os.path.abspath(f))] + [texto_para(model, prompt)], cwd=work,
