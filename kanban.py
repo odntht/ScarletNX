@@ -44,9 +44,10 @@ def agente(e_txt, titulo, parte):
     return "agy Flash High"
 
 
-def titulo_card(eid, titulo):
+def titulo_card(eid, titulo, ag):
+    """The agent goes first in the title: Fernando picks it in the New Task form, and the task cannot change its own model."""
     curto = titulo if len(titulo) <= 80 else titulo[:77].rstrip() + "..."
-    return "%s: %s" % (eid, curto.replace("`", "'"))
+    return "[%s] %s: %s" % (ag.replace("agy ", ""), eid, curto.replace("`", "'"))
 
 
 def colunas(board):
@@ -72,7 +73,7 @@ def ids_do_board(cols, nomes):
     ids = set()
     for c in nomes:
         for card in cols[c]:
-            m = re.match(r"^- \[[ xX]\] (M\d+):", card[0])
+            m = re.match(r"^- \[[ xX]\] (?:\[[^]]*\] )?(M\d+):", card[0])
             if m:
                 ids.add(m.group(1))
     return ids
@@ -80,14 +81,13 @@ def ids_do_board(cols, nomes):
 
 def card(e, por_id):
     eid, prio, titulo, parte, junto, cat, ag = e
-    linhas = ["- [ ] " + titulo_card(eid, titulo),
+    linhas = ["- [ ] " + titulo_card(eid, titulo, ag),
               "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
-              "  Agent: %s. If it fails, use the next one: agy Flash, agy Flash High, agy Sonnet." % ag,
               "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")]
     if parte > 1:
         antes = [j for j in junto if j in por_id and por_id[j][3] == parte - 1]
         if antes:
-            linhas.append("  depends: " + titulo_card(antes[0], por_id[antes[0]][2]))
+            linhas.append("  depends: " + titulo_card(antes[0], por_id[antes[0]][2], por_id[antes[0]][6]))
     return linhas
 
 
@@ -120,20 +120,20 @@ def teste():
         "- **M15**, aberta: so iOS", "  - prioridade: 9", "  - categoria: iOS",
         "- **M16**, aberta: baixa", "  - prioridade: 6", "  - categoria: Script",
         "- **M17**, feita: pronta", "  - prioridade: 9", "  - categoria: Script"])
-    board = "## In progress\n\n- [ ] M10: fazer a\n  Implement M10.\n\n## Done\n\n- [x] M99: velha\n"
+    board = "## In progress\n\n- [ ] [Flash] M10: fazer a\n  Implement M10.\n\n## Done\n\n- [x] M99: velha\n"
     b = monta(texto, board, 7)
     back = b.split("## Backlog")[1].split("## In progress")[0]
-    assert re.findall(r"^- \[ \] (M\d+)", back, re.M) == ["M12", "M13", "M14", "M15"], back
+    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", back, re.M) == ["M12", "M13", "M14", "M15"], back
     todos = monta(texto + "\n- **M18**, aberta: sem prio\n  - categoria: Script", "", -1).split("## In progress")[0]
-    assert re.findall(r"^- \[ \] (M\d+)", todos, re.M) == ["M12", "M13", "M14", "M15", "M10", "M16", "M18"], todos
+    assert re.findall(r"^- \[ \] \[[^]]*\] (M\d+)", todos, re.M) == ["M12", "M13", "M14", "M15", "M10", "M16", "M18"], todos
     assert "group: sem prioridade" in todos and "Category: iOS" in todos, todos
     assert agente("  - arquivo: a.sh", "x", 0) == "agy Flash"
     assert agente("  - arquivo: a.sh\n  - teste: um caso", "x", 0) == "agy Flash High"
     assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0) == "agy Sonnet"
     assert agente("  - arquivo: a.sh\n  - externa: 2", "x", 0) == "agy Sonnet"
     assert agente("", "x", 2) == "agy Sonnet"
-    assert "depends: M14: parte 1" in back, back
-    assert "M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
+    assert "depends: [Sonnet] M14: parte 1" in back, back
+    assert "[Flash] M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
     assert "- [x] M99: velha" in b.split("## Done")[1], b
     assert "group: prioridade 9" in back, back
     print("kanban.py: teste ok")
