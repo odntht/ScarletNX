@@ -23,9 +23,8 @@ AGY
     chmod +x "$F/agy"
     novo() {   # novo NAME: a draft repo with the queue files and one entry, M10 (1 file, so a Flash card)
         R=$F/$1; mkdir -p "$R/lib" "$R/testes-pipeline" "$R/rodadas"   # rodadas: faz_worktree links it (2026-11-24)
-        for f in kanban-fila.sh fila.py kanban.py oc.py agy.py arquiva_melhorias.py teste_main.py TAREFA.md REVISAO.md; do
-            cp "$HERE/$f" "$R/"
-        done
+        # each .py of the repo: a card that adds a module to oc.py must not have to edit this case (M1272, 2026-11-24)
+        cp "$HERE"/*.py "$HERE/kanban-fila.sh" "$HERE/TAREFA.md" "$HERE/REVISAO.md" "$R/"
         cp "$HERE/lib/worktree.sh" "$R/lib/"
         printf '#!/bin/sh\nexit 0\n' > "$R/testa-pipeline.sh"; chmod +x "$R/testa-pipeline.sh"
         printf '# x\n\n- **M10**, aberta: fazer x\n  - arquivo: x.txt\n  - prioridade: 8\n  - categoria: Script\n' > "$R/MELHORIAS.md"
