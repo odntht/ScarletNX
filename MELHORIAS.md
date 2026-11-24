@@ -30,6 +30,7 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 8
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-24 sobras sem commit)
 - **M1245**, aberta: status.sh responde "teve progresso?" durante a passada, sem o Claude ler os logs
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, passadas de 2026-11-19 e 2026-11-20
