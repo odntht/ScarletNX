@@ -30,6 +30,7 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 8
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-24 revisao (claude-sonnet-5-5-medium): Not in .git; try the worktree. PROBLEM **Finding 1: the clang-format step never checks any file (lens 1, readiness)** - **Where:** `valida_item.sh`, `roda_clang_format`, line 184 of the new file: `sed -nE 's/^\+\+\+ [b/]*/\1/p'`. - **Cause:** the pa)
 - **M1245**, aberta: status.sh responde "teve progresso?" durante a passada, sem o Claude ler os logs
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, passadas de 2026-11-19 e 2026-11-20
