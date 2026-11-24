@@ -1,6 +1,6 @@
 #!/bin/bash
-# kanban-fila.sh [--cards N]: the queue of the board cards (plan kanban-fila, revision 2, Fernando, 2026-11-23). For each
-# of N cards (default 1, at most 10), one at a time: the agent of the card implements the entry in a worktree by
+# kanban-fila.sh [--cards N | --cards todos]: the queue of the board cards (plan kanban-fila, revision 2, Fernando,
+# 2026-11-23). For each of N cards (default 1), or each card of the Backlog (todos: a whole night), one at a time: the agent of the card implements the entry in a worktree by
 # TAREFA.md and commits, a reviewer of the other model family reviews the branch by REVISAO.md, and with an OK and a
 # green testa-pipeline.sh the branch goes to main by a fast-forward and the entry is feita. A failure is a tentativas
 # line on the entry (the next kanban.py makes it a Sonnet card, and 2 tries send it to decidir). A quota end or the
@@ -18,9 +18,10 @@ cards=1
 case "${1:-}" in
     --cards) cards=${2:-1} ;;
     "") ;;
-    *) echo "uso: kanban-fila.sh [--cards N]"; exit 2 ;;
+    *) echo "uso: kanban-fila.sh [--cards N | --cards todos]"; exit 2 ;;
 esac
-[[ "$cards" =~ ^([1-9]|10)$ ]] || { echo "kanban-fila: --cards vai de 1 a 10"; exit 2; }
+[ "$cards" = todos ] && cards=100000   # the Backlog, the cap of agy, a quota end or 3 failures in a row end it first
+[[ "$cards" =~ ^[1-9][0-9]*$ ]] || { echo "kanban-fila: --cards N (1 ou mais) ou --cards todos"; exit 2; }
 . "$HERE/lib/worktree.sh"
 export SNX_OC_CHAMADAS=${SNX_OC_CHAMADAS:-$HERE/oc-chamadas.tsv} SNX_OC_ESGOTADOS=${SNX_OC_ESGOTADOS:-$HERE/cota-esgotada.tsv}
 g() { git -C "$HERE" "$@"; }
@@ -139,7 +140,9 @@ um_card() {   # um_card: 0 merged, 1 failed, 3 stop the queue
 
 seguidas=0 feitas=0
 caffeinate -i -w $$ 2>/dev/null &   # the Mac does not sleep while the queue runs
-for i in $(seq 1 "$cards"); do
+i=0
+while [ "$i" -lt "$cards" ]; do
+    i=$((i + 1))
     um_card; rc=$?
     [ -d "$WT" ] && g worktree remove --force "$WT" 2>/dev/null   # a failed card keeps only its branch
     [ "$rc" = 3 ] && break

@@ -279,7 +279,7 @@ plataforma() {
             # A IA externa tem as mesmas escolhas das categorias: a categoria, e depois 5, todas ou os numeros
             # Fernando, 2026-11-23: a fila do board (plano kanban-fila). O agy do card implementa, outra familia revisa
             if [ -z "$externa" ] && [ "$ESCOLHA" = $(( ${#cats[@]} + 4 )) ]; then
-                pergunta "Quantos cards? (1 a 10, uns 20 a 50 min cada; o primeiro espera o teste do main, uns 4 min)" 1 || continue
+                pergunta "Quantos cards? (um numero, ou todos para a noite toda; uns 20 a 50 min cada, e o teste do main antes, uns 4 min)" 1 || continue
                 bash "$HERE/kanban-fila.sh" --cards "$REPLY"
                 pausa; continue 2
             fi
