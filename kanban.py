@@ -10,8 +10,28 @@
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ESGOTADOS = os.environ.get("SNX_OC_ESGOTADOS") or os.path.join(HERE, "cota-esgotada.tsv")
 COLUNAS = ["Backlog", "In progress", "Review", "Done"]
 
+
+def sonnet_esgotado(caminho=None):
+    """True when agy Sonnet is marked in cota-esgotada.tsv."""
+    import time
+    p = caminho or ESGOTADOS
+    if not os.path.exists(p):
+        return False
+    agora, hoje = time.time(), time.strftime("%Y-%m-%d")
+    try:
+        for line in open(p, encoding="utf-8", errors="ignore"):
+            c = line.rstrip("\n").split("\t")
+            if len(c) >= 2 and any(k in c[1] for k in ("claude-sonnet", "agy/claude")):
+                if len(c) > 3 and agora < float(c[3]):
+                    return True
+                if c[0] == hoje:
+                    return True
+    except OSError:
+        pass
+    return False
 
 def entradas(texto, minimo):
     """The open entries with priority >= minimo (no priority = -1), as (id, prioridade, titulo, parte, ids, categoria,
@@ -30,7 +50,7 @@ def entradas(texto, minimo):
         parte = re.search(r"^  - parte: (\d+) de \d+, junto com (.*)$", e, re.M)
         res.append((m.group(1), prio, titulo, int(parte.group(1)) if parte else 0,
                     re.findall(r"M\d+", parte.group(2)) if parte else [], cat.group(1) if cat else "sem categoria",
-                    agente(e, titulo, parte), arquivos(e), depende(e)))
+                    agente(e, titulo, parte, sonnet_esgotado()), arquivos(e), depende(e)))
     return sorted(res, key=lambda r: (-r[1], int(r[0][1:])))
 
 
@@ -50,14 +70,14 @@ def espera(e, por_id):
     return [j for j in dict.fromkeys(antes + e[8]) if j in por_id and j != e[0]]
 
 
-def agente(e_txt, titulo, parte):
+def agente(e_txt, titulo, parte, sem_sonnet=False):
     """The cheapest agent that fits (Fernando, 2026-11-23: Sonnet level at most, the cheap ones first). agy Sonnet for an
     entry that failed before, a split entry or 3 files or more. agy Flash for a doc entry, or 1 file with no test.
-    agy Flash High for the rest."""
+    agy Flash High for the rest. When Sonnet is out of quota, Flash High takes its place."""
     n_arq = len(arquivos(e_txt))
     falhas = len(re.findall(r"^  - (?:tentativas|externa|reaberta)", e_txt, re.M))
     if falhas or parte or n_arq >= 3:
-        return "agy Sonnet"
+        return "agy Flash High" if sem_sonnet else "agy Sonnet"
     if titulo.lower().startswith("a documentacao") or (n_arq <= 1 and "  - teste:" not in e_txt):
         return "agy Flash"
     return "agy Flash High"
@@ -199,6 +219,13 @@ def teste():
     assert "[Flash] M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
     assert "- [x] M99: velha" in b.split("## Done")[1], b
     assert "group: prioridade 9" in back, back
+        # M1294: test with agy/claude-sonnet in cota-esgotada.tsv
+    import tempfile
+    with tempfile.NamedTemporaryFile("w+", encoding="utf-8") as tf:
+        tf.write("2026-11-24\tagy/claude-sonnet\t1795556000\n")
+        tf.flush()
+        assert sonnet_esgotado(tf.name)
+        assert agente("  - arquivo: a.sh, b.py, c.sh", "x", 0, sem_sonnet=True) == "agy Flash High"
     print("kanban.py: teste ok")
 
 
