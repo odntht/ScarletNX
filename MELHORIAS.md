@@ -146,7 +146,7 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py:527 and plan.py:738-743. The check runs on every run that has a memoria.txt, not only on a death by memory. So a correct plan for a crash gets a false problem. T)
   - prioridade: 4
   - auditoria: 2026-11-10, plan.py nao tem campo de MiB por passo (grep MiB so acha um comentario na linha 631); a tentativa anterior falhou por checar toda run com memoria.txt, entao a condicao de categoria de memoria e necessaria.
-- **M214**, aberta: Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
+- **M214**, feita (3cac0c2, etapas/auto.sh:338-340, conferido na sessao Claude Code de 2026-11-24): Quando não sobra aviso para tentar no iOS, abrir o fps do iOS como objetivo do jogo, para os 27 patches aceitos servirem de base a um trabalho novo em vez de a rodada terminar sem objetivo.
   - data: 2026-11-05
   - rodada: 2026-11-05_084049 (ios)
   - arquivo: lib/jogar.sh, etapas/auto.sh (antes: lib/jogar.sh, etapas/auto.sh)
@@ -2046,9 +2046,10 @@ sai na proxima vez que ele marca uma.
 - **M940**, aberta: Após cada tentativa de copiar autorun.txt para o iPhone, validar sua presença no dispositivo (por checksum ou lista de arquivos) e abortar imediatamente se a verificação falhar, em vez de prosseguir para a etapa 1.
   - data: 2026-11-13
   - rodada: 2026-11-13_022234 (?)
-  - arquivo: etapas/auto.sh
+  - arquivo: lib/jogar.sh (a copia do autorun.txt, linhas 1037-1052)
   - evidencia: rodadas-ios/2026-11-13_022234/relatorio.md:3
-  - mudanca: Adicionar ao script etapas/auto.sh um loop que, após cada tentativa de transferir autorun.txt via devicectl, execute um comando remoto (por exemplo, `devicectl ls` ou `md5sum`) para confirmar que o arquivo foi realmente copiado; se a verificação falhar, registrar a falha e encerrar a rodada com uma mensagem clara indicando falha na transferência, e aplicar back‑off exponencial entre as tentativas.
+  - mudanca: as 5 tentativas com espera dobrada ja existem (e72802f, M932). Falta so a conferencia: depois de cada copia, ler o autorun.txt do iPhone (devicectl device copy from, para um arquivo temporario) e comparar com o do host (cmp). Se for diferente, conta como falha da tentativa. Depois da ultima, .parou com "autorun.txt diferente no iPhone"
+  - juntou: M947, M949 (2026-11-24)
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:após cada tentativa de copiar autorun.txt para o iphone, validar sua p
   - categoria: iOS
@@ -2103,7 +2104,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio 
   - categoria: Script
   - prioridade: 6
-- **M947**, aberta: Adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentativas com back‑off antes de abortar a rodada quando o iPhone não responde.
+- **M947**, descartada (2026-11-24, sessao Claude Code: a mesma mudanca da M940, que fica com o que falta): Adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentativas com back‑off antes de abortar a rodada quando o iPhone não responde.
   - data: 2026-11-13
   - rodada: 2026-11-13_023248 (?)
   - arquivo: testar-iphone.sh
@@ -2113,7 +2114,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar verificação da cópia bem‑sucedida de autorun.txt e re‑tentat
   - categoria: iOS
   - prioridade: 3
-- **M949**, aberta: Após copiar autorun.txt para o iPhone, verificar sua integridade com checksum e, se houver divergência, refazer a cópia até N tentativas antes de abortar.
+- **M949**, descartada (2026-11-24, sessao Claude Code: a mesma mudanca da M940, que fica com o que falta): Após copiar autorun.txt para o iPhone, verificar sua integridade com checksum e, se houver divergência, refazer a cópia até N tentativas antes de abortar.
   - data: 2026-11-13
   - rodada: 2026-11-13_024828 (?)
   - arquivo: etapas/auto.sh
@@ -3969,7 +3970,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - decisao: Teste o app normal da main no iPhone em pé e deitado, compare logs e só abra issue/PR se o problema persistir no bundle sem JIT.
-- **M1230**, aberta: Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
+- **M1230**, decidir (lib/config.sh:15,34,45,82 ja separa RODADAS por alvo, e a sessao de 2026-11-24 nao achou o caminho errado. Descartar?): Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
   - data: 2026-11-19
   - rodada: 2026-11-19_175022 (?)
   - arquivo: base_main.sh
@@ -4343,3 +4344,17 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 5
+- **M547**, aberta: instalar o plugin opencode-skillful no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
+  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-skillful
+  - categoria: Script
+  - decisao antes: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
+  - prioridade: 7
+  - decisoes: 2
+  - falha: pede uma decisao: instalar o plugin no ~/.config/opencode?
+  - decisao: Use tools disasm.py e symbols.py diretamente, sem plugin novo: custo zero, risco funcional limitado.
