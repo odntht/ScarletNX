@@ -49,7 +49,7 @@ done
 tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or sistema (it can be the same for each entry)
     case $1 in
     *" feita pelo pipeline"*) echo ok ;;
-    *testa-pipeline* | *"o commit falhou"*) echo sistema ;;
+    *testa-pipeline* | *"o commit falhou"* | *"o Claude esta sem cota"*) echo sistema ;;
     *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"* | *"sem patch, o juiz so muda pelo Claude"*) echo entrada ;;
     *"sem patch, "*) echo sistema ;;
     *) echo entrada ;;
@@ -119,6 +119,8 @@ while :; do
     *"tem mudancas sem commit, fica para depois"*)
         [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, os arquivos tem mudancas de outra sessao"; }
         continue ;;
+    *"o Claude esta sem cota"*)
+        [ "${extra[0]:-}" != --id ] && pulas="$pulas$id," ;;
     *"fica para outra passada"*)   # worker mode: another worker holds a file of the entry. No try counted
         [ "${extra[0]:-}" != --id ] && { n=$((n - 1)); pulas="$pulas$id,"; diga "pulada: $id, fica para outra passada"; }
         continue ;;
