@@ -4253,3 +4253,4 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code, Fernando escolheu aceitar a M1265 parcial e abrir esta entrada
   - categoria: Script
   - prioridade: 8
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-24 revisao: sem resposta)
