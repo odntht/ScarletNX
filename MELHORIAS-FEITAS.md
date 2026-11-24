@@ -5423,3 +5423,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-24 (opcao a)
   - categoria: Script
   - prioridade: 8
+- **M1289**, feita (commit 0ac12e4, sessao agy Flash): o kanban.py nao faz card de implementacao para uma entrada que pede instalacao
+  - data: 2026-11-24
+  - rodada: card [Flash High] M547 e sua revisao [Sonnet] (KANBAN.md)
+  - arquivo: kanban.py
+  - evidencia: a M547 pede instalar o plugin opencode-skillful. O TAREFA.md (linha 22) manda nao instalar e escrever a pergunta. O Flash High ignorou a regra e commitou um template opencode/skillful.json que nada le. A revisao do Sonnet pegou o erro (PROBLEM), mas as duas chamadas foram gastas. A M549 e a entrada do dcp tem o mesmo formato.
+  - mudanca: no kanban.py, uma entrada cujo titulo ou decisao comeca com "instalar", ou cujo campo arquivo cita um caminho fora do repo (~/.config), vai para MELHORIAS-DECIDIR.md com "decidir: instalar X?" em vez de virar 2 cards. Checagem deterministica, sem depender do modelo ler o TAREFA.md. A entrada leva uma linha falta: (o OK do Fernando para instalar X), porque o decidir.py auto decide toda entrada do DECIDIR sem falta: (a M547 voltou com "sem plugin novo" sem ele escolher).
+  - teste: no teste do kanban.py (a linha 166 ja usa "instalar o plugin c"), a entrada M12 nao gera card e aparece na lista de decidir.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 8
