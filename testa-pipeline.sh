@@ -1868,6 +1868,7 @@ compara fora-integra "$OUT/fora-integra.txt" "$OUT/fora-integra.esperado" || fal
 casos=$((casos + 1))
 pp=$OUT/pp; rm -rf "$pp"; mkdir -p "$pp/main/testes-pipeline/gpu-oom" "$pp/main/testes-pipeline/morte-silenciosa"
 cp "$HERE/melhorias-paralelo.sh" "$pp/main/"
+mkdir -p "$pp/main/lib"; cp "$HERE/lib/worktree.sh" "$pp/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 for c in gpu-oom morte-silenciosa; do echo e > "$pp/main/testes-pipeline/$c/esperado.txt"; echo "log $c" > "$pp/main/testes-pipeline/$c/jogo.log"; done
 for c in rodadas rodadas-ios rodadas-sim rodadas-switch2; do mkdir -p "$pp/main/$c"; done
 printf '*.log\nrodadas*/\n' > "$pp/main/.gitignore"
@@ -2082,6 +2083,7 @@ compara noite-alvos "$OUT/noite-alvos.txt" "$OUT/noite-alvos.esperado" || falhas
 casos=$((casos + 1))
 mp=$OUT/mp; rm -rf "$mp"; mkdir -p "$mp/main" "$mp/home/snx-lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$mp/main/"
+mkdir -p "$mp/main/lib"; cp "$HERE/lib/worktree.sh" "$mp/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 printf '#!/bin/bash\nexit 0\n' > "$mp/main/testa-pipeline.sh"; chmod +x "$mp/main/testa-pipeline.sh"   # o teste do main passa
 printf 'testes/\n' > "$mp/main/.gitignore"
 printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/common.sh"
@@ -2104,6 +2106,7 @@ compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || fal
 casos=$((casos + 1))
 tm=$OUT/tm; rm -rf "$tm"; mkdir -p "$tm/main" "$tm/home/snx-lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$HERE/teste_main.py" "$HERE/melhorias.py" "$HERE/arquiva_melhorias.py" "$HERE/categoria.py" "$tm/main/"
+mkdir -p "$tm/main/lib"; cp "$HERE/lib/worktree.sh" "$tm/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 printf '#!/bin/bash\necho rodou >> "$(dirname "$0")/testes/marca"; [ -f "$(dirname "$0")/passa" ] && exit 0\necho "FALHOU x:"; exit 1\n' > "$tm/main/testa-pipeline.sh"
 chmod +x "$tm/main/testa-pipeline.sh"; printf 'testes/\npassa\n__pycache__/\n*.lock\n' > "$tm/main/.gitignore"
 printf '# Melhorias\n' > "$tm/main/MELHORIAS.md"

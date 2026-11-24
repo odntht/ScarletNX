@@ -35,23 +35,8 @@ for a in "$@"; do
     *) echo "uso: melhorias-paralelo.sh [1-5] [--cada=K] [--todas | --script | --categoria=X] [--prazo=M] [--so-prepara]"; exit 2 ;;
     esac
 done
-prepara() {   # prepara wN: a worktree no HEAD do main, as copias dos logs e os links das rodadas
-    local w=$WT/$1 c
-    git -C "$HERE" worktree prune
-    if [ ! -d "$w" ]; then
-        mkdir -p "$WT"
-        git -C "$HERE" worktree add -q -B "melhorias/$1" "$w" HEAD || return 1
-    fi
-    git -C "$w" reset -q --hard "$(git -C "$HERE" rev-parse HEAD)" || return 1
-    for c in "$HERE"/testes-pipeline/*/jogo.log; do   # so nos casos que o git tem (o esperado.txt)
-        c=${c#"$HERE"/}
-        [ -f "$HERE/$c" ] && [ -d "$w/${c%/*}" ] && cp "$HERE/$c" "$w/$c"
-    done
-    for c in rodadas rodadas-ios rodadas-sim rodadas-switch2; do
-        [ -d "$HERE/$c" ] && [ ! -e "$w/$c" ] && [ ! -L "$w/$c" ] && ln -s "$HERE/$c" "$w/$c"
-    done
-    return 0
-}
+. "$HERE/lib/worktree.sh"
+prepara() { faz_worktree "$WT/$1" "melhorias/$1"; }   # prepara wN: lib/worktree.sh
 # uma run por vez: o prepara faz o reset --hard de cada wN, e uma segunda run apagava o trabalho dos workers da primeira.
 # O macOS nao tem o flock(1): o python3 trava o fd 9 do shell, e a trava fica com esse fd (e com o de cada worker)
 mkdir -p "$HERE/testes"
@@ -60,24 +45,7 @@ python3 -I -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)' 2> /
     { echo "melhorias-paralelo: outra run ja roda (testes/.melhorias-paralelo.lock), esta sai sem fazer nada"; exit 0; }
 for i in $(seq 1 "$n"); do prepara "w$i" || { echo "melhorias-paralelo: a worktree w$i falhou"; exit 1; }; done
 [ -n "$so_prepara" ] && exit 0
-# plano autonomia, passo 1 (2026-11-20): o teste do main limpo antes dos workers. Na noite de 11-20 o caso modos falhava
-# no main, e cada patch das 8 h falhou no teste sem aviso. testes/.teste-main-ok guarda o HEAD do ultimo teste que
-# passou (aqui, ou no no_main do aplica_melhoria.py), e o mesmo HEAD nao roda o teste de novo
-confere_main() {
-    local ok=$HERE/testes/.teste-main-ok head out rc casos id
-    head=$(git -C "$HERE" rev-parse HEAD)
-    [ "$(cat "$ok" 2>/dev/null)" = "$head" ] && return 0
-    echo "melhorias-paralelo: o teste do main ($(git -C "$HERE" rev-parse --short HEAD)), uns 4 min..."
-    out=$("$HERE/testa-pipeline.sh" 2>&1); rc=$?
-    [ "$rc" = 0 ] && { printf '%s\n' "$head" > "$ok"; return 0; }
-    casos=$(sed -n 's/^FALHOU \([^: ]*\).*/\1/p' <<< "$out" | sort -u | tr '\n' ' ')
-    if [ -z "$casos" ]; then   # exit 2: no scanner, or a function that the script reads is missing
-        echo "PAROU: o testa-pipeline.sh nao roda no main: $(tail -1 <<< "$out")"; return 1
-    fi
-    id=$(python3 -I "$HERE/teste_main.py" "$HERE/MELHORIAS.md" $casos 2>/dev/null)
-    echo "PAROU: o teste falha no main (${casos% }). Corrija antes da passada.${id:+ A entrada: $id.}"
-    return 1
-}
+# confere_main: lib/worktree.sh (plano autonomia, passo 1)
 confere_main || exit 1
 . "$HOME/snx-lab/iphone/common.sh"
 prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MELHORIA_ATE" ]; }
