@@ -324,9 +324,13 @@ def nenhum_com_cota(esgotados=None):
     s = _esgotados() if esgotados is None else esgotados
     if not SEM_CLAUDE:
         return ""
-    falta = sorted(p for p in REMOTOS - {"claude"} if p not in s)
+    falta = sorted(p for p in REMOTOS - {"claude", "agy"} if p not in s)
     if falta:
         return ""
+    if "agy" in REMOTOS and "agy" not in s:   # agy is out too when it is off (SNX_AGY=0) or at its cap of the day
+        import agy
+        if not agy.disponivel(sys.modules[__name__]):
+            return ""
     return "nenhum modelo com cota (os %d provedores online estao pulados), tentar amanha ou ligar SNX_CLAUDE=1" % (
         len(REMOTOS) - 1)
 
