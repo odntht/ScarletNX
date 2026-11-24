@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-# kanban.py [--min N] [--teste]: writes KANBAN.md, the board of Parallel Code, from the open Script entries of
-# MELHORIAS.md with a priority of N or more (default 7), highest first (Fernando, 2026-11-23). Each card names one
-# entry, and TAREFA.md gives the rules of the task. The cards in "In progress", "Review" and "Done" stay as they are.
-# Backlog gets the entries that are in no other column. An entry that asks to install something is left out: only
-# Fernando installs programs. A "parte: K de N, junto com ..." entry depends on the card of the part before it.
+# kanban.py [--min N] [--teste]: writes KANBAN.md, the board of Parallel Code, from each open entry of MELHORIAS.md
+# (each category) with a priority of N or more (default: all), highest first (Fernando, 2026-11-23). An entry with no
+# priority goes last. Each card names one entry, and TAREFA.md gives the rules of the task (a task that needs an install
+# or a device asks Fernando). The cards in "In progress", "Review" and "Done" stay as they are. Backlog gets the entries
+# that are in no other column. A "parte: K de N, junto com ..." entry depends on the card of the part before it.
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLUNAS = ["Backlog", "In progress", "Review", "Done"]
-INSTALA = re.compile(r"^instal", re.I)
 
 
 def entradas(texto, minimo):
-    """The open Script entries with priority >= minimo, as (id, prioridade, titulo, parte, ids da mesma mudanca)."""
+    """The open entries with priority >= minimo (no priority = -1), as (id, prioridade, titulo, parte, ids, categoria)."""
     res = []
     for e in re.split(r"\n(?=- \*\*M\d+\*\*)", texto):
         m = re.match(r"- \*\*(M\d+)\*\*, aberta: (.*)", e)
-        if not m or not re.search(r"^  - categoria: Script\s*$", e, re.M):
+        if not m:
             continue
+        cat = re.search(r"^  - categoria: (.+?)\s*$", e, re.M)
         p = re.search(r"^  - prioridade: (\d+)", e, re.M)
+        prio = int(p.group(1)) if p else -1
         titulo = m.group(2).strip()
-        if not p or int(p.group(1)) < minimo or titulo.lower().startswith("decidir") or INSTALA.match(titulo):
+        if prio < minimo or titulo.lower().startswith("decidir"):
             continue
         parte = re.search(r"^  - parte: (\d+) de \d+, junto com (.*)$", e, re.M)
-        res.append((m.group(1), int(p.group(1)), titulo, int(parte.group(1)) if parte else 0,
-                    re.findall(r"M\d+", parte.group(2)) if parte else []))
+        res.append((m.group(1), prio, titulo, int(parte.group(1)) if parte else 0,
+                    re.findall(r"M\d+", parte.group(2)) if parte else [], cat.group(1) if cat else "sem categoria"))
     return sorted(res, key=lambda r: (-r[1], int(r[0][1:])))
 
 
@@ -63,10 +64,10 @@ def ids_do_board(cols, nomes):
 
 
 def card(e, por_id):
-    eid, prio, titulo, parte, junto = e
+    eid, prio, titulo, parte, junto, cat = e
     linhas = ["- [ ] " + titulo_card(eid, titulo),
-              "  Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % eid,
-              "  group: prioridade %d" % prio]
+              "  Category: %s. Implement the entry %s of MELHORIAS.md. First read TAREFA.md in this folder, and follow it." % (cat, eid),
+              "  group: " + ("prioridade %d" % prio if prio >= 0 else "sem prioridade")]
     if parte > 1:
         antes = [j for j in junto if j in por_id and por_id[j][3] == parte - 1]
         if antes:
@@ -79,7 +80,7 @@ def monta(texto, board, minimo):
     outros = ids_do_board(cols, COLUNAS[1:])
     lista = entradas(texto, minimo)
     por_id = {e[0]: e for e in lista}
-    out = ["# Kanban", "", "Made by kanban.py from MELHORIAS.md. Each card starts a Parallel Code task.", ""]
+    out = ["# Kanban", "", "Made by kanban.py from MELHORIAS.md, highest priority first. Each card starts a Parallel Code task.", ""]
     for c in COLUNAS:
         out += ["## " + c, ""]
         if c == "Backlog":
@@ -106,7 +107,10 @@ def teste():
     board = "## In progress\n\n- [ ] M10: fazer a\n  Implement M10.\n\n## Done\n\n- [x] M99: velha\n"
     b = monta(texto, board, 7)
     back = b.split("## Backlog")[1].split("## In progress")[0]
-    assert re.findall(r"^- \[ \] (M\d+)", back, re.M) == ["M13", "M14"], back
+    assert re.findall(r"^- \[ \] (M\d+)", back, re.M) == ["M12", "M13", "M14", "M15"], back
+    todos = monta(texto + "\n- **M18**, aberta: sem prio\n  - categoria: Script", "", -1).split("## In progress")[0]
+    assert re.findall(r"^- \[ \] (M\d+)", todos, re.M) == ["M12", "M13", "M14", "M15", "M10", "M16", "M18"], todos
+    assert "group: sem prioridade" in todos and "Category: iOS" in todos, todos
     assert "depends: M14: parte 1" in back, back
     assert "M10: fazer a" in b.split("## In progress")[1].split("## Review")[0], b
     assert "- [x] M99: velha" in b.split("## Done")[1], b
@@ -117,7 +121,7 @@ def teste():
 def main(argv):
     if "--teste" in argv:
         return teste()
-    minimo = int(argv[argv.index("--min") + 1]) if "--min" in argv else 7
+    minimo = int(argv[argv.index("--min") + 1]) if "--min" in argv else -1
     alvo = os.path.join(HERE, "KANBAN.md")
     with open(os.path.join(HERE, "MELHORIAS.md"), encoding="utf-8") as f:
         texto = f.read()
