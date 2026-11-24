@@ -11,6 +11,26 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
+- **M1284**, aberta: uma entrada que precisa mudar um arquivo somente leitura para de voltar ao decidir em ciclo: ela vai ao decidir uma vez, com a pergunta "liberar a escrita em ARQUIVO?"
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh (kanban-fila)
+  - arquivo: decidir.py, aplica_melhoria.py (para_decidir, mark)
+  - evidencia: M1016 e M1017 tem 7 linhas "decisao antes:", e M1062 tem 6. As 3 tem "falta: ... is read-only" (play-ios.sh, logs-ios.sh, common.sh em ~/snx-lab/iphone). Cada abordagem falha porque o pipeline nao pode mudar o arquivo, e a entrada volta ao decidir. O decidir.py auto escolhe outra abordagem a cada vez que o menu abre
+  - mudanca: (1) para_decidir: com um campo falta: de arquivo somente leitura, a entrada vai ao decidir com o titulo "decidir (liberar a escrita em ARQUIVO)", e o decidir.py auto pula essa entrada. (2) decidir.py opcoes da so 2 opcoes a essa entrada: "liberar a escrita (Fernando faz o chmod)" e "descartar". (3) A entrada nao volta ao MELHORIAS.md enquanto o arquivo continua somente leitura
+  - teste: um caso com uma entrada com falta: de um arquivo somente leitura: o decidir.py auto nao a decide, e as opcoes sao as 2
+  - origem: Fernando, 2026-11-24 ("tenho a sensacao de ja ter decidido alguns desses antes")
+  - categoria: Script
+  - prioridade: 7
+- **M1285**, aberta: a linha de decisao diz quem decidiu: "decisao (Fernando):" quando ele escolhe no menu, "decisao (auto):" quando o decidir.py auto escolhe
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh (kanban-fila)
+  - arquivo: decidir.py (escolhe, sugeridas, auto)
+  - evidencia: desde 2026-11-13 o menu roda o decidir.py auto a cada abertura da opcao 6, e escolhe a abordagem recomendada sem perguntar. A linha "decisao:" e igual nos 2 casos, e Fernando nao sabe quais decisoes foram dele
+  - mudanca: escolhe (a escolha do menu) grava "  - decisao (Fernando): ...". sugeridas e auto gravam "  - decisao (auto): ...". O "decisao antes:" guarda o mesmo quem. Os leitores de "decisao:" (aplica_melhoria.py, para_decidir, decidir.py) aceitam as 3 formas
+  - teste: um caso com escolhe e um com auto, e a linha de cada um
+  - origem: Fernando, 2026-11-24
+  - categoria: Script
+  - prioridade: 7
 - **M1250**, aberta: rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
