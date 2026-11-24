@@ -3333,7 +3333,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/caches.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:caches:7c3186dd1
@@ -3343,7 +3343,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/hle-results.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:hle-results:7c3186dd1
@@ -3363,7 +3363,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/nvdrv.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/services/nvdrv.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvdrv:7c3186dd1
@@ -3373,7 +3373,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/nvn.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: tools/hookgen/hookgen.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvn:7c3186dd1
@@ -3383,7 +3383,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/regs-at-crash.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/crash.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:regs-at-crash:7c3186dd1
@@ -3393,7 +3393,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/thermal.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:thermal:7c3186dd1
@@ -3403,7 +3403,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/trim.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:trim:7c3186dd1
@@ -3781,7 +3781,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/cores.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/cores.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:cores:fbd0cc457
@@ -3791,7 +3791,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/host-threads.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/host-threads.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:host-threads:fbd0cc457
@@ -3801,7 +3801,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/ipc.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/ipc.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:ipc:fbd0cc457
@@ -3811,7 +3811,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/present.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/present.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:present:fbd0cc457
@@ -3821,7 +3821,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/sync-short.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/kernel.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync-short.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:sync-short:fbd0cc457
@@ -4207,3 +4207,24 @@ sai na proxima vez que ele marca uma.
   - origem: sessao Claude Code (raleigh), segundo log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 8
+- **M1294**, aberta: quem revisa os cards de Flash enquanto o agy Sonnet esta sem cota
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy, Google AI Pro)
+  - arquivo: kanban.py, cota-esgotada.tsv
+  - evidencia: o agy deu "Individual quota reached. Resets in 148h33m57s" com o Claude Sonnet 5.5, perto das 18:00 de 2026-11-24. A cota volta perto de 2026-11-30. O kanban.py da um revisor Sonnet a cada card de Flash e de Flash High (linha 72), entao nenhum desses cards tem revisao ate la. Uma task do Parallel Code nao passa pelo agy.py, entao o cota-esgotada.tsv nao registrou o fim da cota.
+  - mudanca: o kanban.py le o cota-esgotada.tsv, e um card de agy Sonnet com a cota esgotada recebe outro revisor, ou fica de fora do Backlog ate a data de volta. A decisao e qual revisor: Flash High (a mesma familia do implementador, contra a regra das 2 familias), um modelo gratis do oc.py, ou esperar ate 2026-11-30. O fim da cota em uma task do Parallel Code tambem precisa ir para o cota-esgotada.tsv.
+  - teste: no teste do kanban.py, com agy/claude-sonnet no cota-esgotada.tsv, nenhum card do Backlog tem [Sonnet].
+  - origem: sessao Claude Code (raleigh), segundo log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 9
+  - decisao: Usar modelo gratuito do oc.py como revisor alternativo, aceitando possível redução na qualidade da revisão para manter o fluxo.
+- **M1295**, aberta: Portar a probe main-loop-lag para a wt-switch2 (683f63d92), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-24
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:main-loop-lag:683f63d92
+  - prioridade: 5
+  - categoria: SW2
