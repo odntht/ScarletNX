@@ -1,6 +1,7 @@
 # Melhorias a decidir
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
+
 - **M1016**, aberta: decidir (falta: ~/snx-lab/iphone/play-ios.sh is read-only): o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -82,14 +83,13 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - falta: ~/snx-lab/iphone/push-game-ios.sh is read-only
   - decisao antes: Criar script próprio que remove renderdoc/renderdoc_frames e frame_log do .ini do pack antes de cada push; custo: mais um script pequeno para manter e lembrar de rodar.
   - decisao: Criar script separado que modifica cópia temporária do .ini antes de enviar para iPhone; custo: gerenciar arquivos temporários.
-- **M547**, aberta: decidir (pede uma decisao: instalar o plugin no ~/.config/opencode?): instalar o plugin opencode-skillful no opencode
-  - data: 2026-11-07
-  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
-  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
-  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
-  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
-  - origem: sessao Claude Code (raleigh), pedido do Fernando
-  - chave: sessao:repo-opencode-skillful
+- **M1294**, aberta: decidir: quem revisa os cards de Flash enquanto o agy Sonnet esta sem cota
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy, Google AI Pro)
+  - arquivo: kanban.py, cota-esgotada.tsv
+  - evidencia: o agy deu "Individual quota reached. Resets in 148h33m57s" com o Claude Sonnet 5.5, perto das 18:00 de 2026-11-24. A cota volta perto de 2026-11-30. O kanban.py da um revisor Sonnet a cada card de Flash e de Flash High (linha 72), entao nenhum desses cards tem revisao ate la. Uma task do Parallel Code nao passa pelo agy.py, entao o cota-esgotada.tsv nao registrou o fim da cota.
+  - mudanca: o kanban.py le o cota-esgotada.tsv, e um card de agy Sonnet com a cota esgotada recebe outro revisor, ou fica de fora do Backlog ate a data de volta. A decisao e qual revisor: Flash High (a mesma familia do implementador, contra a regra das 2 familias), um modelo gratis do oc.py, ou esperar ate 2026-11-30. O fim da cota em uma task do Parallel Code tambem precisa ir para o cota-esgotada.tsv.
+  - teste: no teste do kanban.py, com agy/claude-sonnet no cota-esgotada.tsv, nenhum card do Backlog tem [Sonnet].
+  - origem: sessao Claude Code (raleigh), segundo log da revisao M547 colado pelo Fernando
   - categoria: Script
-  - decisao: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
-  - prioridade: 7
+  - prioridade: 9
