@@ -87,6 +87,8 @@ def parse(lines):
         if m:
             cur = {"id": int(m.group(1)), "estado": m.group(2), "ideia": m.group(4), "at": n}
             out.append(cur)
+        elif cur and (m := re.match(r"^  - decisao(?: \([^)]+\))?: (.*)$", l)):
+            cur["decisao"] = m.group(1)
         elif cur and (m := re.match(r"^  - (\w+): (.*)$", l)):
             cur[m.group(1)] = m.group(2)
     return out

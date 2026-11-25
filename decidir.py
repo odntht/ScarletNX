@@ -102,7 +102,7 @@ def opcoes(md, mid, ask=None):
         lock.close()
 
 
-def escolhe(md, mid, k, porque=None):
+def escolhe(md, mid, k, porque=None, quem="Fernando"):
     """Approach k (1, 2, ...) or "descartar". porque: the reason of a discard of the pipeline (auto), in place of the
     menu. -> the line for the menu."""
     lock = open(md + ".lock", "w")
@@ -116,7 +116,7 @@ def escolhe(md, mid, k, porque=None):
         # a decision starts the tries again (Fernando, 2026-11-13): the old count stays as history, out of "tentativas:"
         resto = [l.replace("  - tentativas: ", "  - tentativas antes da decisao: ", 1) for l in b[1:] if not l.startswith("  - opcao: ")]
         if k != "descartar":   # a new decision (auto, plan part C, item 7): the old one stays as history
-            resto = [l.replace("  - decisao: ", "  - decisao antes: ", 1) for l in resto]
+            resto = [re.sub(r"^  - decisao(?: \(([^)]+)\))?: ", r"  - decisao antes (\1): " if re.search(r"^  - decisao \(([^)]+)\): ", l) else "  - decisao antes: ", l) for l in resto]
         m = HEAD.match(b[0])
         ideia = m.group(2) if m else b[0]
         if k == "descartar":
@@ -130,7 +130,8 @@ def escolhe(md, mid, k, porque=None):
                 if ainda_ro:
                     return "%s continua no Decidir melhorias: %s continua somente leitura" % (mid, ", ".join(ainda_ro))
             op = ops[int(k) - 1]
-            novo = ["- **%s**, aberta: %s" % (mid, ideia)] + resto + ["  - decisao: " + op]
+            tag = "  - decisao (%s): " % quem if quem else "  - decisao: "
+            novo = ["- **%s**, aberta: %s" % (mid, ideia)] + resto + [tag + op]
             destino, msg = "MELHORIAS.md", "%s volta para o MELHORIAS.md com a abordagem: %s" % (mid, op)
         d = os.path.dirname(os.path.abspath(md))
         p = os.path.join(d, destino) if destino != "MELHORIAS.md" else md
@@ -144,11 +145,13 @@ def escolhe(md, mid, k, porque=None):
 
 def sugeridas(md):
     """Fernando, 2026-11-09: an entry with approaches already gets the first one, with no question. -> the lines."""
-    return [escolhe(md, i, 1) for i, b in le(md)[1] if any(l.startswith("  - opcao: ") for l in b)]
+    return [escolhe(md, i, 1, quem="auto") for i, b in le(md)[1] if any(l.startswith("  - opcao: ") for l in b)]
 
 
 def campo(b, nome):
     """The text of the field "  - nome: " of the block b, or ""."""
+    if nome == "decisao":
+        return next((l.split(": ", 1)[1] for l in b if re.match(r"^  - decisao(?: \([^)]+\))?: ", l)), "")
     return next((l[len("  - %s: " % nome):] for l in b if l.startswith("  - %s: " % nome)), "")
 
 
@@ -193,7 +196,7 @@ def auto(md, ask=None):
                         "  - decisoes: %d" % (n + 1), "  - falha: %s" % falha_de(x)]
                     escreve(arquivo(md), junta(head, bl))
         if opcoes(md, i, ask):
-            out.append(escolhe(md, i, 1))
+            out.append(escolhe(md, i, 1, quem="auto"))
             print("# decidir [%d de %d] %s: decidida, volta para a fila: %s" % (k, len(fila), i, out[-1].split(": ", 1)[-1][:110]),
                   file=sys.stderr, flush=True)
             continue
@@ -222,11 +225,11 @@ def teste():
     assert ops == ["fazer A", "fazer B"] and opcoes(md, "M002", ask=lambda u: 1 / 0) == ops and len(asked) == 1
     assert escolhe(md, "M002", "2").startswith("M002 volta")
     t = open(md).read()
-    assert "- **M002**, aberta: dois\n  - arquivo: a.sh\n  - decisao: fazer B\n" in t, t
+    assert "- **M002**, aberta: dois\n  - arquivo: a.sh\n  - decisao (Fernando): fazer B\n" in t, t
     assert arquiva_melhorias.arquiva(md) == 0   # the chosen entry stays open in MELHORIAS.md
     opcoes(md, "M003", ask=lambda u: ["x", "y"])
     assert sugeridas(md) == ["M003 volta para o MELHORIAS.md com a abordagem: x"] and sugeridas(md) == []
-    assert "- **M003**, aberta: tres\n  - decisao: x\n" in open(md).read()
+    assert "- **M003**, aberta: tres\n  - decisao (auto): x\n" in open(md).read()
     open(arquivo(md), "a").write("- **M003**, aberta: decidir: tres\n")
     opcoes(md, "M003", ask=lambda u: ["x", "y"])
     assert escolhe(md, "M003", "descartar") == "M003 descartada"
@@ -234,7 +237,7 @@ def teste():
     assert "M00" not in open(arquivo(md)).read().split("\n\n", 2)[-1]
     # auto: the first approach, no question. A decided entry and one with no approach stay
     open(arquivo(md), "a").write("- **M004**, aberta: decidir (toca veredito.py): quatro\n  - arquivo: veredito.py\n"
-                                 "- **M005**, aberta: decidir (2 tentativas): cinco\n  - decisao: z\n"
+                                 "- **M005**, aberta: decidir (2 tentativas): cinco\n  - decisao (Fernando): z\n"
                                  "- **M006**, aberta: seis\n")
     # plan part C, item 7 (2026-11-15): M005 (decided once) gets a second decision with its falha:
     asked = []
@@ -243,8 +246,8 @@ def teste():
         "M006 fica no Decidir melhorias: nenhum modelo deu abordagens"]
     assert "  - decisoes: 2" in asked[1] and "  - falha: 2 tentativas" in asked[1], asked
     t = open(md).read()
-    assert "- **M004**, aberta: quatro\n  - arquivo: veredito.py\n  - decisao: p\n" in t
-    assert "- **M005**, aberta: cinco\n  - decisao antes: z\n  - decisoes: 2\n  - falha: 2 tentativas\n  - decisao: p\n" in t, t
+    assert "- **M004**, aberta: quatro\n  - arquivo: veredito.py\n  - decisao (auto): p\n" in t
+    assert "- **M005**, aberta: cinco\n  - decisao antes (Fernando): z\n  - decisoes: 2\n  - falha: 2 tentativas\n  - decisao (auto): p\n" in t, t
     # M006 (sem abordagem) gets one more question, and with no approach again it goes to MELHORIAS-DESCARTADAS.md.
     # M007 comes back at decisoes: 2, and goes there too
     open(arquivo(md), "a").write("- **M007**, aberta: decidir (2 tentativas): sete\n  - decisao: a\n  - decisoes: 2\n"

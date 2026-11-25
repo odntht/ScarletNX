@@ -711,7 +711,7 @@ print(decidir.auto(md, ask=lambda u: 1 / 0))
 print([l for l in open(md.replace("MELHORIAS.md", "MELHORIAS-DESCARTADAS.md")).read().split("\n") if l.startswith("- **M900")])
 PY
 printf '%s\n' "['M900 volta para o MELHORIAS.md com a abordagem: fazer B']" "a pergunta tem a falha: True" \
-    "['- **M900**, aberta: a ideia', '  - decisao antes: fazer A', '  - decisoes: 2', '  - falha: revisao: PROBLEM: A quebra o plano', '  - decisao: fazer B']" \
+    "['- **M900**, aberta: a ideia', '  - decisao antes: fazer A', '  - decisoes: 2', '  - falha: revisao: PROBLEM: A quebra o plano', '  - decisao (auto): fazer B']" \
     "['M900 descartada']" \
     "['- **M900**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: B tambem, antes: revisao: PROBLEM: A quebra o plano): a ideia']" \
     > "$OUT/decidir-2.esperado"
