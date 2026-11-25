@@ -109,3 +109,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 sugestao de IA sem valor pratico: formato JSON de plano.json e checagem-plano.txt ja e claro e separar rel '4. plano' em multiplas linhas quebraria analise de logs)
+- **M727**, aberta: decidir (2 tentativas na fila): Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:4
+  - mudanca: Inserir no script base_main.sh um temporizador que monitora a duração da execução; se o tempo ultrapassar, por exemplo, 120 s sem que o log indique progresso, enviar um sinal de parada ao processo do jogo e registrar o motivo como "timeout de execução".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 ja coberto por SNX_BASE_MODO=erro e vigia_jogo que detecta travamento / loading stuck e para o jogo via SIGTERM)
