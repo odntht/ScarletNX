@@ -1,6 +1,7 @@
 # caso M1271: o prompt do patch tem um exemplo da forma do caso de teste que passa em forma_do_caso
 casos=$((casos + 1))
 (   unset SNX_CLAUDE SNX_TESTA_LIMPO
+    cd "$HERE"   # the case reads aplica_melhoria.py by its relative name
     python3 -I -c '
 with open("aplica_melhoria.py") as f:
     text = f.read()
