@@ -369,7 +369,7 @@ jogar_mac() {
     if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then porque="sem o jogo de macOS em $g"
     elif [ "$abi_game" != "$abi_src" ]; then porque="o codigo do jogo e do ABI $abi_game e o runtime e do $abi_src"
     elif codigo_velho "$g" "${SRC:-$TOOLS}"; then
-        porque="os arquivos do ABI mudaram desde o codigo do jogo ($(head -1 "$g/built-from.txt" 2>/dev/null | cut -c1-9 || :))"
+        porque="os arquivos do ABI mudaram desde o codigo do jogo ($(head -1 "$g/built-from.txt" 2>/dev/null | cut -c1-9 | grep . || echo sem carimbo))"
     fi
     if [ -n "$porque" ]; then
         info "$porque: recompilando (de 4 a 60 minutos)..."

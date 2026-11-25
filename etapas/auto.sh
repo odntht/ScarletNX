@@ -34,7 +34,7 @@ etapa_auto() {
     [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
     # o objetivo fps comeca de novo em cada passada exploratoria: o arquivo de fps_feito vale so para a passada que o fez
     [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")" "$(imagem_feito_arq "$gid")"
-    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: sem teto de rodadas. Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
+    if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: $([ -n "${SNX_MAX_RODADAS:-}" ] && echo "ate $maxv rodada(s)" || echo "sem teto de rodadas"). Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi
     local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
     local img_sem=0   # rodadas da imagem seguidas sem patch aceito (plano explora-60fps 1.1)

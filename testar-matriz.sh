@@ -17,6 +17,10 @@ sw1=$(game_id "$1") && sw2=$(game_id "$2") || { echo "testar-matriz.sh: jogo des
 is_sw2 "$sw1" && { echo "testar-matriz.sh: $1 e de Switch 2, o primeiro jogo e de Switch 1"; exit 2; }
 is_sw2 "$sw2" || { echo "testar-matriz.sh: $2 e de Switch 1, o segundo jogo e de Switch 2"; exit 2; }
 export SNX_MAX_RODADAS=${SNX_MAX_RODADAS:-3}
+# a worktree that git no longer knows: on 2026-11-25 19 of them (wt-test-ios and others) had lost their entry in
+# .git/worktrees, and the iPhone cells stopped with "fatal: not a git repository: (null)" after 2 hours of the Mac cells
+quebradas=$(for f in "$HOME"/snx-lab/wt-*/.git; do [ -f "$f" ] && ! [ -d "$(sed -n 's/^gitdir: //p' "$f")" ] && basename "$(dirname "$f")"; done | tr '\n' ' ')
+[ -z "$quebradas" ] || { echo "testar-matriz.sh: o git nao conhece estas worktrees: $quebradas"; exit 2; }
 passada=${SNX_MATRIZ_PASTA:-$HERE/testes/$(date +%Y-%m-%d_%H%M)-matriz}
 mkdir -p "$passada"
 [ -n "${SNX_MATRIZ_SECO:-}" ] || { caffeinate -dimsu -w $$ & parar_vigia alvo="no fim do alvo" etapa="no fim da etapa" rodada="no fim da rodada"; }
