@@ -484,3 +484,36 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 oc.py e plan.py ja filtram e controlam o tamanho do prompt com sem_jogo e selecao de contexto para evitar estouro de tokens)
+- **M805**, aberta: decidir (2 tentativas na fila): Adicionar uma validação que verifique se todos os comandos observados no log (ex.: IHidServer 214) têm um manipulador correspondente listado entre os lugares do plano; se faltar, incluir essa informação no prompt ao planejador.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_072531 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_072531/relatorio.md:21
+  - mudanca: Inserir, antes da chamada ao planejador, um passo que analisa o game.log para extrair os IDs de comando (ex.: 214) e verifica, usando o mapa de comandos do runtime, se há funções/linhas associadas. Caso não exista um lugar correspondente, adicionar ao prompt do planejador um campo "missing_handlers" contendo o nome do arquivo, função e linha esperados, forçando o modelo a gerar lugares para esses handlers.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar uma validação que verifique se todos os comandos observados 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 nem todo comando observado no log e a causa da falha; obrigar handlers para todo comando IPC inflaria o plano com codigo irrelevante)
+- **M811**, aberta: decidir (2 tentativas na fila): Quando o revisor 4v aponta que o plano omite declarações de comandos (ex.: comando HID não declarado), o planejador deve automaticamente acrescentar essas declarações ao plano antes de gerar a revisão, evitando que o mesmo erro persista.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Adicionar ao plan.py um parser que, ao receber feedback de 4v contendo "undeclared ... command", procure o arquivo .swipc correspondente e insira uma declaração placeholder no plano (ex.: "<cmd_id> = ..."), atualizando a lista de lugares antes de gerar 4c; registrar a adição no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o revisor Nv aponta que o plano omite declarações de comandos (
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 acrescentar placeholders vazios automaticamente quebraria a logica; o modelo deve propor a solucao com base na analise)
+- **M812**, aberta: decidir (2 tentativas na fila): Evitar a repetição de logs extensos que mostram a mesma lista de 18 arquivos enviados ao planejador em múltiplas chamadas, registrando‑a apenas na primeira chamada e referenciando‑a nas subsequentes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:9
+  - mudanca: Implementar em plan.py uma variável de estado (ex.: first_plan_call) que, na primeira invocação do planejador, grava a lista completa de arquivos; nas chamadas posteriores, substitui a listagem por uma mensagem resumida como "(mesmos 18 arquivos enviados como na chamada anterior)"; isso reduz o ruído no relatório sem perder informação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:evitar a repetição de logs extensos que mostram a mesma lista de N arq
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M802: registro de arquivos enviados e essencial por invocacao para auditoria de tokens)
