@@ -6287,3 +6287,8 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - rodada: nenhuma
   - arquivo: commit_patch.py
   - feita: 2026-11-25, Claude, caso M1302
+- **M1305**, feita (commit 84daa1c, sessao raleigh): o jogo recompila quando os arquivos do ABI mudaram desde o codigo dele, tambem com o mesmo SNX_ABI
+  - data: 2026-11-25
+  - rodada: nenhuma (pedido do Fernando: "sempre rode com o ABI mais recente")
+  - arquivo: lib/jogar.sh (codigo_carimba, codigo_velho, jogar_mac), lib/historico.sh (codigo_ios_abi)
+  - feita: 2026-11-25, Claude, caso M1305 e testa-pipeline.sh. Na primeira passada, cada jogo do Mac sem built-from.txt recompila uma vez
