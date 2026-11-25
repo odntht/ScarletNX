@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 probes/ ja acumula probes complementares da categoria para a medicao; descartar probes anteriores quebraria a medicao cumulativa de valores)
 - **M749**, aberta: Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
   - data: 2026-11-11
   - rodada: 2026-11-11_014437 (macos)
@@ -523,26 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
   - categoria: Script
   - prioridade: 6
-- **M754**, aberta: Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020600 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_020600/relatorio.md:23
-  - mudanca: Inserir, na lógica de decisão após a etapa 7v, um ramo que reconheça a palavra "PROBLEMA". Nesse caso, chamar a função que gera o plano revisado (4c) e resetar o nível de geradores, impedindo que a fase de teste (etapa 8) continue com o patch não corrigido.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
-  - categoria: Script
-  - prioridade: 6
-- **M755**, aberta: Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_024150 (macos)
-  - arquivo: write_probe.py
-  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:16
-  - mudanca: Inserir, logo após a geração da probe, um passo que invoque o compilador (e.g. clang) apenas sobre o arquivo da probe. Se o compilador retornar erro, registrar a mensagem no log, descartar a probe e pular a etapa 6, evitando a espera de medição inútil.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 auto.sh ja tem limite de replanejamento (uma revisao 4r e uma 4c); plan.py nao controla o loop da rodada)
 - **M756**, aberta: Executar três modelos diferentes na etapa de classificação e usar voto majoritário ao invés de confiar em um único modelo.
   - data: 2026-11-11
   - rodada: 2026-11-11_024150 (macos)
@@ -2433,17 +2415,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
-- **M751**, aberta: A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_020510 (macos)
-  - arquivo: etapas/auto.sh (antes: veredito.py)
-  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
-  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
-  - categoria: Script
-  - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
-  - prioridade: 6
 - **M753**, aberta: Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
   - data: 2026-11-11
   - rodada: 2026-11-11_020600 (macos)
@@ -2455,6 +2426,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 etapa 8 testa o patch nos testes existentes da suite; teste novo da IA e complementar e teste_novo_roda ja trata NAO_COMPILA em teste-novo.txt)
 - **M789**, aberta: Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)

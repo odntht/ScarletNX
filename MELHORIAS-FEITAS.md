@@ -5595,3 +5595,34 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
   - categoria: Script
   - prioridade: 6
+- **M751**, feita (auto.sh linhas 1340-1348 ja reporta 'Nao rodaram: <modelos> (<porque>)' na linha PROXIMA): A linha PROXIMA deve indicar o motivo pelo qual geradores não foram chamados, facilitando o diagnóstico de faltas de execução.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020510 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-11_020510/relatorio.md:31
+  - mudanca: Modifique veredito.py para registrar, para cada gerador que não foi iniciado, a razão (ex.: "não chamado por limite de tempo", "saltado por falha anterior"). Atualize a geração da linha PROXIMA para incluir essas razões ao lado do número de geradores executados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve indicar o motivo pelo qual geradores não foram ch
+  - categoria: Script
+  - decisao: Implementar registro automático em veredito.py para salvar a razão de cada gerador não chamado; esforço moderado, risco baixo.
+  - prioridade: 6
+- **M754**, feita (auto.sh linhas 1087-1100 ja trata PROBLEMA do 7v fazendo o modelo reescrever o patch e re-validando antes do teste): Ao receber "PROBLEMA" do revisor de patch, o orquestrador (decidir.py) deve acionar automaticamente uma nova rodada de planejamento (etapa 4c) antes de chamar novos geradores ou testar patches.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:23
+  - mudanca: Inserir, na lógica de decisão após a etapa 7v, um ramo que reconheça a palavra "PROBLEMA". Nesse caso, chamar a função que gera o plano revisado (4c) e resetar o nível de geradores, impedindo que a fase de teste (etapa 8) continue com o patch não corrigido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber "problema" do revisor de patch, o orquestrador (decidir.py)
+  - categoria: Script
+  - prioridade: 6
+- **M755**, feita (write_probe.py linha 253 ja invoca check_compile.py para validar compilacao macOS e iOS antes de gravar a probe): Adicionar verificação de compilação da probe antes de executar a medição para abortar rapidamente caso a probe não compile.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:16
+  - mudanca: Inserir, logo após a geração da probe, um passo que invoque o compilador (e.g. clang) apenas sobre o arquivo da probe. Se o compilador retornar erro, registrar a mensagem no log, descartar a probe e pular a etapa 6, evitando a espera de medição inútil.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
+  - categoria: Script
+  - prioridade: 6
