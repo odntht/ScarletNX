@@ -5482,3 +5482,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-24 ("tenho a sensacao de ja ter decidido alguns desses antes")
   - categoria: Script
   - prioridade: 7
+- **M1285**, feita (8a70b33: escolhe grava decisao (Fernando), sugeridas e auto gravam decisao (auto), decisao antes guarda quem, leitores aceitam as 3 formas): a linha de decisao diz quem decidiu: "decisao (Fernando):" quando ele escolhe no menu, "decisao (auto):" quando o decidir.py auto escolhe
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh (kanban-fila)
+  - arquivo: decidir.py (escolhe, sugeridas, auto)
+  - evidencia: desde 2026-11-13 o menu roda o decidir.py auto a cada abertura da opcao 6, e escolhe a abordagem recomendada sem perguntar. A linha "decisao:" e igual nos 2 casos, e Fernando nao sabe quais decisoes foram dele
+  - mudanca: escolhe (a escolha do menu) grava "  - decisao (Fernando): ...". sugeridas e auto gravam "  - decisao (auto): ...". O "decisao antes:" guarda o mesmo quem. Os leitores de "decisao:" (aplica_melhoria.py, para_decidir, decidir.py) aceitam as 3 formas
+  - teste: um caso com escolhe e um com auto, e a linha de cada um
+  - origem: Fernando, 2026-11-24
+  - categoria: Script
+  - prioridade: 7

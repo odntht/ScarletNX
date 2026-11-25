@@ -11,16 +11,6 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
-- **M1285**, aberta: a linha de decisao diz quem decidiu: "decisao (Fernando):" quando ele escolhe no menu, "decisao (auto):" quando o decidir.py auto escolhe
-  - data: 2026-11-24
-  - rodada: sessao Claude Code raleigh (kanban-fila)
-  - arquivo: decidir.py (escolhe, sugeridas, auto)
-  - evidencia: desde 2026-11-13 o menu roda o decidir.py auto a cada abertura da opcao 6, e escolhe a abordagem recomendada sem perguntar. A linha "decisao:" e igual nos 2 casos, e Fernando nao sabe quais decisoes foram dele
-  - mudanca: escolhe (a escolha do menu) grava "  - decisao (Fernando): ...". sugeridas e auto gravam "  - decisao (auto): ...". O "decisao antes:" guarda o mesmo quem. Os leitores de "decisao:" (aplica_melhoria.py, para_decidir, decidir.py) aceitam as 3 formas
-  - teste: um caso com escolhe e um com auto, e a linha de cada um
-  - origem: Fernando, 2026-11-24
-  - categoria: Script
-  - prioridade: 7
 - **M1250**, aberta: rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
