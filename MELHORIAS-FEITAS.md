@@ -6205,6 +6205,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao antes: Criar novo script com permissões de escrita e chamar a partir do logs-ios.sh existente; custo baixo, risco mínimo de controle de versão.
   - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
   - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
+  - corrigida: 2026-11-25, Gemini: limite de 600 s, aviso da falha, copia tambem no play-ios.sh, falta o teste no iPhone
 - **M1062**, feita: O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
   - data: 2026-11-14
   - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
