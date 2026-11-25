@@ -6165,3 +6165,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:o resumo histórico deve separar a contagem de tentativas de falha das 
   - categoria: Script
   - prioridade: 6
+- **M1296**, feita (plan.py parse_sm53_manual agora le sm53/<OPCODE>.html do manual local e anexa campos ao why do lugar): o plano de um opcode Maxwell nao traduzido anexa a pagina do opcode no manual sm53, em vez dos campos escritos a mao so para RED e ATOM
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
+  - arquivo: plan.py (linhas 314 a 330, o bloco m_op e o dict fields)
+  - evidencia: em 2026-10-30 (game-C) o plano leu os bits do RED com o layout do ATOM. A correcao foi escrever a mao os campos so desses dois opcodes. game-D, game-D 2 e game-C ficaram com lacunas do tradutor que os modelos locais nao fecharam. O manual (https://scarletnx.github.io/manual/sm53/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/sm53/) tem uma pagina por opcode (RED.html, ATOM.html) com os bits fixos e a tabela de campos (Field, Bits, From).
+  - mudanca: no bloco m_op, ler sm53/<OPCODE>.html da copia local (caminho num setting do lab, sem rede durante a rodada), tirar o HTML e anexar a tabela de campos ao "why" do lugar, com os valores de cada campo lidos da palavra. Manter o dict fields como reserva quando a pagina nao existe. Atencao: as paginas sm53 parecem geradas do decoder do proprio ScarletNX (a do RED cita shader_global_atomic_opcode). Elas dizem o que o tradutor faz, nao o hardware. O plano usa a pagina como contexto e nao como prova de que o tradutor erra.
+  - teste: um caso com "not translated: RED ebf9000000270406" e uma pagina falsa sm53/RED.html. O why tem os campos [22:20] = 2 e [25:23] = 0.
+  - categoria: Script
+  - prioridade: 5
+  - origem: Fernando, 2026-11-25

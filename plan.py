@@ -82,6 +82,35 @@ def read_src(src, relpath):
     return _file_cache[key]
 
 
+def parse_sm53_manual(opcode, word):
+    """M1296: parse sm53/<OPCODE>.html from local manual copy to extract field values from the instruction word."""
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    path = os.path.join(base_dir, "sm53", "%s.html" % opcode)
+    if not os.path.isfile(path):
+        return ""
+    try:
+        content = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return ""
+    m = re.search(r"<table class=\"fields\">(.*?)</table>", content, re.S)
+    if not m:
+        return ""
+    rows = re.findall(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>", m.group(1))
+    extracted = []
+    for fld, bits, from_src in rows:
+        m_range = re.match(r"^(\d+):(\d+)$", bits.strip())
+        m_single = re.match(r"^(\d+)$", bits.strip())
+        if m_range:
+            hi, lo = int(m_range.group(1)), int(m_range.group(2))
+            val = (word >> lo) & ((1 << (hi - lo + 1)) - 1)
+            extracted.append("[%d:%d] = %d" % (hi, lo, val))
+        elif m_single:
+            b = int(m_single.group(1))
+            val = (word >> b) & 1
+            extracted.append("[%d] = %d" % (b, val))
+    return ", ".join(extracted)
+
+
 def holds_refuted(x, src, refuted):
     """The first line of place x (file, first, last) that an IGUAL patch removed, or None."""
     try:
@@ -320,13 +349,17 @@ if m_op:
     w = int(m_op.group(2), 16)
     # the fields that global_atomic_opcode() reads, by its own code: RED has its size at bits 20-22 and its op at 23-25,
     # ATOM at 49-51 and 52-55. On 2026-10-30 a list of both made the plan read RED's op from ATOM's bits
+    op_name = m_op.group(1)
+    # M1296: ler sm53/<OPCODE>.html da copia local do manual e anexar tabela de campos, mantendo fields de reserva
+    manual_fields = parse_sm53_manual(op_name, w)
     fields = {"RED": "size (bits 20-22) = %u, op (bits 23-25) = %u" % ((w >> 20) & 7, (w >> 23) & 7),
               "ATOM": "size (bits 49-51) = %u, op (bits 52-55) = %u" % ((w >> 49) & 7, (w >> 52) & 15)}
+    fld_desc = manual_fields or fields.get(op_name, "")
     for hit in r_op.stdout.splitlines()[:3]:
         path, num, _ = hit.split(":", 2)
         places.append({"file": path, "line": int(num), "keep": True,
                        "why": "a case of O_%s in the translator. The instruction word is %016x%s" % (
-                           m_op.group(1), w, (": " + fields[m_op.group(1)]) if m_op.group(1) in fields else "")})
+                           op_name, w, (": " + fld_desc) if fld_desc else "")})
 # the SVC that a proven fact shows refused ("svcMapPhysicalMemory ... -> 10801 (LimitReached)"): its handler is a place,
 # found by a search with no model. On 2026-10-30 the game-A on the iPhone had that fact 8 times, but the planner got only
 # lines 1-120 of svc_mem.c (a hint file), so it cited ipc.c and the round stopped with no place
