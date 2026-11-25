@@ -613,7 +613,13 @@ def diff_of(e, files, erro="", claude=False):
                      "checks>\ncasos=$((casos + 1))\n(   unset SNX_CLAUDE\n    <commands that run the changed code, "
                      "for example python3 -I \"$HERE/x.py\" or a function of \"$HERE/y.sh\">\n) > \"$OUT/%s.txt\" 2>&1\n"
                      "printf '%%s\\n' \"<line 1 of the expected output>\" \"<line 2>\" > \"$OUT/%s.esperado\"\n"
-                     "compara %s \"$OUT/%s.txt\" \"$OUT/%s.esperado\" || falhas=$((falhas + 1))\n" % (f, n, n, n, n, n, n))
+                     "compara %s \"$OUT/%s.txt\" \"$OUT/%s.esperado\" || falhas=$((falhas + 1))\n\n"
+                     "Example of a working test case (write the new case in this form):\n"
+                     "# caso %s: example test case\ncasos=$((casos + 1))\n(   unset SNX_CLAUDE\n"
+                     "    echo \"hello\"\n) > \"$OUT/%s.txt\" 2>&1\n"
+                     "printf '%%s\\n' \"hello\" > \"$OUT/%s.esperado\"\n"
+                     "compara %s \"$OUT/%s.txt\" \"$OUT/%s.esperado\" || falhas=$((falhas + 1))\n" % (
+                         f, n, n, n, n, n, n, n, n, n, n, n, n))
             continue
         if not os.path.isfile(os.path.join(HERE, f)):   # M837: a new probe
             m = NEW_PROBE.fullmatch(f)
