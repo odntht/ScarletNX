@@ -2712,3 +2712,40 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o revisor deve poder avaliar a integridade global do patch com as mudancas novas sem restricoes artificiais)
   - decisao (Gemini): Orientar revisor 7c a focar apenas nas linhas alteradas pela reescrita e nas objecoes anteriores; custo baixo, risco de passar bugs novos.
+
+- **M887**, aberta: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
+  - data: 2026-11-12
+  - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
+  - arquivo: src/nx/runtime/platform/stats.c:86-91 (m.gpu vem de gpu->busy_ns quando gpu->timed), src/nx/gpu/vk/renderer.c:566, src/nx/gpu/vk/gpuprof.c:136 e 278 (vk_gpuprof_busy_ns, a soma dos timestamps)
+  - evidencia: as capturas de ~/snx-lab/game-A-mem-variants/res/m396-xfb-r025/ dao 'gpu 0%  0.0 ms' na cutscene, quando o log diz 'waits for the GPU: submit 60 ms' por quadro. Hipotese, nao medida: os timestamps do MoltenVK no iOS voltam iguais (busy 0), ou o gpuprof nao liga no iOS
+  - mudanca: medir primeiro o que o gpuprof le no iOS (log=2: busy_ns e as pontas b e e de cada slot). Se o MoltenVK nao der timestamps de GPU, usar o tempo do MTLCommandBuffer (GPUStartTime e GPUEndTime) ou mostrar 'gpu ?' em vez de 0. Ver tambem o hud-full.patch (GPU %, CPU por thread, footprint, bateria)
+  - origem: Fernando, 2026-11-12
+  - categoria: iOS
+  - espera: medir o gpuprof no iPhone
+  - prioridade: 4
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 melhoria manual no engine ScarletNX para iOS HUD, fora do escopo de automacao do logcls)
+  - decisao (Fernando): medir primeiro o que o gpuprof le no iOS (log=2: busy_ns e as pontas b e e de cada slot). Se o MoltenVK nao der timestamps de GPU, usar o tempo do MTLCommandBuffer (GPUStartTime e GPUEndTime) ou mostrar 'gpu ?' em vez de 0. Ver tambem o hud-full.patch (GPU %, CPU por thread, footprint, bateria)
+
+- **M1243**, aberta: o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
+  - arquivo: <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
+  - evidencia: o perf_gate.py herdou o --frames=-1 e o runtime respondeu "--frames requires a whole number, not -1". O teste bench_nvn_game_test.py nao pega, porque o runtime falso aceita -1 (linha 175).
+  - mudanca: no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 pertence ao repositorio ScarletNX em tools/bench_nvn_game.py e src/common/utilities/cli.c, fora do repo logcls)
+  - decisao (Fernando): no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+
+- **M1250**, aberta: rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
+  - arquivo: <workspace>/tools/perf_gate.py, ~/snx-lab/perf-gate/game-B-rota1.snxtas (a rota que o Fernando jogou sem save: menus, nome, ate o fim da conversa com o Tangrowth)
+  - evidencia: com o prime e 2 runs a rota repete certo (capturas a cada 300 quadros, a conversa termina antes do quadro 14100). Cada run dura uns 4 min e 30 s, e o gate completo leva uns 70 min de Mac livre.
+  - mudanca: rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
+  - origem: Fernando, 2026-11-20 (o script faz a run completa, nao a sessao)
+  - categoria: MacOS
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 tarefa manual de execucao de teste de performance no Mac (70 min), fora do escopo de script logcls)
+  - decisao (Fernando): rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
