@@ -6242,3 +6242,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao antes: Criar wrapper que gerencia perfis sem modificar scripts originais; risco: complexidade adicional na pipeline.
   - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
   - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
+- **M1016**, feita: o play-ios.sh nao toca no StikDebug porque o xcodebuild do driver de UI sai com 70 ("Missing test product")
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: ~/snx-lab/iphone/play-ios.sh (o passo do driver de UI, esquema Driver)
+  - evidencia: play-ios.sh game-A 90 deu no-frames: "Cannot test target Driver ... Missing test product", exit 70. O StikDebug ficou na tela Enable JIT sem toque, e o Fernando teve que tocar na mao
+  - mudanca: fazer o build-for-testing do Driver antes do test-without-building quando o produto de teste falta, e parar com uma mensagem clara (em vez de no-frames) quando o xcodebuild sai com 70
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:play-ios-driver-missing-test-product
+  - categoria: Script
+  - falta: ~/snx-lab/iphone/play-ios.sh is read-only
+  - decisao antes: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar – custo baixo, risco de sobrescrita em atualizações.
+  - decisao antes: Ajustar as permissões do arquivo play-ios.sh via terminal para permitir a escrita e aplicar a correção, com custo baixo e risco de sobrescrita.
+  - decisao antes: Habilitar a escrita no arquivo play-ios.sh via terminal e aplicar a correção, com custo baixo e risco de sobrescrita.
+  - decisao antes: Adicionar ao script verificação do código 70 e invocar `xcodebuild build-for-testing` antes; custo moderado, risco de introduzir nova lógica bugada.
+  - decisao antes: Alterar permissões de play-ios.sh para escrita, aplicar a mudança e versionar; custo baixo, risco de sobrescrita em atualizações.
+  - decisao antes: Criar um wrapper gravável que rode build-for-testing do Driver antes de chamar o play-ios.sh intacto e trate o código 70 com mensagem clara; custo baixo, risco de duplicar lógica.
+  - decisao antes: Crie um wrapper gravável que execute o build-for-testing do Driver antes de chamar o play-ios.sh intacto.
+  - decisao antes: Modifique o script play-ios.sh para verificar código 70 e invocar build-for-testing automaticamente - custo moderado, risco de introduzir nova lógica bugada.
+  - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
+  - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
