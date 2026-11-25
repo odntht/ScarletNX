@@ -664,7 +664,7 @@ codigo_ja_no_iphone() {
         END { exit !f }'
 }
 codigo_ios_abi() {
-    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app pushed abi_pushed=
+    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app pushed abi_pushed= abi_velho=
     pack=${PACKS:-$HOME/snx-lab/packs-ios}/$g
     from=$(cat "$pack/built-from.txt" 2>/dev/null)
     # If the pack does not exist or the code object is missing, treat the ABI as unknown
@@ -676,6 +676,11 @@ codigo_ios_abi() {
             sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
     fi
     abi_app=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    # M1305: o mesmo SNX_ABI nao basta. Os arquivos do ABI que mudaram desde o pack tornam o pack velho (codigo_velho)
+    if [ -n "$abi_pack" ] && [ "$abi_pack" = "$abi_app" ] && codigo_velho "$pack" "$TESTE"; then
+        aviso "O pack de $g e do ABI $abi_app, mas os arquivos do ABI mudaram desde ${from:0:9}: recompilando e enviando (4 a 60 min)."
+        abi_pack= abi_velho=1
+    fi
     # pushed-from.txt: o commit do codigo que o push-game-ios.sh levou ao iPhone (gravado so depois de um push que deu
     # certo). Sem ele, ou com outro ABI, o codigo e enviado de novo
     pushed=$(cat "$pack/pushed-from.txt" 2>/dev/null)
@@ -683,7 +688,9 @@ codigo_ios_abi() {
         sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p')
 
     # Sempre registrar os ABIs no log, mesmo quando são iguais.
-    if [ -z "$abi_pack" ]; then
+    if [ -n "${abi_velho:-}" ]; then
+        :   # o aviso de cima ja disse por que
+    elif [ -z "$abi_pack" ]; then
         aviso "O pack de $g não contém informação de ABI (ABI desconhecido). Recompilando para garantir compatibilidade."
     elif [ "$abi_pack" = "$abi_app" ]; then
         info "ABI do pack ($abi_pack) coincide com o ABI do app ($abi_app)."
@@ -692,7 +699,7 @@ codigo_ios_abi() {
     fi
 
     # Se o código que está no iPhone é do ABI do app, não é necessário recompilar nem enviar.
-    [ -n "$abi_pushed" ] && [ "$abi_pushed" = "$abi_app" ] && return 0
+    [ -z "${abi_velho:-}" ] && [ -n "$abi_pushed" ] && [ "$abi_pushed" = "$abi_app" ] && [ "$pushed" = "$from" ] && return 0
 
     # o pack ja e do ABI do app, e o iPhone ja tem o codigo dele (o mesmo tamanho, e uma copia mais nova que o pack):
     # so grava o pushed-from.txt. Em 2026-11-18, logo depois do install, o afcclient e o devicectl falharam por um
@@ -710,9 +717,9 @@ codigo_ios_abi() {
         # num subshell: o usa_home_do_jogo muda LAB_HOME e DATA so para esta recompilacao
         ( usa_home_do_jogo "$g"
           HOME=$LAB_HOME nice -n 10 "$TESTE/build/macos/scarletnx" -r --target ios --outdir "$PACKS" -- "$DATA/cache/work/$g" < /dev/null &&
-              git -C "$TESTE" log -1 --format=%H > "$pack/built-from.txt" )
+              codigo_carimba "$pack" "$TESTE" )
     else
-        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null
+        SRC=$TESTE nice -n 10 "$HOME/snx-lab/iphone/recompile-ios.sh" "$g" < /dev/null && codigo_carimba "$pack" "$TESTE"
     fi &&
         { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
           envia_codigo_ios "$g" &&

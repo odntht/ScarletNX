@@ -8,6 +8,29 @@
 # simulador de iOS (TARGET=sim, o app compilado da RAIZ)
 # JOGO_DIR: jogar_mac, jogar_sim e jogar_com_toques exportam a pasta da run que criaram, ou vazio quando pararam antes
 # dela. Quem chama le a pasta dali, e nao pela mais nova de runs/ (o macOS e o Switch 2 usam o mesmo sufixo -mac)
+# M1305 (Fernando, 2026-11-25: "sempre rode com o ABI mais recente"): o codigo do jogo e velho quando os arquivos do
+# ABI mudaram desde o commit de onde ele saiu, tambem com o mesmo SNX_ABI. O CLAUDE.md diz que o runtime roda esse
+# codigo velho sem aviso. Os arquivos sao os do CLAUDE.md (codegen.c, o decoder, loader.c, o backend e aarch64/), e
+# as mudancas sem commit neles contam (os patches da base): o sha delas fica em built-diff.txt, ao lado do
+# built-from.txt, que outros scripts leem como uma linha so
+CODIGO_ARQS=(src/common/cpu src/nx/loader)
+# codigo_carimba PASTA ARVORE: grava em PASTA de qual commit e de quais mudancas sem commit da ARVORE o codigo saiu
+codigo_carimba() {
+    git -C "$2" rev-parse HEAD > "$1/built-from.txt" &&
+        git -C "$2" diff HEAD -- "${CODIGO_ARQS[@]}" | shasum | cut -c1-40 > "$1/built-diff.txt"
+}
+# codigo_velho PASTA ARVORE: 0 quando o codigo de PASTA nao e o dos arquivos do ABI da ARVORE agora (sem carimbo, um
+# commit que o git nao conhece, ou um arquivo do ABI diferente)
+codigo_velho() {
+    local from dif
+    from=$(head -1 "$1/built-from.txt" 2>/dev/null)
+    [ -n "$from" ] || return 0
+    git -C "$2" diff --quiet "$from" HEAD -- "${CODIGO_ARQS[@]}" 2>/dev/null || return 0
+    dif=$(git -C "$2" diff HEAD -- "${CODIGO_ARQS[@]}" | shasum | cut -c1-40)
+    # sem built-diff.txt (um pack do recompile-ios.sh, que grava so o commit): o codigo saiu de uma arvore sem mudancas
+    [ "$dif" = "$(cat "$1/built-diff.txt" 2>/dev/null || printf '' | shasum | cut -c1-40)" ] && return 1
+    return 0
+}
 # sem_save ID: o exploratorio comeca sempre sem save (Fernando, 2026-11-10). Os saves do jogo na pasta de dados (o
 # layout global, save/user.*/ID, e o de cada jogo, recompiled/ID/ID_data/save) vao para save-explora/ID/<data e hora>/.
 # Ficam o primeiro guardado (o save de antes do exploratorio) e os 3 mais novos. Os outros sao saves do proprio
@@ -340,17 +363,19 @@ jogar_mac() {
     fi
     g=$DATA/recompiled/$gid
     [ -n "${SNX_EXPLORA:-}" ] && sem_save "$gid"
-    if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then
-        info "Sem o jogo de macOS em $g: recompilando do NSP (de 4 a 60 minutos)..."
-        nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
-            { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
-    fi
     abi_game=$(head -1 "$g/$gid.abi" 2>/dev/null)
     abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TOOLS/src/common/cpu/aarch64/cpu.h")
-    if [ "$abi_game" != "$abi_src" ]; then
-        info "O codigo do jogo e do ABI $abi_game e o runtime e do $abi_src: recompilando (pode demorar)..."
+    local porque=""
+    if [ ! -x "$g/$gid" ] || [ ! -f "$g/${gid}_code.so" ]; then porque="sem o jogo de macOS em $g"
+    elif [ "$abi_game" != "$abi_src" ]; then porque="o codigo do jogo e do ABI $abi_game e o runtime e do $abi_src"
+    elif codigo_velho "$g" "${SRC:-$TOOLS}"; then
+        porque="os arquivos do ABI mudaram desde o codigo do jogo ($(head -1 "$g/built-from.txt" 2>/dev/null | cut -c1-9 || :))"
+    fi
+    if [ -n "$porque" ]; then
+        info "$porque: recompilando (de 4 a 60 minutos)..."
         nice -n 10 "$HERE/recompila-mac.sh" "$gid" > "$RODADAS/recompile-$gid.txt" 2>&1 ||
             { erro "A recompilacao falhou ($RODADAS/recompile-$gid.txt)."; return 1; }
+        codigo_carimba "$g" "${SRC:-$TOOLS}"
     fi
     # SNX_KOSMIC=1: the game runs on KosmicKrisp in place of MoltenVK, set by environment variables only, no build. It
     # tells a MoltenVK bug from a bug of the runtime when an image fails (investigacoes/2026-11-13-game-A-paredes-moltenvk.md)
