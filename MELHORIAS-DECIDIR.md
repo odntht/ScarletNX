@@ -142,3 +142,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736 e inviavel: lugares sao saida do planejador, nao entrada)
+- **M739**, aberta: decidir (2 tentativas na fila): Pular a etapa de medição (6) quando a investigação (5) retorna 0 condições e 'faltam:' vazio, para não gastar tempo executando uma medição sem condições a medir.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:13
+  - mudanca: Adicionar uma verificação após a etapa 5 que confere se 'condicoes' é 0 e 'faltam:' está vazio. Se ambos forem verdadeiros, pular direto para a etapa 5b/6b sem executar a medição da etapa 6.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:pular a etapa de medição (N) quando a investigação (N) retorna N condi
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 etapa 6 roda probes pre-existentes de probes/ independente da etapa 5, e auto.sh linhas 691-736 ja pula a 5b se valores_needed for vazio e valores.txt nao mudou)

@@ -5533,3 +5533,34 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
   - prioridade: 6
+- **M715**, feita (SNX_GERADOR_LIMITE no oc.py e aborto apos 3 timeouts consecutivos no etapas/auto.sh): Aumentar ou parametrizar o limite de tempo dos geradores (SNX_GERADOR_LIMITE) e abortar cedo após três timeouts consecutivos para evitar longas esperas sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-10_213005 (macos)
+  - arquivo: etapas/auto.sh (antes: gen_patch.py, testa-pipeline.sh (antes: oc.py))
+  - evidencia: rodadas-switch2/2026-11-10_213005/relatorio.md:26
+  - mudanca: Em oc.py, transformar SNX_GERADOR_LIMITE em uma variável configurável via argumento de linha de comando ou variável de ambiente, e implementar contagem de timeouts consecutivos; após três falhas, o pipeline deve registrar "PAROU: geradores timeout" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aumentar ou parametrizar o limite de tempo dos geradores (snx_gerador_
+  - categoria: Script
+  - prioridade: 6
+- **M1244**, feita (valida_item.sh implementado no commit a9e48fe com teste M1244.sh): valida_item.sh faz as checagens mecanicas de uma rodada do implementa.py, e so um patch que passa em todas chega na revisao do Claude
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, perf gate (Fase 2), item 1 e 2 escritos por modelos gratis
+  - arquivo: implementa.py (novo: valida_item.sh, chamado depois do patch aplicar)
+  - evidencia: em cada rodada do perf gate, o Claude revisou o diff, fez o build, rodou o ctest e a verificacao do item. O item 2a teve o crash do parse() na linha de contagem, e o Claude achou esse crash a mao no arquivo de 4 min do game-B.
+  - mudanca: valida_item.sh ITEM ARVORE aplica o patch numa branch e roda em ordem: o build, o ctest -R do item, clang-format --dry-run nos arquivos do diff, um grep das regras do CLAUDE.md do ScarletNX no diff (getenv fora da lista, -fwrapv, -fno-strict-aliasing, memset ou memcpy de struct inteiro, helper que ja existe em common/utilities/) e o comando de verificacao do item (por exemplo frame_gate.py num frame_log real). Uma falha manda a saida exata para a proxima rodada do implementa.py, com outro modelo gratis (--pula), sem o Claude. O Claude so revisa o diff quando tudo passa. Ler antes como o implementa.py passa os erros para a proxima rodada.
+  - teste: um caso com um patch que nao compila e um com um getenv novo, os dois recusados antes da revisao
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 8
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-24 revisao (claude-sonnet-5-5-medium): Not in .git; try the worktree. PROBLEM **Finding 1: the clang-format step never checks any file (lens 1, readiness)** - **Where:** `valida_item.sh`, `roda_clang_format`, line 184 of the new file: `sed -nE 's/^\+\+\+ [b/]*/\1/p'`. - **Cause:** the pa)
+- **M740**, feita (ja implementado em auto.sh: linhas 691-694 (pula5b) e 797-798 (pula 4b dizendo que etapa 5 nao pediu valores e medicao nao gravou novo valores.txt)): Não chamar o planejador (4b) quando a investigação com valores (5b) retorna 'faltam: nada', pois não há dado novo para fundamentar um plano revisado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:15
+  - mudanca: Após a etapa 5b, verificar se o resultado é 'faltam: nada'. Se for, pular a etapa 4b e ir direto para a decisão de geradores ou encerramento, pois o planejador não teria informação nova para trabalhar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
+  - categoria: Script
+  - prioridade: 6
