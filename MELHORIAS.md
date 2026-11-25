@@ -1783,7 +1783,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-18
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/draw-skip-reasons.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/draw-skip-reasons.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
@@ -3049,3 +3049,13 @@ sai na proxima vez que ele marca uma.
   - chave: porta:probes:vm-faults:883c50299
   - prioridade: 5
   - categoria: Script
+- **M1345**, aberta: Portar a probe present-targets para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/present-targets.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/renderer.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present-targets.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:present-targets:e116fab28
+  - prioridade: 5
+  - categoria: SW2
