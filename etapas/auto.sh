@@ -908,6 +908,7 @@ PY
         local nojogo_n=0 nomes8n=""   # quantos chegaram ao jogo, e os nomes de cada 8n (para a linha PROXIMA: plano novo)
         local rodaram=""   # os numeros dos geradores chamados, uma vez cada (para a linha PROXIMA)
         local execs7=0   # as chamadas de gerador da etapa 7, com as variantes de temperatura (para a linha PROXIMA)
+        local timeouts_geradores=0   # timeouts consecutivos de geradores (M715)
         # os geradores locais distintos que voltaram sem patch: com 3 e nenhum patch na rodada, o planejador revisa o
         # plano, e os geradores rodam de novo com o plano revisto, uma vez (rodadas-switch2/2026-11-06_202140/relatorio.md:18)
         local sem_patch="" replano=""
@@ -986,7 +987,12 @@ PY
             [ "$(stat -f %m "$RUN/patch-reply.md" 2>/dev/null || echo 0)" -ge "$T0" ] &&
                 limite_txt=$(grep -m1 '^no answer: the generator time limit' "$RUN/patch-reply.md" 2>/dev/null) || limite_txt=""
             if [ -n "$limite_txt" ] && ! novo patch.diff; then
+                timeouts_geradores=$((timeouts_geradores + 1))
                 rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: }$pinfo)"
+                if [ "$timeouts_geradores" -ge 3 ]; then
+                    rel "PAROU: geradores timeout"
+                    exit 1
+                fi
                 case " $sem_patch " in *" $tentativa "*) ;; *) remoto "${MODELOS[$((tentativa - 1))]}" || sem_patch="$sem_patch $tentativa" ;; esac
                 [ -z "$replano" ] && [ "${patches:-0}" -eq 0 ] && [ "$(set -- $sem_patch; echo $#)" -ge 3 ] && { replano=1; break; }
                 continue
@@ -1065,6 +1071,7 @@ PY
             fi
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
             patches=$((patches + 1))
+            timeouts_geradores=0
             rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas$pinfo"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem

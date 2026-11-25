@@ -202,6 +202,12 @@ ORCAMENTO_OPUS = 1800
 
 
 def orcamento_gerador():
+    v = os.environ.get("SNX_GERADOR_LIMITE")
+    if v:
+        try:
+            return int(v)
+        except ValueError:
+            pass
     return ORCAMENTO_GERADOR
 
 
@@ -1127,6 +1133,11 @@ def chat(model, system, user, timeout=900):
 _ask_claude_real = ask_claude
 
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    assert orcamento_gerador() == ORCAMENTO_GERADOR
+    os.environ["SNX_GERADOR_LIMITE"] = "450"
+    assert orcamento_gerador() == 450
+    del os.environ["SNX_GERADOR_LIMITE"]
     SEM_CLAUDE = False   # the self-test checks the Claude paths too (Claude is off by default, 2026-11-17)
     _p = "plan\n[   4.42] svc ok\n  e2b6164:  ldrb w9, [x0]\nend"
     assert texto_para("coarena/kimi-k3", _p) == "plan\nend" and texto_para("groq/x", _p) == _p
