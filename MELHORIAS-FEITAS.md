@@ -6185,3 +6185,59 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 6
   - origem: Fernando, 2026-11-25
+- **M1017**, feita: o logs-ios.sh e o play-ios.sh devem copiar os bundles .gputrace de Documents/ para o Mac
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore)
+  - arquivo: ~/snx-lab/iphone/logs-ios.sh, play-ios.sh
+  - evidencia: com renderdoc= preenchido, o runtime do iOS grava Documents/<stem>_capture[_N].gputrace (uma pasta). Hoje copiar e feito a mao com xcrun devicectl device copy from
+  - mudanca: para cada Documents/*.gputrace da listagem do devicectl, copiar a pasta com xcrun devicectl device copy from --domain-type appDataContainer --source Documents/<nome> para a pasta do run, e mostrar o caminho e o tamanho no resumo. Nunca mandar o bundle para fora da maquina (dados do jogo). Apagar no iPhone so depois da copia
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:ios-pull-gputrace
+  - categoria: Script
+  - falta: ~/snx-lab/iphone/logs-ios.sh is read-only
+  - decisao antes: Criar um script wrapper gravável que execute os comandos xcrun devicectl e chamá‑lo a partir de logs-ios.sh usando source; custo baixo, risco mínimo.
+  - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
+  - decisao antes: Alterar as permissões do arquivo logs-ios.sh para torná-lo gravável e implementar a lógica de cópia; custo baixo e risco mínimo.
+  - decisao antes: Adicionar ao pipeline um script externo chamado por logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
+  - decisao antes: Criar um script externo que execute os comandos xcrun devicectl e chamá-lo a partir de logs-ios.sh usando caminho absoluto; custo baixo, risco quase nulo.
+  - decisao antes: Criar um script separado e gravável (pull-gputrace.sh) que copia cada Documents/*.gputrace com xcrun devicectl para a pasta do run e chamá-lo direto do pipeline; custo baixo, risco mínimo.
+  - decisao antes: Remover a restrição de leitura do logs-ios.sh com chmod u+w e implementar a lógica de cópia diretamente; custo baixo, risco de perda de controle de versão.
+  - decisao antes: Criar novo script com permissões de escrita e chamar a partir do logs-ios.sh existente; custo baixo, risco mínimo de controle de versão.
+  - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
+  - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
+- **M1062**, feita: O need_phone_wifi do iphone/common.sh sai calado com o iPhone inalcancavel, porque o grep sem resultado e o set -euo pipefail terminam o script antes do die.
+  - data: 2026-11-14
+  - rodada: passada de 2026-11-14 14:24 (opcao 6, title-id-C)
+  - arquivo: ../iphone/common.sh (fora do logcls: o aplica_melhoria.py nao edita, so uma sessao Claude Code)
+  - evidencia: o push-game-ios.sh das 15:36 nao escreveu nenhuma linha. 'bash -c "set -euo pipefail; . ./common.sh; UDID=0000...; need_phone_wifi; echo depois"' sai com rc 1 e nenhuma saida. A linha 95 faz t=$(limite 30 xcrun devicectl ... | grep -i "Transport Type" | head -1): sem match, o pipe da 1 e o set -e para ali, antes do case que da 'the iPhone is not reachable'. A recompilacao levou 70 min, e o iPhone provavelmente estava bloqueado.
+  - mudanca: na linha 95, '|| true' depois do pipe, para o case dar a mensagem. Fazer o mesmo nas outras funcoes need_* que atribuem um pipe com grep. No codigo_ios_abi, antes do push, esperar o iPhone (desbloqueado e no Wi-Fi) com um aviso, como o pre-voo faz.
+  - origem: Claude Code (amarillo)
+  - chave: ios:need_phone_wifi-calado
+  - prioridade: alta
+  - categoria: iOS
+  - falta: ~/snx-lab/iphone/common.sh is read-only
+  - decisao antes: Edite manualmente common.sh via sessão Claude Code, adicionando '|| true' após grep e conceda permissão de escrita temporária (chmod +w); risco baixo, custo de tempo pequeno.
+  - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
+  - decisao antes: Implementar espera pelo iPhone no codigo_ios_abi com aviso prévio; risco moderado e custo de desenvolvimento médio.
+  - decisao antes: Adicione pré‑verificação de conectividade Wi‑Fi antes de chamar need_phone_wifi, evitando execução quando iPhone inatingível; risco moderado, custo de implementação médio.
+  - decisao antes: Adicionar '|| true' após o pipe do grep na linha 95 de common.sh e esperar o iPhone antes do push; risco baixo, custo de tempo pequeno.
+  - decisao antes: Implementar no codigo_ios_abi checagem prévia que espera o iPhone (desbloqueado, no Wi-Fi) e aborta com aviso claro antes do push, sem editar o common.sh; risco baixo, custo pequeno.
+  - decisao antes: Implemente a verificação de conectividade diretamente no push-game-ios.sh, ignorando o common.sh; risco baixo, custo pequeno.
+  - decisao antes: Implemente verificação de conectividade diretamente no push-game-ios.sh, ignorando o common.sh; risco baixo, custo pequeno.
+  - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
+  - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
+- **M1249**, feita: o play-ios.sh nao confere a validade dos perfis do StikDebug e do ScarletNX antes da run, e um perfil vencido sai como uma falha de launch sem causa
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 4 do perf gate, game-A no iPhone com FRAME_LOG=1
+  - arquivo: ~/snx-lab/iphone/play-ios.sh (antes do "opening StikDebug"), ~/snx-lab/iphone/install-scarletnx.sh, ~/snx-lab/lab/stikdebug-nightly-17b1e1d/ (StikDebug-17b1e1d.ipa e as pastas signed-*)
+  - evidencia: o StikDebug assinado em 2026-11-12 tinha o perfil vencido em 2026-11-19 (7 dias). O devicectl respondeu CoreDeviceError 10002 "invalid code signature, inadequate entitlements or its profile has not been explicitly trusted", e o play-ios.sh deu rc 1 sem dizer a causa. O script tambem parou antes de devolver o .ini do jogo (o passo do FRAME_LOG), e a sessao devolveu o ini-before.ini a mao.
+  - mudanca: (1) antes da run, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug e da ultima ~/snx-lab/ios-signed/*/scarletnx.app (security cms -D -i), e parar com "o perfil do X vence/venceu em DATA: reassine" quando falta menos de 1 dia. (2) Um script reassina-stikdebug.sh com o comando que funcionou: sh $SRC/scripts/apple-resign.sh StikDebug-17b1e1d.ipa --team $TEAM --bundle $STIK --identity "$IDENTITY" --device $UDID --out signed-<data>. (3) Com FRAME_LOG=1, devolver o .ini num trap EXIT, para que uma falha no meio nao deixe o frame_log ligado.
+  - origem: Fernando, 2026-11-20
+  - categoria: iOS
+  - prioridade: 3
+  - falta: ~/snx-lab/iphone/play-ios.sh, ~/snx-lab/iphone/install-scarletnx.sh is read-only
+  - decisao antes: Criar um wrapper gravável que cheque os perfis, reassine os vencidos, chame o play-ios.sh e restaure o .ini num trap EXIT; risco: rodarem o play-ios.sh direto.
+  - decisao antes: Editar play-ios.sh e install-scarletnx.sh removendo read-only via chmod, implementando a verificação de perfil e o trap EXIT; risco: perda de proteção contra edições acidentais.
+  - decisao antes: Criar wrapper que gerencia perfis sem modificar scripts originais; risco: complexidade adicional na pipeline.
+  - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
+  - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
