@@ -164,3 +164,37 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 inviavel: chamadas consecutivas variam e hash impediria respostas novas)
+- **M748**, aberta: decidir (2 tentativas na fila): Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:18
+  - mudanca: Modificar write_probe.py (ou o script que inicia a medição) para que, depois de criar a nova probe (ex.: auto-20261111-0152), a variável que indica o arquivo de probe ativo seja substituída e o caminho da probe anterior seja removido da lista de arquivos a ler. Também limpar quaisquer arquivos temporários da probe antiga antes de iniciar a medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 probes/ ja acumula probes complementares da categoria para a medicao; descartar probes anteriores quebraria a medicao cumulativa de valores)
+- **M749**, aberta: decidir (2 tentativas na fila): Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:26
+  - mudanca: Adicionar, em plan.py, um contador de re‑planejamentos que é incrementado a cada chamada ao planejador dentro da rodada. Se o contador ultrapassar o limite configurado (ex.: 2), registrar no relatório que o plano não pôde ser corrigido e encerrar a rodada com status "PAROU". Garantir que o contador seja reiniciado a cada nova rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh ja tem limite de replanejamento (uma revisao 4r e uma 4c); plan.py nao controla o loop da rodada)
+- **M753**, aberta: decidir (2 tentativas na fila): Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+  - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 etapa 8 testa o patch nos testes existentes da suite; teste novo da IA e complementar e teste_novo_roda ja trata NAO_COMPILA em teste-novo.txt)
