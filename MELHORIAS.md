@@ -503,26 +503,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M768**, aberta: Anotar a duração de cada etapa do pipeline (planejamento, medição, geração de patches, teste) no relatório, facilitando a identificação de gargalos.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_032021 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
-  - mudanca: Inserir, em decidir.py, cálculos de tempo entre o início e o fim de cada macro‑etapa (ex.: antes de chamar plan.py, registrar timestamp; ao receber resposta, calcular delta). Atualizar a rotina de escrita do relatório para incluir linhas como "Etapa 4 (planejamento) levou 79s". Garantir que esses valores sejam persistidos no arquivo de log da rodada.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:anotar a duração de cada etapa do pipeline (planejamento, medição, ger
-  - categoria: Script
-  - prioridade: 6
-- **M770**, aberta: Impedir que o orquestrador aumente o nível de geradores quando o plano revisado ainda apresenta problemas de checagem, forçando nova iteração de planejamento ou encerramento da rodada.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_035317 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_035317/relatorio.md:24 | rodadas-switch2/2026-11-19_231335/relatorio.md:20
-  - mudanca: Em decidir.py, após analisar a resposta 4v, verificar se o plano revisado (4c) passou na checagem. Se ainda houver erros, não avançar o nível de geradores; em vez disso, reiniciar a fase de planejamento (chamar 4 novamente) ou abortar a rodada após um número máximo de tentativas.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:impedir que o orquestrador aumente o nível de geradores quando o plano
-  - categoria: Script
-  - prioridade: 6
 - **M771**, aberta: Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -533,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais confiavel da falha; proibir lugares nos fatos forcaria a IA a inventar lugares sem evidencia)
 - **M772**, aberta: Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -543,16 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
   - categoria: Script
   - prioridade: 6
-- **M773**, aberta: Implementar um loop automático de re‑planejamento: se o plano revisado (4c) ainda falhar na checagem, chamar novamente o planejador até um número máximo de tentativas antes de avançar para os geradores.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_040726 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:23
-  - mudanca: No orquestrador, inserir lógica que, ao detectar problemas de checagem após 4c, invoque plan.py novamente. Manter um contador de re‑planejamentos e abortar após, por exemplo, 2 tentativas, registrando no relatório que o plano não pôde ser resolvido.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 comandos @stub frequentemente precisam justamente de implementacao de handler real em vez de retornar stub/zeros para desbloquear o jogo)
 - **M774**, aberta: Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
   - data: 2026-11-11
   - rodada: 2026-11-11_040726 (macos)
@@ -563,6 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M738: chamadas variam por temperatura/prompt e cache de hash impediria nova exploracao)
 - **M775**, aberta: Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
