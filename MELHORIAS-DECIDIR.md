@@ -131,3 +131,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 proposta inviavel: os lugares do plano sao gerados PELO planejador com base nos arquivos candidatos recebidos; filtrar arquivos por lugares antes do planejador rodar geraria ciclo ou lista vazia)
+- **M741**, aberta: decidir (2 tentativas na fila): Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736 e inviavel: lugares sao saida do planejador, nao entrada)
