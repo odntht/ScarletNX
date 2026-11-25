@@ -62,14 +62,7 @@ def arquiva(md, travado=False):
             velho = open(p, encoding="utf-8").read() if os.path.exists(p) else TITULOS[k]
             escreve(p, velho.rstrip("\n") + "\n" + "\n".join(linhas).strip("\n") + "\n")
         escreve(md, "\n".join(fica).rstrip("\n") + "\n")
-        try:
-            import kanban
-            kanban_md = os.path.join(d, "KANBAN.md")
-            if os.path.exists(kanban_md):
-                novo_kanban = kanban.monta(open(md, encoding="utf-8").read(), open(kanban_md, encoding="utf-8").read(), -1)
-                escreve(kanban_md, novo_kanban)
-        except Exception:
-            pass
+        # Fernando, 2026-11-25: the board of Parallel Code is out of use, so KANBAN.md is not rebuilt here.
         return n
     finally:
         if lock:
