@@ -5463,3 +5463,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 7
+- **M1271**, feita (commit a3eef46, sessao agy Flash): o prompt do patch nao tem um exemplo da forma do caso de teste
+  - data: 2026-11-21
+  - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
+  - arquivo: aplica_melhoria.py
+  - evidencia: na passada, 4 vezes "o modelo local falhou (o caso nao tem a forma: sem o unset SNX_CLAUDE no subshell)". A regra vem de forma_do_caso (chamada em aplica_melhoria.py:611)
+  - mudanca: quando a entrada pede um caso novo, por no prompt do patch um caso curto que ja passa em forma_do_caso, copiado de um arquivo de CASOS que existe, com a frase "write the new case in this form". Um caso novo no testa-pipeline.sh que confirma que o exemplo do prompt passa em forma_do_caso
+  - origem: sessao Claude Code, analise pedida pelo Fernando
+  - categoria: Script
+  - prioridade: 7
