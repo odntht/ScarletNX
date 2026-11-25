@@ -1006,3 +1006,23 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: SW2
   - prioridade: 3
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 plan.py grep ja filtra diretorios de outras plataformas e alvos compativeis)
+- **M1250**, aberta: decidir (2 tentativas na fila): rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota gravada, e guardar o veredito
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
+  - arquivo: <workspace>/tools/perf_gate.py, ~/snx-lab/perf-gate/game-B-rota1.snxtas (a rota que o Fernando jogou sem save: menus, nome, ate o fim da conversa com o Tangrowth)
+  - evidencia: com o prime e 2 runs a rota repete certo (capturas a cada 300 quadros, a conversa termina antes do quadro 14100). Cada run dura uns 4 min e 30 s, e o gate completo leva uns 70 min de Mac livre.
+  - mudanca: rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
+  - origem: Fernando, 2026-11-20 (o script faz a run completa, nao a sessao)
+  - categoria: MacOS
+  - prioridade: 3
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 tarefa manual de execucao de teste de performance no Mac (70 min), fora do escopo de script logcls)
+- **M1243**, aberta: decidir (2 tentativas na fila): o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
+  - arquivo: <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
+  - evidencia: o perf_gate.py herdou o --frames=-1 e o runtime respondeu "--frames requires a whole number, not -1". O teste bench_nvn_game_test.py nao pega, porque o runtime falso aceita -1 (linha 175).
+  - mudanca: no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 3
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 pertence ao repositorio ScarletNX em tools/bench_nvn_game.py e src/common/utilities/cli.c, fora do repo logcls)
