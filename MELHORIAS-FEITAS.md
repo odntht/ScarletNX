@@ -5900,3 +5900,54 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: SW2
   - prioridade: 5
   - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
+- **M842**, feita (ja implementado em auto.sh linha 1100 que grava a objecao completa no relatorio e tentativas.txt): Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:23
+  - mudanca: Modificar review_patch.py para capturar a mensagem completa de objeção do revisor (campo "PROBLEMA") e incluí‑la integralmente no relatório da rodada, garantindo que nenhum trecho seja cortado ou perdido.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:gravar no relatório o texto completo da objeção do revisor de patch (e
+  - categoria: Script
+  - decisao: Alterar review_patch.py para ler o campo PROBLEMA inteiro e gravá‑lo no relatório, testando localmente; custo de desenvolvimento baixo e risco mínimo.
+  - prioridade: 6
+- **M845**, feita (write_probe.py ja checa git apply --check e descarta a probe se nao aplicar, pulando a medicao): Cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑execução em rodadas subsequentes, registrando que foram ignoradas por já terem falhado previamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:17
+  - mudanca: Adicionar ao script write_probe.py um mecanismo de armazenamento (por exemplo, um arquivo JSON na pasta de estado da rodada) que registre o hash ou caminho do patch que não aplicou; antes de gerar uma nova probe, verificar esse cache e, se já houver falha registrada para a mesma patch, pular sua criação e anotar no relatório que a probe foi ignorada por falha anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear probes que falharam ao aplicar (erro de patch) e pular sua re‑
+  - categoria: Script
+  - prioridade: 6
+- **M846**, feita (auto.sh linhas 745-752 ja tratam falha na geracao/medicao da probe sem abortar todo o pipeline): Abortar a rodada imediatamente após a etapa 6b quando nenhuma probe criada passa nas verificações, evitando chamadas subsequentes ao planejador que não acrescentam dados novos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:18
+  - mudanca: Depois de tentar aplicar a nova probe, verificar se o diff foi aplicado com sucesso; se falhar, registrar a falha e encerrar a rodada com mensagem apropriada, pulando as etapas de planejamento, medição e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa Nb quando nenhuma probe cr
+  - categoria: Script
+  - prioridade: 6
+- **M853**, feita (auto.sh linha 692 ja pula etapas 5b e 4b quando faltam nada e valores.txt nao mudou): Se a investigação não encontrar condições faltantes ("faltam:" vazio), pular imediatamente as etapas de medição, criação de probe e nova chamada ao planejador, avançando direto para a geração de patches.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_234132 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:15 | rodadas-switch2/2026-11-17_160748/relatorio.md:16 | rodadas-switch2/2026-11-19_231335/relatorio.md:9
+  - mudanca: Inserir no fluxo de decidir.py um teste após a etapa 5 que verifica se o campo "faltam" está vazio. Quando vazio, o orquestrador deve marcar as etapas 6 (medição) e 6b (criação de nova probe) como concluídas sem execução e saltar a chamada subsequente ao plano (etapa 4b), passando direto para a etapa 7 (geração de patches).
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a investigação não encontrar condições faltantes ("faltam:" vazio),
+  - categoria: Script
+  - prioridade: 6
+- **M855**, feita (write_probe.py linhas 278-285 ja checa e descarta probe que falha ao aplicar): Descartar automaticamente uma probe que falha ao aplicar (patch não aplica) e marcá‑la como descartada para evitar novas tentativas com o mesmo patch.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:17
+  - mudanca: Adicionar, após a tentativa de aplicar a probe, um bloco que captura a falha de ‘patch failed’, registra a probe em um arquivo de probes descartadas e impede que a mesma probe seja reconsiderada em rodadas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
+  - categoria: Script
+  - prioridade: 6
