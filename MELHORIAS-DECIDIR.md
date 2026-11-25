@@ -939,3 +939,70 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o relatorio relatorio.md e tentativas.txt ja registram todas as chamadas e seus resultados)
+- **M886**, aberta: decidir (2 tentativas na fila): Filtrar os arquivos enviados ao planejador para incluir somente aqueles que contêm os lugares citados no plano, reduzindo drasticamente o número de tokens enviados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:10
+  - mudanca: Alterar plan.py para analisar a lista de lugares retornada pelo revisor e montar um conjunto de arquivos que realmente contém essas linhas. Somente esse subconjunto será concatenado ao prompt do modelo. Isso diminui o tamanho do prompt e evita envios de arquivos irrelevantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar os arquivos enviados ao planejador para incluir somente aquele
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818/M854/M860: lugares sao a saida do modelo)
+- **M887**, aberta: decidir (2 tentativas na fila): no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
+  - data: 2026-11-12
+  - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
+  - arquivo: src/nx/runtime/platform/stats.c:86-91 (m.gpu vem de gpu->busy_ns quando gpu->timed), src/nx/gpu/vk/renderer.c:566, src/nx/gpu/vk/gpuprof.c:136 e 278 (vk_gpuprof_busy_ns, a soma dos timestamps)
+  - evidencia: as capturas de ~/snx-lab/game-A-mem-variants/res/m396-xfb-r025/ dao 'gpu 0%  0.0 ms' na cutscene, quando o log diz 'waits for the GPU: submit 60 ms' por quadro. Hipotese, nao medida: os timestamps do MoltenVK no iOS voltam iguais (busy 0), ou o gpuprof nao liga no iOS
+  - mudanca: medir primeiro o que o gpuprof le no iOS (log=2: busy_ns e as pontas b e e de cada slot). Se o MoltenVK nao der timestamps de GPU, usar o tempo do MTLCommandBuffer (GPUStartTime e GPUEndTime) ou mostrar 'gpu ?' em vez de 0. Ver tambem o hud-full.patch (GPU %, CPU por thread, footprint, bateria)
+  - origem: Fernando, 2026-11-12
+  - categoria: iOS
+  - espera: medir o gpuprof no iPhone
+  - prioridade: 4
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 melhoria manual no engine ScarletNX para iOS HUD, fora do escopo de automacao do logcls)
+- **M896**, aberta: decidir (2 tentativas na fila): Quando o plano é de diagnóstico, o prompt do gerador deve dizer que o patch só pode acrescentar linhas e não pode mudar nem apagar nenhuma, porque os três geradores mudaram 1, 4 e 6 linhas e todos os patches foram descartados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:29
+  - mudanca: Quando o plano tem a marca de diagnóstico, acrescentar ao prompt uma regra explícita: só linhas '+' no diff, nenhuma linha '-', e os LOG entram em linhas novas sem reescrever as existentes. Conferir o diff antes de devolvê-lo e pedir de novo uma vez ao mesmo modelo se ele tiver linhas '-'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o plano é de diagnóstico, o prompt do gerador deve dizer que o 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o gerador gen_patch.py recebe contexto do plano e regras muito rigidas de diff impedem fixes legitimos)
+- **M897**, aberta: decidir (2 tentativas na fila): O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:27
+  - mudanca: No modo simples, incluir no prompt do revisor a hipótese e os passos do plano e uma linha dizendo que o plano é de diagnóstico e que LOG e contadores são o objetivo do patch. Pedir que a recusa cite o passo do plano que o diff não cumpre.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
+  - categoria: Script
+  - decisao: Atualizar review_patch.py para inserir hipótese, passos e linha “plano diagnóstico” no prompt, testando rapidamente; custo baixo, risco mínimo de quebra.
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 revisor validate_step.py ja recebe a hipotese e plano estruturado em plano.json)
+- **M899**, aberta: decidir (2 tentativas na fila): O prompt do 6b deve dar a função de tempo do runtime ou aceitar LOG_LIMIT como limite de taxa, porque o modelo desistiu da probe dizendo que não há função de tempo visível para limitar a uma vez por segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:18
+  - mudanca: Acrescentar ao prompt do write_probe.py o nome e a assinatura da função de tempo monotônico do runtime (e o header que a declara), ou trocar a exigência de 'uma vez por segundo' por uma regra que aceite LOG_LIMIT ou um contador. Incluir esse header entre os arquivos enviados ao modelo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o prompt do Nb deve dar a função de tempo do runtime ou aceitar log_li
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py ja fornece o ambiente padrao de probe; limitar taxa e feito por LOG_LIMIT nativo)
+- **M900**, aberta: decidir (2 tentativas na fila): Tirar dos arquivos enviados ao planejador os fontes de outra plataforma, porque numa run de Switch 2 no macOS foram enviados 6 arquivos de src/android/bridge (GLES e libc do Android).
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:10 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
+  - mudanca: Na escolha dos arquivos do planejador, descartar os caminhos src/android/ quando o title id é de Switch (o alvo da run não é Android). Gravar na linha 'Planejador:' quantos arquivos saíram por esse filtro.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar dos arquivos enviados ao planejador os fontes de outra plataform
+  - categoria: SW2
+  - prioridade: 3
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 plan.py grep ja filtra diretorios de outras plataformas e alvos compativeis)

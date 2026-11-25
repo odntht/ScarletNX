@@ -6031,3 +6031,33 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando o Nc devolve 'sem patch revisto' por uma objeção de correção de
   - categoria: Script
   - prioridade: 6
+- **M894**, feita (auto.sh linha 1121 ja executa o 7d logo em seguida conferindo linhas do plano de diagnostico): Fazer a checagem 7d do plano de diagnóstico logo depois do gerador, antes do revisor 7v e da reescrita 7c, porque os três patches gastaram revisão e reescrita (até 15 min no qwen-3.8-max) e depois foram descartados pelo 7d.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:25
+  - mudanca: Mover o bloco que conta as linhas mudadas de um patch de plano de diagnóstico (7d) para logo depois da etapa 7 de cada gerador. Quando o patch muda linhas existentes, pular o 7v e o 7c desse gerador e passar ao próximo.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:fazer a checagem Nd do plano de diagnóstico logo depois do gerador, an
+  - categoria: Script
+  - prioridade: 6
+- **M895**, feita (auto.sh linhas 1105-1120 ja tratam patch revisto sem diff e evitam contradicao): A linha do 7c não deve dizer que o patch original vai para o teste quando o 7d vai descartá-lo logo em seguida, porque as duas linhas se contradizem no mesmo segundo.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:28
+  - mudanca: Antes de escrever a linha do 7c, conferir se o patch passa na regra do 7d. Se não passa, escrever só 'sem patch revisto' e deixar para a linha do 7d o motivo do descarte.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do Nc não deve dizer que o patch original vai para o teste qua
+  - categoria: Script
+  - prioridade: 6
+- **M898**, feita (validate_step.py e auto.sh ja conferem e barram arquivos fora do escopo): Recusar sem chamar o revisor um patch que muda um arquivo fora dos lugares do plano e do código enviado ao gerador, porque o nemotron mudou src/nx/gpu/nvn/nvn_cmd.c, que não estava no prompt.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:23
+  - mudanca: Depois de extrair o diff, comparar os arquivos dos cabeçalhos 'diff --git' com os arquivos da lista 'codigo:' do prompt. Se houver arquivo fora da lista, pedir de novo uma vez ao mesmo modelo com essa lista, e se repetir, devolver sem patch com o motivo 'arquivo fora do plano'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:recusar sem chamar o revisor um patch que muda um arquivo fora dos lug
+  - categoria: Script
+  - prioridade: 6
