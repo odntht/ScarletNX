@@ -252,7 +252,12 @@ rodada_feature() {
     # nada no relatorio (rodadas-ios/2026-11-05_050021/relatorio.md:13). O modelo e o de feature.py (SNX_FEATURE_MODELO)
     local t_desenho
     t_desenho=$(date +%s)
-    rel "4f. feature #$issue: o desenho comeca, com $([ "${SNX_CLAUDE:-}" = 1 ] && echo "${SNX_FEATURE_MODELO:-claude/claude-sonnet-5-5}" || echo "online e local")"
+    # M901: se o desenho ja existe no arquivo de estado, relata reaproveitamento
+    if [ -s "$est.md" ] && grep -q '^## desenho' "$est.md" && [ -n "$(sed -n '/^## desenho/,/^## historico/p' "$est.md" | grep -v '^##' | grep -v '(nenhum ainda)' | grep .)" ]; then
+        rel "4f. feature #$issue: desenho reaproveitado de $est.md"
+    else
+        rel "4f. feature #$issue: o desenho comeca, com $([ "${SNX_CLAUDE:-}" = 1 ] && echo "${SNX_FEATURE_MODELO:-claude/claude-sonnet-5-5}" || echo "online e local")"
+    fi
     local desenho=(desenho "$issue" "$cat" "$RUN" "$FEATWT")
     [ "$cat" = ISSUE ] && desenho=(desenho-issue "${issue#i}" "$SNX_ISSUE_RUN/issue.md" "$RUN" "$FEATWT")
     if ! python3 -I "$HERE/feature.py" "${desenho[@]}" > "$RUN/feature-desenho.txt" 2>&1; then
@@ -329,13 +334,20 @@ rodada_feature() {
             # o tempo do build e do ctest do passo e os arquivos que o build compilou: o passo 4 da #836 levou 14 min, e os
             # passos 1 a 3 menos de 1 min (rodadas-ios/2026-11-05_061036/relatorio.md:15). Muitos arquivos sao um build
             # completo. O build vai do .build-inicio de etapa_teste a ultima escrita de build.txt, e o ctest dai a de ctest.txt
-            local tempos="build nao rodou (check_compile.py ou o patch nao aplicou)" bi bf cf
+            # M902: distinguir na etiqueta se foi check_compile.py ou se o patch nao aplicou
+            local tempos="build nao rodou" bi bf cf
             if [ -s "$RUN/.build-inicio" ]; then
                 bi=$(cat "$RUN/.build-inicio")
                 bf=$(stat -f %m "$RUN/build.txt" 2>/dev/null || echo "$bi")
                 tempos="build $((bf - bi)) s, $(grep -cE '^\[[0-9]+/[0-9]+\] Building' "$RUN/build.txt" 2>/dev/null) arquivos compilados"
                 cf=$(stat -f %m "$RUN/ctest.txt" 2>/dev/null || echo 0)
                 [ "$cf" -ge "$bf" ] && tempos="$tempos, ctest $((cf - bf)) s"
+            elif [ -s "$RUN/build.txt" ] && grep -qi 'check_compile' "$RUN/build.txt"; then
+                tempos="build nao rodou (check_compile.py recusou)"
+            elif [ -s "$RUN/patch-check.txt" ]; then
+                tempos="build nao rodou (o patch nao aplicou)"
+            else
+                tempos="build nao rodou (check_compile.py recusou)"
             fi
             # um passo que so cria ou muda um .h passa sem o header compilar: o build so compila os .c que o incluem (#388,
             # passo 2, 2026-11-15: time_map.h usava i64 e u64 de cpu.h, nenhum .c o incluia, e o passo 3 parou 14 vezes). Cada

@@ -1139,7 +1139,10 @@ if plan.get("steps") and all(measure_step(s) for s in plan["steps"]):
 plan["lines"] = ids  # the lines that the planner saw, for the critic (and to test a critic later)
 # the critics read only the final plan, in gen_patch.py: on 2026-11-07 they ran in each plan.py (4, 4b, 4c), became
 # only text in the check, and repeated the 4v
-plan["check"] = problems
+# M917: separar notas informativas e strings vazias dos problemas de verdade na checagem
+real_problems = [p.strip() for p in problems if p and p.strip() and not p.strip().startswith("the second plan, inside the fact places, gave") and not p.strip().startswith("the model gave no place: the plan takes the first")]
+plan["check"] = real_problems
+plan["check_notes"] = [p.strip() for p in problems if p and p.strip() and p.strip() not in real_problems]
 # a .swipc place of an undeclared command takes its C handlers with it, and the C handlers take the .swipc place: on
 # 2026-11-07 a second plan kept only am.swipc:95-122, and another only am.c:675-704. A declaration with no handler
 # answers zeros the same as no declaration, and a handler with no declaration never runs

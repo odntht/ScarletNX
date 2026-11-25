@@ -6085,3 +6085,43 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 etapa 6 roda probes pre-existentes de probes/ independente da etapa 5, e auto.sh linhas 691-736 ja pula a 5b se valores_needed for vazio e valores.txt nao mudou)
+- **M901**, feita (experimentos.sh agora confere se desenho ja existe no arquivo de estado e relata reaproveitado): Quando o desenho da feature é reaproveitado do arquivo de estado, a linha deve dizer que foi lido de features/estado e não que o desenho começa com o claude-opus-5-5.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:13
+  - mudanca: No ponto em que o desenho existente é carregado de features/estado/<n>.md, gravar 'desenho reaproveitado de <arquivo>, feito em <data> por <modelo>'. Gravar a linha 'o desenho comeca, com <modelo>' só quando o modelo é de fato chamado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando o desenho da feature é reaproveitado do arquivo de estado, a li
+  - categoria: Script
+  - prioridade: 6
+- **M902**, feita (experimentos.sh agora distingue check_compile.py de patch nao aplicou na etiqueta): A etiqueta de um passo que falha no build deve dizer qual das duas causas aconteceu, porque o erro citado é do compilador e a etiqueta diz que o build não rodou por check_compile.py 'ou' porque o patch não aplicou.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_215710 (ios)
+  - arquivo: feature.py
+  - evidencia: rodadas-ios/2026-11-12_215710/relatorio.md:18
+  - mudanca: Guardar o resultado do git apply e o do check_compile.py em variáveis separadas. Escrever na etiqueta '[o patch nao aplicou]' ou '[check_compile.py recusou: N erros]' conforme o caso, em vez da frase com 'ou'.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a etiqueta de um passo que falha no build deve dizer qual das duas cau
+  - categoria: Script
+  - prioridade: 6
+- **M917**, feita (plan.py agora separa notas informativas (check_notes) e strings vazias dos problemas de verdade na checagem): A checagem do plano deve separar notas informativas (como 'the second plan, inside the fact places, gave 2 place(s)') e itens vazios dos problemas de verdade, porque a contagem de problemas fica inflada e a revisão 4r não tem como zerar uma nota.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:13
+  - mudanca: Na função da checagem, guardar os problemas e as notas em duas listas diferentes, descartar strings vazias antes de juntar com ' | ', e contar só a lista de problemas no número 'N problemas na checagem'. As notas vão numa linha própria do relatório e não entram no prompt da revisão 4r como problema a resolver.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a checagem do plano deve separar notas informativas (como 'the second 
+  - categoria: Script
+  - prioridade: 6
+- **M919**, feita (ja implementado em M715 onde oc.py le SNX_GERADOR_LIMITE do ambiente com fallback para 900): Aumentar ou tornar configurável o limite de tempo dos geradores (SNX_GERADOR_LIMITE) para evitar abortos prematuros que resultam em respostas vazias.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235114 (ios)
+  - arquivo: oc.py
+  - evidencia: rodadas-ios/2026-11-12_235114/relatorio.md:16
+  - mudanca: Alterar o valor padrão de SNX_GERADOR_LIMITE de 900 s para, por exemplo, 1800 s e expor um parâmetro de configuração que permita ajustar o limite por etapa; assim, modelos que precisam de mais tempo não gerarão "no answer" por timeout.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
+  - categoria: Script
+  - prioridade: 6
