@@ -5492,3 +5492,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-24
   - categoria: Script
   - prioridade: 7
+- **M1291**, feita (83c8e18: testa-pipeline.sh pula casos com jogo.log ignorado ausente e usa SNX_PLAN_SO_PROMPT em plano-alvos): testa-pipeline.sh falha 3 casos numa worktree de task
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547, ./testa-pipeline.sh (3 de 104 diferem)
+  - arquivo: testa-pipeline.sh
+  - evidencia: gpu-oom e morte-silenciosa falham porque o jogo.log deles e ignorado pelo git e nao existe na worktree. O caso alvos tambem falha (cerca de 2 linhas contra 34 esperadas). O diff da M547 so tocava um JSON que nenhum script le, entao a falha vem do ambiente. Cada revisor precisa explicar essas falhas, e uma falha real pode ficar escondida entre elas.
+  - mudanca: o testa-pipeline.sh pula (e conta como pulado, nao como falha) o caso que precisa de um arquivo ignorado que nao existe. Ou o kanban-fila.sh copia esses jogo.log do checkout principal para a worktree. Achar a causa do caso alvos na worktree (o plan.py le $HOME/snx-lab/wt-main, que pode estar em outro commit).
+  - teste: rodar ./testa-pipeline.sh numa worktree limpa de task: 0 falhas, com os casos pulados listados.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 7
