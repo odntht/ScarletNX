@@ -331,6 +331,8 @@ etapa_auto() {
         etapa_scan
         novo scan.json || { rel "PAROU: a etapa 2 nao fez o resumo"; exit 1; }
         rel "2. resumo: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));o=d.get('outcome') or '';s=d.get('signature') or '';print(o + (' | ' + s if s else ''))" "$RUN/scan.json")"
+        # M1302: a base run of each cell (alvo e Switch 1 ou 2) goes to problemas.tsv, the one record of the problems
+        python3 -I "$HERE/problemas.py" registra "$RUN" "$TARGET" "${SNX_SW2:-0}" "$gid" "$SRC" 2>> "$RUN/problemas.err" || :
         local obj=falha
         # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
         { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)

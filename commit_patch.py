@@ -7,6 +7,8 @@
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
 # SNX_COMMIT_ASSUNTO and SNX_COMMIT_CORPO (files, from issue_commit.sh) replace the text of the subject (the [area] stays
 # in front) and the whole body. The title ID filter runs on both.
+# M1303 and M1304: the body names the cell (SNX_SW2) and the runs. After the commit, problemas.py exige writes the
+# other cells that the commit must run on into verificar.tsv.
 # SNX_COMMIT_ASSINATURA (text, from etapas/auto.sh): the signature of a queue candidate (its .assin). It replaces the
 # signature of scan.json, which is the failure of the round and can be another failure (Fernando, 2026-11-07).
 import os, re, subprocess, sys, tempfile
@@ -77,7 +79,14 @@ AREAS = [("src/nx/gpu/shader", "shader"), ("src/nx/gpu/vk", "vk"), ("src/nx/gpu"
 area = next((a for p, a in AREAS if files and files[0].startswith(p)), "runtime")
 
 goal = read("objetivo.txt") or "falha"
-platform = "macOS" if target == "macos" else "iOS"
+platform = {"macos": "macOS", "sim": "the iOS simulator"}.get(target, "iOS")
+SW2 = os.environ.get("SNX_SW2") == "1"
+if SW2:
+    platform += " (Switch 2)"
+CELL = target + ("-sw2" if SW2 else "")
+# M1304: the runs of the game with the patch (CLAUDE.md: the commit tells what you ran). jogo.sh writes the first run,
+# repete_tarde the 2 more for a verdict of one run, and the fps objective its own runs
+RUNS = sum(1 for f in os.listdir(run) if re.fullmatch(r"jogo-com-patch(-\d+)?\.log|fps-patch-\d+\.log", f))
 # a title ID is no better than a name in a commit (CLAUDE.md, Git)
 def clean(t):
     return re.sub(r"\b0[14][0-9A-Fa-f]{14}\b", "the game", t)
@@ -108,10 +117,12 @@ reviewer = re.search(r"\(([^()]*)\)\s*$", review)
 body = "\n\n".join([
     what,
     "The patch changes %s." % ", ".join(files),
-    "Verified on %s: the build and ctest passed. %s The judge said that %s." % (platform, seen, verdict),
+    "Verified on %s: the build and ctest passed. The game ran %d time(s) with the patch. %s The judge said that %s."
+    % (platform, RUNS, seen, verdict),
     "The model %s wrote the patch. The reviewer models %s approved it:\n%s"
     % (model.split("/")[-1], reviewer.group(1) if reviewer else "(unknown)", clean(review)),
-    "This commit came from the logcls pipeline (round %s). Read it again before a PR." % os.path.basename(run),
+    "This commit came from the logcls pipeline (round %s). Read it again before a PR. Before the PR, the commit must "
+    "also run on the other cells that it changes (problemas.py verifica)." % os.path.basename(run),
 ])
 if os.environ.get("SNX_COMMIT_ASSUNTO"):
     subject = "[%s] %s" % (area, clean(" ".join(open(os.environ["SNX_COMMIT_ASSUNTO"], encoding="utf-8").read().split())))
@@ -128,4 +139,9 @@ os.unlink(f.name)
 if err:
     git("reset", "-q", "--hard", "HEAD")
     done("PENDENTE: the commit failed, the signing key may be locked: " + err[-200:])
-done("COMMIT %s %s" % (git("rev-parse", "--short", "HEAD").stdout.strip(), subject))
+sha = git("rev-parse", "HEAD").stdout.strip()
+# M1303: the other cells that this commit must run on before a PR. problemas.py verifica reads verificar.tsv against the
+# base runs of the next passes, which have this commit in their base
+subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "problemas.py"), "exige",
+                sha, CELL] + files, capture_output=True, timeout=30)
+done("COMMIT %s %s" % (sha[:9], subject))
