@@ -120,3 +120,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 ja coberto por SNX_BASE_MODO=erro e vigia_jogo que detecta travamento / loading stuck e para o jogo via SIGTERM)
+- **M736**, aberta: decidir (2 tentativas na fila): Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9
+  - mudanca: Modificar a função que coleta os arquivos para o planejador para que, antes de montar a lista, itere sobre os lugares do plano e inclua apenas os arquivos onde esses lugares ocorrem. Também registrar no log quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o envio de arquivos ao planejador apenas aos arquivos que real
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 proposta inviavel: os lugares do plano sao gerados PELO planejador com base nos arquivos candidatos recebidos; filtrar arquivos por lugares antes do planejador rodar geraria ciclo ou lista vazia)
