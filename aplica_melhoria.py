@@ -435,6 +435,9 @@ def para_decidir(e, note):
     if e["ideia"].lower().startswith("decidir"):
         return ""
     if e.get("falta") and not files_of(e):
+        if "is read-only" in e["falta"]:
+            arq = e["falta"].split(" is read-only")[0].strip()
+            return "liberar a escrita em %s" % arq
         return "falta: " + e["falta"][:80]
     tent = note if note is not None else e.get("tentativas", "")
     gastas = int((re.match(r"(\d+)", tent) or ["", "0"])[1]) >= limite(tent)
@@ -448,7 +451,7 @@ def para_decidir(e, note):
 
 assert para_decidir({"ideia": "x", "arquivo": "veredito.py"}, "1 (a ultima: y)") == ""
 assert para_decidir({"ideia": "x", "arquivo": "veredito.py", "decisao": "z"}, "1 (a ultima: y)") == ""
-assert para_decidir({"ideia": "x", "arquivo": "/nao/ha", "falta": "/nao/ha is read-only"}, None) == "falta: /nao/ha is read-only"
+assert para_decidir({"ideia": "x", "arquivo": "/nao/ha", "falta": "/nao/ha is read-only"}, None) == "liberar a escrita em /nao/ha"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: y)") == "2 tentativas"
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "1 (a ultima: y)") == ""
 assert para_decidir({"ideia": "x", "arquivo": "oc.py"}, "2 (a ultima: o caso nao tem a forma: exit)") == ""

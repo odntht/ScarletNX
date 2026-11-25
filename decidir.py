@@ -79,6 +79,13 @@ def opcoes(md, mid, ask=None):
         if b is None:
             sys.exit("decidir: %s nao esta em %s" % (mid, arquivo(md)))
         ops = [l[len("  - opcao: "):] for l in b if l.startswith("  - opcao: ")]
+        falta = campo(b, "falta")
+        if "is read-only" in falta:
+            ro_ops = ["liberar a escrita (Fernando faz o chmod)", "descartar"]
+            if not ops:
+                b += ["  - opcao: " + o for o in ro_ops]
+                escreve(arquivo(md), junta(head, bl))
+            return ro_ops
         if not ops:
             if ask is None:
                 import oc, jsonfix
@@ -116,6 +123,12 @@ def escolhe(md, mid, k, porque=None):
             novo = ["- **%s**, descartada (%s): %s" % (mid, porque or "pelo Fernando, no menu Decidir melhorias", ideia)] + resto
             destino, msg = arquiva_melhorias.ARQUIVOS["descartada"], "%s descartada" % mid
         else:
+            falta = campo(b, "falta")
+            if "is read-only" in falta:
+                arqs = [x.strip() for x in falta.split(" is read-only")[0].split(",")]
+                ainda_ro = [p for p in arqs if os.path.exists(p) and not os.access(p, os.W_OK)]
+                if ainda_ro:
+                    return "%s continua no Decidir melhorias: %s continua somente leitura" % (mid, ", ".join(ainda_ro))
             op = ops[int(k) - 1]
             novo = ["- **%s**, aberta: %s" % (mid, ideia)] + resto + ["  - decisao: " + op]
             destino, msg = "MELHORIAS.md", "%s volta para o MELHORIAS.md com a abordagem: %s" % (mid, op)
@@ -160,7 +173,7 @@ def auto(md, ask=None):
     goes to MELHORIAS-DESCARTADAS.md. An entry with a falta: line waits for Fernando (aplica_melhoria.py, item 9).
     aplica_melhoria.py calls this at the start of each run. -> the lines."""
     out = []
-    fila = [(i, b) for i, b in le(md)[1] if not campo(b, "falta")]
+    fila = [(i, b) for i, b in le(md)[1] if not campo(b, "falta") and "liberar a escrita" not in b[0]]
     for k, (i, b) in enumerate(fila, 1):
         # each entry on stderr as it ends (Fernando, 2026-11-13: the lines of the model did not name the entry)
         print("# decidir [%d de %d] %s: decidindo..." % (k, len(fila), i), file=sys.stderr, flush=True)
@@ -240,7 +253,18 @@ def teste():
     t = open(os.path.join(d, "MELHORIAS-DESCARTADAS.md")).read()
     assert "M006**, descartada (pelo pipeline, nenhum modelo deu abordagens, duas vezes): seis" in t
     assert "M007**, descartada (pelo pipeline, 2 decisoes falharam: y, antes: x): sete" in t, t
+        # M1284: read-only file entry in decidir
+    ro_f = os.path.join(d, "readonly.sh")
+    open(ro_f, "w").write("echo hi\n")
+    os.chmod(ro_f, 0o444)
+    open(arquivo(md), "a").write("- **M008**, aberta: decidir (liberar a escrita em %s): oito\n  - falta: %s is read-only\n" % (ro_f, ro_f))
+    assert opcoes(md, "M008") == ["liberar a escrita (Fernando faz o chmod)", "descartar"]
+    assert "M008" not in " ".join(auto(md, ask=lambda u: []))
+    assert "continua somente leitura" in escolhe(md, "M008", 1)
+    os.chmod(ro_f, 0o644)
+    assert "volta para o MELHORIAS.md" in escolhe(md, "M008", 1)
     print("decidir: ok")
+
 
 
 if __name__ == "__main__":
