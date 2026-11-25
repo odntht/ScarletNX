@@ -374,3 +374,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais solida da falha quando o modelo nao da lugares; proibir esse fallback deixaria o plano sem alvos)
+- **M786**, aberta: decidir (2 tentativas na fila): Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:14
+  - mudanca: Modificar write_probe.py para remover (ou resetar) qualquer arquivo .diff ou patch‑auto gerado nas tentativas anteriores antes de criar uma nova probe, garantindo que apenas o diff corrente seja considerado nas validações subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 conforme revisao anterior, apagar probe-auto.diff pode remover dados necessarios para etapas posteriores de diagnostico)

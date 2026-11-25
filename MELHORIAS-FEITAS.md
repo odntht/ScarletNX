@@ -5706,3 +5706,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
   - categoria: Script
   - prioridade: 6
+- **M783**, feita (auto.sh linhas 624-629 e 808-825 ja executam revisao 4v e checagem-plano.txt e abortam/revisam se houver problemas): Adicionar uma checagem de consistência que compare a mensagem "0 problemas na checagem" do plano com a avaliação real do revisor, abortando se houver divergência.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:10
+  - mudanca: Inserir, após a geração do plano, uma chamada ao módulo de revisão que valide o número de problemas detectados; se a revisão identificar pelo menos um problema, o script deve marcar o plano como inválido e interromper a sequência, registrando o motivo no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar uma checagem de consistência que compare a mensagem "N probl
+  - categoria: Script
+  - prioridade: 6
+- **M784**, feita (plan.py ja checa se os lugares estao dentro dos arquivos e trechos que o modelo recebeu (outside the code)): Verificar antes de enviar o plano ao modelo se todos os arquivos e linhas referenciados realmente existem no código‑fonte, rejeitando o plano caso algum endereço seja inválido.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:21
+  - mudanca: Implementar, em plan.py, uma etapa que abra cada arquivo citado no plano e confirme que a linha indicada está dentro do intervalo válido; caso contrário, gerar um erro de validação que impede o envio ao planejador e inclui a lista de caminhos problemáticos no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:verificar antes de enviar o plano ao modelo se todos os arquivos e lin
+  - categoria: Script
+  - prioridade: 6

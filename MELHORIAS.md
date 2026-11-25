@@ -503,26 +503,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M783**, aberta: Adicionar uma checagem de consistência que compare a mensagem "0 problemas na checagem" do plano com a avaliação real do revisor, abortando se houver divergência.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_044641 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:10
-  - mudanca: Inserir, após a geração do plano, uma chamada ao módulo de revisão que valide o número de problemas detectados; se a revisão identificar pelo menos um problema, o script deve marcar o plano como inválido e interromper a sequência, registrando o motivo no relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:adicionar uma checagem de consistência que compare a mensagem "N probl
-  - categoria: Script
-  - prioridade: 6
-- **M784**, aberta: Verificar antes de enviar o plano ao modelo se todos os arquivos e linhas referenciados realmente existem no código‑fonte, rejeitando o plano caso algum endereço seja inválido.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_044641 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:21
-  - mudanca: Implementar, em plan.py, uma etapa que abra cada arquivo citado no plano e confirme que a linha indicada está dentro do intervalo válido; caso contrário, gerar um erro de validação que impede o envio ao planejador e inclui a lista de caminhos problemáticos no relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:verificar antes de enviar o plano ao modelo se todos os arquivos e lin
-  - categoria: Script
-  - prioridade: 6
 - **M785**, aberta: Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)
@@ -533,17 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
   - categoria: Script
   - prioridade: 6
-- **M786**, aberta: Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_044641 (macos)
-  - arquivo: write_probe.py
-  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:14
-  - mudanca: Modificar write_probe.py para remover (ou resetar) qualquer arquivo .diff ou patch‑auto gerado nas tentativas anteriores antes de criar uma nova probe, garantindo que apenas o diff corrente seja considerado nas validações subsequentes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
-  - categoria: Script
-  - prioridade: 6
-  - tentativas: 1 (a ultima: revisao: PROBLEM: Deleting `probe‑auto.diff` may remove data needed by later steps. File **write_probe.py**, lines **262‑266** (added block): ```python # a probe‑auto.diff of an attempt of before (or of an older run) is not this attempt's probe: only the diff that # this attempt writes is checked and saved ()
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 auto.sh linhas 722-729 registra 'a medicao nao gravou valores' e segue sem valores para que o planejador/geradores tentem resolver mesmo sem probes)
 - **M787**, aberta: Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -554,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:detectar quando um plano revisto contém exatamente os mesmos lugares d
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 lugares identicos com alteracoes ou hipoteses refinadas sao validos; forcar lugares diferentes arbitrariamente quebraria convergencia)
 - **M788**, aberta: Enviar ao planejador apenas os arquivos que mudaram desde a última chamada, usando hashes ou diff Git, para reduzir o número de tokens enviados.
   - data: 2026-11-11
   - rodada: 2026-11-11_050201 (macos)
@@ -564,6 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:enviar ao planejador apenas os arquivos que mudaram desde a última cha
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 os arquivos do repositorio nao mudam entre chamadas do planejador na mesma rodada; enviar apenas arquivos que mudaram deixaria o modelo sem contexto do codigo)
 - **M790**, aberta: Adicionar ao planejador uma regra que impeça sugerir a aquisição de "map_lk" ao redor de chamadas a "mem_map_physical", pois essa função já adquire o lock internamente e gera deadlock.
   - data: 2026-11-11
   - rodada: 2026-11-11_044345 (macos)
