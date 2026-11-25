@@ -5787,3 +5787,34 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
   - categoria: Script
   - prioridade: 6
+- **M806**, feita (plan.py ja estrutura o plano em schema JSON com campos separados (hypothesis, places, steps, verify)): Separar a hipótese do plano no prompt enviado ao planejador, enviando‑a em um campo dedicado ao invés de concatená‑la ao plano, para evitar que a hipótese ocupe milhares de caracteres e exceda limites de tokens.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_072531 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_072531/relatorio.md:9
+  - mudanca: Alterar a montagem do prompt no plan.py para gerar duas seções distintas: 'PLAN' contendo apenas a lista de lugares e instruções de mudança, e 'HYPOTHESIS' contendo a descrição da hipótese. Ajustar o modelo de prompt do planejador para reconhecer esses dois blocos separadamente, garantindo que a hipótese não seja incluída no corpo principal do plano e reduzindo assim o tamanho total de tokens consumidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar a hipótese do plano no prompt enviado ao planejador, enviando‑
+  - categoria: Script
+  - prioridade: 6
+- **M809**, feita (review_patch.py e validate_step.py ja gravam a saida integral em valida-plan.txt e valida-patch.txt sem cortes): Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
+  - categoria: Script
+  - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
+  - prioridade: 6
+- **M810**, feita (plan.py linha 1222 ja grava plano-4c-objecoes.md e relata no relatorio.md quais objecoes foram respondidas (ex: 4c resolveu 3/3 objecoes do 4v: 1, 2, 3)): Registrar, no relatório, quais objeções específicas do revisor 4v foram resolvidas pelo plano revisto 4c, em vez de apenas indicar o número total de objeções resolvidas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:21
+  - mudanca: Alterar plan.py para analisar a lista de objeções retornada por 4v, mapear cada uma (por exemplo, identificador ou trecho de texto) e gerar uma linha de log detalhada como "objeções resolvidas: <descrição>"; incluir essa informação na seção de plano revisto do relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar, no relatório, quais objeções específicas do revisor Nv fora
+  - categoria: Script
+  - prioridade: 6

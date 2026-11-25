@@ -513,26 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar uma validação que verifique se todos os comandos observados 
   - categoria: Script
   - prioridade: 6
-- **M806**, aberta: Separar a hipótese do plano no prompt enviado ao planejador, enviando‑a em um campo dedicado ao invés de concatená‑la ao plano, para evitar que a hipótese ocupe milhares de caracteres e exceda limites de tokens.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_072531 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_072531/relatorio.md:9
-  - mudanca: Alterar a montagem do prompt no plan.py para gerar duas seções distintas: 'PLAN' contendo apenas a lista de lugares e instruções de mudança, e 'HYPOTHESIS' contendo a descrição da hipótese. Ajustar o modelo de prompt do planejador para reconhecer esses dois blocos separadamente, garantindo que a hipótese não seja incluída no corpo principal do plano e reduzindo assim o tamanho total de tokens consumidos.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:separar a hipótese do plano no prompt enviado ao planejador, enviando‑
-  - categoria: Script
-  - prioridade: 6
-- **M810**, aberta: Registrar, no relatório, quais objeções específicas do revisor 4v foram resolvidas pelo plano revisto 4c, em vez de apenas indicar o número total de objeções resolvidas.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_091712 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:21
-  - mudanca: Alterar plan.py para analisar a lista de objeções retornada por 4v, mapear cada uma (por exemplo, identificador ou trecho de texto) e gerar uma linha de log detalhada como "objeções resolvidas: <descrição>"; incluir essa informação na seção de plano revisto do relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:registrar, no relatório, quais objeções específicas do revisor Nv fora
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 nem todo comando observado no log e a causa da falha; obrigar handlers para todo comando IPC inflaria o plano com codigo irrelevante)
 - **M811**, aberta: Quando o revisor 4v aponta que o plano omite declarações de comandos (ex.: comando HID não declarado), o planejador deve automaticamente acrescentar essas declarações ao plano antes de gerar a revisão, evitando que o mesmo erro persista.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -543,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o revisor Nv aponta que o plano omite declarações de comandos (
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 acrescentar placeholders vazios automaticamente quebraria a logica; o modelo deve propor a solucao com base na analise)
 - **M812**, aberta: Evitar a repetição de logs extensos que mostram a mesma lista de 18 arquivos enviados ao planejador em múltiplas chamadas, registrando‑a apenas na primeira chamada e referenciando‑a nas subsequentes.
   - data: 2026-11-11
   - rodada: 2026-11-11_091712 (macos)
@@ -553,6 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:evitar a repetição de logs extensos que mostram a mesma lista de N arq
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M802: registro de arquivos enviados e essencial por invocacao para auditoria de tokens)
 - **M813**, aberta: Consolidar a impressão da lista completa de arquivos enviados ao planejador, registrando‑a apenas na primeira chamada e referenciando‑a nas chamadas subsequentes para reduzir a poluição do log.
   - data: 2026-11-11
   - rodada: 2026-11-11_092724 (macos)
@@ -1982,17 +1965,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
   - prioridade: 3
-- **M809**, aberta: Garantir que a mensagem completa do revisor de plano (4v) seja registrada sem truncamento, para que todas as objeções estejam disponíveis para análise posterior.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_091712 (macos)
-  - arquivo: review_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
-  - mudanca: Ajustar review_patch.py para ler a saída do modelo usando um buffer suficientemente grande ou streaming, e escrever todo o texto recebido em um arquivo de log (e no resumo da rodada), removendo qualquer corte de linhas; garantir que o logfile seja aberto em modo binário e que a codificação não cause perda de caracteres.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:garantir que a mensagem completa do revisor de plano (Nv) seja registr
-  - categoria: Script
-  - decisao: Implementar leitura em streaming ou buffer maior em review_patch.py, garantindo gravação completa; custo de desenvolvimento moderado, risco baixo de regressão.
-  - prioridade: 6
 - **M842**, aberta: Gravar no relatório o texto completo da objeção do revisor de patch (etapa 7v), sem truncamento, para facilitar a análise das falhas do patch.
   - data: 2026-11-11
   - rodada: 2026-11-11_203328 (macos)
