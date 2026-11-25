@@ -5646,3 +5646,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
   - categoria: Script
   - prioridade: 6
+- **M765**, feita (plan.py linha 1078 ja checa len(plan['hypothesis']) > 1200 e pede hipotese curta de no maximo 500 caracteres): Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:13
+  - mudanca: No validate_step.py incluir uma checagem da comprimento da string 'hypothesis'; se >500 caracteres, falhar a validação e gerar um prompt de replano solicitando hipótese curta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
+  - categoria: Script
+  - prioridade: 6
+- **M766**, feita (auto.sh linhas 795-798 ja checa se os valores nao mudaram (vmud) e pula para '4b. plano de antes'): Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:13
+  - mudanca: Adicionar, no orquestrador decidir.py, comparação entre a lista de lugares do plano atual e do plano anterior; caso sejam idênticos, omitir a chamada das etapas 6 (medição) e 5/5b (investigação), registrando que a medição foi reutilizada. Incluir log explicativo para auditoria.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
+  - categoria: Script
+  - prioridade: 6

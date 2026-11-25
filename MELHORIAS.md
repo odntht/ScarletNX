@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741: lugares do plano sao saida do planejador, nao entrada)
 - **M763**, aberta: Corrigir o caminho do game.log para usar a pasta da plataforma correta (macos) ao invés da pasta 'iphone' que está sendo usada indevidamente.
   - data: 2026-11-11
   - rodada: 2026-11-11_030050 (macos)
@@ -523,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:corrigir o caminho do game.log para usar a pasta da plataforma correta
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761: runs/ e centralizado em ~/snx-lab/iphone/runs com sufixos -mac e -sim (RUNS_DIR) por design)
 - **M764**, aberta: Não criar nova probe (etapa 6b) se a medição anterior (etapa 6) não gravou nenhum valor, pois não há dados novos para investigar.
   - data: 2026-11-11
   - rodada: 2026-11-11_030717 (macos)
@@ -533,26 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
   - categoria: Script
   - prioridade: 6
-- **M765**, aberta: Impor limite de tamanho da hipótese enviada ao planejador; rejeitar hipóteses acima de, por exemplo, 500 caracteres e solicitar reformulação.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_030717 (macos)
-  - arquivo: validate_step.py
-  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:13
-  - mudanca: No validate_step.py incluir uma checagem da comprimento da string 'hypothesis'; se >500 caracteres, falhar a validação e gerar um prompt de replano solicitando hipótese curta.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:impor limite de tamanho da hipótese enviada ao planejador; rejeitar hi
-  - categoria: Script
-  - prioridade: 6
-- **M766**, aberta: Se o plano revisado possui exatamente os mesmos lugares que o plano anterior, pular a medição e a investigação reutilizando os resultados já obtidos.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_032021 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas/2026-11-11_032021/relatorio.md:13
-  - mudanca: Adicionar, no orquestrador decidir.py, comparação entre a lista de lugares do plano atual e do plano anterior; caso sejam idênticos, omitir a chamada das etapas 6 (medição) e 5/5b (investigação), registrando que a medição foi reutilizada. Incluir log explicativo para auditoria.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:se o plano revisado possui exatamente os mesmos lugares que o plano an
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 etapa 6b gera probe justamente quando faltam dados/valores na investigacao ou no plano ('values_needed' ou 'missing') para tentar medir na etapa 6c)
 - **M767**, aberta: Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
@@ -563,6 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 variantes de temperatura com geradores locais (ex: t0.5) servem justamente para desempacar modelos que falharam ou deram sem diff na primeira tentativa)
 - **M768**, aberta: Anotar a duração de cada etapa do pipeline (planejamento, medição, geração de patches, teste) no relatório, facilitando a identificação de gargalos.
   - data: 2026-11-11
   - rodada: 2026-11-11_032021 (macos)
