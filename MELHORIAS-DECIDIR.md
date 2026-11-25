@@ -98,3 +98,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - falha: pede uma decisao: instalar o plugin no ~/.config/opencode?
   - decisao antes: Use tools disasm.py e symbols.py diretamente, sem plugin novo: custo zero, risco funcional limitado.
   - falta: o OK do Fernando para instalar o plugin no ~/.config/opencode (2026-11-24: a decisao "sem plugin novo" veio do decidir.py auto, nao dele)
+- **M732**, aberta: decidir (2 tentativas na fila): Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
+  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 sugestao de IA sem valor pratico: formato JSON de plano.json e checagem-plano.txt ja e claro e separar rel '4. plano' em multiplas linhas quebraria analise de logs)
