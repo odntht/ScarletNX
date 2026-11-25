@@ -1,5 +1,4 @@
-# lib/worktree.sh: the worktree and the test of main that melhorias-paralelo.sh and kanban-fila.sh share (plan
-# kanban-fila, 2026-11-23). Source it after HERE is set.
+# lib/worktree.sh: the worktree and the test of main of melhorias-paralelo.sh (2026-11-23). Source it after HERE is set.
 
 # faz_worktree DIR BRANCH: a worktree at DIR on BRANCH, at the HEAD of main, with the copies of the jogo.log files of
 # testes-pipeline/ (outside git, and testa-pipeline.sh needs them) and the links of the round folders of main

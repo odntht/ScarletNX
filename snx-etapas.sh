@@ -270,19 +270,12 @@ plataforma() {
             # 99 = voltar (2026-11-13): "Quais aplicar?" volta para "Qual categoria?", e esta volta para o menu de cima
             local externa="" extra=()
             while true; do
-            extra=("Decidir melhorias (${#decs[@]} a decidir)" "Fazer entradas fora do script, com uma IA externa (Gemini, ChatGPT)" \
-                "Fila do board com o agy (kanban-fila.sh): implementa, revisa e faz o merge, um card por vez")
+            extra=("Decidir melhorias (${#decs[@]} a decidir)" "Fazer entradas fora do script, com uma IA externa (Gemini, ChatGPT)")
             [ -n "$externa" ] && extra=()
             menu "Qual categoria?${externa:+ (IA externa)}" "Todas" "${contas[@]}" ${extra[@]+"${extra[@]}"} "Voltar"
             args=()
             # Fernando, 2026-11-23: o script da o prompt, ele cola numa IA externa, e o script checa a resposta (externa.sh).
             # A IA externa tem as mesmas escolhas das categorias: a categoria, e depois 5, todas ou os numeros
-            # Fernando, 2026-11-23: a fila do board (plano kanban-fila). O agy do card implementa, outra familia revisa
-            if [ -z "$externa" ] && [ "$ESCOLHA" = $(( ${#cats[@]} + 4 )) ]; then
-                pergunta "Quantos cards? (um numero, ou todos para a noite toda; uns 20 a 50 min cada, e o teste do main antes, uns 4 min)" 1 || continue
-                bash "$HERE/kanban-fila.sh" --cards "$REPLY"
-                pausa; continue 2
-            fi
             if [ -z "$externa" ] && [ "$ESCOLHA" = $(( ${#cats[@]} + 3 )) ]; then
                 externa=1; continue
             fi
