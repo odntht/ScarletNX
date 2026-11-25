@@ -5818,3 +5818,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:registrar, no relatório, quais objeções específicas do revisor Nv fora
   - categoria: Script
   - prioridade: 6
+- **M816**, feita (auto.sh linhas 821-825 ja mantem o mesmo nivel e aborta se o plano revisto 4c tiver problemas de checagem): Interromper a rodada ou replanejar antes de avançar ao nível 2 se o plano revisto ainda contém problemas de checagem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:23
+  - mudanca: Modificar a lógica que decide a próxima etapa: ao receber um plano revisado (4c), checar o número de problemas reportados; se for maior que zero, chamar novamente o planejador (ou abortar a rodada) em vez de avançar para o nível 2, garantindo que somente planos limpos prossigam.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
+  - categoria: Script
+  - prioridade: 6

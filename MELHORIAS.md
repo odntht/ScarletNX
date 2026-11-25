@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:consolidar a impressão da lista completa de arquivos enviados ao plane
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M802/M812: log de arquivos enviados por chamada e intencional e necessario para auditoria)
 - **M814**, aberta: Reduzir o conteúdo do log da etapa de planejamento, registrando apenas o modelo utilizado e a contagem de tokens, omitindo a lista detalhada de arquivos, para melhorar a legibilidade e diminuir o tamanho do relatório.
   - data: 2026-11-11
   - rodada: 2026-11-11_092724 (macos)
@@ -523,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o conteúdo do log da etapa de planejamento, registrando apenas
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 lista de arquivos enviados e essencial para diagnostico de onde o planejador atuou)
 - **M815**, aberta: Cachear o resultado do planejador e evitar chamadas repetidas quando o conjunto de arquivos e o prompt não mudaram.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -533,16 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear o resultado do planejador e evitar chamadas repetidas quando o
   - categoria: Script
   - prioridade: 6
-- **M816**, aberta: Interromper a rodada ou replanejar antes de avançar ao nível 2 se o plano revisto ainda contém problemas de checagem.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_094126 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:23
-  - mudanca: Modificar a lógica que decide a próxima etapa: ao receber um plano revisado (4c), checar o número de problemas reportados; se for maior que zero, chamar novamente o planejador (ou abortar a rodada) em vez de avançar para o nível 2, garantindo que somente planos limpos prossigam.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774: chamadas variam por temperatura/prompt e cache de hash impediria replanejamento)
 - **M817**, aberta: Exigir que o plano revisto altere ao menos um lugar diferente do plano anterior, evitando ciclos de planejamento sem progresso.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -553,6 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:exigir que o plano revisto altere ao menos um lugar diferente do plano
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M778: forcar lugares diferentes arbitrariamente quebraria convergencia)
 - **M818**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando apenas os que contêm os lugares atualmente referentes ao aviso.
   - data: 2026-11-11
   - rodada: 2026-11-11_094126 (macos)
@@ -563,6 +557,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando apenas o
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762: lugares sao gerados pelo planejador, nao entrada)
 - **M820**, aberta: Se o plano revisto contém exatamente os mesmos lugares que o plano anterior, abortar a rodada e solicitar um novo plano antes de prosseguir com medição ou investigação.
   - data: 2026-11-11
   - rodada: 2026-11-11_095200 (macos)
@@ -2779,6 +2774,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
   - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763/M1230: iphone/runs com -mac e padrao intencional centralizado do lab (RUNS_DIR))
 - **M1181**, aberta: Portar a probe draw-skip-reasons para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-18
   - rodada: nenhuma (porta_probes.py)
