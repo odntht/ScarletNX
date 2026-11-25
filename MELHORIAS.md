@@ -2549,3 +2549,33 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:main-loop-lag:683f63d92
   - prioridade: 5
   - categoria: SW2
+- **M1296**, aberta: o plano de um opcode Maxwell nao traduzido anexa a pagina do opcode no manual sm53, em vez dos campos escritos a mao so para RED e ATOM
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
+  - arquivo: plan.py (linhas 314 a 330, o bloco m_op e o dict fields)
+  - evidencia: em 2026-10-30 (game-C) o plano leu os bits do RED com o layout do ATOM. A correcao foi escrever a mao os campos so desses dois opcodes. game-D, game-D 2 e game-C ficaram com lacunas do tradutor que os modelos locais nao fecharam. O manual (https://scarletnx.github.io/manual/sm53/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/sm53/) tem uma pagina por opcode (RED.html, ATOM.html) com os bits fixos e a tabela de campos (Field, Bits, From).
+  - mudanca: no bloco m_op, ler sm53/<OPCODE>.html da copia local (caminho num setting do lab, sem rede durante a rodada), tirar o HTML e anexar a tabela de campos ao "why" do lugar, com os valores de cada campo lidos da palavra. Manter o dict fields como reserva quando a pagina nao existe. Atencao: as paginas sm53 parecem geradas do decoder do proprio ScarletNX (a do RED cita shader_global_atomic_opcode). Elas dizem o que o tradutor faz, nao o hardware. O plano usa a pagina como contexto e nao como prova de que o tradutor erra.
+  - teste: um caso com "not translated: RED ebf9000000270406" e uma pagina falsa sm53/RED.html. O why tem os campos [22:20] = 2 e [25:23] = 0.
+  - categoria: Script
+  - prioridade: 5
+  - origem: Fernando, 2026-11-25
+- **M1297**, aberta: o plano de uma funcao NVN que falta (Switch 2, jogos Ounce) anexa a pagina da funcao no manual nvn
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
+  - arquivo: plan.py e investigate.py (onde o plano recebe as funcoes que tools/nvn_missing.py lista)
+  - evidencia: um jogo Ounce chama cerca de 170 funcoes NVN que o Switch 1 nao tem (CLAUDE.md do ScarletNX). Hoje o modelo precisa ler o corpo de cada funcao no driver para saber o que ela faz. O manual (https://scarletnx.github.io/manual/nvn/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/nvn/, 818 paginas) documenta a API NVN e NVN2. A pasta sm86/ (442 paginas) tem o ISA SM86 dos shaders Ounce.
+  - mudanca: quando o objetivo e uma funcao NVN sem handler, procurar o nome dela nas paginas nvn/ (ou em nvn/data.js, se for o indice) e anexar o texto da pagina ao plano, junto do disasm do driver. Mesmo cuidado do item sm53: conferir se a pagina vem do driver ou do proprio ScarletNX antes de tratar como fato.
+  - teste: um caso com uma funcao NVN falsa e uma pagina falsa. O plano contem o texto da pagina.
+  - categoria: SW2
+  - prioridade: 5
+  - origem: Fernando, 2026-11-25
+- **M1298**, aberta: o investigador anexa a pagina do manual a64 (Sail da ARM) das instrucoes do crash que ele explica
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
+  - arquivo: investigate.py (onde ele chama tools/disasm.py)
+  - evidencia: o investigador (etapa 5) explica crashes lendo disasm A64, e os modelos locais erram flags, extends e formas de load e store. O manual (https://scarletnx.github.io/manual/a64/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/a64/, 1016 paginas) vem da especificacao Sail da ARM (sail-arm), a fonte oficial.
+  - mudanca: para a instrucao que falhou e as 3 antes dela, achar a pagina a64/<MNEMONICO>.html, tirar o HTML e anexar a parte da operacao (curta, com teto de tamanho) ao prompt do investigador.
+  - teste: um caso com um disasm falso de LDR e uma pagina falsa. O prompt contem o texto da pagina, e o tamanho fica abaixo do teto.
+  - categoria: Script
+  - prioridade: 6
+  - origem: Fernando, 2026-11-25
