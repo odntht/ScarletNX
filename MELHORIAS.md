@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 um plano conciso deve focar nos lugares essenciais; obrigar a incluir todos os fatos provados inflacionaria o diff desnecessariamente)
 - **M776**, aberta: Abortar a rodada imediatamente se o jogo terminar muito antes do tempo esperado, pois isso indica falha de execução que torna os passos posteriores inúteis.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -523,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 se o jogo termina antes do tempo sem log de falha no modo erro/manual/minutos, isso e comportamento normal de saida limpa ou crash detectado pelo vigia)
 - **M777**, aberta: Cachear os lugares encontrados nas análises de probes para reutilizá‑los nas próximas rodadas da mesma base, evitando re‑escaneamento desnecessário.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -533,6 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 onde_patch.py nao existe; analise de locais ja roda em memoria em poucos milissegundos sem necessidade de cache em disco)
 - **M778**, aberta: Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
   - data: 2026-11-11
   - rodada: 2026-11-11_040556 (macos)
@@ -543,6 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:ao revisar o plano, se ele contém apenas lugares já usados em iteraçõe
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 forcar inclusao de novo lugar arbitrario quando a hipotese foca no mesmo lugar levaria a mudancas espurias no codigo)
 - **M779**, aberta: Impedir que o planejador preencha lugares ausentes usando fatos provados; se o plano não gerar lugares suficientes, abortar e solicitar um novo plano em vez de inserir lugares arbitrários.
   - data: 2026-11-11
   - rodada: 2026-11-11_041945 (macos)
@@ -553,16 +557,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:impedir que o planejador preencha lugares ausentes usando fatos provad
   - categoria: Script
   - prioridade: 6
-- **M780**, aberta: Limitar a geração de variantes de temperatura a uma única chamada por modelo, evitando execuções redundantes como qwen3.8‑t0.5 e qwen3.8‑t0.8.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_041945 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:23
-  - mudanca: Introduzir uma constante MAX_TEMPERATURE_VARIANTS = 1 em decidir.py e modificar o laço que invoca os geradores para chamar cada modelo apenas uma vez por rodada. Caso o primeiro retorno não contenha diff, passar ao próximo modelo em vez de tentar outra variante de temperatura.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais solida da falha quando o modelo nao da lugares; proibir esse fallback deixaria o plano sem alvos)
 - **M783**, aberta: Adicionar uma checagem de consistência que compare a mensagem "0 problemas na checagem" do plano com a avaliação real do revisor, abortando se houver divergência.
   - data: 2026-11-11
   - rodada: 2026-11-11_044641 (macos)

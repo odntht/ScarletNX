@@ -5696,3 +5696,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:implementar um loop automático de re‑planejamento: se o plano revisado
   - categoria: Script
   - prioridade: 6
+- **M780**, feita (auto.sh linha 928 ja usa SNX_AMOSTRAS com padrao de apenas 1 variante (0.5 desde 2026-11-10); t0.8 ja foi removido): Limitar a geração de variantes de temperatura a uma única chamada por modelo, evitando execuções redundantes como qwen3.8‑t0.5 e qwen3.8‑t0.8.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:23
+  - mudanca: Introduzir uma constante MAX_TEMPERATURE_VARIANTS = 1 em decidir.py e modificar o laço que invoca os geradores para chamar cada modelo apenas uma vez por rodada. Caso o primeiro retorno não contenha diff, passar ao próximo modelo em vez de tentar outra variante de temperatura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar a geração de variantes de temperatura a uma única chamada por 
+  - categoria: Script
+  - prioridade: 6
