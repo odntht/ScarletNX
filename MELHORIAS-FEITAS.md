@@ -5888,3 +5888,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:registrar no relatório o número de arquivos enviados e a contagem de t
   - categoria: Script
   - prioridade: 6
+
+- **M834**, feita (commit cc53ea6 e teorias/resultados/sw2-shadows, por uma sessao do Claude Code): teste A/B do game-B com shadows=1, para saber se os 40% de draws pulados vem do mapa de sombra
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: (teste, sem codigo) settings do jogo title-id-C no Mac
+  - evidencia: rodadas-switch2/2026-11-11_135256/jogo.log:10 (shadows=0) e :204412 (945720 draws, 379341 skipped); render.c:4004-4024 pula de proposito os passes de profundidade num mapa de sombra com shadows=0
+  - mudanca: rodar o jogo 2 vezes no Mac (sessao nukualofa), 206 s com o roteiro, uma com shadows=0 e uma com shadows=1, e comparar a linha "vulkan: N draws, M skipped" e as capturas. Se os pulos caem para perto de 0 com shadows=1, eles sao esperados e a cena branca tem outra causa
+  - origem: Claude Code (Opus), pedido do Fernando em 2026-11-11
+  - chave: claude:decidir: teste a/b do game-B com shadows=1, para saber se o
+  - categoria: SW2
+  - prioridade: 5
+  - decisao: Execute manual A/B no Mac via sessão Claude Code, rodando duas vezes com shadows=0 e 1, comparar logs; custo baixo, risco mínimo.
