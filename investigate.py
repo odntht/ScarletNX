@@ -262,7 +262,7 @@ user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
         "Disassembly:\n%s%s" % (scan.get("signature"), plan.get("missing") or "what the game checks", abi_lines,
                                 ("\n".join(l for l in measured.split("\n") if "probe:" in l and "probe: frame " not in l)[:6000]
                                  + "".join("\n" + r for _, r in returns)).strip() or "none",
-                                disasm))
+                                disasm, a64_section))
 
 
 # the conditions that earlier tries with this failure could not measure (nao-medido.txt, etapas/auto.sh): not facts, so
