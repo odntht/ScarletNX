@@ -69,10 +69,23 @@ def igual_files(tried):
     return out
 
 
+_file_cache = {}
+
+def read_src(src, relpath):
+    """M738: cache file reads within plan.py run to avoid redundant disk I/O on identical files."""
+    key = (src, relpath)
+    if key not in _file_cache:
+        try:
+            _file_cache[key] = open(os.path.join(src, relpath), encoding="utf-8", errors="replace").read().split("\n")
+        except OSError:
+            _file_cache[key] = None
+    return _file_cache[key]
+
+
 def holds_refuted(x, src, refuted):
     """The first line of place x (file, first, last) that an IGUAL patch removed, or None."""
     try:
-        lines = open(os.path.join(src, x["file"]), encoding="utf-8", errors="replace").read().split("\n")
+        lines = read_src(src, x["file"]) or []
         a, b = int(x["first"]), int(x["last"])
     except (OSError, KeyError, TypeError, ValueError):
         return None
@@ -102,7 +115,7 @@ def category_places(src, category, table=None):
         if not hit:
             continue
         path, num, _ = hit.split(":", 2)
-        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        body = read_src(src, path) or []
         last = next((k for k in range(int(num), len(body) + 1) if body[k - 1].startswith("}")), int(num))
         out.append({"file": path, "line": int(num), "first": int(num), "last": min(last, int(num) + 119), "span": True,
                     "keep": True, "why": "%s(): %s" % (fn, why)})
@@ -327,7 +340,7 @@ for _m in re.finditer(r"\bsvc([A-Z]\w+)\b[^\n]*->\s*([0-9a-f]+)\s*\((\w+)\)", _f
                            capture_output=True, text=True)
     for hit in r_svc.stdout.splitlines()[:1]:
         path, num, _ = hit.split(":", 2)
-        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        body = read_src(src, path) or []
         # the first function that is not static after the comment: the handler that svc.c calls
         at = next((k for k in range(int(num), min(len(body), int(num) + 40) + 1)
                    if re.match(r"^u32 svc_\w+\(", body[k - 1])), int(num))
@@ -421,7 +434,7 @@ def skip_places(log, src, share=0.05, most=3):
     out = []
     for hit in r.stdout.splitlines():
         path, num, _ = hit.split(":", 2)
-        body = open(os.path.join(src, path), encoding="utf-8", errors="replace").read().split("\n")
+        body = read_src(src, path) or []
         before = "\n".join(body[max(0, int(num) - 7):int(num) - 1])
         silent = "LOG" not in before
         out.append((not silent, {"file": path, "line": int(num), "keep": True,
@@ -486,7 +499,7 @@ ERR = re.compile(r"(?<!\b0 )(error|fail|cannot|could not|refused|FATAL|unsupport
 ranked = sorted(range(len(places)), key=lambda k: (not ERR.search(places[k]["why"]), k))
 with_callees = set(ranked[:2])
 for i, p in enumerate(list(places)):
-    lines = open(os.path.join(src, p["file"]), encoding="utf-8", errors="replace").read().split("\n")
+    lines = read_src(src, p["file"]) or []
     if p.get("asked") or p.get("span"):   # span: a place with its own lines (iface_handlers)
         first, last = max(1, p["first"]), min(len(lines), p["last"])
     elif p["line"]:
@@ -1066,7 +1079,7 @@ for j, text in enumerate(plan.get("steps", [])):
         if not full:
             continue
         try:
-            lines = open(os.path.join(src, full[0]), encoding="utf-8", errors="replace").read().split("\n")
+            lines = read_src(src, full[0]) or []
         except OSError:
             continue
         hit = next((l.strip() for l in lines[max(0, a - 1):min(len(lines), b)]

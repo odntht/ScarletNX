@@ -692,8 +692,16 @@ PY
         local nada5="" vsum5="" pula5b=""
         python3 -I -c "import json,sys;sys.exit(1 if json.load(open(sys.argv[1])).get('values_needed') else 0)" "$RUN/investigacao.json" && nada5=1
         vsum5=$(cksum < "$RUN/valores.txt" 2>/dev/null)
+        # M739: se condicoes == 0 e faltam vazio, pula medicao da etapa 6
+        local sem_condicoes=""
+        if [ -n "$nada5" ] && python3 -I -c "import json,sys;sys.exit(0 if len(json.load(open(sys.argv[1])).get('conditions',[])) == 0 else 1)" "$RUN/investigacao.json" 2>/dev/null; then
+            sem_condicoes=1
+            rel "6. investigacao sem condicoes e faltam vazio: etapa 6 de medicao pulada"
+        fi
+
         # 6. todos os diagnosticos cuja descricao cita a categoria, juntos
         local i=0 pick=0 f probes=""
+        if [ -z "$sem_condicoes" ]; then
         for f in "$HERE"/probes/*.patch; do
             case $(basename "$f") in _*) continue ;; esac
             i=$((i + 1))
@@ -726,6 +734,7 @@ PY
             rel "6. medicao com$probes: $(grep -c 'probe:' "$RUN/valores.txt") linhas probe, $(grep -c 'probe: entry' "$RUN/valores.txt") argumentos lidos da pilha"
         else
             rel "6. a medicao nao gravou valores (um diagnostico que nao aplica ou nao compila na base, ou o jogo que nao abriu: veja a saida da etapa 6). A rodada segue sem eles"
+        fi
         fi
         fi
         fi
