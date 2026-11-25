@@ -418,3 +418,25 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 os arquivos do repositorio nao mudam entre chamadas do planejador na mesma rodada; enviar apenas arquivos que mudaram deixaria o modelo sem contexto do codigo)
+- **M790**, aberta: decidir (2 tentativas na fila): Adicionar ao planejador uma regra que impeça sugerir a aquisição de "map_lk" ao redor de chamadas a "mem_map_physical", pois essa função já adquire o lock internamente e gera deadlock.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:23
+  - mudanca: Inserir, antes de enviar o prompt ao modelo, uma verificação que, ao gerar lugares referentes a funções de memória, verifique se o código proposto inclui "map_lk" ao redor de chamadas a "mem_map_physical"; se detectar, remover esse lugar ou substituir por instrução que não envolva o lock, e acrescentar uma nota ao prompt proibindo essa prática.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar ao planejador uma regra que impeça sugerir a aquisição de "m
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 regras.py ja confere deadlocks e regras criticas do codebase, sem heuristica fragil em prompt do planejador)
+- **M793**, aberta: decidir (2 tentativas na fila): Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_060016 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-11_060016/relatorio.md:3
+  - mudanca: Alterar etapas/jogo.sh para construir o caminho do log com base na variável de plataforma; se a plataforma for macos, usar "macos/runs" em vez de "iphone/runs", garantindo que o log seja lido da pasta correta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
