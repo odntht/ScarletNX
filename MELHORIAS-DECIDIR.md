@@ -440,3 +440,47 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
+- **M798**, aberta: decidir (2 tentativas na fila): Remover o caso especial de "this title" inserido no prompt do planejador, pois ele adiciona tokens desnecessários e não contribui para a geração do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_064604 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_064604/relatorio.md:12
+  - mudanca: No código que monta o prompt para o modelo de planejamento (plan.py), eliminar a lógica que insere a frase "special case for one game in step 5: \"this title\"". Isso reduzirá o tamanho do prompt (aprox. 27k tokens) e evitará ruído que pode confundir o modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o texto citado e uma rejeicao de regra de checagem automatica (special case for one game) e nao um texto fixo injetado pelo plan.py)
+- **M799**, aberta: decidir (2 tentativas na fila): Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:16
+  - mudanca: Adicionar, no início de write_probe.py, uma análise que procure pelos símbolos requisitados no código‑fonte do runtime; se não forem encontrados, registrar a causa e encerrar a etapa 6b sem tentar gerar a probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py gera probe baseada no que o modelo de IA propos e compila com check_compile.py; validar simbolos manualmente a priori impediria testes de novos simbolos)
+- **M802**, aberta: decidir (2 tentativas na fila): Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065921 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_065921/relatorio.md:12
+  - mudanca: Modificar plan.py para que, antes de imprimir a mensagem de "Planejador: X arquivos...", verifique se a lista de arquivos já foi exibida nesta rodada. Se já apareceu, suprimir a repetição ou substituir por "Planejador: mesmos X arquivos já enviados". Isso pode ser feito mantendo um conjunto estático dos caminhos já logados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:eliminar a impressão repetida da mesma lista de arquivos enviados ao p
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a mensagem de arquivos enviados ao planejador ocorre por chamada para auditoria precisa de tokens e arquivos de cada invocacao)
+- **M803**, aberta: decidir (2 tentativas na fila): Quando o tamanho total dos tokens do prompt exceder um limite seguro, dividir o conjunto de arquivos em lotes menores ou truncar arquivos menos relevantes antes de enviar ao modelo, garantindo que o modelo receba um prompt dentro dos limites de token.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065921 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_065921/relatorio.md:10
+  - mudanca: Adicionar ao plan.py uma verificação de contagem de tokens (usando a função de contagem de oc.py). Se o total ultrapassar, ordenar os arquivos por relevância (por exemplo, presença de lugares) e dividir em batches que caibam no limite (ex.: 20 000 tokens). Enviar cada lote separadamente ao modelo e consolidar as respostas, ou remover arquivos de menor relevância até que o token total fique abaixo do limite.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o tamanho total dos tokens do prompt exceder um limite seguro, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 oc.py e plan.py ja filtram e controlam o tamanho do prompt com sem_jogo e selecao de contexto para evitar estouro de tokens)
