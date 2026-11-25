@@ -125,17 +125,45 @@ plataforma() {
             "macOS  -  automatico (evite rodar com outra 3 se o fps importa, 6)" \
             "Pull requests abertos  -  automatico (evite rodar com 6)" \
             "Issues abertas  -  automatico (evite rodar com 6)" \
-            "Melhorias e pendencias  -  MELHORIAS.md (evite rodar com qualquer outra opcao)" "Abrir pastas" "Sair"
+            "Melhorias e pendencias  -  MELHORIAS.md (evite rodar com qualquer outra opcao)" \
+            "Matriz: Mac e iPhone, Switch 1 e Switch 2, um alvo depois do outro  -  automatico (evite rodar com 1, 3 e 6)" \
+            "Abrir pastas" "Sair"
         local onde=$ESCOLHA script
         # Fernando, 2026-11-12: a opcao "Abrir pastas" de todos os scripts do app Scripts
-        if [ "$onde" = 7 ]; then sh ~/Downloads/02-Pessoal/scripts/lib/pastas.sh "Rodadas=$HERE/rodadas" "Testes=$HERE/testes" "Lab=$HERE"; continue; fi
+        if [ "$onde" = 8 ]; then sh ~/Downloads/02-Pessoal/scripts/lib/pastas.sh "Rodadas=$HERE/rodadas" "Testes=$HERE/testes" "Lab=$HERE"; continue; fi
         case $onde in 1) titulo_mais iOS ;; 2) titulo_mais Simulador ;; 3) titulo_mais MacOS ;;
-        4) titulo_mais PRs ;; 5) titulo_mais Issues ;; 6) titulo_mais Melhorias ;; esac
+        4) titulo_mais PRs ;; 5) titulo_mais Issues ;; 6) titulo_mais Melhorias ;; 7) titulo_mais Matriz ;; esac
         # 99 = voltar (2026-11-13): cada pergunta volta para a anterior, e a primeira volta para este menu
         SEM_SENHA="" SEM_JIT=""
         case $onde in
         1) passos escolhe_jogo escolhe_loop escolhe_senha || continue ;;
         2 | 3) passos escolhe_jogo escolhe_loop || continue ;;
+        7)  # M1301: um jogo de Switch 1 e um de Switch 2, nos 4 alvos da matriz (testar-matriz.sh)
+            local m_sw1="" m_rod=3
+            matriz_jogos() {
+                while true; do
+                    info "Primeiro o jogo de Switch 1, depois o de Switch 2."
+                    escolhe_jogo || return 1
+                    is_sw2 "$JOGO" && { erro "Esse jogo e de Switch 2. Escolha primeiro um de Switch 1."; continue; }
+                    m_sw1=$JOGO
+                    escolhe_jogo || continue
+                    is_sw2 "$JOGO" || { erro "Esse jogo e de Switch 1. O segundo jogo e de Switch 2."; continue; }
+                    return 0
+                done
+            }
+            matriz_rodadas() {
+                while true; do
+                    pergunta "Quantas rodadas em cada alvo? (1 a 20)" 3 || return 1
+                    case $REPLY in '' | *[!0-9]*) ;; *) [ "$REPLY" -ge 1 ] && [ "$REPLY" -le 20 ] && { m_rod=$REPLY; return 0; } ;; esac
+                    erro "Um numero de 1 a 20."
+                done
+            }
+            # escolhe_senha mostra o "Sem JIT" so para um jogo de Switch 1: o alvo de Switch 2 da matriz o ignora
+            matriz_senha() { local j=$JOGO; JOGO=$m_sw1; escolhe_senha; local r=$?; JOGO=$j; return $r; }
+            passos matriz_jogos escolhe_loop matriz_rodadas matriz_senha || continue
+            SNX_MAX_RODADAS=$m_rod SNX_ATE_CORRIGIR=$LOOP SNX_EXPLORA=$EXPLORA SNX_MODO=$MODO SNX_MINUTOS=$MINUTOS \
+                SNX_IOS_SEM_SENHA=$SEM_SENHA SNX_IOS_SEM_JIT=${SEM_JIT:-} SNX_JOGA=${JOGA:-} bash "$HERE/testar-matriz.sh" "$m_sw1" "$JOGO"
+            pausa; continue ;;
         esac
         # Fernando, 2026-11-04: os PRs da galera, na plataforma que ele escolhe. O comentario fica para ele postar
         if [ "$onde" = 4 ]; then
