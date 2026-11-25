@@ -153,3 +153,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 etapa 6 roda probes pre-existentes de probes/ independente da etapa 5, e auto.sh linhas 691-736 ja pula a 5b se valores_needed for vazio e valores.txt nao mudou)
+- **M738**, aberta: decidir (2 tentativas na fila): Cachear o conjunto de arquivos enviados ao planejador entre chamadas consecutivas para evitar re‑envio duplicado do mesmo conteúdo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
+  - mudanca: Implementar um dicionário de cache (ex.: usando hash SHA256 do conteúdo concatenado) que armazene o payload já enviado; antes de montar a chamada ao planejador, checar se o hash já está no cache e reutilizar o resultado anterior.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 inviavel: chamadas consecutivas variam e hash impediria respostas novas)
