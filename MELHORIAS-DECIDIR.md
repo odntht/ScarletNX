@@ -1128,3 +1128,124 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 killed by system frequentemente indica OOM de memoria que e capturado e analisado por analista.py)
+- **M923**, aberta: decidir (2 tentativas na fila): Impor limite de tempo para a espera pré‑jogo (ex.: 300 s) e abortar com mensagem clara quando ultrapassar, reduzindo esperas desnecessárias.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:5
+  - mudanca: No início de base_main.sh, medir o tempo de espera antes de iniciar o jogo; se exceder um parâmetro configurável (por exemplo 300 s), imprimir "PAROU: espera pré‑jogo excessiva" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tempo para a espera pré‑jogo (ex.: N s) e abortar com 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador auto.sh ja possui vigia e limites de timeout para o ciclo pre-jogo)
+- **M924**, aberta: decidir (2 tentativas na fila): Limitar o número de tentativas com a mesma falha em 24 h (ex.: 30), abortando a rodada quando o limite for atingido para evitar loops improdutivos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:7
+  - mudanca: Em crash_history.py, ao iniciar uma rodada, contar as ocorrências da mesma advertência nos últimos 24 h; se o total ultrapassar o limite configurado, registrar "PAROU: número máximo de tentativas atingido" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de tentativas com a mesma falha em N h (ex.: N), abor
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o pipeline ja possui heuristica de historico diario_herda e paradas estruturadas de tentativas)
+- **M925**, aberta: decidir (2 tentativas na fila): Após um modelo exceder o limite de tempo (SNX_GERADOR_LIMITE), cancelar as chamadas dos demais modelos do mesmo nível para aquele passo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:16
+  - mudanca: Em gen_patch.py, detectar quando a exceção de timeout ocorre; então definir uma flag que impede a invocação de outros geradores de nível equivalente para o passo corrente, registrando a razão do cancelamento no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após um modelo exceder o limite de tempo (snx_gerador_limite), cancela
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 timeout de um modelo nao invalida variantes ou outros geradores de arquitetura distinta)
+- **M926**, aberta: decidir (2 tentativas na fila): Se a busca por issues parecidas não retornar resultados, interromper imediatamente a etapa de busca para ganhar tempo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:10
+  - mudanca: Adicionar ao início de issues.py um teste: se a lista de issues encontradas está vazia, registrar "sem issues parecidas" e sair da função sem executar processamento adicional.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a busca por issues parecidas não retornar resultados, interromper i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 issues.py ja retorna rapido quando nenhuma issue e encontrada sem travar o pipeline)
+- **M927**, aberta: decidir (2 tentativas na fila): Limitar o número de experimentos gerados para o planejador (ex.: 5) e descartar os demais, mantendo apenas os mais relevantes.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: teorias.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:11
+  - mudanca: Em teorias.py, após gerar a lista completa de experimentos, ordenar por relevância (por exemplo, pontuação de similaridade) e truncar a lista para um máximo configurável (p. ex. 5); os experimentos descartados são anotados no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de experimentos gerados para o planejador (ex.: N) e 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 teorias.py ja prioriza e filtra experimentos com base nas categorias e fatos medidos)
+- **M929**, aberta: decidir (2 tentativas na fila): Abortar a rodada imediatamente após a etapa de medição se nenhum valor for gravado, evitando executar investigação, probes e planejamento sem dados.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/medir.sh uma verificação que detecte a ausência de saída (arquivo de medição vazio ou inexistente). Se detectado, registrar um motivo de parada "MEDICAO_FALHOU" e encerrar a rodada com código de saída adequado, pulando as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa de medição se nenhum valor
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 728 ja tolera medicao sem valores para continuar e permitir geracao de probes/plano)
+- **M942**, aberta: decidir (2 tentativas na fila): O planejador deve excluir lugares que já foram provados como corretos antes de selecionar os primeiros lugares do plano.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: Adicionar, na lógica de seleção de lugares em plan.py, um filtro que remova da lista de candidatos quaisquer locais presentes no arquivo de fatos provados. Depois da leitura dos fatos, construir a lista de lugares candidatos descartando aqueles marcados como já corretos e só então escolher os primeiros N lugares.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o planejador deve excluir lugares que já foram provados como corretos 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 plan.py ja filtra e refuta lugares via holds_refuted e fact_places)
+- **M943**, aberta: decidir (2 tentativas na fila): A linha PROXIMA deve incluir o identificador do patch (modelo e hash) que provocou a mudança da falha.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:44
+  - mudanca: Modificar a função que gera a seção PROXIMA em pr_relatorio.py para concatenar o nome do modelo e, se disponível, o hash/ID do commit do patch que alterou a falha. Exemplo: "PROXIMA: a falha mudou com o patch qwen-3.8-max (hash 381b02125)."
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve incluir o identificador do patch (modelo e hash) 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a linha PROXIMA e mantida concisa para o orquestrador e os commits/patches ficam registrados no relatorio)
+- **M945**, aberta: decidir (2 tentativas na fila): Antes de aplicar uma nova probe, write_probe.py deve detectar conflitos com probes já existentes e descartá‑las ou ajustá‑las automaticamente.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:17
+  - mudanca: Inserir, em write_probe.py, uma etapa que verifica se o diff da nova probe entra em conflito (sobrepõe linhas) com probes já aplicadas. Caso haja conflito, remover temporariamente a probe conflitante ou re‑gerar a nova probe com um offset diferente antes de abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aplicar uma nova probe, write_probe.py deve detectar conflito
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py ja aplica probes com -C1 e descarta caso haja conflito de aplicacao)
+- **M946**, aberta: decidir (2 tentativas na fila): Emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio esperado, facilitando a identificação de gargalos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: No final de cada chamada de etapa em base_main.sh, medir a duração. Se a duração > 2× o tempo médio configurado (ex.: 58 s para plano), registrar no log uma mensagem "ETAPA LENTA: plano durou 101 s (limite 116 s)". Os limites médios podem ser armazenados em uma constante de oc.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh ja registra o tempo individual de cada etapa no relatorio relatorio.md e tempos.tsv)
+- **M950**, aberta: decidir (2 tentativas na fila): Enriquecer a mensagem de parada (PAROU) para indicar quantas tentativas de transferência foram feitas e o motivo específico (dispositivo não responde).
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Modificar a função que gera a saída PAROU para receber o contador de tentativas e o código de erro da transferência, e formatar a mensagem como: "PAROU: autorun.txt não foi transferido após X tentativas – dispositivo não responde (status: <detalhe>)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enriquecer a mensagem de parada (parou) para indicar quantas tentativa
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 mensagens de PAROU ja sao padronizadas para parsing do monitor e trazem o motivo objetivo)

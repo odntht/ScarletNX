@@ -6125,3 +6125,43 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:aumentar ou tornar configurável o limite de tempo dos geradores (snx_g
   - categoria: Script
   - prioridade: 6
+- **M930**, feita (write_probe.py e auto.sh ja validam aplicabilidade com git apply --check antes de compilar ou rodar): Antes de compilar ou aplicar um patch gerado, validar sua aplicabilidade com "git apply --check" para abortar rapidamente patches que não se aplicam.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:17
+  - mudanca: Inserir em gen_patch.py, imediatamente após a geração do diff, a execução de `git apply --check` no diretório de trabalho. Se o comando devolver erro, marcar o patch como "NAO_APLICA" no relatório, registrar o erro e não prosseguir para compilação ou teste.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de compilar ou aplicar um patch gerado, validar sua aplicabilida
+  - categoria: Script
+  - prioridade: 6
+- **M931**, feita (plan.py linha 1180 e relatorio.md ja registram tokens e tamanho do prompt por chamada): Registrar no relatório o tamanho do prompt e a contagem de tokens utilizada por cada gerador, facilitando a identificação de gargalos de tempo e uso de token.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:22
+  - mudanca: Em decidir.py, ao criar a entrada para cada gerador, extrair o número de tokens informado (campo "prompt de ~... tokens") e adicioná‑lo ao registro de chamada do gerador no relatório. Incluir também o tamanho total do prompt em caracteres, para que cada linha de PROXIMA mostre "tokens: X, chars: Y".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o tamanho do prompt e a contagem de tokens util
+  - categoria: Script
+  - prioridade: 6
+- **M939**, feita (gen_patch.py ja recebe e inclui os passos do plano e a hipotese no prompt dos geradores): Incluir no prompt dos geradores a lista completa de passos do plano, exigindo que o patch aborde cada passo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:27
+  - mudanca: Em gen_patch.py, antes de enviar o prompt ao modelo, acrescentar ao prompt uma seção que liste todos os passos do plano (por exemplo, passo 1 – criação preguiçosa do pipeline, passo 2 – chamada a log_sync, passo 3 – contadores de pipeline/programa) e solicitar explicitamente que o patch implemente cada um; assim o modelo não omitirá passos do plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir no prompt dos geradores a lista completa de passos do plano, e
+  - categoria: Script
+  - prioridade: 6
+- **M944**, feita (historico.sh linha 412 ja separa a contagem de tentativas normais das de feature): O resumo histórico deve separar a contagem de tentativas de falha das tentativas de feature para evitar confusão.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:7
+  - mudanca: Atualizar a rotina que imprime o histórico em pr_relatorio.py para exibir duas métricas: "tentativas de falha" e "tentativas de feature", usando os contadores já mantidos internamente. Ajustar o texto para "105 tentativas de falha (0 de feature)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o resumo histórico deve separar a contagem de tentativas de falha das 
+  - categoria: Script
+  - prioridade: 6
