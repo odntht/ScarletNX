@@ -6262,3 +6262,28 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao antes: Modifique o script play-ios.sh para verificar código 70 e invocar build-for-testing automaticamente - custo moderado, risco de introduzir nova lógica bugada.
   - decisao (Gemini): liberar a escrita (Fernando faz o chmod)
   - feita: 2026-11-25, Gemini, bash -n ok, falta o teste no iPhone
+- **M1300**, feita (commit 751cbce, sessao raleigh): um caso confere cada numero de gerador e cada padrao de escolhe_modelo contra MODELOS e MODELOS_NOME
+  - data: 2026-11-25
+  - rodada: testes/2026-11-24_1809-sw2 (auto.sh:222, MODELOS_NOME unbound na rodada 1)
+  - arquivo: testes-pipeline/casos/M1300.sh
+  - feita: 2026-11-25, Claude, o caso falha no 6f51981 e passa no main
+- **M1301**, feita (commit 20a6993, sessao raleigh): a opcao 7 Matriz do menu roda um jogo de Switch 1 e um de Switch 2 no Mac e no iPhone, um alvo depois do outro
+  - data: 2026-11-25
+  - rodada: nenhuma
+  - arquivo: testar-matriz.sh, snx-etapas.sh (plataforma, opcao 7; Abrir pastas e a 8)
+  - feita: 2026-11-25, Claude, caso M1301 (modo seco). Falta uma passada de verdade
+- **M1302**, feita (commit 8beedbe, sessao raleigh): problemas.tsv guarda cada run da base de cada celula, e problemas.py tabela da o estado de cada problema (aberto, corrigido, regrediu)
+  - data: 2026-11-25
+  - rodada: nenhuma
+  - arquivo: problemas.py, etapas/auto.sh (etapa 2)
+  - feita: 2026-11-25, Claude, caso M1302. Falta uma passada de verdade
+- **M1303**, feita (commit 8beedbe, sessao raleigh): um commit do pipeline exige as outras celulas que ele muda (verificar.tsv), e problemas.py verifica marca PIOROU
+  - data: 2026-11-25
+  - rodada: nenhuma
+  - arquivo: problemas.py (exige, verifica), commit_patch.py
+  - feita: 2026-11-25, Claude, caso M1302. A verificacao vem depois do commit, nas passadas seguintes, nao antes
+- **M1304**, feita (commit 8beedbe, sessao raleigh): o corpo do commit diz a celula (Switch 2 e o simulador tambem) e quantas vezes o jogo rodou com o patch
+  - data: 2026-11-25
+  - rodada: nenhuma
+  - arquivo: commit_patch.py
+  - feita: 2026-11-25, Claude, caso M1302
