@@ -206,11 +206,12 @@ PY
 # kimi-k3 e o qwen-3.8-max deram uns 1% de MUDOU ou MELHOROU); nivel 2 qwen3.8, gpt-oss, qwen3.6 locais; nivel 3 o
 # Claude Code, Sonnet 5.5 e depois Opus 5.5. Online antes de local desde 2026-11-15 (o plano da sessao automatica,
 # decisao D1: online, local, Sonnet, Opus)
-geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "5 6 4" ;; 3) echo 14 ;; *) echo "22 23 24" ;; esac; }
+# numbers in MODELOS (analista-plano.sh): 32dd0e7 removed 6 apinex models and moved kilo-free and ovh-free from 22-24 to 16-18
+geradores_do_nivel() { case ${NIVEL:-1} in 2) echo "5 6 4" ;; 3) echo 14 ;; *) echo "16 17 18" ;; esac; }
 # geradores_da_feature: os geradores do nivel para um passo da feature. O nivel 3 tem so o Claude (14), e um build que
 # falhava nele terminava a rodada com um unico modelo (rodadas-ios/2026-11-05_063921/relatorio.md:13). Ali o 22
 # (kilo-free) e o segundo modelo, com o mesmo passo e o erro do compilador. Os niveis 1 e 2 ficam como estao
-geradores_da_feature() { case ${NIVEL:-1} in 3) echo "14 22" ;; *) geradores_do_nivel ;; esac; }
+geradores_da_feature() { case ${NIVEL:-1} in 3) echo "14 16" ;; *) geradores_do_nivel ;; esac; }
 # feature_prepara ESTADO: a worktree da feature ($FEATWT) com a base desta rodada no indice (o HEAD do SRC e os patches
 # aceitos) e os passos feitos (ESTADO.diff) por cima, sem build. git diff nela da so a feature
 feature_prepara() {
