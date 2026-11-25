@@ -5828,3 +5828,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:interromper a rodada ou replanejar antes de avançar ao nível N se o pl
   - categoria: Script
   - prioridade: 6
+- **M825**, feita (auto.sh linha 808 ja executa revisao 4v em todo plano que chega aos geradores): O plano 4b com lugares completamente diferentes do plano 4 original deve passar por nova revisão 4v antes dos geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:10
+  - mudanca: Adicionar uma chamada ao revisor 4v após o plano 4b quando os lugares do 4b forem significativamente diferentes dos lugares do plano 4 original, garantindo que o novo plano seja validado antes de chamar os geradores.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o plano Nb com lugares completamente diferentes do plano N original de
+  - categoria: Script
+  - prioridade: 6
+- **M827**, feita (auto.sh linha 1358 e 1386 ja reporta quantos patches foram testados no jogo (nojogo_n) e os resultados): A linha PROXIMA deve informar quantos patches foram testados no jogo e quantos deram IGUAL, em vez de dizer apenas que geradores não mudaram a falha.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:32
+  - mudanca: Modificar a linha PROXIMA para distinguir entre 'nenhum patch gerado', 'patch gerado mas não testado' e 'patch testado que deu IGUAL', incluindo contagem de patches que chegaram ao jogo e seus resultados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
+  - categoria: Script
+  - prioridade: 6

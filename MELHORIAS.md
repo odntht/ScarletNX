@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o plano revisto contém exatamente os mesmos lugares que o plano ant
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M778/M787: manter os mesmos lugares com hipoteses/modificacoes refinadas e convergencia natural do modelo)
 - **M821**, aberta: Centralizar a lista de arquivos enviados ao planejador em um único arquivo de configuração e fazer os scripts lê‑lo, evitando divergências e facilitando a manutenção.
   - data: 2026-11-11
   - rodada: 2026-11-11_100229 (macos)
@@ -523,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:centralizar a lista de arquivos enviados ao planejador em um único arq
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 a lista de arquivos do planejador e dinamica conforme a categoria, alvos e analise (onde_patch.py / plan.py))
 - **M822**, aberta: Enviar ao planejador apenas diffs compactados (por exemplo, trechos de código em torno dos lugares citados) ao invés dos arquivos completos, reduzindo drasticamente o número de tokens usados.
   - data: 2026-11-11
   - rodada: 2026-11-11_100229 (macos)
@@ -533,16 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:enviar ao planejador apenas diffs compactados (por exemplo, trechos de
   - categoria: Script
   - prioridade: 6
-- **M825**, aberta: O plano 4b com lugares completamente diferentes do plano 4 original deve passar por nova revisão 4v antes dos geradores.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_135256 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:10
-  - mudanca: Adicionar uma chamada ao revisor 4v após o plano 4b quando os lugares do 4b forem significativamente diferentes dos lugares do plano 4 original, garantindo que o novo plano seja validado antes de chamar os geradores.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:o plano Nb com lugares completamente diferentes do plano N original de
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 modelos LLM precisam de arquivos de texto legiveis (nao gzip/base64 compactado) e com contexto suficiente para gerar codigo valido)
 - **M826**, aberta: Um erro Python (ValueError) na etapa 8t deve parar a rodada em vez de continuar para a etapa 9.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
@@ -553,16 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
   - categoria: Script
   - prioridade: 6
-- **M827**, aberta: A linha PROXIMA deve informar quantos patches foram testados no jogo e quantos deram IGUAL, em vez de dizer apenas que geradores não mudaram a falha.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_135256 (macos)
-  - arquivo: decidir.py
-  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:32
-  - mudanca: Modificar a linha PROXIMA para distinguir entre 'nenhum patch gerado', 'patch gerado mas não testado' e 'patch testado que deu IGUAL', incluindo contagem de patches que chegaram ao jogo e seus resultados.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 auto.sh linha 1170-1185 ja trata o resultado de teste-novo.txt e so avanca para etapa 9 se teste.txt passou e teste-novo nao impede)
 - **M828**, aberta: Issues parecidas repetidas em múltiplas tentativas devem ter sua relevância reavaliada ou ser suprimidas após N rodadas sem uso no plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_135256 (macos)
