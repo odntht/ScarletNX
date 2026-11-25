@@ -2170,16 +2170,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo kafox/deepseek-freemium (free)
   - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
   - categoria: Script
-- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
-  - data: 2026-11-19
-  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
-  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
-  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
-  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:stikdebug-validade-reassina
-  - categoria: iOS
-  - prioridade: alta
 - **M1238**, aberta: o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
   - data: 2026-11-19
   - rodada: run 2026-11-19_230446-title-id-C-mac (o Fernando jogou, 526 s)
@@ -3098,3 +3088,37 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:swapchain:e116fab28
   - prioridade: 5
   - categoria: SW2
+- **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489)
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 121 caso(s) com diferenca (M1237 M1246): FALHOU M1237: | -OK | FALHOU M1246: | - chave: probe-falha:M1246-probes:quebrada:HEADBASE | - prioridade: 9 | build-fps existe: sim | +=== limpa_teste === | limpeza ok | +=== checkout base === | +=== apply_base === | base ok | +=== aplica_lab _probe-ns === | aplicou probe $OUT/M1246-probes/ok.patch | +=== aplica_lab _frame-time === | aplicou probe $OUT/M1246-probes/ok.patch | +=== build === | +FALHOU: build)
+  - decisao (auto): Atualizar o patch da probe e gravar a saída de cada passo do fps_base_build no build-fps.txt, identificando o passo que falhou (custo: médio, risco: baixo).
+- **M1351**, aberta: Ampliar o pipeline para que a M1235 possa ser feita: the files lib/jogar.sh and etapas/teoria.sh
+  - data: 2026-11-25
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1235)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1235 respondeu NEED: the files lib/jogar.sh and etapas/teoria.sh
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1235 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1235
+  - prioridade: 9
+  - categoria: Script
+- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
+  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
+  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
+  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:stikdebug-validade-reassina
+  - categoria: iOS
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the files lib/jogar.sh and etapas/teoria.sh, M1351 aberta)
+  - decisao (auto): Automatizar a verificação e renovação da assinatura do StikDebug no script lib/jogar.sh, usando devicectl e common.sh, com risco de falhas na instalação se o devicectl não estiver configurado corretamente.
