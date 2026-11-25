@@ -861,3 +861,81 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 probes e lugares dependem do plano gerado; files enviados ao modelo sao os candidatos iniciais)
+- **M873**, aberta: decidir (2 tentativas na fila): O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos lugares não têm ligação com eles, porque aprovou em 19 s um plano que muda o passo da varredura de páginas sujas em mem.c para uma imagem errada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:21
+  - mudanca: Pôr no prompt do 4v a classe do analista (IMAGE_WRONG) e o resumo da etapa 2. Pedir que o revisor diga, para cada lugar, como a mudança naquele lugar altera a imagem, e tratar como PROBLEMA um lugar que fica sem essa ligação.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv deve receber a classe e o resumo da falha e recusar um pl
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 validate_step.py e agnostico ao tipo de falha e avalia solidez logica e consistencia do plano)
+- **M874**, aberta: decidir (2 tentativas na fila): O gerador deve receber a definição das funções que os lugares do plano chamam, porque o plano do mem.c dependia do plat_ww_scan e nenhum trecho de código o incluía.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:23
+  - mudanca: Achar as chamadas de função dentro de cada intervalo de linhas do plano. Procurar com grep a definição de cada uma em src/ e acrescentar ao prompt as definições que o plano cita nos passos, dentro de um limite de linhas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o gerador deve receber a definição das funções que os lugares do plano
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 injetar definicoes de todas as funcoes chamadas estouraria a janela de contexto de modelos locais)
+- **M875**, aberta: decidir (2 tentativas na fila): O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor diz não ter visto, porque a objeção saiu da falta do plat_ww_scan e o 7c voltou sem patch revisto.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:24
+  - mudanca: Mandar ao revisor o corpo das funções chamadas nas linhas que o diff muda, encontradas por grep em src/. Quando a objeção contém 'Without seeing <nome>', buscar a definição desse nome, revisar de novo uma vez com ela e passá-la também ao prompt do 7c.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor Nv e a reescrita Nc devem receber o código das funções que o
+  - categoria: Script
+  - decisao: Automatizar review_patch.py para extrair, via grep/AST, funções alteradas e incluí‑las no prompt do revisor 7v e na reescrita 7c; risco baixo, custo desenvolvimento moderado.
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o revisor e gerador devem operar no contexto conciso da hipotese e nao em arvore recursiva de dependencias)
+- **M877**, aberta: decidir (2 tentativas na fila): A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, como a linha 4, porque ela só lista os lugares e não diz se o plano novo passou na checagem.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:20
+  - mudanca: Na escrita da linha 4b, usar a mesma função de formatação da linha 4. Ela inclui o modelo, os segundos da chamada, os lugares com caminho completo e a contagem e o texto dos problemas da checagem do plano 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano Nb deve mostrar o modelo, o tempo e os problemas da c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a formatacao de rel da 4b e intencionalmente concisa para o log resumido da etapa com valores)
+- **M883**, aberta: decidir (2 tentativas na fila): Quando o 8n detecta 'nome que nao existe', tentar o mesmo gerador de novo imediatamente com a mensagem de erro antes de passar para o próximo gerador.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:43
+  - mudanca: Após detectar 'nome que nao existe' no 8n, chamar o mesmo gerador uma vez com o erro de compilação antes de avançar para o próximo gerador, em vez de só tentar escrever de novo sem garantia de sucesso.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o Nn detecta 'nome que nao existe', tentar o mesmo gerador de n
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o 8n ja testa compilacao e os geradores subsequentes recebem o relatorio do ciclo)
+- **M884**, aberta: decidir (2 tentativas na fila): Quando uma probe falha no 6b, marcar a linha específica que falhou como excluída para todas as tentativas de probe seguintes na mesma rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:17
+  - mudanca: Guardar em uma lista as linhas que falharam no apply durante a rodada e consultar essa lista antes de tentar aplicar cada nova probe, pulando probes que tocam nessas linhas já falhadas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando uma probe falha no Nb, marcar a linha específica que falhou com
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 marcar linhas globais como excluidas impediria correcoes validas adjacentes)
+- **M885**, aberta: decidir (2 tentativas na fila): O relatório deve mostrar quantas chamadas de gerador foram primeiras tentativas e quantas foram retries (7d), para diagnosticar a eficácia dos retries.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:27
+  - mudanca: Contabilizar as chamadas 7d (retry após resposta sem diff) separadamente das chamadas 7 normais e incluir no relatório a contagem de retries bem-sucedidos vs. falhados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve mostrar quantas chamadas de gerador foram primeiras t
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o relatorio relatorio.md e tentativas.txt ja registram todas as chamadas e seus resultados)

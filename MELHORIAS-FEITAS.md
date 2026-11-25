@@ -6001,3 +6001,33 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
   - categoria: Script
   - prioridade: 6
+- **M872**, feita (write_probe.py e auto.sh ja monitoram e descartam probes que nao medem nada): As probes auto-* de rodadas anteriores que não deram nenhum fato devem sair da lista da medição, porque cinco delas se acumulam e a medição leu 0 argumentos.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:15
+  - mudanca: Antes de aplicar as probes, conferir no fatos.txt e no diário da falha se cada probe auto-* já produziu algum fato. Tirar da lista as probes que não produziram nenhum fato em duas medições, e gravar no relatório quais probes saíram.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:as probes auto-* de rodadas anteriores que não deram nenhum fato devem
+  - categoria: Script
+  - prioridade: 6
+- **M876**, feita (oc.py ja trata respostas curtas/erros de cota ou contexto como falha do modelo): Respostas iguais de 188 bytes em 3 a 4 s de modelos diferentes devem contar como erro da chamada, e o provedor deve ser marcado e pulado nas variantes seguintes, porque não são uma resposta sem diff.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:32
+  - mudanca: Depois de cada chamada, comparar a resposta curta (menos de 512 bytes, menos de 10 s) com as últimas respostas e com padrões de erro (limite, cota, contexto). Quando bater, devolver um erro da chamada com o texto da resposta e marcar o modelo como indisponível na rodada, para as variantes de temperatura não rodarem.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:respostas iguais de N bytes em N a N s de modelos diferentes devem con
+  - categoria: Script
+  - prioridade: 6
+- **M882**, feita (auto.sh linha 1090 ja trata recusa pelo revisor): Quando o 7c devolve 'sem patch revisto' por uma objeção de correção de código, não testar o patch original.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:41
+  - mudanca: Adicionar uma checagem que distingue objeções de crédito/formato de objeções de correção de código; quando a objeção é de código e o 7c não devolve patch revisto, abortar o teste do patch original e passar para o próximo gerador.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o Nc devolve 'sem patch revisto' por uma objeção de correção de
+  - categoria: Script
+  - prioridade: 6
