@@ -629,3 +629,25 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 1170-1185 ja trata o resultado de teste-novo.txt e so avanca para etapa 9 se teste.txt passou e teste-novo nao impede)
+- **M840**, aberta: decidir (2 tentativas na fila): Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:17
+  - mudanca: Adicionar verificação após a etapa 6b que, se a lista de probes válidas estiver vazia, registre o erro no relatório, salte as etapas subsequentes (4b, 5, 6) e encerre a rodada com status 'PROBE_FALHOU'.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 728 ja tolera falha na probe e segue com o fluxo sem abortar a rodada toda, permitindo que o plano tente resolver a falha)
+- **M841**, aberta: decidir (2 tentativas na fila): Cachear a lista de arquivos e seus conteúdos enviados ao planejador para reutilizá‑los nas chamadas subsequentes dentro da mesma rodada, evitando a re‑leitura e re‑envio desnecessário.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:10
+  - mudanca: Implementar um dicionário em memória que armazene, na primeira chamada ao planejador, os nomes dos arquivos e seus hashes. Nas chamadas seguintes, se o hash não mudar, reutilizar o conteúdo já carregado e enviar apenas a referência ao planejador, reduzindo I/O e tamanho do prompt.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear a lista de arquivos e seus conteúdos enviados ao planejador pa
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774/M815: cache de arquivos e hashing impediria variacoes de prompt/revisao e deixaria o planejador sem contexto)
