@@ -5472,3 +5472,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code, analise pedida pelo Fernando
   - categoria: Script
   - prioridade: 7
+- **M1284**, feita (commit 3179748, sessao agy Flash): uma entrada que precisa mudar um arquivo somente leitura para de voltar ao decidir em ciclo: ela vai ao decidir uma vez, com a pergunta "liberar a escrita em ARQUIVO?"
+  - data: 2026-11-24
+  - rodada: sessao Claude Code raleigh (kanban-fila)
+  - arquivo: decidir.py, aplica_melhoria.py (para_decidir, mark)
+  - evidencia: M1016 e M1017 tem 7 linhas "decisao antes:", e M1062 tem 6. As 3 tem "falta: ... is read-only" (play-ios.sh, logs-ios.sh, common.sh em ~/snx-lab/iphone). Cada abordagem falha porque o pipeline nao pode mudar o arquivo, e a entrada volta ao decidir. O decidir.py auto escolhe outra abordagem a cada vez que o menu abre
+  - mudanca: (1) para_decidir: com um campo falta: de arquivo somente leitura, a entrada vai ao decidir com o titulo "decidir (liberar a escrita em ARQUIVO)", e o decidir.py auto pula essa entrada. (2) decidir.py opcoes da so 2 opcoes a essa entrada: "liberar a escrita (Fernando faz o chmod)" e "descartar". (3) A entrada nao volta ao MELHORIAS.md enquanto o arquivo continua somente leitura
+  - teste: um caso com uma entrada com falta: de um arquivo somente leitura: o decidir.py auto nao a decide, e as opcoes sao as 2
+  - origem: Fernando, 2026-11-24 ("tenho a sensacao de ja ter decidido alguns desses antes")
+  - categoria: Script
+  - prioridade: 7
