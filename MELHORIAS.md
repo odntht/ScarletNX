@@ -2409,3 +2409,13 @@ sai na proxima vez que ele marca uma.
   - categoria: SW2
   - prioridade: 5
   - origem: Fernando, 2026-11-25
+- **M1299**, aberta: a64_manual_doc le a secao Operation real e o Decode da forma certa, nao o primeiro Decode da pagina (correcao da M1298)
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, validacao do commit 7ad897e (M1298)
+  - arquivo: investigate.py (a64_manual_doc)
+  - evidencia: a64_manual_doc procura <h2 id="execute...">Operation, mas a pagina real tem <h2 class="pseudocode">Operation (por exemplo a64/ldr_imm_gen.html). O primeiro regex nunca casa. O codigo cai no primeiro <h3>Decode da pagina, que e o da forma post-index, e corta em 400 caracteres. Para ldr, ldp e stp o investigador recebe "wback = true; postindex = true" mesmo quando a instrucao do crash e de offset sem writeback. O nome do arquivo tambem e um chute: ldr escolhe o primeiro com _gen (ldr_imm_gen), e a instrucao pode ser ldr_reg_gen ou ldr_lit_gen. E as instrucoes escolhidas sao as 4 ultimas linhas do disasm inteiro (disasm_lines[-4:]), nao a instrucao do crash e as 3 antes dela. O disasm cobre funcoes inteiras, entao o fim dele e outra parte do codigo.
+  - mudanca: (0) achar no disasm a linha do endereco do crash (o PC da assinatura) e pegar essa linha e as 3 antes. Sem o endereco no disasm, nao mandar nada do manual. (1) casar <h2 class="pseudocode">Operation e mandar o <pre> dessa secao. (2) Mandar um Decode so quando a forma e certa: escolher a pagina e a secao (post-index, pre-index, unsigned offset, register, literal) pela sintaxe do operando no disasm ([xN, #imm]!, [xN], #imm, [xN, #imm], [xN, xM], literal). Na duvida, nao mandar Decode. (3) Manter o teto de tamanho, mas cortar no fim de uma linha.
+  - teste: um caso com as paginas reais copiadas de a64/ldr_imm_gen.html e ldr_reg_gen.html. "ldr x0, [x1, #8]" recebe o Operation e o Decode unsigned offset, sem postindex = true. "ldr x0, [x1], #8" recebe o Decode post-index. "ldr x0, [x1, x2]" usa ldr_reg_gen. Um disasm falso com o PC do crash no meio manda as 4 linhas ate o PC, nao as 4 ultimas.
+  - origem: Fernando, 2026-11-25
+  - categoria: Script
+  - prioridade: 4
