@@ -2180,16 +2180,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:stikdebug-validade-reassina
   - categoria: iOS
   - prioridade: alta
-- **M1237**, aberta: a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
-  - data: 2026-11-19
-  - rodada: 2026-11-19_194622 (macos)
-  - arquivo: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489)
-  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
-  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
-  - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:fps-probe-frame-time-1119
-  - categoria: Script
-  - prioridade: alta
 - **M1238**, aberta: o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
   - data: 2026-11-19
   - rodada: run 2026-11-19_230446-title-id-C-mac (o Fernando jogou, 526 s)
@@ -3059,3 +3049,12 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:present-targets:e116fab28
   - prioridade: 5
   - categoria: SW2
+- **M1346**, aberta: nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
+  - data: 2026-11-25
+  - rodada: 2026-11-25_164231 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-25_164231/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:crash (invalid memory access) in N main
+  - categoria: Script
