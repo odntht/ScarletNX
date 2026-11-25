@@ -385,3 +385,36 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 conforme revisao anterior, apagar probe-auto.diff pode remover dados necessarios para etapas posteriores de diagnostico)
+- **M785**, aberta: decidir (2 tentativas na fila): Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:12
+  - mudanca: Adicionar ao início da etapa de medição uma verificação do código de saída; se o código indicar falha ou ausência de gravação, chamar a rotina de parada (parar.py) e registrar o motivo, evitando as etapas subsequentes de investigação e geração de probes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linhas 722-729 registra 'a medicao nao gravou valores' e segue sem valores para que o planejador/geradores tentem resolver mesmo sem probes)
+- **M787**, aberta: decidir (2 tentativas na fila): Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_050201 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_050201/relatorio.md:10
+  - mudanca: Adicionar, após a geração do plano, uma comparação entre a lista de lugares atual e a do plano imediatamente anterior armazenada em um cache. Se forem idênticos, emitir um aviso e reinvocar o planejador com um prompt que peça novos lugares, ou encerrar a rodada após um número máximo de tentativas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar quando um plano revisto contém exatamente os mesmos lugares d
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 lugares identicos com alteracoes ou hipoteses refinadas sao validos; forcar lugares diferentes arbitrariamente quebraria convergencia)
+- **M788**, aberta: decidir (2 tentativas na fila): Enviar ao planejador apenas os arquivos que mudaram desde a última chamada, usando hashes ou diff Git, para reduzir o número de tokens enviados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_050201 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_050201/relatorio.md:9
+  - mudanca: Implementar, antes de cada chamada ao planner, um cálculo de hash (e.g., SHA‑256) de cada arquivo enviado. Manter um mapa de hashes entre chamadas; somente arquivos cujo hash mudou devem ser incluídos no payload. Atualizar o código que monta a lista de arquivos em plan.py para usar esse filtro e atualizar o log indicando quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enviar ao planejador apenas os arquivos que mudaram desde a última cha
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 os arquivos do repositorio nao mudam entre chamadas do planejador na mesma rodada; enviar apenas arquivos que mudaram deixaria o modelo sem contexto do codigo)
