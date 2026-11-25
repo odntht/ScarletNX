@@ -4079,3 +4079,931 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:após copiar autorun.txt para o iphone, verificar sua integridade com c
   - categoria: iOS
   - prioridade: 3
+- **M732**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_010314 (macos)
+  - arquivo: etapas/auto.sh, plan.py (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-11_010314/relatorio.md:10
+  - mudanca: Modificar a função que gera o texto do plano para imprimir primeiro a lista de lugares (uma linha) e depois, em outra linha, a lista de problemas de checagem, usando um formato JSON ou tags claras, e remover o texto redundante "the model gave no place".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:formatar a saída do plano separando claramente os lugares e os problem
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 sugestao de IA sem valor pratico: formato JSON de plano.json e checagem-plano.txt ja e claro e separar rel '4. plano' em multiplas linhas quebraria analise de logs)
+- **M727**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Adicionar um timeout configurável à execução do jogo na etapa 1 para abortar se o jogo permanecer em loading por mais tempo que o limite, evitando esperas de vários minutos sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_005037 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_005037/relatorio.md:4
+  - mudanca: Inserir no script base_main.sh um temporizador que monitora a duração da execução; se o tempo ultrapassar, por exemplo, 120 s sem que o log indique progresso, enviar um sinal de parada ao processo do jogo e registrar o motivo como "timeout de execução".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 ja coberto por SNX_BASE_MODO=erro e vigia_jogo que detecta travamento / loading stuck e para o jogo via SIGTERM)
+- **M736**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Limitar o envio de arquivos ao planejador apenas aos arquivos que realmente contêm os lugares citados, reduzindo drasticamente o tamanho do prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014004 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_014004/relatorio.md:9
+  - mudanca: Modificar a função que coleta os arquivos para o planejador para que, antes de montar a lista, itere sobre os lugares do plano e inclua apenas os arquivos onde esses lugares ocorrem. Também registrar no log quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o envio de arquivos ao planejador apenas aos arquivos que real
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 proposta inviavel: os lugares do plano sao gerados PELO planejador com base nos arquivos candidatos recebidos; filtrar arquivos por lugares antes do planejador rodar geraria ciclo ou lista vazia)
+- **M741**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Reduzir os arquivos enviados ao planejador apenas para os que contêm os lugares do plano, em vez de enviar 18 arquivos fixos que incluem hid, mem e runtime sem ligação com a falha de áudio.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:9
+  - mudanca: Filtrar a lista de arquivos antes de enviar ao modelo: manter apenas os arquivos que contêm as linhas citadas nos lugares do plano (am.c e am.swipc neste caso). Isso reduz tokens e foca o modelo no código relevante.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:reduzir os arquivos enviados ao planejador apenas para os que contêm o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736 e inviavel: lugares sao saida do planejador, nao entrada)
+- **M748**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Após escrever uma nova probe, garantir que a etapa de medição use exclusivamente a probe recém‑criada, descartando leituras da probe anterior que podem gerar dados redundantes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:18
+  - mudanca: Modificar write_probe.py (ou o script que inicia a medição) para que, depois de criar a nova probe (ex.: auto-20261111-0152), a variável que indica o arquivo de probe ativo seja substituída e o caminho da probe anterior seja removido da lista de arquivos a ler. Também limpar quaisquer arquivos temporários da probe antiga antes de iniciar a medição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após escrever uma nova probe, garantir que a etapa de medição use excl
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 probes/ ja acumula probes complementares da categoria para a medicao; descartar probes anteriores quebraria a medicao cumulativa de valores)
+- **M749**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Impor um limite máximo de re‑planejamentos dentro de uma mesma rodada (por exemplo, duas tentativas) e abortar a rodada se o plano ainda apresentar problemas após esse limite, evitando ciclos intermináveis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_014437 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_014437/relatorio.md:26
+  - mudanca: Adicionar, em plan.py, um contador de re‑planejamentos que é incrementado a cada chamada ao planejador dentro da rodada. Se o contador ultrapassar o limite configurado (ex.: 2), registrar no relatório que o plano não pôde ser corrigido e encerrar a rodada com status "PAROU". Garantir que o contador seja reiniciado a cada nova rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de re‑planejamentos dentro de uma mesma rodada 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh ja tem limite de replanejamento (uma revisao 4r e uma 4c); plan.py nao controla o loop da rodada)
+- **M753**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Quando o teste novo não compila, o resultado da etapa 8 deve ser registrado como falha e não como "PASSOU", garantindo que falhas de compilação não sejam interpretadas como sucesso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_020600 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-11_020600/relatorio.md:24
+  - mudanca: No script de teste, após a execução do build, verificar a existência do arquivo de erro de compilação (ex.: teste-novo-build.txt). Se o arquivo existir ou o código de retorno do build for diferente de zero, sobrescrever a linha de resultado de "PASSOU" por "FALHOU" e incluir o conteúdo do log no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o teste novo não compila, o resultado da etapa N deve ser regis
+  - categoria: Script
+  - decisao: Modificar testa-pipeline.sh para checar código de retorno ou arquivo de erro e substituir “PASSOU” por “FALHOU”, custo baixo, risco mínimo.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 etapa 8 testa o patch nos testes existentes da suite; teste novo da IA e complementar e teste_novo_roda ja trata NAO_COMPILA em teste-novo.txt)
+- **M756**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Executar três modelos diferentes na etapa de classificação e usar voto majoritário ao invés de confiar em um único modelo.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:7
+  - mudanca: Modificar a função que chama o modelo de classificação para instanciar três modelos (por exemplo, claude‑opus‑5‑5, gpt‑oss‑120b, qwen‑3.8) e agregar as respostas. Se houver consenso, usar essa classe; caso contrário, recorrer às regras de classificação ou solicitar nova avaliação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 analista ja roda 1 modelo rapido e recorre a regras deterministicas de classify.py em caso de ambiguidade; 3 modelos em todo log triplicaria tempo e tokens sem ganho comprovado)
+- **M757**, descartada (Fernando, 2026-11-25: issues.py ja filtra por palavras raras (idf, SNX_ISSUES_NOTA), nao por embeddings como dizia a nota): Filtrar as issues sugeridas por relevância de palavras‑chave extraídas do resumo da falha, mostrando apenas aquelas relacionadas ao problema detectado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024150 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_024150/relatorio.md:8
+  - mudanca: Implementar uma pontuação que compare o texto do resumo da falha (ex.: "loading stuck", "audio") com títulos/descrições das issues armazenadas. Manter apenas as top‑N issues cuja pontuação ultrapasse um limiar, descartando dicas genéricas que não abordam o domínio da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 issues.py ja busca issues semelhantes no banco vetorial/embeddings por similaridade semantica do erro e arquivos afetados)
+- **M758**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Corrigir o caminho dos logs para macOS, usando a pasta correta em vez de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: testar-macos.sh
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:3
+  - mudanca: Alterar a construção do caminho do log em testar-macos.sh para apontar para "macos/runs" (ou diretório equivalente) em vez de "iphone/runs", garantindo que o arquivo game.log da plataforma macOS seja lido corretamente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 caminho de runs e centralizado em ~/snx-lab/iphone/runs com sufixos -mac e -sim (M1217 RUNS_DIR) por design do lab e nao erro)
+- **M761**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Corrigir o caminho do log usado na etapa 1 para usar a pasta correta da plataforma ao invés de sempre /iphone/runs.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:3
+  - mudanca: Alterar a lógica em base_main.sh que seleciona o diretório do log para escolher "iphone/runs" somente para sessões iPhone e "macos/runs" (ou equivalente) para sessões macOS, usando a variável de plataforma já disponível. Incluir validação e mensagem de erro caso o caminho não exista.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do log usado na etapa N para usar a pasta correta d
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
+- **M762**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:9
+  - mudanca: Em plan.py, antes de montar a lista de arquivos para o prompt, cruzar os lugares do plano com os caminhos de arquivo e selecionar apenas esses arquivos. Remover a inclusão estática de todos os 18 arquivos. Atualizar o log para indicar quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741: lugares do plano sao saida do planejador, nao entrada)
+- **M763**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Corrigir o caminho do game.log para usar a pasta da plataforma correta (macos) ao invés da pasta 'iphone' que está sendo usada indevidamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030050 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_030050/relatorio.md:3
+  - mudanca: Alterar a função que constrói o caminho do log para selecionar o diretório baseado na variável de plataforma (por exemplo, `$PLATAFORMA` ou `macos`), de modo que para execuções macOS o caminho seja `.../macos/runs/...` em vez de `.../iphone/runs/...`. Adicionar uma verificação de consistência que aborta a rodada se o caminho não corresponder à plataforma.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log para usar a pasta da plataforma correta
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761: runs/ e centralizado em ~/snx-lab/iphone/runs com sufixos -mac e -sim (RUNS_DIR) por design)
+- **M764**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Não criar nova probe (etapa 6b) se a medição anterior (etapa 6) não gravou nenhum valor, pois não há dados novos para investigar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:15
+  - mudanca: Adicionar, antes de gerar a probe, uma verificação que o arquivo de saída da medição contenha valores; se estiver vazio, registrar no log que o passo 6b foi pulado e encerrar a fase de probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 etapa 6b gera probe justamente quando faltam dados/valores na investigacao ou no plano ('values_needed' ou 'missing') para tentar medir na etapa 6c)
+- **M767**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Modificar gen_patch.py para, após analisar a saída do modelo, detectar que o diff está vazio. Nesse caso, registrar o motivo e pular as chamadas subsequentes de qwen3.8 com outras temperaturas (t0.5, t0.8), passando imediatamente ao próximo modelo na fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 variantes de temperatura com geradores locais (ex: t0.5) servem justamente para desempacar modelos que falharam ou deram sem diff na primeira tentativa)
+- **M771**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:10
+  - mudanca: Após gerar o plano, comparar a lista de lugares propostos com a lista de fatos já provados (pcs_needed). Se todos os lugares estiverem presentes nos fatos, marcar o plano como inválido, registrar o motivo no log e reinvocar o planejador com um prompt que peça explicitamente novos locais que ainda não foram testados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais confiavel da falha; proibir lugares nos fatos forcaria a IA a inventar lugares sem evidencia)
+- **M772**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:19
+  - mudanca: Na fase de validação do plano, ler o conteúdo do arquivo .swipc correspondente e procurar o padrão `@stub`. Se o comando alvo já estiver marcado como stub, gerar um erro de validação que indica que o plano está sugerindo um handler desnecessário e solicitar ao planejador que ajuste o plano removendo esse lugar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 comandos @stub frequentemente precisam justamente de implementacao de handler real em vez de retornar stub/zeros para desbloquear o jogo)
+- **M774**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
+  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738: chamadas variam por temperatura/prompt e cache de hash impediria nova exploracao)
+- **M775**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Exigir que o planejador inclua todos os lugares provados no plano, não apenas o primeiro, e solicitar revisão se algum faltar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: No plan.py, após receber o plano, comparar a quantidade de lugares retornados com a lista de fatos provados; se houver menos lugares, gerar um novo prompt para o planejador solicitando que inclua todos os lugares provados e, só então, prosseguir.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o planejador inclua todos os lugares provados no plano, não
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 um plano conciso deve focar nos lugares essenciais; obrigar a incluir todos os fatos provados inflacionaria o diff desnecessariamente)
+- **M776**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Abortar a rodada imediatamente se o jogo terminar muito antes do tempo esperado, pois isso indica falha de execução que torna os passos posteriores inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:4
+  - mudanca: Adicionar ao script base_main.sh um monitor de duração que, ao detectar que o processo do jogo encerra em menos de um limite configurável (ex.: 30 s) sem gerar um log de falha, registre o motivo "run curta" e invoque a parada da rodada (PAROU), evitando etapas posteriores.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente se o jogo terminar muito antes do tempo
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 se o jogo termina antes do tempo sem log de falha no modo erro/manual/minutos, isso e comportamento normal de saida limpa ou crash detectado pelo vigia)
+- **M777**, descartada (Fernando, 2026-11-25: onde_patch.py existe, mas um cache de lugares entre rodadas nao tem ganho medido): Cachear os lugares encontrados nas análises de probes para reutilizá‑los nas próximas rodadas da mesma base, evitando re‑escaneamento desnecessário.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:11
+  - mudanca: Em onde_patch.py, gravar os lugares detectados (arquivo, linha) em um arquivo de cache associado ao hash da base; nas rodadas seguintes, se a base for a mesma, carregar esses lugares em vez de re‑executar a busca, reduzindo tempo de preparação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear os lugares encontrados nas análises de probes para reutilizá‑l
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 onde_patch.py nao existe; analise de locais ja roda em memoria em poucos milissegundos sem necessidade de cache em disco)
+- **M778**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Ao revisar o plano, se ele contém apenas lugares já usados em iterações anteriores, acrescentar ao menos um novo lugar antes de prosseguir, para evitar estagnação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040556 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_040556/relatorio.md:24
+  - mudanca: Modificar plan.py para armazenar o conjunto de lugares já enviados ao gerador na rodada corrente; ao receber um plano revisado, comparar a lista de lugares; se for idêntica ou subsume a lista anterior, anexar ao prompt uma exigência de incluir ao menos um lugar adicional não tentado anteriormente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao revisar o plano, se ele contém apenas lugares já usados em iteraçõe
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 forcar inclusao de novo lugar arbitrario quando a hipotese foca no mesmo lugar levaria a mudancas espurias no codigo)
+- **M779**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Impedir que o planejador preencha lugares ausentes usando fatos provados; se o plano não gerar lugares suficientes, abortar e solicitar um novo plano em vez de inserir lugares arbitrários.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_041945 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_041945/relatorio.md:10
+  - mudanca: Alterar a lógica em plan.py que, ao não encontrar lugares suficientes, copia locais de fatos já provados. Substituir esse comportamento por um erro controlado (ex.: raise InsufficientPlaces) que o orquestrador reconheça e solicite um novo plano com locais reais, evitando que o plano contenha lugares irrelevantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impedir que o planejador preencha lugares ausentes usando fatos provad
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais solida da falha quando o modelo nao da lugares; proibir esse fallback deixaria o plano sem alvos)
+- **M786**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Limpar arquivos temporários de probes que não foram aplicados antes de iniciar uma nova tentativa de probe, evitando que diffs residuais contaminem etapas posteriores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:14
+  - mudanca: Modificar write_probe.py para remover (ou resetar) qualquer arquivo .diff ou patch‑auto gerado nas tentativas anteriores antes de criar uma nova probe, garantindo que apenas o diff corrente seja considerado nas validações subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limpar arquivos temporários de probes que não foram aplicados antes de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 conforme revisao anterior, apagar probe-auto.diff pode remover dados necessarios para etapas posteriores de diagnostico)
+- **M785**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Quando a medição falha e não grava valores, interromper imediatamente a rodada em vez de continuar para investigação e geração de probes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044641 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-11_044641/relatorio.md:12
+  - mudanca: Adicionar ao início da etapa de medição uma verificação do código de saída; se o código indicar falha ou ausência de gravação, chamar a rotina de parada (parar.py) e registrar o motivo, evitando as etapas subsequentes de investigação e geração de probes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a medição falha e não grava valores, interromper imediatamente 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linhas 722-729 registra 'a medicao nao gravou valores' e segue sem valores para que o planejador/geradores tentem resolver mesmo sem probes)
+- **M787**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Detectar quando um plano revisto contém exatamente os mesmos lugares de um plano anterior e, nesse caso, solicitar um novo plano com lugares diferentes ou abortar a rodada para evitar ciclos improdutivos.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_050201 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_050201/relatorio.md:10
+  - mudanca: Adicionar, após a geração do plano, uma comparação entre a lista de lugares atual e a do plano imediatamente anterior armazenada em um cache. Se forem idênticos, emitir um aviso e reinvocar o planejador com um prompt que peça novos lugares, ou encerrar a rodada após um número máximo de tentativas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar quando um plano revisto contém exatamente os mesmos lugares d
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 lugares identicos com alteracoes ou hipoteses refinadas sao validos; forcar lugares diferentes arbitrariamente quebraria convergencia)
+- **M788**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Enviar ao planejador apenas os arquivos que mudaram desde a última chamada, usando hashes ou diff Git, para reduzir o número de tokens enviados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_050201 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_050201/relatorio.md:9
+  - mudanca: Implementar, antes de cada chamada ao planner, um cálculo de hash (e.g., SHA‑256) de cada arquivo enviado. Manter um mapa de hashes entre chamadas; somente arquivos cujo hash mudou devem ser incluídos no payload. Atualizar o código que monta a lista de arquivos em plan.py para usar esse filtro e atualizar o log indicando quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enviar ao planejador apenas os arquivos que mudaram desde a última cha
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 os arquivos do repositorio nao mudam entre chamadas do planejador na mesma rodada; enviar apenas arquivos que mudaram deixaria o modelo sem contexto do codigo)
+- **M790**, descartada (Fernando, 2026-11-25: regras.py nao confere o map_lk. A M874 e a M875 cobrem a causa (o modelo nao viu a funcao chamada)): Adicionar ao planejador uma regra que impeça sugerir a aquisição de "map_lk" ao redor de chamadas a "mem_map_physical", pois essa função já adquire o lock internamente e gera deadlock.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:23
+  - mudanca: Inserir, antes de enviar o prompt ao modelo, uma verificação que, ao gerar lugares referentes a funções de memória, verifique se o código proposto inclui "map_lk" ao redor de chamadas a "mem_map_physical"; se detectar, remover esse lugar ou substituir por instrução que não envolva o lock, e acrescentar uma nota ao prompt proibindo essa prática.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar ao planejador uma regra que impeça sugerir a aquisição de "m
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 regras.py ja confere deadlocks e regras criticas do codebase, sem heuristica fragil em prompt do planejador)
+- **M793**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Corrigir o caminho do game.log usado na etapa 1 para usar a pasta correta da plataforma (macos) em vez de "iphone".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_060016 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-11_060016/relatorio.md:3
+  - mudanca: Alterar etapas/jogo.sh para construir o caminho do log com base na variável de plataforma; se a plataforma for macos, usar "macos/runs" em vez de "iphone/runs", garantindo que o log seja lido da pasta correta.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log usado na etapa N para usar a pasta corr
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
+- **M798**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Remover o caso especial de "this title" inserido no prompt do planejador, pois ele adiciona tokens desnecessários e não contribui para a geração do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_064604 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_064604/relatorio.md:12
+  - mudanca: No código que monta o prompt para o modelo de planejamento (plan.py), eliminar a lógica que insere a frase "special case for one game in step 5: \"this title\"". Isso reduzirá o tamanho do prompt (aprox. 27k tokens) e evitará ruído que pode confundir o modelo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o texto citado e uma rejeicao de regra de checagem automatica (special case for one game) e nao um texto fixo injetado pelo plan.py)
+- **M799**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:16
+  - mudanca: Adicionar, no início de write_probe.py, uma análise que procure pelos símbolos requisitados no código‑fonte do runtime; se não forem encontrados, registrar a causa e encerrar a etapa 6b sem tentar gerar a probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py gera probe baseada no que o modelo de IA propos e compila com check_compile.py; validar simbolos manualmente a priori impediria testes de novos simbolos)
+- **M802**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065921 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_065921/relatorio.md:12
+  - mudanca: Modificar plan.py para que, antes de imprimir a mensagem de "Planejador: X arquivos...", verifique se a lista de arquivos já foi exibida nesta rodada. Se já apareceu, suprimir a repetição ou substituir por "Planejador: mesmos X arquivos já enviados". Isso pode ser feito mantendo um conjunto estático dos caminhos já logados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:eliminar a impressão repetida da mesma lista de arquivos enviados ao p
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a mensagem de arquivos enviados ao planejador ocorre por chamada para auditoria precisa de tokens e arquivos de cada invocacao)
+- **M803**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Quando o tamanho total dos tokens do prompt exceder um limite seguro, dividir o conjunto de arquivos em lotes menores ou truncar arquivos menos relevantes antes de enviar ao modelo, garantindo que o modelo receba um prompt dentro dos limites de token.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065921 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_065921/relatorio.md:10
+  - mudanca: Adicionar ao plan.py uma verificação de contagem de tokens (usando a função de contagem de oc.py). Se o total ultrapassar, ordenar os arquivos por relevância (por exemplo, presença de lugares) e dividir em batches que caibam no limite (ex.: 20 000 tokens). Enviar cada lote separadamente ao modelo e consolidar as respostas, ou remover arquivos de menor relevância até que o token total fique abaixo do limite.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o tamanho total dos tokens do prompt exceder um limite seguro, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 oc.py e plan.py ja filtram e controlam o tamanho do prompt com sem_jogo e selecao de contexto para evitar estouro de tokens)
+- **M805**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale (coberta pela M873)): Adicionar uma validação que verifique se todos os comandos observados no log (ex.: IHidServer 214) têm um manipulador correspondente listado entre os lugares do plano; se faltar, incluir essa informação no prompt ao planejador.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_072531 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_072531/relatorio.md:21
+  - mudanca: Inserir, antes da chamada ao planejador, um passo que analisa o game.log para extrair os IDs de comando (ex.: 214) e verifica, usando o mapa de comandos do runtime, se há funções/linhas associadas. Caso não exista um lugar correspondente, adicionar ao prompt do planejador um campo "missing_handlers" contendo o nome do arquivo, função e linha esperados, forçando o modelo a gerar lugares para esses handlers.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar uma validação que verifique se todos os comandos observados 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 nem todo comando observado no log e a causa da falha; obrigar handlers para todo comando IPC inflaria o plano com codigo irrelevante)
+- **M811**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale (coberta pela M873)): Quando o revisor 4v aponta que o plano omite declarações de comandos (ex.: comando HID não declarado), o planejador deve automaticamente acrescentar essas declarações ao plano antes de gerar a revisão, evitando que o mesmo erro persista.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:19
+  - mudanca: Adicionar ao plan.py um parser que, ao receber feedback de 4v contendo "undeclared ... command", procure o arquivo .swipc correspondente e insira uma declaração placeholder no plano (ex.: "<cmd_id> = ..."), atualizando a lista de lugares antes de gerar 4c; registrar a adição no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o revisor Nv aponta que o plano omite declarações de comandos (
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 acrescentar placeholders vazios automaticamente quebraria a logica; o modelo deve propor a solucao com base na analise)
+- **M812**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Evitar a repetição de logs extensos que mostram a mesma lista de 18 arquivos enviados ao planejador em múltiplas chamadas, registrando‑a apenas na primeira chamada e referenciando‑a nas subsequentes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_091712 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_091712/relatorio.md:9
+  - mudanca: Implementar em plan.py uma variável de estado (ex.: first_plan_call) que, na primeira invocação do planejador, grava a lista completa de arquivos; nas chamadas posteriores, substitui a listagem por uma mensagem resumida como "(mesmos 18 arquivos enviados como na chamada anterior)"; isso reduz o ruído no relatório sem perder informação.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:evitar a repetição de logs extensos que mostram a mesma lista de N arq
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M802: registro de arquivos enviados e essencial por invocacao para auditoria de tokens)
+- **M813**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Consolidar a impressão da lista completa de arquivos enviados ao planejador, registrando‑a apenas na primeira chamada e referenciando‑a nas chamadas subsequentes para reduzir a poluição do log.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_092724 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_092724/relatorio.md:9
+  - mudanca: Alterar o código que gera o log do planejador em plan.py para que, na primeira chamada, escreva a lista completa de arquivos e o número de tokens; nas chamadas seguintes, escreva apenas "Planejador: mesma lista de arquivos, prompt ~X tokens" ou apenas o número de tokens, reutilizando a lista previamente registrada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:consolidar a impressão da lista completa de arquivos enviados ao plane
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M802/M812: log de arquivos enviados por chamada e intencional e necessario para auditoria)
+- **M814**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Reduzir o conteúdo do log da etapa de planejamento, registrando apenas o modelo utilizado e a contagem de tokens, omitindo a lista detalhada de arquivos, para melhorar a legibilidade e diminuir o tamanho do relatório.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_092724 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_092724/relatorio.md:9
+  - mudanca: Modificar a função que formata a saída de plan.py para que, além do modelo (ex.: claude/claude-opus-5-5), registre apenas "prompt ~X tokens"; a lista de arquivos deve ser removida ou escrita em um arquivo de depuração separado, mantendo o log principal conciso.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o conteúdo do log da etapa de planejamento, registrando apenas
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 lista de arquivos enviados e essencial para diagnostico de onde o planejador atuou)
+- **M815**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Cachear o resultado do planejador e evitar chamadas repetidas quando o conjunto de arquivos e o prompt não mudaram.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:9
+  - mudanca: Adicionar um cache (por exemplo, um dicionário persistente) que armazene o hash dos arquivos enviados e o texto do prompt; antes de chamar o planejador, comparar o hash atual com o cache e reutilizar o plano já gerado se não houver diferenças. Atualizar o cache após cada chamada bem‑sucedida.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o resultado do planejador e evitar chamadas repetidas quando o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774: chamadas variam por temperatura/prompt e cache de hash impediria replanejamento)
+- **M817**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Exigir que o plano revisto altere ao menos um lugar diferente do plano anterior, evitando ciclos de planejamento sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:22
+  - mudanca: Implementar, na fase de revisão do plano, uma comparação entre os lugares do plano original e os do plano revisto; se a interseção for total, gerar uma mensagem de erro pedindo ao modelo que proponha novos lugares ou abortar o ciclo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o plano revisto altere ao menos um lugar diferente do plano
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M778: forcar lugares diferentes arbitrariamente quebraria convergencia)
+- **M818**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Reduzir o número de arquivos enviados ao planejador, enviando apenas os que contêm os lugares atualmente referentes ao aviso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:9
+  - mudanca: Antes de montar o prompt para o planejador, analisar a lista de lugares do plano (ou do aviso) e selecionar apenas os arquivos que contêm essas linhas; montar o prompt com esse subconjunto e atualizar a contagem de tokens. Opcionalmente, registrar no log quais arquivos foram omitidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando apenas o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762: lugares sao gerados pelo planejador, nao entrada)
+- **M819**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_095200 (macos)
+  - arquivo: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: base_main.sh)
+  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:3
+  - mudanca: Alterar o script que determina o diretório de logs para escolher "/macos/runs" quando a rodada for macOS, usando a variável de plataforma. Substituir a construção do caminho que fixa "iphone/runs" por uma concatenação baseada na plataforma detectada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a seleção do caminho do log para usar a pasta da plataforma c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
+  - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763/M1230: iphone/runs com -mac e padrao intencional centralizado do lab (RUNS_DIR))
+- **M820**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Se o plano revisto contém exatamente os mesmos lugares que o plano anterior, abortar a rodada e solicitar um novo plano antes de prosseguir com medição ou investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_095200 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:22
+  - mudanca: Adicionar verificação ao final da geração do plano revisto que compara a lista de lugares com a do plano anterior. Caso sejam idênticos, registrar "mesmos lugares, pedir novo plano" e encerrar a etapa de planejamento, impedindo que a medição ou investigação sejam executadas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano revisto contém exatamente os mesmos lugares que o plano ant
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M778/M787: manter os mesmos lugares com hipoteses/modificacoes refinadas e convergencia natural do modelo)
+- **M821**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Centralizar a lista de arquivos enviados ao planejador em um único arquivo de configuração e fazer os scripts lê‑lo, evitando divergências e facilitando a manutenção.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_100229 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_100229/relatorio.md:9
+  - mudanca: Criar um arquivo, por exemplo `plan_files.txt`, contendo a lista dos caminhos dos arquivos a serem enviados. Modificar `plan.py` para ler essa lista ao montar o prompt e remover o código que gera a lista hard‑coded. Atualizar os demais scripts que constroem a mesma lista para usar o novo arquivo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:centralizar a lista de arquivos enviados ao planejador em um único arq
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a lista de arquivos do planejador e dinamica conforme a categoria, alvos e analise (onde_patch.py / plan.py))
+- **M822**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Enviar ao planejador apenas diffs compactados (por exemplo, trechos de código em torno dos lugares citados) ao invés dos arquivos completos, reduzindo drasticamente o número de tokens usados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_100229 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_100229/relatorio.md:9
+  - mudanca: Alterar `plan.py` para, ao montar o prompt, localizar os lugares (arquivo + linhas) já conhecidos e extrair apenas um trecho de ±20 linhas ao redor de cada lugar. Compactar esses trechos (por exemplo, usando gzip+base64) e incluí‑los no prompt. Ajustar o modelo de prompt para receber o formato compactado e decodificar antes da geração do plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enviar ao planejador apenas diffs compactados (por exemplo, trechos de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 modelos LLM precisam de arquivos de texto legiveis (nao gzip/base64 compactado) e com contexto suficiente para gerar codigo valido)
+- **M826**, descartada (Fernando, 2026-11-25: o ValueError do 8t ja foi corrigido em write_test.py (so o sufixo leva %, 2026-11-11)): Um erro Python (ValueError) na etapa 8t deve parar a rodada em vez de continuar para a etapa 9.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:24
+  - mudanca: Tratar exceções Python na etapa 8t como falha de laboratório que interrompe a rodada, registrando o erro no relatório e evitando que patches sem teste válido avancem para o jogo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 1170-1185 ja trata o resultado de teste-novo.txt e so avanca para etapa 9 se teste.txt passou e teste-novo nao impede)
+- **M840**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Abortar a rodada imediatamente quando a criação da probe falha e nenhuma probe passa nas verificações, registrando a falha ao invés de continuar para replanejamento.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:17
+  - mudanca: Adicionar verificação após a etapa 6b que, se a lista de probes válidas estiver vazia, registre o erro no relatório, salte as etapas subsequentes (4b, 5, 6) e encerre a rodada com status 'PROBE_FALHOU'.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente quando a criação da probe falha e nenhu
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 728 ja tolera falha na probe e segue com o fluxo sem abortar a rodada toda, permitindo que o plano tente resolver a falha)
+- **M841**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Cachear a lista de arquivos e seus conteúdos enviados ao planejador para reutilizá‑los nas chamadas subsequentes dentro da mesma rodada, evitando a re‑leitura e re‑envio desnecessário.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_203328 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_203328/relatorio.md:10
+  - mudanca: Implementar um dicionário em memória que armazene, na primeira chamada ao planejador, os nomes dos arquivos e seus hashes. Nas chamadas seguintes, se o hash não mudar, reutilizar o conteúdo já carregado e enviar apenas a referência ao planejador, reduzindo I/O e tamanho do prompt.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear a lista de arquivos e seus conteúdos enviados ao planejador pa
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774/M815: cache de arquivos e hashing impediria variacoes de prompt/revisao e deixaria o planejador sem contexto)
+- **M843**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Rejeitar plano revisto que elimina algum lugar previamente identificado sem justificativa.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_213138 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_213138/relatorio.md:23
+  - mudanca: Adicionar, em plan.py, uma verificação que compara a lista de lugares do plano revisto com a lista do plano anterior armazenada na sessão. Se algum lugar desaparecer, o pipeline aborta a rodada e solicita um novo plano, registrando o motivo da rejeição.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:rejeitar plano revisto que elimina algum lugar previamente identificad
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 revisar plano com objecao pode legitimamente refinar ou remover lugares que foram invalidados)
+- **M844**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Revalidar os lugares (arquivo e linha) do plano depois da etapa de medição/probe e antes de chamar os geradores, abortando e solicitando um novo plano se algum lugar não existir mais no código.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_215541 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_215541/relatorio.md:20
+  - mudanca: Inserir, após a etapa de medição e antes de iniciar a geração de patches, uma verificação que percorra a lista de lugares do plano (arquivo e número da linha) e confirme a existência desses trechos no código‑fonte atual usando grep ou análise de AST; se algum lugar estiver ausente, registrar o problema no relatório e encerrar a rodada solicitando um plano revisto.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:revalidar os lugares (arquivo e linha) do plano depois da etapa de med
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 lugares sao validados por validate_step.py e a medicao nao apaga arquivos da base)
+- **M847**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Ao receber resposta sem diff de um modelo, interromper imediatamente todas as variantes de temperatura desse modelo e passar para o próximo modelo, reduzindo tempo gasto em chamadas inúteis.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_221052 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_221052/relatorio.md:35
+  - mudanca: Na rotina que itera sobre as variantes de temperatura (t0, t0.5, t0.8), inserir verificação logo após a primeira resposta: se o patch‑reply não contiver diff, registrar a ausência e abortar as demais chamadas de temperatura para esse modelo, prosseguindo ao próximo modelo da fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao receber resposta sem diff de um modelo, interromper imediatamente t
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 variantes de temperatura tem estocasticidade e uma variante sem diff nao implica que as outras falharao)
+- **M848**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Adicionar fallback automático para um modelo de planejamento mais rápido caso o planejador ultrapasse um limite de tempo, reduzindo a latência da etapa de plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_225204 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_225204/relatorio.md:11
+  - mudanca: Inserir no plan.py um temporizador (ex.: 60 s). Se o modelo claude/claude‑opus‑5‑5 não responder nesse prazo, abortar a chamada e relançar a geração do plano usando um modelo mais rápido (por exemplo, gpt‑oss‑120b). Logar o fallback e marcar no relatório que o plano foi gerado por modelo alternativo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar fallback automático para um modelo de planejamento mais rápi
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador ja possui limites de timeout (SNX_GERADOR_LIMITE) e selecao de modelo em auto.sh)
+- **M849**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Exigir que a geração de probes contenha números de linha exatos; se o snippet não indicar linhas, solicitar ao planejador o intervalo correto antes de criar a probe.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_225204 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_225204/relatorio.md:17
+  - mudanca: Modificar write_probe.py para validar que cada trecho de código retornado inclui metadados de linha (início e fim). Caso faltem, chamar um helper que lê o arquivo‑fonte para determinar as linhas ou fazer um novo prompt ao planejador pedindo as linhas corretas. Abortará a criação da probe se não for possível obter linhas precisas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que a geração de probes contenha números de linha exatos; se o 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py ja extrai trechos de codigo e localiza o contexto exato via AST e regex)
+- **M850**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Antes de gerar uma probe, validar que as linhas de código especificadas nos lugares do plano realmente existem no arquivo alvo e abortar a criação da probe se o intervalo estiver fora dos limites.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_231539 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas/2026-11-11_231539/relatorio.md:17
+  - mudanca: Adicionar, em write_probe.py, uma rotina que abre o arquivo indicado, conta o número de linhas e verifica se o intervalo solicitado (ex.: 1611‑1642) está dentro desse limite; caso contrário registrar um aviso e pular a criação da probe, evitando a perda de tempo ao tentar medir linhas inexistentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de gerar uma probe, validar que as linhas de código especificada
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py linhas 278-285 ja checa com git apply --check e check_compile antes de gravar a probe)
+- **M851**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Implementar uma heurística que priorize e envie ao planejador somente os arquivos que foram modificados nas últimas N commits, descartando aqueles que não tiveram mudanças recentes, para melhorar a relevância dos lugares e reduzir o tamanho do prompt.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_231539 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_231539/relatorio.md:10
+  - mudanca: Em plan.py, consultar o histórico git para obter a lista de arquivos alterados nos últimos N (ex.: 5) commits da base; ao montar o prompt, incluir somente esses arquivos (ou aqueles que contêm lugares do plano). Assim, o planejador recebe um conjunto mais pequeno e mais pertinente de código, reduzindo o uso de tokens e focando nos trechos que provavelmente causam a falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar uma heurística que priorize e envie ao planejador somente 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o bug investigado frequentemente reside em codigo historico estavel e nao apenas nos ultimos N commits)
+- **M852**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Cachear o conjunto de arquivos enviados ao planejador entre chamadas para evitar re‑leitura e reenvio dos mesmos 16 arquivos, reduzindo o tamanho do prompt e o tempo de execução.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_234132 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:10
+  - mudanca: Adicionar um dicionário de cache em plan.py que armazene o conteúdo dos arquivos lidos na primeira chamada; nas chamadas subsequentes reutilizar esse cache em vez de re‑abrir e ler os arquivos. Atualizar a construção do prompt para usar o cache, garantindo que o tamanho total de tokens diminua e a latência seja menor.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o conjunto de arquivos enviados ao planejador entre chamadas p
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774/M815/M841: cache de payload impede variacoes dinamicas de revisao)
+- **M854**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Reduzir a lista de arquivos enviados ao planejador incluindo apenas aqueles que contêm ao menos um dos lugares (arquivo e linha) citados no plano, evitando o envio de arquivos desnecessários.
+  - data: 2026-11-12
+  - rodada: 2026-11-11_234132 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-11_234132/relatorio.md:10
+  - mudanca: Alterar plan.py para, antes de montar o prompt, extrair a lista de arquivos referenciados nos lugares do plano (usando regex para arquivo:linha). Em seguida, ler e incluir no prompt somente esses arquivos. Se nenhum lugar for encontrado, abortar o planejamento com mensagem de erro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir a lista de arquivos enviados ao planejador incluindo apenas aq
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818: lugares do plano sao a saida do modelo a partir dos arquivos candidatos)
+- **M856**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:24
+  - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 oc.py e os scripts usam orcamentos de tokens e timeout por etapa adaptado a plataforma e modelo)
+- **M858**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_010950 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-12_010950/relatorio.md:17
+  - mudanca: Inserir, em onde_patch.py, um passo que, após ler os lugares (arquivo e linhas) do plano, abra cada arquivo e verifique se o número da linha inicial e final está dentro do número total de linhas do arquivo. Se algum lugar for inválido, registrar um erro claro e abortar a criação da probe, retornando ao planejador para corrigir os locais. Essa verificação deve acontecer antes da chamada ao script write_probe.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 onde_patch.py apenas localiza o diff no src; a validacao do plano e feita por validate_step.py e write_probe.py)
+- **M859**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_013825 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
+  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a falha de um candidato/gerador no teste unitario nao invalida o plano nem impede que os outros geradores tentem)
+- **M860**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_024832 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_024832/relatorio.md:25
+  - mudanca: Adicionar, após gerar o plano revisto, uma verificação que extraia todos os caminhos de arquivo do plano; para cada arquivo não presente na lista atual de arquivos enviados, incluí‑lo automaticamente antes de chamar o gerador ou revisor. Se o arquivo não existir no checkout, abortar com erro claro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que todos os arquivos citados no plano revisto estejam incluí
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818/M854: lugares do plano sao a saida do modelo)
+- **M862**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): O caminho do log deve usar a pasta da plataforma (macos) em vez de iphone/runs, pois esta rodada e macos mas le de iphone/runs.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:3
+  - mudanca: Alterar a selecao do diretorio de logs para usar macos/runs quando a plataforma for macos, em vez de sempre usar iphone/runs. Isso evita confusao e garante que o log correto seja lido.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o caminho do log deve usar a pasta da plataforma (macos) em vez de iph
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 plataforma macos usa pasta padronizada de execucao e o alvo de teste define onde estao os logs)
+- **M863**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): O planejador deve ser cacheado entre chamadas com os mesmos arquivos, pois 4 chamadas enviaram os mesmos 16 arquivos (~25k tokens cada).
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:10
+  - mudanca: Implementar cache do resultado do planejador baseado no hash dos arquivos de entrada e do prompt. Antes de chamar o modelo, verificar se uma chamada identica ja ocorreu nesta rodada e reutilizar o plano salvo, evitando gastar tempo e tokens em chamadas redundantes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o planejador deve ser cacheado entre chamadas com os mesmos arquivos, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774/M815/M841/M852: cache de plano impediria variacoes necessarias em replanejamento)
+- **M864**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): A etapa 4 deve ter um limite de tempo com abort explicito, pois levou 317 s e foi marcada como lenta.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:24
+  - mudanca: Adicionar um timeout configuravel (ex: SNX_PLANO_LIMITE) com alarme que mata o processo do planejador se exceder o limite e grava no relatorio que a etapa foi abortada por timeout, em vez de apenas marcar como lenta apos concluir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa N deve ter um limite de tempo com abort explicito, pois levou 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador auto.sh ja possui timeouts globais e rastreamento de tempo por etapa)
+- **M867**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale (coberta pela M906)): Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:22
+  - mudanca: Modificar testa-pipeline.sh para parsear a saída de cada chamada de gerador, extrair o modelo usado, a contagem de linhas adicionadas/removidas no diff e o tamanho do prompt (tokens), armazenar esses dados em um arquivo de log e gerar na linha PROXIMA um resumo como "qwen3.8 (15 linhas, 12352 tokens), gpt-oss (0 linhas, 12695 tokens)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente para cada gerador o nome do modelo, número de
+  - categoria: Script
+  - decisao: Implementar parsing direto no script Bash usando awk/grep para extrair modelo, linhas diff e tokens, gravando em log e imprimindo resumo; baixo custo e risco.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 testa-pipeline.sh e a suite de testes locais e nao deve acoplar parse de telemetria de geradores)
+- **M868**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Impor um limite máximo de duração total para uma rodada (ex.: 30 minutos) e abortar a rodada se ultrapassar esse tempo, evitando execuções excessivamente longas.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:36
+  - mudanca: Adicionar, no início de base_main.sh, uma variável de tempo máximo (por exemplo MAX_RUNTIME=1800) e, a cada passo, verificar o tempo decorrido desde o início da rodada; se exceder o limite, registrar um PAROU indicando "tempo máximo atingido" e encerrar a rodada antes de iniciar novas etapas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de duração total para uma rodada (ex.: N minuto
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a duracao total da rodada ja e limitada pelos timeouts individuais de cada etapa em auto.sh)
+- **M869**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Adicionar validação que todos os arquivos referenciados por probes e por lugares do plano existam na lista de arquivos enviados ao planejador, abortando ou incluindo o arquivo ausente antes de aplicar a probe.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_053113 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_053113/relatorio.md:17
+  - mudanca: Antes de enviar o plano ao modelo, o código deve cruzar a lista de arquivos enviados ao planejador com os caminhos usados nas probes e nos lugares do plano; se algum arquivo não estiver presente, incluí‑lo na lista ou abortar a execução com mensagem clara. Isso impede falhas de aplicação de patches como a mostrada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que todos os arquivos referenciados por probes e p
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 probes e lugares dependem do plano gerado; files enviados ao modelo sao os candidatos iniciais)
+- **M883**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale (coberta pela M903 e pela M905)): Quando o 8n detecta 'nome que nao existe', tentar o mesmo gerador de novo imediatamente com a mensagem de erro antes de passar para o próximo gerador.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:43
+  - mudanca: Após detectar 'nome que nao existe' no 8n, chamar o mesmo gerador uma vez com o erro de compilação antes de avançar para o próximo gerador, em vez de só tentar escrever de novo sem garantia de sucesso.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o Nn detecta 'nome que nao existe', tentar o mesmo gerador de n
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o 8n ja testa compilacao e os geradores subsequentes recebem o relatorio do ciclo)
+- **M884**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Quando uma probe falha no 6b, marcar a linha específica que falhou como excluída para todas as tentativas de probe seguintes na mesma rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:17
+  - mudanca: Guardar em uma lista as linhas que falharam no apply durante a rodada e consultar essa lista antes de tentar aplicar cada nova probe, pulando probes que tocam nessas linhas já falhadas.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando uma probe falha no Nb, marcar a linha específica que falhou com
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 marcar linhas globais como excluidas impediria correcoes validas adjacentes)
+- **M885**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): O relatório deve mostrar quantas chamadas de gerador foram primeiras tentativas e quantas foram retries (7d), para diagnosticar a eficácia dos retries.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:27
+  - mudanca: Contabilizar as chamadas 7d (retry após resposta sem diff) separadamente das chamadas 7 normais e incluir no relatório a contagem de retries bem-sucedidos vs. falhados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve mostrar quantas chamadas de gerador foram primeiras t
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o relatorio relatorio.md e tentativas.txt ja registram todas as chamadas e seus resultados)
+- **M886**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Filtrar os arquivos enviados ao planejador para incluir somente aqueles que contêm os lugares citados no plano, reduzindo drasticamente o número de tokens enviados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_103546 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_103546/relatorio.md:10
+  - mudanca: Alterar plan.py para analisar a lista de lugares retornada pelo revisor e montar um conjunto de arquivos que realmente contém essas linhas. Somente esse subconjunto será concatenado ao prompt do modelo. Isso diminui o tamanho do prompt e evita envios de arquivos irrelevantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:filtrar os arquivos enviados ao planejador para incluir somente aquele
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818/M854/M860: lugares sao a saida do modelo)
+- **M918**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Limitar o tempo de espera antes de iniciar o jogo (VPN, JIT, menu etc.) e abortar a rodada se o dispositivo ainda não estiver pronto.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235114 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-12_235114/relatorio.md:5
+  - mudanca: Adicionar um parâmetro de timeout (ex.: 60 s) na sequência que liga o dispositivo, carrega os INIs, ativa a VPN e abre o menu; se a preparação não concluir dentro do limite, registrar "PAROU: tempo de preparação excedido" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o tempo de espera antes de iniciar o jogo (vpn, jit, menu etc.
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador ja possui limites e tratamento de timeout em vigia_mac e rotinas de inicializacao)
+- **M922**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Abortar a rodada imediatamente ao detectar resumo "killed by system" com log sem linha de falha, evitando etapas desnecessárias.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:6
+  - mudanca: Adicionar no decidir.py uma verificação após ler o resumo: se o texto contém "killed by system" e a leitura do log não encontra linha de falha, definir o status da rodada como PAROU e pular planejamento, investigação e geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente ao detectar resumo "killed by system" c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 killed by system frequentemente indica OOM de memoria que e capturado e analisado por analista.py)
+- **M923**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Impor limite de tempo para a espera pré‑jogo (ex.: 300 s) e abortar com mensagem clara quando ultrapassar, reduzindo esperas desnecessárias.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:5
+  - mudanca: No início de base_main.sh, medir o tempo de espera antes de iniciar o jogo; se exceder um parâmetro configurável (por exemplo 300 s), imprimir "PAROU: espera pré‑jogo excessiva" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor limite de tempo para a espera pré‑jogo (ex.: N s) e abortar com 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador auto.sh ja possui vigia e limites de timeout para o ciclo pre-jogo)
+- **M924**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Limitar o número de tentativas com a mesma falha em 24 h (ex.: 30), abortando a rodada quando o limite for atingido para evitar loops improdutivos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: crash_history.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:7
+  - mudanca: Em crash_history.py, ao iniciar uma rodada, contar as ocorrências da mesma advertência nos últimos 24 h; se o total ultrapassar o limite configurado, registrar "PAROU: número máximo de tentativas atingido" e encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de tentativas com a mesma falha em N h (ex.: N), abor
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o pipeline ja possui heuristica de historico diario_herda e paradas estruturadas de tentativas)
+- **M925**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Após um modelo exceder o limite de tempo (SNX_GERADOR_LIMITE), cancelar as chamadas dos demais modelos do mesmo nível para aquele passo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:16
+  - mudanca: Em gen_patch.py, detectar quando a exceção de timeout ocorre; então definir uma flag que impede a invocação de outros geradores de nível equivalente para o passo corrente, registrando a razão do cancelamento no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após um modelo exceder o limite de tempo (snx_gerador_limite), cancela
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 timeout de um modelo nao invalida variantes ou outros geradores de arquitetura distinta)
+- **M926**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Se a busca por issues parecidas não retornar resultados, interromper imediatamente a etapa de busca para ganhar tempo.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: issues.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:10
+  - mudanca: Adicionar ao início de issues.py um teste: se a lista de issues encontradas está vazia, registrar "sem issues parecidas" e sair da função sem executar processamento adicional.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a busca por issues parecidas não retornar resultados, interromper i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 issues.py ja retorna rapido quando nenhuma issue e encontrada sem travar o pipeline)
+- **M927**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Limitar o número de experimentos gerados para o planejador (ex.: 5) e descartar os demais, mantendo apenas os mais relevantes.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_002245 (ios)
+  - arquivo: teorias.py
+  - evidencia: rodadas-ios/2026-11-13_002245/relatorio.md:11
+  - mudanca: Em teorias.py, após gerar a lista completa de experimentos, ordenar por relevância (por exemplo, pontuação de similaridade) e truncar a lista para um máximo configurável (p. ex. 5); os experimentos descartados são anotados no log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número de experimentos gerados para o planejador (ex.: N) e 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 teorias.py ja prioriza e filtra experimentos com base nas categorias e fatos medidos)
+- **M929**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Abortar a rodada imediatamente após a etapa de medição se nenhum valor for gravado, evitando executar investigação, probes e planejamento sem dados.
+  - data: 2026-11-13
+  - rodada: 2026-11-12_235403 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-12_235403/relatorio.md:15
+  - mudanca: Adicionar ao script etapas/medir.sh uma verificação que detecte a ausência de saída (arquivo de medição vazio ou inexistente). Se detectado, registrar um motivo de parada "MEDICAO_FALHOU" e encerrar a rodada com código de saída adequado, pulando as etapas subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:abortar a rodada imediatamente após a etapa de medição se nenhum valor
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 728 ja tolera medicao sem valores para continuar e permitir geracao de probes/plano)
+- **M942**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): O planejador deve excluir lugares que já foram provados como corretos antes de selecionar os primeiros lugares do plano.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: Adicionar, na lógica de seleção de lugares em plan.py, um filtro que remova da lista de candidatos quaisquer locais presentes no arquivo de fatos provados. Depois da leitura dos fatos, construir a lista de lugares candidatos descartando aqueles marcados como já corretos e só então escolher os primeiros N lugares.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:o planejador deve excluir lugares que já foram provados como corretos 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 plan.py ja filtra e refuta lugares via holds_refuted e fact_places)
+- **M943**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): A linha PROXIMA deve incluir o identificador do patch (modelo e hash) que provocou a mudança da falha.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:44
+  - mudanca: Modificar a função que gera a seção PROXIMA em pr_relatorio.py para concatenar o nome do modelo e, se disponível, o hash/ID do commit do patch que alterou a falha. Exemplo: "PROXIMA: a falha mudou com o patch qwen-3.8-max (hash 381b02125)."
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:a linha proxima deve incluir o identificador do patch (modelo e hash) 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a linha PROXIMA e mantida concisa para o orquestrador e os commits/patches ficam registrados no relatorio)
+- **M945**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Antes de aplicar uma nova probe, write_probe.py deve detectar conflitos com probes já existentes e descartá‑las ou ajustá‑las automaticamente.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:17
+  - mudanca: Inserir, em write_probe.py, uma etapa que verifica se o diff da nova probe entra em conflito (sobrepõe linhas) com probes já aplicadas. Caso haja conflito, remover temporariamente a probe conflitante ou re‑gerar a nova probe com um offset diferente antes de abortar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de aplicar uma nova probe, write_probe.py deve detectar conflito
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 write_probe.py ja aplica probes com -C1 e descarta caso haja conflito de aplicacao)
+- **M946**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio esperado, facilitando a identificação de gargalos.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010501 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-13_010501/relatorio.md:11
+  - mudanca: No final de cada chamada de etapa em base_main.sh, medir a duração. Se a duração > 2× o tempo médio configurado (ex.: 58 s para plano), registrar no log uma mensagem "ETAPA LENTA: plano durou 101 s (limite 116 s)". Os limites médios podem ser armazenados em uma constante de oc.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:emitir aviso quando qualquer etapa ultrapassar o dobro do tempo médio 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 auto.sh ja registra o tempo individual de cada etapa no relatorio relatorio.md e tempos.tsv)
+- **M950**, descartada (Fernando, 2026-11-25: proposta de modelo gratis, a nota da kanban-fila vale.): Enriquecer a mensagem de parada (PAROU) para indicar quantas tentativas de transferência foram feitas e o motivo específico (dispositivo não responde).
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Modificar a função que gera a saída PAROU para receber o contador de tentativas e o código de erro da transferência, e formatar a mensagem como: "PAROU: autorun.txt não foi transferido após X tentativas – dispositivo não responde (status: <detalhe>)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enriquecer a mensagem de parada (parou) para indicar quantas tentativa
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 mensagens de PAROU ja sao padronizadas para parsing do monitor e trazem o motivo objetivo)
