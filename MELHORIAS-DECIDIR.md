@@ -286,3 +286,36 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 variantes de temperatura com geradores locais (ex: t0.5) servem justamente para desempacar modelos que falharam ou deram sem diff na primeira tentativa)
+- **M771**, aberta: decidir (2 tentativas na fila): Rejeitar planos que só contêm lugares já existentes nos fatos provados, solicitando ao planejador novos lugares que ainda não foram explorados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:10
+  - mudanca: Após gerar o plano, comparar a lista de lugares propostos com a lista de fatos já provados (pcs_needed). Se todos os lugares estiverem presentes nos fatos, marcar o plano como inválido, registrar o motivo no log e reinvocar o planejador com um prompt que peça explicitamente novos locais que ainda não foram testados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:rejeitar planos que só contêm lugares já existentes nos fatos provados
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 fatos provados sao a ancora mais confiavel da falha; proibir lugares nos fatos forcaria a IA a inventar lugares sem evidencia)
+- **M772**, aberta: decidir (2 tentativas na fila): Adicionar validação que impede o planejador de propor handlers para comandos que já possuem marcador `@stub` nos arquivos .swipc.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:19
+  - mudanca: Na fase de validação do plano, ler o conteúdo do arquivo .swipc correspondente e procurar o padrão `@stub`. Se o comando alvo já estiver marcado como stub, gerar um erro de validação que indica que o plano está sugerindo um handler desnecessário e solicitar ao planejador que ajuste o plano removendo esse lugar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que impede o planejador de propor handlers para co
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 comandos @stub frequentemente precisam justamente de implementacao de handler real em vez de retornar stub/zeros para desbloquear o jogo)
+- **M774**, aberta: decidir (2 tentativas na fila): Detectar chamadas redundantes ao planejador quando o conjunto de arquivos enviados e o prompt são idênticos a uma chamada anterior e pular a nova invocação reutilizando o plano já gerado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_040726 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_040726/relatorio.md:9
+  - mudanca: Adicionar um cache de hash que combina o conteúdo dos arquivos enviados e o tamanho do prompt. Antes de chamar o planejador, comparar o hash atual com o da última chamada; se idêntico, reutilizar o plano previamente obtido e registrar no log que a chamada foi suprimida por ser redundante.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:detectar chamadas redundantes ao planejador quando o conjunto de arqui
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738: chamadas variam por temperatura/prompt e cache de hash impediria nova exploracao)
