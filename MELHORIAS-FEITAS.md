@@ -5522,3 +5522,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: sessao Claude Code, Fernando escolheu aceitar a M1265 parcial e abrir esta entrada
   - categoria: Script
   - prioridade: 8
+- **M695**, feita (c635548: lib/experimentos.sh usa $est-passo$n-$m-resposta.txt para gravar resposta individual por modelo): Cada modelo deve gravar a resposta do passo num arquivo próprio, porque as 3 tentativas do passo 3 sobrescreveram o mesmo 388-passo3-resposta.txt.
+  - data: 2026-11-10
+  - rodada: 2026-11-10_165220 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas-switch2/2026-11-10_165220/relatorio.md:18
+  - mudanca: Inclua o nome do modelo (ou um índice) no nome do arquivo de resposta de cada tentativa, para não apagar a resposta anterior e permitir diagnosticar qual modelo respondeu o quê.
+  - origem: modelo inception/mercury-3
+  - chave: modelo:cada modelo deve gravar a resposta do passo num arquivo próprio, porqu
+  - categoria: Script
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `feature.py` line 648 adds a `resposta-arquivo` command that no script calls, so the change does nothing for the entry. - **Where the file is written.** The only writer of `388-passo3-resposta.txt` is `lib/experimentos.sh:299`. It still sets `local resp="$est-passo$n-resposta.txt"`, a name)
+  - prioridade: 6
