@@ -585,3 +585,47 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
   - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763/M1230: iphone/runs com -mac e padrao intencional centralizado do lab (RUNS_DIR))
+- **M820**, aberta: decidir (2 tentativas na fila): Se o plano revisto contém exatamente os mesmos lugares que o plano anterior, abortar a rodada e solicitar um novo plano antes de prosseguir com medição ou investigação.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_095200 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:22
+  - mudanca: Adicionar verificação ao final da geração do plano revisto que compara a lista de lugares com a do plano anterior. Caso sejam idênticos, registrar "mesmos lugares, pedir novo plano" e encerrar a etapa de planejamento, impedindo que a medição ou investigação sejam executadas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o plano revisto contém exatamente os mesmos lugares que o plano ant
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M778/M787: manter os mesmos lugares com hipoteses/modificacoes refinadas e convergencia natural do modelo)
+- **M821**, aberta: decidir (2 tentativas na fila): Centralizar a lista de arquivos enviados ao planejador em um único arquivo de configuração e fazer os scripts lê‑lo, evitando divergências e facilitando a manutenção.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_100229 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_100229/relatorio.md:9
+  - mudanca: Criar um arquivo, por exemplo `plan_files.txt`, contendo a lista dos caminhos dos arquivos a serem enviados. Modificar `plan.py` para ler essa lista ao montar o prompt e remover o código que gera a lista hard‑coded. Atualizar os demais scripts que constroem a mesma lista para usar o novo arquivo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:centralizar a lista de arquivos enviados ao planejador em um único arq
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a lista de arquivos do planejador e dinamica conforme a categoria, alvos e analise (onde_patch.py / plan.py))
+- **M822**, aberta: decidir (2 tentativas na fila): Enviar ao planejador apenas diffs compactados (por exemplo, trechos de código em torno dos lugares citados) ao invés dos arquivos completos, reduzindo drasticamente o número de tokens usados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_100229 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_100229/relatorio.md:9
+  - mudanca: Alterar `plan.py` para, ao montar o prompt, localizar os lugares (arquivo + linhas) já conhecidos e extrair apenas um trecho de ±20 linhas ao redor de cada lugar. Compactar esses trechos (por exemplo, usando gzip+base64) e incluí‑los no prompt. Ajustar o modelo de prompt para receber o formato compactado e decodificar antes da geração do plano.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enviar ao planejador apenas diffs compactados (por exemplo, trechos de
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 modelos LLM precisam de arquivos de texto legiveis (nao gzip/base64 compactado) e com contexto suficiente para gerar codigo valido)
+- **M826**, aberta: decidir (2 tentativas na fila): Um erro Python (ValueError) na etapa 8t deve parar a rodada em vez de continuar para a etapa 9.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:24
+  - mudanca: Tratar exceções Python na etapa 8t como falha de laboratório que interrompe a rodada, registrando o erro no relatório e evitando que patches sem teste válido avancem para o jogo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:um erro python (valueerror) na etapa Nt deve parar a rodada em vez de 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 auto.sh linha 1170-1185 ja trata o resultado de teste-novo.txt e so avanca para etapa 9 se teste.txt passou e teste-novo nao impede)
