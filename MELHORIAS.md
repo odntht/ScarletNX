@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar um timeout configurável à execução do jogo na etapa N para a
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 ja coberto por SNX_BASE_MODO=erro e vigia_jogo que detecta travamento / loading stuck e para o jogo via SIGTERM)
 - **M732**, aberta: Formatar a saída do plano separando claramente os lugares e os problemas de checagem em linhas distintas para facilitar a leitura posterior.
   - data: 2026-11-11
   - rodada: 2026-11-11_010314 (macos)
