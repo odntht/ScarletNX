@@ -425,9 +425,11 @@ jogar_mac() {
     ( cd "$g" && { [ -z "$vk_icd" ] || export VK_DRIVER_FILES=$vk_icd; } &&
         HOME=$LAB_HOME SDL_VULKAN_LIBRARY=$vk_lib DYLD_LIBRARY_PATH=$vk_dyld \
         limite "$teto" nice -n 10 "./$gid" ${sa[@]+"${sa[@]}"} --shot="$dir/shot" --stats=2 ${toques:+--script="$toques"} ${toques:+--press_len=$press} \
-            ${nome:+--swkbd_text="$nome"} ${rec[@]+"${rec[@]}"} "$@" > "$dir/run.log" 2>&1 ) || [ -s "$dir/vigia.txt" ] || {
-        erro "O jogo estourou o limite de $teto s no Mac"
-        printf '%s\n' "o jogo estourou o limite de $teto s no Mac" > "$RUNS_DIR/.parou"
+            ${nome:+--swkbd_text="$nome"} ${rec[@]+"${rec[@]}"} "$@" > "$dir/run.log" 2>&1 ) || { local rc_j=$?; [ -s "$dir/vigia.txt" ]; } || {
+        # 142 = o SIGALRM do limite. Outro codigo e o jogo que saiu sozinho (um crash em 0,4 s dizia "estourou o limite")
+        local por="estourou o limite de $teto s"; [ "$rc_j" = 142 ] || por="saiu com o codigo $rc_j"
+        erro "O jogo $por no Mac"
+        printf '%s\n' "o jogo $por no Mac" > "$RUNS_DIR/.parou"
     }
     if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
     cp -p "$HOME/snx-lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
