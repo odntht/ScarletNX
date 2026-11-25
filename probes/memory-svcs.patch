@@ -1,9 +1,9 @@
 diff --git a/src/nx/hle/svc/svc_mem.c b/src/nx/hle/svc/svc_mem.c
-index b92c3e68..0415981c 100644
+index 7dc5e24f7..abbd6f914 100644
 --- a/src/nx/hle/svc/svc_mem.c
 +++ b/src/nx/hle/svc/svc_mem.c
-@@ -178,10 +178,22 @@ static u32 check_physical(u64 addr, u64 size) {
-     R_UNLESS(in_region(addr, size, ALIAS_BASE, ALIAS_SIZE), R_BADREGION);
+@@ -250,10 +250,22 @@ static u32 check_physical(u64 addr, u64 size) {
+     R_UNLESS(in_region(addr, size, ALIAS_BASE, ALIAS_SIZE), SNX_RC_SVC_INVALID_MEMORY_REGION);
      R_SUCCEED();
  }
 -u32 svc_map_physical(u64 addr, u64 size) {
@@ -26,7 +26,7 @@ index b92c3e68..0415981c 100644
  u32 svc_unmap_physical(u64 addr, u64 size) {
      R_TRY(check_physical(addr, size));
      return mem_result(mem_unmap_physical(addr, size));
-@@ -847,7 +859,15 @@ static u32 process_info(u32 id, u64* out) {
+@@ -1261,7 +1273,15 @@ static u32 process_info(u32 id, u64* out) {
      }
  }
  /* The rest of svcGetInfo; ResourceLimit (9), which makes a handle, is svc.c's */
@@ -41,4 +41,4 @@ index b92c3e68..0415981c 100644
 +static u32 svc_get_info_impl(u32 id0, u32 h, u64 id1, u64* out) {
      switch (id0) {
          case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 12: case 13: case 14: case 15: case 16:
-         case 17: case 18: case 20: case 21: case 22: case 23: case 24: case 28: {
+         case 17:

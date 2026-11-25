@@ -1,10 +1,10 @@
 diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
-index 458f8873..bb461388 100644
+index 14c34edcf..f4946e4e2 100644
 --- a/src/nx/gpu/vk/cmd.c
 +++ b/src/nx/gpu/vk/cmd.c
-@@ -723,6 +723,40 @@ void vk_finish(void) {
- 
- /* A present ends the frame: the next one records in the other slot, once that slot's previous use is done */
+@@ -1474,6 +1474,40 @@ void vk_finishes_log(void) {
+    landing stays before the switch: after it, a vk_cmd in the landing would recycle the next slot, whose own results
+    its land_through can't land inside this landing (g_landing), and whose rings they are in would be reused */
  void vk_frame_next(void) {
 +    { /* LAB PROBE (not a fix, never commit): uploads. Each second, the bytes that the rings gave out by ring and by
 +         where their memory is, the frames and the submissions, the first 900 lines */
@@ -41,5 +41,5 @@ index 458f8873..bb461388 100644
 +        }
 +    }
      if (g_fr[g_cur].recording) submit_why(VK_NULL_HANDLE, 0, VK_NULL_HANDLE, VK_SUB_FRAME);
+     if (g_fr[g_cur].recording) submit(NULL, NULL, 0, VK_SUB_FRAME);
      g_cur = (g_cur + 1) % VK_FRAMES;
-     g_fr[g_cur].fresh = 1;

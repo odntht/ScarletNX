@@ -1,9 +1,9 @@
 diff --git a/src/nx/runtime/platform/backend/sdl3.c b/src/nx/runtime/platform/backend/sdl3.c
-index 0395523..e0196ea 100644
+index 6c05bcbaa..af7b79e68 100644
 --- a/src/nx/runtime/platform/backend/sdl3.c
 +++ b/src/nx/runtime/platform/backend/sdl3.c
-@@ -310,10 +310,68 @@ static void pressure_watch(void) {
-     dispatch_resume(g_pressure);
+@@ -505,10 +505,68 @@ static void pressure_watch(void) {
+     dispatch_resume(g_sdl3.pressure);
  }
  #endif
 +/* LAB PROBE (not a fix, never commit): 1 for an input event, which the probe in lifecycle does not log */

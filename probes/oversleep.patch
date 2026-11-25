@@ -1,10 +1,10 @@
 diff --git a/src/nx/hle/svc/svc.c b/src/nx/hle/svc/svc.c
-index 304f092d..df36e1d4 100644
+index 7bcf054c0..a3bab55a0 100644
 --- a/src/nx/hle/svc/svc.c
 +++ b/src/nx/hle/svc/svc.c
-@@ -165,6 +165,42 @@ static u32 start_thread(u32 h) {
-     R_UNLESS(st == 0, R_BADSTATE);
-     R_SUCCEED();
+@@ -179,6 +179,42 @@ static u32 start_thread(u32 h) {
+     thread_put(t);
+     return rc;
  }
 +/* LAB PROBE (not a fix, never commit): each second, the svcSleepThread calls with a time, by how much later than asked
 +   they came back in host time (below 0.5 ms, 0.5 to 2 ms, 2 to 8 ms, above 8 ms), the time asked and the yields. The
@@ -45,7 +45,7 @@ index 304f092d..df36e1d4 100644
  /* svcSleepThread: a sleep off the core, or one of the three yields (0 on its core, -1 and -2 to any core) */
  static void sleep_thread(KThread* t, i64 ns) {
      int i;
-@@ -178,14 +214,24 @@ static void sleep_thread(KThread* t, i64 ns) {
+@@ -192,14 +228,24 @@ static void sleep_thread(KThread* t, i64 ns) {
          memcpy(t->sleep_x, t->cpu.x, sizeof t->sleep_x);
      }
      if (ns > 0) {
