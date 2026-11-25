@@ -129,6 +129,8 @@ def escolhe(md, mid, k, porque=None, quem="Fernando"):
                 ainda_ro = [p for p in arqs if os.path.exists(p) and not os.access(p, os.W_OK)]
                 if ainda_ro:
                     return "%s continua no Decidir melhorias: %s continua somente leitura" % (mid, ", ".join(ainda_ro))
+            if not (1 <= int(k) <= len(ops)):
+                return "%s nao tem a opcao %s: rode decidir.py opcoes MD %s antes" % (mid, k, mid)
             op = ops[int(k) - 1]
             tag = "  - decisao (%s): " % quem if quem else "  - decisao: "
             novo = ["- **%s**, aberta: %s" % (mid, ideia)] + resto + [tag + op]
@@ -220,6 +222,7 @@ def teste():
     open(md, "w").write("# x\n\n- **M001**, aberta: um\n- **M002**, aberta: decidir: dois\n  - arquivo: a.sh\n"
                         "- **M003**, aberta: decidir: tres\n")
     assert arquiva_melhorias.arquiva(md) == 2
+    assert escolhe(md, "M002", "1") == "M002 nao tem a opcao 1: rode decidir.py opcoes MD M002 antes"
     asked = []
     ops = opcoes(md, "M002", ask=lambda u: asked.append(u) or ["fazer A", "fazer B"])
     assert ops == ["fazer A", "fazer B"] and opcoes(md, "M002", ask=lambda u: 1 / 0) == ops and len(asked) == 1
