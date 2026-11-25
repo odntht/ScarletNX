@@ -296,7 +296,8 @@ rodada_feature() {
             done
             # a resposta bruta do modelo, antes de aplicar: separa uma resposta vazia de um erro do codigo (o UnboundLocalError
             # do oc parecia uma resposta sem mudanca, rodadas-ios/2026-11-05_054416/relatorio.md:13)
-            local resp="$est-passo$n-resposta.txt"
+            # M695: o nome do arquivo inclui o modelo para nao sobrescrever a resposta da tentativa anterior
+            local resp="$est-passo$n-$m-resposta.txt"
             cp "$RUN/patch-reply.md" "$resp" 2>/dev/null || : > "$resp"
             rel "4f. passo $n, $m: a resposta do modelo em $resp ($(grep -c '^[-+][^-+]' "$resp") linhas de diff)"
             # an exception of gen_patch.py is a failure of the lab, not a bad answer of the model: on 2026-11-05 the
