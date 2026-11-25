@@ -5726,3 +5726,44 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:verificar antes de enviar o plano ao modelo se todos os arquivos e lin
   - categoria: Script
   - prioridade: 6
+- **M789**, feita (auto.sh linha 1358 e 1391 ja diz exatamente quantos geradores rodaram, quantas chamadas foram feitas e os modelos que nao rodaram com o motivo): Incluir na mensagem "PROXIMA" a razão por que nenhum gerador alterou a falha, indicando que todos os geradores foram esgotados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: etapas/auto.sh (antes: veredito.py)
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:41
+  - mudanca: Modificar a função que gera a linha PROXIMA em veredito.py para acrescentar um texto explicativo quando a contagem de geradores que produziram patch é zero, por exemplo "Nenhum gerador produziu mudança útil; todos os modelos foram executados sem diff ou com erros".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:incluir na mensagem "proxima" a razão por que nenhum gerador alterou a
+  - categoria: Script
+  - decisao: Atualizar veredito.py adicionando a mensagem explicativa na função PROXIMA; risco baixo, custo de desenvolvimento de poucas horas.
+  - prioridade: 6
+- **M791**, feita (auto.sh linha 609 e 628 ja imprime '4. plano: X lugares, Y problemas na checagem'): Registrar no relatório o tamanho efetivo do plano (número de lugares) e o número de problemas de checagem encontrados antes de prosseguir, para facilitar diagnóstico de planos excessivamente grandes.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_044345 (macos)
+  - arquivo: critic.py
+  - evidencia: rodadas/2026-11-11_044345/relatorio.md:13
+  - mudanca: Atualizar critic.py para imprimir, logo após a checagem do plano, duas métricas adicionais: "numero_de_lugares" e "numero_de_problemas_de_checagem", e incluí‑las no relatório de rodada, permitindo que o operador veja rapidamente a complexidade do plano antes de avançar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o tamanho efetivo do plano (número de lugares) 
+  - categoria: Script
+  - prioridade: 6
+- **M794**, feita (duplicada da M740: auto.sh linhas 797-798 ja pula etapa 4b se etapa 5 nao pediu valores e medicao nao gravou valores novos): Pular a etapa 4b quando a investigação 5c retornar 'faltam: nada', pois não há novos valores para fundamentar um plano revisado.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_062011 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas/2026-11-11_062011/relatorio.md:19
+  - mudanca: Antes de invocar o planejador da etapa 4b, verificar o resultado da etapa 5c (ou 5b, se for a última executada) e, se o campo 'faltam' estiver vazio ou indicar 'nada', não executar o plan.py para 4b e seguir para a próxima etapa do fluxo. Registrar no relatório que a etapa 4b foi pulada por ausência de novos valores.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:pular a etapa Nb quando a investigação Nc retornar 'faltam: nada', poi
+  - categoria: Script
+  - prioridade: 6
+- **M795**, feita (auto.sh linha 746 checa se investigacao pede valores ('values_needed') ou missing do plano antes de chamar write_probe.py na 6b): Não criar nem medir uma nova probe (etapas 6b e 6c) quando a investigação 5b já retornou 'faltam: nada'.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_062011 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas/2026-11-11_062011/relatorio.md:16
+  - mudanca: Após a etapa 5b, se o resultado indicar 'faltam: nada', pular a escrita de probe (6b) e a medição subsequente (6c), avançando diretamente para a etapa seguinte prevista no fluxo. Registrar no relatório o motivo do salto para evitar o gasto de tempo com probes e medições sem condições pendentes.
+  - origem: modelo kilo-free/kilo-auto/free
+  - chave: modelo:não criar nem medir uma nova probe (etapas Nb e Nc) quando a investiga
+  - categoria: Script
+  - prioridade: 6
