@@ -5626,3 +5626,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:adicionar verificação de compilação da probe antes de executar a mediç
   - categoria: Script
   - prioridade: 6
+- **M759**, feita (etapa_auto linha 337 ja encerra com FIM se sem falha e objetivo imagem/fps concluidos, e auto.sh linhas 450-456 trata objetivo imagem): Quando a classificação do analista resulta em IMAGE_WRONG, interromper a rodada e pular as etapas de planejamento, investigação e medição, pois o problema é visual e não de runtime.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:8
+  - mudanca: Adicionar, em classify.py, um caso especial para a categoria IMAGE_WRONG que define next_step como 'PAROU' ou 'FIM' e registra a razão, impedindo a chamada das etapas 4‑6 subsequentes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
+  - categoria: Script
+  - prioridade: 6
+- **M760**, feita (validate_step.py ja valida lugares do plano no codigo, consistencia e regras CLAUDE.md): Validar que cada passo do plano contém informações concretas de arquivo, função e alteração exata; rejeitar planos que omitam esses detalhes, como apontado pelo revisor 4v.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_024349 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas/2026-11-11_024349/relatorio.md:20
+  - mudanca: Expandir a lógica de validate_step.py para analisar cada passo do plano JSON e garantir que os campos "file", "function" e "change" estejam presentes e não vazios; se faltar algum, registrar um PROBLEMA e impedir que o plano avance para geração de patches.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
+  - categoria: Script
+  - prioridade: 6

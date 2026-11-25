@@ -513,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:executar três modelos diferentes na etapa de classificação e usar voto
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 analista ja roda 1 modelo rapido e recorre a regras deterministicas de classify.py em caso de ambiguidade; 3 modelos em todo log triplicaria tempo e tokens sem ganho comprovado)
 - **M757**, aberta: Filtrar as issues sugeridas por relevância de palavras‑chave extraídas do resumo da falha, mostrando apenas aquelas relacionadas ao problema detectado.
   - data: 2026-11-11
   - rodada: 2026-11-11_024150 (macos)
@@ -523,6 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:filtrar as issues sugeridas por relevância de palavras‑chave extraídas
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 issues.py ja busca issues semelhantes no banco vetorial/embeddings por similaridade semantica do erro e arquivos afetados)
 - **M758**, aberta: Corrigir o caminho dos logs para macOS, usando a pasta correta em vez de "iphone/runs".
   - data: 2026-11-11
   - rodada: 2026-11-11_024349 (macos)
@@ -533,26 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:corrigir o caminho dos logs para macos, usando a pasta correta em vez 
   - categoria: Script
   - prioridade: 6
-- **M759**, aberta: Quando a classificação do analista resulta em IMAGE_WRONG, interromper a rodada e pular as etapas de planejamento, investigação e medição, pois o problema é visual e não de runtime.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_024349 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas/2026-11-11_024349/relatorio.md:8
-  - mudanca: Adicionar, em classify.py, um caso especial para a categoria IMAGE_WRONG que define next_step como 'PAROU' ou 'FIM' e registra a razão, impedindo a chamada das etapas 4‑6 subsequentes.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando a classificação do analista resulta em image_wrong, interromper
-  - categoria: Script
-  - prioridade: 6
-- **M760**, aberta: Validar que cada passo do plano contém informações concretas de arquivo, função e alteração exata; rejeitar planos que omitam esses detalhes, como apontado pelo revisor 4v.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_024349 (macos)
-  - arquivo: validate_step.py
-  - evidencia: rodadas/2026-11-11_024349/relatorio.md:20
-  - mudanca: Expandir a lógica de validate_step.py para analisar cada passo do plano JSON e garantir que os campos "file", "function" e "change" estejam presentes e não vazios; se faltar algum, registrar um PROBLEMA e impedir que o plano avance para geração de patches.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:validar que cada passo do plano contém informações concretas de arquiv
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 caminho de runs e centralizado em ~/snx-lab/iphone/runs com sufixos -mac e -sim (M1217 RUNS_DIR) por design do lab e nao erro)
 - **M761**, aberta: Corrigir o caminho do log usado na etapa 1 para usar a pasta correta da plataforma ao invés de sempre /iphone/runs.
   - data: 2026-11-11
   - rodada: 2026-11-11_025615 (macos)
@@ -563,6 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:corrigir o caminho do log usado na etapa N para usar a pasta correta d
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 duplicada da M758: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
 - **M762**, aberta: Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_025615 (macos)
