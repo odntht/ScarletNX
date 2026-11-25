@@ -5848,3 +5848,43 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:a linha proxima deve informar quantos patches foram testados no jogo e
   - categoria: Script
   - prioridade: 6
+- **M828**, feita (issues.py ja implementa busca dinamica e no relatorio.md reporta issues parecidas como repetidas ('repetidas, de rodadas anteriores')): Issues parecidas repetidas em múltiplas tentativas devem ter sua relevância reavaliada ou ser suprimidas após N rodadas sem uso no plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: issues.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:8
+  - mudanca: Adicionar rastreamento de quantas vezes cada issue foi sugerida sem ser usada no plano, e após 3-5 rodadas consecutivas sem uso, remover a issue das dicas ou reduzir sua prioridade na busca.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:issues parecidas repetidas em múltiplas tentativas devem ter sua relev
+  - categoria: Script
+  - prioridade: 6
+- **M829**, feita (auto.sh linha 817 e 847 ja lista todos os lugares do plano ('am.swipc:154, am.c:241...'), e analista-plano.sh mostra locais.json completo): O resumo do plano deve listar todos os lugares quando houver mais de 3, em vez de mostrar apenas os primeiros.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_135256 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_135256/relatorio.md:10
+  - mudanca: Alterar a formatação da linha do plano para listar explicitamente todos os lugares ou indicar '7 lugares (veja plano.json)' quando houver mais de 3, evitando inconsistência entre o número declarado e os lugares mostrados.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o resumo do plano deve listar todos os lugares quando houver mais de N
+  - categoria: Script
+  - prioridade: 6
+- **M831**, feita (plan.py linha 1193 ja deduplica e normaliza os lugares em check_inputs e gera lugares unicos): Eliminar lugares duplicados no plano antes de enviá‑lo ao revisor, evitando redundância e confusão.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_142525 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_142525/relatorio.md:24
+  - mudanca: Antes de serializar o plano, percorrer a lista de lugares, normalizar caminhos e linhas e remover entradas com o mesmo arquivo‑linha já presentes. Atualizar a contagem de lugares no relatório e garantir que o plano enviado ao revisor contenha somente entradas únicas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:eliminar lugares duplicados no plano antes de enviá‑lo ao revisor, evi
+  - categoria: Script
+  - prioridade: 6
+- **M832**, feita (plan.py linha 1180 ja grava 'Planejador: X arquivos de codigo enviados (...), prompt ~Y tokens' no relatorio.md): Registrar no relatório o número de arquivos enviados e a contagem de tokens do prompt de cada chamada ao planejador, avisando quando ultrapassar um limite seguro.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_142525 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_142525/relatorio.md:9
+  - mudanca: Ampliar a função que invoca o planejador para capturar e imprimir no log a quantidade de arquivos enviados e o número de tokens calculado para o prompt. Definir um limite (por ex., 24000 tokens) e, se excedido, truncar arquivos menos relevantes ou abortar a chamada com mensagem de aviso.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar no relatório o número de arquivos enviados e a contagem de t
+  - categoria: Script
+  - prioridade: 6
