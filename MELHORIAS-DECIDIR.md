@@ -517,3 +517,71 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M802: registro de arquivos enviados e essencial por invocacao para auditoria de tokens)
+- **M813**, aberta: decidir (2 tentativas na fila): Consolidar a impressão da lista completa de arquivos enviados ao planejador, registrando‑a apenas na primeira chamada e referenciando‑a nas chamadas subsequentes para reduzir a poluição do log.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_092724 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_092724/relatorio.md:9
+  - mudanca: Alterar o código que gera o log do planejador em plan.py para que, na primeira chamada, escreva a lista completa de arquivos e o número de tokens; nas chamadas seguintes, escreva apenas "Planejador: mesma lista de arquivos, prompt ~X tokens" ou apenas o número de tokens, reutilizando a lista previamente registrada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:consolidar a impressão da lista completa de arquivos enviados ao plane
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M802/M812: log de arquivos enviados por chamada e intencional e necessario para auditoria)
+- **M814**, aberta: decidir (2 tentativas na fila): Reduzir o conteúdo do log da etapa de planejamento, registrando apenas o modelo utilizado e a contagem de tokens, omitindo a lista detalhada de arquivos, para melhorar a legibilidade e diminuir o tamanho do relatório.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_092724 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_092724/relatorio.md:9
+  - mudanca: Modificar a função que formata a saída de plan.py para que, além do modelo (ex.: claude/claude-opus-5-5), registre apenas "prompt ~X tokens"; a lista de arquivos deve ser removida ou escrita em um arquivo de depuração separado, mantendo o log principal conciso.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o conteúdo do log da etapa de planejamento, registrando apenas
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 lista de arquivos enviados e essencial para diagnostico de onde o planejador atuou)
+- **M815**, aberta: decidir (2 tentativas na fila): Cachear o resultado do planejador e evitar chamadas repetidas quando o conjunto de arquivos e o prompt não mudaram.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:9
+  - mudanca: Adicionar um cache (por exemplo, um dicionário persistente) que armazene o hash dos arquivos enviados e o texto do prompt; antes de chamar o planejador, comparar o hash atual com o cache e reutilizar o plano já gerado se não houver diferenças. Atualizar o cache após cada chamada bem‑sucedida.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:cachear o resultado do planejador e evitar chamadas repetidas quando o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774: chamadas variam por temperatura/prompt e cache de hash impediria replanejamento)
+- **M817**, aberta: decidir (2 tentativas na fila): Exigir que o plano revisto altere ao menos um lugar diferente do plano anterior, evitando ciclos de planejamento sem progresso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:22
+  - mudanca: Implementar, na fase de revisão do plano, uma comparação entre os lugares do plano original e os do plano revisto; se a interseção for total, gerar uma mensagem de erro pedindo ao modelo que proponha novos lugares ou abortar o ciclo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:exigir que o plano revisto altere ao menos um lugar diferente do plano
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M778: forcar lugares diferentes arbitrariamente quebraria convergencia)
+- **M818**, aberta: decidir (2 tentativas na fila): Reduzir o número de arquivos enviados ao planejador, enviando apenas os que contêm os lugares atualmente referentes ao aviso.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_094126 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_094126/relatorio.md:9
+  - mudanca: Antes de montar o prompt para o planejador, analisar a lista de lugares do plano (ou do aviso) e selecionar apenas os arquivos que contêm essas linhas; montar o prompt com esse subconjunto e atualizar a contagem de tokens. Opcionalmente, registrar no log quais arquivos foram omitidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando apenas o
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762: lugares sao gerados pelo planejador, nao entrada)
+- **M819**, aberta: decidir (2 tentativas na fila): Corrigir a seleção do caminho do log para usar a pasta da plataforma correta (macos) ao invés de "iphone/runs".
+  - data: 2026-11-11
+  - rodada: 2026-11-11_095200 (macos)
+  - arquivo: lib/jogar.sh, lib/historico.sh, etapas/log-scan.sh (antes: base_main.sh)
+  - evidencia: rodadas-switch2/2026-11-11_095200/relatorio.md:3
+  - mudanca: Alterar o script que determina o diretório de logs para escolher "/macos/runs" quando a rodada for macOS, usando a variável de plataforma. Substituir a construção do caminho que fixa "iphone/runs" por uma concatenação baseada na plataforma detectada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a seleção do caminho do log para usar a pasta da plataforma c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a pipeline deve ter a pasta de runs de cada plataforma (o diretório `~/snx-lab/macos/runs` não existe como lugar para es, M1177 aberta)
+  - decisao: Adicionar ao pipeline um passo que cria a pasta ~/snx-lab/macos/runs antes de gerar logs, custo baixo e risco praticamente nulo.
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761/M763/M1230: iphone/runs com -mac e padrao intencional centralizado do lab (RUNS_DIR))
