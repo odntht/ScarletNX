@@ -242,3 +242,47 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758: runs/ em iphone/runs com sufixos -mac e padrao intencional do lab (RUNS_DIR))
+- **M762**, aberta: decidir (2 tentativas na fila): Reduzir o número de arquivos enviados ao planejador, enviando somente aqueles que realmente contêm os lugares do plano.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_025615 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_025615/relatorio.md:9
+  - mudanca: Em plan.py, antes de montar a lista de arquivos para o prompt, cruzar os lugares do plano com os caminhos de arquivo e selecionar apenas esses arquivos. Remover a inclusão estática de todos os 18 arquivos. Atualizar o log para indicar quantos arquivos foram realmente enviados.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:reduzir o número de arquivos enviados ao planejador, enviando somente 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741: lugares do plano sao saida do planejador, nao entrada)
+- **M763**, aberta: decidir (2 tentativas na fila): Corrigir o caminho do game.log para usar a pasta da plataforma correta (macos) ao invés da pasta 'iphone' que está sendo usada indevidamente.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030050 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-11_030050/relatorio.md:3
+  - mudanca: Alterar a função que constrói o caminho do log para selecionar o diretório baseado na variável de plataforma (por exemplo, `$PLATAFORMA` ou `macos`), de modo que para execuções macOS o caminho seja `.../macos/runs/...` em vez de `.../iphone/runs/...`. Adicionar uma verificação de consistência que aborta a rodada se o caminho não corresponder à plataforma.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir o caminho do game.log para usar a pasta da plataforma correta
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M758/M761: runs/ e centralizado em ~/snx-lab/iphone/runs com sufixos -mac e -sim (RUNS_DIR) por design)
+- **M764**, aberta: decidir (2 tentativas na fila): Não criar nova probe (etapa 6b) se a medição anterior (etapa 6) não gravou nenhum valor, pois não há dados novos para investigar.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_030717 (macos)
+  - arquivo: write_probe.py
+  - evidencia: rodadas-switch2/2026-11-11_030717/relatorio.md:15
+  - mudanca: Adicionar, antes de gerar a probe, uma verificação que o arquivo de saída da medição contenha valores; se estiver vazio, registrar no log que o passo 6b foi pulado e encerrar a fase de probe.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:não criar nova probe (etapa Nb) se a medição anterior (etapa N) não gr
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 etapa 6b gera probe justamente quando faltam dados/valores na investigacao ou no plano ('values_needed' ou 'missing') para tentar medir na etapa 6c)
+- **M767**, aberta: decidir (2 tentativas na fila): Quando um gerador devolve resposta sem diff, interromper imediatamente as variantes de temperatura desse modelo e avançar para o próximo modelo, evitando esperas longas.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_032021 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-11_032021/relatorio.md:22
+  - mudanca: Modificar gen_patch.py para, após analisar a saída do modelo, detectar que o diff está vazio. Nesse caso, registrar o motivo e pular as chamadas subsequentes de qwen3.8 com outras temperaturas (t0.5, t0.8), passando imediatamente ao próximo modelo na fila.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um gerador devolve resposta sem diff, interromper imediatamente
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 variantes de temperatura com geradores locais (ex: t0.5) servem justamente para desempacar modelos que falharam ou deram sem diff na primeira tentativa)
