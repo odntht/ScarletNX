@@ -172,6 +172,35 @@ SCHEMA = {"type": "object", "properties": {
     "required": ["conditions", "values_needed", "how_to_get_them"]}
 EXAMPLE = ('{"conditions": [{"address": "e2b6168", "tests": "text", "value_from": "x0 field"}], '
            '"values_needed": ["text"], "how_to_get_them": "text"}')
+def a64_manual_doc(mnemonic):
+    """M1298: read a64/<MNEMONICO>.html from manual copy and extract Operation/Decode section."""
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    a64_dir = os.path.join(base_dir, "a64")
+    if not os.path.isdir(a64_dir):
+        return ""
+    m = mnemonic.lower().split(".")[0]
+    import glob
+    target = os.path.join(a64_dir, "%s.html" % m)
+    if not os.path.isfile(target):
+        cand = glob.glob(os.path.join(a64_dir, "%s_*.html" % m))
+        if cand:
+            target = next((c for c in cand if "_gen" in c), cand[0])
+        else:
+            return ""
+    try:
+        html = open(target, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return ""
+    m_op = re.search(r"<h2[^>]*id=\"execute[^\"]*\"[^>]*>Operation.*?</h2>\s*<pre>(.*?)</pre>", html, re.S)
+    if not m_op:
+        m_op = re.search(r"<h3>(?:Decode|Operation).*?</h3>\s*<pre>(.*?)</pre>", html, re.S)
+    if not m_op:
+        return ""
+    clean = re.sub(r"<[^>]+>", "", m_op.group(1)).strip()
+    clean = clean.replace("&#x27;", "'").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    return clean[:400]
+
+
 def abi(name):
     """The registers of the arguments, from a demangled C++ name and the AArch64 calling convention. On 2026-10-29
     the investigator called x1 the size of Initialize(void*, unsigned long, bool) two runs in a row: x0 is this."""
@@ -213,10 +242,24 @@ for a, regs_text in re.findall(r"^- registers before ([0-9a-f]+): (.*)$", measur
     if x0 and re.search(r"\bblr?\s", code_at.get(call, "")):
         returns.append(("%x" % call, "- the return value of the call at %x: w0/x0 = %x/%s"
                         % (call, int(x0.group(1), 16) & 0xffffffff, x0.group(1))))
+# M1298: anexar manual a64 (Sail da ARM) da instrucao que falhou e as 3 anteriores
+a64_docs = []
+disasm_lines = [l.strip() for l in disasm.splitlines() if re.match(r"^\s*[0-9a-f]+:\s+", l)]
+if disasm_lines:
+    tail_inst = disasm_lines[-4:]
+    for dl in tail_inst:
+        m_mnem = re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f]+\s+([a-game-A-Z.]+)", dl)
+        if m_mnem:
+            mnem = m_mnem.group(1)
+            doc = a64_manual_doc(mnem)
+            if doc:
+                a64_docs.append("- %s: %s" % (mnem.upper(), doc.replace("\n", " ")[:250]))
+a64_section = ("\n\nA64 ISA Manual (Sail specification):\n" + "\n".join(a64_docs)) if a64_docs else ""
+
 user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
         "The arguments of each function at its entry, by the AArch64 calling convention (use these names):\n%s\n\n"
         "Values measured in this run:\n%s\n\n"
-        "Disassembly:\n%s" % (scan.get("signature"), plan.get("missing") or "what the game checks", abi_lines,
+        "Disassembly:\n%s%s" % (scan.get("signature"), plan.get("missing") or "what the game checks", abi_lines,
                                 ("\n".join(l for l in measured.split("\n") if "probe:" in l and "probe: frame " not in l)[:6000]
                                  + "".join("\n" + r for _, r in returns)).strip() or "none",
                                 disasm))

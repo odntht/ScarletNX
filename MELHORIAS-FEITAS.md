@@ -6175,3 +6175,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 5
   - origem: Fernando, 2026-11-25
+- **M1298**, feita (investigate.py agora le e anexa manual a64 (Sail da ARM) da instrucao do crash e 3 anteriores): o investigador anexa a pagina do manual a64 (Sail da ARM) das instrucoes do crash que ele explica
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
+  - arquivo: investigate.py (onde ele chama tools/disasm.py)
+  - evidencia: o investigador (etapa 5) explica crashes lendo disasm A64, e os modelos locais erram flags, extends e formas de load e store. O manual (https://scarletnx.github.io/manual/a64/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/a64/, 1016 paginas) vem da especificacao Sail da ARM (sail-arm), a fonte oficial.
+  - mudanca: para a instrucao que falhou e as 3 antes dela, achar a pagina a64/<MNEMONICO>.html, tirar o HTML e anexar a parte da operacao (curta, com teto de tamanho) ao prompt do investigador.
+  - teste: um caso com um disasm falso de LDR e uma pagina falsa. O prompt contem o texto da pagina, e o tamanho fica abaixo do teto.
+  - categoria: Script
+  - prioridade: 6
+  - origem: Fernando, 2026-11-25
