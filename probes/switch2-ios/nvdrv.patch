@@ -1,17 +1,17 @@
 diff --git a/src/nx/hle/services/nvdrv.c b/src/nx/hle/services/nvdrv.c
-index 8ba63607b..4236f30cd 100644
+index ea3173e49..06208cba3 100644
 --- a/src/nx/hle/services/nvdrv.c
 +++ b/src/nx/hle/services/nvdrv.c
-@@ -656,6 +656,7 @@ int syncpt_wait(u32 id, u32 thresh, i64 timeout_ns) {
+@@ -892,6 +892,7 @@ int syncpt_wait(u32 id, u32 thresh, i64 timeout_ns) {
      if (id >= SYNCPT_IDS) return 0;
      if (syncpt_reached(id, thresh)) return 1;
      if (!timeout_ns) return 0;
 +    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      deadline = timeout_ns > 0 ? guest_ns() + (u64)timeout_ns : 0;
      u64 started = plat_ns();
-     /* syncpt_bump broadcasts under it, so no increment slips between the check and the wait */
-@@ -682,6 +683,14 @@ int syncpt_wait(u32 id, u32 thresh, i64 timeout_ns) {
-         int n = snprintf(msg, sizeof msg, "syncpoint %u waited for %u", id, thresh);
+     /* the increments the renderer queued up to thresh, performed here once their GPU work is done rather than by its
+@@ -931,6 +932,14 @@ int syncpt_wait(u32 id, u32 thresh, i64 timeout_ns) {
+                          reached ? "met" : "timeout", (unsigned long long)(waited_ns / 1000), causer);
          if (n > 0 && n < (int)sizeof msg) SNX_MSG(msg, (size_t)n);
      }
 +    { /* LAB PROBE (not a fix, never commit): a syncpoint or fence wait above 100 ms, or one that timed out */
@@ -25,7 +25,7 @@ index 8ba63607b..4236f30cd 100644
      return reached;
  }
  void syncpt_wait_stats(u64* waits, u64* timeouts) {
-@@ -1842,6 +1851,7 @@ static u32 nv_ioctl(u32 fd, u32 cmd, IpcBuf in, IpcBuf out, IpcBuf extra, int ex
+@@ -2123,6 +2132,7 @@ static u32 nv_ioctl(u32 fd, u32 cmd, IpcBuf in, IpcBuf out, IpcBuf extra, int ex
          x = nv_buffer(extra);
          nx = x ? (extra.size > UINT32_MAX ? UINT32_MAX : (u32)extra.size) : 0;
      }
@@ -33,7 +33,7 @@ index 8ba63607b..4236f30cd 100644
      switch (dev) {
          case DEV_NVMAP: r = ioctl_nvmap(cmd, d, (u32)n); break;
          case DEV_AS:
-@@ -1863,6 +1873,18 @@ static u32 nv_ioctl(u32 fd, u32 cmd, IpcBuf in, IpcBuf out, IpcBuf extra, int ex
+@@ -2144,6 +2154,18 @@ static u32 nv_ioctl(u32 fd, u32 cmd, IpcBuf in, IpcBuf out, IpcBuf extra, int ex
              r = NV_RESULT_SUCCESS;
              break;
      }

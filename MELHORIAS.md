@@ -2049,7 +2049,7 @@ sai na proxima vez que ele marca uma.
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/jit-arena.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/main.c
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c
   - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/jit-arena.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:jit-arena:fbd0cc457
@@ -3122,3 +3122,33 @@ sai na proxima vez que ele marca uma.
   - prioridade: alta
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the files lib/jogar.sh and etapas/teoria.sh, M1351 aberta)
   - decisao (auto): Automatizar a verificação e renovação da assinatura do StikDebug no script lib/jogar.sh, usando devicectl e common.sh, com risco de falhas na instalação se o devicectl não estiver configurado corretamente.
+- **M1352**, aberta: Portar a probe caches para a wt-switch2-ios (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/caches.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/caches.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:caches:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+- **M1353**, aberta: Portar a probe draw-skip-reasons para a wt-switch2-ios (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/draw-skip-reasons.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/draw-skip-reasons.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:draw-skip-reasons:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+- **M1354**, aberta: Portar a probe video para a wt-switch2-ios (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2-ios/video.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/video/nvdec.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/video.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2-ios:video:e116fab28
+  - prioridade: 5
+  - categoria: SW2

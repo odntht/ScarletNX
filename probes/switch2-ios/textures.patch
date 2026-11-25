@@ -1,8 +1,8 @@
 diff --git a/src/nx/gpu/vk/texconv.c b/src/nx/gpu/vk/texconv.c
-index 54e1d3ad8..c677b7aab 100644
+index 0519da891..a1ae86e07 100644
 --- a/src/nx/gpu/vk/texconv.c
 +++ b/src/nx/gpu/vk/texconv.c
-@@ -127,6 +127,10 @@ u64 vk_tc_out_size(const VkTcShape* s, u32 rows, u32 slices) {
+@@ -222,6 +222,10 @@ u64 vk_tc_out_size(const VkTcShape* s, u32 rows, u32 slices) {
     output's of out (offsets the device's alignment for storage, which p's biases count from) */
  static int tc_dispatch(VkCommandBuffer cb, const TcParams* p, u32 gx, u32 rows, u32 slices, VkBuffer in, u64 in_off,
                         u64 in_size, VkBuffer out, u64 out_off, u64 out_size) {
@@ -14,10 +14,10 @@ index 54e1d3ad8..c677b7aab 100644
      if (in_size > lim->maxStorageBufferRange || out_size > lim->maxStorageBufferRange ||
          gx > lim->maxComputeWorkGroupCount[0] || rows > lim->maxComputeWorkGroupCount[1] ||
 diff --git a/src/nx/gpu/vk/texture.c b/src/nx/gpu/vk/texture.c
-index 6f25b1bc6..f4f4b485e 100644
+index 346c88006..89b2ded81 100644
 --- a/src/nx/gpu/vk/texture.c
 +++ b/src/nx/gpu/vk/texture.c
-@@ -607,8 +607,17 @@ static int tex_upload_(Surf* t);
+@@ -2154,8 +2154,17 @@ static int tex_upload_(Surf* t);
  /* a texture's upload as a profiler zone (SNX_TRACY builds) */
  static int tex_upload(Surf* t) {
      SNX_ZONE_V(z, "texture upload", t->size);
@@ -34,4 +34,4 @@ index 6f25b1bc6..f4f4b485e 100644
 +                  r ? "" : ", incomplete");
      return r;
  }
- static int tex_upload_(Surf* t);
+ static int tex_upload_(Surf* t) {
