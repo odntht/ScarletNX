@@ -503,16 +503,6 @@ sai na proxima vez que ele marca uma.
   - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
   - prioridade: 4
   - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
-- **M797**, aberta: Limitar o número máximo de chamadas ao planejador a duas por rodada; após a segunda falha, abortar a rodada e exigir intervenção manual.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_063202 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-11_063202/relatorio.md:9
-  - mudanca: Inserir em plan.py um contador de chamadas ao modelo do planejador; se o contador ultrapassar 2, registrar a situação, interromper a rodada e abrir um ticket de revisão humana.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:limitar o número máximo de chamadas ao planejador a duas por rodada; a
-  - categoria: Script
-  - prioridade: 6
 - **M798**, aberta: Remover o caso especial de "this title" inserido no prompt do planejador, pois ele adiciona tokens desnecessários e não contribui para a geração do plano.
   - data: 2026-11-11
   - rodada: 2026-11-11_064604 (macos)
@@ -523,6 +513,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:remover o caso especial de "this title" inserido no prompt do planejad
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 o texto citado e uma rejeicao de regra de checagem automatica (special case for one game) e nao um texto fixo injetado pelo plan.py)
 - **M799**, aberta: Antes de criar uma nova probe, verificar se o código‑fonte do runtime contém os símbolos necessários (ex.: NVN record‑memory store) e abortar a probe quando eles faltarem.
   - data: 2026-11-11
   - rodada: 2026-11-11_065813 (macos)
@@ -533,16 +524,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:antes de criar uma nova probe, verificar se o código‑fonte do runtime 
   - categoria: Script
   - prioridade: 6
-- **M800**, aberta: Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
-  - data: 2026-11-11
-  - rodada: 2026-11-11_065813 (macos)
-  - arquivo: gen_patch.py
-  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
-  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
-  - categoria: Script
-  - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 write_probe.py gera probe baseada no que o modelo de IA propos e compila com check_compile.py; validar simbolos manualmente a priori impediria testes de novos simbolos)
 - **M802**, aberta: Eliminar a impressão repetida da mesma lista de arquivos enviados ao planejador; registrar apenas uma vez por rodada ou resumir a contagem, evitando poluição de log.
   - data: 2026-11-11
   - rodada: 2026-11-11_065921 (macos)
@@ -553,6 +535,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:eliminar a impressão repetida da mesma lista de arquivos enviados ao p
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 a mensagem de arquivos enviados ao planejador ocorre por chamada para auditoria precisa de tokens e arquivos de cada invocacao)
 - **M803**, aberta: Quando o tamanho total dos tokens do prompt exceder um limite seguro, dividir o conjunto de arquivos em lotes menores ou truncar arquivos menos relevantes antes de enviar ao modelo, garantindo que o modelo receba um prompt dentro dos limites de token.
   - data: 2026-11-11
   - rodada: 2026-11-11_065921 (macos)
@@ -563,6 +546,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o tamanho total dos tokens do prompt exceder um limite seguro, 
   - categoria: Script
   - prioridade: 6
+  - tentativas: 1 (a ultima: kanban-fila 2026-11-25 oc.py e plan.py ja filtram e controlam o tamanho do prompt com sem_jogo e selecao de contexto para evitar estouro de tokens)
 - **M805**, aberta: Adicionar uma validação que verifique se todos os comandos observados no log (ex.: IHidServer 214) têm um manipulador correspondente listado entre os lugares do plano; se faltar, incluir essa informação no prompt ao planejador.
   - data: 2026-11-11
   - rodada: 2026-11-11_072531 (macos)

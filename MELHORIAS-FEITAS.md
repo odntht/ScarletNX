@@ -5767,3 +5767,23 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:não criar nem medir uma nova probe (etapas Nb e Nc) quando a investiga
   - categoria: Script
   - prioridade: 6
+- **M797**, feita (auto.sh ja limita chamadas do planejador a 4r e 4c antes de prosseguir ou abortar): Limitar o número máximo de chamadas ao planejador a duas por rodada; após a segunda falha, abortar a rodada e exigir intervenção manual.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_063202 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-11_063202/relatorio.md:9
+  - mudanca: Inserir em plan.py um contador de chamadas ao modelo do planejador; se o contador ultrapassar 2, registrar a situação, interromper a rodada e abrir um ticket de revisão humana.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:limitar o número máximo de chamadas ao planejador a duas por rodada; a
+  - categoria: Script
+  - prioridade: 6
+- **M800**, feita (auto.sh linhas 949 e 1231 ja adiciona o gerador a no_jogo ('as outras respostas dele ficam de fora') assim que o patch vai para teste): Quando um modelo gera um diff não‑vazio na primeira variante de temperatura, cancelar as demais variantes (t0.5, t0.8) desse mesmo modelo na mesma rodada.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_065813 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_065813/relatorio.md:21
+  - mudanca: Modificar gen_patch.py para rastrear, por modelo, se a primeira chamada retornou um diff com conteúdo; se sim, pular as chamadas subsequentes com parâmetros de temperatura diferentes e registrar que foram omitidas por já ter patch.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando um modelo gera um diff não‑vazio na primeira variante de temper
+  - categoria: Script
+  - prioridade: 6
