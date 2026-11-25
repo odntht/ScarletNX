@@ -5564,3 +5564,34 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:não chamar o planejador (Nb) quando a investigação com valores (Nb) re
   - categoria: Script
   - prioridade: 6
+- **M743**, feita (write_probe.py linhas 232 e 284-285 ja checam git apply --check e abortam imediatamente sem novas tentativas): Abortar a etapa 6b cedo quando a probe não aplica na base, em vez de esperar o tempo completo da etapa para concluir que nenhuma probe passou.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: porta_probes.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:16
+  - mudanca: Conferir a aplicabilidade do diff da probe logo no início da etapa 6b com 'git apply --check'. Se falhar, registrar o erro e retornar imediatamente sem tentar as demais verificações, poupando tempo da etapa.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:abortar a etapa Nb cedo quando a probe não aplica na base, em vez de e
+  - categoria: Script
+  - prioridade: 6
+- **M744**, feita (auto.sh linhas 820-834 ja checam checagem-plano.txt e executam revisao 4v2 no plano revisto 4c): O revisor 4v deve receber o plano 4c para uma nova revisão antes de bloquear os geradores, pois o 4c ainda tem 4 problemas na checagem que não foram revalidados.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Após gerar o plano 4c, rodar novamente a checagem e o revisor 4v antes de decidir sobre os geradores. Se o 4c ainda tiver problemas, solicitar nova revisão ou parar a rodada, em vez de bloquear os geradores sem revalidar.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o revisor Nv deve receber o plano Nc para uma nova revisão antes de bl
+  - categoria: Script
+  - decisao: Automatizar a execução da checagem e revisão 4v após gerar o plano 4c, bloqueando geradores somente se a revalidação confirmar ausência de problemas.
+  - prioridade: 6
+- **M746**, feita (auto.sh linha 823 ja diz explicitamente que plano revisto 4c tem problemas na checagem e os geradores ficam de fora): A linha PROXIMA deve dizer explicitamente que o plano tem problemas na checagem e por isso os geradores foram bloqueados, em vez de culpar implicitamente os geradores.
+  - data: 2026-11-11
+  - rodada: 2026-11-11_015124 (macos)
+  - arquivo: snx-etapas.sh
+  - evidencia: rodadas-switch2/2026-11-11_015124/relatorio.md:24
+  - mudanca: Reescrever a mensagem para deixar claro que a causa do bloqueio é o plano com problemas, não a falta de geradores disponíveis. Ex: 'PROXIMA: plano com 4 problemas na checagem - geradores bloqueados até plano válido. Rodada seguinte tenta plano novo (nivel 1).'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer explicitamente que o plano tem problemas na
+  - categoria: Script
+  - prioridade: 6
