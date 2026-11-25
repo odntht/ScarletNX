@@ -1,8 +1,8 @@
 diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
-index 0f023161f..67f661a29 100644
+index 39410354b..3c68b9d4e 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -577,6 +577,101 @@ static void read_npdm(void) {
+@@ -678,6 +678,101 @@ static void read_npdm(void) {
      free(d);
  }
  
@@ -103,8 +103,8 @@ index 0f023161f..67f661a29 100644
 +#endif
  /* ---- exit ---- */
  
- void snx_save_before_exit(void) {
-@@ -728,6 +823,9 @@ static void frontend_loop(void) {
+ /* The renderer's save as the game closes (Renderer.save(1)): it packs the shaders and pipelines the session made, 13 s
+@@ -984,6 +1079,9 @@ static void frontend_loop(void) {
          pause_unattended();
          state_poll();
          if (!paused) kernel_core_watch();
