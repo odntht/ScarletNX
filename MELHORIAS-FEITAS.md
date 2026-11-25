@@ -5951,3 +5951,53 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: modelo:descartar automaticamente uma probe que falha ao aplicar (patch não ap
   - categoria: Script
   - prioridade: 6
+- **M857**, feita (lib/jogar.sh ja confere mtime do log em relacao ao inicio da execucao): Antes de iniciar a medição, validar se o arquivo game.log usado é mais recente que o horário de início da rodada; se for antigo, aguardar ou abortar a rodada em vez de usar dados de log desatualizados.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:3
+  - mudanca: Inserir no início da rotina de execução (base_main.sh) uma verificação que compara a data de modificação de game.log com a hora atual; caso o log seja mais antigo que, por exemplo, 30 s, esperar por um novo log ou registrar PAROU com motivo ‘log antigo’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a medição, validar se o arquivo game.log usado é mais
+  - categoria: Script
+  - prioridade: 6
+- **M861**, feita (auto.sh linha 821-825 ja confere checagem-plano.txt e para/bloqueia avanco): Quando o plano revisto 4c ainda tem problemas na checagem, parar a rodada em vez de marcar PROXIMA para tentar de novo no nivel 1.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:26
+  - mudanca: Adicionar uma verificacao que le o arquivo checagem-plano.txt apos o 4c e, se houver problemas, encerrar a rodada com PAROU em vez de gerar linha PROXIMA. Isso evita rodadas repetidas com o mesmo plano defeituoso.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando o plano revisto Nc ainda tem problemas na checagem, parar a rod
+  - categoria: Script
+  - prioridade: 6
+- **M865**, feita (plan.py linha 1222 ja grava plano-4c-objecoes.md e relatorio.md com detalhe das objecoes): O relatorio deve gravar quantas objecoes do 4v o 4c resolveu antes de dizer que resolveu todas, para auditoria.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: pr_relatorio.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:23
+  - mudanca: Gravar no relatorio o texto completo de cada objecao do 4v e como o 4c respondeu a cada uma, em vez de apenas listar os numeros. Isso permite diagnosticar quando uma objecao foi mal resolvida ou ignorada.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatorio deve gravar quantas objecoes do Nv o Nc resolveu antes de 
+  - categoria: Script
+  - prioridade: 6
+- **M866**, feita (auto.sh linha 1085-1100 ja trata PROBLEMA do 7v e re-executa gerador sem seguir para etapa 8): Se o revisor de patch (etapa 7v) devolve PROBLEMA, abortar o teste do patch e retornar imediatamente ao planejamento em vez de continuar para a etapa 8.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:23
+  - mudanca: Alterar decidir.py para que, ao receber o resultado da revisão de patch com status PROBLEMA, ele agende a próxima etapa como 4 (planejamento) ao invés de 8 (teste), registrando a necessidade de um plano revisado antes de novos testes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se o revisor de patch (etapa Nv) devolve problema, abortar o teste do 
+  - categoria: Script
+  - prioridade: 6
+- **M870**, feita (ja implementado em plan.py linha 1100 (M808) que injeta dados de imagem.py e referencia.py): Quando a classe é IMAGE_WRONG, o planejador deve receber o resultado da comparação de imagem (quadro, momento e região que diferem da referência), porque só com o resumo 'image differs' até o claude-opus-5-5 voltou sem lugar nenhum.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:11
+  - mudanca: Quando a classe do analysis.json for IMAGE_WRONG, ler a saída do imagem.py/referencia.py da run. Pôr no prompt do plan.py uma seção com o número do quadro, o tempo, a região e a métrica da diferença, além do caminho das duas capturas.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:quando a classe é image_wrong, o planejador deve receber o resultado d
+  - categoria: Script
+  - prioridade: 6

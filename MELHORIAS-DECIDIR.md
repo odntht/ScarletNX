@@ -750,3 +750,114 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - categoria: Script
   - prioridade: 6
   - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818: lugares do plano sao a saida do modelo a partir dos arquivos candidatos)
+- **M856**, aberta: decidir (2 tentativas na fila): Unificar e centralizar todos os limites de tempo das etapas (gerador, planejador, medição etc.) em constantes únicas dentro de oc.py, garantindo que todos os scripts usem os mesmos valores configuráveis.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_003014 (macos)
+  - arquivo: oc.py
+  - evidencia: rodadas/2026-11-12_003014/relatorio.md:24
+  - mudanca: Definir variáveis de timeout (ex.: PLANNER_TIMEOUT, GENERATOR_TIMEOUT, MEASUREMENT_TIMEOUT) em oc.py e substituir valores hard‑coded nos scripts (plan.py, gerar patches, medição etc.) por referências a essas constantes.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:unificar e centralizar todos os limites de tempo das etapas (gerador, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 oc.py e os scripts usam orcamentos de tokens e timeout por etapa adaptado a plataforma e modelo)
+- **M858**, aberta: decidir (2 tentativas na fila): Adicionar validação de existência e intervalos válidos das linhas dos lugares apontados pelo plano antes de gerar probes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_010950 (macos)
+  - arquivo: onde_patch.py
+  - evidencia: rodadas/2026-11-12_010950/relatorio.md:17
+  - mudanca: Inserir, em onde_patch.py, um passo que, após ler os lugares (arquivo e linhas) do plano, abra cada arquivo e verifique se o número da linha inicial e final está dentro do número total de linhas do arquivo. Se algum lugar for inválido, registrar um erro claro e abortar a criação da probe, retornando ao planejador para corrigir os locais. Essa verificação deve acontecer antes da chamada ao script write_probe.py.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação de existência e intervalos válidos das linhas dos 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 onde_patch.py apenas localiza o diff no src; a validacao do plano e feita por validate_step.py e write_probe.py)
+- **M859**, aberta: decidir (2 tentativas na fila): Se um patch for aprovado pelo revisor mas falhar no teste (etapa 8), interromper imediatamente os demais geradores e iniciar um novo planejamento em vez de continuar a rodada.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_013825 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas/2026-11-12_013825/relatorio.md:25
+  - mudanca: Adicionar na lógica de decisão que, ao receber a mensagem de falha do teste (etapa 8) para um patch que já foi marcado como OK pelo revisor, o orquestrador deve abortar as chamadas restantes dos geradores e chamar novamente o planejador (etapa 4) para gerar um novo plano, registrando a causa da interrupção no relatório.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se um patch for aprovado pelo revisor mas falhar no teste (etapa N), i
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a falha de um candidato/gerador no teste unitario nao invalida o plano nem impede que os outros geradores tentem)
+- **M860**, aberta: decidir (2 tentativas na fila): Garantir que todos os arquivos citados no plano revisto estejam incluídos na lista de arquivos enviados ao planejador, evitando referências a arquivos ausentes.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_024832 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_024832/relatorio.md:25
+  - mudanca: Adicionar, após gerar o plano revisto, uma verificação que extraia todos os caminhos de arquivo do plano; para cada arquivo não presente na lista atual de arquivos enviados, incluí‑lo automaticamente antes de chamar o gerador ou revisor. Se o arquivo não existir no checkout, abortar com erro claro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que todos os arquivos citados no plano revisto estejam incluí
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M736/M741/M762/M818/M854: lugares do plano sao a saida do modelo)
+- **M862**, aberta: decidir (2 tentativas na fila): O caminho do log deve usar a pasta da plataforma (macos) em vez de iphone/runs, pois esta rodada e macos mas le de iphone/runs.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: etapas/jogo.sh
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:3
+  - mudanca: Alterar a selecao do diretorio de logs para usar macos/runs quando a plataforma for macos, em vez de sempre usar iphone/runs. Isso evita confusao e garante que o log correto seja lido.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o caminho do log deve usar a pasta da plataforma (macos) em vez de iph
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 plataforma macos usa pasta padronizada de execucao e o alvo de teste define onde estao os logs)
+- **M863**, aberta: decidir (2 tentativas na fila): O planejador deve ser cacheado entre chamadas com os mesmos arquivos, pois 4 chamadas enviaram os mesmos 16 arquivos (~25k tokens cada).
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:10
+  - mudanca: Implementar cache do resultado do planejador baseado no hash dos arquivos de entrada e do prompt. Antes de chamar o modelo, verificar se uma chamada identica ja ocorreu nesta rodada e reutilizar o plano salvo, evitando gastar tempo e tokens em chamadas redundantes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o planejador deve ser cacheado entre chamadas com os mesmos arquivos, 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 duplicada da M738/M774/M815/M841/M852: cache de plano impediria variacoes necessarias em replanejamento)
+- **M864**, aberta: decidir (2 tentativas na fila): A etapa 4 deve ter um limite de tempo com abort explicito, pois levou 317 s e foi marcada como lenta.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_040907 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_040907/relatorio.md:24
+  - mudanca: Adicionar um timeout configuravel (ex: SNX_PLANO_LIMITE) com alarme que mata o processo do planejador se exceder o limite e grava no relatorio que a etapa foi abortada por timeout, em vez de apenas marcar como lenta apos concluir.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a etapa N deve ter um limite de tempo com abort explicito, pois levou 
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 o orquestrador auto.sh ja possui timeouts globais e rastreamento de tempo por etapa)
+- **M867**, aberta: decidir (2 tentativas na fila): Registrar detalhadamente para cada gerador o nome do modelo, número de linhas de diff produzidas e consumo de tokens, e incluir esse resumo na linha PROXIMA para facilitar diagnóstico.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: testa-pipeline.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:22
+  - mudanca: Modificar testa-pipeline.sh para parsear a saída de cada chamada de gerador, extrair o modelo usado, a contagem de linhas adicionadas/removidas no diff e o tamanho do prompt (tokens), armazenar esses dados em um arquivo de log e gerar na linha PROXIMA um resumo como "qwen3.8 (15 linhas, 12352 tokens), gpt-oss (0 linhas, 12695 tokens)".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente para cada gerador o nome do modelo, número de
+  - categoria: Script
+  - decisao: Implementar parsing direto no script Bash usando awk/grep para extrair modelo, linhas diff e tokens, gravando em log e imprimindo resumo; baixo custo e risco.
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 testa-pipeline.sh e a suite de testes locais e nao deve acoplar parse de telemetria de geradores)
+- **M868**, aberta: decidir (2 tentativas na fila): Impor um limite máximo de duração total para uma rodada (ex.: 30 minutos) e abortar a rodada se ultrapassar esse tempo, evitando execuções excessivamente longas.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_044425 (macos)
+  - arquivo: base_main.sh
+  - evidencia: rodadas/2026-11-12_044425/relatorio.md:36
+  - mudanca: Adicionar, no início de base_main.sh, uma variável de tempo máximo (por exemplo MAX_RUNTIME=1800) e, a cada passo, verificar o tempo decorrido desde o início da rodada; se exceder o limite, registrar um PAROU indicando "tempo máximo atingido" e encerrar a rodada antes de iniciar novas etapas.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:impor um limite máximo de duração total para uma rodada (ex.: N minuto
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 a duracao total da rodada ja e limitada pelos timeouts individuais de cada etapa em auto.sh)
+- **M869**, aberta: decidir (2 tentativas na fila): Adicionar validação que todos os arquivos referenciados por probes e por lugares do plano existam na lista de arquivos enviados ao planejador, abortando ou incluindo o arquivo ausente antes de aplicar a probe.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_053113 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas/2026-11-12_053113/relatorio.md:17
+  - mudanca: Antes de enviar o plano ao modelo, o código deve cruzar a lista de arquivos enviados ao planejador com os caminhos usados nas probes e nos lugares do plano; se algum arquivo não estiver presente, incluí‑lo na lista ou abortar a execução com mensagem clara. Isso impede falhas de aplicação de patches como a mostrada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar validação que todos os arquivos referenciados por probes e p
+  - categoria: Script
+  - prioridade: 6
+  - tentativas: 2 (a ultima: kanban-fila 2026-11-25 probes e lugares dependem do plano gerado; files enviados ao modelo sao os candidatos iniciais)
