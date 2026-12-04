@@ -3127,7 +3127,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 5
   - categoria: iOS
 
-- **M1310**, aberta: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
+- **M1310**, feita: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
   - data: 2026-12-04
   - arquivo: MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh
   - categoria: Script

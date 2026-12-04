@@ -633,7 +633,7 @@ def main():
         for c in added:
             f.write("%d\tM%03d\n" % (time.time(), c["id"]))
     if added:
-        arquiva_melhorias.arquiva(md)   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
+        arquiva_melhorias.arquiva(md); __import__("subprocess").run([sys.executable, os.path.join(HERE, "sync_melhorias.py"), md])   # a new "decidir" entry goes to MELHORIAS-DECIDIR.md
     for c in added:
         print("M%03d (%s): %s" % (c["id"], c["origem"], c["ideia"][:140]))
     if errors:

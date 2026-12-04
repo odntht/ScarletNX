@@ -1,0 +1,297 @@
+# Melhorias do pipeline — índice
+
+
+- M150 | aberta | p? | Script | veredito.py, etapas/jogo.sh (antes: gen_patch.py (antes: veredito.py)) | Um crash novo dentro da função que o patch muda deve ser classificado como regre | ~/snx-lab/logcls/melhorias/Script/M150.md
+- M165 | aberta | p4 | Script | lib/experimentos.sh (antes: lib/experimentos.sh, feature.py) | Cada rodada de feature deve comparar a morte do jogo de agora com a morte de ant | ~/snx-lab/logcls/melhorias/Script/M165.md
+- M187 | aberta | p4 | Script | plan.py | O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com | ~/snx-lab/logcls/melhorias/Script/M187.md
+- M189 | aberta | p4 | Script | veredito.py | O veredito deve comparar o pico do footprint com mais de uma run sem o patch, po | ~/snx-lab/logcls/melhorias/Script/M189.md
+- M246 | aberta | p4 | Script | etapas/auto.sh (antes: plan.py) | A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso  | ~/snx-lab/logcls/melhorias/Script/M246.md
+- M398 | aberta | p4 | iOS | src/nx/gpu/vk/cmd.c:878, src/nx/gpu/vk/pipeline.c:223 | descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout  | ~/snx-lab/logcls/melhorias/iOS/M398.md
+- M399 | aberta | p1 | iOS | src/nx/gpu/nvn/nvn_replay.c:256 | timestamps de report pelo tempo de GPU de cada segmento, para o jogo de resoluca | ~/snx-lab/logcls/melhorias/iOS/M399.md
+- M403 | aberta | p1 | MacOS | src/nx/gpu/shader/emit_float.c:385 e mais 17 chamadas | menos decoracoes NoContraction no MoltenVK (o SPIRV-Cross faz de cada uma um hel | ~/snx-lab/logcls/melhorias/MacOS/M403.md
+- M404 | aberta | p1 | iOS | dist/apple/, src/gui/apple.m | iOS sem JIT: um app com um framework por jogo aberto com dlopen (RFC #854) | ~/snx-lab/logcls/melhorias/iOS/M404.md
+- M411 | aberta | p1 | MacOS | src/nx/hle/kernel/sync.c, src/nx/hle/services/audio.c, audren.c | estabilidade de sincronizacao e audio do nxnative: wakeup perdido (store de rele | ~/snx-lab/logcls/melhorias/MacOS/M411.md
+- M415 | aberta | p1 | SW2 | src/nx/runtime/driver/extract.c (--update) | Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao ( | ~/snx-lab/logcls/melhorias/SW2/M415.md
+- M418 | aberta | p1 | SW2 | src/nx/hle/services/native_video.c:526, :300-306 (antes: native_video.c:522, :300-306) | Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e | ~/snx-lab/logcls/melhorias/SW2/M418.md
+- M420 | aberta | p1 | SW2 | src/nx/gpu/video/, src/nx/hle/services/nvdrv.c | Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative | ~/snx-lab/logcls/melhorias/SW2/M420.md
+- M426 | aberta | p1 | SW2 | etapas/teoria.sh, testar-teorias.sh, snx-etapas.sh (antes: etapas/teoria.sh) | Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser te | ~/snx-lab/logcls/melhorias/SW2/M426.md
+- M488 | aberta | p4 | Script | validate_step.py (antes: veredito.py) | O relatório deve gravar o texto completo da objeção do revisor 4v, porque a linh | ~/snx-lab/logcls/melhorias/Script/M488.md
+- M496 | aberta | p4 | Script | etapas/auto.sh (antes: plan.py) | Gravar no relatório quais issues parecidas da etapa 3i o plano usou, para diagno | ~/snx-lab/logcls/melhorias/Script/M496.md
+- M500 | aberta | p4 | Script | etapas/auto.sh (antes: snx-etapas.sh) | O relatório deve gravar o tempo de cada chamada do replanejamento 4b, como faz p | ~/snx-lab/logcls/melhorias/Script/M500.md
+- M501 | aberta | p4 | Script | lib/historico.sh (antes: memoria.py) | O histórico deve mostrar quantas tentativas distintas houve por commit da base,  | ~/snx-lab/logcls/melhorias/Script/M501.md
+- M512 | aberta | p4 | Script | etapas/auto.sh (antes: investigate.py) | Quando a investigação retorna 'faltam:' vazio, tratar como 'nada' e não pedir co | ~/snx-lab/logcls/melhorias/Script/M512.md
+- M516 | aberta | p4 | Script | etapas/auto.sh (antes: pr_relatorio.py) | O relatório deve mostrar a hipótese do plano 4c, não só os lugares, para saber s | ~/snx-lab/logcls/melhorias/Script/M516.md
+- M517 | aberta | p4 | Script | etapas/auto.sh (antes: pr_relatorio.py) | Cada linha de gerador deve citar o modelo completo (provedor + nome), porque 'qw | ~/snx-lab/logcls/melhorias/Script/M517.md
+- M533 | aberta | p4 | Script | lib/historico.sh (antes: pr_relatorio.py) | O relatório deve gravar o tempo total da rodada (início e fim) para diagnóstico  | ~/snx-lab/logcls/melhorias/Script/M533.md
+- M534 | aberta | p4 | Script | lib/historico.sh (antes: memoria.py) | O histórico deve distinguir tentativas completadas (com veredito do jogo) de ten | ~/snx-lab/logcls/melhorias/Script/M534.md
+- M535 | aberta | p4 | Script | etapas/auto.sh (antes: pcs_facts.py) | As capacidades Vulkan usadas nos fatos devem ser listadas explicitamente no rela | ~/snx-lab/logcls/melhorias/Script/M535.md
+- M539 | aberta | p4 | Script | lib/historico.sh (antes: crash_history.py) | O histórico deve mostrar quantas tentativas ocorreram nas últimas 24 horas, sepa | ~/snx-lab/logcls/melhorias/Script/M539.md
+- M545 | aberta | p7 | Script | ~/.config/opencode/opencode.json | instalar o plugin opencode-dynamic-context-pruning no opencode | ~/snx-lab/logcls/melhorias/Script/M545.md
+- M549 | aberta | p7 | Script | ~/.config/opencode/opencode.json | instalar o plugin opencode-lmstudio no opencode | ~/snx-lab/logcls/melhorias/Script/M549.md
+- M550 | aberta | p7 | Script | ~/.config/opencode/opencode.json | usar o benchmark evanwtf/local-llm para escolher o modelo local do Mac de 36 GB | ~/snx-lab/logcls/melhorias/Script/M550.md
+- M551 | aberta | p7 | Script | ~/.config/opencode/AGENTS.md | usar o opencode-evals para testar mudancas no AGENTS.md e nas skills | ~/snx-lab/logcls/melhorias/Script/M551.md
+- M554 | aberta | p7 | Script | ~/.local/share/opencode/opencode.db | usar o agentlens para ler as sessoes do opencode | ~/snx-lab/logcls/melhorias/Script/M554.md
+- M560 | aberta | p4 | iOS | nenhum do pipeline (ScarletNX: src/common/cpu/recompiler/llvm/code_loader.c ios_arena, src/nx/runtime/guest_jit.c) | investigar a pausa de ~80 s do processo inteiro no iPhone com o JIT (StikDebug)  | ~/snx-lab/logcls/melhorias/iOS/M560.md
+- M561 | aberta | p5 | iOS | nenhum do pipeline (ScarletNX: src/nx/gpu/vk/, staging e VMA) | investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, qu | ~/snx-lab/logcls/melhorias/iOS/M561.md
+- M566 | aberta | p4 | Script | lib/experimentos.sh (antes: feature.py) | Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma  | ~/snx-lab/logcls/melhorias/Script/M566.md
+- M570 | aberta | p4 | MacOS | src/nx/gpu/vk/render.c (xfb_control_stores, no ScarletNX) | mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de con | ~/snx-lab/logcls/melhorias/MacOS/M570.md
+- M572 | aberta | p1 | iOS | ~/snx-lab/wt-pr-ioslogs (fork gui-apple-launcher-logs) | o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando | ~/snx-lab/logcls/melhorias/iOS/M572.md
+- M581 | aberta | p4 | Script | etapas/auto.sh (antes: melhorias.py) | O relatório deve gravar quantos passos da feature foram completados quando a rod | ~/snx-lab/logcls/melhorias/Script/M581.md
+- M584 | aberta | p4 | Script | etapas/auto.sh (antes: feature.py) | O relatório deve listar quais passos específicos da feature faltam completar, em | ~/snx-lab/logcls/melhorias/Script/M584.md
+- M589 | aberta | p4 | Script | etapas/auto.sh (antes: decidir.py) | A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dize | ~/snx-lab/logcls/melhorias/Script/M589.md
+- M597 | aberta | p4 | Script | lib/experimentos.sh (antes: feature.py) | A linha do passo 1 diz 0 linhas de diff e depois diz 29 linhas no diff, o que é  | ~/snx-lab/logcls/melhorias/Script/M597.md
+- M599 | aberta | p4 | Script | etapas/auto.sh, lib/experimentos.sh (antes: feature.py) | A linha do passo que falha no build deve citar o erro específico (patch não apli | ~/snx-lab/logcls/melhorias/Script/M599.md
+- M623 | aberta | p4 | Script | etapas/patch-teste.sh (antes: veredito.py) | Quando um teste novo falha com o patch, gravar isso como regressão do patch e nã | ~/snx-lab/logcls/melhorias/Script/M623.md
+- M629 | aberta | p4 | Script | README.md | a documentacao ficou desatualizada: line 27 says that the two critics read the p | ~/snx-lab/logcls/melhorias/Script/M629.md
+- M646 | aberta | p1 | iOS | etapas/auto.sh (antes: testar-iphone.sh) | O PAROU da etapa 1 deve dizer qual arquivo de log foi esperado e sua última modi | ~/snx-lab/logcls/melhorias/iOS/M646.md
+- M649 | aberta | p3 | iOS | dist/apple/Frontend.swift (snx_apple_pick, o delegate Picker) | testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollSto | ~/snx-lab/logcls/melhorias/iOS/M649.md
+- M650 | aberta | p4 | Script | README.md | a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps g | ~/snx-lab/logcls/melhorias/Script/M650.md
+- M663 | aberta | p4 | Script | plan.py, investigate.py | plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de o | ~/snx-lab/logcls/melhorias/Script/M663.md
+- M664 | aberta | p4 | Script | critic.py, memoria_mac.py, etapas/analista-plano.sh | critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc. | ~/snx-lab/logcls/melhorias/Script/M664.md
+- M669 | aberta | p4 | Script | etapas/teoria.sh, etapas/pr.sh, testa-pipeline.sh (antes: etapas/teoria.sh, etapas/pr.sh) | abi_de, teo_guarda_base_mac e pr_pula viram uma funcao cada | ~/snx-lab/logcls/melhorias/Script/M669.md
+- M671 | aberta | p4 | Script | base_main.sh, testar-macos.sh, testar-simulador.sh | roda_jogo e disco_ok ficam em base_main.sh, para o macOS e o simulador | ~/snx-lab/logcls/melhorias/Script/M671.md
+- M674 | aberta | p4 | Script | investigate.py, critic.py, testa-pipeline.sh (antes: investigate.py, critic.py) | investigate.py e critic.py usam oc.em_cascata | ~/snx-lab/logcls/melhorias/Script/M674.md
+- M675 | aberta | p4 | Script | oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py) | write_test.py e gen_patch.py usam oc.em_cascata | ~/snx-lab/logcls/melhorias/Script/M675.md
+- M689 | aberta | p4 | Script | lib/menu.sh, etapas/auto.sh | o laco do pergunta_jogo que nunca repete, e paradas vira local | ~/snx-lab/logcls/melhorias/Script/M689.md
+- M690 | aberta | p4 | Script | plan.py, critic.py, gen_patch.py | codigo morto no plan.py, critic.py e gen_patch.py | ~/snx-lab/logcls/melhorias/Script/M690.md
+- M691 | aberta | p4 | Script | review_patch.py, write_test.py, validate_step.py | imports sem uso no review_patch.py, write_test.py e validate_step.py | ~/snx-lab/logcls/melhorias/Script/M691.md
+- M873 | aberta | p6 | Script | validate_step.py | O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos  | ~/snx-lab/logcls/melhorias/Script/M873.md
+- M874 | aberta | p6 | Script | gen_patch.py | O gerador deve receber a definição das funções que os lugares do plano chamam, p | ~/snx-lab/logcls/melhorias/Script/M874.md
+- M875 | aberta | p6 | Script | review_patch.py | O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor d | ~/snx-lab/logcls/melhorias/Script/M875.md
+- M877 | aberta | p6 | Script | etapas/auto.sh | A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, c | ~/snx-lab/logcls/melhorias/Script/M877.md
+- M887 | aberta | p4 | iOS | src/nx/runtime/platform/stats.c:86-91 (m.gpu vem de gpu->busy_ns quando gpu->timed), src/nx/gpu/vk/renderer.c:566, src/nx/gpu/vk/gpuprof.c:136 e 278 (vk_gpuprof_busy_ns, a soma dos timestamps) | no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU n | ~/snx-lab/logcls/melhorias/iOS/M887.md
+- M896 | aberta | p6 | Script | gen_patch.py | Quando o plano é de diagnóstico, o prompt do gerador deve dizer que o patch só p | ~/snx-lab/logcls/melhorias/Script/M896.md
+- M897 | aberta | p6 | Script | review_patch.py | O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóst | ~/snx-lab/logcls/melhorias/Script/M897.md
+- M899 | aberta | p6 | Script | write_probe.py | O prompt do 6b deve dar a função de tempo do runtime ou aceitar LOG_LIMIT como l | ~/snx-lab/logcls/melhorias/Script/M899.md
+- M900 | aberta | p3 | SW2 | plan.py | Tirar dos arquivos enviados ao planejador os fontes de outra plataforma, porque  | ~/snx-lab/logcls/melhorias/SW2/M900.md
+- M903 | aberta | p6 | Script | feature.py | O modelo seguinte do mesmo passo da feature deve receber o erro do compilador do | ~/snx-lab/logcls/melhorias/Script/M903.md
+- M904 | aberta | p6 | Script | feature.py | O prompt do passo que troca o mapeamento por leituras deve trazer as declarações | ~/snx-lab/logcls/melhorias/Script/M904.md
+- M905 | aberta | p6 | Script | feature.py | O novo pedido com o erro do compilador deve mandar só o erro, a função que falho | ~/snx-lab/logcls/melhorias/Script/M905.md
+- M906 | aberta | p6 | Script | feature.py | A linha PROXIMA deve listar a causa da falha de cada modelo do passo, e não só a | ~/snx-lab/logcls/melhorias/Script/M906.md
+- M907 | aberta | p6 | Script | etapas/auto.sh | Numa rodada de feature, gerar e compilar o passo antes de rodar o jogo, e rodar  | ~/snx-lab/logcls/melhorias/Script/M907.md
+- M908 | aberta | p6 | Script | etapas/jogo.sh | A duração do jogo deve sair das marcas de tempo do próprio game.log e ser confer | ~/snx-lab/logcls/melhorias/Script/M908.md
+- M913 | aberta | p6 | Script | testar-iphone.sh | Quando o devicectl não responde, o pré-voo deve gravar o estado do aparelho, par | ~/snx-lab/logcls/melhorias/Script/M913.md
+- M915 | aberta | p6 | Script | gen_patch.py | Detectar um diff cortado no meio (resposta que parou no limite de saída) logo de | ~/snx-lab/logcls/melhorias/Script/M915.md
+- M916 | aberta | p6 | Script | review_patch.py | O revisor do patch revisto (7c) deve receber as objeções da primeira revisão e j | ~/snx-lab/logcls/melhorias/Script/M916.md
+- M934 | aberta | p3 | iOS | ios_sem_jit.sh | Registrar detalhadamente o estado do dispositivo (versão iOS, status da conexão, | ~/snx-lab/logcls/melhorias/iOS/M934.md
+- M938 | aberta | p3 | iOS | base_main.sh | Adicionar verificação da instalação correta do app da base antes de iniciar a ro | ~/snx-lab/logcls/melhorias/iOS/M938.md
+- M940 | aberta | p3 | iOS | lib/jogar.sh (a copia do autorun.txt, linhas 1037-1052) | Após cada tentativa de copiar autorun.txt para o iPhone, validar sua presença no | ~/snx-lab/logcls/melhorias/iOS/M940.md
+- M951 | aberta | p3 | iOS | decidir.py | Registrar, a cada falha de transferência de autorun.txt, o estado atual do iPhon | ~/snx-lab/logcls/melhorias/iOS/M951.md
+- M952 | aberta | p3 | iOS | testar-iphone.sh | Se a cópia de autorun.txt falhar, tentar reiniciar o iPhone (por devicectl reboo | ~/snx-lab/logcls/melhorias/iOS/M952.md
+- M953 | aberta | p6 | Script | parar.py | Registrar no relatório o número de tentativas de transferência de autorun.txt e  | ~/snx-lab/logcls/melhorias/Script/M953.md
+- M954 | aberta | p6 | Script | parar.py | Usar um código de erro específico (ex.: AUTORUN_TRANSFER_FAILED) na mensagem PAR | ~/snx-lab/logcls/melhorias/Script/M954.md
+- M957 | aberta | p6 | Script | plan.py | Abort a rodada imediatamente quando o planejador, após revisão, devolve zero lug | ~/snx-lab/logcls/melhorias/Script/M957.md
+- M958 | aberta | p6 | Script | decidir.py | Limitar o número total de chamadas de geradores (incluindo todas as variantes de | ~/snx-lab/logcls/melhorias/Script/M958.md
+- M962 | aberta | p6 | Script | gen_patch.py | Adicionar verificação de que o patch gerado cobre todos os lugares e alterações  | ~/snx-lab/logcls/melhorias/Script/M962.md
+- M963 | aberta | p6 | Script | investigate.py | Quando o plano revisado passa a checagem sem nenhum problema, pular a etapa de i | ~/snx-lab/logcls/melhorias/Script/M963.md
+- M971 | aberta | p6 | Script | decidir.py | Adicionar registro explícito quando o analista é pulado porque o objetivo é um a | ~/snx-lab/logcls/melhorias/Script/M971.md
+- M972 | aberta | p6 | Script | plan.py | Quando o objetivo da rodada é apenas remover um aviso, evitar invocar o planejad | ~/snx-lab/logcls/melhorias/Script/M972.md
+- M973 | aberta | p6 | Script | plan.py | Se a checagem do plano retorna “0 problemas” mas o gerador não produz nenhum dif | ~/snx-lab/logcls/melhorias/Script/M973.md
+- M974 | aberta | p6 | Script | decidir.py | Quando o primeiro gerador responde sem diff, interromper imediatamente todas as  | ~/snx-lab/logcls/melhorias/Script/M974.md
+- M975 | aberta | p6 | Script | decidir.py | Se o resumo da rodada for "no failure logged" e o objetivo for apenas um aviso,  | ~/snx-lab/logcls/melhorias/Script/M975.md
+- M976 | aberta | p6 | Script | classify.py | Criar uma regra de classificação para avisos de "memory: the task's address spac | ~/snx-lab/logcls/melhorias/Script/M976.md
+- M979 | aberta | p6 | Script | plan.py | Incluir também os arquivos de cabeçalho (e demais dependências) relacionados aos | ~/snx-lab/logcls/melhorias/Script/M979.md
+- M980 | aberta | p6 | Script | plan.py | Validar, no plan.py, que o lugar retornado pelo planejador realmente contém a st | ~/snx-lab/logcls/melhorias/Script/M980.md
+- M981 | aberta | p6 | Script | plan.py | Filtrar os arquivos enviados ao planejador, mantendo apenas aqueles que realment | ~/snx-lab/logcls/melhorias/Script/M981.md
+- M982 | aberta | p6 | Script | plan.py | Validar que os lugares retornados pelo planejador realmente apontam para o códig | ~/snx-lab/logcls/melhorias/Script/M982.md
+- M983 | aberta | p6 | Script | decidir.py | Se o objetivo da rodada é apenas remover um aviso, o pipeline deve detectar que  | ~/snx-lab/logcls/melhorias/Script/M983.md
+- M984 | aberta | p6 | Script | plan.py | Antes de montar a lista de arquivos enviados ao planejador, buscar no log a linh | ~/snx-lab/logcls/melhorias/Script/M984.md
+- M985 | aberta | p6 | Script | decidir.py | Quando o plano retornado contém 0 lugares, registrar no relatório que não há pon | ~/snx-lab/logcls/melhorias/Script/M985.md
+- M986 | aberta | p6 | Script | bench_plan.py | Reduzir o tamanho do prompt enviado ao planejador cortando o código‑fonte ao red | ~/snx-lab/logcls/melhorias/Script/M986.md
+- M987 | aberta | p6 | Script | classify.py | Mesmo quando o analista é pulado porque o objetivo é um aviso, a classificação d | ~/snx-lab/logcls/melhorias/Script/M987.md
+- M988 | aberta | p6 | Script | veredito.py | Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece | ~/snx-lab/logcls/melhorias/Script/M988.md
+- M990 | aberta | p6 | Script | validate_step.py | Incluir na validação do plano (validate_step.py) um teste que garante que cada l | ~/snx-lab/logcls/melhorias/Script/M990.md
+- M991 | aberta | p6 | Script | plan.py | Adicionar validação no plan.py para garantir que ao menos um lugar retornado est | ~/snx-lab/logcls/melhorias/Script/M991.md
+- M992 | aberta | p6 | Script | decidir.py | Quando um gerador devolve resposta sem diff, re‑promptar o mesmo modelo uma únic | ~/snx-lab/logcls/melhorias/Script/M992.md
+- M993 | aberta | p6 | Script | plan.py | Limitar o tamanho do prompt enviado ao planejador ao extrair apenas o trecho de  | ~/snx-lab/logcls/melhorias/Script/M993.md
+- M994 | aberta | p6 | Script | plan.py | Incluir o texto completo do aviso como contexto no prompt enviado ao planejador, | ~/snx-lab/logcls/melhorias/Script/M994.md
+- M995 | aberta | p6 | Script | decidir.py | Se o plano passa na checagem com "0 problemas" mas não remove o aviso, registrar | ~/snx-lab/logcls/melhorias/Script/M995.md
+- M996 | aberta | p6 | Script | decidir.py | Anotar explicitamente no relatório que o analista foi pulado porque o objetivo e | ~/snx-lab/logcls/melhorias/Script/M996.md
+- M997 | aberta | p6 | Script | decidir.py | Quando um gerador responde sem diff, marcar a tentativa como "resposta vazia" e  | ~/snx-lab/logcls/melhorias/Script/M997.md
+- M998 | aberta | p6 | Script | decidir.py | Impor um limite de tentativas para o mesmo aviso (por exemplo 50) e abortar a ro | ~/snx-lab/logcls/melhorias/Script/M998.md
+- M999 | aberta | p6 | Script | validate_step.py | Relaxar a validação de evidências no passo de checagem para aceitar strings que  | ~/snx-lab/logcls/melhorias/Script/M999.md
+- M1000 | aberta | p6 | Script | decidir_sem_jogo.py | Quando o objetivo da rodada é apenas um aviso e não há falha de jogo, pular a fa | ~/snx-lab/logcls/melhorias/Script/M1000.md
+- M1001 | aberta | p3 | ScarletNX | src/nx/gpu/vk/renderer.c (present), src/nx/runtime/settings.txt (resolution_scale) | testar FSR 1 e MetalFX spatial no present do iPhone, para ver se um deles da gan | ~/snx-lab/logcls/melhorias/ScarletNX/M1001.md
+- M1004 | aberta | p5 | MacOS | src/nx/gpu/vk/pipeline.c, src/nx/gpu/vk/render.c, src/nx/gpu/shader/spirv_translate.c (do ScarletNX) | game-A no MoltenVK: os draws com fragment shader de mais de 16 slots de textura nao | ~/snx-lab/logcls/melhorias/MacOS/M1004.md
+- M1004 | aberta | p3 | ScarletNX | src/nx/gpu/vk/renderer.c (present) | testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pr | ~/snx-lab/logcls/melhorias/ScarletNX/M1004.md
+- M1005 | aberta | p3 | ScarletNX | src/nx/gpu/vk/ (o caminho DLSS do PR #2115), interop Vulkan para Metal (VK_EXT_metal_objects) | testar MetalFX temporal no Switch 2 em iOS e macOS, no lugar do FSR 2.2.1 do PR  | ~/snx-lab/logcls/melhorias/ScarletNX/M1005.md
+- M1006 | aberta | p3 | ScarletNX | src/nx/gpu/vk/ (o caminho DLSS do PR #2115), cmake/dependencies.cmake | testar Arm ASR no Switch 2 em mobile, no lugar do FSR 2.2.1 do PR #2115 | ~/snx-lab/logcls/melhorias/ScarletNX/M1006.md
+- M1007 | aberta | p4 | MacOS | (do ScarletNX, a achar) | game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 jane | ~/snx-lab/logcls/melhorias/MacOS/M1007.md
+- M1007 | aberta | p3 | ScarletNX | src/nx/gpu/vk/ (o caminho DLSS do PR #2115), src/nx/runtime/present.c (ritmo dos frames) | testar FSR 3.1 upscaler e FSR 3 frame gen no Switch 2 no desktop, com os motion  | ~/snx-lab/logcls/melhorias/ScarletNX/M1007.md
+- M1013 | aberta | p3 | iOS | dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS) | provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.pl | ~/snx-lab/logcls/melhorias/iOS/M1013.md
+- M1014 | aberta | p3 | iOS | o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/ | o crash em MVKDescriptorPool::initDescriptorSet vem 0,1 s depois do aviso "No ne | ~/snx-lab/logcls/melhorias/iOS/M1014.md
+- M1015 | aberta | p3 | iOS | o detector de travamento do runtime (src/nx/runtime/) | o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que | ~/snx-lab/logcls/melhorias/iOS/M1015.md
+- M1018 | aberta | p3 | iOS | src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS), src/nx/gpu/vk/capture_metal.m, dist/apple/Info-iOS.plist, docs/hosts/apple.md (What is missing) | testar depois: ligar a camada de captura Metal no iPhone desde o inicio do app,  | ~/snx-lab/logcls/melhorias/iOS/M1018.md
+- M1019 | aberta | p1 | iOS | lib/jogar.sh, etapas/jogo.sh, ios_sem_jit.sh | um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes (p | ~/snx-lab/logcls/melhorias/iOS/M1019.md
+- M1020 | aberta | p1 | iOS | etapas/medir.sh | um so jeito de abrir o jogo no iPhone (autorun) e uma so funcao aplica_probes (p | ~/snx-lab/logcls/melhorias/iOS/M1020.md
+- M1064 | aberta | p6 | Script | etapas/jogo.sh | Abort a long‑running game execution early if, after a configurable timeout, the  | ~/snx-lab/logcls/melhorias/Script/M1064.md
+- M1065 | aberta | p6 | Script | decidir.py | Se o histórico já contém um registro recente da mesma base com "no failure logge | ~/snx-lab/logcls/melhorias/Script/M1065.md
+- M1066 | aberta | p6 | Script | base_main.sh | Reduzir a espera pré‑jogo (VPN, JIT, menu) quando já se sabe que a execução ante | ~/snx-lab/logcls/melhorias/Script/M1066.md
+- M1077 | aberta | p6 | Script | etapas/medir.sh | Implementar parada precoce da medição de FPS quando, após duas execuções, a métr | ~/snx-lab/logcls/melhorias/Script/M1077.md
+- M1080 | aberta | p6 | Script | bench_plan.py | Limitar o tempo total da medição de FPS a um valor máximo configurável (ex.: 600 | ~/snx-lab/logcls/melhorias/Script/M1080.md
+- M1084 | aberta | p6 | Script | bench_gen.py | Durante a medição de FPS, registrar estatísticas completas (mínimo, máximo, médi | ~/snx-lab/logcls/melhorias/Script/M1084.md
+- M1085 | aberta | p6 | Script | check_compile.py | Quando o compilador aponta um tipo desconhecido como 'i64', o pipeline deve auto | ~/snx-lab/logcls/melhorias/Script/M1085.md
+- M1087 | aberta | p6 | Script | etapas/medir.sh | Abortar a medição de fps após a primeira execução se a métrica já satisfaz o obj | ~/snx-lab/logcls/melhorias/Script/M1087.md
+- M1088 | aberta | p6 | Script | etapas/medir.sh | Cachear os artefatos compilados da base com a probe entre rodadas de medição, de | ~/snx-lab/logcls/melhorias/Script/M1088.md
+- M1089 | aberta | p6 | Script | etapas/medir.sh | Emitir um aviso e permitir abortar a etapa de medição caso o tempo total ultrapa | ~/snx-lab/logcls/melhorias/Script/M1089.md
+- M1090 | aberta | p6 | Script | etapas/medir.sh | Reduzir o número padrão de execuções da medição de FPS de três para duas, evitan | ~/snx-lab/logcls/melhorias/Script/M1090.md
+- M1091 | aberta | p6 | Script | decidir.py | Se o analista classifica a rodada como NO_FAILURE, encerrar imediatamente a roda | ~/snx-lab/logcls/melhorias/Script/M1091.md
+- M1094 | aberta | p6 | Script | issues.py | Remover sugestões de issues duplicadas antes de enviá‑las ao planejador. | ~/snx-lab/logcls/melhorias/Script/M1094.md
+- M1095 | aberta | p6 | Script | decidir.py | Encerrar a rodada imediatamente quando o objetivo já está satisfeito pela mediçã | ~/snx-lab/logcls/melhorias/Script/M1095.md
+- M1096 | aberta | p6 | Script | etapas/medir.sh | Executar as três execuções de medição de FPS em paralelo para reduzir o tempo to | ~/snx-lab/logcls/melhorias/Script/M1096.md
+- M1098 | aberta | p6 | Script | base_main.sh | Separar o tempo gasto na medição do tempo total da rodada para que grandes duraç | ~/snx-lab/logcls/melhorias/Script/M1098.md
+- M1099 | aberta | p6 | Script | parar.py | Enriquecer a mensagem de parada (PAROU) com detalhes do passo da feature e do mo | ~/snx-lab/logcls/melhorias/Script/M1099.md
+- M1100 | aberta | p6 | Script | decidir.py | Reordenar o fluxo para classificar a falha imediatamente após a captura do log,  | ~/snx-lab/logcls/melhorias/Script/M1100.md
+- M1102 | aberta | p6 | Script | bench_gen.py | Separar o tempo gasto na construção da base com a probe do tempo real de medição | ~/snx-lab/logcls/melhorias/Script/M1102.md
+- M1103 | aberta | p4 | Script | aplica_melhoria.py | Ao falhar a compilação de um passo da feature, reverter automaticamente as alter | ~/snx-lab/logcls/melhorias/Script/M1103.md
+- M1104 | aberta | p6 | Script | check_compile.py | Antes de compilar o passo da feature, verificar se o erro de compilação se refer | ~/snx-lab/logcls/melhorias/Script/M1104.md
+- M1105 | aberta | p6 | Script | check_compile.py | Registrar detalhadamente quais arquivos foram compilados e o tempo gasto em cada | ~/snx-lab/logcls/melhorias/Script/M1105.md
+- M1106 | aberta | p6 | Script | issues.py | Filtrar a lista de issues parecidas mostrada ao usuário, exibindo apenas as rele | ~/snx-lab/logcls/melhorias/Script/M1106.md
+- M1107 | aberta | p6 | Script | crash_history.py | Separar o histórico de tentativas por plataforma (macOS, iPhone, etc.) para perm | ~/snx-lab/logcls/melhorias/Script/M1107.md
+- M1108 | aberta | p6 | Script | feature.py | Medir e registrar o tempo real gasto em cada passo da feature (ex.: desenho) ao  | ~/snx-lab/logcls/melhorias/Script/M1108.md
+- M1109 | aberta | p6 | Script | etapas/medir.sh | Pular a medição de FPS quando a classificação foi NO_FAILURE, já que não há falh | ~/snx-lab/logcls/melhorias/Script/M1109.md
+- M1110 | aberta | p6 | Script | memoria.py | Cachear os resultados de medição de FPS por commit da base; se a mesma base (mes | ~/snx-lab/logcls/melhorias/Script/M1110.md
+- M1111 | aberta | p6 | Script | gen_patch.py | Quando um passo da feature devolve 0 linhas de diff, pular a compilação e regist | ~/snx-lab/logcls/melhorias/Script/M1111.md
+- M1112 | aberta | p6 | Script | gen_patch.py | O relatório deve atualizar o número de passos feitos após cada passo tentado, em | ~/snx-lab/logcls/melhorias/Script/M1112.md
+- M1113 | aberta | p6 | Script | memoria.py | Antes de iniciar a medição de FPS, comparar as estatísticas da run base com o ob | ~/snx-lab/logcls/melhorias/Script/M1113.md
+- M1114 | aberta | p6 | Script | write_probe.py | Cachear o binário da probe compilado entre execuções quando a probe e a base não | ~/snx-lab/logcls/melhorias/Script/M1114.md
+- M1115 | aberta | p6 | Script | aplica_melhoria.py | Aplicar automaticamente as melhorias registradas em MELHORIAS.md ao final de cad | ~/snx-lab/logcls/melhorias/Script/M1115.md
+- M1125 | aberta | p7 | Script | MELHORIAS.md | a documentacao ficou desatualizada: M327 and M435 now only partly done. Stage ti | ~/snx-lab/logcls/melhorias/Script/M1125.md
+- M1139 | aberta | p5 | SW2 | probes/switch2/audio-session.patch | Portar a probe audio-session para a wt-switch2 (7c3186dd1), porque ela nao aplic | ~/snx-lab/logcls/melhorias/SW2/M1139.md
+- M1140 | aberta | p5 | SW2 | probes/switch2-ios/audio-session.patch | Portar a probe audio-session para a wt-switch2-ios (7c3186dd1), porque ela nao a | ~/snx-lab/logcls/melhorias/SW2/M1140.md
+- M1145 | aberta | p5 | SW2 | probes/switch2/vk-allocs.patch | Portar a probe vk-allocs para a wt-switch2 (7c3186dd1), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/SW2/M1145.md
+- M1146 | aberta | p5 | SW2 | probes/switch2/vm-faults.patch | Portar a probe vm-faults para a wt-switch2 (7c3186dd1), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/SW2/M1146.md
+- M1147 | aberta | p5 | SW2 | probes/switch2/caches.patch | Portar a probe caches para a wt-switch2 (7c3186dd1), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/SW2/M1147.md
+- M1148 | aberta | p5 | SW2 | probes/switch2/hle-results.patch | Portar a probe hle-results para a wt-switch2 (7c3186dd1), porque ela nao aplica  | ~/snx-lab/logcls/melhorias/SW2/M1148.md
+- M1149 | aberta | p5 | SW2 | probes/switch2/main-loop-lag.patch | Portar a probe main-loop-lag para a wt-switch2 (7c3186dd1), porque ela nao aplic | ~/snx-lab/logcls/melhorias/SW2/M1149.md
+- M1150 | aberta | p5 | SW2 | probes/switch2/nvdrv.patch | Portar a probe nvdrv para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e | ~/snx-lab/logcls/melhorias/SW2/M1150.md
+- M1151 | aberta | p5 | SW2 | probes/switch2/nvn.patch | Portar a probe nvn para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o | ~/snx-lab/logcls/melhorias/SW2/M1151.md
+- M1152 | aberta | p5 | SW2 | probes/switch2/regs-at-crash.patch | Portar a probe regs-at-crash para a wt-switch2 (7c3186dd1), porque ela nao aplic | ~/snx-lab/logcls/melhorias/SW2/M1152.md
+- M1153 | aberta | p5 | SW2 | probes/switch2/thermal.patch | Portar a probe thermal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais | ~/snx-lab/logcls/melhorias/SW2/M1153.md
+- M1154 | aberta | p5 | SW2 | probes/switch2/trim.patch | Portar a probe trim para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e  | ~/snx-lab/logcls/melhorias/SW2/M1154.md
+- M1155 | aberta | p6 | Script | validate_step.py | Adicionar validação do plano que verifica se todas as instruções LOG_LIMIT exigi | ~/snx-lab/logcls/melhorias/Script/M1155.md
+- M1156 | aberta | p6 | Script | plan.py | Registrar, ao montar o prompt para o planejador, o número de tokens de cada arqu | ~/snx-lab/logcls/melhorias/Script/M1156.md
+- M1157 | aberta | p7 | Script | MELHORIAS.md | a documentacao ficou desatualizada: the text about the ABI check of codigo_ios_a | ~/snx-lab/logcls/melhorias/Script/M1157.md
+- M1158 | aberta | p6 | Script | decidir.py | Abortar a rodada imediatamente se a medição não gerar valores, evitando etapas s | ~/snx-lab/logcls/melhorias/Script/M1158.md
+- M1159 | aberta | p6 | Script | review_patch.py | Quando o revisor de patches (7v) não devolve resposta, tratá‑lo como rejeição au | ~/snx-lab/logcls/melhorias/Script/M1159.md
+- M1160 | aberta | p6 | Script | decidir.py | Saltar a fase de geração de patches quando o plano retornado é meramente diagnós | ~/snx-lab/logcls/melhorias/Script/M1160.md
+- M1164 | aberta | p6 | Script | plan.py | Incluir no relatório a hipótese completa fornecida pelo planejador, para que sej | ~/snx-lab/logcls/melhorias/Script/M1164.md
+- M1176 | aberta | p5 | iOS | probes/ios/audio-session.patch | Portar a probe audio-session para a wt-iphone (7c3186dd1), porque ela nao aplica | ~/snx-lab/logcls/melhorias/iOS/M1176.md
+- M1181 | aberta | p5 | SW2 | probes/switch2/draw-skip-reasons.patch | Portar a probe draw-skip-reasons para a wt-switch2 (7c3186dd1), porque ela nao a | ~/snx-lab/logcls/melhorias/SW2/M1181.md
+- M1184 | aberta | p? | SW2 | etapas/auto.sh | uma etapa falhou por causa do lab, nao do jogo: PAROU: a base com a probe _frame | ~/snx-lab/logcls/melhorias/SW2/M1184.md
+- M1185 | aberta | p? | Script | etapas/medir.sh | Modificar a medição de FPS para contabilizar quedas de frames, integrando a cont | ~/snx-lab/logcls/melhorias/Script/M1185.md
+- M1186 | aberta | p? | Script | etapas/auto.sh, lib/historico.sh (antes: snx-etapas.sh) | Garantir que cada etapa do pipeline tenha um número único crescente no log, evit | ~/snx-lab/logcls/melhorias/Script/M1186.md
+- M1188 | aberta | p? | Script | base_main.sh | Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem  | ~/snx-lab/logcls/melhorias/Script/M1188.md
+- M1189 | aberta | p? | iOS | testar-iphone.sh | Adicionar verificação pré‑execução da existência do Runner de UI antes de inicia | ~/snx-lab/logcls/melhorias/iOS/M1189.md
+- M1190 | aberta | p? | iOS | parar.py | Separar no relatório o motivo de PAROU como falha de infraestrutura (lab) ao inv | ~/snx-lab/logcls/melhorias/iOS/M1190.md
+- M1191 | aberta | p? | iOS | testar-iphone.sh | Implementar fallback automático para o modo 2 (sem senha) quando o Runner de UI  | ~/snx-lab/logcls/melhorias/iOS/M1191.md
+- M1192 | aberta | p? | Script | memoria.py | Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerad | ~/snx-lab/logcls/melhorias/Script/M1192.md
+- M1193 | aberta | p? | Script | plan.py | Remover comentários dos arquivos fonte antes de enviá‑los ao planejador, reduzin | ~/snx-lab/logcls/melhorias/Script/M1193.md
+- M1195 | aberta | p? | Script | plan.py | Filtrar lugares propostos pelo planejador que já foram refutados em execuções an | ~/snx-lab/logcls/melhorias/Script/M1195.md
+- M1196 | aberta | p? | Script | validate_step.py | Validar que cada lugar retornado pelo planejador corresponde a um arquivo que fa | ~/snx-lab/logcls/melhorias/Script/M1196.md
+- M1197 | aberta | p? | Script | hang_scan.py | Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr  | ~/snx-lab/logcls/melhorias/Script/M1197.md
+- M1198 | aberta | p? | Script | investigate.py | Implementar timeout para a etapa de investigação; se o investigador não responde | ~/snx-lab/logcls/melhorias/Script/M1198.md
+- M1199 | aberta | p? | Script | plan.py | Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes | ~/snx-lab/logcls/melhorias/Script/M1199.md
+- M1200 | aberta | p? | Script | investigate.py | Implementar uma tentativa de re‑execução do investigador após timeout antes de a | ~/snx-lab/logcls/melhorias/Script/M1200.md
+- M1201 | aberta | p? | Script | investigate.py | Se o investigador não responder, reutilizar os fatos medidos anteriormente (fato | ~/snx-lab/logcls/melhorias/Script/M1201.md
+- M1202 | aberta | p? | Script | write_probe.py | Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído n | ~/snx-lab/logcls/melhorias/Script/M1202.md
+- M1203 | aberta | p? | Script | investigate.py | Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela nã | ~/snx-lab/logcls/melhorias/Script/M1203.md
+- M1204 | aberta | p? | Script | plan.py | Quando o planejador devolve um plano com “0 problemas na checagem” para uma falh | ~/snx-lab/logcls/melhorias/Script/M1204.md
+- M1205 | aberta | p? | Script | decidir.py | Registrar o timestamp exato de início e término de cada passo que termina em ‘PA | ~/snx-lab/logcls/melhorias/Script/M1205.md
+- M1208 | aberta | p? | Script | classify.py | Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando plan | ~/snx-lab/logcls/melhorias/Script/M1208.md
+- M1209 | aberta | p? | Script | parar.py | Melhorar a mensagem de parada (PAROU) para incluir o nome da etapa e a causa exa | ~/snx-lab/logcls/melhorias/Script/M1209.md
+- M1210 | aberta | p? | Script | commit_patch.py | Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplic | ~/snx-lab/logcls/melhorias/Script/M1210.md
+- M1211 | aberta | p? | Script | decidir.py | Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a r | ~/snx-lab/logcls/melhorias/Script/M1211.md
+- M1212 | aberta | p? | Script | decidir.py | Não iniciar a investigação quando o plano revisto ainda tem problemas na checage | ~/snx-lab/logcls/melhorias/Script/M1212.md
+- M1213 | aberta | p? | Script | validate_step.py | Rejeitar planos que usam lugares já refutados pelo jogo sem apresentar novos fat | ~/snx-lab/logcls/melhorias/Script/M1213.md
+- M1214 | aberta | p? | Script | commit_patch.py | Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por d | ~/snx-lab/logcls/melhorias/Script/M1214.md
+- M1215 | aberta | p5 | Script | lib/jogar.sh, etapas/auto.sh, testa-pipeline.sh | O vigia do modo "Ate o erro" para o jogo no primeiro fps abaixo do piso (fase 5  | ~/snx-lab/logcls/melhorias/Script/M1215.md
+- M1216 | aberta | p? | Script | etapas/jogo.sh | Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar  | ~/snx-lab/logcls/melhorias/Script/M1216.md
+- M1218 | aberta | p? | Script | decidir.py | Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar aut | ~/snx-lab/logcls/melhorias/Script/M1218.md
+- M1219 | aberta | p? | iOS | base_main.sh | Antes de iniciar a etapa que lança o jogo no iPhone, verificar se já existe um p | ~/snx-lab/logcls/melhorias/iOS/M1219.md
+- M1220 | aberta | p5 | SW2 | probes/switch2-ios/jit-arena.patch | Portar a probe jit-arena para a wt-switch2-ios (fbd0cc457), porque ela nao aplic | ~/snx-lab/logcls/melhorias/SW2/M1220.md
+- M1223 | aberta | p5 | SW2 | probes/switch2/cores.patch | Portar a probe cores para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e | ~/snx-lab/logcls/melhorias/SW2/M1223.md
+- M1224 | aberta | p5 | SW2 | probes/switch2/host-threads.patch | Portar a probe host-threads para a wt-switch2 (fbd0cc457), porque ela nao aplica | ~/snx-lab/logcls/melhorias/SW2/M1224.md
+- M1225 | aberta | p5 | SW2 | probes/switch2/ipc.patch | Portar a probe ipc para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o | ~/snx-lab/logcls/melhorias/SW2/M1225.md
+- M1226 | aberta | p5 | SW2 | probes/switch2/present.patch | Portar a probe present para a wt-switch2 (fbd0cc457), porque ela nao aplica mais | ~/snx-lab/logcls/melhorias/SW2/M1226.md
+- M1227 | aberta | p5 | SW2 | probes/switch2/sync-short.patch | Portar a probe sync-short para a wt-switch2 (fbd0cc457), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/SW2/M1227.md
+- M1228 | aberta | pmedia | iOS | dist/apple/Info-iOS.plist (UISupportedInterfaceOrientations: so LandscapeLeft e LandscapeRight), src/gui/apple.m, src/nx/runtime/platform/backend/sdl3.c, ios_sem_jit.sh (o bundle do app sem JIT) | no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Inf | ~/snx-lab/logcls/melhorias/iOS/M1228.md
+- M1229 | aberta | p? | Script | investigate.py | Registrar a duração da etapa de investigação (tempo de início e fim) no relatóri | ~/snx-lab/logcls/melhorias/Script/M1229.md
+- M1231 | aberta | p? | SW2 | etapas/auto.sh | O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por  | ~/snx-lab/logcls/melhorias/SW2/M1231.md
+- M1232 | aberta | p? | Script | etapas/auto.sh | O marcador do objetivo de imagem deve gravar o commit da base em que a imagem pa | ~/snx-lab/logcls/melhorias/Script/M1232.md
+- M1233 | aberta | p? | Script | decidir.py | A linha PROXIMA que troca de objetivo deve citar o fps medido na base e a meta l | ~/snx-lab/logcls/melhorias/Script/M1233.md
+- M1234 | aberta | p? | Script | referencia.py | A conclusão do objetivo de imagem deve dizer quantas capturas foram comparadas e | ~/snx-lab/logcls/melhorias/Script/M1234.md
+- M1235 | aberta | palta | iOS | lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado) | a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da | ~/snx-lab/logcls/melhorias/iOS/M1235.md
+- M1237 | aberta | palta | Script | lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489) | a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o b | ~/snx-lab/logcls/melhorias/Script/M1237.md
+- M1238 | aberta | palta | Desempenho | o runtime (o ritmo do present em src/nx/runtime/present.c e src/nx/gpu/vk/renderer.c), e o objetivo fps do pipeline | o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0 | ~/snx-lab/logcls/melhorias/Desempenho/M1238.md
+- M1239 | aberta | pmedia | Script | lib/jogar.sh:421-457 (objetivo: falha, aviso, imagem, fps, fim), README.md:48 | a passada exploratoria nao tem objetivo de estabilidade: depois do fps vem o fim | ~/snx-lab/logcls/melhorias/Script/M1239.md
+- M1243 | aberta | p3 | Script | <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro) | o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse | ~/snx-lab/logcls/melhorias/Script/M1243.md
+- M1247 | aberta | p5 | Script | novo tas.py, lib/jogar.sh (onde o modo Eu jogo passa --input_record), o formato .snxtas do runtime (linhas present:botoes:lx,ly,rx,ry) | tas.py corta o tempo parado no comeco de uma gravacao do modo Eu jogo, guarda o  | ~/snx-lab/logcls/melhorias/Script/M1247.md
+- M1248 | aberta | p6 | Script | novo lint_melhorias.py, chamado no comeco da passada (melhorias-paralelo.sh). Ver triagem e split_entry, que ja existem | lint_melhorias.py manda para o decidir uma entrada sem arquivo, lugar ou resulta | ~/snx-lab/logcls/melhorias/Script/M1248.md
+- M1250 | aberta | p3 | MacOS | <workspace>/tools/perf_gate.py, ~/snx-lab/perf-gate/game-B-rota1.snxtas (a rota que o Fernando jogou sem save: menus, nome, ate o fim da conversa com o Tangrowth) | rodar o perf gate completo do Switch 2 no Mac (13 runs, 100.000 quadros) na rota | ~/snx-lab/logcls/melhorias/MacOS/M1250.md
+- M1254 | aberta | p1 | Script | testa-pipeline.sh, testes/checa/ (novo) | dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. A funcao veredito te | ~/snx-lab/logcls/melhorias/Script/M1254.md
+- M1255 | aberta | p2 | Script | aplica_melhoria.py | dividir aplica_melhoria.py em arquivos de ate 300 linhas | ~/snx-lab/logcls/melhorias/Script/M1255.md
+- M1256 | aberta | p2 | Script | lib/jogar.sh, lib/historico.sh, lib/experimentos.sh | dividir lib/jogar.sh, lib/historico.sh, lib/experimentos.sh em arquivos de ate 3 | ~/snx-lab/logcls/melhorias/Script/M1256.md
+- M1257 | aberta | p2 | Script | oc.py, plan.py, referencia.py | dividir oc.py, plan.py, referencia.py em arquivos de ate 300 linhas | ~/snx-lab/logcls/melhorias/Script/M1257.md
+- M1258 | aberta | p2 | Script | gen_patch.py, feature.py, melhorias.py | dividir gen_patch.py, feature.py, melhorias.py em arquivos de ate 300 linhas | ~/snx-lab/logcls/melhorias/Script/M1258.md
+- M1259 | aberta | p2 | Script | teorias.py, etapas/teoria.sh, validate_step.py | dividir teorias.py, etapas/teoria.sh, validate_step.py em arquivos de ate 300 li | ~/snx-lab/logcls/melhorias/Script/M1259.md
+- M1260 | aberta | p2 | Script | snx-etapas.sh, veredito.py, classify.py | dividir snx-etapas.sh, veredito.py, classify.py em arquivos de ate 300 linhas | ~/snx-lab/logcls/melhorias/Script/M1260.md
+- M1261 | aberta | p2 | Script | issues.py, etapas/patch-teste.sh, investigate.py | dividir issues.py, etapas/patch-teste.sh, investigate.py em arquivos de ate 300  | ~/snx-lab/logcls/melhorias/Script/M1261.md
+- M1262 | aberta | p2 | Script | write_probe.py | dividir write_probe.py em arquivos de ate 300 linhas | ~/snx-lab/logcls/melhorias/Script/M1262.md
+- M1290 | aberta | p6 | Script | kanban.py | o revisor do agy nao achou o REVISAO.md "in this folder" | ~/snx-lab/logcls/melhorias/Script/M1290.md
+- M1292 | aberta | p5 | Script | REVISAO.md | o revisor do agy espera o teste com timers em vez da notificacao | ~/snx-lab/logcls/melhorias/Script/M1292.md
+- M1295 | aberta | p5 | SW2 | probes/switch2/main-loop-lag.patch | Portar a probe main-loop-lag para a wt-switch2 (683f63d92), porque ela nao aplic | ~/snx-lab/logcls/melhorias/SW2/M1295.md
+- M1297 | aberta | p5 | SW2 | plan.py e investigate.py (onde o plano recebe as funcoes que tools/nvn_missing.py lista) | o plano de uma funcao NVN que falta (Switch 2, jogos Ounce) anexa a pagina da fu | ~/snx-lab/logcls/melhorias/SW2/M1297.md
+- M1299 | aberta | p4 | Script | investigate.py (a64_manual_doc) | a64_manual_doc le a secao Operation real e o Decode da forma certa, nao o primei | ~/snx-lab/logcls/melhorias/Script/M1299.md
+- M1306 | aberta | p5 | Script | probes/_autorun-ios.patch | Portar a probe _autorun-ios para a wt-main (883c50299), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/Script/M1306.md
+- M1307 | aberta | p5 | Script | probes/_frame-time.patch | Portar a probe _frame-time para a wt-main (883c50299), porque ela nao aplica mai | ~/snx-lab/logcls/melhorias/Script/M1307.md
+- M1308 | aberta | p5 | Script | probes/_lab-type.patch | Portar a probe _lab-type para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1308.md
+- M1309 | aberta | p5 | Script | probes/_logsink-ios.patch | Portar a probe _logsink-ios para a wt-main (883c50299), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/Script/M1309.md
+- M1310 | aberta | p5 | Script | probes/_vkcaps.patch | Portar a probe _vkcaps para a wt-main (883c50299), porque ela nao aplica mais e  | ~/snx-lab/logcls/melhorias/Script/M1310.md
+- M1310 | feita | p1 | Script | MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh | Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por  | ~/snx-lab/logcls/melhorias/Script/M1310.md
+- M1311 | aberta | p5 | Script | probes/audio-session.patch | Portar a probe audio-session para a wt-main (883c50299), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/Script/M1311.md
+- M1312 | aberta | p5 | Script | probes/audio.patch | Portar a probe audio para a wt-main (883c50299), porque ela nao aplica mais e o  | ~/snx-lab/logcls/melhorias/Script/M1312.md
+- M1313 | aberta | p5 | Script | probes/auto-20261030-1516.patch | Portar a probe auto-20261030-1516 para a wt-main (883c50299), porque ela nao apl | ~/snx-lab/logcls/melhorias/Script/M1313.md
+- M1314 | aberta | p5 | Script | probes/auto-20261030-1553.patch | Portar a probe auto-20261030-1553 para a wt-main (883c50299), porque ela nao apl | ~/snx-lab/logcls/melhorias/Script/M1314.md
+- M1315 | aberta | p5 | Script | probes/caches.patch | Portar a probe caches para a wt-main (883c50299), porque ela nao aplica mais e o | ~/snx-lab/logcls/melhorias/Script/M1315.md
+- M1316 | aberta | p5 | Script | probes/cores.patch | Portar a probe cores para a wt-main (883c50299), porque ela nao aplica mais e o  | ~/snx-lab/logcls/melhorias/Script/M1316.md
+- M1317 | aberta | p5 | Script | probes/draw-skip-reasons.patch | Portar a probe draw-skip-reasons para a wt-main (883c50299), porque ela nao apli | ~/snx-lab/logcls/melhorias/Script/M1317.md
+- M1318 | aberta | p5 | Script | probes/fs-reads.patch | Portar a probe fs-reads para a wt-main (883c50299), porque ela nao aplica mais e | ~/snx-lab/logcls/melhorias/Script/M1318.md
+- M1319 | aberta | p5 | Script | probes/gpu-waits.patch | Portar a probe gpu-waits para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1319.md
+- M1320 | aberta | p5 | Script | probes/hle-results.patch | Portar a probe hle-results para a wt-main (883c50299), porque ela nao aplica mai | ~/snx-lab/logcls/melhorias/Script/M1320.md
+- M1321 | aberta | p5 | Script | probes/host-threads.patch | Portar a probe host-threads para a wt-main (883c50299), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/Script/M1321.md
+- M1322 | aberta | p5 | Script | probes/ipc.patch | Portar a probe ipc para a wt-main (883c50299), porque ela nao aplica mais e o me | ~/snx-lab/logcls/melhorias/Script/M1322.md
+- M1323 | aberta | p5 | Script | probes/jit-arena.patch | Portar a probe jit-arena para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1323.md
+- M1324 | aberta | p5 | Script | probes/main-loop-lag.patch | Portar a probe main-loop-lag para a wt-main (883c50299), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/Script/M1324.md
+- M1325 | aberta | p5 | Script | probes/mmap-fail.patch | Portar a probe mmap-fail para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1325.md
+- M1326 | aberta | p5 | Script | probes/nvdrv.patch | Portar a probe nvdrv para a wt-main (883c50299), porque ela nao aplica mais e o  | ~/snx-lab/logcls/melhorias/Script/M1326.md
+- M1327 | aberta | p5 | Script | probes/nvn.patch | Portar a probe nvn para a wt-main (883c50299), porque ela nao aplica mais e o me | ~/snx-lab/logcls/melhorias/Script/M1327.md
+- M1328 | aberta | p5 | Script | probes/page-at-crash.patch | Portar a probe page-at-crash para a wt-main (883c50299), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/Script/M1328.md
+- M1329 | aberta | p5 | Script | probes/pcs-at.patch | Portar a probe pcs-at para a wt-main (883c50299), porque ela nao aplica mais e o | ~/snx-lab/logcls/melhorias/Script/M1329.md
+- M1330 | aberta | p5 | Script | probes/pipelines-metal.patch | Portar a probe pipelines-metal para a wt-main (883c50299), porque ela nao aplica | ~/snx-lab/logcls/melhorias/Script/M1330.md
+- M1331 | aberta | p5 | Script | probes/present-targets.patch | Portar a probe present-targets para a wt-main (883c50299), porque ela nao aplica | ~/snx-lab/logcls/melhorias/Script/M1331.md
+- M1332 | aberta | p5 | Script | probes/present.patch | Portar a probe present para a wt-main (883c50299), porque ela nao aplica mais e  | ~/snx-lab/logcls/melhorias/Script/M1332.md
+- M1333 | aberta | p5 | Script | probes/regs-at-crash.patch | Portar a probe regs-at-crash para a wt-main (883c50299), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/Script/M1333.md
+- M1334 | aberta | p5 | Script | probes/shaders.patch | Portar a probe shaders para a wt-main (883c50299), porque ela nao aplica mais e  | ~/snx-lab/logcls/melhorias/Script/M1334.md
+- M1335 | aberta | p5 | Script | probes/swapchain.patch | Portar a probe swapchain para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1335.md
+- M1336 | aberta | p5 | Script | probes/sync-short.patch | Portar a probe sync-short para a wt-main (883c50299), porque ela nao aplica mais | ~/snx-lab/logcls/melhorias/Script/M1336.md
+- M1337 | aberta | p5 | Script | probes/sync.patch | Portar a probe sync para a wt-main (883c50299), porque ela nao aplica mais e o m | ~/snx-lab/logcls/melhorias/Script/M1337.md
+- M1338 | aberta | p5 | Script | probes/thermal.patch | Portar a probe thermal para a wt-main (883c50299), porque ela nao aplica mais e  | ~/snx-lab/logcls/melhorias/Script/M1338.md
+- M1339 | aberta | p5 | Script | probes/threads-cpu.patch | Portar a probe threads-cpu para a wt-main (883c50299), porque ela nao aplica mai | ~/snx-lab/logcls/melhorias/Script/M1339.md
+- M1340 | aberta | p5 | Script | probes/trim.patch | Portar a probe trim para a wt-main (883c50299), porque ela nao aplica mais e o m | ~/snx-lab/logcls/melhorias/Script/M1340.md
+- M1341 | aberta | p5 | Script | probes/video.patch | Portar a probe video para a wt-main (883c50299), porque ela nao aplica mais e o  | ~/snx-lab/logcls/melhorias/Script/M1341.md
+- M1342 | aberta | p5 | Script | probes/vk-allocs.patch | Portar a probe vk-allocs para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1342.md
+- M1343 | aberta | p5 | Script | probes/vm-faults.patch | Portar a probe vm-faults para a wt-main (883c50299), porque ela nao aplica mais  | ~/snx-lab/logcls/melhorias/Script/M1343.md
+- M1345 | aberta | p5 | SW2 | probes/switch2/present-targets.patch | Portar a probe present-targets para a wt-switch2 (e116fab28), porque ela nao apl | ~/snx-lab/logcls/melhorias/SW2/M1345.md
+- M1346 | aberta | p? | Script | classify.py | nenhuma regra do classify.py classificou a falha: crash (invalid memory access)  | ~/snx-lab/logcls/melhorias/Script/M1346.md
+- M1347 | aberta | p5 | SW2 | probes/switch2/video.patch | Portar a probe video para a wt-switch2 (e116fab28), porque ela nao aplica mais e | ~/snx-lab/logcls/melhorias/SW2/M1347.md
+- M1348 | aberta | p5 | SW2 | probes/switch2/_autorun-ios.patch | Portar a probe _autorun-ios para a wt-switch2 (e116fab28), porque ela nao aplica | ~/snx-lab/logcls/melhorias/SW2/M1348.md
+- M1349 | aberta | p5 | SW2 | probes/switch2/_logsink-ios.patch | Portar a probe _logsink-ios para a wt-switch2 (e116fab28), porque ela nao aplica | ~/snx-lab/logcls/melhorias/SW2/M1349.md
+- M1350 | aberta | p5 | SW2 | probes/switch2/swapchain.patch | Portar a probe swapchain para a wt-switch2 (e116fab28), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/SW2/M1350.md
+- M1351 | aberta | p9 | Script | lib/jogar.sh, etapas/teoria.sh | Ampliar o pipeline para que a M1235 possa ser feita: the files lib/jogar.sh and  | ~/snx-lab/logcls/melhorias/Script/M1351.md
+- M1352 | aberta | p5 | SW2 | probes/switch2-ios/caches.patch | Portar a probe caches para a wt-switch2-ios (e116fab28), porque ela nao aplica m | ~/snx-lab/logcls/melhorias/SW2/M1352.md
+- M1353 | aberta | p5 | SW2 | probes/switch2-ios/draw-skip-reasons.patch | Portar a probe draw-skip-reasons para a wt-switch2-ios (e116fab28), porque ela n | ~/snx-lab/logcls/melhorias/SW2/M1353.md
+- M1354 | aberta | p5 | SW2 | probes/switch2-ios/video.patch | Portar a probe video para a wt-switch2-ios (e116fab28), porque ela nao aplica ma | ~/snx-lab/logcls/melhorias/SW2/M1354.md
+- M1355 | aberta | p5 | Script | probes/nvn.patch | Portar a probe nvn para a wt-main (5d85e96fa), porque ela nao aplica mais e o me | ~/snx-lab/logcls/melhorias/Script/M1355.md
+- M1356 | aberta | p5 | iOS | probes/ios/vk-allocs.patch | Portar a probe vk-allocs para a wt-iphone (afe263869), porque ela nao aplica mai | ~/snx-lab/logcls/melhorias/iOS/M1356.md
+- M1357 | aberta | p10 | Script | etapas/auto.sh, etapas/auto/prepara.sh, etapas/auto/sugestao.sh | o testa-pipeline.sh falha no main limpo (quedas), e a passada nao comeca | ~/snx-lab/logcls/melhorias/Script/M1357.md
