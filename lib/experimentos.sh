@@ -264,6 +264,17 @@ rodada_feature() {
         rel "4f. feature #$issue: sem desenho ($(tail -1 "$RUN/feature-desenho.txt" | cut -c1-200)), depois de $(( $(date +%s) - t_desenho )) s"; return 1
     fi
     rel "4f. feature #$issue: o desenho levou $(( $(date +%s) - t_desenho )) s"
+    if [ -f "$est.md" ] && ! grep -q '^- morte-base:' "$est.md"; then
+        mb=$(t_falha "$RUN/jogo.log")
+        [ -n "$mb" ] && printf -- '- morte-base: %s s\n' "$mb" >> "$est.md"
+    fi
+    local morte_base=""
+    [ -f "$est.md" ] && morte_base=$(sed -n 's/^- morte-base:[[:space:]]*//p' "$est.md" | head -1)
+    local t_base_agora=""
+    t_agora=$(t_falha "$RUN/jogo.log")
+    if [ -n "$morte_base" ] || [ -n "$t_agora" ]; then
+        t_base_agora=" [morte: ${t_agora:--}s, base: ${morte_base:--}]"
+    fi
     rel "4f. feature #$issue: $(grep -m1 '^# ' "$est.md" | cut -c3- | sed -E "s/^Feature #$issue: *//"), $(grep -c '^STEP ' "$est.md") passos, $(grep -m1 '^- passos feitos:' "$est.md" | cut -d: -f2 | tr -d ' ') feitos"
     while passo=$(python3 -I "$HERE/feature.py" passo "$issue" "$FEATWT" 2>> "$RUN/feature.err") && [ -n "$passo" ]; do
         IFS='|' read -r n file spec check <<< "$passo"   # | e nao tab: o read junta tabs seguidos, e SPEC pode ser vazio
@@ -417,7 +428,7 @@ PY
                     *) res_passo="PASSOU sem verificacao: $semver ja falha no main" ;;
                 esac
                 python3 -I "$HERE/feature.py" marca "$issue" ok "$n" "$m, $res_passo [checou: $checou]"
-                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue ($titulo_passo, $file), $m: $res_passo [checou: $checou]"
+                rel "4f. passo $n de $(grep -c '^STEP ' "$est.md") da feature #$issue ($titulo_passo, $file), $m: $res_passo [checou: $checou]${t_base_agora:-}"
                 ok_passo=1; break
             fi
             { head -2 "$RUN/teste.txt"; grep -h -m8 -E 'error:|\*\*\*|Failed' "$RUN/build.txt" "$RUN/ctest.txt" 2>/dev/null; } > "$RUN/feature-erro.txt"
@@ -435,7 +446,7 @@ PY
                     [ -n "$berr" ] || berr=$(grep -m1 -A1 -E 'Undefined symbols|ld: ' "$RUN/build.txt" 2>/dev/null | tr '\n' ' ')
                     [ -n "$berr" ] || berr=$(grep -m1 'error:' "$RUN/build.txt" 2>/dev/null)
                     berr=$(printf '%s\n' "$berr" | sed 's/^[[:space:]]*//' | cut -c1-200)
-                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]"
+                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: FALHOU (${berr:-o build falhou}) ($RUN/feature-build-$n-$m.txt) [$tempos]${t_base_agora:-}"
                     # o primeiro erro num arquivo fora do diff do passo e da base com os passos feitos, nao do modelo
                     # (rodadas-ios/2026-11-05_070015/relatorio.md:13). O caminho do erro e absoluto (a worktree do teste) e
                     # o do diff e relativo (+++ b/...), por isso a comparacao pelo fim do caminho. Sem caminho no erro (o
@@ -449,7 +460,7 @@ PY
                         rel "PAROU: a base com os passos feitos nao compila ($efile, fora do diff do passo $n da feature #$issue) ($RUN/feature-build-$n-$m.txt)"; exit 1
                     fi
                 else
-                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: $(head -1 "$RUN/teste.txt") [$tempos]"
+                    rel "4f. passo $n de $total_passos da feature #$issue ($titulo_passo, $file), $m: $(head -1 "$RUN/teste.txt") [$tempos]${t_base_agora:-}"
                 fi
             if [ -z "$de_novo" ] && grep -q '^FALHOU (o build falhou)' "$RUN/teste.txt"; then
                 { printf 'Your last answer for this step did not compile. The diff of that answer:\n'

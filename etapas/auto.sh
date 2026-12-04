@@ -616,7 +616,11 @@ PY
         if [ -s "$RUN/issues.md" ] && [ -s "$RUN/plano.json" ]; then
             local issplano
             issplano=$(python3 -I "$HERE/issues.py" usadas "$RUN" 2>> "$RUN/issues.err")
-            [ -n "$issplano" ] && rel "3i. issues usadas no plano: $issplano"
+            if [ -n "$issplano" ]; then
+                rel "3i. issues usadas no plano: $issplano"
+            else
+                rel "3i. nenhuma das issues parecidas esta no plano"
+            fi
         fi
         # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
         # prompt (rodadas-ios/2026-11-05_080332: "evidence that is not an id of the list: S1", and 9 generators on that
