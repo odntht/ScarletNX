@@ -354,7 +354,7 @@ etapa_auto() {
             semjuiz=$(imagem_sem_juiz "$RUN/scan.json")
             [ -n "$semjuiz" ] && { rel "FIM adiado: a imagem nao foi julgada ($semjuiz)"; exit 1; }
             # "image differs" (referencia.py) e "image wrong" (imagem.py, a tela branca ou preta) sao os dois a imagem
-            if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome') not in ('image differs', 'image wrong'))" "$RUN/scan.json"; then
+            if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome') not in ('image differs', 'image wrong', 'indeterminado'))" "$RUN/scan.json"; then
                 imagem_feito "$gid" "a imagem de 600 s nao difere do video de referencia e nao fica branca nem preta (ou o jogo nao tem referencias/<id>/)"; exit 3
             fi
             printf 'imagem\n' > "$RUN/objetivo-imagem.txt"

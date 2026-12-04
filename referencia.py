@@ -39,6 +39,7 @@ MATCH = 0.55   # the correlation of shape of a match
 LUMA = 40      # the brightness gap (of 255) that counts as wrong
 SAT = 60       # the saturation gap (HSV, of 255) that counts as wrong (M1166: a red scene drawn dark red and gray)
 SAT_LUMA = 48  # a pixel darker than this (its brightest channel) has no saturation that counts: noise
+HUE = 40       # the hue gap (HSV, of 255, circular) that counts as wrong (M1166: wrong color)
 BAD = 10       # bad captures in a row that make the failure
 FLAT = 4.0     # the spread of gray under which an image has no shape (all white or all black)
 MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the anchor before (M880)
@@ -103,6 +104,46 @@ def sat(t):
 def sat_off(a, b):
     """True when two saturations (sat()) are more than SAT apart. A dark image (None) has no saturation to compare."""
     return a is not None and b is not None and abs(a - b) > SAT
+
+def hue(t):
+    """The circular mean HSV hue (0 to 255) of the pixels of a thumbnail that are not dark, or None when all are dark."""
+    import math
+    cx = cy = 0.0
+    n = 0
+    for p in t:
+        mx = max(p)
+        if mx < SAT_LUMA:
+            continue
+        mn = min(p)
+        if mx == mn:
+            continue
+        # HSV hue, 0..360, then to 0..255
+        if mx == p[0]:
+            h = (p[1] - p[2]) / (mx - mn)
+        elif mx == p[1]:
+            h = 2 + (p[2] - p[0]) / (mx - mn)
+        else:
+            h = 4 + (p[0] - p[1]) / (mx - mn)
+        h = (h / 6.0) % 1.0 * 255.0
+        ang = h * 2.0 * math.pi / 255.0
+        cx += math.cos(ang)
+        cy += math.sin(ang)
+        n += 1
+    if n == 0:
+        return None
+    ang = math.atan2(cy / n, cx / n)
+    if ang < 0:
+        ang += 2.0 * math.pi
+    return int(round(ang * 255.0 / (2.0 * math.pi))) % 256
+
+
+def hue_off(a, b):
+    """True when two hues (hue()) are more than HUE apart (circular). A dark image (None) has no hue to compare."""
+    if a is None or b is None:
+        return False
+    d = abs(a - b)
+    d = min(d, 256 - d)
+    return d > HUE
 
 
 def corr(a, b):
@@ -532,6 +573,17 @@ def thumb_de(path, conv):
 
 def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     global MAX_PACE
+    # M1187: when the reference directory does not exist, the image goal is indeterminate, not done
+    try:
+        _scan = json.load(open(scan_path))
+    except (OSError, ValueError):
+        _scan = {"outcome": "no failure logged"}
+    if not os.path.isdir(d):
+        _scan["outcome"] = "indeterminado"
+        _scan["referencia"] = {"motivo": "sem referencias em %s" % d}
+        json.dump(_scan, open(scan_path, "w"), ensure_ascii=False)
+        print("indeterminado: sem referencias em %s" % d)
+        return
     found, interval = captures(shot_dir, estaveis)
     if interval:
         MAX_PACE = 3 * interval
@@ -553,6 +605,7 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     idx, ref = load_ref(d)
     rs = [shape(f) for f in ref]
     ss = [sat(f) for f in ref]
+    hs = [hue(f) for f in ref]
     al = cache["al"] if cache["al"].get("ref") == os.path.abspath(d) else {}
     pre = 0
     while pre < min(len(keys), len(al.get("keys", []))) and al["keys"][pre] == keys[pre]:
@@ -583,7 +636,7 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     # between them), the best of 2 s around it: a capture with no shape where the video has one, a shape that does not
     # match, or a brightness more than LUMA off is bad
     first = anc[0][0] if anc else None
-    bad, near, gaps, sat_gaps = [False] * len(caps), [None] * len(caps), [], []
+    bad, near, gaps, sat_gaps, hue_gaps = [False] * len(caps), [None] * len(caps), [], [], []
     last = None   # the video frame of the last good capture
     lost = [False] * len(caps)   # "scene not found": too few anchors near, or past the end of the reference
     for ci in range(first if first is not None else len(caps), len(caps)):
@@ -594,6 +647,7 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
         k = int(round(e))
         sc, mc, _ = shape(caps[ci])
         sat_c = sat(caps[ci])
+        hue_c = hue(caps[ci])
         best = None
         for kk in range(max(0, k - 2), min(len(ref), k + 3)):
             sr, mr, _ = rs[kk]
@@ -604,7 +658,8 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
         if best is None:
             continue
         near[ci] = best[1]
-        good = best[3] and abs(mc - best[2]) <= LUMA and not sat_off(sat_c, ss[best[1]])
+        good = (best[3] and abs(mc - best[2]) <= LUMA and not sat_off(sat_c, ss[best[1]])
+                and not hue_off(hue_c, hs[best[1]]))
         # M880: between two anchors the estimate drifts. On 2026-11-12 the game-A's captures 188 to 199 showed the
         # video's black cut and the next scene 5 s after the estimate, out of the 2 s above. A frame from the last good
         # one on, up to WIDE s past the estimate, with the same shape (or the same flat image) and brightness, is good
@@ -613,7 +668,7 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
             for kk in range(lo, min(len(ref), k + WIDE)):
                 sr, mr, _ = rs[kk]
                 if ((sc is None) == (sr is None) and abs(mc - mr) <= LUMA and (sc is None or corr(sc, sr) >= MATCH)
-                        and not sat_off(sat_c, ss[kk])):
+                        and not sat_off(sat_c, ss[kk]) and not hue_off(hue_c, hs[kk])):
                     near[ci], best, good = kk, (best[0], kk, mr, True), True
                     break
         if good:
@@ -621,6 +676,8 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
         gaps.append(mc - best[2])
         if sat_c is not None and ss[best[1]] is not None:
             sat_gaps.append(sat_c - ss[best[1]])
+        if hue_c is not None and hs[best[1]] is not None:
+            hue_gaps.append(hue_c - hs[best[1]])
         bad[ci] = not good
     runs, a = [], None   # each run of bad captures, in order
     for i in range(len(caps) + 1):
@@ -637,6 +694,7 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
     iguais_pct = round(100.0 * (julgadas - sum(bad)) / max(1, julgadas), 1)
     facts = {"capturas": len(caps), "casadas": len(matched), "brilho_medio_diferenca": round(gap, 1),
              "saturacao_media_diferenca": round(sum(sat_gaps) / len(sat_gaps), 1) if sat_gaps else None,
+             "matiz_media_diferenca": round(sum(hue_gaps) / len(hue_gaps), 1) if hue_gaps else None,
              "ultimo_tempo_casado_s": matched[-1][1] if matched else None, "segundos_de_video_por_captura": round(pace, 2),
              "ancoras": [{"captura": named[c][1], "video_s": k, "por": how} for c, k, how in anc[:12]],
              "nao_encontradas": sum(lost),
@@ -654,12 +712,14 @@ def compara(scan_path, shot_dir, d, png=None, estaveis=False, com_juiz=False):
         t = expected(anc, i, pace) or 0.0
         talk = next((how[7:] for c, k, how in reversed(anc) if c <= i and how.startswith("texto")), "")
         what = ("%d capturas seguidas diferentes do video no tempo esperado (%s a %s): sem a forma do video, ou com o "
-                "brilho mais de %d fora, ou com a saturacao mais de %d fora. A captura %s deveria mostrar o video em "
+                "brilho mais de %d fora, ou com a saturacao mais de %d fora, ou com o matiz mais de %d fora. A captura %s deveria mostrar o video em "
                 "%d:%02d%s. Brilho medio do jogo menos o do video: %+.0f" % (
-                    b - a, named[a][1], named[b - 1][1], LUMA, SAT, named[i][1], int(t) // 60, int(t) % 60,
+                    b - a, named[a][1], named[b - 1][1], LUMA, SAT, HUE, named[i][1], int(t) // 60, int(t) % 60,
                     (' (a fala de antes: "%s")' % talk) if talk else "", gap))
         if facts["saturacao_media_diferenca"] is not None:
             what += ". Saturacao media do jogo menos a do video: %+.0f" % facts["saturacao_media_diferenca"]
+        if facts["matiz_media_diferenca"] is not None:
+            what += ". Matiz media do jogo menos a do video: %+.0f" % facts["matiz_media_diferenca"]
         if len(scenes) > 1:
             what += ". %d cenas diferentes ao todo: %s" % (len(scenes), "; ".join(
                 "%s a %s (%d capturas, video %d:%02d)" % (c["de"], c["ate"], c["capturas"], int(c["video_s"]) // 60,

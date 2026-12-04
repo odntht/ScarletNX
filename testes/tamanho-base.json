@@ -247,6 +247,16 @@
     },
     "linhas": 1598
   },
+  "etapas/auto/prepara.sh": {
+    "funcoes": {},
+    "linhas": 37
+  },
+  "etapas/auto/sugestao.sh": {
+    "funcoes": {
+      "sugestao": 20
+    },
+    "linhas": 22
+  },
   "etapas/investigar.sh": {
     "funcoes": {
       "etapa_investigar": 30
@@ -967,11 +977,13 @@
       "captures": 16,
       "chave": 3,
       "clean": 3,
-      "compara": 180,
+      "compara": 199,
       "corr": 2,
       "expected": 13,
       "fonte": 7,
       "gray": 2,
+      "hue": 30,
+      "hue_off": 7,
       "judge": 3,
       "juiz": 74,
       "load_ref": 8,
@@ -991,7 +1003,7 @@
       "thumb_de": 11,
       "thumb_ppm": 20
     },
-    "linhas": 888
+    "linhas": 948
   },
   "region_facts.py": {
     "funcoes": {},
@@ -1094,6 +1106,19 @@
   "status.sh": {
     "funcoes": {},
     "linhas": 5
+  },
+  "tamanho.py": {
+    "funcoes": {
+      "arquivos_versionados": 3,
+      "conta_linhas": 3,
+      "funcoes": 6,
+      "funcoes_python": 12,
+      "funcoes_shell": 25,
+      "main": 49,
+      "mede": 7,
+      "self_test": 10
+    },
+    "linhas": 140
   },
   "teorias.py": {
     "funcoes": {
