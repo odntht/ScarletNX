@@ -607,6 +607,7 @@ SCHEMA = {"type": "object", "properties": {
         "place": {"type": "string"}, "file": {"type": "string"}, "first": {"type": "integer"},
         "last": {"type": "integer"}, "why": {"type": "string"}, "signature": {"type": "string"}}, "required": ["place", "file", "first", "last", "why"]}},
     "steps": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+    "mib_saved": {"type": "array", "items": {"type": "integer"}},
     "edge_cases": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
     "verify": {"type": "string"},
     "missing": {"type": "string"}, "issue_place": {"type": "string"}, "diagnostic": {"type": "boolean"},
@@ -675,6 +676,13 @@ elif goal == "fps":
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
 dicas = oc.texto_do_env("SNX_DICAS", 9000)
 facts = _read("fatos.txt")
+# M187: pedir mib_saved por passo quando a falha e de memoria e ha memoria.txt
+_mem_path = os.path.join(run, "memoria.txt")
+_OOM_CATS = {"GPU_OOM", "KILLED_BY_SYSTEM", "HOST_ABORT_OOM_OR_DRIVER"}
+if analysis.get("category") in _OOM_CATS and os.path.exists(_mem_path):
+    SYSTEM += ("\n- This run died by memory. For each step, give in \"mib_saved\" (an array of integers, one per step, "
+               "in the same order as \"steps\") how many MiB that step saves. The sum must be at least half of the "
+               "growth of MiB in memoria.txt; otherwise the plan has a problem.")
 
 
 def _fatal_addrs(s):
@@ -1179,6 +1187,15 @@ if plan.get("steps") and all(measure_step(s) for s in plan["steps"]):
 plan["lines"] = ids  # the lines that the planner saw, for the critic (and to test a critic later)
 # the critics read only the final plan, in gen_patch.py: on 2026-11-07 they ran in each plan.py (4, 4b, 4c), became
 # only text in the check, and repeated the 4v
+# M187: se a falha e de memoria e ha memoria.txt, a soma dos mib_saved dos passos deve ser >= metade do crescimento de MiB
+if analysis.get("category") in _OOM_CATS and os.path.exists(_mem_path):
+    _mem_text = open(_mem_path, encoding="utf-8", errors="replace").read()
+    _growths = [int(m) for m in re.findall(r"process footprint[^)]*\(\+(\d+) MiB\)", _mem_text)]
+    _growth = max(_growths) if _growths else 0
+    _saved = plan.get("mib_saved") or []
+    _total = sum(x for x in _saved if isinstance(x, (int, float)))
+    if _growth > 0 and _total < _growth / 2:
+        problems.append("mib_saved sum %d is less than half of the memory growth %d MiB" % (_total, _growth))
 # M917: separar notas informativas e strings vazias dos problemas de verdade na checagem
 real_problems = [p.strip() for p in problems if p and p.strip() and not p.strip().startswith("the second plan, inside the fact places, gave") and not p.strip().startswith("the model gave no place: the plan takes the first")]
 plan["check"] = real_problems
