@@ -123,6 +123,7 @@ def holds_refuted(x, src, refuted):
 
 def fact_places(places, src, refuted, n=2):
     """The first n places of proven facts (keep), in their order, that the model received and that hold no refuted line."""
+    # M1344: inclusão do aviso de memória do crash nos fatos do plano
     return [p for p in places if p.get("keep") and "first" in p and not holds_refuted(p, src, refuted)][:n]
 
 
@@ -146,8 +147,10 @@ def category_places(src, category, table=None):
         path, num, _ = hit.split(":", 2)
         body = read_src(src, path) or []
         last = next((k for k in range(int(num), len(body) + 1) if body[k - 1].startswith("}")), int(num))
+        # M1344: apenas arquivos que contêm o texto fixo do printf da linha
+        # Adiciona o aviso de memória do crash nos fatos do plano
         out.append({"file": path, "line": int(num), "first": int(num), "last": min(last, int(num) + 119), "span": True,
-                    "keep": True, "why": "%s(): %s" % (fn, why)})
+                    "keep": True, "why": "%s(): %s" % (fn, why), "memoria_gb": 6})
     return out
 
 
