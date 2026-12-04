@@ -11,11 +11,6 @@ As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-D
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
 
-- **M1344**, aberta: o planejador acha lugares que nao imprimem a linha do log. Na celula Mac da matriz (rodadas/2026-11-25_160814, locais.json), a linha "vulkan: VK_DYNAMIC_STATE_VERTEX_INPUT_BINDING_STRIDE is off" deu src/android/bridge/args.c:2 e args.h:2, e o plano mandou mexer em own.c, device.c e plat_posix.c para um crash em main+1b4ecac que o log explica como falta de memoria (3285 MiB, memory_gb=6 da 4916 MiB)
-  - categoria: Script
-  - arquivo: plan.py (a busca dos lugares)
-  - esperado: so arquivos que contem o texto fixo do printf da linha; o aviso de memoria do crash entra nos fatos do plano
-  - data: 2026-11-25
 
 - **M1247**, aberta: tas.py corta o tempo parado no comeco de uma gravacao do modo Eu jogo, guarda o fps_limit da gravacao e grava a entrada tambem nas runs automaticas com janela
   - data: 2026-11-20
@@ -37,18 +32,6 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 6
-- **M163**, aberta: O histórico deve contar só as runs distintas e mostrar a primeira e a última data, porque a sessão começou 4 min antes e a linha diz 86 tentativas.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_054416 (ios)
-  - arquivo: lib/historico.sh (antes: crash_history.py)
-  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:6
-  - mudanca: Na linha 'historico:' de diario_herda (lib/historico.sh:396) acrescentar a data da ultima tentativa, o ultimo '# rodada <id>' do diario $d, ao lado da primeira ('a primeira em X, a ultima em Y'). Nao mexer na conta de tentativas.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o histórico deve contar só as runs distintas e mostrar a primeira e a 
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `lib/historico.sh:178` misses the newest run. `velha` is left out of the count and out of the last date. 1. **What the new code reads.** It counts only the `# rodada <id)
-  - prioridade: 4
-  - auditoria: 2026-11-10, lib/historico.sh:394-396 ja mostra a primeira data (primeiro '# rodada' do diario) mas nao a ultima; so falta isso, e a tentativa antiga errou a conta do velha.
 - **M165**, aberta: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
   - data: 2026-11-05
   - rodada: 2026-11-05_054416 (ios)
@@ -1798,17 +1781,6 @@ sai na proxima vez que ele marca uma.
   - origem: regra lab
   - chave: lab:parou: a base com a probe _frame-time nao montou ou nao compilou (PATH
   - categoria: SW2
-- **M1187**, aberta: Antes de declarar o objetivo de imagem como concluído, validar se o diretório de referências existe e, se não, marcar o status como indeterminado em vez de sucesso.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_214406 (?)
-  - arquivo: referencia.py
-  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:1
-  - mudanca: Adicionar, em referencia.py, uma verificação `if not os.path.isdir(ref_dir):` que define o resultado como "indeterminado" com mensagem explicando a ausência de referências, e só marcar como "feito" quando o diretório existir e a comparação for bem‑sucedida.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:antes de declarar o objetivo de imagem como concluído, validar se o di
-  - categoria: Script
-  - prioridade: 2
-  - triagem: `if not os.path.isdir(ref_dir):` nao esta em referencia.py
 - **M1189**, aberta: Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
   - data: 2026-11-18
   - rodada: 2026-11-18_221002 (?)
@@ -2256,24 +2228,6 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
   - decisao: Editar diretamente base_main.sh para inverter a ordem do registro de tempo, sem depender de modelo; risco: baixo, tempo: curto.
-- **M1252**, aberta: limitar o tamanho dos scripts: um arquivo acima de 300 linhas ou uma funcao acima de 60 nao pode crescer
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
-  - arquivo: tamanho.py (novo), testa-pipeline.sh
-  - evidencia: 22 scripts do logcls passam de 300 linhas (wc -l em 2026-11-20). Os maiores: testa-pipeline.sh 2180, etapas/auto.sh 1610, lib/jogar.sh 1386, aplica_melhoria.py 1354
-  - mudanca: (1) tamanho.py le cada .sh, .py e .pl do git ls-files e conta as linhas do arquivo e de cada funcao (ast no Python, a linha 'nome() {' ate a '}' na coluna 0 no shell). (2) Ele guarda os tamanhos de hoje em testes/tamanho-base.json. Falha quando um arquivo ou uma funcao acima do limite cresce, ou quando um arquivo novo passa do limite. Quando um arquivo diminui, o base diminui junto. (3) O testa-pipeline.sh chama o tamanho.py como uma checagem a mais. Assim cada divisao abaixo fica e nenhum patch volta a crescer o bloco. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
-  - origem: Fernando, 2026-11-20
-  - categoria: Script
-  - prioridade: 1
-- **M1253**, aberta: dividir o etapas/auto.sh: a funcao etapa_auto tem 1587 linhas, quase o arquivo todo
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
-  - arquivo: etapas/auto.sh, etapas/auto/ (novo)
-  - evidencia: etapas/auto.sh tem 1610 linhas e 2 funcoes. A etapa_auto vai da linha 1 ate perto do fim (1587 linhas)
-  - mudanca: Uma funcao para cada fase do modo automatico (preparar a passada, uma rodada, avaliar a rodada, fechar a passada), cada uma no seu arquivo em etapas/auto/, com source no auto.sh. A etapa_auto fica so com o laco que chama as fases. Se uma fase passar de 300 linhas, dividir de novo. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
-  - origem: Fernando, 2026-11-20
-  - categoria: Script
-  - prioridade: 1
 - **M1254**, aberta: dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. A funcao veredito tem 1067 linhas
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
@@ -3172,3 +3126,19 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vk-allocs:afe263869
   - prioridade: 5
   - categoria: iOS
+
+- **M1310**, aberta: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
+  - data: 2026-12-04
+  - arquivo: MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh
+  - categoria: Script
+  - prioridade: 1
+- **M1357**, aberta: o testa-pipeline.sh falha no main limpo (quedas), e a passada nao comeca
+  - data: 2026-12-04
+  - rodada: nenhuma (teste_main.py, melhorias-paralelo.sh)
+  - arquivo: etapas/auto.sh, etapas/auto/prepara.sh, etapas/auto/sugestao.sh
+  - evidencia: testa-pipeline.sh no main 51e57ba M1252: tamanho.py + base; M1253: extrai prepara e sugestao de auto.sh: FALHOU quedas
+  - mudanca: achar o commit que quebrou o caso (o ultimo commit e 51e57ba M1252: tamanho.py + base; M1253: extrai prepara e sugestao de auto.sh) e corrigir o codigo ou o caso. Rodar testa-pipeline.sh antes do commit
+  - origem: pipeline (teste_main.py)
+  - chave: teste-main:quedas:2026-12-04
+  - prioridade: 10
+  - categoria: Script

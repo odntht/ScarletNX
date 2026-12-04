@@ -243,9 +243,9 @@
   },
   "etapas/auto.sh": {
     "funcoes": {
-      "etapa_auto": 1592
+      "etapa_auto": 145
     },
-    "linhas": 1598
+    "linhas": 151
   },
   "etapas/auto/prepara.sh": {
     "funcoes": {},
