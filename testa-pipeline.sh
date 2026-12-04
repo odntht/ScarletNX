@@ -1697,6 +1697,7 @@ printf '[  70.00] perf: 60.0 frames a second over 5.0 s\n' > "$OUT/sem-probe.log
   echo "quedas a 25: $(fps_quedas "$OUT/quedas.log" 25)"
   echo "sem a probe: [$(fps_quedas "$OUT/sem-probe.log" 45)]"
   python3 -I "$HERE/travamento.py" --self-test
+  python3 -I "$HERE/tamanho.py" --self-test
   for p in "$HERE"/probes/_frame-time.patch "$HERE"/probes/switch2/_frame-time.patch "$HERE"/probes/switch2-ios/_frame-time.patch; do
       grep -c 'said < 3600' "$p"; done
 ) > "$OUT/quedas-res.txt" 2>&1
@@ -2301,6 +2302,10 @@ compara atualiza-main "$OUT/atualiza-main.txt" "$OUT/atualiza-main.esperado" || 
 # plano autonomia, passo 4 (2026-11-20): o caso de cada entrada que um modelo fez, testes-pipeline/casos/MNNN.sh. O
 # aplica_melhoria.py confere a forma de cada um (forma_do_caso), e roda-caso.sh roda um so
 for c in "$T"/casos/*.sh; do [ -f "$c" ] && . "$c"; done
+casos=$((casos + 1))
+python3 -I "$HERE/tamanho.py" > "$OUT/tamanho.txt" 2>&1
+printf 'tamanho: ok\n' > "$OUT/tamanho.esperado"
+compara tamanho "$OUT/tamanho.txt" "$OUT/tamanho.esperado" || falhas=$((falhas + 1))
 mkdir -p "$HERE/testes" && sort -k3 -rn "$OUT/tempos.txt" > "$HERE/testes/tempos-pipeline.txt"   # o $OUT sai no EXIT
 if [ "$falhas" -gt 0 ]; then echo "testa-pipeline: $falhas de $casos caso(s) com diferenca"; exit 1; fi
 msg="testa-pipeline: $casos caso(s), todos iguais ao esperado"
