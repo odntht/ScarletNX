@@ -247,9 +247,21 @@
     },
     "linhas": 151
   },
+  "etapas/auto/avalia.sh": {
+    "funcoes": {},
+    "linhas": 163
+  },
+  "etapas/auto/fecha.sh": {
+    "funcoes": {},
+    "linhas": 9
+  },
   "etapas/auto/prepara.sh": {
     "funcoes": {},
     "linhas": 37
+  },
+  "etapas/auto/rodada.sh": {
+    "funcoes": {},
+    "linhas": 1281
   },
   "etapas/auto/sugestao.sh": {
     "funcoes": {
