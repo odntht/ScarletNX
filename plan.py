@@ -250,7 +250,11 @@ def grep(text):
     # message with the same text
     other = ("src/common/utilities/logscan.c:", "src/3ds/", "src/vita/", "src/gnuabi/", "src/agb/", "src/gui/", "src/multicall/")
     for hit in [h for h in r.stdout.splitlines() if not h.startswith(other)][:3]:
-        path, num, _ = hit.split(":", 2)
+        path, num, rest = hit.split(":", 2)
+        # M1344: only files that actually print the line's fixed text (a printf/fprintf/LOG in that line).
+        # args.c:2 and args.h:2 hold the string but do not print it, so they are not places.
+        if not re.search(r"printf|fprintf|\bLOG\b|\blog\b", rest, re.I):
+            continue
         out.append((path, int(num)))
     return out
 
