@@ -102,7 +102,7 @@ rodada_feature() {
             # M695: o nome do arquivo inclui o modelo para nao sobrescrever a resposta da tentativa anterior
             local resp="$est-passo$n-$m-resposta.txt"
             cp "$RUN/patch-reply.md" "$resp" 2>/dev/null || : > "$resp"
-            rel "4f. passo $n, $m: a resposta do modelo em $resp ($(grep -c '^[-+][^-+]' "$resp") linhas de diff)"
+            rel "4f. passo $n, $m: a resposta do modelo em $resp ($(grep -c '^<<<<<<< OLD' "$resp") blocos de texto na resposta)"
             # an exception of gen_patch.py is a failure of the lab, not a bad answer of the model: on 2026-11-05 the
             # UnboundLocalError of the oc became "The model gave no change that applies" (rodadas-ios/2026-11-05_050021/relatorio.md:18)
             if grep -q '^Traceback (most recent call last):' "$RUN/feature-gen-$n-$m.txt" 2>/dev/null; then
