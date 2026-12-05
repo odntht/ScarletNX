@@ -162,6 +162,7 @@ testador_novo() {
         PASSA/NAO_COMPILA) echo "nota: o teste novo usa um nome novo do patch e nao compila sem ele" ;;
         NAO_COMPILA/*) echo "nota: o teste novo nao compila (teste-novo-build.txt)" ;;
         FALHA/*) if [ -n "${SNX_TESTADOR_REUSA:-}" ]; then echo "nota: o teste novo ainda falha com o patch novo (o jogo decide)"
+                 elif [ "$sem" = FALHA ]; then echo "nota: o teste novo falha tambem sem o patch, entao nao prova nada"
                  else echo "FALHA COM O PATCH: o teste novo falha com o patch (sem o patch: $sem)"; fi ;;
     esac
     fi > "$RUN/teste-novo.txt"
