@@ -235,7 +235,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
     printf '#!/bin/bash\nd=$DATA/recompiled/$1; shift; echo "variante $*" > "$d/${d##*/}_code.so"\n' > "$TM/here/recompila-mac.sh"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\"}"\n' > "$TM/scan.sh"
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
         export DATA=$TM/data SNX_TEO_CARGA=0
         HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios

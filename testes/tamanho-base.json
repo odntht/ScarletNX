@@ -574,6 +574,14 @@
     },
     "linhas": 195
   },
+  "lib/experimentos-feature.sh": {
+    "funcoes": {
+      "feature_em_andamento": 5,
+      "feature_prepara": 9,
+      "rodada_feature": 260
+    },
+    "linhas": 287
+  },
   "lib/experimentos.sh": {
     "funcoes": {
       "exp_joga_ios": 6,
@@ -585,39 +593,13 @@
   },
   "lib/historico.sh": {
     "funcoes": {
-      "aceitos_diff": 7,
-      "ajusta_contexto": 45,
-      "assin_de": 3,
-      "base_confere": 20,
-      "base_estado": 6,
-      "base_suja_no_inicio": 8,
-      "candidato_guarda": 9,
-      "candidatos_da_falha": 13,
-      "codigo_ios_abi": 63,
-      "codigo_ja_no_iphone": 11,
-      "container_ios_pronto": 8,
-      "diagnostico_ios": 5,
-      "diario_de": 14,
-      "diario_herda": 24,
-      "diario_junta": 44,
-      "envia_codigo_ios": 7,
-      "guarda_simbolos": 12,
-      "historico": 182,
       "idx_probe": 9,
-      "instala_app_ios": 20,
-      "instala_base_ios": 78,
       "lista_probes": 8,
       "painel": 50,
-      "pendentes_na_base": 13,
       "registra_patch": 28,
-      "repete_tarde": 31,
-      "rodada_nova_sem_log": 5,
-      "scan_da_base": 15,
-      "secs_do_teste": 7,
-      "t_falha": 12,
-      "ultima_run": 7
+      "rodada_nova_sem_log": 5
     },
-    "linhas": 877
+    "linhas": 147
   },
   "lib/hora.pl": {
     "funcoes": {},
@@ -1138,7 +1120,7 @@
       "escolhe_senha": 13,
       "plataforma": 278
     },
-    "linhas": 409
+    "linhas": 413
   },
   "so-lab/toques-rapidos.sh": {
     "funcoes": {},
