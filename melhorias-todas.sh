@@ -50,7 +50,7 @@ tipo_falha() {   # tipo_falha LINHA: ok, entrada (a falha e da entrada) or siste
     case $1 in
     *" feita pelo pipeline"*) echo ok ;;
     *testa-pipeline* | *"o commit falhou"* | *"o Claude esta sem cota"*) echo sistema ;;
-    *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"* | *"sem patch, o juiz so muda pelo Claude"*) echo entrada ;;
+    *"sem patch, o modelo apontou"* | *"sem patch, o lugar certo"* | *"sem patch, o juiz so muda pelo Claude"* | *"sem patch, no usable answer"*) echo entrada ;;
     *"sem patch, "*) echo sistema ;;
     *) echo entrada ;;
     esac
@@ -110,6 +110,12 @@ while :; do
     # claimed that one in between
     id=$(sed -n 's/^aplica_melhoria: \(M[0-9]*\)[: ].*/\1/p' <<< "$linha")
     id=${id:-${pega%% *}}
+    # M1035: the log file carries the entry that ran, not the one --escolhe gave
+    if [ "$id" != "${pega%% *}" ] && [ -f "$det" ]; then
+        antigo=$det
+        det="${det%-${pega%% *}.log}-${id}.log"
+        [ -e "$det" ] || mv "$antigo" "$det" 2>/dev/null || det=$antigo
+    fi
     rotulo=$pega
     [ "$id" != "${pega%% *}" ] && rotulo=$id   # the label shows the entry that ran, not the one of --escolhe
     diga "$n $rotulo: $linha"
