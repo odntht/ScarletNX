@@ -22,18 +22,16 @@ except ImportError:   # a copy of oc.py alone (a test, a worktree): no progress 
         inicio = staticmethod(lambda *a: None)
         fim = staticmethod(lambda *a: None)
 
-FREE = ["opencode/glm-5.3-flash-free", "opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
+FREE = ["opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
 FREE += ["opencode/big-pickle", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-super-vl-free",
-         "opencode/flint-40b-free", "opencode/beam-free", "opencode/crouton-alpha-free", "opencode/iceman-free"]
+         "opencode/flint-40b-free", "opencode/iceman-free"]
 # the free models of OpenRouter (an account of Fernando, 2026-10-30): when the opencode free limit is reached
 # ("Free usage limit reached"), and level 3 of the generator ladder. About 50 requests a day with no credits
 # 2026-11-06: each ":free" model in "opencode models" that day, best first (the ClawLabs ranking). inkling:free is gone.
 # The two Gemma 4 models are last: that day both gave "Provider returned error", and the other 10 answered
-OPENROUTER = ["openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/cohere/north-mini-code:free",
-              "openrouter/xingchen-agi/xing4.0-29b-a4b:free", "openrouter/recursive/flint-v1.0:free",
-              "openrouter/nvidia/nemotron-3.5-super-vl:free", "openrouter/nvidia/nemotron-3.5-lightning:free",
-              "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "openrouter/liquid/lfm-2.5-2.6b:free",
+OPENROUTER = ["openrouter/nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/nvidia/nemotron-3.5-super-vl:free",
+              "openrouter/nvidia/nemotron-3.5-lightning:free", "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
               "openrouter/openrouter/free", "openrouter/google/gemma-4-26b-a4b-it:free",
               "openrouter/google/gemma-4-31b-it:free"]
 # more free providers that Fernando added to opencode (2026-10-30). The test of that night ("(int32_t)(uint32_t)0xFFFFFFFF"):
@@ -45,16 +43,15 @@ APINEX = ["apinex/free/kimi-k3", "apinex/free/qwen-3.8-max", "apinex/free/gpt-6-
           "moonmath-zro/deepseek-v4.1-flash"]
 # 2026-10-31: the ones of the next providers that answered (kilo-free, ovh-free, google). The others lacked a key or a
 # free quota
-MAIS = ["kilo-free/kilo-auto/free", "ovh-free/Qwen3.5-397B-A17B", "ovh-free/gpt-oss-120b", "google/gemini-3.5-flash",
+MAIS = ["kilo-free/kilo-auto/free", "ovh-free/Qwen3.5-397B-A17B", "ovh-free/gpt-oss-120b",
         "kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free"]
 # 2026-11-05: the ones that answered a short probe that day (testar-provedores-opencode.py). The others had no key
 # file, no free plan, no balance, or the model was gone
 MAIS2 = ["groq/openai/gpt-oss-120b", "groq/qwen/qwen3.8-27b", "tokenharbor/deepseek-v4.1-flash:free",
          "tokenharbor/mimo-v2.6-flash:free", "beatapi/deepseek-v4.1-flash-free",
-         "anyrouter/nvidia/nemotron-3-ultra-550b-a55b", "anyrouter/minimax/minimax-m3.1-flash",
          "requesty-free/nvidia/nemotron-3-ultra-550b-a55b", "requesty-free/google/gemma-4-31b-it",
-         "routeway/minimax-m3.1-flash:free", "inception/mercury-3", "ovh-free/Qwen3.8-27B",
-         "kilo-free/nvidia/nemotron-3.5-super-vl:free", "moonmath-zro/glm-5.3-flash"]
+         "inception/mercury-3", "ovh-free/Qwen3.8-27B",
+         "kilo-free/nvidia/nemotron-3.5-super-vl:free"]
 # 2026-11-06: Pollinations with a key (enter.pollinations.ai, "Quest pollen only"). These 5 answered a short probe
 POLLINATIONS = ["pollinations/moonshotai/kimi-k3", "pollinations/z-ai/glm-5.3", "pollinations/deepseek/deepseek-v4.1-flash",
                 "pollinations/community/YoannDev90/nvidia-mistral-large-4-1t-a52b:free", "pollinations/openai/gpt-oss-20b"]
@@ -74,7 +71,7 @@ ORCAROUTER = ["orcarouter/tencent/hy4-preview-free"]
 # gpt-5.6-sol and gpt-6.1-sol answered the C probe. gpt-6.1-sol takes only the Responses API (the provider
 # agentrouter-resp, @ai-sdk/openai). /api/pricing is the true list of names and groups: gpt-6-astra is only in the
 # svip and test groups, and deepseek-v4-flash and glm-5.3 of its guide were not there that day
-AGENTROUTER = ["agentrouter-resp/gpt-6.1-sol", "agentrouter/gpt-5.6-sol"]
+AGENTROUTER = []
 # 2026-11-17: Coarena (coarena.ai), $1 a day and 10 requests a minute on the free plan, with only these 3 models. They
 # answered the C probe. It keeps and licenses the prompts, so it gets only sem_jogo() (SEM_JOGO_SEMPRE), and comes late
 COARENA = ["coarena/gpt-6-luna", "coarena/gemini-3-8-flash", "coarena/deepseek-v4-1-flash-1017"]
@@ -93,18 +90,13 @@ KAFOX = ["kafox/nvidia/nemotron-3.5-super-vl-120b-a12b (free)", "kafox/deepseek-
 # tier allows 1 to 5 calls a minute for each model (429 with Retry-After 60). These 4 answered
 GAMBIARRA = ["bazaarlink/qwen/qwen3.7-flash:free", "bazaarlink/deepseek-v4-flash-0731free",
              "bazaarlink/stealth/glyph-cluster:free", "bazaarlink/nemotron-3.5-lightning-free",
-             "nightrouter/glm-5.3-flash-free", "unorouter/deepseek-v4.1-flash-1017:free", "unorouter/qwen3.8-27b:free",
-             "unorouter/gpt-oss-120b:free", "unorouter/gemini-3.6-flash:free",
              "bazaarlink/auto:free"]
 # 2026-11-19: from the free-LLM catalogs (nejib1/Free-LLM, freellm.site and others). All answered the C probe and then
 # "ok" through opencode. Regolo is a trial of 30 days from 2026-11-19 (1M tokens a day). IteraCompute gives Qwen3.8 27B
 # free until 2026-11-24 00:00 PT. After those dates they refuse for balance, and the quota mark skips them.
 # LLMTR has a daily allowance for each model; qwen3.8-27b-free and nemotron-3.5-super-vl-free said "Free models are
 # busy" through opencode that day. MegaNova (wrong answers or "upgrade") and LLM.kiwi ("Pro or VIP key") are not here
-CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b", "regolo/qwen3.8-27b",
-             "regolo/mistral-small-4-119b", "regolo/gemma4-31b", "iteracompute/qwen/qwen3.8-27b",
-             "llmtr/creekside/qwen3.8-27b-creekside-free", "llmtr/creekside/qwen3.6-35b-a3b-creekside-free",
-             "llmtr/qwen/qwen3.8-27b-free",
+CATALOGOS = ["llmtr/qwen/qwen3.8-27b-free",
              "llmtr/nvidia/nemotron-3.5-super-vl-free"]
 # 2026-11-19: Cohere models only. xkiro gives 30M tokens after a Telegram check and 500k a day. The Cohere trial key
 # has 1000 calls a month, so it comes after xkiro. ZhangYu, Vyce and bike4mind are not here: ZhangYu had no quota,
@@ -113,7 +105,7 @@ CATALOGOS = ["regolo/deepseek-v4.1-flash", "regolo/glm5.2", "regolo/gpt-oss-120b
 COHERE = ["xkiro/cohere/command-a-plus", "xkiro/cohere/command-a", "xkiro/cohere/north-mini-code"]
 # 2026-11-19: Vyce (vyceai.com, marked "super unstable" by GambiarraAPI), after a Discord or Google check. "wave" answered
 # the C probe and "ok" through opencode. glm-5.3-flash, gpt-oss-120b and nemotron-3.5-super-vl gave 503 that day
-VYCE = ["vyce/wave"]
+VYCE = []
 # 2026-11-21: from the awesome-freellm-apis list. Both answered a tool call over HTTP and "ok" through opencode (agent
 # sem-tools). Agnes: only the flash models (the pro ones say "Insufficient user quota"), about 1 s each. Aion Labs has a
 # daily token limit ("Daily token limit exceeded" on aion-3.5 once that day), and Cloudflare refuses the Python-urllib
@@ -147,6 +139,9 @@ CLOUDFLARE = ["cloudflare-workers-ai/@cf/ibm-granite/granite-4.0-h-micro",
               "cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct",
               "cloudflare-workers-ai/@cf/openai/gpt-oss-20b",
               "cloudflare-workers-ai/@cf/qwen/qwen3.8-27b"]
+# 2026-12-04: removed 29 models that a live test (the word "ok") showed dead: Regolo (HTTP 403), IteraCompute
+# (access denied), the LLMTR creekside models (retired 2026-11-24), UnoRouter, AnyRouter, AgentRouter, Vyce, and the
+# models that opencode, OpenRouter, Google, Routeway, MoonMath and NightRouter no longer have. A quota or a timeout stays.
 FREE = GO + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX + CLOUDFLARE
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
