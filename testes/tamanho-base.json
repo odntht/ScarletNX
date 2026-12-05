@@ -895,7 +895,7 @@
       "refuted_lines": 12,
       "skip_places": 21
     },
-    "linhas": 1311
+    "linhas": 1299
   },
   "plt_names.py": {
     "funcoes": {
@@ -1119,6 +1119,14 @@
     "funcoes": {},
     "linhas": 5
   },
+  "sync_melhorias.py": {
+    "funcoes": {
+      "field": 6,
+      "main": 31,
+      "parse": 15
+    },
+    "linhas": 64
+  },
   "tamanho.py": {
     "funcoes": {
       "arquivos_versionados": 3,
@@ -1154,10 +1162,8 @@
     "linhas": 552
   },
   "testa-pipeline.sh": {
-    "funcoes": {
-      "classifica": 10
-    },
-    "linhas": 2314
+    "funcoes": {},
+    "linhas": 39
   },
   "testa_parar.py": {
     "funcoes": {
