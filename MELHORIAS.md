@@ -2264,24 +2264,6 @@ sai na proxima vez que ele marca uma.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 2
-- **M1259**, aberta: dividir teorias.py, etapas/teoria.sh, validate_step.py em arquivos de ate 300 linhas
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
-  - arquivo: teorias.py, etapas/teoria.sh, validate_step.py
-  - evidencia: teorias.py 552 linhas, etapas/teoria.sh 519 linhas, validate_step.py 514 linhas (wc -l em 2026-11-20)
-  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
-  - origem: Fernando, 2026-11-20
-  - categoria: Script
-  - prioridade: 2
-- **M1260**, aberta: dividir snx-etapas.sh, veredito.py, classify.py em arquivos de ate 300 linhas
-  - data: 2026-11-20
-  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
-  - arquivo: snx-etapas.sh, veredito.py, classify.py
-  - evidencia: snx-etapas.sh 450 linhas, veredito.py 421 linhas, classify.py 414 linhas (wc -l em 2026-11-20)
-  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
-  - origem: Fernando, 2026-11-20
-  - categoria: Script
-  - prioridade: 2
 - **M1261**, aberta: dividir issues.py, etapas/patch-teste.sh, investigate.py em arquivos de ate 300 linhas
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
@@ -3055,6 +3037,7 @@ sai na proxima vez que ele marca uma.
   - chave: need:M1235
   - prioridade: 9
   - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not, M1358 aberta)
 - **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
   - data: 2026-11-19
   - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
@@ -3118,11 +3101,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: 5
   - categoria: iOS
 
-- **M1310**, feita: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
-  - data: 2026-12-04
-  - arquivo: MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh
-  - categoria: Script
-  - prioridade: 1
 - **M1357**, aberta: o testa-pipeline.sh falha no main limpo (quedas), e a passada nao comeca
   - data: 2026-12-04
   - rodada: nenhuma (teste_main.py, melhorias-paralelo.sh)
@@ -3132,4 +3110,36 @@ sai na proxima vez que ele marca uma.
   - origem: pipeline (teste_main.py)
   - chave: teste-main:quedas:2026-12-04
   - prioridade: 10
+  - categoria: Script
+- **M1358**, aberta: Ampliar o pipeline para que a M1351 possa ser feita: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them s
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1351)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1351 respondeu NEED: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them should be. Its "evidence" line only repeats the model's earlier NEED answer, which named the same two files. The pipeline must give the model one of these:
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1351 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1351
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a fil, M1359 aberta)
+- **M1359**, aberta: Ampliar o pipeline para que a M1358 possa ser feita: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a file in this folder that the mode
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1358)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1358 respondeu NEED: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a file in this folder that the model can read). The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them should be, and its evidence only repeats the model's earlier NEED answer. No file in these two shows a format or a behavior to add, so I cannot make the change without guessing.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1358 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1358
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved, M1360 aberta)
+- **M1360**, aberta: Ampliar o pipeline para que a M1359 possa ser feita: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved in a file in this folder that
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1359)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1359 respondeu NEED: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved in a file in this folder that the model can read. Without it, the entry names lib/jogar.sh and etapas/teoria.sh but gives no change to make, and nothing in those two files shows a format or a behavior to add.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1359 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1359
+  - prioridade: 9
   - categoria: Script
