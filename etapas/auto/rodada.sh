@@ -238,7 +238,7 @@
         fi
         if [ -n "$caps" ] && ! grep -qF "probe: vkcaps" "$RUN/fatos.txt" 2>/dev/null; then
             printf '%s (the Vulkan device of this platform)\n' "$caps" >> "$RUN/fatos.txt"
-            rel "historico: as capacidades do Vulkan entram nos fatos (probe _vkcaps)"
+            rel "historico: as capacidades do Vulkan entram nos fatos (probe _vkcaps): ${caps:0:300}"
         fi
         if [ "$obj" = aviso ]; then
             alvo_aviso "$RUN/scan.json" > "$RUN/alvo.txt"
