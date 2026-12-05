@@ -759,6 +759,13 @@
     },
     "linhas": 272
   },
+  "migrate_m1310.py": {
+    "funcoes": {
+      "field": 6,
+      "parse": 17
+    },
+    "linhas": 73
+  },
   "mini-pr.sh": {
     "funcoes": {},
     "linhas": 89
@@ -1314,6 +1321,44 @@
       "pede_local": 2
     },
     "linhas": 27
+  },
+  "testes/checa/checa-01.sh": {
+    "funcoes": {
+      "classifica": 10
+    },
+    "linhas": 272
+  },
+  "testes/checa/checa-02.sh": {
+    "funcoes": {},
+    "linhas": 289
+  },
+  "testes/checa/checa-03.sh": {
+    "funcoes": {},
+    "linhas": 293
+  },
+  "testes/checa/checa-04.sh": {
+    "funcoes": {},
+    "linhas": 286
+  },
+  "testes/checa/checa-05.sh": {
+    "funcoes": {},
+    "linhas": 261
+  },
+  "testes/checa/checa-06.sh": {
+    "funcoes": {},
+    "linhas": 293
+  },
+  "testes/checa/checa-07.sh": {
+    "funcoes": {},
+    "linhas": 285
+  },
+  "testes/checa/checa-08.sh": {
+    "funcoes": {},
+    "linhas": 292
+  },
+  "testes/checa/checa-09.sh": {
+    "funcoes": {},
+    "linhas": 34
   },
   "trace_ident.py": {
     "funcoes": {
