@@ -5,10 +5,10 @@ if [ -d "$T/rodada-teoria-app" ]; then
     casos=$((casos + 1))
     TA=$OUT/ta; rm -rf "$TA"; mkdir -p "$TA/here/rodadas-ios" "$TA/home/snx-lab/iphone/runs" "$TA/tools/src/common/cpu/aarch64"
     mkdir -p "$TA/home/snx-lab/ios-signed/d1/scarletnx.app" "$TA/home/snx-lab/ios-signed-static/d2/scarletnx.app"
-    ln -s "$HERE/teorias.py" "$TA/here/teorias.py"; cp -R "$T/rodada-teoria-app/teorias" "$TA/here/teorias"
+    ln -s "$HERE/teorias.py" "$TA/here/teorias.py"; cp -R "$T/rodada-teoria-app/teorias" "$TA/here/teorias"; mkdir -p "$TA/here/teorias"; cp "$HERE/teorias/"*.py "$TA/here/teorias/"
     echo '#define SNX_ABI 17' > "$TA/tools/src/common/cpu/aarch64/cpu.h"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\", \\"build\\": \\"B1\\"}"\n' > "$TA/scan.sh"; chmod +x "$TA/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_liga|teo_lc_solta|teo_lc_guest|teo_marca_app|teo_instala|teo_validade|teo_app_checa|teo_app_poe|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/etapas/teoria-parte2.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
         export SNX_TEO_CARGA=0; HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/snx-lab RODADAS=$TA/here/rodadas-ios
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$RODADAS/.teoria-pendente TEO_APP_MARCA=$RODADAS/.teoria-app
         LC_BUNDLE=lc.bundle UDID=u BUNDLE=snx.bundle

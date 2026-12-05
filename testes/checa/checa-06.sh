@@ -66,6 +66,7 @@ printf '#define SNX_ABI 7\n' > "$OUT/md/tools/src/common/cpu/aarch64/cpu.h"
 printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
 ( eval "$(awk '/^escolhe_loop\(\) *\{/,/^}/' "$HERE/snx-etapas.sh")"
   . "$HERE/lib/jogar.sh" 2>/dev/null
+  . "$HERE/lib/jogar-mac.sh" 2>/dev/null
   RESP=()   # as respostas da pessoa, uma por pergunta
   le() { REPLY=${RESP[0]}; RESP=("${RESP[@]:1}"); }
   menu() { le; ESCOLHA=$REPLY; [ "$ESCOLHA" = 99 ] && ESCOLHA=$(($# - 1)); }

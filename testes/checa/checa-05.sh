@@ -39,6 +39,7 @@ if [ -f "$T/rodada-revisor/esperado.txt" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/rv"; cp -R "$T/rodada-revisor" "$OUT/rv"
     cp "$HERE/validate_step.py" "$HERE/memoria_mac.py" "$OUT/rv/"
+    mkdir -p "$OUT/rv/validate_step"; cp "$HERE/validate_step/"*.py "$OUT/rv/validate_step/"
     mv "$OUT/rv/run/patch.txt" "$OUT/rv/run/patch.diff"   # .gitignore takes every *.diff
     rv() { SNX_FILA=$OUT/rv/fila SNX_RECUSAS=$OUT/rv/recusas.txt python3 -I "$OUT/rv/validate_step.py" "$1" "$OUT/rv/run" "$OUT/rv/src" 2> /dev/null; echo "saida: $?"; }
     {   printf 'plan nivel 1: '; SNX_NIVEL=1 rv plan

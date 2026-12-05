@@ -179,7 +179,7 @@ fi
 if [ -d "$T/rodada-feature" ]; then
     casos=$((casos + 1))
     F=$OUT/ft; rm -rf "$F"; mkdir -p "$F/features" "$F/run"
-    cp "$HERE/feature.py" "$HERE/memoria.py" "$F/"; cp "$T/rodada-feature/TESTE.txt" "$F/features/"
+    cp "$HERE/feature.py" "$HERE/memoria.py" "$F/"; mkdir -p "$F/feature"; cp "$HERE/feature/"*.py "$F/feature/"; cp "$T/rodada-feature/TESTE.txt" "$F/features/"
     {   fp() { SNX_FEATURE_RESPOSTA=$T/rodada-feature/desenho.txt python3 -I "$F/feature.py" "$@"; echo "saida: $?"; }
         echo "== proxima"; fp proxima TESTE
         echo "== desenho"; fp desenho 901 TESTE "$F/run" "$T/rodada-blocos"
@@ -229,13 +229,13 @@ fi
 if [ -d "$T/rodada-teoria-mac" ]; then
     casos=$((casos + 1))
     TM=$OUT/tm; rm -rf "$TM"; mkdir -p "$TM/here/testes" "$TM/home/snx-lab/iphone/runs" "$TM/tools/src/common/cpu/aarch64" "$TM/data/recompiled/G"
-    ln -s "$HERE/teorias.py" "$TM/here/teorias.py"; cp -R "$T/rodada-teoria-mac/teorias" "$TM/here/teorias"
+    ln -s "$HERE/teorias.py" "$TM/here/teorias.py"; cp -R "$T/rodada-teoria-mac/teorias" "$TM/here/teorias"; mkdir -p "$TM/here/teorias"; cp "$HERE/teorias/"*.py "$TM/here/teorias/"
     echo '#define SNX_ABI 17' > "$TM/tools/src/common/cpu/aarch64/cpu.h"
     echo base > "$TM/data/recompiled/G/G_code.so"; echo 17 > "$TM/data/recompiled/G/G.abi"
     printf '#!/bin/bash\nd=$DATA/recompiled/$1; shift; echo "variante $*" > "$d/${d##*/}_code.so"\n' > "$TM/here/recompila-mac.sh"
     printf '#!/bin/bash\necho "{\\"outcome\\": \\"no failure logged\\"}"\n' > "$TM/scan.sh"
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
-    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
+    (   eval "$(awk '/^(etapa_teoria|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/etapas/teoria-parte2.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
         export DATA=$TM/data SNX_TEO_CARGA=0
         HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios

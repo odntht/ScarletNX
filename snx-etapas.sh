@@ -78,6 +78,7 @@ fi
 . "$HERE/etapas/patch-teste.sh"
 . "$HERE/etapas/jogo.sh"
 . "$HERE/etapas/teoria.sh"
+. "$HERE/etapas/teoria-parte2.sh"
 . "$HERE/etapas/pr.sh"
 . "$HERE/etapas/issue.sh"
 # escolhe_loop: como testar (Fernando, 2026-11-18, plano modos-de-teste). Os 3 modos rodam sem teto de rodadas, ate o

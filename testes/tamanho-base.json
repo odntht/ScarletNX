@@ -374,7 +374,6 @@
   },
   "etapas/teoria.sh": {
     "funcoes": {
-      "etapa_teoria": 231,
       "teo_app_checa": 29,
       "teo_app_poe": 16,
       "teo_app_runtime": 14,
@@ -389,7 +388,7 @@
       "teo_restaura": 53,
       "teo_validade": 6
     },
-    "linhas": 519
+    "linhas": 279
   },
   "eval.py": {
     "funcoes": {},
@@ -408,9 +407,84 @@
     "funcoes": {},
     "linhas": 6
   },
+  "feature/parte-01.py": {
+    "funcoes": {
+      "ask": 5,
+      "features": 8,
+      "load": 21,
+      "one": 16,
+      "path": 2,
+      "problems": 16,
+      "resposta_pronta": 8,
+      "review": 45,
+      "save": 9,
+      "steps": 17
+    },
+    "linhas": 212
+  },
+  "feature/parte-02.py": {
+    "funcoes": {
+      "bloco": 2,
+      "design": 69,
+      "fim": 4,
+      "guarda": 7,
+      "mark": 33,
+      "next_step": 29,
+      "pendente": 10,
+      "pergunta": 15,
+      "prompt": 21
+    },
+    "linhas": 221
+  },
+  "feature/parte-03.py": {
+    "funcoes": {
+      "callers": 30,
+      "codigo": 13,
+      "cut": 3,
+      "decisao": 9,
+      "design_issue": 92,
+      "design_ok": 7,
+      "files_of": 7,
+      "main": 25,
+      "ok": 3,
+      "review_issue": 40,
+      "rewrite_ok": 3
+    },
+    "linhas": 223
+  },
   "gen_patch.py": {
     "funcoes": {},
     "linhas": 6
+  },
+  "gen_patch/parte-01.py": {
+    "funcoes": {
+      "_alarme": 2,
+      "_fim_do_limite": 6,
+      "cut_with_no_diff": 2,
+      "length_messages": 9,
+      "outside_hunks": 14
+    },
+    "linhas": 238
+  },
+  "gen_patch/parte-02.py": {
+    "funcoes": {
+      "_no_log": 2,
+      "_read": 3,
+      "missing_values": 7
+    },
+    "linhas": 267
+  },
+  "gen_patch/parte-03.py": {
+    "funcoes": {
+      "_best_hit": 11,
+      "_call_again": 24,
+      "_code_it_asks_for": 28,
+      "_diff_of": 12,
+      "add_headers": 9,
+      "changes": 9,
+      "changes_nothing": 5
+    },
+    "linhas": 216
   },
   "hang_scan.py": {
     "funcoes": {
@@ -740,6 +814,59 @@
   "melhorias.py": {
     "funcoes": {},
     "linhas": 6
+  },
+  "melhorias/parte-01.py": {
+    "funcoes": {
+      "entry": 3,
+      "failure_sig": 5,
+      "norm": 6,
+      "patch_files": 10,
+      "plan_files": 7,
+      "plan_first": 3,
+      "platform_of": 5,
+      "read_lines": 5,
+      "rel": 4,
+      "report": 8,
+      "rounds_same_platform": 4,
+      "rule_lab": 15,
+      "rule_patches_off_plan": 13,
+      "rule_reviewer": 10,
+      "rule_same_plan": 18,
+      "same_idea": 10,
+      "words": 2
+    },
+    "linhas": 219
+  },
+  "melhorias/parte-02.py": {
+    "funcoes": {
+      "describe": 2,
+      "files_of": 8,
+      "model_ideas": 35,
+      "parse": 11,
+      "probe_lines": 2,
+      "render": 11,
+      "rule_repeat": 41,
+      "rule_slow": 25,
+      "rule_unclassified": 12,
+      "triagem": 20
+    },
+    "linhas": 219
+  },
+  "melhorias/parte-03.py": {
+    "funcoes": {
+      "_estado": 4,
+      "_linhas": 5,
+      "adiciona": 71,
+      "barred": 5,
+      "check": 5,
+      "entries": 2,
+      "main": 38,
+      "repetidas": 15,
+      "same_change": 22,
+      "soma_evidencia": 18,
+      "vagas": 8
+    },
+    "linhas": 213
   },
   "memoria.py": {
     "funcoes": {
@@ -1178,7 +1305,7 @@
       "escolhe_senha": 13,
       "plataforma": 278
     },
-    "linhas": 419
+    "linhas": 420
   },
   "so-lab/toques-rapidos.sh": {
     "funcoes": {},
@@ -1230,25 +1357,8 @@
     "linhas": 140
   },
   "teorias.py": {
-    "funcoes": {
-      "chaves_dos_patches": 10,
-      "chaves_validas": 8,
-      "faixa": 2,
-      "le": 90,
-      "le_cmd": 15,
-      "lista": 12,
-      "main": 21,
-      "marca": 16,
-      "medidas": 79,
-      "pasta": 2,
-      "plano": 49,
-      "relatorio": 65,
-      "script_longo": 9,
-      "teo": 4,
-      "teo_rt": 4,
-      "teste": 96
-    },
-    "linhas": 552
+    "funcoes": {},
+    "linhas": 6
   },
   "testa-pipeline.sh": {
     "funcoes": {},
@@ -1424,7 +1534,7 @@
   },
   "testes/checa/checa-05.sh": {
     "funcoes": {},
-    "linhas": 263
+    "linhas": 264
   },
   "testes/checa/checa-06.sh": {
     "funcoes": {},
@@ -1484,29 +1594,8 @@
     "linhas": 205
   },
   "validate_step.py": {
-    "funcoes": {
-      "_fatal_addrs": 7,
-      "_func_entry_of": 8,
-      "_game_disasm": 51,
-      "ask_claude": 4,
-      "ask_level": 22,
-      "ask_local": 28,
-      "ask_online": 4,
-      "code_at": 7,
-      "finish": 4,
-      "fora": 6,
-      "in_src": 10,
-      "lens_q": 7,
-      "local_model": 13,
-      "no_log": 3,
-      "problem": 4,
-      "read": 5,
-      "record_refusal": 5,
-      "refused_approved": 6,
-      "runtime_names": 10,
-      "sha": 2
-    },
-    "linhas": 514
+    "funcoes": {},
+    "linhas": 6
   },
   "veredito.py": {
     "funcoes": {
