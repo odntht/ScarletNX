@@ -654,7 +654,7 @@ PY
                 export SNX_REVISAO=$RUN/valida-plan.txt
                 AUTO_PICK=1 etapa_plano
                 unset SNX_REVISAO
-                rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+                rel "4c. plano revisto: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json") hipotese: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('hypothesis','')[:300])" "$RUN/plano.json")"
                 # o plano do 4c com problemas na checagem nao vai para os geradores: a etapa 7 so roda com um plano
                 # revisto com 0 problemas (rodadas-ios-switch2/2026-11-07_030037/relatorio.md:19)
                 if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
@@ -684,7 +684,7 @@ PY
                     export SNX_REVISAO=$RUN/valida-plan-busca.txt
                     AUTO_PICK=1 etapa_plano
                     unset SNX_REVISAO
-                    rel "4c. plano revisto com a busca em src/ ($nomes4c): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+                    rel "4c. plano revisto com a busca em src/ ($nomes4c): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json") hipotese: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('hypothesis','')[:300])" "$RUN/plano.json")"
                 elif [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
                     rel "PROXIMA: o revisor do plano duvida que $nomes4c exista(m), e nenhum arquivo de src/ tem esse nome (valida-plan-busca.txt). Os geradores ficam de fora. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
                 else
@@ -696,7 +696,7 @@ PY
                 export SNX_REVISAO=$RUN/valida-plan.txt
                 AUTO_PICK=1 etapa_plano
                 unset SNX_REVISAO
-                rel "4c. plano revisto com a objecao do 4v (SEM PROVA): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+                rel "4c. plano revisto com a objecao do 4v (SEM PROVA): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json") hipotese: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('hypothesis','')[:300])" "$RUN/plano.json")"
             fi
             # o plano do 4c passa de novo pela checagem e pelo 4v antes dos geradores, como depois de um PROBLEMA
             if python3 -I -c "import json,sys;c=json.load(open(sys.argv[1])).get('check') or [];print('The check of the plan found these problems:\n'+'\n'.join('- %s' % x for x in c));sys.exit(0 if c else 1)" "$RUN/plano.json" > "$RUN/checagem-plano.txt"; then
