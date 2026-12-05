@@ -47,6 +47,20 @@ def medidas(rundir, desemp, sinal=""):
             mem0 = int(m0.group(1))
         if rs and rs.search(text):
             nsinal += 1
+    fps, fp, mem0 = _soma_console(rundir, desemp, fps, fp, mem0)
+    falha, scan = _falha_e_scan(rundir, t_fail)
+    d = {"fps": round(sum(fps) / len(fps), 1) if fps else None,
+         "footprint_pico_mib": max(fp) if fp else None,
+         "falha": falha, "sem_log": not os.path.exists(log)}
+    if rs:
+        d["sinal"] = nsinal
+    _carga(rundir, d)
+    _builds(rundir, d, scan, mem0)
+    json.dump(d, open(os.path.join(rundir, "medidas.json"), "w"), indent=1)
+    return d
+
+
+def _soma_console(rundir, desemp, fps, fp, mem0):
     # the iPhone: the game.log read from the container stops after about 50 s, and the whole run is in the day's
     # console log (2026-11-05). console-run.log is its part from the last "ScarletNX starts". Its lines have no time,
     # so a speed theory skips the perf: lines of the loading screens by their frame count (1 shown or fewer)
@@ -63,6 +77,11 @@ def medidas(rundir, desemp, sinal=""):
         if len(cfps) >= len(fps):
             fps = cfps
         fp += cfp
+    return fps, fp, mem0
+
+
+def _falha_e_scan(rundir, t_fail):
+    con = os.path.join(rundir, "console-run.log")
     scan = {}
     try:
         scan = json.load(open(os.path.join(rundir, "game.scan.json")))
@@ -85,11 +104,10 @@ def medidas(rundir, desemp, sinal=""):
     falha = None
     if out and out != "no failure logged":
         falha = {"outcome": out, "signature": scan.get("signature") or out, "t": t_fail}
-    d = {"fps": round(sum(fps) / len(fps), 1) if fps else None,
-         "footprint_pico_mib": max(fp) if fp else None,
-         "falha": falha, "sem_log": not os.path.exists(log)}
-    if rs:
-        d["sinal"] = nsinal
+    return falha, scan
+
+
+def _carga(rundir, d):
     try:
         ls = [l.split() for l in open(os.path.join(rundir, "carga.txt"))]
         cs = [float(x[1]) for x in ls if len(x) >= 2]
@@ -100,14 +118,15 @@ def medidas(rundir, desemp, sinal=""):
             d["gpu_pct"] = round(sum(gs) / len(gs))
     except (OSError, ValueError):
         pass
+
+
+def _builds(rundir, d, scan, mem0):
     # tipo app (2026-11-06): the build and the inis of the run, so that the report can warn about two builds or two inis
     inis = [os.path.join(rundir, n) for n in ("game.ini", "settings.ini") if os.path.exists(os.path.join(rundir, n))]
     if mem0 is not None or scan.get("build") or inis:
         d["memoria_inicio_mib"] = mem0
         d["build"] = scan.get("build")
         d["ini_sha"] = hashlib.sha1(b"".join(open(f, "rb").read() for f in inis)).hexdigest()[:12] if inis else None
-    json.dump(d, open(os.path.join(rundir, "medidas.json"), "w"), indent=1)
-    return d
 
 
 def faixa(vals):

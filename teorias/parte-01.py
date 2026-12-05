@@ -73,7 +73,23 @@ def pasta(i, variante):
 
 
 def le(path):
-    t, chaves = {}, chaves_validas()
+    chaves = chaves_validas()
+    t = _le_linhas(path)
+    _checa_basicos(t)
+    vs = [v.strip() for v in t["variantes"].split("|")]
+    if len(vs) < 2 or not all(vs):
+        raise ValueError("variantes: pelo menos 2, separadas por ' | '")
+    if t["tipo"] == "app":
+        _checa_app(t, vs)
+        t["variantes"] = vs
+        return t
+    _checa_variantes(t, vs, chaves)
+    t["variantes"] = vs
+    return t
+
+
+def _le_linhas(path):
+    t = {}
     for n, linha in enumerate(open(path, encoding="utf-8"), 1):
         linha = linha.strip()
         if not linha or linha.startswith("#"):
@@ -83,6 +99,10 @@ def le(path):
         if not sep or k not in CAMPOS:
             raise ValueError("linha %d: campo desconhecido %r" % (n, k))
         t[k] = v
+    return t
+
+
+def _checa_basicos(t):
     for k in ("titulo", "tipo", "variantes"):
         if not t.get(k):
             raise ValueError("falta o campo %s" % k)
@@ -125,18 +145,18 @@ def le(path):
     if not c.isdigit() or int(c) < MIN_BOAS:
         raise ValueError("corridas %r: pelo menos %d" % (c, MIN_BOAS))
     t["corridas"] = int(c)
-    vs = [v.strip() for v in t["variantes"].split("|")]
-    if len(vs) < 2 or not all(vs):
-        raise ValueError("variantes: pelo menos 2, separadas por ' | '")
-    if t["tipo"] == "app":
-        if t["corridas"] % 2:
-            raise ValueError("corridas %d: o tipo app pede um numero par" % t["corridas"])
-        for v in vs:
-            k, _, val = v.partition("=")
-            if len(v.split()) != 1 or k != "modo" or val not in MODOS:
-                raise ValueError("variante %r: o tipo app tem so modo=%s (o NCE nao roda no iOS)" % (v, "|".join(MODOS)))
-        t["variantes"] = vs
-        return t
+
+
+def _checa_app(t, vs):
+    if t["corridas"] % 2:
+        raise ValueError("corridas %d: o tipo app pede um numero par" % t["corridas"])
+    for v in vs:
+        k, _, val = v.partition("=")
+        if len(v.split()) != 1 or k != "modo" or val not in MODOS:
+            raise ValueError("variante %r: o tipo app tem so modo=%s (o NCE nao roda no iOS)" % (v, "|".join(MODOS)))
+
+
+def _checa_variantes(t, vs, chaves):
     for v in vs:
         for kv in v.split():
             if t["tipo"] == "runtime":
@@ -160,8 +180,6 @@ def le(path):
             # a key that one of this variant's own patches adds to settings.txt counts too (2026-11-06, worcester)
             if chaves is not None and k not in chaves and k not in chaves_dos_patches(v):
                 raise ValueError("variante %r: a chave %s nao esta no settings.txt" % (v, k))
-    t["variantes"] = vs
-    return t
 
 
 def script_longo(t):

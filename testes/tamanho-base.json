@@ -189,27 +189,38 @@
     "linhas": 71
   },
   "classify.py": {
+    "funcoes": {},
+    "linhas": 6
+  },
+  "classify/parte-01.py": {
     "funcoes": {
-      "ask": 49,
       "compact": 8,
-      "fora": 11,
       "killed": 36,
       "killed_text": 10,
       "log_of": 7,
-      "main": 67,
       "mark_killed": 16,
       "rule_gpu_oom": 19,
       "rule_hang": 5,
       "rule_image": 5,
       "rule_killed": 7,
       "rule_loading": 5,
-      "rule_no_failure": 5,
       "rule_null_callback": 19,
       "run_seconds": 25,
-      "strings": 9,
+      "strings": 9
+    },
+    "linhas": 274
+  },
+  "classify/parte-02.py": {
+    "funcoes": {
+      "_classifica_um": 46,
+      "_self_test": 15,
+      "ask": 49,
+      "fora": 11,
+      "main": 10,
+      "rule_no_failure": 5,
       "unclassified": 3
     },
-    "linhas": 414
+    "linhas": 146
   },
   "commit_patch.py": {
     "funcoes": {
@@ -371,6 +382,20 @@
       "pr_mini": 52
     },
     "linhas": 137
+  },
+  "etapas/teoria-parte2.sh": {
+    "funcoes": {
+      "_teo_corrida": 21,
+      "_teo_lanca": 9,
+      "_teo_lanca_ios": 32,
+      "_teo_lanca_mac": 32,
+      "_teo_pos": 26,
+      "_teo_prepara": 58,
+      "_teo_recompila": 26,
+      "_teo_runtime": 39,
+      "etapa_teoria": 25
+    },
+    "linhas": 286
   },
   "etapas/teoria.sh": {
     "funcoes": {
@@ -1299,13 +1324,27 @@
     },
     "linhas": 169
   },
+  "snx-etapas-parte2.sh": {
+    "funcoes": {
+      "_iss_cat": 10,
+      "_iss_jogo": 7,
+      "_iss_jogos": 9,
+      "_iss_modo": 4,
+      "_iss_onde": 16,
+      "_iss_quais": 15,
+      "_plataforma_issues": 17,
+      "_plataforma_matriz": 27,
+      "_plataforma_prs": 28,
+      "plataforma": 40
+    },
+    "linhas": 208
+  },
   "snx-etapas.sh": {
     "funcoes": {
       "escolhe_loop": 23,
-      "escolhe_senha": 13,
-      "plataforma": 278
+      "escolhe_senha": 13
     },
-    "linhas": 420
+    "linhas": 129
   },
   "so-lab/toques-rapidos.sh": {
     "funcoes": {},
@@ -1359,6 +1398,51 @@
   "teorias.py": {
     "funcoes": {},
     "linhas": 6
+  },
+  "teorias/parte-01.py": {
+    "funcoes": {
+      "_checa_app": 7,
+      "_checa_basicos": 43,
+      "_checa_variantes": 24,
+      "_le_linhas": 12,
+      "chaves_dos_patches": 10,
+      "chaves_validas": 8,
+      "le": 14,
+      "pasta": 2,
+      "script_longo": 9
+    },
+    "linhas": 195
+  },
+  "teorias/parte-02.py": {
+    "funcoes": {
+      "_builds": 7,
+      "_carga": 11,
+      "_falha_e_scan": 25,
+      "_soma_console": 18,
+      "faixa": 2,
+      "le_cmd": 15,
+      "lista": 12,
+      "marca": 16,
+      "medidas": 29
+    },
+    "linhas": 153
+  },
+  "teorias/parte-03.py": {
+    "funcoes": {
+      "_avisos_app": 8,
+      "_teo_rt": 4,
+      "_teste_app": 21,
+      "_teste_relatorio_app": 17,
+      "_teste_relatorio_sinal": 14,
+      "_teste_roteiro_carga": 16,
+      "_teste_runtime": 27,
+      "main": 21,
+      "plano": 49,
+      "relatorio": 60,
+      "teo": 4,
+      "teste": 8
+    },
+    "linhas": 264
   },
   "testa-pipeline.sh": {
     "funcoes": {},
@@ -1597,22 +1681,61 @@
     "funcoes": {},
     "linhas": 6
   },
+  "validate_step/parte-01.py": {
+    "funcoes": {
+      "_fatal_addrs": 7,
+      "_func_entry_of": 8,
+      "_game_disasm": 51,
+      "code_at": 7,
+      "fora": 6,
+      "no_log": 3,
+      "read": 5
+    },
+    "linhas": 253
+  },
+  "validate_step/parte-02.py": {
+    "funcoes": {
+      "ask_claude": 4,
+      "ask_level": 22,
+      "ask_local": 28,
+      "ask_online": 4,
+      "finish": 4,
+      "in_src": 10,
+      "lens_q": 7,
+      "local_model": 13,
+      "problem": 4,
+      "record_refusal": 5,
+      "refused_approved": 6,
+      "runtime_names": 10,
+      "sha": 2
+    },
+    "linhas": 261
+  },
   "veredito.py": {
+    "funcoes": {},
+    "linhas": 6
+  },
+  "veredito/parte-01.py": {
     "funcoes": {
       "bad_range": 10,
-      "brightness": 36,
       "fatal_at": 7,
       "invalid_reasons": 27,
-      "key": 3,
-      "last_shot": 9,
-      "num": 5,
       "perf_seconds": 9,
-      "pipeline_failures": 10,
       "run_resolution": 8,
       "say": 2,
       "told_mib": 8
     },
-    "linhas": 421
+    "linhas": 164
+  },
+  "veredito/parte-02.py": {
+    "funcoes": {
+      "brightness": 36,
+      "key": 3,
+      "last_shot": 9,
+      "num": 5,
+      "pipeline_failures": 10
+    },
+    "linhas": 257
   },
   "write_probe.py": {
     "funcoes": {

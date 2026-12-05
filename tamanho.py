@@ -125,14 +125,15 @@ def main():
             antigo = base.get(f, {}).get("funcoes", {}).get(fn, nl)
             funcs_base[fn] = min(antigo, nl)
         novo_base[f] = {"linhas": linhas_base, "funcoes": funcs_base}
+    if erros:
+        # a base so anda quando passa: uma rodada que falha nao grava os tamanhos ruins como aceitos
+        for e in erros:
+            print(e)
+        return 1
     # grava base
     os.makedirs("testes", exist_ok=True)
     with open(base_path, "w") as fh:
         json.dump(novo_base, fh, indent=2, sort_keys=True)
-    if erros:
-        for e in erros:
-            print(e)
-        return 1
     print("tamanho: ok")
     return 0
 

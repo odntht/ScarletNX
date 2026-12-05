@@ -1,3 +1,13 @@
+def _avisos_app(linhas):
+    out = []
+    for campo, texto in (("build", "builds diferentes: a diferenca pode ser do build, nao do modo"),
+                         ("ini_sha", "inis diferentes (o ini do jogo ou o settings.ini): a diferenca pode ser do ini, nao do modo")):
+        vals = {m[campo] for l in linhas for m in l[6] if m.get(campo)}
+        if len(vals) > 1:
+            out += ["", "**Aviso:** %s (%d valores: %s)." % (texto, len(vals), ", ".join(sorted(vals)))]
+    return out
+
+
 def relatorio(d):
     t = le(os.path.join(d, "teoria.txt"))
     linhas, base = [], None
@@ -54,113 +64,126 @@ def relatorio(d):
             if app else "") + (
             " %s | %s |" % (faixa(sv), "base" if i == 0 else marca(base[2], sv, limiar_abs=1))
             if sinal and (sv := [m["sinal"] for m in ms if m.get("sinal") is not None]) is not None else ""))
-    if app:
-        for campo, texto in (("build", "builds diferentes: a diferenca pode ser do build, nao do modo"),
-                             ("ini_sha", "inis diferentes (o ini do jogo ou o settings.ini): a diferenca pode ser do ini, nao do modo")):
-            vals = {m[campo] for l in linhas for m in l[6] if m.get(campo)}
-            if len(vals) > 1:
-                out += ["", "**Aviso:** %s (%d valores: %s)." % (texto, len(vals), ", ".join(sorted(vals)))]
+    out += _avisos_app(linhas) if app else []
     p = os.path.join(d, "RELATORIO.md")
     open(p, "w").write("\n".join(out) + "\n")
     print(p)
 
 
+def _teste_app(d):
+    def teo(texto):
+        p = os.path.join(d, "t.txt")
+        open(p, "w").write("titulo: t\ntipo: app\n" + texto)
+        return le(p)
+    t = teo("variantes: modo=jit | modo=estatico | modo=livecontainer\ncorridas: 4\n")
+    assert t["variantes"] == ["modo=jit", "modo=estatico", "modo=livecontainer"] and t["corridas"] == 4
+    for ruim in ("variantes: modo=jit | modo=nce\ncorridas: 4\n", "variantes: modo=jit | modo=jit opt=3\ncorridas: 4\n",
+                 "variantes: modo=jit | fps_limit=0\ncorridas: 4\n", "variantes: modo=jit | modo=estatico\ncorridas: 3\n"):
+        try:
+            teo(ruim)
+        except ValueError:
+            continue
+        raise AssertionError("aceitou: %r" % ruim)
+    os.makedirs(os.path.join(d, "r"))
+    open(os.path.join(d, "r", "game.log"), "w").write(
+        "[   0.10] available memory before the first allocation: 4088 MiB\n[  40.00] perf: 30.0 frames a second\n")
+    json.dump({"outcome": "no failure logged", "build": "ScarletNX x (clang 21)"}, open(os.path.join(d, "r", "game.scan.json"), "w"))
+    open(os.path.join(d, "r", "game.ini"), "w").write("fps_limit=0\n")
+    m = medidas(os.path.join(d, "r"), "1")
+    assert m["memoria_inicio_mib"] == 4088 and m["build"] == "ScarletNX x (clang 21)" and len(m["ini_sha"]) == 12, m
+
+def _teste_relatorio_app(d):
+    res = os.path.join(d, "res")
+    os.makedirs(res)
+    open(os.path.join(res, "teoria.txt"), "w").write("titulo: t\ntipo: app\nvariantes: modo=jit | modo=estatico\ncorridas: 4\n")
+    for i, v, b in ((0, "modo=jit", "A"), (1, "modo=estatico", "B")):
+        os.makedirs(os.path.join(res, pasta(i, v), "r1"))
+        json.dump({"fps": 30.0, "build": b, "memoria_inicio_mib": 4088, "ini_sha": "x"},
+                  open(os.path.join(res, pasta(i, v), "r1", "medidas.json"), "w"))
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        relatorio(res)
+    r = open(os.path.join(res, "RELATORIO.md")).read()
+    assert "memoria no inicio (MiB) |" in r and "builds diferentes" in r and "inis diferentes" not in r, r
+    assert "| `modo=jit` | 1 (fps em 1) | 30.0 (30.0-30.0) | base |" in r and "| A | 4088.0 (4088.0-4088.0) |" in r, r
+    tab = [l for l in r.splitlines() if l.startswith("|")]
+    assert len({l.count("|") for l in tab}) == 1, tab   # the header, the line under it and the rows: one width
+
+def _teo_rt(d, texto):
+    p = os.path.join(d, "t.txt")
+    open(p, "w").write("titulo: t\ntipo: runtime\n" + texto)
+    return le(p)
+
+
+def _teste_runtime(d):
+    global PATCHES
+    PATCHES = os.path.join(d, "patches")
+    os.makedirs(PATCHES)
+    open(os.path.join(PATCHES, "p1.patch"), "w").write("")
+    t = _teo_rt(d, "variantes: base | patch:p1 env:SDL_AUDIO_DRIVER=dummy\nsegundos: 180\nsinal: texture of format\n")
+    assert t["variantes"] == ["base", "patch:p1 env:SDL_AUDIO_DRIVER=dummy"] and t["segundos"] == "180", t
+    # base: (2026-11-06): a commit of the wt-main repo, only in the tipo runtime
+    t = _teo_rt(d, "variantes: base | patch:p1\nbase: HEAD\n")
+    assert t["base"] == "HEAD", t
+    for ruim in ("variantes: base | patch:p1\nbase: nao-e-um-commit\n", "variantes: base | patch:p1\nbase: HEAD;ls\n"):
+        try:
+            _teo_rt(d, ruim)
+            raise AssertionError("aceitou " + ruim)
+        except ValueError:
+            pass
+    assert _teo_rt(d, "variantes: base | pcs:9f0e2a4,87f97f0\n")["variantes"][1] == "pcs:9f0e2a4,87f97f0"
+    for ruim in ("variantes: base | patch:nada\n", "variantes: base | pcs:0x9f0e2a4\n", "variantes: base | env:x\n", "variantes: base | env:A=1\nsegundos: 5\n",
+                 "variantes: base | env:A=1\nsinal: (\n"):
+        try:
+            _teo_rt(d, ruim)
+        except ValueError:
+            continue
+        raise AssertionError("aceitou: %r" % ruim)
+    open(os.path.join(d, "r", "game.log"), "a").write("[  50.00] nvn: the first texture of format 3\n[  51.00] nvn: the first texture of format 9\n")
+    assert medidas(os.path.join(d, "r"), "0", "texture of format")["sinal"] == 2
+    assert "sinal" not in medidas(os.path.join(d, "r"), "0")
+
+def _teste_relatorio_sinal(d):
+    import contextlib
+    import io
+    res2 = os.path.join(d, "res2")
+    os.makedirs(res2)
+    open(os.path.join(res2, "teoria.txt"), "w").write("titulo: t\ntipo: runtime\nvariantes: base | env:A=1\nsinal: x\n")
+    for i, v, ns in ((0, "base", (3, 3, 4)), (1, "env:A=1", (9, 10, 9))):
+        for k, n in enumerate(ns):
+            os.makedirs(os.path.join(res2, pasta(i, v), "r%d" % k))
+            json.dump({"sinal": n}, open(os.path.join(res2, pasta(i, v), "r%d" % k, "medidas.json"), "w"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        relatorio(res2)
+    r = open(os.path.join(res2, "RELATORIO.md")).read()
+    assert "| codigo (MiB) | carga | sinal | vs base |" in r and "**MAIS ALTO +6.0** |" in r, r
+
+def _teste_roteiro_carga(d):
+    # roteiro, save and carga (2026-11-06, worcester)
+    rot = [f[:-4] for f in os.listdir(os.path.join(HERE, "roteiros")) if f.endswith(".ini")]
+    if rot:
+        t = _teo_rt(d, "variantes: base | env:A=1\nroteiro: %s\nsave: novo\n" % rot[0])
+        assert t.get("roteiro") == rot[0] and t.get("save") == "novo", t
+    for ruim in ("variantes: base | env:A=1\nroteiro: nao-existe\n", "variantes: base | env:A=1\nsave: velho\n"):
+        try:
+            _teo_rt(d, ruim)
+            raise AssertionError("aceitou: %r" % ruim)
+        except ValueError:
+            pass
+    os.makedirs(os.path.join(d, "rc"), exist_ok=True)
+    open(os.path.join(d, "rc", "carga.txt"), "w").write("1 4.0 50\n2 6.0 70\n")
+    mc = medidas(os.path.join(d, "rc"), "0")
+    assert mc.get("carga") == 5.0 and mc.get("gpu_pct") == 60, mc
+
 def teste():
     import tempfile
     with tempfile.TemporaryDirectory() as d:
-        def teo(texto):
-            p = os.path.join(d, "t.txt")
-            open(p, "w").write("titulo: t\ntipo: app\n" + texto)
-            return le(p)
-        t = teo("variantes: modo=jit | modo=estatico | modo=livecontainer\ncorridas: 4\n")
-        assert t["variantes"] == ["modo=jit", "modo=estatico", "modo=livecontainer"] and t["corridas"] == 4
-        for ruim in ("variantes: modo=jit | modo=nce\ncorridas: 4\n", "variantes: modo=jit | modo=jit opt=3\ncorridas: 4\n",
-                     "variantes: modo=jit | fps_limit=0\ncorridas: 4\n", "variantes: modo=jit | modo=estatico\ncorridas: 3\n"):
-            try:
-                teo(ruim)
-            except ValueError:
-                continue
-            raise AssertionError("aceitou: %r" % ruim)
-        os.makedirs(os.path.join(d, "r"))
-        open(os.path.join(d, "r", "game.log"), "w").write(
-            "[   0.10] available memory before the first allocation: 4088 MiB\n[  40.00] perf: 30.0 frames a second\n")
-        json.dump({"outcome": "no failure logged", "build": "ScarletNX x (clang 21)"}, open(os.path.join(d, "r", "game.scan.json"), "w"))
-        open(os.path.join(d, "r", "game.ini"), "w").write("fps_limit=0\n")
-        m = medidas(os.path.join(d, "r"), "1")
-        assert m["memoria_inicio_mib"] == 4088 and m["build"] == "ScarletNX x (clang 21)" and len(m["ini_sha"]) == 12, m
-        res = os.path.join(d, "res")
-        os.makedirs(res)
-        open(os.path.join(res, "teoria.txt"), "w").write("titulo: t\ntipo: app\nvariantes: modo=jit | modo=estatico\ncorridas: 4\n")
-        for i, v, b in ((0, "modo=jit", "A"), (1, "modo=estatico", "B")):
-            os.makedirs(os.path.join(res, pasta(i, v), "r1"))
-            json.dump({"fps": 30.0, "build": b, "memoria_inicio_mib": 4088, "ini_sha": "x"},
-                      open(os.path.join(res, pasta(i, v), "r1", "medidas.json"), "w"))
-        import contextlib
-        import io
-        with contextlib.redirect_stdout(io.StringIO()):
-            relatorio(res)
-        r = open(os.path.join(res, "RELATORIO.md")).read()
-        assert "memoria no inicio (MiB) |" in r and "builds diferentes" in r and "inis diferentes" not in r, r
-        assert "| `modo=jit` | 1 (fps em 1) | 30.0 (30.0-30.0) | base |" in r and "| A | 4088.0 (4088.0-4088.0) |" in r, r
-        tab = [l for l in r.splitlines() if l.startswith("|")]
-        assert len({l.count("|") for l in tab}) == 1, tab   # the header, the line under it and the rows: one width
-        # tipo runtime (2026-11-06): base, env:, patch: and settings in one variant, segundos and sinal
-        global PATCHES
-        PATCHES = os.path.join(d, "patches")
-        os.makedirs(PATCHES)
-        open(os.path.join(PATCHES, "p1.patch"), "w").write("")
-        def teo_rt(texto):
-            p = os.path.join(d, "t.txt")
-            open(p, "w").write("titulo: t\ntipo: runtime\n" + texto)
-            return le(p)
-        t = teo_rt("variantes: base | patch:p1 env:SDL_AUDIO_DRIVER=dummy\nsegundos: 180\nsinal: texture of format\n")
-        assert t["variantes"] == ["base", "patch:p1 env:SDL_AUDIO_DRIVER=dummy"] and t["segundos"] == "180", t
-        # base: (2026-11-06): a commit of the wt-main repo, only in the tipo runtime
-        t = teo_rt("variantes: base | patch:p1\nbase: HEAD\n")
-        assert t["base"] == "HEAD", t
-        for ruim in ("variantes: base | patch:p1\nbase: nao-e-um-commit\n", "variantes: base | patch:p1\nbase: HEAD;ls\n"):
-            try:
-                teo_rt(ruim)
-                raise AssertionError("aceitou " + ruim)
-            except ValueError:
-                pass
-        assert teo_rt("variantes: base | pcs:9f0e2a4,87f97f0\n")["variantes"][1] == "pcs:9f0e2a4,87f97f0"
-        for ruim in ("variantes: base | patch:nada\n", "variantes: base | pcs:0x9f0e2a4\n", "variantes: base | env:x\n", "variantes: base | env:A=1\nsegundos: 5\n",
-                     "variantes: base | env:A=1\nsinal: (\n"):
-            try:
-                teo_rt(ruim)
-            except ValueError:
-                continue
-            raise AssertionError("aceitou: %r" % ruim)
-        open(os.path.join(d, "r", "game.log"), "a").write("[  50.00] nvn: the first texture of format 3\n[  51.00] nvn: the first texture of format 9\n")
-        assert medidas(os.path.join(d, "r"), "0", "texture of format")["sinal"] == 2
-        assert "sinal" not in medidas(os.path.join(d, "r"), "0")
-        res2 = os.path.join(d, "res2")
-        os.makedirs(res2)
-        open(os.path.join(res2, "teoria.txt"), "w").write("titulo: t\ntipo: runtime\nvariantes: base | env:A=1\nsinal: x\n")
-        for i, v, ns in ((0, "base", (3, 3, 4)), (1, "env:A=1", (9, 10, 9))):
-            for k, n in enumerate(ns):
-                os.makedirs(os.path.join(res2, pasta(i, v), "r%d" % k))
-                json.dump({"sinal": n}, open(os.path.join(res2, pasta(i, v), "r%d" % k, "medidas.json"), "w"))
-        with contextlib.redirect_stdout(io.StringIO()):
-            relatorio(res2)
-        r = open(os.path.join(res2, "RELATORIO.md")).read()
-        assert "| codigo (MiB) | carga | sinal | vs base |" in r and "**MAIS ALTO +6.0** |" in r, r
-        # roteiro, save and carga (2026-11-06, worcester)
-        rot = [f[:-4] for f in os.listdir(os.path.join(HERE, "roteiros")) if f.endswith(".ini")]
-        if rot:
-            t = teo_rt("variantes: base | env:A=1\nroteiro: %s\nsave: novo\n" % rot[0])
-            assert t.get("roteiro") == rot[0] and t.get("save") == "novo", t
-        for ruim in ("variantes: base | env:A=1\nroteiro: nao-existe\n", "variantes: base | env:A=1\nsave: velho\n"):
-            try:
-                teo_rt(ruim)
-                raise AssertionError("aceitou: %r" % ruim)
-            except ValueError:
-                pass
-        os.makedirs(os.path.join(d, "rc"), exist_ok=True)
-        open(os.path.join(d, "rc", "carga.txt"), "w").write("1 4.0 50\n2 6.0 70\n")
-        mc = medidas(os.path.join(d, "rc"), "0")
-        assert mc.get("carga") == 5.0 and mc.get("gpu_pct") == 60, mc
+        _teste_app(d)
+        _teste_relatorio_app(d)
+        _teste_runtime(d)
+        _teste_relatorio_sinal(d)
+        _teste_roteiro_carga(d)
 
 
 def plano(nome, base=None):
