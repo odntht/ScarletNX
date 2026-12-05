@@ -1702,7 +1702,7 @@ printf '[  70.00] perf: 60.0 frames a second over 5.0 s\n' > "$OUT/sem-probe.log
       grep -c 'said < 3600' "$p"; done
 ) > "$OUT/quedas-res.txt" 2>&1
 printf '%s\n' "quedas a 45: 3" "at 71 s: 3 s under 45 fps (2 frames in 3020 ms), the slowest" "quedas a 25: 3" \
-    "sem a probe: []" "self-test OK" 1 1 1 > "$OUT/quedas-res.esperado"
+    "sem a probe: []" "self-test OK" "self-test OK" 1 1 1 > "$OUT/quedas-res.esperado"
 compara quedas "$OUT/quedas-res.txt" "$OUT/quedas-res.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 4 (2026-11-13): o veredito do fps pelas quedas (as medianas de 3 runs de cada lado). Menos
 # quedas com a media no maximo 2% abaixo e MELHOROU, mais quedas e PIOROU, as mesmas quedas e a media perto e IGUAL, e o
