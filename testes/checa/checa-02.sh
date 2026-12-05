@@ -168,6 +168,7 @@ printf 'MOVE: critic.py, etapas/auto.sh\n' > "$OUT/mv/resposta.txt"
 # etapas/auto.sh, and the patch of an entry on one of them made this case fail (2026-11-06: M141, M146, M147, M312)
 git -C "$HERE" worktree add -q --detach "$OUT/mv/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/mv/wt/"
+cp -R "$HERE/aplica" "$OUT/mv/wt/"
 {   python3 -I "$OUT/mv/wt/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --escolhe --id M901
     SNX_MELHORIA_RESPOSTA=$OUT/mv/resposta.txt python3 -I "$OUT/mv/wt/aplica_melhoria.py" "$OUT/mv/MELHORIAS.md" --id 900
     grep -A3 '^- \*\*M900' "$OUT/mv/MELHORIAS.md"; } > "$OUT/aplica-move.txt" 2>&1
@@ -185,6 +186,7 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo:
 printf 'MOVE: plan.py, critic.py, etapas/auto.sh, lib/jogar.sh\n' > "$OUT/m4/resposta.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/m4/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/m4/wt/"
+cp -R "$HERE/aplica" "$OUT/m4/wt/"
 {   SNX_MELHORIA_RESPOSTA=$OUT/m4/resposta.txt python3 -I "$OUT/m4/wt/aplica_melhoria.py" "$OUT/m4/MELHORIAS.md" --id 900
     grep -c tentativas "$OUT/m4/MELHORIAS.md"
     python3 -I "$OUT/m4/wt/aplica_melhoria.py" "$OUT/m4/MELHORIAS.md" --escolhe; } > "$OUT/aplica-move4.txt" 2>&1
@@ -201,6 +203,7 @@ nd_need="read the ScarletNX tree$(printf ' because%.0s' $(seq 40)) FIM"   # mais
 printf 'NEED: %s\n' "$nd_need" > "$OUT/nd/resposta.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/nd/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/nd/wt/"
+cp -R "$HERE/aplica" "$OUT/nd/wt/"
 {   for i in 1 2; do SNX_MELHORIA_RESPOSTA=$OUT/nd/resposta.txt python3 -I "$OUT/nd/wt/aplica_melhoria.py" "$OUT/nd/MELHORIAS.md" --id 900; done
     grep -c 'need:M900' "$OUT/nd/MELHORIAS.md"; grep -E '^- \*\*M9|prioridade' "$OUT/nd/MELHORIAS.md"
     grep -E '^- \*\*M9' "$OUT/nd/MELHORIAS-DECIDIR.md"   # 2 tries: M900 waits for Fernando (para_decidir)
@@ -226,6 +229,7 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a ideia de teste" "  - arquivo:
 printf 'DONE: plan.py:10, the check is there\n' > "$OUT/dn/resposta.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/dn/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/dn/wt/"
+cp -R "$HERE/aplica" "$OUT/dn/wt/"
 {   SNX_MELHORIA_RESPOSTA=$OUT/dn/resposta.txt python3 -I "$OUT/dn/wt/aplica_melhoria.py" "$OUT/dn/MELHORIAS.md" --id 900
     grep -h '^- \*\*M900' "$OUT/dn"/MELHORIAS*.md; } > "$OUT/aplica-done.txt" 2>&1
 git -C "$HERE" worktree remove --force "$OUT/dn/wt"
@@ -239,6 +243,7 @@ compara aplica-done "$OUT/aplica-done.txt" "$OUT/aplica-done.esperado" || falhas
 casos=$((casos + 2))
 jz=$OUT/jz; rm -rf "$jz"; mkdir -p "$jz/main"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$jz/main/"
+cp -R "$HERE/aplica" "$jz/main/"
 printf '%s\n' '#!/bin/bash' 'echo "$(basename "$0")" >> "$MARCA"' \
     '[ "$(bash "$(dirname "$0")/a.sh")" = a ] || { echo "FALHOU a: a.sh"; exit 1; }   # caso a' 'exit 0' > "$jz/main/testa-pipeline.sh"
 chmod +x "$jz/main/testa-pipeline.sh"; echo 'echo a' > "$jz/main/a.sh"
@@ -282,6 +287,7 @@ compara juiz-claude "$OUT/juiz-claude.txt" "$OUT/juiz-claude.esperado" || falhas
 casos=$((casos + 1))
 jo=$OUT/jo; rm -rf "$jo"; mkdir -p "$jo/main"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$jo/main/"
+cp -R "$HERE/aplica" "$jo/main/"
 printf '#!/bin/bash\nexit 0\n' > "$jo/main/testa-pipeline.sh"; chmod +x "$jo/main/testa-pipeline.sh"
 printf 'def em_cascata():\n    return "", "opencode/x"\n' > "$jo/main/oc.py"
 printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$jo/main/.gitignore"

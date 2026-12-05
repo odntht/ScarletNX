@@ -199,6 +199,7 @@ casos=$((casos + 1))
 cf=$OUT/cf; rm -rf "$cf"; mkdir -p "$cf"
 git -C "$HERE" worktree add -q --detach "$cf/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$cf/wt/"
+cp -R "$HERE/aplica" "$cf/wt/"
 mkdir -p "$cf/wt/testes-pipeline"; cp "$T/roda-caso.sh" "$T/compara.sh" "$cf/wt/testes-pipeline/"
 printf '#!/bin/bash\nexit 0\n' > "$cf/wt/testa-pipeline.sh"
 git -C "$cf/wt" add -A . > /dev/null; git -C "$cf/wt" -c user.name=t -c user.email=t@t commit -q -m base

@@ -24,6 +24,7 @@ compara juiz-oc "$OUT/juiz-oc.txt" "$OUT/juiz-oc.esperado" || falhas=$((falhas +
 casos=$((casos + 1))
 ex=$OUT/ex; rm -rf "$ex"; mkdir -p "$ex/main"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$ex/main/"
+cp -R "$HERE/aplica" "$ex/main/"
 printf '#!/bin/bash\nexit 0\n' > "$ex/main/testa-pipeline.sh"; chmod +x "$ex/main/testa-pipeline.sh"
 printf '%s\n' 'import re' 'CLAUDE_SEM_COTA = ""' 'def em_cascata(*a, **k):' '    return "OK", "teste/x"' \
     'def sem_jogo(t):' '    return "\n".join(l for l in t.split("\n") if "LINHA_DO_JOGO" not in l)' > "$ex/main/oc.py"
@@ -77,6 +78,7 @@ compara externa-varias "$OUT/externa-varias.txt" "$OUT/externa-varias.esperado" 
 casos=$((casos + 1))
 (   el=$OUT/el; rm -rf "$el"; mkdir -p "$el/testes/externa/M901"
     cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$HERE/oc.py" "$HERE/oc_andamento.py" "$el/"
+    cp -R "$HERE/aplica" "$el/"
     printf 'echo um\n' > "$el/x.sh"
     printf '%s\n' "# MELHORIAS" "- **M901**, aberta: o x.sh diz dois" "  - arquivo: x.sh" "  - evidencia: teste" \
         "  - externa: 3 (o caso nao tem a forma)" > "$el/MELHORIAS.md"
@@ -153,6 +155,7 @@ printf 'PART: plan.py, critic.py | a\nPART: etapas/auto.sh, lib/jogar.sh | b\n' 
 printf 'PART: plan.py | a\n' > "$OUT/dv/ruim.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/dv/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/dv/wt/"
+cp -R "$HERE/aplica" "$OUT/dv/wt/"
 {   python3 -I "$OUT/dv/wt/aplica_melhoria.py" "$OUT/dv/a.md" --escolhe
     SNX_MELHORIA_DIVISAO=$OUT/dv/boa.txt python3 -I "$OUT/dv/wt/aplica_melhoria.py" "$OUT/dv/a.md"
     grep -E '^- |arquivo|parte:' "$OUT/dv/a.md"

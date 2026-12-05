@@ -65,6 +65,7 @@ printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a" "  - arquivo: plan.py" "- **
 printf 'MOVE: plan.py\n' > "$OUT/cl/resposta.txt"
 git -C "$HERE" worktree add -q --detach "$OUT/cl/wt" HEAD
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$OUT/cl/wt/"
+cp -R "$HERE/aplica" "$OUT/cl/wt/"
 (   export SNX_MELHORIA_MAIN=$OUT/cl/main
     SNX_MELHORIA_WORKER=w1 python3 -I -u -c '
 import importlib.util, sys, time
@@ -117,6 +118,7 @@ compara claim-fora "$OUT/claim-fora.txt" "$OUT/claim-fora.esperado" || falhas=$(
 casos=$((casos + 1))
 ig=$OUT/ig; rm -rf "$ig"; mkdir -p "$ig/main"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$ig/main/"
+cp -R "$HERE/aplica" "$ig/main/"
 printf '%s\n' '#!/bin/bash' '[ -f "${FALHA:-}" ] && { echo "falhou de proposito"; exit 1; }' \
     '[ -f "${GANCHO:-}" ] && { mv "$GANCHO" "$GANCHO.feito"; bash "$GANCHO.feito"; }' 'exit 0' > "$ig/main/testa-pipeline.sh"
 chmod +x "$ig/main/testa-pipeline.sh"
@@ -169,6 +171,7 @@ compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas +
 casos=$((casos + 1))
 fi5=$OUT/fi5; rm -rf "$fi5"; mkdir -p "$fi5/main" "$fi5/home/snx-lab/iphone"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$fi5/main/"
+cp -R "$HERE/aplica" "$fi5/main/"
 printf '%s\n' '#!/bin/bash' '[ -f "${FALHA:-}" ] && { echo "falhou de proposito"; exit 1; }' \
     '[ -f "${GANCHO:-}" ] && { mv "$GANCHO" "$GANCHO.feito"; bash "$GANCHO.feito"; }' 'exit 0' > "$fi5/main/testa-pipeline.sh"
 chmod +x "$fi5/main/testa-pipeline.sh"
@@ -238,6 +241,7 @@ compara paralelo-trava "$OUT/paralelo-trava.txt" "$OUT/paralelo-trava.esperado" 
 casos=$((casos + 1))
 lw=$OUT/lw; rm -rf "$lw"; mkdir -p "$lw/main/lib" "$lw/bin"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/melhorias-todas.sh" "$lw/main/"
+cp -R "$HERE/aplica" "$lw/main/"
 cp "$HERE/lib/parar.sh" "$lw/main/lib/"
 printf '#!/bin/bash\nexit 0\n' > "$lw/main/testa-pipeline.sh"; printf '#!/bin/sh\nexit 0\n' > "$lw/bin/curl"
 chmod +x "$lw/main/testa-pipeline.sh" "$lw/bin/curl"

@@ -1,10 +1,10 @@
 # caso M1271: o prompt do patch tem um exemplo da forma do caso de teste que passa em forma_do_caso
 casos=$((casos + 1))
 (   unset SNX_CLAUDE SNX_TESTA_LIMPO
-    cd "$HERE"   # the case reads aplica_melhoria.py by its relative name
+    cd "$HERE"   # the case reads aplica_melhoria.py and its parts in aplica/ by their relative names
     python3 -I -c '
-with open("aplica_melhoria.py") as f:
-    text = f.read()
+import glob
+text = "".join(open(p, encoding="utf-8").read() for p in ["aplica_melhoria.py"] + sorted(glob.glob("aplica/*.py")))
 
 assert "Example of a working test case (write the new case in this form):" in text
 assert "write the new case in this form" in text
