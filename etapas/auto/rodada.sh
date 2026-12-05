@@ -638,8 +638,8 @@ PY
             rel "4b. plano de antes: a etapa 5 nao pediu valores, e a etapa 6, a 6c e a 6d nao gravaram um valores.txt novo"
         else
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
-        AUTO_PICK=1 etapa_plano
-        rel "4b. plano com os valores: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+        t4b=$(date +%s); AUTO_PICK=1 etapa_plano; t4b=$(( $(date +%s) - t4b ))
+        rel "4b. plano com os valores (modelo $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get('model') or '?')" "$RUN/plano.json"), $t4b s): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
         fi
         # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
         # plano_obj: o 4v deu PROBLEMA e o 4v2 nao deu OK (sem resposta, SEM PROVA): a linha PROXIMA culpa o plano, e nao
@@ -790,7 +790,7 @@ PY
                  case " $no_jogo " in *" $tentativa "*) continue ;; esac ;;   # outra resposta dele ja foi ao jogo
             esac
             if [ -n "$temp" ]; then export SNX_TEMPERATURA=$temp; else unset SNX_TEMPERATURA; fi
-            modelo=$(printf '%s' "${MODELOS[$((tentativa - 1))]}" | sed -E 's|.*/||; s|:.*||')
+            modelo=$(printf '%s' "${MODELOS[$((tentativa - 1))]}" | sed -E 's|.*/||; s|:.*||'); modelo_completo=${MODELOS[$((tentativa - 1))]}
             [ -n "$temp" ] && modelo="$modelo-t$temp"
             [ -n "$cand_file" ] && modelo="cand-$(basename "$cand_file" .diff | cut -c1-40)"
             [ -n "$feat_file" ] && modelo="feature-$FEAT_ISSUE"
@@ -828,7 +828,7 @@ PY
                 limite_txt=$(grep -m1 '^no answer: the generator time limit' "$RUN/patch-reply.md" 2>/dev/null) || limite_txt=""
             if [ -n "$limite_txt" ] && ! novo patch.diff; then
                 timeouts_geradores=$((timeouts_geradores + 1))
-                rel "7. $modelo: sem patch (tempo esgotado: ${limite_txt#no answer: }$pinfo)"
+                rel "7. $modelo ($modelo_completo): sem patch (tempo esgotado: ${limite_txt#no answer: }$pinfo)"
                 if [ "$timeouts_geradores" -ge 3 ]; then
                     rel "PAROU: geradores timeout"
                     exit 1
@@ -867,7 +867,7 @@ PY
                 else
                     causa="resposta sem diff"
                 fi
-                rel "7. $modelo: sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md$pinfo)"
+                rel "7. $modelo ($modelo_completo): sem patch ($causa, $(( $(date +%s) - tger ))s, $(wc -c < "$RUN/patch-reply.md" | tr -d ' ') bytes, patch-reply-$modelo.md$pinfo)"
                 # M557: o 1o gerador diz que os arquivos nao mostram a causa. Os outros recebem os mesmos arquivos e recusam
                 # igual (2026-11-07: 239 'sem patch' em 25 rodadas). Os geradores da rodada param, e a rodada segue sem patch
                 if [ "$causa" = "recusa do modelo" ] && [ "${execs7:-0}" -eq 1 ] && grep -qi 'do not show the cause' "$RUN/patch-reply.md"; then
@@ -912,7 +912,7 @@ PY
             cp "$RUN/patch.diff" "$RUN/patch-$modelo.diff"; cp "$RUN/patch-reply.md" "$RUN/patch-reply-$modelo.md"
             patches=$((patches + 1))
             timeouts_geradores=0
-            rel "7. $modelo: patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas$pinfo"
+            rel "7. $modelo ($modelo_completo): patch de $(git -C "$SRC" apply --numstat --recount "$RUN/patch.diff" 2>/dev/null | awk '{a+=$1;d+=$2} END{print a"+ "d"-"}') linhas$pinfo"
             # 7v: o opencode confere o patch. Um PROBLEMA faz o mesmo gerador escrever de novo, com o problema no prompt.
             # Uma feature nao tem plano nesta rodada, e cada passo passou no proprio teste: o jogo e a revisao 9b decidem
             # um candidato da fila e julgado pelo plano da rodada que o gerou (.plano.json): sem ele, o 7v fica de fora
