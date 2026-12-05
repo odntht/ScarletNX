@@ -410,7 +410,7 @@ diario_herda() {
         primeira=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | head -1)
         ultima=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | tail -1)
         cp "$d" "$RUN/tentativas.txt" &&
-            rel "historico: $nd tentativas (e $nf de feature), a primeira em ${primeira:-$HIST_RODADA}, a ultima em ${ultima:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
+            rel "historico: $nd tentativas em $(grep -c '^# rodada ' "$d") run(s) distintas, a primeira em ${primeira:-$HIST_RODADA}, a ultima em ${ultima:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
     else
         [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL"
         [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas e $nf de feature, $(basename "$(dirname "$d")"))"
