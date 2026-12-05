@@ -132,9 +132,9 @@ casos=$((casos + 1))
 av=$OUT/alvo-vazio; rm -rf "$av"; mkdir -p "$av"
 printf '{"warnings": [{"message": ""}, {"message": "  "}, {"message": "texture format 0 at image 0x11f9ba080"}]}' > "$av/scan.json"
 printf '\n\n' > "$av/desistidos.txt"
-{   bash -c '. "$1/lib/jogar.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av"
+{   bash -c '. "$1/lib/jogar.sh" 2>/dev/null; . "$1/lib/jogar-vigia.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av"
     printf 'texture format 0 at image\n' >> "$av/desistidos.txt"
-    echo "[$(bash -c '. "$1/lib/jogar.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av")]"; } > "$OUT/alvo-vazio.txt" 2>&1
+    echo "[$(bash -c '. "$1/lib/jogar.sh" 2>/dev/null; . "$1/lib/jogar-vigia.sh" 2>/dev/null; DESISTIDOS=$2/desistidos.txt alvo_aviso "$2/scan.json"' _ "$HERE" "$av")]"; } > "$OUT/alvo-vazio.txt" 2>&1
 printf '%s\n' "texture format 0 at image" "[]" > "$OUT/alvo-vazio.esperado"
 compara alvo-vazio "$OUT/alvo-vazio.txt" "$OUT/alvo-vazio.esperado" || falhas=$((falhas + 1))
 # M149, M217: o limite de tempo do gerador inteiro (SNX_GERADOR_LIMITE) corta um modelo que nao responde

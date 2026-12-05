@@ -197,7 +197,7 @@ done
 # exploratorio. No exploratorio ele espera o fps (o resumo volta a "no failure logged"), e depois do fps_feito e a imagem
 casos=$((casos + 1))
 rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
-( . "$HERE/lib/jogar.sh" 2>/dev/null; rel() { echo "rel: ${*%% (*}"; }
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null; rel() { echo "rel: ${*%% (*}"; }
   RUN=$OUT/ob/run RODADAS=$OUT/ob TARGET=macos AUTO_JOGO=title-id-B DESISTIDOS=""; : > "$RUN/jogo.log"
   dif='{"outcome": "image differs", "signature": "image differs from the reference video", "failure": {"kind": "image"}, "missed": [], "warnings": []}'
   saida() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["outcome"])' "$RUN/scan.json"; }
@@ -239,7 +239,7 @@ compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" 
 # o vigia do modo "Ate o erro" (plano modos-de-teste, 2026-11-18): logs feitos a mao, o que ele imprime e o codigo de saida
 casos=$((casos + 1))
 rm -rf "$OUT/vg"; mkdir -p "$OUT/vg/desistidos"
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   HERE=$OUT/vg TARGET=macos; id=title-id-B
   printf 'gpu: format 7 is unsupported\n' > "$HERE/desistidos/$id-macos.txt"
   caso() {   # caso NOME LINHA: um log com o title ID e LINHA

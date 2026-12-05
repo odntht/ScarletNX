@@ -1,7 +1,7 @@
 # testa-pipeline.sh, parte 06: as linhas 1417 a 1706 do script de antes (M1254).
 # O testa-pipeline.sh carrega esta parte com `.`, na ordem dos nomes. Nao rodar sozinha.
 
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   L=$HERE HERE=$OUT/vi TARGET=macos SCAN_BIN=$OUT/vi/scan.sh
   cp "$L/imagem.py" "$HERE/imagem.py"
   printf '#!/bin/sh\necho %s\n' "'{\"outcome\": \"no failure logged\", \"title_id\": \"title-id-B\"}'" > "$SCAN_BIN"
@@ -43,7 +43,7 @@ compara vigia-imagem "$OUT/vigia-imagem.txt" "$OUT/vigia-imagem.esperado" || fal
 # e a run com o patch que ele nao julgou, contra uma base que ele reprovou, e INVALIDA (veredito.py)
 casos=$((casos + 1))
 rm -rf "$OUT/jz"; mkdir -p "$OUT/jz"
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   j() { printf '%s\n' "$1" > "$OUT/jz/s.json"; echo "$2: [$(imagem_sem_juiz "$OUT/jz/s.json")]"; }
   j '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": false, "causa": "sem memoria em 2 janelas"}}}' "nao rodou"
   j '{"outcome": "no failure logged", "referencia": {"juiz": {"rodou": true, "sim": 1}}}' "rodou"
@@ -141,7 +141,7 @@ casos=$((casos + 1))
 rm -rf "$OUT/fa"; mkdir -p "$OUT/fa/tools/src/common/cpu/aarch64" "$OUT/fa/home/snx-lab/iphone" "$OUT/fa/rod"
 printf '#define SNX_ABI 7\n' > "$OUT/fa/tools/src/common/cpu/aarch64/cpu.h"
 printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }; limite() { shift; "$@"; }
   antes_de_pesar() { :; }; wait_machine_free() { echo "wait_machine_free"; }
   codigo_velho() { return 1; }   # M1305, como no caso modos
@@ -182,7 +182,7 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
     printf '[  14.94] settings: fullscreen=1 (default 0), ctr_top_resolution=2 (default 1)\n' > "$OUT/fa/v/jogo-com-patch.log"
     SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/fa/v" fps "" 30 30; } >> "$OUT/fps-args.txt" 2>&1
 # fps_jogo imagem (plano explora-60fps 1.1, ca6f713): as capturas, 1 por segundo, so no modo imagem
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   wait_machine_free() { :; }; antes_de_pesar() { :; }; phone_put() { :; }
   is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
   jogar_local() { echo "local $* sem=${SNX_SEM_CAPTURAS:-}"; }
@@ -279,7 +279,7 @@ ftl() {   # ftl SEGUNDO JANELA_MS FRAMES LENTO_MS: uma linha da probe
 }
 { ftl 10.00 1000 2 600.0; ftl 70.00 1001 60 17.0; ftl 74.02 3020 2 3005.0; ftl 75.02 1000 50 25.0; } > "$OUT/quedas.log"
 printf '[  70.00] perf: 60.0 frames a second over 5.0 s\n' > "$OUT/sem-probe.log"
-( . "$HERE/lib/jogar.sh" 2>/dev/null
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   echo "quedas a 45: $(fps_quedas "$OUT/quedas.log" 45 "$OUT/quedas.txt")"; cut -c1-60 "$OUT/quedas.txt"
   echo "quedas a 25: $(fps_quedas "$OUT/quedas.log" 25)"
   echo "sem a probe: [$(fps_quedas "$OUT/sem-probe.log" 45)]"

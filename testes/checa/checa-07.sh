@@ -13,7 +13,7 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/vq/scan.json
     done
     printf '[   1.00] settings: resolution=0.5 (default 1)\n' > "$OUT/vq/fps-base-2.log"
     SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/vq" fps "" 50 50 "" 12 4
-    ( . "$HERE/lib/jogar.sh" 2>/dev/null; HERE=$OUT/vq
+    ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null; HERE=$OUT/vq
       echo "mediana: $(mediana 7 ? 3 9), $(mediana 4 2), [$(mediana ?)]"
       TARGET=macos; echo "piso: $(fps_piso title-id-B)"; TARGET=ios; echo "piso: $(fps_piso title-id-B)"
       mkdir -p "$HERE/fps-alvo"; echo 50 > "$HERE/fps-alvo/title-id-B-ios.txt"; echo "piso: $(fps_piso title-id-B)" )

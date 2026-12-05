@@ -591,6 +591,52 @@
     },
     "linhas": 216
   },
+  "lib/historico-candidatos.sh": {
+    "funcoes": {
+      "aceitos_diff": 7,
+      "base_confere": 20,
+      "base_estado": 6,
+      "base_suja_no_inicio": 8,
+      "candidato_guarda": 9,
+      "candidatos_da_falha": 13,
+      "diario_junta": 44,
+      "pendentes_na_base": 13,
+      "scan_da_base": 15
+    },
+    "linhas": 160
+  },
+  "lib/historico-diario.sh": {
+    "funcoes": {
+      "ajusta_contexto": 45,
+      "assin_de": 3,
+      "diario_de": 14,
+      "diario_herda": 24,
+      "historico": 182
+    },
+    "linhas": 280
+  },
+  "lib/historico-final.sh": {
+    "funcoes": {
+      "repete_tarde": 31,
+      "secs_do_teste": 7,
+      "t_falha": 12,
+      "ultima_run": 7
+    },
+    "linhas": 70
+  },
+  "lib/historico-ios.sh": {
+    "funcoes": {
+      "codigo_ios_abi": 63,
+      "codigo_ja_no_iphone": 11,
+      "container_ios_pronto": 8,
+      "diagnostico_ios": 5,
+      "envia_codigo_ios": 7,
+      "guarda_simbolos": 12,
+      "instala_app_ios": 20,
+      "instala_base_ios": 78
+    },
+    "linhas": 225
+  },
   "lib/historico.sh": {
     "funcoes": {
       "idx_probe": 9,
@@ -607,41 +653,13 @@
   },
   "lib/jogar.sh": {
     "funcoes": {
-      "alvo_aviso": 65,
       "codigo_carimba": 4,
       "codigo_velho": 10,
-      "confere_iphone": 21,
       "espera_enter": 14,
-      "espera_menu": 23,
-      "fps_base_build": 11,
-      "fps_feito": 4,
-      "fps_jogo": 15,
-      "fps_piso": 5,
-      "fps_quedas": 13,
-      "fps_runs": 19,
-      "imagem_adia": 10,
-      "imagem_feito": 4,
-      "imagem_sem_juiz": 6,
-      "ini_le": 11,
-      "ios_fps": 52,
-      "ios_roteiro": 30,
-      "ios_vpn": 25,
-      "jogar_com_toques": 371,
       "jogar_local": 6,
-      "jogar_mac": 138,
-      "jogar_sim": 195,
-      "objetivo": 37,
-      "para_apps_ios": 17,
-      "secs_roteiro": 9,
-      "sem_last_run_ios": 6,
-      "sem_save": 17,
-      "sistema_da_run": 20,
-      "valores_da_medicao": 41,
-      "vigia_imagem": 14,
-      "vigia_jogo": 18,
-      "vigia_mac": 16
+      "sem_save": 17
     },
-    "linhas": 1416
+    "linhas": 92
   },
   "lib/menu.sh": {
     "funcoes": {
@@ -1120,7 +1138,7 @@
       "escolhe_senha": 13,
       "plataforma": 278
     },
-    "linhas": 413
+    "linhas": 419
   },
   "so-lab/toques-rapidos.sh": {
     "funcoes": {},

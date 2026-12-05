@@ -210,7 +210,7 @@ fi
 casos=$((casos + 1))
 rm -rf "$OUT/sv"; mkdir -p "$OUT/sv/save/user.x/AAA" "$OUT/sv/recompiled/AAA/AAA_data/save"
 echo s > "$OUT/sv/save/user.x/AAA/f"; echo p > "$OUT/sv/recompiled/AAA/AAA_data/save/p"
-( . "$HERE/lib/jogar.sh" 2>/dev/null; info() { :; }; DATA=$OUT/sv
+( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null; info() { :; }; DATA=$OUT/sv
   sem_save AAA; primeiro=$(ls "$DATA/save-explora/AAA" | head -1)
   for i in 1 2 3 4 5; do mkdir -p "$DATA/save-explora/AAA/2099-01-0${i}_000000"; done
   mkdir -p "$DATA/save/user.x/AAA"; echo n > "$DATA/save/user.x/AAA/f"; sem_save AAA
