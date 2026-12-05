@@ -127,6 +127,7 @@ if [ -d "$T/rodada-issue" ]; then
     for c in nenhum decisao ok chave; do
         I=$OUT/id-$c; rm -rf "$I"; mkdir -p "$I/run"
         cp "$HERE/feature.py" "$HERE/oc.py" "$HERE/seguro.py" "$HERE/regras.py" "$HERE/memoria.py" "$I/"
+        cp -R "$HERE/oc" "$I/"
         md=$T/rodada-issue/issue.md; [ -f "$T/rodada-issue/$c/issue.md" ] && md=$T/rodada-issue/$c/issue.md
         echo "== $c"
         SNX_FEATURE_RESPOSTA=$T/rodada-issue/$c python3 -I -B "$I/feature.py" desenho-issue 901 "$md" "$I/run" "$T/rodada-blocos" 2> /dev/null

@@ -78,6 +78,7 @@ compara externa-varias "$OUT/externa-varias.txt" "$OUT/externa-varias.esperado" 
 casos=$((casos + 1))
 (   el=$OUT/el; rm -rf "$el"; mkdir -p "$el/testes/externa/M901"
     cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$HERE/oc.py" "$HERE/oc_andamento.py" "$el/"
+    cp -R "$HERE/oc" "$el/"
     cp -R "$HERE/aplica" "$el/"
     printf 'echo um\n' > "$el/x.sh"
     printf '%s\n' "# MELHORIAS" "- **M901**, aberta: o x.sh diz dois" "  - arquivo: x.sh" "  - evidencia: teste" \

@@ -651,6 +651,64 @@
     "funcoes": {},
     "linhas": 77
   },
+  "lib/jogar-fps.sh": {
+    "funcoes": {
+      "fps_base_build": 11,
+      "fps_jogo": 15,
+      "fps_piso": 5,
+      "fps_quedas": 13,
+      "fps_runs": 19
+    },
+    "linhas": 112
+  },
+  "lib/jogar-ios.sh": {
+    "funcoes": {
+      "confere_iphone": 21,
+      "espera_menu": 23,
+      "ini_le": 11,
+      "ios_fps": 52,
+      "ios_roteiro": 30,
+      "ios_vpn": 25,
+      "para_apps_ios": 17,
+      "sem_last_run_ios": 6,
+      "sistema_da_run": 20
+    },
+    "linhas": 231
+  },
+  "lib/jogar-mac.sh": {
+    "funcoes": {
+      "fps_feito": 4,
+      "imagem_adia": 10,
+      "imagem_feito": 4,
+      "imagem_sem_juiz": 6,
+      "jogar_mac": 138,
+      "objetivo": 37,
+      "secs_roteiro": 9
+    },
+    "linhas": 234
+  },
+  "lib/jogar-sim.sh": {
+    "funcoes": {
+      "jogar_sim": 195
+    },
+    "linhas": 198
+  },
+  "lib/jogar-toques.sh": {
+    "funcoes": {
+      "jogar_com_toques": 371,
+      "valores_da_medicao": 41
+    },
+    "linhas": 424
+  },
+  "lib/jogar-vigia.sh": {
+    "funcoes": {
+      "alvo_aviso": 65,
+      "vigia_imagem": 14,
+      "vigia_jogo": 18,
+      "vigia_mac": 16
+    },
+    "linhas": 132
+  },
   "lib/jogar.sh": {
     "funcoes": {
       "codigo_carimba": 4,
@@ -819,55 +877,8 @@
     "linhas": 160
   },
   "oc.py": {
-    "funcoes": {
-      "_agy": 3,
-      "_ask_t": 4,
-      "_esgota": 11,
-      "_esgotados": 22,
-      "_fake": 2,
-      "_fim_da_marca": 10,
-      "_no": 3,
-      "_open": 6,
-      "_pede": 2,
-      "_pulado": 3,
-      "_run": 2,
-      "_sai_143": 2,
-      "_vivo": 4,
-      "ask": 81,
-      "ask_agy": 4,
-      "ask_claude": 47,
-      "ask_fora": 18,
-      "chat": 22,
-      "claude_em_ordem": 16,
-      "claude_na_noite": 19,
-      "copia_leitura": 15,
-      "cota_do_dia": 2,
-      "cota_na_resposta": 2,
-      "em_cascata": 92,
-      "etapa": 2,
-      "filtra_jogo": 3,
-      "limite_claude": 5,
-      "linhas_do_log": 10,
-      "local_ou_claude": 29,
-      "nenhum_com_cota": 16,
-      "oc_env": 13,
-      "online_primeiro": 73,
-      "orcamento_gerador": 8,
-      "orcamento_opus": 2,
-      "ordena": 40,
-      "pede_local": 15,
-      "registra": 12,
-      "remoto": 3,
-      "sem_jogo": 10,
-      "taxa": 6,
-      "tem_texto": 4,
-      "texto_do_env": 10,
-      "texto_para": 3,
-      "timeouts_hoje": 11,
-      "timeouts_provedor_hoje": 13,
-      "um_local": 14
-    },
-    "linhas": 1454
+    "funcoes": {},
+    "linhas": 6
   },
   "oc_andamento.py": {
     "funcoes": {
@@ -1376,7 +1387,7 @@
   },
   "testes/checa/checa-03.sh": {
     "funcoes": {},
-    "linhas": 296
+    "linhas": 297
   },
   "testes/checa/checa-04.sh": {
     "funcoes": {},
@@ -1384,11 +1395,11 @@
   },
   "testes/checa/checa-05.sh": {
     "funcoes": {},
-    "linhas": 261
+    "linhas": 262
   },
   "testes/checa/checa-06.sh": {
     "funcoes": {},
-    "linhas": 293
+    "linhas": 294
   },
   "testes/checa/checa-07.sh": {
     "funcoes": {},

@@ -10,9 +10,9 @@ casos=$((casos + 1))
     RUNS_DIR=$OUT/M1275-runs; mkdir -p "$RUNS_DIR/2020-01-01_000000-G" "$RUNS_DIR/2099-01-01_000000-G"
     touch -t 202001010000 "$RUNS_DIR/2020-01-01_000000-G"
     gid=G
-    eval "$(grep -m1 '^ *dir=\$RUNS_DIR/.*-sim$' "$HERE/lib/jogar.sh")"; echo "gravador sim: ${dir%/*}"
-    eval "$(grep -m1 '^ *dir=\$RUNS_DIR/.*-mac$' "$HERE/lib/jogar.sh")"; echo "gravador mac: ${dir%/*}"
-    eval "$(grep -m1 '^ *dir=\$RUNS_DIR/.*-\$gid$' "$HERE/lib/jogar.sh")"; echo "gravador ios: ${dir%/*}"
+    eval "$(grep -hm1 '^ *dir=\$RUNS_DIR/.*-sim$' "$HERE"/lib/jogar-*.sh)"; echo "gravador sim: ${dir%/*}"
+    eval "$(grep -hm1 '^ *dir=\$RUNS_DIR/.*-mac$' "$HERE"/lib/jogar-*.sh)"; echo "gravador mac: ${dir%/*}"
+    eval "$(grep -hm1 '^ *dir=\$RUNS_DIR/.*-\$gid$' "$HERE"/lib/jogar-*.sh)"; echo "gravador ios: ${dir%/*}"
     eval "$(grep -m1 'antes=\$(ls ' "$HERE/etapas/medir.sh")"
     eval "$(grep -m1 'depois=\$(ls ' "$HERE/etapas/medir.sh")"
     antes=${antes%/}; depois=${depois%/}; echo "busca: ${antes##*/} ${depois##*/}"

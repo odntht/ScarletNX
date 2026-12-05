@@ -54,7 +54,7 @@ EOF
     aplica_lab() { echo "aplicou probe $2"; return 0; }
     wait_machine_free() { :; }
     antes_de_pesar() { return 1; }  # pula a compilacao real no teste
-    eval "$(awk '/^fps_base_build\(\) *\{/,/^}/' "$HERE/lib/jogar.sh")"
+    eval "$(awk '/^fps_base_build\(\) *\{/,/^}/' "$HERE/lib/jogar-fps.sh")"
     fps_base_build || :
     echo "build-fps existe: $([ -f "$RUN/build-fps.txt" ] && echo sim)"
     cat "$RUN/build-fps.txt"
