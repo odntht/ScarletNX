@@ -76,7 +76,7 @@
       "falha_antes": 4,
       "tira_cercas": 3
     },
-    "linhas": 222
+    "linhas": 235
   },
   "aplica/parte-04.py": {
     "funcoes": {
@@ -94,7 +94,7 @@
       "review": 60,
       "revisor_do_juiz": 3
     },
-    "linhas": 286
+    "linhas": 290
   },
   "aplica/parte-05.py": {
     "funcoes": {
@@ -111,6 +111,21 @@
       "testes_antigos": 23
     },
     "linhas": 193
+  },
+  "aplica/parte-06.py": {
+    "funcoes": {
+      "_main_aplica_patch": 70,
+      "_main_commit": 34,
+      "_main_setup": 46,
+      "_main_valida": 39
+    },
+    "linhas": 201
+  },
+  "aplica/parte-07.py": {
+    "funcoes": {
+      "_main_tenta": 120
+    },
+    "linhas": 124
   },
   "aplica_melhoria.py": {
     "funcoes": {
@@ -564,12 +579,9 @@
       "exp_joga_ios": 6,
       "exp_restaura": 8,
       "experimentos_da_falha": 150,
-      "feature_em_andamento": 5,
-      "feature_prepara": 9,
-      "memoria_nos_fatos": 24,
-      "rodada_feature": 260
+      "memoria_nos_fatos": 24
     },
-    "linhas": 501
+    "linhas": 216
   },
   "lib/historico.sh": {
     "funcoes": {
@@ -712,7 +724,7 @@
   },
   "melhorias-todas.sh": {
     "funcoes": {},
-    "linhas": 134
+    "linhas": 140
   },
   "melhorias.py": {
     "funcoes": {
@@ -1126,7 +1138,7 @@
       "escolhe_senha": 13,
       "plataforma": 278
     },
-    "linhas": 408
+    "linhas": 409
   },
   "so-lab/toques-rapidos.sh": {
     "funcoes": {},
@@ -1360,11 +1372,11 @@
   },
   "testes/checa/checa-02.sh": {
     "funcoes": {},
-    "linhas": 289
+    "linhas": 295
   },
   "testes/checa/checa-03.sh": {
     "funcoes": {},
-    "linhas": 293
+    "linhas": 296
   },
   "testes/checa/checa-04.sh": {
     "funcoes": {},
@@ -1380,11 +1392,11 @@
   },
   "testes/checa/checa-07.sh": {
     "funcoes": {},
-    "linhas": 285
+    "linhas": 289
   },
   "testes/checa/checa-08.sh": {
     "funcoes": {},
-    "linhas": 292
+    "linhas": 293
   },
   "testes/checa/checa-09.sh": {
     "funcoes": {},

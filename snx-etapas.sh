@@ -63,6 +63,7 @@ fi
 . "$HERE/etapas/medir.sh"
 . "$HERE/lib/historico.sh"
 . "$HERE/lib/experimentos.sh"
+. "$HERE/lib/experimentos-feature.sh"
 . "$HERE/etapas/auto.sh"
 . "$HERE/etapas/patch-teste.sh"
 . "$HERE/etapas/jogo.sh"
