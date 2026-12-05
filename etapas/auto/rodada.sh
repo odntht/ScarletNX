@@ -401,11 +401,11 @@ PY
                 local fe=$HERE/features/estado/$FEAT_ISSUE fn ff fc
                 fn=$(sed -n 's/^- passos feitos: *//p' "$fe.md" 2>/dev/null | head -1); fn=$(( ${fn:-0} + 1 ))
                 ff=$(sed -n 's/^- falhas do passo: *//p' "$fe.md" 2>/dev/null | head -1)
-                fc=$(head -1 "$fe-erro-$fn.txt" 2>/dev/null | cut -c1-120)
+                fc=$(grep -m1 'error:' "$fe-erro-$fn.txt" 2>/dev/null | cut -c1-120); fc=${fc:-$(head -1 "$fe-erro-$fn.txt" 2>/dev/null | cut -c1-120)}
                 if [ -n "$fc" ]; then
-                    rel "PROXIMA: o passo $fn da feature #$FEAT_ISSUE FALHOU ($fc), ${ff:-?} vez(es) ate agora (features/estado/$FEAT_ISSUE.md). A rodada seguinte tenta o passo $fn de novo."
+                    rel "PROXIMA: o passo $fn de $(grep -c '^STEP ' "$fe.md" 2>/dev/null) da feature #$FEAT_ISSUE FALHOU ($fc), ${ff:-?} vez(es) ate agora (features/estado/$FEAT_ISSUE.md). Log do build do passo: $RUN/feature-build-$fn-*.txt. A rodada seguinte tenta o passo $fn de novo."
                 else
-                    rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos (features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."
+                    rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos ($(( ${fn:-1} - 1 )) de $(grep -c '^STEP ' "$fe.md" 2>/dev/null) passos feitos, features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."
                 fi
                 exit 4 ;;
             *) FEAT_DIFF="" FEAT_ISSUE="" ;;
