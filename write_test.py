@@ -12,7 +12,7 @@
 # Env: SNX_TESTADOR_RESPOSTA (a file with an answer, in place of the model, for testa-pipeline.sh). A list of files
 # with ":" between them gives one file for each call, and the last file for each call after it.
 # Exit 0 with the diff, 1 when there is no usable answer, 2 when an input file is missing. It never touches TREE.
-import difflib, json, os, re, shlex, shutil, subprocess, sys, urllib.request
+import difflib, json, os, re, shlex, shutil, subprocess, sys
 
 model, run, tree = sys.argv[1], sys.argv[2], sys.argv[3]
 NAME = "lab_novo"

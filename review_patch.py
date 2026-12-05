@@ -12,7 +12,7 @@
 # SNX_ISSUE_RUN/issue.md in an untrusted-data block, and the plan is the design of features/estado/i<N>.md. When no
 # opencode model answers, Claude Code answers with Read, Grep and Glob in SRC (seguro.settings()). Exit 3 when
 # seguro.sensivel() finds a reason in the issue text or the design.
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, sys
 
 run, src = sys.argv[1], sys.argv[2]
 diff_path = sys.argv[3] if len(sys.argv) > 3 else os.path.join(run, "patch.diff")
