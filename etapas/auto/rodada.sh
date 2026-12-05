@@ -444,7 +444,7 @@ PY
             if [ -n "$issplano" ]; then
                 rel "3i. issues usadas no plano: $issplano"
             else
-                rel "3i. nenhuma das issues parecidas esta no plano"
+                [ -s "$RUN/issues.md" ] && rel "3i. nenhuma das issues parecidas esta no plano"
             fi
         fi
         # 4r: a problem of the check (plan.py, no model) goes back to the planner one time, with the problem in the
@@ -503,13 +503,13 @@ PY
                 printf '# %s, sem lugar no plano, 0 de %s geradores\n' "$(date '+%Y-%m-%d %H:%M')" \
                     "$(set -- $(geradores_do_nivel); echo $#)" >> "$DESISTIDOS"
                 cat "$RUN/alvo.txt" >> "$DESISTIDOS"
-                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)$ptxt. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
+                rel "PROXIMA: $(lugar_fora "$RUN/plano.json")$ptxt. O aviso vai para desistidos/$idnow-$TARGET.txt, e a rodada seguinte parte do aviso seguinte."; exit 3
             fi
             # um aviso sem uma tentativa de plano em cada nivel tenta de novo, tambem no nivel 3
             if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ] || [ -n "$ptxt" ]; then
-                rel "PROXIMA: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)$ptxt. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                rel "PROXIMA: $(lugar_fora "$RUN/plano.json")$ptxt. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
             fi
-            rel "PAROU: o plano nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
+            rel "PAROU: $(lugar_fora "$RUN/plano.json")"; exit 1
         fi
         if [ "$(cat "$RUN/objetivo.txt")" = falha ]; then
         # as condicoes que as tentativas de antes com a mesma falha nao mediram (diario_junta): o investigador nao as pede
@@ -719,9 +719,9 @@ PY
         if [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # no modo ate corrigir, um plano sem lugar e uma tentativa que falhou, nao o fim
             if [ -n "${SNX_ATE_CORRIGIR:-}" ] || [ "${NIVEL:-1}" -lt 3 ]; then
-                rel "PROXIMA: o plano com os valores nao tem lugar no codigo que o modelo recebeu. A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
+                rel "PROXIMA: o plano com os valores: $(lugar_fora "$RUN/plano.json"). A rodada seguinte tenta de novo (nivel $(( ${NIVEL:-1} % 3 + 1 )))."; exit 4
             fi
-            rel "PAROU: o plano com os valores nao tem lugar no codigo que o modelo recebeu (plano.json, fora)"; exit 1
+            rel "PAROU: o plano com os valores: $(lugar_fora "$RUN/plano.json")"; exit 1
         fi
         else
             rel "5 e 6: sem falha, sem investigacao nem medicao (o objetivo e $(cat "$RUN/objetivo.txt"))"

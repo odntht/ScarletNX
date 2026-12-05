@@ -149,3 +149,8 @@ conta_feature() { grep -cE '^## [0-9:]+, feature( #|-)[0-9]' "$1" 2>/dev/null ||
 # historico: as tentativas de uma rodada antiga com a mesma falha, e os fatos que as medicoes de antes provaram
 # (fatos.txt). Fernando, 2026-10-30: tambem no modo semi-automatico, antes do planejador, do investigador e do
 # gerador, e so com os fatos medidos no commit desta rodada (base8). Precisa de jogo.log e scan.json na rodada
+
+# lugar_fora PLANO.JSON (M246): a parada do plano diz se ele voltou sem lugares, ou se tem lugares fora do codigo enviado
+lugar_fora() {
+    python3 -I -c "import json,sys;f=json.load(open(sys.argv[1])).get('fora') or [];print('o plano voltou sem lugares' if not f else 'o plano tem %d lugar(es) fora do codigo enviado: %s' % (len(f), ', '.join('%s:%s-%s' % (x.get('file'), x.get('first'), x.get('last')) for x in f[:4])))" "$1" 2>/dev/null
+}
