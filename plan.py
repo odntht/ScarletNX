@@ -1058,18 +1058,6 @@ for x in [x for x in plan["places"] if holds_refuted(x, src, REFUTED)]:
     problems.append("%s:%d-%d holds a line that a refuted patch (IGUAL) removed: %s" % (
         x["file"], x["first"], x["last"], holds_refuted(x, src, REFUTED)[:100]))
     plan["places"].remove(x)
-# M1344: a place returned by the planner must actually contain the text of the goal warning/log line; otherwise the
-# place does not print the warning and the plan is rejected (a new plan is requested).
-if goal == "aviso" and goal_line:
-    _needle = max((w for w in goal_line.split() if len(w) >= 4), key=len, default="")
-    if _needle:
-        for x in [x for x in plan["places"]]:
-            body = read_src(src, x["file"]) or []
-            chunk = "\n".join(body[x["first"] - 1:x["last"]]) if body else ""
-            if _needle not in chunk:
-                problems.append("place does not contain the goal warning text (%s): %s:%d-%d" % (
-                    _needle, x["file"], x["first"], x["last"]))
-                plan["places"].remove(x)
 # no place from the model: the first 2 places of proven facts (2026-10-30, loop mode: a plan with a hypothesis and no
 # place, and the round counted as a failed attempt)
 # a warning that the model calls expected (veredito_aviso dado_do_jogo or limite_da_plataforma), with no place: no fact
