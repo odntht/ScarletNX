@@ -6330,6 +6330,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 1
 
+- **M1254**, feita (por uma sessao do Claude Code): dividir o testa-pipeline.sh, a trava do aplica_melhoria.py. Agora o testa-pipeline.sh tem 39 linhas e carrega testes/checa/checa-01.sh a checa-09.sh, em ordem, cada uma com ate 300 linhas. Os cortes caem onde o bash fecha o comando, e o corpo junto e igual ao de antes. O testa-pipeline.sh passa com 118 casos, igual ao de antes (o caso quedas ganhou um self-test OK a mais no esperado). A funcao veredito tem 1067 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: testa-pipeline.sh, testes/checa/ (novo)
+  - evidencia: testa-pipeline.sh tem 2180 linhas e 12 funcoes. A veredito tem 1067 linhas, a um_local 10
+  - mudanca: Um arquivo por grupo de checagem em testes/checa/ (sintaxe, menus, scripts do iPhone, melhorias, modelos), cada um ate 300 linhas. O testa-pipeline.sh chama cada grupo e soma o resultado. Fernando aprovou (2026-11-20: qualquer script pode ser dividido). Como e a unica trava do aplicador, conferir que a lista de checagens que rodam e a mesma antes e depois (contar as linhas OK e FALHA da saida). Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 1
 - **M1253**, feita (por uma sessao do Claude Code): dividir o etapas/auto.sh: a funcao etapa_auto tinha 1587 linhas, quase o arquivo todo. Agora a funcao so tem o laco while que chama as fases. A preparacao da passada fica em etapas/auto/prepara.sh (ja existia), a rodada em etapas/auto/rodada.sh, a avaliacao da rodada em etapas/auto/avalia.sh, e o fechamento da passada em etapas/auto/fecha.sh. O testa-pipeline.sh passa com 121 casos, igual antes. O caso M715 (que procurava 'PAROU: geradores timeout' em etapas/auto.sh) foi atualizado para procurar tambem em etapas/auto/rodada.sh, para onde o codigo se mudou.
   - data: 2026-12-04
   - arquivo: etapas/auto.sh, etapas/auto/rodada.sh, etapas/auto/avalia.sh, etapas/auto/fecha.sh, testes/tamanho-base.json, testes-pipeline/casos/M715.sh
