@@ -880,6 +880,78 @@
     "funcoes": {},
     "linhas": 6
   },
+  "oc/parte-01.py": {
+    "funcoes": {
+      "_esgotados": 22,
+      "cota_do_dia": 2,
+      "cota_na_resposta": 2,
+      "orcamento_gerador": 8,
+      "orcamento_opus": 2,
+      "remoto": 3
+    },
+    "linhas": 296
+  },
+  "oc/parte-02.py": {
+    "funcoes": {
+      "_esgota": 11,
+      "_fim_da_marca": 10,
+      "_pulado": 3,
+      "_run": 25,
+      "_sai_143": 2,
+      "etapa": 2,
+      "nenhum_com_cota": 16,
+      "oc_env": 13,
+      "ordena": 40,
+      "registra": 12,
+      "taxa": 6,
+      "timeouts_hoje": 11,
+      "timeouts_provedor_hoje": 13
+    },
+    "linhas": 234
+  },
+  "oc/parte-03.py": {
+    "funcoes": {
+      "_agy": 3,
+      "_vivo": 4,
+      "ask": 81,
+      "ask_agy": 4,
+      "ask_claude": 47,
+      "ask_fora": 18,
+      "claude_em_ordem": 16,
+      "claude_na_noite": 19,
+      "copia_leitura": 15,
+      "filtra_jogo": 3,
+      "limite_claude": 5,
+      "linhas_do_log": 10,
+      "sem_jogo": 10,
+      "tem_texto": 4,
+      "texto_do_env": 10,
+      "texto_para": 3
+    },
+    "linhas": 330
+  },
+  "oc/parte-04.py": {
+    "funcoes": {
+      "_pede": 2,
+      "em_cascata": 92,
+      "local_ou_claude": 29,
+      "online_primeiro": 73,
+      "pede_local": 15,
+      "um_local": 14
+    },
+    "linhas": 243
+  },
+  "oc/parte-05.py": {
+    "funcoes": {
+      "_ask_t": 4,
+      "_fake": 2,
+      "_no": 3,
+      "_open": 6,
+      "_run": 2,
+      "chat": 22
+    },
+    "linhas": 351
+  },
   "oc_andamento.py": {
     "funcoes": {
       "_escreve": 6,
@@ -928,34 +1000,8 @@
     "linhas": 50
   },
   "plan.py": {
-    "funcoes": {
-      "_fatal_addrs": 7,
-      "_func_entry_of": 9,
-      "_game_disasm": 60,
-      "_is_goal": 6,
-      "_kept": 13,
-      "_read": 3,
-      "_refuted": 17,
-      "_same": 4,
-      "ask": 7,
-      "ask_once": 21,
-      "callees": 14,
-      "category_places": 25,
-      "fact_places": 4,
-      "fragment": 6,
-      "grep": 16,
-      "hang_places": 13,
-      "holds_refuted": 8,
-      "iface_handlers": 13,
-      "igual_files": 9,
-      "inside_any": 7,
-      "measure_step": 3,
-      "parse_sm53_manual": 27,
-      "read_src": 9,
-      "refuted_lines": 12,
-      "skip_places": 21
-    },
-    "linhas": 1299
+    "funcoes": {},
+    "linhas": 6
   },
   "plt_names.py": {
     "funcoes": {
