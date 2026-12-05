@@ -264,8 +264,12 @@ diario_herda() {
     if [ -n "${HIST_N:-}" ] && [ "$nd" = "$HIST_N" ]; then
         primeira=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | head -1)
         ultima=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | tail -1)
+        local bases
+        bases=$(sed -n 's/^# rodada [^ ]* (.*, base \([^ ,)]*\).*/\1/p' "$d" | sort -u | wc -l | tr -d ' ')
+        local ult24
+        ult24=$(sed -n 's/^# rodada \([^ ]*\) .*/\1/p' "$d" | awk -v l="$(date -v-24H +%Y-%m-%d_%H%M%S)" '$1 >= l' | wc -l | tr -d ' ')
         cp "$d" "$RUN/tentativas.txt" &&
-            rel "historico: $nd tentativas em $(grep -c '^# rodada ' "$d") run(s) distintas, a primeira em ${primeira:-$HIST_RODADA}, a ultima em ${ultima:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
+            rel "historico: $nd tentativas em $(grep -c '^# rodada ' "$d") run(s) distintas, de $bases base(s) (commit) distinta(s), $ult24 nas ultimas 24 h, a primeira em ${primeira:-$HIST_RODADA}, a ultima em ${ultima:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
     else
         [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL"
         [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas e $nf de feature, $(basename "$(dirname "$d")"))"
