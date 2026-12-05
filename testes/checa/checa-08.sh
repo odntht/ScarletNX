@@ -152,6 +152,7 @@ compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || fal
 casos=$((casos + 1))
 tm=$OUT/tm; rm -rf "$tm"; mkdir -p "$tm/main" "$tm/home/snx-lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$HERE/teste_main.py" "$HERE/melhorias.py" "$HERE/arquiva_melhorias.py" "$HERE/categoria.py" "$tm/main/"
+mkdir -p "$tm/main/melhorias"; cp "$HERE/melhorias/"*.py "$tm/main/melhorias/"
 mkdir -p "$tm/main/lib"; cp "$HERE/lib/worktree.sh" "$tm/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 printf '#!/bin/bash\necho rodou >> "$(dirname "$0")/testes/marca"; [ -f "$(dirname "$0")/passa" ] && exit 0\necho "FALHOU x:"; exit 1\n' > "$tm/main/testa-pipeline.sh"
 chmod +x "$tm/main/testa-pipeline.sh"; printf 'testes/\npassa\n__pycache__/\n*.lock\n' > "$tm/main/.gitignore"

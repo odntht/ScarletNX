@@ -405,59 +405,12 @@
     "linhas": 119
   },
   "feature.py": {
-    "funcoes": {
-      "ask": 5,
-      "bloco": 2,
-      "callers": 30,
-      "codigo": 13,
-      "cut": 3,
-      "decisao": 9,
-      "design": 69,
-      "design_issue": 92,
-      "design_ok": 7,
-      "features": 8,
-      "files_of": 7,
-      "fim": 4,
-      "guarda": 7,
-      "load": 21,
-      "main": 25,
-      "mark": 33,
-      "next_step": 29,
-      "ok": 3,
-      "one": 16,
-      "path": 2,
-      "pendente": 10,
-      "pergunta": 15,
-      "problems": 16,
-      "prompt": 21,
-      "resposta_pronta": 8,
-      "review": 45,
-      "review_issue": 40,
-      "rewrite_ok": 3,
-      "save": 9,
-      "steps": 17
-    },
-    "linhas": 656
+    "funcoes": {},
+    "linhas": 6
   },
   "gen_patch.py": {
-    "funcoes": {
-      "_alarme": 2,
-      "_best_hit": 11,
-      "_call_again": 24,
-      "_code_it_asks_for": 28,
-      "_diff_of": 12,
-      "_fim_do_limite": 6,
-      "_no_log": 2,
-      "_read": 3,
-      "add_headers": 9,
-      "changes": 9,
-      "changes_nothing": 5,
-      "cut_with_no_diff": 2,
-      "length_messages": 9,
-      "missing_values": 7,
-      "outside_hunks": 14
-    },
-    "linhas": 721
+    "funcoes": {},
+    "linhas": 6
   },
   "hang_scan.py": {
     "funcoes": {
@@ -785,47 +738,8 @@
     "linhas": 140
   },
   "melhorias.py": {
-    "funcoes": {
-      "_estado": 4,
-      "_linhas": 5,
-      "adiciona": 71,
-      "barred": 5,
-      "check": 5,
-      "describe": 2,
-      "entries": 2,
-      "entry": 3,
-      "failure_sig": 5,
-      "files_of": 8,
-      "main": 38,
-      "model_ideas": 35,
-      "norm": 6,
-      "parse": 11,
-      "patch_files": 10,
-      "plan_files": 7,
-      "plan_first": 3,
-      "platform_of": 5,
-      "probe_lines": 2,
-      "read_lines": 5,
-      "rel": 4,
-      "render": 11,
-      "repetidas": 15,
-      "report": 8,
-      "rounds_same_platform": 4,
-      "rule_lab": 15,
-      "rule_patches_off_plan": 13,
-      "rule_repeat": 41,
-      "rule_reviewer": 10,
-      "rule_same_plan": 18,
-      "rule_slow": 25,
-      "rule_unclassified": 12,
-      "same_change": 22,
-      "same_idea": 10,
-      "soma_evidencia": 18,
-      "triagem": 20,
-      "vagas": 8,
-      "words": 2
-    },
-    "linhas": 651
+    "funcoes": {},
+    "linhas": 6
   },
   "memoria.py": {
     "funcoes": {
@@ -1134,6 +1048,63 @@
   "referencia.py": {
     "funcoes": {},
     "linhas": 6
+  },
+  "referencia/parte-01.py": {
+    "funcoes": {
+      "clean": 3,
+      "corr": 2,
+      "fonte": 7,
+      "gray": 2,
+      "hue": 30,
+      "hue_off": 7,
+      "load_ref": 8,
+      "ocr": 11,
+      "prepara": 20,
+      "prepara_fonte": 24,
+      "sat": 4,
+      "sat_off": 3,
+      "shape": 6,
+      "thumb_ppm": 20
+    },
+    "linhas": 237
+  },
+  "referencia/parte-02.py": {
+    "funcoes": {
+      "_sim_ou_nao": 3,
+      "align": 30,
+      "alike": 10,
+      "anchors": 42,
+      "expected": 13,
+      "pares": 15,
+      "pergunta": 21,
+      "side_by_side": 8,
+      "sim_de": 4
+    },
+    "linhas": 170
+  },
+  "referencia/parte-03.py": {
+    "funcoes": {
+      "cache_grava": 8,
+      "cache_le": 8,
+      "cache_versao": 2,
+      "caps_text": 3,
+      "caps_text_paths": 12,
+      "captures": 16,
+      "chave": 3,
+      "juiz": 74,
+      "roda": 22,
+      "thumb_de": 11
+    },
+    "linhas": 165
+  },
+  "referencia/parte-04.py": {
+    "funcoes": {
+      "compara": 199,
+      "judge": 3,
+      "ppm": 3,
+      "self_test": 155
+    },
+    "linhas": 375
   },
   "region_facts.py": {
     "funcoes": {},
@@ -1453,7 +1424,7 @@
   },
   "testes/checa/checa-05.sh": {
     "funcoes": {},
-    "linhas": 262
+    "linhas": 263
   },
   "testes/checa/checa-06.sh": {
     "funcoes": {},
@@ -1465,7 +1436,7 @@
   },
   "testes/checa/checa-08.sh": {
     "funcoes": {},
-    "linhas": 293
+    "linhas": 294
   },
   "testes/checa/checa-09.sh": {
     "funcoes": {},

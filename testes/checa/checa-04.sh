@@ -165,9 +165,9 @@ if [ -d "$T/rodada-blocos" ]; then
 fi
 # gen_patch._best_hit: de duas definicoes do mesmo nome, a do arquivo que o modelo recebeu, depois a da mesma pasta
 # (2026-11-05: o bar_room do menu, src/gui, no lugar do da GPU, src/nx/gpu/vk/cmd.c)
-if [ -f "$HERE/gen_patch.py" ]; then
+if [ -f "$HERE/gen_patch/parte-02.py" ]; then
     casos=$((casos + 1))
-    python3 -I - "$HERE/gen_patch.py" > "$OUT/best-hit.txt" 2>&1 <<'PY'
+    python3 -I - "$HERE/gen_patch/parte-02.py" > "$OUT/best-hit.txt" 2>&1 <<'PY'
 import os, sys
 src = open(sys.argv[1]).read()
 g = {"os": os, "given": [("src/nx/gpu/vk/cmd.c", 265, 316)]}
