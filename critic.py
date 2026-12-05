@@ -127,7 +127,6 @@ def ask(model, user, schema):
         return local_falhou(model, e, SYSTEM, user, EXAMPLE)
     except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
         return local_falhou(model, e, SYSTEM, user, EXAMPLE)
-    m = re.search(r"\{.*\}", text, re.S)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads
     return loads(text)
@@ -245,7 +244,6 @@ def ask_patch(model, user, schema):
         return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
     except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
         return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
-    m = re.search(r"\{.*\}", text, re.S)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads
     return loads(text)
