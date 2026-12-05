@@ -1003,6 +1003,56 @@
     "funcoes": {},
     "linhas": 6
   },
+  "plan/parte-01.py": {
+    "funcoes": {
+      "category_places": 25,
+      "fact_places": 4,
+      "fragment": 6,
+      "hang_places": 13,
+      "holds_refuted": 8,
+      "iface_handlers": 13,
+      "igual_files": 9,
+      "inside_any": 7,
+      "parse_sm53_manual": 27,
+      "read_src": 9,
+      "refuted_lines": 12
+    },
+    "linhas": 243
+  },
+  "plan/parte-02.py": {
+    "funcoes": {
+      "_read": 3,
+      "grep": 16,
+      "skip_places": 21
+    },
+    "linhas": 270
+  },
+  "plan/parte-03.py": {
+    "funcoes": {
+      "_fatal_addrs": 7,
+      "_func_entry_of": 9,
+      "_same": 4,
+      "callees": 14
+    },
+    "linhas": 194
+  },
+  "plan/parte-04.py": {
+    "funcoes": {
+      "_game_disasm": 60,
+      "_is_goal": 6,
+      "_refuted": 17,
+      "ask": 7,
+      "ask_once": 21
+    },
+    "linhas": 286
+  },
+  "plan/parte-05.py": {
+    "funcoes": {
+      "_kept": 13,
+      "measure_step": 3
+    },
+    "linhas": 306
+  },
   "plt_names.py": {
     "funcoes": {
       "latest_dump": 4,
@@ -1082,46 +1132,8 @@
     "linhas": 184
   },
   "referencia.py": {
-    "funcoes": {
-      "_sim_ou_nao": 3,
-      "align": 30,
-      "alike": 10,
-      "anchors": 42,
-      "cache_grava": 8,
-      "cache_le": 8,
-      "cache_versao": 2,
-      "caps_text": 3,
-      "caps_text_paths": 12,
-      "captures": 16,
-      "chave": 3,
-      "clean": 3,
-      "compara": 199,
-      "corr": 2,
-      "expected": 13,
-      "fonte": 7,
-      "gray": 2,
-      "hue": 30,
-      "hue_off": 7,
-      "judge": 3,
-      "juiz": 74,
-      "load_ref": 8,
-      "ocr": 11,
-      "pares": 15,
-      "pergunta": 21,
-      "ppm": 3,
-      "prepara": 20,
-      "prepara_fonte": 24,
-      "roda": 22,
-      "sat": 4,
-      "sat_off": 3,
-      "self_test": 155,
-      "shape": 6,
-      "side_by_side": 8,
-      "sim_de": 4,
-      "thumb_de": 11,
-      "thumb_ppm": 20
-    },
-    "linhas": 947
+    "funcoes": {},
+    "linhas": 6
   },
   "region_facts.py": {
     "funcoes": {},

@@ -91,12 +91,12 @@ import sys
 sys.path.insert(0, sys.argv[1])
 import melhorias
 melhorias.run = "/x/2026-11-15_000000"
-for arq, mud in (("nao_ha.py", "x"), ("plan.py", "mudar a `funcao_que_nao_existe`"), ("plan.py", "mudar a `hang_places`")):
+for arq, mud in (("nao_ha.py", "x"), ("plan.py", "mudar a `funcao_que_nao_existe`"), ("plan/parte-01.py", "mudar a `hang_places`")):
     b = melhorias.render(900, melhorias.entry("k", "a ideia", arq, "e", mud, "regra"))
     print(arq, [l for l in b.split("\n") if l.startswith(("  - prioridade", "  - triagem"))])
 PY
 printf '%s\n' "nao_ha.py ['  - prioridade: 2', '  - triagem: nao_ha.py nao existe']" \
-    "plan.py ['  - prioridade: 2', '  - triagem: \`funcao_que_nao_existe\` nao esta em plan.py']" "plan.py []" > "$OUT/triagem.esperado"
+    "plan.py ['  - prioridade: 2', '  - triagem: \`funcao_que_nao_existe\` nao esta em plan.py']" "plan/parte-01.py []" > "$OUT/triagem.esperado"
 compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas + 1))
 # o alvo de cada passada (Switch 2 no iOS, revisao EGM 2026-11-06): lib/config.sh num HOME e num HERE de mentira, com o
 # common.sh de verdade. Confere as pastas, a trava, a base, a branch e os 240 s do Switch 2 no iOS, que o iPhone do
