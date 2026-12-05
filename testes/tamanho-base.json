@@ -65,9 +65,12 @@
   },
   "aplica/parte-03.py": {
     "funcoes": {
-      "check": 14,
-      "claude_ok": 6,
-      "diff_of": 161,
+      "_diff_check": 14,
+      "_diff_claude_ok": 6,
+      "_diff_of_code": 34,
+      "_diff_of_env": 11,
+      "_diff_of_user": 29,
+      "diff_of": 60,
       "externa_base": 7,
       "externa_dir": 2,
       "falha_antes": 4,
@@ -77,17 +80,18 @@
   },
   "aplica/parte-04.py": {
     "funcoes": {
+      "_review_diff": 6,
+      "_review_first_ok": 3,
       "blocks_to_diff": 22,
       "checks": 49,
-      "diff": 6,
       "diff_dos_casos": 14,
       "doc_entries": 22,
       "dupla_revisao": 25,
       "familia": 3,
-      "first_ok": 3,
+      "first_ok": 2,
       "fora_revisao": 6,
       "need_entry": 32,
-      "review": 67,
+      "review": 60,
       "revisor_do_juiz": 3
     },
     "linhas": 286
@@ -111,9 +115,9 @@
   "aplica_melhoria.py": {
     "funcoes": {
       "_sinal": 2,
-      "main": 309
+      "main": 29
     },
-    "linhas": 391
+    "linhas": 109
   },
   "arquiva_melhorias.py": {
     "funcoes": {
@@ -851,7 +855,7 @@
       "timeouts_provedor_hoje": 13,
       "um_local": 14
     },
-    "linhas": 1459
+    "linhas": 1454
   },
   "oc_andamento.py": {
     "funcoes": {
@@ -1048,7 +1052,7 @@
       "thumb_de": 11,
       "thumb_ppm": 20
     },
-    "linhas": 948
+    "linhas": 947
   },
   "region_facts.py": {
     "funcoes": {},

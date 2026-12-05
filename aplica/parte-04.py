@@ -1,16 +1,21 @@
+def _review_first_ok(t):
+    if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
+        raise ValueError("no OK or PROBLEM in the first line")
+
 # parte 04 do aplica_melhoria.py (M1255): executada pelo aplica_melhoria.py no mesmo namespace, em ordem de nome.
+
+def _review_diff(files, *ctx):
+    import difflib   # a file outside logcls (plan part C, item 9): git does not see it, its copy is the old text
+    fora_d = "".join("".join(difflib.unified_diff(open(c, encoding="utf-8").readlines(), open(f, encoding="utf-8").readlines(),
+                                                  f, f, n=100000 if ctx else 3)) for f, c in COPIAS.items() if f in files)
+    d = [f for f in files if not os.path.isabs(f)]   # "git diff --" with no path is the diff of the whole tree
+    return ((git("diff", *ctx, "--", *d).stdout if d else "") + fora_d)[:60000]
 
 def review(e, files):
     """None when a second model finds no defect in the change, else the defect. The self-test passed two changes
     that broke the rounds (2026-11-03): M019 read a file that no round writes, and M020 stopped the planner at 120 s,
     before the Opus answers and before the memory gate lets a model run."""
     import oc
-    def diff(*ctx):
-        import difflib   # a file outside logcls (plan part C, item 9): git does not see it, its copy is the old text
-        fora_d = "".join("".join(difflib.unified_diff(open(c, encoding="utf-8").readlines(), open(f, encoding="utf-8").readlines(),
-                                                      f, f, n=100000 if ctx else 3)) for f, c in COPIAS.items() if f in files)
-        d = [f for f in files if not os.path.isabs(f)]   # "git diff --" with no path is the diff of the whole tree
-        return ((git("diff", *ctx, "--", *d).stdout if d else "") + fora_d)[:60000]
     q = ("You review a change to the scripts of a test pipeline in this folder. The self-test passed. Find a defect "
          "that the self-test does not see. Read the callers and the other files of the folder with your tools.\n"
          "Only the files of this folder count. The other checkouts of this repo (logcls-wt/w1, w2, w3 and "
@@ -23,27 +28,26 @@ def review(e, files):
          "defect, with the file and line.\n\nThe entry:\n%s\nchange: %s\n\nThe diff:\n%s" % (
              e["ideia"], e.get("mudanca", ""), "\0DIFF\0"))
     def first_ok(t):
-        if not t.strip().split("\n")[0].strip().upper().startswith(("OK", "PROBLEM")):
-            raise ValueError("no OK or PROBLEM in the first line")
+        return _review_first_ok(t)
     # the models with no tools get each changed file whole in the diff: with 3 lines of context, a reviewer said 3 times on
     # 2026-11-07 that WT of commit_patch.py was not defined (line 13 defines it), and undid a good M370 patch
     no_tools = q.replace(" Read the callers and the other files of the folder with your tools.",
                          " The diff has each changed file whole, and it is all that you get.")
     if any(do_juiz(f) for f in files) and sem_claude():
         # the diff goes in first: with "\0DIFF\0" in the prompt, the opencode argv raised "embedded null byte" (M1263)
-        return dupla_revisao(q.replace("\0DIFF\0", diff()), first_ok, no_tools.replace("\0DIFF\0", diff("-U100000")))
+        return dupla_revisao(q.replace("\0DIFF\0", _review_diff(files)), first_ok, no_tools.replace("\0DIFF\0", _review_diff(files, "-U100000")))
     if any(do_juiz(f) for f in files):
         # plan part C, item 6: a judge change gets the other Claude model as its reviewer, with the read tools. The two
         # are both Claude, so their errors can be the same: the old cases of testes_antigos are the second control
-        text, who = oc.claude_em_ordem(q.replace("\0DIFF\0", diff()), check=first_ok, timeout=1200, tools="Read,Grep,Glob",
+        text, who = oc.claude_em_ordem(q.replace("\0DIFF\0", _review_diff(files)), check=first_ok, timeout=1200, tools="Read,Grep,Glob",
                                        cwd=HERE, models=revisor_do_juiz(QUEM[0]))
         if not text:
             return "revisao: sem resposta do revisor"
         print("# aplica_melhoria: a revisao do juiz veio de %s" % who, file=sys.stderr)
         first = text.strip().split("\n")[0].strip()
         return None if first.upper().startswith("OK") else "revisao: " + " ".join(text.split())[:300]
-    text, who = oc.em_cascata(LOCAL, "", no_tools.replace("\0DIFF\0", diff("-U100000")), check=first_ok,
-                              claude_user=q.replace("\0DIFF\0", diff()), tools="Read,Grep,Glob" if leitura() else "",
+    text, who = oc.em_cascata(LOCAL, "", no_tools.replace("\0DIFF\0", _review_diff(files, "-U100000")), check=first_ok,
+                              claude_user=q.replace("\0DIFF\0", _review_diff(files)), tools="Read,Grep,Glob" if leitura() else "",
                               cwd=HERE if leitura() else None, timeout=1200)
     if not text:
         return "revisao: sem resposta do revisor"
@@ -53,7 +57,7 @@ def review(e, files):
         # Opus with tools checks the PROBLEM of a model with no tools before the undo. On 2026-11-07 the free reviewers
         # undid good patches with defects that were not there: WT of commit_patch.py "not defined" (line 13 defines
         # it), and "git apply --index is not in older Git" (it is in all of them)
-        again, _ = oc.ask_claude(q.replace("\0DIFF\0", diff()) + "\n\nAnother reviewer, with no tools, found this "
+        again, _ = oc.ask_claude(q.replace("\0DIFF\0", _review_diff(files)) + "\n\nAnother reviewer, with no tools, found this "
                                  "defect. Read the files and check it. If the defect is not real, and you find no other "
                                  "defect, the first line is OK:\n" + " ".join(text.split())[:2000],
                                  oc.CLAUDE, timeout=1200, tools="Read,Grep,Glob", cwd=HERE)   # Sonnet, then Opus

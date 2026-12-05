@@ -1,18 +1,34 @@
-# parte 03 do aplica_melhoria.py (M1255): executada pelo aplica_melhoria.py no mesmo namespace, em ordem de nome.
+def _diff_of_user(e, code, erro):
+    # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
+    try:
+        import json, urllib.request
+        tags = [m["name"] for m in json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=10))["models"]]
+    except Exception:
+        tags = []
+    user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
+        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", "") +
+        # the approach that Fernando chose in the menu "Decidir melhorias" (decidir.py)
+        ("\nThe approach that the owner chose (do it this way): " + e["decisao"] if e.get("decisao") else ""),
+        ", ".join(tags) or "?", code)
+    # the round that made the entry: the end of its report and of its .err files. Without them the model gave SKIP to
+    # entries on the time of a step ("the files do not show what step 7 waited for", M084, 2026-11-04)
+    user += round_context(e.get("rodada", ""))
+    antes = falha_antes(e)
+    if antes:  # 2026-11-07: without the reason, the second try made the same defect again
+        user += "\n\nA try before was undone for this reason. Do not make the same defect:\n%s" % antes
+    if erro:  # the second try: the blocks before did not apply
+        user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
+    # with tools (2026-11-04): with only the text of the named files, Opus gave SKIP to 8 of 10 entries for a
+    # helper or a caller that it could not see (M106: oc.py and jsonfix.py)
+    # the other models get only the files above. Their answer counts only when its blocks apply (no SKIP or MOVE)
+    tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
+             "helpers and the files that the scripts write before you answer. You can also read (never write) the "
+             "ScarletNX trees and lab scripts that the pipeline uses: %s. Read them when the change needs their code, "
+             "for example the functions under a probe patch, a log line that a script greps, or a command line." %
+             ", ".join(TREES))
+    return user, tools, antes
 
-def diff_of(e, files, erro="", claude=False):
-    """claude: go to Claude directly (oc.em_cascata so_claude), as for a file of so_do_claude (plan part C)."""
-    if os.environ.get("SNX_MELHORIA_PATCH"):
-        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_PATCH")
-        return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
-    if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
-        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_RESPOSTA")
-        t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
-        if t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
-            raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need, "DONE:": Done}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
-        return blocks_to_diff(t, files)
-    import oc
-    oc.CLAUDE_SEM_COTA = ""   # only the limit of this try
+def _diff_of_code(e, files):
     code = ""
     for f in files:
         if f.startswith(CASOS) and not os.path.isfile(os.path.join(HERE, f)):   # plan autonomia, step 4
@@ -45,9 +61,23 @@ def diff_of(e, files, erro="", claude=False):
             continue
         code += "\n=== %s (%d lines%s)\n%s\n" % (f, len(body), ", the first %d" % MAX_LINES if len(body) > MAX_LINES else "",
                                               "\n".join(body[:MAX_LINES]))
-    # blocks of old and new text, not a unified diff: a diff of a model missed its context lines or line numbers in a
-    # file of 3000 lines two times (2026-11-03, M032). A block applies only when its old text is in the file one time
-    system = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
+    return code
+
+# parte 03 do aplica_melhoria.py (M1255): executada pelo aplica_melhoria.py no mesmo namespace, em ordem de nome.
+
+def _diff_of_env(e, files):
+    if os.environ.get("SNX_MELHORIA_PATCH"):
+        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_PATCH")
+        return open(os.environ["SNX_MELHORIA_PATCH"], encoding="utf-8").read()
+    if os.environ.get("SNX_MELHORIA_RESPOSTA"):   # an answer of the model in a file, for the self-test
+        QUEM[0] = os.environ.get("SNX_MELHORIA_QUEM", "SNX_MELHORIA_RESPOSTA")
+        t = open(os.environ["SNX_MELHORIA_RESPOSTA"], encoding="utf-8").read()
+        if t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
+            raise {"SKIP:": Skip, "MOVE:": Move, "NEED:": Need, "DONE:": Done}[t.strip()[:5]](t.strip()[5:].split("\n")[0].strip())
+        return blocks_to_diff(t, files)
+    return None
+
+_DIFF_SYSTEM = ("You change the scripts of a test pipeline for a game runtime. Make the smallest change that does what the "
               "entry asks. Keep the style and the comments of the file. Do not change any other behavior. Answer only "
               "with blocks in this form, one for each change:\nFILE: path\n<<<<<<< OLD\n(lines copied exactly from the "
               "file, enough of them to be found one time)\n=======\n(the new lines)\n>>>>>>> NEW\nChange only the files below. If the entry is vague, or the change needs a "
@@ -61,59 +91,41 @@ def diff_of(e, files, erro="", claude=False):
               "cannot be made at all. Never change a "
               "doc that is not one of the files below. If the change makes a doc or a README out of date, add one line after the blocks for each doc: "
               "DOC: path: what is now out of date")
-    # the local models that exist here: a patch named one that this machine does not have (2026-11-02, M008)
+
+def _diff_check(t, files, caso, recusa):
     try:
-        import json, urllib.request
-        tags = [m["name"] for m in json.load(urllib.request.urlopen("http://localhost:11434/api/tags", timeout=10))["models"]]
-    except Exception:
-        tags = []
-    user = "The entry:\n%s\nfile: %s\nevidence: %s\nchange: %s\n\nThe local Ollama models on this machine: %s\n\nThe files:%s" % (
-        e["ideia"], e.get("arquivo", ""), e.get("evidencia", ""), e.get("mudanca", "") +
-        # the approach that Fernando chose in the menu "Decidir melhorias" (decidir.py)
-        ("\nThe approach that the owner chose (do it this way): " + e["decisao"] if e.get("decisao") else ""),
-        ", ".join(tags) or "?", code)
-    # the round that made the entry: the end of its report and of its .err files. Without them the model gave SKIP to
-    # entries on the time of a step ("the files do not show what step 7 waited for", M084, 2026-11-04)
-    user += round_context(e.get("rodada", ""))
-    antes = falha_antes(e)
-    if antes:  # 2026-11-07: without the reason, the second try made the same defect again
-        user += "\n\nA try before was undone for this reason. Do not make the same defect:\n%s" % antes
-    if erro:  # the second try: the blocks before did not apply
-        user += "\n\nYour blocks before did not apply:\n%s\nCopy each OLD text exactly from the files above." % erro
-    # with tools (2026-11-04): with only the text of the named files, Opus gave SKIP to 8 of 10 entries for a
-    # helper or a caller that it could not see (M106: oc.py and jsonfix.py)
-    # the other models get only the files above. Their answer counts only when its blocks apply (no SKIP or MOVE)
-    tools = ("\n\nYou can read and search the other files of this folder with your tools: read the callers, the "
-             "helpers and the files that the scripts write before you answer. You can also read (never write) the "
-             "ScarletNX trees and lab scripts that the pipeline uses: %s. Read them when the change needs their code, "
-             "for example the functions under a probe patch, a log line that a script greps, or a command line." %
-             ", ".join(TREES))
-    # a SKIP, a MOVE, a NEED or a DONE counts only from Claude: Sonnet has the same read tools as Opus (plan part A,
-    # item 3, 2026-11-15)
+        d = blocks_to_diff(t, files)
+        # plan autonomia, step 4 (Fernando, 2026-11-20): an answer with no case, or with a case out of the form, goes
+        # to the next model. So a try that fails here means that no free model wrote the case (para_decidir)
+        if caso and caso not in BODIES:
+            raise ValueError("o patch nao tem o caso novo (%s)" % caso)
+        regra = caso and forma_do_caso(BODIES[caso], os.path.basename(caso)[:-3])
+        if regra:
+            raise ValueError("o caso nao tem a forma: %s" % regra)
+        return d
+    except Exception as x:
+        recusa[0] = str(x)
+        raise
+
+def _diff_claude_ok(t, check):
+    if sem_claude() and t.strip().startswith("SKIP:"):   # Fernando, 2026-11-20: cohere/command-a-03-2025 answered
+        # "file not found" first, about 25 times in one afternoon, and the other online models were never asked
+        raise ValueError("um SKIP de um modelo online, pergunta o proximo: %s" % " ".join(t.split())[:100])
+    if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
+        check(t)
+
+def diff_of(e, files, erro="", claude=False):
+    """claude: go to Claude directly (oc.em_cascata so_claude), as for a file of so_do_claude (plan part C)."""
+    _r = _diff_of_env(e, files)
+    if _r is not None:
+        return _r
+    import oc
+    code = _diff_of_code(e, files)
+    system = _DIFF_SYSTEM
+    user, tools, antes = _diff_of_user(e, code, erro)
     recusa = [""]   # M1036: the reason of the last answer that the check refused, for the line of a failure
     caso = next((f for f in files if f.startswith(CASOS)), None)
 
-    def check(t):
-        try:
-            d = blocks_to_diff(t, files)
-            # plan autonomia, step 4 (Fernando, 2026-11-20): an answer with no case, or with a case out of the form, goes
-            # to the next model. So a try that fails here means that no free model wrote the case (para_decidir)
-            if caso and caso not in BODIES:
-                raise ValueError("o patch nao tem o caso novo (%s)" % caso)
-            regra = caso and forma_do_caso(BODIES[caso], os.path.basename(caso)[:-3])
-            if regra:
-                raise ValueError("o caso nao tem a forma: %s" % regra)
-            return d
-        except Exception as x:
-            recusa[0] = str(x)
-            raise
-
-    def claude_ok(t):
-        if sem_claude() and t.strip().startswith("SKIP:"):   # Fernando, 2026-11-20: cohere/command-a-03-2025 answered
-            # "file not found" first, about 25 times in one afternoon, and the other online models were never asked
-            raise ValueError("um SKIP de um modelo online, pergunta o proximo: %s" % " ".join(t.split())[:100])
-        if not t.strip().startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
-            check(t)
     if EXTERNA_PROMPT:
         erros = sorted(glob.glob(os.path.join(externa_dir(e["id"]), "erro-*.txt")))
         if erros:   # the error of the external try before, whole
@@ -128,10 +140,11 @@ def diff_of(e, files, erro="", claude=False):
         t = tira_cercas(open(EXTERNA, encoding="utf-8").read()).strip()
         if t.startswith(("SKIP:", "MOVE:", "NEED:", "DONE:")):
             raise Externa(" ".join(t.split("\n")[0].split())[:300])
-        return check(t)
+        return _diff_check(t, files, caso, recusa)
     arvore = arvore_da_probe(e, files) if sem_claude() else ""
     le = leitura(arvore)
-    text, who = oc.em_cascata(LOCAL, system, user, check=check, claude_check=claude_ok,
+    text, who = oc.em_cascata(LOCAL, system, user, check=lambda t: _diff_check(t, files, caso, recusa),
+                              claude_check=lambda t: _diff_claude_ok(t, lambda x: _diff_check(x, files, caso, recusa)),
                               claude_user=user + tools + arvore, tools="Read,Grep,Glob" if le else "",
                               cwd=HERE if le else None,
                               # M837: a new probe needs the tree, and only Claude reads it (M824 and M838: the free
