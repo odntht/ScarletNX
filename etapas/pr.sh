@@ -5,6 +5,9 @@
 # e todos os testes, o jogo com o PR e o veredito contra a base. A execucao da base vale para todos os PRs da mesma main,
 # do mesmo jogo e da mesma plataforma (prs/<TARGET>/base-<main>-<jogo>). O relatorio e o rascunho do comentario em
 # ingles ficam em prs/<TARGET>/<data>-pr<N>-<jogo>/ (pr_relatorio.py). Nada vai ao GitHub: o Fernando le e posta
+# M669: o PR nao roda (pulado.txt, em MENSAGEM) e o relatorio sai. Quem chama decide o que vem depois (return, break).
+pr_pula() { echo "$1" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; }
+
 ghx() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
 # pr_mini PR MAIN: o mesmo teste no mini-server (Debian, HD 520), so com o game-A, o unico jogo de la. mini-pr.sh faz o
 # build, o ctest e o jogo la (nohup, com DONE no fim), e o veredito e o relatorio saem aqui, dos logs que voltam
@@ -13,12 +16,12 @@ pr_mini() {
     o=$rr/pr$pr-$main
     # o lado do Mac de um teste pode parar (janela fechada), e o nohup de la segue: nao comecar outro por cima
     if ssh -o BatchMode=yes mini-server "test -e lab/scarletnx/mini-pr.lock && ! flock -n lab/scarletnx/mini-pr.lock true"; then
-        echo "um teste anterior ainda roda no mini-server (mini-pr.sh)" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return
+        pr_pula "um teste anterior ainda roda no mini-server (mini-pr.sh)"; return
     fi
     ssh -o BatchMode=yes mini-server "mkdir -p $rr/inbox" && scp -q "$HERE/mini-pr.sh" mini-server:$rr/mini-pr.sh &&
         scp -q "$RUN/patch.diff" "mini-server:$rr/inbox/pr$pr.diff" &&
         ssh -o BatchMode=yes mini-server "nohup bash $rr/mini-pr.sh $pr $main > $rr/pr$pr.out 2>&1 < /dev/null &" ||
-        { echo "o mini-server nao respondeu ao ssh" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return; }
+        { pr_pula "o mini-server nao respondeu ao ssh"; return; }
     info "PR #$pr no mini-server: o build, o ctest e o jogo (de 20 a 40 min, mais 40 min se o jogo tiver de ser recompilado)..."
     # um teto de 4 h: uma recompilacao, dois builds e duas execucoes cabem com folga
     until ssh -o BatchMode=yes mini-server "test -e $o/DONE" 2>/dev/null; do
@@ -100,7 +103,7 @@ etapa_pr() {
     printf '%s\n' "$sha" > "$RUN/base-sha.txt"
     ghx pr view "$pr" -R scarletnx/ScarletNX --json number,title,author,headRefOid,isDraft,url > "$RUN/pr.json" &&
         ghx pr diff "$pr" -R scarletnx/ScarletNX > "$RUN/patch.diff" && [ -s "$RUN/patch.diff" ] ||
-        { echo "o gh nao deu o PR ou o diff dele" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; return 1; }
+        { pr_pula "o gh nao deu o PR ou o diff dele"; return 1; }
     titulo "PR #$pr: $(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['title'])" "$RUN/pr.json")"
     TITULO_RODADA="PR #$pr"; titulo_janela
     if [ "$TARGET" = mini ]; then pr_mini "$pr" "$(git -C "$SRC" rev-parse HEAD)"; return 0; fi
