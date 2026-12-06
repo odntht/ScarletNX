@@ -18,6 +18,22 @@ feature_prepara() {
 # em todos os geradores, ou 1 sem feature aberta ou sem desenho
 # rodada_feature ISSUE iN (a opcao "Issues abertas", etapas/issue.sh): a chave iN no lugar da feature seguinte, e o
 # desenho de feature.py desenho-issue, com o texto de $SNX_ISSUE_RUN/issue.md. As saidas 3, 5, 6 e 7 dele dao 1
+# M566: a resposta do gerador sem diff, ou com blocos para depois, ganha uma segunda chamada ao mesmo modelo (volta 1).
+# Usa n, m, RUN do rodada_feature. Devolve 0 para repetir a chamada, 1 para seguir ao proximo gerador.
+_feat_refaz() {
+    local pend=$1
+    if [ -n "$pend" ]; then
+        { printf 'Your last answer wrote only a part of this step. It said that these parts were still to do:\n%s\n' "$pend"
+          printf 'Write the whole step now, with a block for each change. Leave nothing for later.\n'; } > "$RUN/feature-erro.txt"
+        rel "4f. passo $n, $m: a resposta deixou blocos para depois, o modelo escreve o passo de novo"
+    elif [ ! -s "$RUN/patch.diff" ] && [ -s "$RUN/patch-reply.md" ]; then
+        printf 'Your last answer had no diff. Write the whole step again as blocks of old and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW), with no prose.\n' > "$RUN/feature-erro.txt"
+        rel "4f. passo $n, $m: a resposta nao tem diff, o modelo escreve o passo de novo"
+    else
+        return 1
+    fi
+}
+
 rodada_feature() {
     local cat=$1 key=${2:-} issue est passo n file spec check g ok_passo m filtro
     if [ -n "$key" ]; then issue=$key; else
@@ -92,10 +108,7 @@ rodada_feature() {
                 # uma resposta que deixa blocos para depois ("Ainda pendente neste passo (2 blocos)", 2026-11-05): o mesmo
                 # modelo escreve o passo inteiro de novo, uma vez, com o que ele mesmo disse que faltou
                 pend=$(python3 -I "$HERE/feature.py" pendente "$RUN/patch-reply.md" 2>/dev/null)
-                [ -n "$pend" ] && [ "$volta" = 1 ] || break
-                { printf 'Your last answer wrote only a part of this step. It said that these parts were still to do:\n%s\n' "$pend"
-                  printf 'Write the whole step now, with a block for each change. Leave nothing for later.\n'; } > "$RUN/feature-erro.txt"
-                rel "4f. passo $n, $m: a resposta deixou blocos para depois, o modelo escreve o passo de novo"
+                [ "$volta" = 1 ] && _feat_refaz "$pend" || break
             done
             # a resposta bruta do modelo, antes de aplicar: separa uma resposta vazia de um erro do codigo (o UnboundLocalError
             # do oc parecia uma resposta sem mudanca, rodadas-ios/2026-11-05_054416/relatorio.md:13)
