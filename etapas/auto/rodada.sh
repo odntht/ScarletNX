@@ -405,7 +405,7 @@ PY
                 if [ -n "$fc" ]; then
                     rel "PROXIMA: o passo $fn de $(grep -c '^STEP ' "$fe.md" 2>/dev/null) da feature #$FEAT_ISSUE FALHOU ($fc), ${ff:-?} vez(es) ate agora (features/estado/$FEAT_ISSUE.md). Log do build do passo: $RUN/feature-build-$fn-*.txt. A rodada seguinte tenta o passo $fn de novo."
                 else
-                    rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos ($(( ${fn:-1} - 1 )) de $(grep -c '^STEP ' "$fe.md" 2>/dev/null) passos feitos, features/estado/$FEAT_ISSUE.md). A rodada seguinte continua."
+                    rel "PROXIMA: a feature #$FEAT_ISSUE ainda nao tem todos os passos ($(( ${fn:-1} - 1 )) de $(grep -c '^STEP ' "$fe.md" 2>/dev/null) passos feitos, features/estado/$FEAT_ISSUE.md). A rodada seguinte continua. Faltam: $(awk -v f="${fn:-1}" '/^STEP [0-9]+:/{n=$2; sub(":","",n); if (n+0>=f+0) printf "%s; ", substr($0,1,90)}' "$fe.md" 2>/dev/null)"
                 fi
                 exit 4 ;;
             *) FEAT_DIFF="" FEAT_ISSUE="" ;;
