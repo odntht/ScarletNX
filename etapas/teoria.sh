@@ -6,6 +6,9 @@
 # and the end writes RES/RELATORIO.md. A recompile theory recompiles each variant one time, the base too, at the start.
 # The base state (the game code of the Mac, the code and the ini of the game on the iPhone) always comes back: the EXIT
 # and signal traps here, and pendencias() at the start of the next pass after a kill -9 (the markers below).
+# M669: o SNX_ABI de uma arvore. Um so lugar para a conta, usado pelas duas checagens do patch (teo_app_runtime e a base).
+abi_de() { sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$1/src/common/cpu/aarch64/cpu.h"; }
+
 TEO_MAC_MARCA=$HERE/testes/.teoria-mac           # "<id> <the copy of the base folder>"
 TEO_IOS_MARCA=$HERE/rodadas-ios/.teoria-pendente # "<id> <the folder with the code and the ini of the phone>"
 TEO_IOS_RT_MARCA=$HERE/rodadas-ios/.teoria-runtime # tipo runtime on the iPhone: the app of a variant is on the phone
@@ -186,7 +189,7 @@ teo_build_runtime() {
                 { erro "Teoria: o pcs-at.patch nao aplica na base ($pasta/patch.txt)."; return 1; } ;;
         esac
     done
-    abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    abi=$(abi_de "$TESTE")
     [ "$abi" = "$abi_src" ] || { erro "Teoria: o patch muda o SNX_ABI ($abi_src para $abi). Isso pede o tipo recompile."; return 1; }
     wait_machine_free
     (cd "$TESTE" && antes_de_pesar "o build" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
@@ -204,7 +207,7 @@ teo_diff_ios() {
     TEO_TESTE_SUJO=1
     limpa_teste && git -C "$TESTE" checkout -q --detach "${TEO_BASE:-$(git -C "$SRC" rev-parse HEAD)}" ||
         { erro "Teoria: nao pus a wt-test ($TESTE) na base."; return 1; }
-    abi_src=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    abi_src=$(abi_de "$TESTE")
     for kv in "$@"; do
         case $kv in
         patch:*)
@@ -212,7 +215,7 @@ teo_diff_ios() {
                 { erro "Teoria: o ${kv#patch:}.patch nao aplica na base ($pasta/patch.txt)."; return 1; } ;;
         esac
     done
-    abi=$(sed -nE 's/^#define SNX_ABI ([0-9]+).*/\1/p' "$TESTE/src/common/cpu/aarch64/cpu.h")
+    abi=$(abi_de "$TESTE")
     [ "$abi" = "$abi_src" ] || { erro "Teoria: o patch muda o SNX_ABI ($abi_src para $abi). Isso pede o tipo recompile."; return 1; }
     git -C "$TESTE" diff > "$pasta/variante.diff"
     limpa_teste
