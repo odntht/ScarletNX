@@ -78,13 +78,9 @@ for id in "${jogos[@]}"; do
     wait_machine_free
     # disco: um jogo novo ocupa de 2 a 3,2 vezes o NSP (6 jogos em 2026-10-30), o game-M 6 vezes. O fator e 4
     # (2026-10-29). Fica um piso de 15 GiB livres. A Lixeira fica no mesmo disco: apagar com trash nao libera espaco
-    livre=$(( $(df -k "$HOME" | awk 'NR==2{print $4}') / 1048576 ))
-    nsp=0
-    [ -f "$DATA/recompiled/$id/${id}_code.so" ] || nsp=$(( $(du -ck "$GAMES"/*"$id"* 2>/dev/null | tail -1 | cut -f1) / 1048576 ))
-    # um jogo ja compilado ocupa poucos MB por rodada (logs, uma captura): so o piso conta
-    extra=2; [ "$nsp" -eq 0 ] && extra=0
-    if [ $(( livre - 4 * nsp - extra )) -lt 15 ]; then
-        echo "== $(date +%H:%M) $id PULADO: $livre GiB livres, o jogo pede uns $(( 4 * nsp + extra )) GiB e o piso e 15" | tee -a "$passada/passada.log"
+    # um jogo ja compilado ocupa poucos MB por rodada (logs, uma captura): so o piso conta (disco_ok, base_main.sh)
+    if ! disco_ok "$id" 4 2 "$DATA/recompiled/$id/${id}_code.so"; then
+        echo "== $(date +%H:%M) $id PULADO: $DISCO_LIVRE GiB livres, o jogo pede uns $DISCO_PRECISA GiB e o piso e 15" | tee -a "$passada/passada.log"
         continue
     fi
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"

@@ -70,11 +70,8 @@ for g in "$@"; do
     limite 120 xcrun simctl --set "$HOME/snx-lab/sims" bootstatus "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" -b > /dev/null 2>&1 ||
         { echo "== $(date +%H:%M) PAROU: o simulador do lab nao ligou em 120 s (xcrun simctl bootstatus)" | tee -a "$passada/passada.log"; exit 1; }
     # disco: sem o pack de iOS, a recompilacao ocupa uns 4 vezes o NSP (como no Mac), e a copia no simulador mais 1
-    livre=$(( $(df -k "$HOME" | awk 'NR==2{print $4}') / 1048576 ))
-    nsp=0
-    [ -f "$PACKS/$id/${id}_code.snxobj" ] || nsp=$(( $(du -ck "$GAMES"/*"$id"* 2>/dev/null | tail -1 | cut -f1) / 1048576 ))
-    if [ $(( livre - 5 * nsp )) -lt 15 ]; then
-        echo "== $(date +%H:%M) $id PULADO: $livre GiB livres, o jogo pede uns $(( 5 * nsp )) GiB e o piso e 15" | tee -a "$passada/passada.log"
+    if ! disco_ok "$id" 5 0 "$PACKS/$id/${id}_code.snxobj"; then
+        echo "== $(date +%H:%M) $id PULADO: $DISCO_LIVRE GiB livres, o jogo pede uns $DISCO_PRECISA GiB e o piso e 15" | tee -a "$passada/passada.log"
         continue
     fi
     echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
