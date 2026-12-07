@@ -1644,7 +1644,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
   - decisao: Editar diretamente base_main.sh para inverter a ordem do registro de tempo, sem depender de modelo; risco: baixo, tempo: curto.
-- **M1256**, aberta: dividir lib/jogar.sh, lib/historico.sh, lib/experimentos.sh em arquivos de ate 300 linhas
+- **M1256**, aberta (parcial, 06c1c1b: lib/jogar.sh, historico.sh e experimentos.sh ja tem ate 300 linhas; lib/jogar-toques.sh tem 372, porque jogar_com_toques tem 371 linhas numa funcao so. Dividir essa funcao pede refatorar um caminho do iPhone que a suite nao exercita, por isso fica para decisao sua): dividir lib/jogar.sh, lib/historico.sh, lib/experimentos.sh em arquivos de ate 300 linhas
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
   - arquivo: lib/jogar.sh, lib/historico.sh, lib/experimentos.sh
