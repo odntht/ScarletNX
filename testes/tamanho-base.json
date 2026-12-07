@@ -1323,6 +1323,8 @@
   },
   "referencia/parte-03.py": {
     "funcoes": {
+      "_descarrega": 9,
+      "_juiz_local": 20,
       "cache_grava": 8,
       "cache_le": 8,
       "cache_versao": 2,
@@ -1330,7 +1332,7 @@
       "caps_text_paths": 12,
       "captures": 16,
       "chave": 3,
-      "juiz": 74,
+      "juiz": 52,
       "roda": 22,
       "thumb_de": 11
     },
@@ -1338,7 +1340,14 @@
   },
   "referencia/parte-04.py": {
     "funcoes": {
-      "compara": 199
+      "_cmp_alinha": 24,
+      "_cmp_caps": 16,
+      "_cmp_falha_imagem": 11,
+      "_cmp_fatos": 30,
+      "_cmp_juiz": 20,
+      "_cmp_julga": 49,
+      "_cmp_pace": 5,
+      "compara": 59
     },
     "linhas": 199
   },

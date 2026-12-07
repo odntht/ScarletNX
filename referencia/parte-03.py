@@ -1,3 +1,36 @@
+def _descarrega(model):
+    """The 19 GB of the judge go before the next game."""
+    try:
+        import urllib.request
+        urllib.request.urlopen(urllib.request.Request(
+            "http://localhost:11434/api/generate", json.dumps({"model": model, "keep_alive": 0}).encode(),
+            {"Content-Type": "application/json"}), timeout=30).read()
+    except Exception:
+        pass
+
+
+def _juiz_local(model, out, roda):
+    """roda() with the local model of the judge, after the memory gate. out["causa"] says why it did not run."""
+    sys.path.insert(0, HERE)   # python3 -I leaves this folder out
+    import memoria_mac, oc
+    try:
+        info = memoria_mac.modelo(model)
+    except Exception:
+        info, out["causa"] = None, "sem ollama"
+    if out["causa"] is None and info is None:
+        out["causa"] = "sem o modelo"
+    if out["causa"] is not None:
+        return
+    with oc.um_local(model):
+        if not memoria_mac.espera(model, memoria_mac.MAX_JANELAS):
+            out["causa"] = "sem memoria em %d janelas" % memoria_mac.MAX_JANELAS
+            return
+        try:
+            roda()
+        finally:
+            _descarrega(model)
+
+
 def juiz(named, anc, video, d, png):
     """The image judge (plan juiz-imagem v2, 2026-11-18): a local vision model gets each pair (the capture and the video
     at the second of its text anchor, side by side) and tells if the capture draws a character or an object wrong.
@@ -47,29 +80,7 @@ def juiz(named, anc, video, d, png):
     if os.environ.get("SNX_JUIZ_CMD"):
         roda()
     else:
-        sys.path.insert(0, HERE)   # python3 -I leaves this folder out
-        import memoria_mac, oc
-        try:
-            info = memoria_mac.modelo(model)
-        except Exception:
-            info, out["causa"] = None, "sem ollama"
-        if out["causa"] is None and info is None:
-            out["causa"] = "sem o modelo"
-        if out["causa"] is None:
-            with oc.um_local(model):
-                if not memoria_mac.espera(model, memoria_mac.MAX_JANELAS):
-                    out["causa"] = "sem memoria em %d janelas" % memoria_mac.MAX_JANELAS
-                else:
-                    try:
-                        roda()
-                    finally:   # the 19 GB go before the next game
-                        try:
-                            import urllib.request
-                            urllib.request.urlopen(urllib.request.Request(
-                                "http://localhost:11434/api/generate", json.dumps({"model": model, "keep_alive": 0}).encode(),
-                                {"Content-Type": "application/json"}), timeout=30).read()
-                        except Exception:
-                            pass
+        _juiz_local(model, out, roda)
     out["s_total"] = round(time.time() - t0, 1)
     return out, falha[0]
 
