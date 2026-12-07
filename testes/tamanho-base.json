@@ -869,6 +869,21 @@
     },
     "linhas": 41
   },
+  "lint_melhorias.py": {
+    "funcoes": {
+      "aberta": 3,
+      "caminho_existe": 8,
+      "campo": 6,
+      "de_modelo": 2,
+      "entradas": 14,
+      "lint": 33,
+      "main": 22,
+      "motivo_falta": 6,
+      "parecida": 2,
+      "teste": 26
+    },
+    "linhas": 171
+  },
   "log_patch_facts.py": {
     "funcoes": {
       "calls": 31,
@@ -1027,24 +1042,15 @@
   },
   "oc/parte-03.py": {
     "funcoes": {
-      "_agy": 3,
       "_vivo": 4,
       "ask": 81,
-      "ask_agy": 4,
       "ask_claude": 47,
-      "ask_fora": 18,
       "claude_em_ordem": 16,
       "claude_na_noite": 19,
-      "copia_leitura": 15,
-      "filtra_jogo": 3,
       "limite_claude": 5,
-      "linhas_do_log": 10,
-      "sem_jogo": 10,
-      "tem_texto": 4,
-      "texto_do_env": 10,
-      "texto_para": 3
+      "tem_texto": 4
     },
-    "linhas": 330
+    "linhas": 217
   },
   "oc/parte-04.py": {
     "funcoes": {
@@ -1061,12 +1067,10 @@
     "funcoes": {
       "_ask_t": 4,
       "_fake": 2,
-      "_no": 3,
-      "_open": 6,
       "_run": 2,
       "chat": 22
     },
-    "linhas": 351
+    "linhas": 174
   },
   "oc_andamento.py": {
     "funcoes": {
@@ -1167,7 +1171,7 @@
       "_kept": 13,
       "measure_step": 3
     },
-    "linhas": 306
+    "linhas": 227
   },
   "plt_names.py": {
     "funcoes": {
@@ -1301,12 +1305,9 @@
   },
   "referencia/parte-04.py": {
     "funcoes": {
-      "compara": 199,
-      "judge": 3,
-      "ppm": 3,
-      "self_test": 155
+      "compara": 199
     },
-    "linhas": 375
+    "linhas": 199
   },
   "region_facts.py": {
     "funcoes": {},
