@@ -190,7 +190,7 @@ printf '#!/usr/bin/env python3\nimport os, sys\nv, rc = os.environ["FAKE"].split
 compara issue-etapa "$OUT/issue-etapa.txt" "$T/issue-etapa.esperado.txt" || falhas=$((falhas + 1))
 # a opcao "Issues abertas" (plano issues-option.md revisao 4, fase 1): o --teste de cada script, com caches falsos numa
 # pasta temporaria (SNX_ISSUES_DIR), sem gh e sem modelo
-for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.py; do
+for t in issues:issues.py issues-plataforma:issues_plataforma.py seguro:seguro.py lint-melhorias:lint_melhorias.py; do
     casos=$((casos + 1))
     SNX_ISSUES_DIR=$OUT/issues-dir python3 -I -B "$HERE/${t#*:}" --teste > "$OUT/${t%%:*}.txt" 2>&1
     printf '%s: teste OK\n' "${t#*:}" > "$OUT/${t%%:*}.esperado"

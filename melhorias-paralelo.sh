@@ -73,6 +73,7 @@ pids=()
 para() { for p in ${pids[@]+"${pids[@]}"}; do kill -TERM -- "-$p" 2>/dev/null; done; }
 parado=""
 trap 'echo "melhorias-paralelo: Ctrl+C, paro os $n workers"; parado=1; para' INT TERM
+python3 -I "$HERE/lint_melhorias.py" "$HERE/MELHORIAS.md" || echo "aviso: o lint_melhorias.py falhou"   # M1248: sem modelo
 set -m   # cada worker no seu grupo de processos: o kill do grupo chega tambem ao aplica_melhoria.py e ao caffeinate
 for i in $(seq 1 "$n"); do
     # 15 s entre os workers (Fernando, 2026-11-20): o --escolhe de cada worker solta a trava ao sair, e os 3 no mesmo
