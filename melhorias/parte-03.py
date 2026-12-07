@@ -42,26 +42,23 @@ def soma_evidencia(text, i, evs):
     return None
 
 
-def adiciona(md, cands):
-    """Write into md the candidates that are new, each with the next ID. A candidate is not new when an entry of md,
-    MELHORIAS-DECIDIR.md, FEITAS or DESCARTADAS has its key, or (for an idea of the model) the same idea in other words,
-    or when a model says that an entry with the same file asks for the same change: then its evidence goes into that
-    entry, if it is open. A candidate with "render" (a function of the ID) gives its own text.
-    -> the added candidates, each with its "id"."""
-    paths = [md] + arquiva_melhorias.caminhos(md)
+def _entradas(paths):
+    return [e for p in paths if os.path.exists(p) for e in parse(open(p, encoding="utf-8").read())]
 
-    def entries():
-        return [e for p in paths if os.path.exists(p) for e in parse(open(p, encoding="utf-8").read())]
 
-    def barred(c, old):
-        # two rules compare by their key, and an idea of the model also by its words
-        return any(c["chave"] == e.get("chave") or
-                   ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
-                   for e in old)
-    # the model before the locks: one question can take minutes
-    before, kept, same = entries(), [], {}
+def _barrada(c, old):
+    # two rules compare by their key, and an idea of the model also by its words
+    return any(c["chave"] == e.get("chave") or
+               ((c["chave"].startswith("modelo:") or str(e.get("chave", "")).startswith("modelo:")) and same_idea(c, e))
+               for e in old)
+
+
+def _novas(cands, paths):
+    """The model before the locks (one question can take minutes). -> kept (the new candidates), same (the evidence
+    of a candidate for the entry that asks for the same change, by the number of the entry)."""
+    before, kept, same = _entradas(paths), [], {}
     for c in cands:
-        if barred(c, before + kept):
+        if _barrada(c, before + kept):
             continue
         try:
             i = same_change(c, before)
@@ -72,47 +69,69 @@ def adiciona(md, cands):
             kept.append(c)
         else:
             same.setdefault(i, []).append(c["evidencia"])
+    return kept, same
+
+
+def _soma_evidencias(md, text, same):
+    """The evidence of same into the entry, in md or (when it waits) in MELHORIAS-DECIDIR.md. -> text, changed."""
+    changed = False
+    dec = os.path.join(os.path.dirname(os.path.abspath(md)), arquiva_melhorias.ARQUIVOS["decidir"])
+    for i, evs in same.items():
+        t2 = soma_evidencia(text, i, evs)
+        if t2 is not None:
+            changed = changed or t2 != text
+            text = t2
+        elif os.path.exists(dec):
+            d = open(dec, encoding="utf-8").read()
+            t2 = soma_evidencia(d, i, evs)
+            if t2 is not None and t2 != d:
+                arquiva_melhorias.escreve(dec, t2)
+    return text, changed
+
+
+def _grava(md, paths, kept, same):
+    """With the locks held: the new entries (each with the next ID) and the evidence. -> the added candidates."""
+    text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
+    existing = parse(text)
+    # the feita, descartada and decidir entries live in their own files (arquiva_melhorias.py): they still give the
+    # next number and the ideas that must not come again
+    old = _entradas(paths)
+    ids = [int(x) for x in ANY_ID.findall(text)] + [int(x) for p in paths[1:] if os.path.exists(p)
+                                                     for x in ANY_ID.findall(open(p, encoding="utf-8").read())]
+    nxt = max(ids or [0]) + 1
+    added = []
+    for c in kept:
+        if _barrada(c, old + added):   # an entry that came while the model answered
+            continue
+        block = c["render"](nxt) if "render" in c else render(nxt, c)
+        text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + block
+        c["id"] = nxt
+        added.append(c)
+        nxt += 1
+    text, changed = _soma_evidencias(md, text, same)
+    if added or changed:
+        # the night worktree has a link in place of the list (lib/noite-wt.sh): os.replace on the link puts a file there
+        real = os.path.realpath(md)
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".melhorias.")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp, real)
+    return added
+
+
+def adiciona(md, cands):
+    """Write into md the candidates that are new, each with the next ID. A candidate is not new when an entry of md,
+    MELHORIAS-DECIDIR.md, FEITAS or DESCARTADAS has its key, or (for an idea of the model) the same idea in other words,
+    or when a model says that an entry with the same file asks for the same change: then its evidence goes into that
+    entry, if it is open. A candidate with "render" (a function of the ID) gives its own text.
+    -> the added candidates, each with its "id"."""
+    paths = [md] + arquiva_melhorias.caminhos(md)
+    kept, same = _novas(cands, paths)
     os.makedirs(os.path.dirname(ID_LOCK), exist_ok=True)
     with open(ID_LOCK, "w") as idl, open(md + ".lock", "w") as lock:
         fcntl.flock(idl, fcntl.LOCK_EX)   # every writer of an entry, also of another MELHORIAS.md
         fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
-        text = open(md, encoding="utf-8").read() if os.path.exists(md) else HEADER
-        existing = parse(text)
-        # the feita, descartada and decidir entries live in their own files (arquiva_melhorias.py): they still give the
-        # next number and the ideas that must not come again
-        old = entries()
-        ids = [int(x) for x in ANY_ID.findall(text)] + [int(x) for p in paths[1:] if os.path.exists(p)
-                                                         for x in ANY_ID.findall(open(p, encoding="utf-8").read())]
-        nxt = max(ids or [0]) + 1
-        added = []
-        for c in kept:
-            if barred(c, old + added):   # an entry that came while the model answered
-                continue
-            block = c["render"](nxt) if "render" in c else render(nxt, c)
-            text = text.rstrip("\n") + ("\n" if existing or added else "\n\n") + block
-            c["id"] = nxt
-            added.append(c)
-            nxt += 1
-        changed = bool(added)
-        dec = os.path.join(os.path.dirname(os.path.abspath(md)), arquiva_melhorias.ARQUIVOS["decidir"])
-        for i, evs in same.items():
-            t2 = soma_evidencia(text, i, evs)
-            if t2 is not None:
-                changed = changed or t2 != text
-                text = t2
-            elif os.path.exists(dec):
-                d = open(dec, encoding="utf-8").read()
-                t2 = soma_evidencia(d, i, evs)
-                if t2 is not None and t2 != d:
-                    arquiva_melhorias.escreve(dec, t2)
-        if changed:
-            # the night worktree has a link in place of the list (lib/noite-wt.sh): os.replace on the link puts a file there
-            real = os.path.realpath(md)
-            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(real), prefix=".melhorias.")
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
-                f.write(text)
-            os.replace(tmp, real)
-    return added
+        return _grava(md, paths, kept, same)
 
 
 # Fernando, 2026-11-21: fewer entries. On 2026-11-21 the list had 421 open entries, and 318 of the 432 commits of 7

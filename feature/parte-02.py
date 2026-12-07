@@ -1,10 +1,5 @@
-def design(issue, cat, run, src):
-    st = load(issue)
-    if st and st["design"] and not problems(st["design"], src):
-        return 0
-    f = next((x for x in features(cat) if x["issue"] == issue), None)
-    if not f:
-        sys.exit("feature.py: no issue %s in features/%s.txt" % (issue, cat))
+def _design_contexto(issue, f, cat, run, src):
+    """The question of the design: the feature, the goal, the facts that earlier runs proved and the files of the tree."""
     mem = subprocess.run([sys.executable, "-I", os.path.join(HERE, "memoria.py"), os.path.join(run, "jogo.log")],
                          capture_output=True, text=True).stdout.strip() if os.path.exists(os.path.join(run, "jogo.log")) else ""
     facts = open(os.path.join(run, "fatos.txt"), encoding="utf-8", errors="replace").read().strip() \
@@ -18,6 +13,11 @@ def design(issue, cat, run, src):
     user = ("THE FEATURE: issue #%s, %s. %s\n\n%s\n\n"
             "Facts that earlier runs proved:\n%s\n\nThe files of the tree:\n%s"
             % (issue, f["title"], f["desc"], goal, facts[-6000:] or "none", files))
+    return user
+
+
+def _design_arquivos(user, src):
+    """The files that the model asks to read before the design, as text (at most 6 files and 12000 lines)."""
     # first the files that the design must read: the model has no tool to read the tree
     if os.environ.get("SNX_FEATURE_RESPOSTA"):
         want = []
@@ -32,6 +32,39 @@ def design(issue, cat, run, src):
             break
         total += len(lines)
         code += "\n=== %s (%d lines)\n%s\n" % (p, len(lines), "\n".join(lines))
+    return code
+
+
+def _design_revisa(issue, user, text, src):
+    """3 reviewers with no context read the design, and Opus writes it again once with their findings. -> text, rev_note."""
+    rev_note = ""
+    found = [(n, x) for n, x in review(issue, text, src) if x and not x.startswith("(no answer")]
+    if not found:
+        rev_note = ", sem revisao (nenhum revisor respondeu)"
+    else:
+        again = ask(SYSTEM, user + "\n\nYour design before:\n" + text + "\n\nThree reviewers that did not see this "
+                    "conversation read only the design and the code that it names. Their findings:\n"
+                    + "\n".join("\n== %s\n%s" % (n, x) for n, x in found)
+                    + "\n\nWrite the design again, once. Use the findings that are correct, and leave out the ones "
+                    "that the code shows are wrong.")
+        if problems(again, src):
+            rev_note = ", revisto por %d revisores, mas o desenho novo tinha problemas: fica o primeiro" % len(found)
+        else:
+            text = again[again.index("STEP 1"):].strip() if "STEP 1" in again else again.strip()
+            rev_note = ", revisto por %d revisores" % len(found)
+    rev_note += " (%s-revisao.md)" % issue
+    return text, rev_note
+
+
+def design(issue, cat, run, src):
+    st = load(issue)
+    if st and st["design"] and not problems(st["design"], src):
+        return 0
+    f = next((x for x in features(cat) if x["issue"] == issue), None)
+    if not f:
+        sys.exit("feature.py: no issue %s in features/%s.txt" % (issue, cat))
+    user = _design_contexto(issue, f, cat, run, src)
+    code = _design_arquivos(user, src)
     user += "\n\nThe files that you asked for:%s\n\n%s" % (code or " none", FORMAT)
     text = ask(SYSTEM, user)
     bad = problems(text, src)
@@ -42,24 +75,9 @@ def design(issue, cat, run, src):
     if bad:
         sys.exit("feature.py: the design of #%s has problems: %s" % (issue, "; ".join(bad)))
     text = text[text.index("STEP 1"):].strip() if "STEP 1" in text else text.strip()
-    # a new design only: 3 reviewers with no context read it, and Opus writes it again once with their findings
     rev_note = ""
     if not os.environ.get("SNX_FEATURE_RESPOSTA"):
-        found = [(n, x) for n, x in review(issue, text, src) if x and not x.startswith("(no answer")]
-        if not found:
-            rev_note = ", sem revisao (nenhum revisor respondeu)"
-        else:
-            again = ask(SYSTEM, user + "\n\nYour design before:\n" + text + "\n\nThree reviewers that did not see this "
-                        "conversation read only the design and the code that it names. Their findings:\n"
-                        + "\n".join("\n== %s\n%s" % (n, x) for n, x in found)
-                        + "\n\nWrite the design again, once. Use the findings that are correct, and leave out the ones "
-                        "that the code shows are wrong.")
-            if problems(again, src):
-                rev_note = ", revisto por %d revisores, mas o desenho novo tinha problemas: fica o primeiro" % len(found)
-            else:
-                text = again[again.index("STEP 1"):].strip() if "STEP 1" in again else again.strip()
-                rev_note = ", revisto por %d revisores" % len(found)
-        rev_note += " (%s-revisao.md)" % issue
+        text, rev_note = _design_revisa(issue, user, text, src)
     st = {"head": "# Feature #%s: %s" % (issue, f["title"]), "design": text, "history": (st or {}).get("history", []),
           "fields": {"categoria": cat, "estado": "passos", "passos feitos": "0", "falhas do passo": "0",
                      "jogos sem veredito": "0"}}

@@ -98,16 +98,23 @@ def review_issue(key, text, src, issue_md):
     return [(n, f) for n, f, _ in out]
 
 
-def design_issue(n, issue_md, run, src):
-    key = "i%s" % n
-    st = load(key)
-    if st and st["design"] and not problems(st["design"], src):
-        return 0
-    issue_text = open(issue_md, encoding="utf-8", errors="replace").read()
-    guarda(run, issue_text)
-    title = (issue_text.split("\n", 1)[0].split(": ", 1)[-1] or "#%s" % n).strip()
-    tracked = subprocess.run(["git", "-C", src, "ls-files", "src", "tests", "cmake"], capture_output=True, text=True).stdout.split()
-    in_tree = set(tracked)
+def _files_of(t, in_tree):
+    """The files that the model names to read: at most 6 of the tree. NENHUM: no file is the place of the change."""
+    if t.strip() == "NENHUM":
+        return []
+    got = [p for p in re.findall(r"^FILE:\s*`?(\S+?)`?\s*$", t, re.M) if p in in_tree]
+    if not got:
+        raise ValueError("no FILE: line of the tree, and not NENHUM")
+    return got[:6]
+
+
+def _di_cut(t, title):
+    m = re.search(r"^TITLE:\s*(.+)$", t, re.M)
+    return (m.group(1).strip() if m else title), (t[t.index("STEP 1"):].strip() if "STEP 1" in t else t.strip())
+
+
+def _di_contexto(n, issue_text, title, tracked):
+    """-> user (the folders and the files of the title), claude_user (all the files), the question of the files."""
     words = {w.lower() for w in re.findall(r"[A-game-A-z][A-game-A-z0-9_]{3,}", title)}
     near = [p for p in tracked if any(w in p.lower() for w in words)][:300]
     folders = sorted({os.path.dirname(p) for p in tracked})
@@ -118,27 +125,12 @@ def design_issue(n, issue_md, run, src):
     claude_user = "%s\n\nThe files of the tree:\n%s" % (goal, "\n".join(tracked))
     ask_files = ("\n\nDo not write the design yet. Give the files that you must read to design the change, at most 6, one "
                  "a line, as FILE: path. When no file of the tree is the place of the change, answer only NENHUM.")
+    return user, claude_user, ask_files
 
-    def files_of(t):
-        if t.strip() == "NENHUM":
-            return []
-        got = [p for p in re.findall(r"^FILE:\s*`?(\S+?)`?\s*$", t, re.M) if p in in_tree]
-        if not got:
-            raise ValueError("no FILE: line of the tree, and not NENHUM")
-        return got[:6]
-    a, _ = pergunta(SYSTEM_ISSUE, user + ask_files, files_of, claude_user=claude_user + ask_files)
-    if a is None:
-        fim(run, 7, "sem resposta: nenhum modelo deu os arquivos do desenho")
-    want = files_of(a)
-    if not want:
-        fim(run, 3, "sem lugar no codigo")
-    code, _ = codigo(src, want, NO_TOOLS_MAX)
-    code_c, _ = codigo(src, want, CLAUDE_MAX)
-    tail = ("\n\nWhen the issue needs a choice of a person before any code (a design choice, a missing fact), answer "
-            "only the JSON {\"decisao\": \"the reason\"}. Else start the answer with the line TITLE: <the change, as an "
-            "imperative sentence>, then the steps.\n\n" + FORMAT)
-    user += "\n\nThe files that you asked for:%s%s" % (code or " none", tail)
-    claude_user += "\n\nThe files that you asked for:%s%s" % (code_c or " none", tail)
+
+def _di_desenho(n, run, src, user, claude_user):
+    """The design: the model, and a second try with the problems of the first. -> text, who. Ends the run (fim) when
+    there is no design or it needs a decision."""
     last = {}
 
     def design_ok(t):
@@ -159,31 +151,60 @@ def design_issue(n, issue_md, run, src):
     d = decisao(text)
     if d:
         fim(run, 5, "PRECISA DE DECISAO: %s" % d)
+    return text, who
 
-    def cut(t):
-        m = re.search(r"^TITLE:\s*(.+)$", t, re.M)
-        return (m.group(1).strip() if m else title), (t[t.index("STEP 1"):].strip() if "STEP 1" in t else t.strip())
-    change, text = cut(text)
-    guarda(run, text)
+
+def _di_revisa(key, run, src, issue_md, user, claude_user, change, text, title):
+    """3 reviewers with no context read the design, and the model writes it again once. -> change, text, rev_note."""
     found = [(r, x) for r, x in review(key, text, src, issue_md) if x and not x.startswith("(no answer")]
     if not found:
-        rev_note = ", sem revisao (nenhum revisor respondeu)"
+        return change, text, ", sem revisao (nenhum revisor respondeu)" + " (%s-revisao.md)" % key
+    again = ("\n\nYour design before:\nTITLE: %s\n%s\n\nThree reviewers that did not see this conversation read the "
+             "design, the issue and the code. Their findings:\n%s\n\nWrite the design again, once. Use the findings "
+             "that are correct, and leave out the ones that the code shows are wrong."
+             % (change, text, "\n".join("\n== %s\n%s" % (r, x) for r, x in found)))
+    guarda(run, again)
+
+    def rewrite_ok(t):
+        if problems(t, src):
+            raise ValueError("; ".join(problems(t, src)))
+    t2, _ = pergunta(SYSTEM_ISSUE, user + again, rewrite_ok, claude_user=claude_user + again)
+    if t2 is None:
+        note = ", revisto por %d revisores, mas o desenho novo tinha problemas: fica o primeiro" % len(found)
     else:
-        again = ("\n\nYour design before:\nTITLE: %s\n%s\n\nThree reviewers that did not see this conversation read the "
-                 "design, the issue and the code. Their findings:\n%s\n\nWrite the design again, once. Use the findings "
-                 "that are correct, and leave out the ones that the code shows are wrong."
-                 % (change, text, "\n".join("\n== %s\n%s" % (r, x) for r, x in found)))
-        guarda(run, again)
-        def rewrite_ok(t):
-            if problems(t, src):
-                raise ValueError("; ".join(problems(t, src)))
-        t2, _ = pergunta(SYSTEM_ISSUE, user + again, rewrite_ok, claude_user=claude_user + again)
-        if t2 is None:
-            rev_note = ", revisto por %d revisores, mas o desenho novo tinha problemas: fica o primeiro" % len(found)
-        else:
-            change, text = cut(t2)
-            rev_note = ", revisto por %d revisores" % len(found)
-    rev_note += " (%s-revisao.md)" % key
+        change, text = _di_cut(t2, title)
+        note = ", revisto por %d revisores" % len(found)
+    return change, text, note + " (%s-revisao.md)" % key
+
+
+def design_issue(n, issue_md, run, src):
+    key = "i%s" % n
+    st = load(key)
+    if st and st["design"] and not problems(st["design"], src):
+        return 0
+    issue_text = open(issue_md, encoding="utf-8", errors="replace").read()
+    guarda(run, issue_text)
+    title = (issue_text.split("\n", 1)[0].split(": ", 1)[-1] or "#%s" % n).strip()
+    tracked = subprocess.run(["git", "-C", src, "ls-files", "src", "tests", "cmake"], capture_output=True, text=True).stdout.split()
+    in_tree = set(tracked)
+    user, claude_user, ask_files = _di_contexto(n, issue_text, title, tracked)
+    a, _ = pergunta(SYSTEM_ISSUE, user + ask_files, lambda t: _files_of(t, in_tree), claude_user=claude_user + ask_files)
+    if a is None:
+        fim(run, 7, "sem resposta: nenhum modelo deu os arquivos do desenho")
+    want = _files_of(a, in_tree)
+    if not want:
+        fim(run, 3, "sem lugar no codigo")
+    code, _ = codigo(src, want, NO_TOOLS_MAX)
+    code_c, _ = codigo(src, want, CLAUDE_MAX)
+    tail = ("\n\nWhen the issue needs a choice of a person before any code (a design choice, a missing fact), answer "
+            "only the JSON {\"decisao\": \"the reason\"}. Else start the answer with the line TITLE: <the change, as an "
+            "imperative sentence>, then the steps.\n\n" + FORMAT)
+    user += "\n\nThe files that you asked for:%s%s" % (code or " none", tail)
+    claude_user += "\n\nThe files that you asked for:%s%s" % (code_c or " none", tail)
+    text, who = _di_desenho(n, run, src, user, claude_user)
+    change, text = _di_cut(text, title)
+    guarda(run, text)
+    change, text, rev_note = _di_revisa(key, run, src, issue_md, user, claude_user, change, text, title)
     st = {"head": "# Issue #%s: %s" % (n, change), "design": text, "history": (st or {}).get("history", []),
           "fields": {"categoria": "ISSUE", "estado": "passos", "passos feitos": "0", "falhas do passo": "0",
                      "jogos sem veredito": "0"}}
