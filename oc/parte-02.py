@@ -1,12 +1,11 @@
 def _fim_da_marca(alvo, err, agora):
-    """The epoch at which the mark of alvo ends, or None for the end of the local day. apinex (Fernando, 2026-11-10):
-    its 20M tokens come back at 00:00 UTC, after a new check-in on its site. So a spent balance waits for the next
-    00:00 UTC, and an answer that asks for the check-in waits 1 h (the check-in can come at any hour of the day)."""
+    """The epoch at which the mark of alvo ends, or None for the end of the local day. apinex (Fernando, 2026-12-05): a
+    spent balance pauses it for 24 h, so he has time to add tokens. An answer that asks for the check-in waits 1 h."""
     prov = alvo.split("/", 1)[0]
     if prov == "apinex":
         if re.search(r"check.?in", err, re.I):
             return agora + 3600
-        return (int(agora) // 86400 + 1) * 86400   # the next 00:00 UTC
+        return agora + 86400
     return agora + RECARGA[prov] if prov in RECARGA else None
 
 

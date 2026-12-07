@@ -122,8 +122,8 @@ VIREONIX = ["vireonix/auto"]
 GO = ["opencode-go/glm-5.3", "opencode-go/deepseek-v4.1-flash", "opencode-go/deepseek-v4-pro", "opencode-go/qwen4-max",
       "opencode-go/kimi-k3.1-pro", "opencode-go/minimax-m3", "opencode-go/gemini-4-argon",
       "opencode-go/glm-5.3-flash"]   # no claude-haiku-5-5: no Claude model at all (Fernando, 2026-11-21)
-# apinex is out (Fernando, 2026-11-23): its free models now need a subscription or a top-up of US$ 5, and he will not
-# pay. APINEX stays for the tests of its marks
+# apinex back in FREE (Fernando, 2026-12-05): he adds tokens when they run out. A spent balance pauses it for 24 h
+# (_fim_da_marca), so the cascade skips it until then
 # M1268 (2026-11-23): the 6 providers of opencode.json that oc.py never used, each model with the short test (only the
 # word "ok"). cloudflare-workers-ai: 10 of 17 answered in 8 to 19 s (the Workers Free plan: 10000 neurons a day). The
 # other 7 need a paid plan, a model agreement or another body. huggingface (91 models) gave HTTP 401, ollama-cloud-free
@@ -142,7 +142,7 @@ CLOUDFLARE = ["cloudflare-workers-ai/@cf/ibm-granite/granite-4.0-h-micro",
 # 2026-12-04: removed 29 models that a live test (the word "ok") showed dead: Regolo (HTTP 403), IteraCompute
 # (access denied), the LLMTR creekside models (retired 2026-11-24), UnoRouter, AnyRouter, AgentRouter, Vyce, and the
 # models that opencode, OpenRouter, Google, Routeway, MoonMath and NightRouter no longer have. A quota or a timeout stays.
-FREE = GO + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX + CLOUDFLARE
+FREE = GO + FREE + MAIS + MAIS2 + KAFOX + GAMBIARRA + CATALOGOS + OPENROUTER + POLLINATIONS + AIHUBMIX + ORCAROUTER + AGENTROUTER + SHARELLM + COARENA + VYCE + COHERE + AGNES_AION + VIREONIX + APINEX + CLOUDFLARE
 
 # Discovered models from opencode-models-discovery plugin (M548). Fernando installs the plugin manually in
 # ~/.config/opencode, runs its discovery test, and places the resulting file here. The file has one model per line.

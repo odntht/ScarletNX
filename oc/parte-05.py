@@ -104,9 +104,9 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tsharellm\t%d\n" % (hoje, time.time() - 6 * 3600))
     assert _esgotados() == set(), _esgotados()
-    # apinex: a spent balance waits for the next 00:00 UTC, a check-in answer 1 h. A line with an end of the past is out
+    # apinex: a spent balance pauses 24 h (2026-12-05), a check-in answer 1 h. A line with an end of the past is out
     _t = 1794312000   # 2026-11-10 12:00 UTC
-    assert _fim_da_marca("apinex", "Error: Insufficient balance. Top up", _t) == 1794355200   # 2026-11-11 00:00 UTC
+    assert _fim_da_marca("apinex", "Error: Insufficient balance. Top up", _t) == _t + 86400
     assert _fim_da_marca("apinex", "Daily check-in required to use free models", _t) == _t + 3600
     assert _fim_da_marca("sharellm", "x", _t) == _t + 5 * 3600 and _fim_da_marca("groq", "x", _t) is None
     _esgota("apinex/free/kimi-k3", "Error: Insufficient balance.")
