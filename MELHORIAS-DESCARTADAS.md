@@ -5094,3 +5094,34 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 respostas truncadas no limite de saida sao tratadas por falha de sintaxe no diff e rejeitadas)
   - decisao (Gemini): Detectar diff cortado por limites de hunk/tokens e solicitar continuacao ou reenvio completo; custo moderado, risco de retries lentos.
+- **M1085**, descartada (2026-12-07, triagem com o Fernando: inserir um typedef automatico escondia o erro de tipo em vez de mostrar ao modelo o que faltava): Quando o compilador aponta um tipo desconhecido como 'i64', o pipeline deve automaticamente inserir a definição apropriada (por exemplo, typedef int64_t i64) antes de recompilar.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_004237 (macos)
+  - arquivo: check_compile.py
+  - evidencia: rodadas/2026-11-15_004237/relatorio.md:18 | rodadas/2026-11-15_231353/relatorio.md:19 | rodadas/2026-11-16_002504/relatorio.md:16
+  - mudanca: Adicionar ao processo de verificação de compilação a detecção de mensagens "unknown type name"; ao identificar 'i64', inserir automaticamente a linha `typedef int64_t i64;` no cabeçalho ou arquivo afetado antes de re‑executar o build.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:quando o compilador aponta um tipo desconhecido como 'iN', o pipeline 
+  - categoria: Script
+  - prioridade: 6
+- **M1096**, descartada (2026-12-07, triagem com o Fernando: rodar as 3 medicoes de FPS em paralelo muda a medida (as runs disputam a GPU)): Executar as três execuções de medição de FPS em paralelo para reduzir o tempo total da etapa.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_211619 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas/2026-11-15_211619/relatorio.md:7
+  - mudanca: Modificar medir.sh para lançar cada corrida do jogo com '&' em segundo plano, limitar o número de processos simultâneos ao número de CPUs disponíveis e usar 'wait' para aguardar a conclusão de todas antes de gerar o relatório de FPS. Isso reduz o wall‑time de ~30 min para cerca de o tempo de uma única execução.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:executar as três execuções de medição de fps em paralelo para reduzir 
+  - categoria: Script
+  - prioridade: 6
+- **M1103**, descartada (2026-12-07, triagem com o Fernando: o git reset --hard dentro do pipeline apaga trabalho nao commitado de outras sessoes, e a aplica_melhoria.py ja desfaz o que aplicou): Ao falhar a compilação de um passo da feature, reverter automaticamente as alterações aplicadas antes de abortar a rodada, mantendo o workspace limpo.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_014445 (macos)
+  - arquivo: aplica_melhoria.py
+  - evidencia: rodadas/2026-11-16_014445/relatorio.md:17
+  - mudanca: Inserir, após detectar erro de compilação, um comando `git reset --hard HEAD` (ou equivalente de rollback) que desfaz qualquer patch parcial aplicado pelo passo; registrar no relatório que o rollback foi efetuado antes de encerrar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:ao falhar a compilação de um passo da feature, reverter automaticament
+  - categoria: Script
+  - prioridade: 4
+  - triagem: `git reset --hard HEAD` nao esta em aplica_melhoria.py
