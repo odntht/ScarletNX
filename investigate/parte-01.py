@@ -172,8 +172,8 @@ SCHEMA = {"type": "object", "properties": {
     "required": ["conditions", "values_needed", "how_to_get_them"]}
 EXAMPLE = ('{"conditions": [{"address": "e2b6168", "tests": "text", "value_from": "x0 field"}], '
            '"values_needed": ["text"], "how_to_get_them": "text"}')
-def a64_manual_doc(mnemonic):
-    """M1298: read a64/<MNEMONICO>.html from manual copy and extract Operation/Decode section."""
+def a64_manual_doc(mnemonic, operands=""):
+    """M1298/M1299: Operation, and the Decode of the form the operands name (a64/<MNEMONICO>.html)."""
     base_dir = os.environ.get("SNX_MANUAL_DIR", "~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
     a64_dir = os.path.join(base_dir, "a64")
     if not os.path.isdir(a64_dir):
@@ -184,22 +184,45 @@ def a64_manual_doc(mnemonic):
     if not os.path.isfile(target):
         cand = glob.glob(os.path.join(a64_dir, "%s_*.html" % m))
         if cand:
-            target = next((c for c in cand if "_gen" in c), cand[0])
+            reg = re.search(r"\[[^\]]*,\s*[xw]\d+", operands)
+            gen = [c for c in cand if "_gen" in c] or cand
+            target = next((c for c in gen if ("_reg" in c) == bool(reg)), gen[0])
         else:
             return ""
     try:
         html = open(target, encoding="utf-8", errors="replace").read()
     except OSError:
         return ""
-    m_op = re.search(r"<h2[^>]*id=\"execute[^\"]*\"[^>]*>Operation.*?</h2>\s*<pre>(.*?)</pre>", html, re.S)
+    def clean(t):
+        return re.sub(r"<[^>]+>", "", t).strip().replace("&#x27;", "'").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    m_op = re.search(r'<h2 class="pseudocode">Operation.*?</h2>\s*<pre>(.*?)</pre>', html, re.S)
+    if not m_op:
+        m_op = re.search(r"<h2[^>]*id=\"execute[^\"]*\"[^>]*>Operation.*?</h2>\s*<pre>(.*?)</pre>", html, re.S)
     if not m_op:
         m_op = re.search(r"<h3>(?:Decode|Operation).*?</h3>\s*<pre>(.*?)</pre>", html, re.S)
     if not m_op:
         return ""
-    clean = re.sub(r"<[^>]+>", "", m_op.group(1)).strip()
-    clean = clean.replace("&#x27;", "'").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
-    return clean[:400]
-
+    out = "Operation: " + clean(m_op.group(1))[:400]
+    # "[x1], #8" post-index, "[x1, #8]!" pre-index, "[x1, x2]" register, "[x1, #8]" unsigned; else no Decode
+    if re.search(r"\]!", operands):
+        kw = "pre_index"
+    elif re.search(r"\]\s*,\s*#", operands):
+        kw = "post_index"
+    elif re.search(r"\[[^\]]*,\s*[xw]\d+", operands):
+        kw = "register"
+    elif re.search(r"\[[^\]]*#", operands):
+        kw = "unsigned"
+    else:
+        kw = None
+    if kw:
+        for sec in re.split(r'(?=<h2[^>]*id=")', html):
+            hid = re.match(r'<h2[^>]*id="([^"]*)"', sec)
+            if hid and kw in hid.group(1):
+                dm = re.search(r"<h3>Decode.*?</h3>\s*<pre>(.*?)</pre>", sec, re.S)
+                if dm:
+                    out += "\nDecode (%s): %s" % (kw.replace("_", "-"), clean(dm.group(1))[:300])
+                break
+    return out
 
 def abi(name):
     """The registers of the arguments, from a demangled C++ name and the AArch64 calling convention. On 2026-10-29
@@ -245,15 +268,17 @@ for a, regs_text in re.findall(r"^- registers before ([0-9a-f]+): (.*)$", measur
 # M1298: anexar manual a64 (Sail da ARM) da instrucao que falhou e as 3 anteriores
 a64_docs = []
 disasm_lines = [l.strip() for l in disasm.splitlines() if re.match(r"^\s*[0-9a-f]+:\s+", l)]
-if disasm_lines:
-    tail_inst = disasm_lines[-4:]
-    for dl in tail_inst:
-        m_mnem = re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f]+\s+([a-game-A-Z.]+)", dl)
-        if m_mnem:
-            mnem = m_mnem.group(1)
-            doc = a64_manual_doc(mnem)
-            if doc:
-                a64_docs.append("- %s: %s" % (mnem.upper(), doc.replace("\n", " ")[:250]))
+# M1299: so as 4 linhas ate o endereco do crash (frames[0]), sem ele no disasm nao vai nada do manual
+_pc = str((frames[0] or {}).get("address") or "") if frames else ""
+_at = [i for i, dl in enumerate(disasm_lines) if _pc and int(re.match(r"^\s*([0-9a-f]+):", dl).group(1), 16) == int(_pc, 16)]
+tail_inst = disasm_lines[max(0, _at[0] - 3):_at[0] + 1] if _at else []
+for dl in tail_inst:
+    m_mnem = re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f]+\s+([a-game-A-Z.]+)\s*(.*)$", dl)
+    if m_mnem:
+        mnem = m_mnem.group(1)
+        doc = a64_manual_doc(mnem, m_mnem.group(2))
+        if doc:
+            a64_docs.append("- %s: %s" % (mnem.upper(), doc.replace("\n", " | ")))
 a64_section = ("\n\nA64 ISA Manual (Sail specification):\n" + "\n".join(a64_docs)) if a64_docs else ""
 
 user = ("The failure: %s\nThe question that the plan could not answer: %s\n\n"
