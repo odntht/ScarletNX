@@ -5007,3 +5007,25 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 mensagens de PAROU ja sao padronizadas para parsing do monitor e trazem o motivo objetivo)
+- **M512**, descartada (ja atendida: a linha 'faltam: ... or nada' esta em etapas/auto/rodada.sh:521): Quando a investigação retorna 'faltam:' vazio, tratar como 'nada' e não pedir condições que a medição não sabe ler.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_073741 (macos)
+  - arquivo: etapas/auto.sh (antes: investigate.py)
+  - evidencia: rodadas-switch2/2026-11-07_073741/relatorio.md:10
+  - mudanca: Em etapas/auto.sh:581 (linha '5. investigacao') acrescentar "or 'nada'" ao join de values_needed, como as linhas 623, 645 e 668 ja fazem. Sem documentacao nova.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando a investigação retorna 'faltam:' vazio, tratar como 'nada' e nã
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, a linha de relatorio 'faltam: ' vazia sai de etapas/auto.sh:581, que nao tem o 'or nada' das linhas 623/645/668; investigate.py:20 ja imprime 'faltam: nada'.
+- **M488**, descartada (ja atendida: os cortes em validate_step estao em 1000, 1200 e 3000): O relatório deve gravar o texto completo da objeção do revisor 4v, porque a linha corta no meio da palavra 'Step'.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_032528 (macos)
+  - arquivo: validate_step.py (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-07_032528/relatorio.md:14
+  - mudanca: Em validate_step.py aumentar os cortes das objecoes do revisor: o problema por item (p[:400], linha 406), o SEM PROVA (:600, linhas 376 e 404) e o total (:1500, linha 412), por exemplo para 1000, 1200 e 3000, sem passar de uma linha de relatorio legivel.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve gravar o texto completo da objeção do revisor Nv, por
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, o corte vem de validate_step.py:406 (p[:400]) e :412 ([:1500]), nao de veredito.py que a entrada nomeia.

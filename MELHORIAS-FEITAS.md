@@ -6344,6 +6344,220 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - arquivo: etapas/auto.sh, etapas/auto/rodada.sh, etapas/auto/avalia.sh, etapas/auto/fecha.sh, testes/tamanho-base.json, testes-pipeline/casos/M715.sh
   - categoria: Script
   - prioridade: 1
+- **M1310**, feita: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
+  - data: 2026-12-04
+  - arquivo: MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh
+  - categoria: Script
+  - prioridade: 1
+- **M1259**, feita (commit 7125028, por uma sessao do Claude Code): dividir teorias.py, etapas/teoria.sh, validate_step.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: teorias.py, etapas/teoria.sh, validate_step.py
+  - evidencia: teorias.py 552 linhas, etapas/teoria.sh 519 linhas, validate_step.py 514 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1260**, feita (commit 7125028, por uma sessao do Claude Code): dividir snx-etapas.sh, veredito.py, classify.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: snx-etapas.sh, veredito.py, classify.py
+  - evidencia: snx-etapas.sh 450 linhas, veredito.py 421 linhas, classify.py 414 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1261**, feita (commit 477b7da, por uma sessao do Claude Code): dividir issues.py, etapas/patch-teste.sh, investigate.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: issues.py, etapas/patch-teste.sh, investigate.py
+  - evidencia: issues.py 369 linhas, etapas/patch-teste.sh 342 linhas, investigate.py 312 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1262**, feita (commit aae7046, por uma sessao do Claude Code): dividir write_probe.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: write_probe.py
+  - evidencia: write_probe.py 302 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M535**, feita (commit b3cf0b6, por uma sessao do Claude Code): As capacidades Vulkan usadas nos fatos devem ser listadas explicitamente no relatório.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: etapas/auto.sh (antes: pcs_facts.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:9
+  - mudanca: Em etapas/auto.sh:357 acrescentar a linha 'probe: vkcaps' (variavel caps, cortada em uns 300 caracteres) a mensagem rel 'historico: as capacidades do Vulkan entram nos fatos'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:as capacidades vulkan usadas nos fatos devem ser listadas explicitamen
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, as capacidades entram em fatos.txt por etapas/auto.sh:343-358 e o relatorio so diz que entraram; pcs_facts.py:1-36 trata o caminho medido e nao o Vulkan.
+- **M691**, feita (commit 93ee379, por uma sessao do Claude Code): imports sem uso no review_patch.py, write_test.py e validate_step.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: review_patch.py, write_test.py, validate_step.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar subprocess e tempfile do import de review_patch.py:15 e urllib.request do import de write_test.py:10 (e o 'import urllib' junto). Nao mexer em validate_step.py: todos os imports de la sao usados.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-691
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+  - prioridade: 4
+  - auditoria: 2026-11-10, Imports sem uso confirmados por ast: review_patch.py:15 (subprocess, tempfile) e write_test.py:10 (urllib.request); em validate_step.py:13 todos os imports sao usados. review_patch.py tem decisao, trava aberta.
+- **M623**, feita (commit 5295338, por uma sessao do Claude Code): Quando um teste novo falha com o patch, gravar isso como regressão do patch e não como IGUAL, porque o patch introduziu uma falha no teste.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_210005 (macos)
+  - arquivo: etapas/patch-teste.sh (antes: veredito.py)
+  - evidencia: rodadas-switch2/2026-11-07_210005/relatorio.md:31
+  - mudanca: Em etapas/patch-teste.sh:135-136 separar o caso FALHA/FALHA: escrever 'nota: o teste novo falha tambem sem o patch, entao nao prova nada' e nao 'FALHA COM O PATCH'. FALHA com patch e PASSA sem ele continua sendo a regressao.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um teste novo falha com o patch, gravar isso como regressão do 
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, etapas/patch-teste.sh:135-136 ja marca 'FALHA COM O PATCH' mas junta FALHA/PASSA e FALHA/FALHA, e veredito.py nao le o teste novo. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Corrija manualmente etapas/patch-teste.sh em uma sessão Claude Code, separando FALHA/FALHA e adicionando nota; risco baixo, esforço rápido.
+- **M501**, feita (commit 6556c96, por uma sessao do Claude Code): O histórico deve mostrar quantas tentativas distintas houve por commit da base, porque 58 tentativas em 46 minutos sugere rodadas repetidas sem mudança de base.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_053819 (macos)
+  - arquivo: lib/historico.sh (antes: memoria.py)
+  - evidencia: rodadas-switch2/2026-11-07_053819/relatorio.md:5
+  - mudanca: Em diario_herda (lib/historico.sh:392-397) contar as bases distintas dos cabecalhos '# rodada <id> (<alvo>, base <sha>...' do diario $d e acrescentar na linha 'historico:' 'N commit(s) da base distintos'.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve mostrar quantas tentativas distintas houve por commit
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, memoria.py e a linha do tempo de memoria; o cabecalho com a base sai em lib/historico.sh:416 e a linha de tentativas em :396.
+- **M533**, feita (commit 380b7d4, por uma sessao do Claude Code): O relatório deve gravar o tempo total da rodada (início e fim) para diagnóstico de eficiência.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_030037 (ios)
+  - arquivo: lib/historico.sh (antes: pr_relatorio.py)
+  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:3
+  - mudanca: Em lib/historico.sh painel(), no ramo e = fim (linha ~108, antes do return), gravar com rel uma linha 'a rodada levou N min (de HH:MM)' calculada de T0 (so quando T0 > 0, porque o recomeco AUTO_FROM=7 poe T0=0). O cabecalho ja tem a hora de inicio (etapas/auto.sh:290).
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve gravar o tempo total da rodada (início e fim) para di
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, pr_relatorio.py so escreve o relatorio de teste de PR; o relatorio da rodada (rel em lib/historico.sh:59, painel fim em :91-108) nao grava o tempo total.
+- **M539**, feita (commit 6556c96, por uma sessao do Claude Code): O histórico deve mostrar quantas tentativas ocorreram nas últimas 24 horas, separado do total acumulado.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_100530 (macos)
+  - arquivo: lib/historico.sh (antes: crash_history.py)
+  - evidencia: rodadas-switch2/2026-11-07_100530/relatorio.md:5
+  - mudanca: Em lib/historico.sh, onde ja sai a linha 'historico: N tentativas (e M de feature)' (linhas ~396-402), acrescentar quantas das tentativas do diario sao das ultimas 24 h, pela data do cabecalho '# rodada ' de cada uma. A M606 pede quase o mesmo no cabecalho.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o histórico deve mostrar quantas tentativas ocorreram nas últimas N ho
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, crash_history.py so mede mudanca de bloco de memoria no endereco da falha (linhas 1-30); as tentativas do historico saem em lib/historico.sh:396-402 sem corte por tempo.
+- **M581**, feita (commit 97a28b2, por uma sessao do Claude Code): O relatório deve gravar quantos passos da feature foram completados quando a rodada para, porque a linha inicial diz '9 passos, 0 feitos' mas não atualiza esse número.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_130740 (macos)
+  - arquivo: etapas/auto.sh (antes: melhorias.py)
+  - evidencia: rodadas/2026-11-07_130740/relatorio.md:12
+  - mudanca: Em etapas/auto.sh, na linha PROXIMA do caso 4 (linhas 477-486), juntar '(N de T passos feitos)' com N de '- passos feitos:' de features/estado/<issue>.md e T de grep -c '^STEP '.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve gravar quantos passos da feature foram completados qu
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, etapas/auto.sh:480-486 diz qual passo falhou mas nao quantos passos estao feitos; o arquivo certo e etapas/auto.sh, nao melhorias.py (que escreve as entradas da lista).
+- **M597**, feita (commit 6fa5e5b, por uma sessao do Claude Code): A linha do passo 1 diz 0 linhas de diff e depois diz 29 linhas no diff, o que é contraditório e impede diagnóstico.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:13
+  - mudanca: Em lib/experimentos.sh:297, trocar a contagem de '^[-+][^-+]' do texto da resposta por 'blocos de texto na resposta: N' (grep -c '^<<<<<<< OLD'), e deixar as 'linhas no diff do passo' da linha 340 como unica contagem de diff.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha do passo N diz N linhas de diff e depois diz N linhas no diff,
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, lib/experimentos.sh:297 conta linhas de diff numa resposta que vem em blocos OLD/NEW e por isso diz 0, e a linha 340 conta 29 no diff aplicado; feature.py nao escreve essas linhas.
+- **M599**, feita (commit 97a28b2, por uma sessao do Claude Code): A linha do passo que falha no build deve citar o erro específico (patch não aplicou, símbolo não resolvido) e o caminho do log do build.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_152750 (macos)
+  - arquivo: etapas/auto.sh, lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas/2026-11-07_152750/relatorio.md:16
+  - mudanca: Em etapas/auto.sh:482 trocar fc=$(head -1 ...) pela primeira linha do erro que contem error: (grep -m1 error:) e, se nao houver, head -1; e acrescentar na linha PROXIMA :484 o caminho do log do build do passo (RUN/feature-build-N-M.txt, gravado em lib/experimentos.sh).
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha do passo que falha no build deve citar o erro específico (patc
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, etapas/auto.sh:482 usa head -1 de feature-erro, que em lib/experimentos.sh:390-394 e a frase Your last answer did not compile e em :364 e FALHOU (o build falhou), nao o erro do compilador; feature.py nao escreve essa linha.
+- **M500**, feita (commit f771863, por uma sessao do Claude Code): O relatório deve gravar o tempo de cada chamada do replanejamento 4b, como faz para a etapa 4, para diagnosticar demoras.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_053819 (macos)
+  - arquivo: etapas/auto.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-07_053819/relatorio.md:13
+  - mudanca: Em etapas/auto.sh, na linha rel 4b (perto da 677), gravar a duracao da chamada etapa_plano do 4b em segundos (data antes e depois), no mesmo formato da linha 4 (linha 504, que usa seconds do plano.json). Sem mediana nem segunda linha.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve gravar o tempo de cada chamada do replanejamento Nb, 
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, a linha 4 em etapas/auto.sh:504 mostra modelo e segundos, mas a 4b em :677 so mostra os lugares; snx-etapas.sh (369 linhas) nao tem mais esse codigo.
+- **M517**, feita (commit f771863, por uma sessao do Claude Code): Cada linha de gerador deve citar o modelo completo (provedor + nome), porque 'qwen3.8' pode ser online ou local.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_080103 (macos)
+  - arquivo: etapas/auto.sh (antes: pr_relatorio.py)
+  - evidencia: rodadas-switch2/2026-11-07_080103/relatorio.md:16
+  - mudanca: Em etapas/auto.sh (linhas 830, 865 e 903, rel '7. $modelo: ...') escrever o nome completo do modelo (MODELOS[g-1], com o provedor) ao lado do rotulo curto.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:cada linha de gerador deve citar o modelo completo (provedor + nome), 
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, as linhas '7. qwen3.8: sem patch' sao do etapas/auto.sh:830-903 com o rotulo curto $modelo; pr_relatorio.py e o relatorio de PR e nao as escreve.
+- **M246**, feita (commit 5fe621f, por uma sessao do Claude Code): A mensagem de parada deve separar o caso 'o plano não tem lugar nenhum' do caso 'o plano tem lugares fora do código que o modelo recebeu', porque aqui o plano tem 0 lugares e a mensagem fala de lugares fora.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_134856 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - revisao de 2026-11-07: a mensagem e a decisao da parada no plano estao em etapas/auto.sh:396-408.
+  - evidencia: rodadas/2026-11-05_134856/relatorio.md:11
+  - mudanca: Em etapas/auto.sh, nas mensagens 'o plano nao tem lugar no codigo que o modelo recebeu' (linhas 570, 574 e 576, e 726/728 do plano com valores), montar antes um motivo: ler 'fora' de plano.json (plan.py:897); se estiver vazio escrever 'o plano voltou sem lugares', senao 'o plano tem N lugar(es) fora do codigo enviado: arquivo:primeira-ultima, ...'. Definir a variavel antes do primeiro uso e nao deixar linha solta de marcador de bloco.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a mensagem de parada deve separar o caso 'o plano não tem lugar nenhum
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: `etapas/auto.sh:469`. The diff adds a stray merge-conflict marker line `=======` inside the first no-places guard. The self-test misses it because `bash -n` accepts it a)
+  - prioridade: 4
+  - auditoria: 2026-11-10, plan.py:897-898 grava 'fora' separado de 'places', mas etapas/auto.sh:570-576 diz a mesma frase nos dois casos; a falha antiga foi uma linha ======= que o aplica_melhoria agora recusa (26b9b81).
+- **M496**, feita (commit 5fe621f, por uma sessao do Claude Code): Gravar no relatório quais issues parecidas da etapa 3i o plano usou, para diagnosticar quando as dicas são ignoradas.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_045249 (macos)
+  - arquivo: etapas/auto.sh (antes: plan.py)
+  - evidencia: rodadas-switch2/2026-11-07_045249/relatorio.md:8
+  - mudanca: Em etapas/auto.sh:508-513, quando issues.py usadas voltar vazio e houver issues.md, gravar 'rel "3i. nenhuma das issues parecidas esta no plano"'. O resto (a linha com as issues usadas) ja existe.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:gravar no relatório quais issues parecidas da etapa Ni o plano usou, p
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 43 caso(s) com diferenca (parar)))
+  - prioridade: 4
+  - auditoria: 2026-11-10, etapas/auto.sh:512 ja grava '3i. issues usadas no plano' (M463), mas so quando ha alguma; falta o caso nenhuma; a M508 pede o mesmo.
+- **M690**, feita (commit be04102, por uma sessao do Claude Code; so critic.py, as outras duas referencias ja nao existem): codigo morto no plan.py, critic.py e gen_patch.py
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: plan.py, critic.py, gen_patch.py
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: Apagar so o que e morto: 'm = re.search(...)' sem uso em critic.py:133 e :251 e plan.py:778, e a constante OPUS de critic.py:33. NAO apagar plan.LOCAL (usada em plan.py:791-794) nem o 'import oc' de gen_patch.py (a linha 487 avisa que um oc local ja deu UnboundLocalError).
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-690
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+  - prioridade: 4
+  - auditoria: 2026-11-10, critic.py:133,251 e plan.py:778 guardam m sem usar e critic.OPUS (critic.py:33) nao tem leitor, mas plan.LOCAL e usada em plan.py:791 e o import oc de gen_patch.py:414,451 e fragil.
+- **M516**, feita (commit 0e092d1, por uma sessao do Claude Code): O relatório deve mostrar a hipótese do plano 4c, não só os lugares, para saber se respondeu à objeção do 4v.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_080103 (macos)
+  - arquivo: etapas/auto.sh (antes: pr_relatorio.py)
+  - evidencia: rodadas-switch2/2026-11-07_080103/relatorio.md:15
+  - mudanca: Gravar no relatório a hipótese completa do 4c ao lado dos lugares. Isso permite verificar se o plano revisto respondeu à objeção do 4v sobre o serviço da falha (HID vs AM).
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve mostrar a hipótese do plano Nc, não só os lugares, pa
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, a linha rel 4c em etapas/auto.sh:691 mostra so os lugares, e a hipotese so aparece na linha 4 sem lugares (:504); pr_relatorio.py nao grava hipotese nenhuma.
 - **M566**, feita: Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma vez com um prompt que pede explicitamente o diff, antes de passar para o próximo modelo.
   - data: 2026-11-07
   - rodada: 2026-11-07_115412 (macos)

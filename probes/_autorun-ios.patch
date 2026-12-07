@@ -1,8 +1,10 @@
 diff --git a/src/gui/main.c b/src/gui/main.c
-index 25a3930b2..e96156265 100644
+index fd43e423c..416442c80 100644
 --- a/src/gui/main.c
 +++ b/src/gui/main.c
-@@ -13565,2 +13565,10 @@ static void setup_start(App* app) {
+@@ -15383,6 +15383,14 @@ static void scale_keep(App* app) {
+ static void setup_start(App* app) {
+     char why[512], *file = snx_setup_file(app->home_dir ? app->home_dir : app->data_dir);
      int i;
 +#ifdef SNX_IOS
 +    { /* LAB: a scripted run (autorun.txt) skips the setup, whose pages wait for a finger (a notice of a new version
@@ -13,7 +15,11 @@ index 25a3930b2..e96156265 100644
 +    }
 +#endif
      app->setup_on = false;
-@@ -21558,2 +21566,52 @@ int snx_gui_migrate(const char* self, const char* option) {
+     app->setup_count = app->setup_page = 0;
+     app->clean_inis_found = app->clean_keys_found = -1;
+@@ -24874,6 +24882,56 @@ int snx_gui_migrate(const char* self, const char* option) {
+     return 2;
+ }
  #endif
 +#ifdef SNX_IOS
 +/* A game named in autorun.txt of the data folder (its title ID, or any part of its path), played once the games are
@@ -66,9 +72,15 @@ index 25a3930b2..e96156265 100644
 +}
 +#endif
  int snx_gui_main(const char* self) {
-@@ -21608,2 +21666,5 @@ int snx_gui_main(const char* self) {
-         pump(&app);
+     App* app = app_new();
+     if (!app) return 1;
+@@ -24930,6 +24988,9 @@ int snx_gui_main(const char* self) {
+         while (SDL_PollEvent(&e)) event(app, &e);
+         pads_repeat(app);
+         pump(app);
 +#ifdef SNX_IOS
-+        autorun_tick(&app);
++        autorun_tick(app);
 +#endif
  #ifdef SDL_PLATFORM_ANDROID
+         if (app->play_due && !app->hidden) play_take(app); /* after pump, which reads how the game before ended */
+         play_held_take(app);
