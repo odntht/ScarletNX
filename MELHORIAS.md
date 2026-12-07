@@ -39,17 +39,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M534**, aberta: O histórico deve distinguir tentativas completadas (com veredito do jogo) de tentativas paradas (PAROU antes do jogo).
-  - data: 2026-11-07
-  - rodada: 2026-11-07_030037 (ios)
-  - arquivo: lib/historico.sh (antes: memoria.py)
-  - evidencia: rodadas-ios-switch2/2026-11-07_030037/relatorio.md:7
-  - mudanca: O histórico deve gravar quantas das 15 tentativas foram completadas (etapa 8/9 executadas) e quantas pararam antes (etapa 1 ou 4). Isso evita que o planejador conte tentativas sem teste de jogo como dados válidos.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:o histórico deve distinguir tentativas completadas (com veredito do jo
-  - categoria: Script
-  - prioridade: 4
-  - auditoria: 2026-11-10, o historico e montado em lib/historico.sh:396-399 (conta so tentativas e as de feature) e memoria.py:1 e a linha do tempo de memoria, sem ligacao com tentativas; nada separa tentativas com veredito do jogo das paradas.
 - **M589**, aberta: A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dizer que nenhum gerador mudou a falha.
   - nota: parcial (01e6c2f): a linha PROXIMA da feature comeca com o estado gravado. Falta a palavra IGUAL, porque features/estado nao guarda o veredito da rodada (feat_res em rodada.sh:1078 tem)
   - data: 2026-11-07
