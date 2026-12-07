@@ -74,7 +74,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 4
   - auditoria: 2026-11-10, o historico e montado em lib/historico.sh:396-399 (conta so tentativas e as de feature) e memoria.py:1 e a linha do tempo de memoria, sem ligacao com tentativas; nada separa tentativas com veredito do jogo das paradas.
-- **M566**, aberta: Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma vez com um prompt que pede explicitamente o diff, antes de passar para o próximo modelo.
+- **M566**, feita: Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma vez com um prompt que pede explicitamente o diff, antes de passar para o próximo modelo.
   - data: 2026-11-07
   - rodada: 2026-11-07_115412 (macos)
   - arquivo: lib/experimentos.sh (antes: feature.py)
@@ -85,7 +85,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 4
   - auditoria: 2026-11-10, O laco de geradores da feature esta em lib/experimentos.sh:274-283 (volta 1 2) e so repete a resposta com 'pendente'; uma resposta com 0 linhas de diff (:297) vai direto ao proximo modelo; feature.py nao tem esse laco.
-- **M584**, aberta: O relatório deve listar quais passos específicos da feature faltam completar, em vez de dizer apenas que a feature não tem todos os passos.
+- **M584**, feita: O relatório deve listar quais passos específicos da feature faltam completar, em vez de dizer apenas que a feature não tem todos os passos.
   - data: 2026-11-07
   - rodada: 2026-11-07_134525 (macos)
   - arquivo: etapas/auto.sh (antes: feature.py)
@@ -268,6 +268,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 1
   - auditoria: 2026-11-10, a mensagem 'a etapa 1 nao pegou um log novo' esta em etapas/auto.sh:284, e junta so .parou e a conferencia, sem o caminho nem as datas do log.
 - **M689**, aberta: o laco do pergunta_jogo que nunca repete, e paradas vira local
+  - nota: parcial (aab6763 nao cobre): o laco de pergunta_jogo virou if. paradas em etapas/auto/avalia.sh continua sem local, e o contador tem que sobreviver entre chamadas
   - data: 2026-11-10
   - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
   - arquivo: lib/menu.sh, etapas/auto.sh
@@ -1077,6 +1078,7 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: M662 has to land first (MELHORIAS.md:860 is still open). oc.py:70-74 has only STEP_BUDGET, ONLINE_BUDGET_PER and ONLINE_, M956 aberta)
   - decisao: Aguardar M662, então consolidar todas as constantes em oc.py e aplicar SIGALRM nos scripts; risco baixo, porém atraso de entrega.
 - **M669**, aberta: abi_de, teo_guarda_base_mac e pr_pula viram uma funcao cada
+  - nota: parcial (c3f9bbd nao cobre): abi_de e pr_pula feitos (da82137, dc4d264). teo_guarda_base_mac nao existe como funcao; a copia da base fica em etapas/teoria.sh:269-273 e nao foi extraida
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
   - arquivo: etapas/teoria.sh, etapas/pr.sh, testa-pipeline.sh (antes: etapas/teoria.sh, etapas/pr.sh)
@@ -1091,7 +1093,7 @@ sai na proxima vez que ele marca uma.
   - auditoria: 2026-11-10, etapas/teoria.sh:188,206,214,313 repetem o sed do SNX_ABI, teoria.sh:265-269 e :334-338 repetem a copia da base, e etapas/pr.sh tem 7 blocos echo > pulado.txt + pr_relatorio.py.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeli, M1031 aberta)
   - decisao: Refazer manualmente na sessão Claude Code, criando cada função e testando passo a passo; custo maior, risco baixo.
-- **M671**, aberta: roda_jogo e disco_ok ficam em base_main.sh, para o macOS e o simulador
+- **M671**, feita: roda_jogo e disco_ok ficam em base_main.sh, para o macOS e o simulador
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
   - arquivo: base_main.sh, testar-macos.sh, testar-simulador.sh
