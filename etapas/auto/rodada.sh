@@ -516,9 +516,9 @@ PY
         # de novo. Em um arquivo a parte: o fatos.txt so tem fatos medidos, e o investigate.py descarta o que ele cobre
         grep -h '^- nao medido: ' "$RUN/tentativas.txt" 2>/dev/null | tail -5 > "$RUN/nao-medido.txt"
         painel 5 "o que o codigo do jogo confere antes da falha (tools/disasm.py)"
-        AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar
-        novo investigacao.json || { rel "PAROU: o investigador nao respondeu"; exit 1; }
-        rel "5. investigacao: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
+        local t5=$(date +%s); AUTO_MODELO=$([ "${NIVEL:-1}" -ge 2 ] && echo claude/claude-sonnet-5-5) AUTO_PICK=1 etapa_investigar   # M1229
+        t5=$(( $(date +%s) - t5 )); novo investigacao.json || { rel "PAROU: o investigador nao respondeu (a etapa 5 levou $t5 s)"; exit 1; }
+        rel "5. investigacao ($t5 s): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get('conditions',[])),'condicoes, faltam:',', '.join(d.get('values_needed',[])[:4]) or 'nada')" "$RUN/investigacao.json")"
         # faltam: nada (Fernando, 2026-11-16): a lista vazia pula a 5b e a 4b quando a etapa 6 nao grava um valores.txt novo
         local nada5="" vsum5="" pula5b=""
         python3 -I -c "import json,sys;sys.exit(1 if json.load(open(sys.argv[1])).get('values_needed') else 0)" "$RUN/investigacao.json" && nada5=1

@@ -70,7 +70,12 @@ diff = os.path.join(run, "patch.diff")
 # --recount like the tester: the hunk counts of the models are often wrong (LICOES.md, 2026-10-29)
 r = git("apply", "--recount", "--index", diff)
 if r.returncode:
-    done("PENDENTE: the patch does not apply on %s: %s" % (BRANCH, r.stderr.strip()[-200:]))
+    # M1214: a model diff often has a context line that moved. One try with 1 line of context, like the tester, before PENDENTE
+    r2 = git("apply", "--recount", "-C1", "--index", diff)
+    if r2.returncode == 0:
+        print("commit_patch: git apply falhou (%s), e aplicou com -C1" % r.stderr.strip()[-120:].replace("\n", " "))
+    else:
+        done("PENDENTE: the patch does not apply on %s, also with -C1: %s" % (BRANCH, r.stderr.strip()[-200:]))
 
 files = [l[6:] for l in open(diff, encoding="utf-8", errors="replace").read().split("\n") if l.startswith("+++ b/")]
 AREAS = [("src/nx/gpu/shader", "shader"), ("src/nx/gpu/vk", "vk"), ("src/nx/gpu", "gpu"), ("src/nx/hle/services", "hle"),
