@@ -57,7 +57,17 @@ registra_patch() {
 # ---- etapa 0: tudo automatico. Roda 1 a 9 em sequencia, com os modelos que ganharam nos bancos de teste de
 # 2026-10-29, e para sozinho numa trava (sem diagnostico para a categoria, valores que faltam, patch que nao aplica
 # ou nao compila, teste que falha). Cada passo vai para relatorio.md da rodada.
-rel() { printf -- '- %s %s\n' "$(date +%H:%M:%S)" "$*" >> "$RUN/relatorio.md"; printf '%s== auto: %s ==%s\n' "$B" "$*" "$N"; }
+# rel TEXTO: uma linha do relatorio, com a hora. Um PAROU diz tambem a etapa e quanto tempo a etapa levou ate parar
+# (M1209, M1205: o relatorio de 2026-11-19 parava sem dizer qual etapa ficou presa)
+rel() {
+    local m="$*"
+    case $m in
+    PAROU*) if [[ "${PAINEL_ETAPA:-}" =~ ^[0-9]+$ ]] && [ -n "${PAINEL_T:-}" ]; then
+            m="$m (etapa $PAINEL_ETAPA, ${PAINEL_NOMES[$PAINEL_ETAPA]:-?}, parou $(( $(date +%s) - PAINEL_T )) s depois de comecar)"
+        fi ;;
+    esac
+    printf -- '- %s %s\n' "$(date +%H:%M:%S)" "$m" >> "$RUN/relatorio.md"; printf '%s== auto: %s ==%s\n' "$B" "$m" "$N"
+}
 # rodada_nova_sem_log JOGO: a etapa 1 nao pegou um log novo, e RUN ainda e a rodada de antes, que ja terminou. O PAROU
 # entrava no relatorio dela (rodadas-switch2/2026-11-05_000707/relatorio.md:15, 7 h 26 min depois do primeiro PAROU).
 # Uma rodada nova, com o cabecalho dela (a hora de inicio e o jogo), recebe o PAROU

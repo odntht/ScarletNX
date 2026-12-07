@@ -90,3 +90,17 @@ printf '%s\n' "numeros: 600 capturas, 590 julgadas, 580 casadas, video ate 598.5
     "rel: PROXIMA: o objetivo imagem esta feito (a imagem nao difere (600 capturas, 590 julgadas, 580 casadas, video ate 598.5 s)). A rodada seguinte parte para o fps, piso de 90 fps (H/.imagem-feita-G-macos)." \
     "rel: PROXIMA: o objetivo imagem esta feito (motivo simples). A rodada seguinte parte para o fps, piso de 60 fps (H/.imagem-feita-G2-macos)." > "$OUT/img-feito.esperado"
 compara img-feito "$OUT/img-feito.txt" "$OUT/img-feito.esperado" || falhas=$((falhas + 1))
+# M1209 e M1205: um PAROU do relatorio diz a etapa e quanto tempo ela levou
+casos=$((casos + 1))
+(   eval "$(awk '/^rel\(\) *\{/,/^}/' "$HERE"/lib/historico.sh)"
+    RUN=$OUT/par; mkdir -p "$RUN"; B="" N=""; PAINEL_NOMES=("" "Rodar o jogo" "Resumo do log" "Analista")
+    PAINEL_ETAPA=3; PAINEL_T=$(( $(date +%s) - 42 ))
+    rel "PAROU: o analista nao respondeu" > /dev/null
+    rel "3. analista: ok" > /dev/null
+    PAINEL_ETAPA="4b"; rel "PAROU: sem etapa numerica" > /dev/null
+    PAINEL_ETAPA=""; rel "PAROU: sem etapa" > /dev/null
+    sed -E 's/^- [0-9:]+ //; s/parou 4[2-4] s/parou 42 s/' "$RUN/relatorio.md"
+) > "$OUT/parou.txt" 2>&1
+printf '%s\n' "PAROU: o analista nao respondeu (etapa 3, Analista, parou 42 s depois de comecar)" "3. analista: ok" \
+    "PAROU: sem etapa numerica" "PAROU: sem etapa" > "$OUT/parou.esperado"
+compara parou "$OUT/parou.txt" "$OUT/parou.esperado" || falhas=$((falhas + 1))
