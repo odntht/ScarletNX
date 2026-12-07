@@ -796,6 +796,12 @@
     },
     "linhas": 234
   },
+  "lib/jogar-medicao.sh": {
+    "funcoes": {
+      "valores_da_medicao": 41
+    },
+    "linhas": 51
+  },
   "lib/jogar-sim.sh": {
     "funcoes": {
       "jogar_sim": 195
@@ -804,9 +810,15 @@
   },
   "lib/jogar-toques.sh": {
     "funcoes": {
-      "jogar_com_toques": 371
+      "_toques_abre": 10,
+      "_toques_abre_mao": 10,
+      "_toques_abre_normal": 28,
+      "_toques_abre_sem_senha": 41,
+      "_toques_escolhe": 14,
+      "_toques_vpn": 8,
+      "jogar_com_toques": 60
     },
-    "linhas": 372
+    "linhas": 190
   },
   "lib/jogar-vigia.sh": {
     "funcoes": {
