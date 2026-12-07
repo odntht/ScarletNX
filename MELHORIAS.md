@@ -44,18 +44,6 @@ sai na proxima vez que ele marca uma.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: feature.py: SyntaxError: invalid syntax))
   - prioridade: 4
   - auditoria: 2026-11-10, Nada em lib/experimentos.sh:250-257 nem feature.py guarda a morte de antes do passo 1; feature.py compila hoje, a falha anterior foi so SyntaxError do modelo.
-- **M187**, aberta: O planejador deve dizer quantos MiB cada passo do plano economiza e comparar com o crescimento da memória antes da morte, para um plano que explica 190 de 1390 MiB não passar na checagem.
-  - data: 2026-11-05
-  - rodada: 2026-11-05_070708 (ios)
-  - arquivo: plan.py
-  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:16
-  - mudanca: Em plan.py, somente quando analysis.json tem category GPU_OOM, KILLED_BY_SYSTEM ou HOST_ABORT_OOM_OR_DRIVER e existe RUN/memoria.txt, pedir no prompt o campo mib_saved por passo e, na checagem do plano (campo check), acrescentar um problema se a soma for menor que metade do crescimento de MiB em memoria.txt. Em qualquer outra categoria nao checar nada.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:o planejador deve dizer quantos mib cada passo do plano economiza e co
-  - categoria: Script
-  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py:527 and plan.py:738-743. The check runs on every run that has a memoria.txt, not only on a death by memory. So a correct plan for a crash gets a false problem. T)
-  - prioridade: 4
-  - auditoria: 2026-11-10, plan.py nao tem campo de MiB por passo (grep MiB so acha um comentario na linha 631); a tentativa anterior falhou por checar toda run com memoria.txt, entao a condicao de categoria de memoria e necessaria.
 
 
 
