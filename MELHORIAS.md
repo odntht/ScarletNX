@@ -51,6 +51,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 4
   - auditoria: 2026-11-10, o historico e montado em lib/historico.sh:396-399 (conta so tentativas e as de feature) e memoria.py:1 e a linha do tempo de memoria, sem ligacao com tentativas; nada separa tentativas com veredito do jogo das paradas.
 - **M589**, aberta: A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dizer que nenhum gerador mudou a falha.
+  - nota: parcial (01e6c2f): a linha PROXIMA da feature comeca com o estado gravado. Falta a palavra IGUAL, porque features/estado nao guarda o veredito da rodada (feat_res em rodada.sh:1078 tem)
   - data: 2026-11-07
   - rodada: 2026-11-07_140453 (macos)
   - arquivo: etapas/auto.sh (antes: decidir.py)
