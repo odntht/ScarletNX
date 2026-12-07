@@ -6801,3 +6801,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/Qwen3.5-397B-A17B
   - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
   - categoria: Script
+- **M1256**, feita (06c1c1b, a360247 e d9c4ae9: os arquivos de lib/ tem ate 300 linhas; jogar_com_toques foi dividida em partes de ate 60 linhas, validada por 12 cenarios com as chamadas externas trocadas, iguais ao codigo antigo)
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: lib/jogar.sh, lib/historico.sh, lib/experimentos.sh
+  - evidencia: lib/jogar.sh 1386 linhas, lib/historico.sh 868 linhas, lib/experimentos.sh 476 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
