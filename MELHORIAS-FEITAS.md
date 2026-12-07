@@ -6764,3 +6764,40 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
   - categoria: Script
+- **M1099**, feita (38beb78: o PAROU diz a etapa; o passo da feature e o modelo ja vem no texto dos PAROU de lib/experimentos-feature.sh): Enriquecer a mensagem de parada (PAROU) com detalhes do passo da feature e do modelo que causaram a falha de compilação, facilitando diagnóstico rápido.
+  - data: 2026-11-15
+  - rodada: 2026-11-15_221442 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas/2026-11-15_221442/relatorio.md:17
+  - mudanca: Modificar a função que gera a mensagem de parada para receber o número do passo da feature e o identificador do modelo (ex.: "free"); formatar a saída como "PAROU: passo 3 da feature #388 (modelo free) falhou ao compilar …", mantendo o caminho do arquivo e do log.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:enriquecer a mensagem de parada (parou) com detalhes do passo da featu
+  - categoria: Script
+  - prioridade: 6
+- **M1205**, feita (38beb78: a hora do inicio de cada etapa ja saia em "N. inicio", e o PAROU agora diz a etapa e os segundos nela): Registrar o timestamp exato de início e término de cada passo que termina em ‘PAROU’, inclusive o motivo, para melhorar a análise de onde a parada ocorreu.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_040850 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_040850/relatorio.md:16
+  - mudanca: Modificar a função que gera linhas de PAROU para incluir duas novas colunas: ‘parou_inicio’ e ‘parou_fim’, preenchidas com o horário atual ao iniciar e ao concluir a parada. Atualizar o gerador de relatório para imprimir esses campos, permitindo correlacionar paradas com atrasos de infraestrutura.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar o timestamp exato de início e término de cada passo que term
+  - categoria: Script
+- **M1209**, feita (38beb78): Melhorar a mensagem de parada (PAROU) para incluir o nome da etapa e a causa exata, facilitando a depuração quando o fluxo é abortado por falta de novos valores ou falha de probe.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_045617 (macos)
+  - arquivo: parar.py
+  - evidencia: rodadas-switch2/2026-11-19_045617/relatorio.md:21
+  - mudanca: Em parar.py, formatar a saída de parada adicionando o identificador da etapa (ex.: ‘4b’) e uma mensagem clara como ‘PAROU: 4b – nenhuma nova condição ou valor coletado; abortando a rodada’.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar a mensagem de parada (parou) para incluir o nome da etapa e a
+  - categoria: Script
+- **M1213**, feita (ja existia em plan/parte-05.py:162-170: um lugar de um plano refutado sem fato novo vira problema da checagem): Rejeitar planos que usam lugares já refutados pelo jogo sem apresentar novos fatos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: validate_step.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:14
+  - mudanca: Adicionar validação que compara os lugares do plano com o histórico de lugares refutados. Se o plano incluir um lugar já refutado sem apresentar nova evidência (log line) que justifique reconsideração, rejeitar o plano e solicitar revisão com lugares diferentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:rejeitar planos que usam lugares já refutados pelo jogo sem apresentar
+  - categoria: Script
