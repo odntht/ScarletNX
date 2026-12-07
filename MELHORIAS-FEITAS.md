@@ -6344,3 +6344,69 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - arquivo: etapas/auto.sh, etapas/auto/rodada.sh, etapas/auto/avalia.sh, etapas/auto/fecha.sh, testes/tamanho-base.json, testes-pipeline/casos/M715.sh
   - categoria: Script
   - prioridade: 1
+- **M566**, feita: Quando um gerador volta com 0 linhas de diff, tentar de novo o mesmo modelo uma vez com um prompt que pede explicitamente o diff, antes de passar para o próximo modelo.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_115412 (macos)
+  - arquivo: lib/experimentos.sh (antes: feature.py)
+  - evidencia: rodadas/2026-11-07_115412/relatorio.md:13
+  - mudanca: Em lib/experimentos.sh, no laco 'for volta in 1 2' (linhas 274-283), quando volta=1 e patch-reply.md tem 0 linhas '^[-+][^-+]', gravar em feature-erro.txt 'Your last answer had no diff. Write the whole step again as blocks of old and new text.' e rodar o mesmo modelo de novo, uma vez, antes do proximo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um gerador volta com N linhas de diff, tentar de novo o mesmo m
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, O laco de geradores da feature esta em lib/experimentos.sh:274-283 (volta 1 2) e so repete a resposta com 'pendente'; uma resposta com 0 linhas de diff (:297) vai direto ao proximo modelo; feature.py nao tem esse laco.
+- **M584**, feita: O relatório deve listar quais passos específicos da feature faltam completar, em vez de dizer apenas que a feature não tem todos os passos.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_134525 (macos)
+  - arquivo: etapas/auto.sh (antes: feature.py)
+  - evidencia: rodadas/2026-11-07_134525/relatorio.md:15
+  - mudanca: Em etapas/auto.sh:486 (a PROXIMA 'a feature #$FEAT_ISSUE ainda nao tem todos os passos') escrever os passos que faltam: 'faltam os passos a partir do $fn ($((fn-1)) feitos)', com fn ja calculado na linha 479.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve listar quais passos específicos da feature faltam com
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, a linha PROXIMA esta em etapas/auto.sh:486 e fn (passos feitos mais 1) ja existe na linha 479; feature.py so grava o estado e nao escreve a linha.
+- **M689**, feita: o laco do pergunta_jogo que nunca repete, e paradas vira local
+  - data: 2026-11-10
+  - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
+  - arquivo: lib/menu.sh, etapas/auto.sh
+  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#12 (linhas do commit f46b1ee)
+  - mudanca: O laco while true de pergunta_jogo (lib/menu.sh:74-80) nunca repete: so roda com AUTO e o erro volta com return 1. Trocar por um if. paradas (etapas/auto.sh:1210,1229) vira local.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
+  - chave: sessao:egm-394-689
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Rodar script de limpeza automatica nos arquivos listados, com testes apos cada remocao; risco baixo, custo de revisao moderado.
+  - prioridade: 4
+  - auditoria: 2026-11-10, lib/menu.sh:74-80 tem [ -n $AUTO ] && return 1 dentro do laco, que so roda com AUTO, e paradas em etapas/auto.sh:1210 nao e declarada local.
+  - tentativas: 1 (a ultima: lib/menu.sh: ~/snx-lab/logcls/lib/menu.sh: line 101: ` fi')
+- **M669**, feita: abi_de, teo_guarda_base_mac e pr_pula viram uma funcao cada
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: etapas/teoria.sh, etapas/pr.sh, testa-pipeline.sh (antes: etapas/teoria.sh, etapas/pr.sh)
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - mudanca: Hoje abi_de se repete em teoria.sh:188,206,214,313, teo_guarda_base_mac em teoria.sh:265-269,334-338 e pr_pula 6 vezes em pr.sh. Com a mudanca, uma funcao local para cada um.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-669
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: 4
+  - auditoria: 2026-11-10, etapas/teoria.sh:188,206,214,313 repetem o sed do SNX_ABI, teoria.sh:265-269 e :334-338 repetem a copia da base, e etapas/pr.sh tem 7 blocos echo > pulado.txt + pr_relatorio.py.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a patch that changes testa-pipeline.sh together with etapas/teoria.sh, or a separate step that commits only testa-pipeli, M1031 aberta)
+  - decisao: Refazer manualmente na sessão Claude Code, criando cada função e testando passo a passo; custo maior, risco baixo.
+- **M671**, feita: roda_jogo e disco_ok ficam em base_main.sh, para o macOS e o simulador
+  - data: 2026-11-10
+  - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
+  - arquivo: base_main.sh, testar-macos.sh, testar-simulador.sh
+  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
+  - mudanca: Hoje o bloco por jogo esta em testar-macos.sh:78-93 e testar-simulador.sh:70-84, e o disco em testar-macos.sh:68-76 e testar-simulador.sh:61-68. Com a mudanca, roda_jogo e disco_ok ficam em base_main.sh, que os testar-*.sh ja carregam, com o fator de disco e a pasta de rodadas como argumento. testar-macos.sh:17 usa LAB_HOME no lugar do caminho fixo do SW2.
+  - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
+  - chave: sessao:egm-391-671
+  - categoria: Script
+  - espera: a revisao EGM do pipeline (Fernando, 2026-11-07): refactor grande
+  - decisao: Fazer o refactor à mão numa sessão Claude Code, um helper por vez com teste a cada passo; custo maior, mas risco baixo.
+  - prioridade: 4
+  - auditoria: 2026-11-10, O mesmo bloco de disco e de rodada esta em testar-macos.sh:68-93 e testar-simulador.sh:61-84, com fatores e pastas diferentes (4 contra 5, rodadas contra rodadas-sim); refatoracao de risco baixo, valor baixo. Decisao: fazer a mao.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a run of testar-macos.sh and testar-simulador.sh after each helper moves to base_main.sh, so each try moves only roda_jo, M1032 aberta)
+  - decisao: Refazer o refactor manualmente em sessão Claude Code, helper por helper com teste a cada passo; custo maior, risco baixo.
