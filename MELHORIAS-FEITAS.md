@@ -6422,3 +6422,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: revisao: PROBLEM: plan.py:527 and plan.py:738-743. The check runs on every run that has a memoria.txt, not only on a death by memory. So a correct plan for a crash gets a false problem. T)
   - prioridade: 4
   - auditoria: 2026-11-10, plan.py nao tem campo de MiB por passo (grep MiB so acha um comentario na linha 631); a tentativa anterior falhou por checar toda run com memoria.txt, entao a condicao de categoria de memoria e necessaria.
+- **M165**, feita: Cada rodada de feature deve comparar a morte do jogo de agora com a morte de antes do primeiro passo, para mostrar se os passos feitos mudam a falha.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_054416 (ios)
+  - arquivo: lib/experimentos.sh (antes: lib/experimentos.sh, feature.py)
+  - evidencia: rodadas-ios/2026-11-05_054416/relatorio.md:12
+  - mudanca: So em lib/experimentos.sh, depois da linha 4f 'o desenho levou' (cerca da linha 256): se features/estado/$issue.md nao tem uma linha '- morte-base:', gravar nela '- morte-base: <t_falha "$RUN/jogo.log"> s'. Na linha 4f de cada passo, escrever esse valor ao lado do t_falha da run desta rodada. Nao mexer em feature.py.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:cada rodada de feature deve comparar a morte do jogo de agora com a mo
+  - categoria: Script
+  - tentativas: 0 (reaberta na auditoria de 2026-11-10, com a mudanca menor. Antes: 2 (a ultima: feature.py: SyntaxError: invalid syntax))
+  - prioridade: 4
+  - auditoria: 2026-11-10, Nada em lib/experimentos.sh:250-257 nem feature.py guarda a morte de antes do passo 1; feature.py compila hoje, a falha anterior foi so SyntaxError do modelo.
