@@ -1,7 +1,7 @@
 # lib/historico-diario.sh: historico e diario (parte 2 de 5)
 historico() {
     # a linha das tentativas da rodada antiga: diario_herda a escreve, junto com a do diario quando o numero e o mesmo
-    HIST_N="" HIST_RODADA="" HIST_QUAL="" HIST_F=""
+    HIST_N="" HIST_RODADA="" HIST_QUAL="" HIST_F="" HIST_OK=""
     [ -s "$RUN/jogo.log" ] && [ -s "$RUN/scan.json" ] || return 0
     local base8
     base8=$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)
@@ -57,7 +57,7 @@ historico() {
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
                 mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
             [ -s "$RUN/fatos.txt" ] && rel "historico: $(wc -l < "$RUN/fatos.txt" | tr -d ' ') fatos medidos antes (fatos.txt)"
-            HIST_F=$(conta_feature "$RUN/tentativas.txt")
+            HIST_F=$(conta_feature "$RUN/tentativas.txt"); HIST_OK=$(grep -cE '^## .*: (IGUAL|MUDOU|MELHOROU|PIOROU):' "$RUN/tentativas.txt")  # M534: as com veredito do jogo
             HIST_N=$(( $(grep -c '^## ' "$RUN/tentativas.txt") - HIST_F )) HIST_RODADA=$(basename "$velha")
             HIST_QUAL=$([ -n "$alvo_agora" ] && echo "o mesmo aviso" || echo "a mesma falha")
             break
@@ -271,7 +271,7 @@ diario_herda() {
         cp "$d" "$RUN/tentativas.txt" &&
             rel "historico: $nd tentativas em $(grep -c '^# rodada ' "$d") run(s) distintas, de $bases base(s) (commit) distinta(s), $ult24 nas ultimas 24 h, a primeira em ${primeira:-$HIST_RODADA}, a ultima em ${ultima:-$HIST_RODADA}, com $HIST_QUAL, no diario da falha $(basename "$(dirname "$d")")"
     else
-        [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL"
+        [ -n "${HIST_N:-}" ] && rel "historico: $HIST_N tentativas (e ${HIST_F:-0} de feature) de $HIST_RODADA, com $HIST_QUAL: ${HIST_OK:-0} com veredito do jogo, $(( HIST_N - ${HIST_OK:-0} )) sem"
         [ -s "$d" ] && cp "$d" "$RUN/tentativas.txt" && rel "historico: o diario da falha ($nd tentativas e $nf de feature, $(basename "$(dirname "$d")"))"
     fi
     # a objecao do 4v que o patch da rodada de antes nao resolveu (diario_junta) entra nos fatos do planejador como
