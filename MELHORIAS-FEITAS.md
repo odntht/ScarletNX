@@ -6691,3 +6691,58 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 4
   - auditoria: 2026-11-10, nas rodadas de feature a linha PROXIMA de etapas/auto.sh:1169/1176 ainda diz que 0 geradores nao mudaram a falha, e so depois lista Nao rodaram (a rodada de feature nao chama geradores).
+- **M1233**, feita (ef9b109): A linha PROXIMA que troca de objetivo deve citar o fps medido na base e a meta lida do arquivo fps-alvo do jogo, em vez de apenas dizer que a rodada seguinte parte para o fps.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Ao escrever a linha de transição para o objetivo de fps, ler a meta numérica do arquivo fps-alvo/<id>-<alvo>.txt e o fps da base desta rodada e imprimir os dois valores junto do aviso de mudança de objetivo.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a linha proxima que troca de objetivo deve citar o fps medido na base 
+  - categoria: Script
+- **M1234**, feita (ef9b109): A conclusão do objetivo de imagem deve dizer quantas capturas foram comparadas e em que janela de tempo, para um '600 s sem diferir' não passar com uma ou duas capturas.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: referencia.py
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Fazer referencia.py devolver, além do veredito, o número de capturas comparadas, o intervalo de tempo coberto e o número de capturas casadas, e gravar esses números na linha do objetivo antes de marcá-lo como feito.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:a conclusão do objetivo de imagem deve dizer quantas capturas foram co
+  - categoria: Script
+- **M1255**, feita (85ea782 e 0a18ad2): dividir aplica_melhoria.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: aplica_melhoria.py
+  - evidencia: aplica_melhoria.py 1354 linhas. a main tem 274 linhas, a diff_of 133 (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1257**, feita (ee43da7, f4aede6 e 9c07313): dividir oc.py, plan.py, referencia.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: oc.py, plan.py, referencia.py
+  - evidencia: oc.py 1227 linhas, plan.py 1224 linhas, referencia.py 857 linhas. oc.py: em_cascata 75 linhas, ask 68 (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1258**, feita (98876d9 e a2421f5): dividir gen_patch.py, feature.py, melhorias.py em arquivos de ate 300 linhas
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
+  - arquivo: gen_patch.py, feature.py, melhorias.py
+  - evidencia: gen_patch.py 721 linhas, feature.py 656 linhas, melhorias.py 590 linhas (wc -l em 2026-11-20)
+  - mudanca: Para cada arquivo: agrupar as funcoes por assunto e mover cada grupo para um arquivo novo ao lado (lib/ no shell, um modulo no Python), com source ou import no original. Dividir as funcoes acima de 60 linhas em funcoes menores. Meta do Fernando (2026-11-20): cada script com poucas linhas, ate 300 linhas por arquivo e ate 60 linhas por funcao. Os modelos gratis e locais editam esses arquivos, e um patch num bloco grande erra mais (a quebra do recompile-ios.sh em 2026-10-28). Dividir sem mudar o comportamento: mover funcoes para arquivos novos e trocar o corpo grande por chamadas. O testa-pipeline.sh passa igual antes e depois
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 2
+- **M1299**, feita (33f1e06 e ef9b109): a64_manual_doc le a secao Operation real e o Decode da forma certa, nao o primeiro Decode da pagina (correcao da M1298)
+  - data: 2026-11-25
+  - rodada: sessao Claude Code raleigh, validacao do commit 7ad897e (M1298)
+  - arquivo: investigate.py (a64_manual_doc)
+  - evidencia: a64_manual_doc procura <h2 id="execute...">Operation, mas a pagina real tem <h2 class="pseudocode">Operation (por exemplo a64/ldr_imm_gen.html). O primeiro regex nunca casa. O codigo cai no primeiro <h3>Decode da pagina, que e o da forma post-index, e corta em 400 caracteres. Para ldr, ldp e stp o investigador recebe "wback = true; postindex = true" mesmo quando a instrucao do crash e de offset sem writeback. O nome do arquivo tambem e um chute: ldr escolhe o primeiro com _gen (ldr_imm_gen), e a instrucao pode ser ldr_reg_gen ou ldr_lit_gen. E as instrucoes escolhidas sao as 4 ultimas linhas do disasm inteiro (disasm_lines[-4:]), nao a instrucao do crash e as 3 antes dela. O disasm cobre funcoes inteiras, entao o fim dele e outra parte do codigo.
+  - mudanca: (0) achar no disasm a linha do endereco do crash (o PC da assinatura) e pegar essa linha e as 3 antes. Sem o endereco no disasm, nao mandar nada do manual. (1) casar <h2 class="pseudocode">Operation e mandar o <pre> dessa secao. (2) Mandar um Decode so quando a forma e certa: escolher a pagina e a secao (post-index, pre-index, unsigned offset, register, literal) pela sintaxe do operando no disasm ([xN, #imm]!, [xN], #imm, [xN, #imm], [xN, xM], literal). Na duvida, nao mandar Decode. (3) Manter o teto de tamanho, mas cortar no fim de uma linha.
+  - teste: um caso com as paginas reais copiadas de a64/ldr_imm_gen.html e ldr_reg_gen.html. "ldr x0, [x1, #8]" recebe o Operation e o Decode unsigned offset, sem postindex = true. "ldr x0, [x1], #8" recebe o Decode post-index. "ldr x0, [x1, x2]" usa ldr_reg_gen. Um disasm falso com o PC do crash no meio manda as 4 linhas ate o PC, nao as 4 ultimas.
+  - origem: Fernando, 2026-11-25
+  - categoria: Script
+  - prioridade: 4

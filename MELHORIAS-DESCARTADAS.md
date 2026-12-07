@@ -5029,3 +5029,56 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - prioridade: 4
   - auditoria: 2026-11-10, o corte vem de validate_step.py:406 (p[:400]) e :412 ([:1500]), nao de veredito.py que a entrada nomeia.
+- **M1351**, descartada (2026-12-07, sessao Claude Code: cadeia de NEED de uma sessao de modelo sem como gerar patch, sem trabalho real. A M1235 segue como estava): Ampliar o pipeline para que a M1235 possa ser feita: the files lib/jogar.sh and etapas/teoria.sh
+  - data: 2026-11-25
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1235)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1235 respondeu NEED: the files lib/jogar.sh and etapas/teoria.sh
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1235 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1235
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not, M1358 aberta)
+- **M1357**, descartada (2026-12-07, sessao Claude Code: o testa-pipeline.sh passa no main com 125 casos, entao a falha de 2026-12-04 ja foi corrigida): o testa-pipeline.sh falha no main limpo (quedas), e a passada nao comeca
+  - data: 2026-12-04
+  - rodada: nenhuma (teste_main.py, melhorias-paralelo.sh)
+  - arquivo: etapas/auto.sh, etapas/auto/prepara.sh, etapas/auto/sugestao.sh
+  - evidencia: testa-pipeline.sh no main 51e57ba M1252: tamanho.py + base; M1253: extrai prepara e sugestao de auto.sh: FALHOU quedas
+  - mudanca: achar o commit que quebrou o caso (o ultimo commit e 51e57ba M1252: tamanho.py + base; M1253: extrai prepara e sugestao de auto.sh) e corrigir o codigo ou o caso. Rodar testa-pipeline.sh antes do commit
+  - origem: pipeline (teste_main.py)
+  - chave: teste-main:quedas:2026-12-04
+  - prioridade: 10
+  - categoria: Script
+- **M1358**, descartada (2026-12-07, sessao Claude Code: cadeia de NEED de uma sessao de modelo sem como gerar patch, sem trabalho real. A M1235 segue como estava): Ampliar o pipeline para que a M1351 possa ser feita: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them s
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1351)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1351 respondeu NEED: a way to read the real file list of the M1235 change. The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them should be. Its "evidence" line only repeats the model's earlier NEED answer, which named the same two files. The pipeline must give the model one of these:
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1351 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1351
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a fil, M1359 aberta)
+- **M1359**, descartada (2026-12-07, sessao Claude Code: cadeia de NEED de uma sessao de modelo sem como gerar patch, sem trabalho real. A M1235 segue como estava): Ampliar o pipeline para que a M1358 possa ser feita: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a file in this folder that the mode
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1358)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1358 respondeu NEED: a way to read the real file list of the M1235 change (for example, the diff or the list of files of M1235 saved in a file in this folder that the model can read). The entry names lib/jogar.sh and etapas/teoria.sh, but it does not say what the change to them should be, and its evidence only repeats the model's earlier NEED answer. No file in these two shows a format or a behavior to add, so I cannot make the change without guessing.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1358 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1358
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 1 (a ultima: o modelo precisa de: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved, M1360 aberta)
+- **M1360**, descartada (2026-12-07, sessao Claude Code: cadeia de NEED de uma sessao de modelo sem como gerar patch, sem trabalho real. A M1235 segue como estava): Ampliar o pipeline para que a M1359 possa ser feita: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved in a file in this folder that
+  - data: 2026-12-05
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1359)
+  - arquivo: lib/jogar.sh, etapas/teoria.sh
+  - evidencia: o modelo da M1359 respondeu NEED: a way to read the real file list of the M1235 change. For example, the diff or the list of files of M1235 could be saved in a file in this folder that the model can read. Without it, the entry names lib/jogar.sh and etapas/teoria.sh but gives no change to make, and nothing in those two files shows a format or a behavior to add.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1359 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1359
+  - prioridade: 9
+  - categoria: Script
