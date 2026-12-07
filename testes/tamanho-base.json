@@ -735,6 +735,7 @@
     "funcoes": {
       "idx_probe": 9,
       "lista_probes": 8,
+      "log_novo_diz": 7,
       "lugar_fora": 3,
       "painel": 50,
       "registra_patch": 28,
@@ -1052,6 +1053,20 @@
     },
     "linhas": 217
   },
+  "oc/parte-03b.py": {
+    "funcoes": {
+      "_agy": 3,
+      "ask_agy": 4,
+      "ask_fora": 18,
+      "copia_leitura": 15,
+      "filtra_jogo": 3,
+      "linhas_do_log": 10,
+      "sem_jogo": 10,
+      "texto_do_env": 10,
+      "texto_para": 3
+    },
+    "linhas": 113
+  },
   "oc/parte-04.py": {
     "funcoes": {
       "_pede": 2,
@@ -1071,6 +1086,13 @@
       "chat": 22
     },
     "linhas": 174
+  },
+  "oc/parte-05b.py": {
+    "funcoes": {
+      "_no": 3,
+      "_open": 6
+    },
+    "linhas": 178
   },
   "oc_andamento.py": {
     "funcoes": {
@@ -1172,6 +1194,10 @@
       "measure_step": 3
     },
     "linhas": 227
+  },
+  "plan/parte-05b.py": {
+    "funcoes": {},
+    "linhas": 79
   },
   "plt_names.py": {
     "funcoes": {
@@ -1308,6 +1334,27 @@
       "compara": 199
     },
     "linhas": 199
+  },
+  "referencia/parte-04b.py": {
+    "funcoes": {
+      "_st_branco": 3,
+      "_st_cor": 9,
+      "_st_exposicao": 11,
+      "_st_juiz": 11,
+      "_st_juiz_compara": 15,
+      "_st_juiz_inicio": 20,
+      "_st_juiz_pares": 17,
+      "_st_limpa": 3,
+      "_st_novo": 10,
+      "_st_pct": 12,
+      "_st_png": 23,
+      "_st_ppm": 3,
+      "_st_roda": 5,
+      "_st_texto": 17,
+      "judge": 3,
+      "self_test": 10
+    },
+    "linhas": 217
   },
   "region_facts.py": {
     "funcoes": {},

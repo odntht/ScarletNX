@@ -32,3 +32,15 @@ casos=$((casos + 1))
 python3 -I "$HERE/tamanho.py" > "$OUT/tamanho.txt" 2>&1
 printf 'tamanho: ok\n' > "$OUT/tamanho.esperado"
 compara tamanho "$OUT/tamanho.txt" "$OUT/tamanho.esperado" || falhas=$((falhas + 1))
+# M646: o PAROU da etapa 1 diz qual log esperava e o estado dele contra o inicio da rodada
+casos=$((casos + 1))
+(   eval "$(awk '/^log_novo_diz\(\) *\{/,/^}/' "$HERE"/lib/*.sh)"
+    RUN=$OUT/lnd; mkdir -p "$RUN"; T0=$(date -j -f %Y%m%d%H%M%S 20261201120000 +%s)
+    log_novo_diz jogo.log | sed "s|$RUN|RUN|"
+    : > "$RUN/jogo.log"; touch -t 202611301200 "$RUN/jogo.log"; log_novo_diz jogo.log | sed "s|$RUN|RUN|"
+    echo x > "$RUN/jogo.log"; touch -t 202611301200 "$RUN/jogo.log"; log_novo_diz jogo.log | sed "s|$RUN|RUN|"
+) > "$OUT/lnd.txt" 2>&1
+printf '%s\n' "Log esperado: RUN/jogo.log (nao existe)." \
+    "Log esperado: RUN/jogo.log (vazio, modificado em 12:00:00 30/11, inicio da rodada 12:00:00 01/12)." \
+    "Log esperado: RUN/jogo.log (modificado em 12:00:00 30/11, antes do inicio da rodada em 12:00:00 01/12)." > "$OUT/lnd.esperado"
+compara lnd "$OUT/lnd.txt" "$OUT/lnd.esperado" || falhas=$((falhas + 1))

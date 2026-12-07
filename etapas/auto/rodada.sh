@@ -137,7 +137,7 @@
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
         fi
-        novo jogo.log || { rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+        novo jogo.log || { lnd=$(log_novo_diz jogo.log); rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $lnd $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         # o nome do jogo ao lado do id, como nos menus: o Switch 2 por sw2_nome, o resto pelo nome do NSP em $GAMES
         local gnome=""
         if is_sw2 "$gid" 2>/dev/null; then gnome=$(sw2_nome "$gid" 2>/dev/null)

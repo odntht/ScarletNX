@@ -67,6 +67,15 @@ rodada_nova_sem_log() {
     printf '# Rodada automatica %s, %s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$1" > "$RUN/relatorio.md"
 }
 novo() { [ -s "$RUN/$1" ] && [ "$(stat -f %m "$RUN/$1")" -ge "$T0" ]; }
+# log_novo_diz ARQUIVO (M646): o log que a etapa 1 esperava e o estado dele contra o inicio da rodada, para o operador
+# ver se e um log velho, vazio ou ausente. Chamar antes de rodada_nova_sem_log: ela troca o RUN e o T0
+log_novo_diz() {
+    local f=$RUN/$1 hora="%H:%M:%S %d/%m"
+    if [ ! -e "$f" ]; then echo "Log esperado: $f (nao existe)."
+    elif [ ! -s "$f" ]; then echo "Log esperado: $f (vazio, modificado em $(stat -f %Sm -t "$hora" "$f"), inicio da rodada $(date -r "$T0" +"$hora"))."
+    else echo "Log esperado: $f (modificado em $(stat -f %Sm -t "$hora" "$f"), antes do inicio da rodada em $(date -r "$T0" +"$hora"))."
+    fi
+}
 # ---- o painel do modo automatico (Fernando, 2026-10-30): antes de cada etapa, a etapa, o que ela verifica, o que
 # falta e a hora prevista do fim da rodada. A previsao e a mediana das ultimas 10 vezes de cada etapa nesta plataforma
 # (tempos.tsv: plataforma, etapa, segundos), ou um padrao quando ainda nao ha medida
