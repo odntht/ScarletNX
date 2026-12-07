@@ -198,10 +198,26 @@ PY
 # imagem_feito_arq ID: o arquivo que marca o objetivo imagem como feito nesta passada exploratoria (sem diferenca, ou
 # SNX_SEM_PATCH rodadas sem patch aceito). Depois dele vem o fps
 imagem_feito_arq() { printf '%s/.imagem-feita-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
-# imagem_feito ID MOTIVO: o objetivo imagem acabou, e a passada segue para o fps
+# imagem_numeros SCAN (M1234): quantas capturas a referencia comparou, quantas casaram e ate que segundo do video, para
+# um "600 s sem diferir" nao passar com uma ou duas capturas. Vazio sem o campo referencia
+imagem_numeros() {
+    python3 -I -c '
+import json, sys
+try:
+    r = json.load(open(sys.argv[1])).get("referencia") or {}
+except (OSError, ValueError):
+    r = {}
+if "capturas" in r:
+    print("%s capturas, %s julgadas, %s casadas, video ate %s s" % (
+        r["capturas"], r.get("julgadas", "?"), r.get("casadas", "?"), r.get("ultimo_tempo_casado_s", "?")))
+' "$1" 2>/dev/null
+}
+# imagem_feito ID MOTIVO [NUMEROS]: o objetivo imagem acabou, e a passada segue para o fps. NUMEROS (M1234) vai no motivo.
+# A linha cita o piso do fps do jogo (fps_piso, M1233): o objetivo seguinte tem uma meta, e o numero dela vem aqui
 imagem_feito() {
-    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(imagem_feito_arq "$1")"
-    rel "PROXIMA: o objetivo imagem esta feito ($2). A rodada seguinte parte para o fps ($(imagem_feito_arq "$1"))."
+    local motivo=$2${3:+ ($3)}
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$motivo" > "$(imagem_feito_arq "$1")"
+    rel "PROXIMA: o objetivo imagem esta feito ($motivo). A rodada seguinte parte para o fps, piso de $(fps_piso "$1") fps ($(imagem_feito_arq "$1"))."
 }
 # fps_feito_arq ID: o arquivo que marca o objetivo fps como feito nesta passada exploratoria (rodadas*/.fps-feito-<id>-<alvo>)
 fps_feito_arq() { printf '%s/.fps-feito-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }

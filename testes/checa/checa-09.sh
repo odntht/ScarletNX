@@ -44,3 +44,49 @@ printf '%s\n' "Log esperado: RUN/jogo.log (nao existe)." \
     "Log esperado: RUN/jogo.log (vazio, modificado em 12:00:00 30/11, inicio da rodada 12:00:00 01/12)." \
     "Log esperado: RUN/jogo.log (modificado em 12:00:00 30/11, antes do inicio da rodada em 12:00:00 01/12)." > "$OUT/lnd.esperado"
 compara lnd "$OUT/lnd.txt" "$OUT/lnd.esperado" || falhas=$((falhas + 1))
+# M1299: a64_manual_doc manda o Operation real e o Decode da forma do operando, nunca o primeiro Decode da pagina
+casos=$((casos + 1))
+mkdir -p "$OUT/man/a64"
+cat > "$OUT/man/a64/ldr_imm_gen.html" <<'HTML'
+<h2 class="classheading" id="Memory_single_general_immediate_signed_post_index">post</h2>
+<h3>Decode for this encoding</h3>
+<pre>postindex = true</pre>
+<h2 class="classheading" id="Memory_single_general_immediate_unsigned">unsigned</h2>
+<h3>Decode for this encoding</h3>
+<pre>postindex = false</pre>
+<h2 class="pseudocode">Operation</h2>
+<pre>address = X[n]</pre>
+HTML
+printf '<h2 class="pseudocode">Operation</h2>\n<pre>offset = ExtendReg</pre>\n' > "$OUT/man/a64/ldr_reg_gen.html"
+(
+    SNX_MANUAL_DIR="$OUT/man" python3 -I - "$HERE/investigate/parte-01.py" <<'PY'
+import ast, glob, os, re, sys
+src = open(sys.argv[1]).read()
+fn = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "a64_manual_doc"][0]
+g = {"os": os, "re": re, "glob": glob}
+exec(ast.get_source_segment(src, fn), g)
+for ops in ("x0, [x1, #8]", "x0, [x1], #8", "x0, [x1, x2]", "x0, x1"):
+    print("%s: %s" % (ops, g["a64_manual_doc"]("ldr", ops).replace("\n", " | ")))
+PY
+) > "$OUT/a64.txt" 2>&1
+printf '%s\n' "x0, [x1, #8]: Operation: address = X[n] | Decode (unsigned): postindex = false" \
+    "x0, [x1], #8: Operation: address = X[n] | Decode (post-index): postindex = true" \
+    "x0, [x1, x2]: Operation: offset = ExtendReg" \
+    "x0, x1: Operation: address = X[n]" > "$OUT/a64.esperado"
+compara a64-manual "$OUT/a64.txt" "$OUT/a64.esperado" || falhas=$((falhas + 1))
+# M1234 e M1233: a conclusao do objetivo de imagem diz quantas capturas foram comparadas, e a linha PROXIMA cita o piso do fps
+casos=$((casos + 1))
+(   eval "$(awk '/^(imagem_numeros|imagem_feito|imagem_feito_arq|fps_piso)\(\) *\{/,/^}/' "$HERE"/lib/*.sh)"
+    H=$OUT/im; mkdir -p "$H/fps-alvo"; echo 90 > "$H/fps-alvo/G-macos.txt"
+    HERE=$H; RODADAS=$H; TARGET=macos
+    rel() { echo "rel: ${*//$H/H}"; }
+    printf '{"referencia": {"capturas": 600, "julgadas": 590, "casadas": 580, "ultimo_tempo_casado_s": 598.5}}\n' > "$H/scan.json"
+    echo "numeros: $(imagem_numeros "$H/scan.json")"
+    echo "sem campo: [$(echo '{}' > "$H/vazio.json"; imagem_numeros "$H/vazio.json")]"
+    imagem_feito G "a imagem nao difere" "$(imagem_numeros "$H/scan.json")"
+    imagem_feito G2 "motivo simples"
+) > "$OUT/img-feito.txt" 2>&1
+printf '%s\n' "numeros: 600 capturas, 590 julgadas, 580 casadas, video ate 598.5 s" "sem campo: []" \
+    "rel: PROXIMA: o objetivo imagem esta feito (a imagem nao difere (600 capturas, 590 julgadas, 580 casadas, video ate 598.5 s)). A rodada seguinte parte para o fps, piso de 90 fps (H/.imagem-feita-G-macos)." \
+    "rel: PROXIMA: o objetivo imagem esta feito (motivo simples). A rodada seguinte parte para o fps, piso de 60 fps (H/.imagem-feita-G2-macos)." > "$OUT/img-feito.esperado"
+compara img-feito "$OUT/img-feito.txt" "$OUT/img-feito.esperado" || falhas=$((falhas + 1))

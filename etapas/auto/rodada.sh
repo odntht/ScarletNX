@@ -214,7 +214,7 @@
             [ -n "$semjuiz" ] && { rel "FIM adiado: a imagem nao foi julgada ($semjuiz)"; exit 1; }
             # "image differs" (referencia.py) e "image wrong" (imagem.py, a tela branca ou preta) sao os dois a imagem
             if ! python3 -I -c "import json,sys;sys.exit(json.load(open(sys.argv[1])).get('outcome') not in ('image differs', 'image wrong', 'indeterminado'))" "$RUN/scan.json"; then
-                imagem_feito "$gid" "a imagem de 600 s nao difere do video de referencia e nao fica branca nem preta (ou o jogo nao tem referencias/<id>/)"; exit 3
+                imagem_feito "$gid" "a imagem de 600 s nao difere do video de referencia e nao fica branca nem preta (ou o jogo nao tem referencias/<id>/)" "$(imagem_numeros "$RUN/scan.json")"; exit 3
             fi
             printf 'imagem\n' > "$RUN/objetivo-imagem.txt"
             rel "objetivo ($TARGET): a imagem, $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print((d.get('failure') or {}).get('fatal') or d.get('signature') or '')" "$RUN/scan.json" 2>/dev/null)"
