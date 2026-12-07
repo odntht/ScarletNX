@@ -6746,3 +6746,21 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-25
   - categoria: Script
   - prioridade: 4
+- **M1214**, feita (beebd76): Melhorar o tratamento de falhas ao aplicar patches: quando git apply falha por deslocamento de linhas (ex.: "error: patch failed: src/nx/gpu/vk/surface.c:599"), tentar reaplicar com tolerância de contexto ("git apply -C1" ou "--recount"), e registrar no relatório a tentativa e o resultado antes de abortar.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_084821 (macos)
+  - arquivo: commit_patch.py
+  - evidencia: rodadas-switch2/2026-11-19_084821/relatorio.md:21
+  - mudanca: Atualizar commit_patch.py para, ao receber um código de erro de "patch does not apply", invocar uma segunda tentativa usando "git apply -C1" ou "git apply --recount"; se a aplicação succeed, continuar o fluxo; se ainda falhar, gravar a saída completa da tentativa no relatório como causa da falha.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:melhorar o tratamento de falhas ao aplicar patches: quando git apply f
+  - categoria: Script
+- **M1229**, feita (beebd76): Registrar a duração da etapa de investigação (tempo de início e fim) no relatório para identificar gargalos.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_170047 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_170047/relatorio.md:17
+  - mudanca: Adicionar marcadores de timestamp no início e no fim da função que realiza a chamada ao investigador e calcular a diferença; escrever esse intervalo no relatório de rodada junto com a mensagem de parada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar a duração da etapa de investigação (tempo de início e fim) n
+  - categoria: Script
