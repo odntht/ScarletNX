@@ -101,13 +101,12 @@ escolhe_jogo() {
 pergunta_jogo() {
     # sem o modo automatico, a lista da pasta dos NSPs
     if [ -z "$AUTO" ]; then escolhe_jogo; return; fi
-    while true; do
-        pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W, game-B ou um title ID)" "${AUTO_JOGO:-game-A}"
-        JOGO=$(printf '%s' "$REPLY" | tr '[:lower:]' '[:upper:]')
-        (game_id "$JOGO" >/dev/null 2>&1) && return 0
-        erro "Jogo desconhecido: $REPLY"
-        [ -n "$AUTO" ] && return 1
-    done
+    # M689: com AUTO o laco nunca repetia (o erro ja volta com return 1), entao e um if
+    pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W, game-B ou um title ID)" "${AUTO_JOGO:-game-A}"
+    JOGO=$(printf '%s' "$REPLY" | tr '[:lower:]' '[:upper:]')
+    (game_id "$JOGO" >/dev/null 2>&1) && return 0
+    erro "Jogo desconhecido: $REPLY"
+    return 1
 }
 
 # ---- Ollama: sobe o serve se nao estiver no ar, e derruba na saida so se foi este script que subiu
