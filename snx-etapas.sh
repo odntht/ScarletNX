@@ -66,6 +66,7 @@ fi
 . "$HERE/lib/jogar-fps.sh"
 . "$HERE/lib/jogar-ios.sh"
 . "$HERE/lib/jogar-toques.sh"
+. "$HERE/lib/jogar-medicao.sh"
 . "$HERE/etapas/medir.sh"
 . "$HERE/lib/historico.sh"
 . "$HERE/lib/historico-diario.sh"

@@ -804,10 +804,9 @@
   },
   "lib/jogar-toques.sh": {
     "funcoes": {
-      "jogar_com_toques": 371,
-      "valores_da_medicao": 41
+      "jogar_com_toques": 371
     },
-    "linhas": 424
+    "linhas": 372
   },
   "lib/jogar-vigia.sh": {
     "funcoes": {
