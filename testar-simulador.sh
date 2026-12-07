@@ -56,6 +56,7 @@ mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
 # a base do simulador (wt-simulador) segue a branch simulador do workspace seattle (Fernando, 2026-11-06, base_main.sh)
 . "$HERE/base_main.sh"
+. "$HERE/lib/passada-jogo.sh"
 . "$HERE/lib/parar.sh"
 parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
 atualiza_sim "$passada/passada.log" || exit 1
@@ -74,19 +75,6 @@ for g in "$@"; do
         echo "== $(date +%H:%M) $id PULADO: $DISCO_LIVRE GiB livres, o jogo pede uns $DISCO_PRECISA GiB e o piso e 15" | tee -a "$passada/passada.log"
         continue
     fi
-    echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
-    # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
-    touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
-    TARGET=sim "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
-    rc=${PIPESTATUS[0]}
-    # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
-    run=$(ls -1dt "$HERE"/rodadas-sim/*/ | head -1)
-    # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
-    # o PAROU das 22:09 numa passada das 22:26
-    [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }
-    { printf '\n## %s (%s)\n\n' "$id" "$(basename "$run")"; cat "${run}relatorio.md" 2>/dev/null; } >> "$passada/RELATORIO.md"
-    grep -E '^- .* (FIM|PAROU|PROXIMA)' "${run}relatorio.md" 2>/dev/null | tail -1 | tee -a "$passada/passada.log"
-    # uma quebra do snx-etapas.sh nao deixava linha nenhuma no passada.log (2026-10-31)
-    [ "$rc" -eq 0 ] || echo "== $(date +%H:%M) $id PAROU: snx-etapas.sh saiu com $rc" | tee -a "$passada/passada.log"
+    roda_jogo "$id" sim rodadas-sim ""
 done
 echo "== $(date +%H:%M) fim da passada" | tee -a "$passada/passada.log"

@@ -62,6 +62,7 @@ fi
 echo "passada: ${#jogos[@]} jogos: ${jogos[*]}" | tee "$passada/passada.log"
 # cada passada usa a wt-main local e avisa quantos commits ela esta atras da main (Fernando, 2026-11-04, base_main.sh)
 . "$HERE/base_main.sh"
+. "$HERE/lib/passada-jogo.sh"
 . "$HERE/lib/parar.sh"
 parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
 atualiza_main "$passada/passada.log"
@@ -83,22 +84,9 @@ for id in "${jogos[@]}"; do
         echo "== $(date +%H:%M) $id PULADO: $DISCO_LIVRE GiB livres, o jogo pede uns $DISCO_PRECISA GiB e o piso e 15" | tee -a "$passada/passada.log"
         continue
     fi
-    echo "== $(date +%H:%M) $id" | tee -a "$passada/passada.log"
-    # na tela e no arquivo: quem roda pelo app do Dock ve cada etapa (2026-10-30)
     # um jogo de Switch 2 (title ID 04...) roda na branch separada dele: SNX_SW2=1, rodadas-switch2/ (Fernando, 2026-10-31)
     sw2=0 rod=rodadas
     is_sw2 "$id" && sw2=1 rod=rodadas-switch2
-    touch "$passada/.inicio-$id"   # so uma rodada desta passada vai ao relatorio (2026-10-31)
-    SNX_SW2=$sw2 TARGET=macos "$HERE/snx-etapas.sh" --auto "$id" 2>&1 | tee >(perl "$HERE/lib/hora.pl" > "$passada/$id.txt")
-    rc=${PIPESTATUS[0]}
-    # o TARGET=ios grava em rodadas-ios/: o RELATORIO.md do iPhone lia a rodada do simulador (2026-10-31)
-    run=$(ls -1dt "$HERE/$rod"/*/ | head -1)
-    # sem rodada nova (parou antes da rodada 1), a mais nova e de outra passada: em 2026-10-31 o print mostrou
-    # o PAROU das 22:09 numa passada das 22:26
-    [ -n "$run" ] && [ "${run%/}" -nt "$passada/.inicio-$id" ] || { echo "== $(date +%H:%M) $id: nenhuma rodada nova nesta passada" | tee -a "$passada/passada.log"; run=/nenhuma/; }
-    { printf '\n## %s (%s)\n\n' "$id" "$(basename "$run")"; cat "${run}relatorio.md" 2>/dev/null; } >> "$passada/RELATORIO.md"
-    grep -E '^- .* (FIM|PAROU|PROXIMA)' "${run}relatorio.md" 2>/dev/null | tail -1 | tee -a "$passada/passada.log"
-    # uma quebra do snx-etapas.sh nao deixava linha nenhuma no passada.log (2026-10-31)
-    [ "$rc" -eq 0 ] || echo "== $(date +%H:%M) $id PAROU: snx-etapas.sh saiu com $rc" | tee -a "$passada/passada.log"
+    roda_jogo "$id" macos "$rod" "$([ $sw2 = 1 ] && echo 1)"
 done
 echo "== $(date +%H:%M) fim da passada" | tee -a "$passada/passada.log"
