@@ -1,6 +1,8 @@
 # parte 06 do aplica_melhoria.py (M1255): funcoes auxiliares da main, no mesmo namespace.
 
-def _main_aplica_patch(e, files, diff, caso, com_caso):
+def _aplica_pf(e, files, diff, com_caso):
+    """The diff in a file, with less context when git does not apply it (and one more try of the model with the error).
+    -> the file, the diff and the git options (ctx)."""
     pf = os.path.join(tempfile.mkdtemp(prefix="snx-melhoria-"), "m.diff")
     open(pf, "w", encoding="utf-8").write(diff)
     # a diff of a model often has a context line that is not exact (2026-11-03, M032): less context, then one more try
@@ -16,6 +18,53 @@ def _main_aplica_patch(e, files, diff, caso, com_caso):
                 ctx = [] if not git("apply", "--check", "--recount", pf).returncode else ["-C1"]
             except Exception:
                 pass
+    return pf, diff, ctx
+
+
+def _aplica_roda(e, caso, touched, fora_t, ctx, pf):
+    """The patch goes in, the checks and the review judge it, and a failure puts everything back. -> why, touched, cota."""
+    cota = ""
+    for f in fora_t:   # a copy first, which the undo puts back and a commit keeps (<file>.antes-MNNN)
+        COPIAS[f] = "%s.antes-M%03d" % (f, e["id"])
+        shutil.copy2(f, COPIAS[f])
+        open(f, "w", encoding="utf-8").write(BODIES[f])
+    if git("apply", "--check", "--recount", *ctx, pf).returncode:
+        for f, body in BODIES.items():   # the blocks applied in memory: their text goes in, the checks decide
+            if not os.path.isabs(f):
+                open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
+    else:
+        git("apply", "--recount", *ctx, pf)
+    why = (confere_caso(caso, e) if caso else None) or checks(touched)
+    # an entry can name the self-test cases that it changes ("  - esperados: cruzado"), and only a person or a
+    # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
+    # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
+    allowed = [c for c in re.split(r"[,\s]+", e.get("esperados", "")) if c]
+    # M368 (2026-11-07): no more "new section" rule. A patch to testa-pipeline.sh alone changed its own judge
+    if why and why.startswith("testa-pipeline") and allowed:
+        subprocess.run([os.path.join(HERE, "testa-pipeline.sh"), "--atualiza"], capture_output=True, text=True,
+                       timeout=900)
+        moved = [x for x in git("diff", "--name-only", "--", "testes-pipeline").stdout.split() if x]
+        if moved and all(any(c in x for c in allowed) for x in moved):
+            why = checks(touched)
+            touched += moved
+        else:
+            git("checkout", "--", "testes-pipeline")
+            why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
+    if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
+        why = review(e, touched)
+        cota = why == "revisao: sem resposta do revisor" and sem_cota()
+    if why:
+        for t in touched:   # M837: a new probe has no HEAD version. Also a new case (step 4)
+            if novo(t) and os.path.isfile(os.path.join(HERE, t)):
+                os.remove(os.path.join(HERE, t))
+        git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
+        git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
+        devolve_fora()
+    return why, touched, cota
+
+
+def _main_aplica_patch(e, files, diff, caso, com_caso):
+    pf, diff, ctx = _aplica_pf(e, files, diff, com_caso)
     # the files outside logcls (plan part C, item 9) are in BODIES only, with their absolute path
     fora_t = [f for f in BODIES if os.path.isabs(f)]
     touched = [l[6:].strip() for l in diff.split("\n") if l.startswith("+++ b/")] + fora_t
@@ -33,42 +82,7 @@ def _main_aplica_patch(e, files, diff, caso, com_caso):
     elif git("apply", "--check", "--recount", *ctx, pf).returncode and not BODIES:
         why = "o patch nao aplica: %s" % git("apply", "--check", "--recount", *ctx, pf).stderr.strip()[:140]
     else:
-        for f in fora_t:   # a copy first, which the undo puts back and a commit keeps (<file>.antes-MNNN)
-            COPIAS[f] = "%s.antes-M%03d" % (f, e["id"])
-            shutil.copy2(f, COPIAS[f])
-            open(f, "w", encoding="utf-8").write(BODIES[f])
-        if git("apply", "--check", "--recount", *ctx, pf).returncode:
-            for f, body in BODIES.items():   # the blocks applied in memory: their text goes in, the checks decide
-                if not os.path.isabs(f):
-                    open(os.path.join(HERE, f), "w", encoding="utf-8").write(body)
-        else:
-            git("apply", "--recount", *ctx, pf)
-        why = (confere_caso(caso, e) if caso else None) or checks(touched)
-        # an entry can name the self-test cases that it changes ("  - esperados: cruzado"), and only a person or a
-        # Claude Code session writes that field: then the expected results of those cases, and of no other, follow the
-        # change (2026-11-03: M055 made the case cruzado right, and the old expected result undid it)
-        allowed = [c for c in re.split(r"[,\s]+", e.get("esperados", "")) if c]
-        # M368 (2026-11-07): no more "new section" rule. A patch to testa-pipeline.sh alone changed its own judge
-        if why and why.startswith("testa-pipeline") and allowed:
-            subprocess.run([os.path.join(HERE, "testa-pipeline.sh"), "--atualiza"], capture_output=True, text=True,
-                           timeout=900)
-            moved = [x for x in git("diff", "--name-only", "--", "testes-pipeline").stdout.split() if x]
-            if moved and all(any(c in x for c in allowed) for x in moved):
-                why = checks(touched)
-                touched += moved
-            else:
-                git("checkout", "--", "testes-pipeline")
-                why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
-        if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
-            why = review(e, touched)
-            cota = why == "revisao: sem resposta do revisor" and sem_cota()
-        if why:
-            for t in touched:   # M837: a new probe has no HEAD version. Also a new case (step 4)
-                if novo(t) and os.path.isfile(os.path.join(HERE, t)):
-                    os.remove(os.path.join(HERE, t))
-            git("checkout", "--", *[t for t in touched if not t.startswith("testes-pipeline") and git("ls-files", "--", t).stdout.strip()])
-            git("checkout", "--", "testes-pipeline")   # the files had no change before the patch (checked above)
-            devolve_fora()
+        why, touched, cota = _aplica_roda(e, caso, touched, fora_t, ctx, pf)
     return why, touched, cota
 
 

@@ -114,7 +114,9 @@
   },
   "aplica/parte-06.py": {
     "funcoes": {
-      "_main_aplica_patch": 70,
+      "_aplica_pf": 19,
+      "_aplica_roda": 40,
+      "_main_aplica_patch": 21,
       "_main_commit": 34,
       "_main_setup": 46,
       "_main_valida": 39
@@ -123,7 +125,10 @@
   },
   "aplica/parte-07.py": {
     "funcoes": {
-      "_main_tenta": 120
+      "_main_tenta": 11,
+      "_tenta_diff": 47,
+      "_tenta_trata_a": 33,
+      "_tenta_trata_b": 43
     },
     "linhas": 124
   },
