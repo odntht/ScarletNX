@@ -2,7 +2,7 @@
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 etapa_auto() {
     . "$HERE/etapas/auto/prepara.sh"
-    local falhas=0   # rodadas seguidas com status 4: na 4a, o opencode confere o plano e o patch
+    local falhas=0 paradas=0   # rodadas seguidas com status 4 (paradas: M689, do teste exploratorio): na 4a, o opencode confere o plano e o patch
     local img_sem=0   # rodadas da imagem seguidas sem patch aceito (plano explora-60fps 1.1)
     local fps_sem=0   # rodadas de fps seguidas sem patch aceito (M258): fora do subshell da rodada, para a conta ficar
     local sem_ger=0 sig_sem="" sig_agora=""   # rodadas de falha seguidas sem patch de nenhum gerador, com a mesma assinatura

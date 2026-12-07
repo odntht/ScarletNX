@@ -261,17 +261,24 @@ teo_ini_ios() {
     rm -rf "$tmp"
 }
 
-# teo_recompila_pcs PASTA GID ENDERECOS: tipo runtime com pcs: (2026-11-06), o jogo recompilado com o gancho da etapa
-# 6d (SNX_PROBE_PCS) a partir da wt-test, que ja tem o pcs-at.patch. O codigo fica em PASTA/code. A base do Mac fica
-# antes em $g.teoria-base, com a marca TEO_MAC_MARCA: teo_restaura devolve o codigo sem o gancho no fim
-teo_recompila_pcs() {
-    local pasta=$1 gid=$2 pcs=$3
+# teo_guarda_base_mac GID: copia a pasta do jogo de macOS ($g) para $g.teoria-base, uma vez, e grava a marca. Usa $g.
+# M669: antes estava dentro de teo_recompila_pcs
+teo_guarda_base_mac() {
+    local gid=$1
     if [ ! -s "$TEO_MAC_MARCA" ]; then
         [ -f "$g/${gid}_code.so" ] || { erro "Teoria: sem o jogo de macOS em $g. Rode o jogo uma vez no Mac antes."; return 1; }
         rm -rf "$g.teoria-base"
         cp -cR "$g" "$g.teoria-base" || { erro "Teoria: nao copiei a base de $g."; return 1; }
         printf '%s %s\n' "$gid" "$g.teoria-base" > "$TEO_MAC_MARCA"
     fi
+}
+
+# teo_recompila_pcs PASTA GID ENDERECOS: tipo runtime com pcs: (2026-11-06), o jogo recompilado com o gancho da etapa
+# 6d (SNX_PROBE_PCS) a partir da wt-test, que ja tem o pcs-at.patch. O codigo fica em PASTA/code. A base do Mac fica
+# antes em $g.teoria-base, com a marca TEO_MAC_MARCA: teo_restaura devolve o codigo sem o gancho no fim
+teo_recompila_pcs() {
+    local pasta=$1 gid=$2 pcs=$3
+    teo_guarda_base_mac "$gid" || return 1
     wait_machine_free; antes_de_pesar "a recompilacao"
     info "Teoria: recompilando $gid com o gancho em $pcs (de 4 a 60 minutos)..."
     (SRC=$TESTE SNX_PROBE_PCS=$pcs nice -n 10 "$HERE/recompila-mac.sh" "$gid") > "$pasta/recompile.txt" 2>&1 < /dev/null ||
