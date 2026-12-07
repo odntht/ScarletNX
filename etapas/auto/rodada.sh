@@ -1185,7 +1185,7 @@ PY
             # a linha PROXIMA conta os geradores que rodaram, e nao os 3 de antes: o nivel 3 tem so o Opus
             # (rodadas-ios/2026-11-05_083819/relatorio.md:18). Os geradores do nivel que nao rodaram vao na linha, com o motivo
             local nrod gfora="" gn2 porque quem=""
-            nrod=$(set -- $rodaram; echo $#); [ -n "${FEAT_ISSUE:-}" ] && quem="a feature #$FEAT_ISSUE, estado: $(sed -n 's/^- estado: *//p' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null | head -1)"
+            nrod=$(set -- $rodaram; echo $#); [ -n "${FEAT_ISSUE:-}" ] && quem="a feature #$FEAT_ISSUE, estado: $(sed -n 's/^- estado: *//p' "$HERE/features/estado/$FEAT_ISSUE.md" 2>/dev/null | head -1)${feat_res:+, veredito da rodada: ${feat_res%%:*}}"
             if [ -n "${AUTO_PATCH:-}" ]; then porque="o patch de AUTO_PATCH tomou o lugar dos geradores"
             elif [ -n "${FEAT_DIFF:-}" ]; then porque="a rodada de feature nao chama geradores"
             else porque="a etapa 7 nao os chamou"; fi
