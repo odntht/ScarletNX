@@ -6680,3 +6680,14 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: iOS
   - prioridade: 1
   - auditoria: 2026-11-10, a mensagem 'a etapa 1 nao pegou um log novo' esta em etapas/auto.sh:284, e junta so .parou e a conferencia, sem o caminho nem as datas do log.
+- **M589**, feita (commits 01e6c2f e 876a59d): A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dizer que nenhum gerador mudou a falha.
+  - data: 2026-11-07
+  - rodada: 2026-11-07_140453 (macos)
+  - arquivo: etapas/auto.sh (antes: decidir.py)
+  - evidencia: rodadas/2026-11-07_140453/relatorio.md:32
+  - mudanca: Em etapas/auto.sh, nas linhas PROXIMA da etapa 7 (perto de :1136-1176), quando FEAT_ISSUE nao esta vazio, trocar o texto sobre geradores pelo estado gravado em features/estado/FEAT_ISSUE.md (a linha - estado:) e pela acao da rodada seguinte.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:a linha proxima deve dizer que a feature foi testada e deu igual, em v
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, nas rodadas de feature a linha PROXIMA de etapas/auto.sh:1169/1176 ainda diz que 0 geradores nao mudaram a falha, e so depois lista Nao rodaram (a rodada de feature nao chama geradores).

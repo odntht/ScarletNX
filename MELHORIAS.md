@@ -29,18 +29,6 @@ sai na proxima vez que ele marca uma.
 
 
 
-- **M589**, aberta: A linha PROXIMA deve dizer que a feature foi testada e deu IGUAL, em vez de dizer que nenhum gerador mudou a falha.
-  - nota: parcial (01e6c2f): a linha PROXIMA da feature comeca com o estado gravado. Falta a palavra IGUAL, porque features/estado nao guarda o veredito da rodada (feat_res em rodada.sh:1078 tem)
-  - data: 2026-11-07
-  - rodada: 2026-11-07_140453 (macos)
-  - arquivo: etapas/auto.sh (antes: decidir.py)
-  - evidencia: rodadas/2026-11-07_140453/relatorio.md:32
-  - mudanca: Em etapas/auto.sh, nas linhas PROXIMA da etapa 7 (perto de :1136-1176), quando FEAT_ISSUE nao esta vazio, trocar o texto sobre geradores pelo estado gravado em features/estado/FEAT_ISSUE.md (a linha - estado:) e pela acao da rodada seguinte.
-  - origem: modelo ovh-free/Qwen3.5-397B-A17B
-  - chave: modelo:a linha proxima deve dizer que a feature foi testada e deu igual, em v
-  - categoria: Script
-  - prioridade: 4
-  - auditoria: 2026-11-10, nas rodadas de feature a linha PROXIMA de etapas/auto.sh:1169/1176 ainda diz que 0 geradores nao mudaram a falha, e so depois lista Nao rodaram (a rodada de feature nao chama geradores).
 - **M398**, aberta: descriptor sets do tamanho de cada programa e um push set 0, no lugar do layout cheio de 576 texturas (#832)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
