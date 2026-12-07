@@ -1790,6 +1790,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 2
 - **M1257**, aberta: dividir oc.py, plan.py, referencia.py em arquivos de ate 300 linhas
+  - nota: parcial (ee43da7): todo arquivo tem ate 300 linhas. Faltam as funcoes acima de 60: ask (81), online_primeiro (73), em_cascata (92) em oc/, compara (199) e juiz (74) em referencia/. O self-test do oc.py falha no HEAD (em_cascata com claude_user) e a suite nao o roda
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh (05dfe6f2), pedido do Fernando
   - arquivo: oc.py, plan.py, referencia.py
