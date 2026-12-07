@@ -164,6 +164,8 @@ _toques_abre_normal() {
     info "Abrindo o StikDebug, ligando o JIT e tocando em Games e no jogo (sem toque seu)..."
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
     # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
+    # o devicectl nao fecha o ScarletNX (2026-12-07): o driver fecha pelo XCUITest (passo kill) antes da checagem
+    UDID=$UDID limite 60 "$HOME/snx-lab/lab/ios-ui/device-test.sh" "kill|$BUNDLE" >> "$dir/ui.log" 2>&1 || :
     para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
     # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
     # before as this run's
@@ -185,6 +187,21 @@ _toques_abre_normal() {
         return 1
     fi
     UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
-        "at|$BUNDLE|$TOQUE_OK_LAST_RUN;wait|2;at|$BUNDLE|$TOQUE_GAMES;wait|3;at|$BUNDLE|$TOQUE_JOGO;wait|2;at|$BUNDLE|$TOQUE_JOGO" >> "$dir/ui.log" 2>&1
+        "at|$BUNDLE|$TOQUE_OK_LAST_RUN;wait|2;at|$BUNDLE|$TOQUE_GAMES;wait|3" >> "$dir/ui.log" 2>&1
+    _toques_localiza_nsp "$dir"
+    UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
+        "at|$BUNDLE|0.25|0.197;wait|2;at|$BUNDLE|0.25|0.197" >> "$dir/ui.log" 2>&1
     return 0
+}
+
+# _toques_localiza_nsp DIR: no Games do ScarletNX, abre o game-A e escolhe "Locate..." (Localizar) na pasta Downloads do
+# File Provider, onde o NSP esta (2026-12-07: o app esquece o arquivo a cada abertura, e a copia pelo devicectl nao entra
+# nessa pasta). Coordenadas medidas numa captura de 2556x1179: a linha do game-A, o Locate... do menu e o 20__game-A
+# (5o item da lista). Depois, a captura fica em DIR/shots/localiza-nsp.png para conferir.
+_toques_localiza_nsp() {
+    local dir="$1"
+    info "Localizando o NSP do game-A no ScarletNX (Locate... e o arquivo 20__game-A)..."
+    UDID=$UDID limite 120 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
+        "at|$BUNDLE|0.258|0.197;wait|2;at|$BUNDLE|0.806|0.662;wait|3;at|$BUNDLE|0.821|0.521;wait|3" >> "$dir/ui.log" 2>&1
+    UDID=$UDID limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$dir/shots/localiza-nsp.png" >/dev/null 2>&1 || :
 }

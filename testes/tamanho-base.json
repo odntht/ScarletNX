@@ -808,6 +808,22 @@
     },
     "linhas": 198
   },
+  "lib/jogar-toques-run.sh": {
+    "funcoes": {
+      "_toques_console": 26,
+      "_toques_espera_morte": 44,
+      "_toques_jetsam": 14,
+      "_toques_leitura_final": 17,
+      "_toques_log_syslog": 23,
+      "_toques_passo_manual": 10,
+      "_toques_resultado": 21,
+      "_toques_roda": 35,
+      "_toques_sem_fatal": 13,
+      "_toques_sem_log": 25,
+      "_toques_syslog_fim": 26
+    },
+    "linhas": 277
+  },
   "lib/jogar-toques.sh": {
     "funcoes": {
       "_toques_abre": 10,
@@ -815,6 +831,7 @@
       "_toques_abre_normal": 28,
       "_toques_abre_sem_senha": 41,
       "_toques_escolhe": 14,
+      "_toques_localiza_nsp": 7,
       "_toques_vpn": 8,
       "jogar_com_toques": 60
     },
