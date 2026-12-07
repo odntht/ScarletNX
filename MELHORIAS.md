@@ -2372,3 +2372,13 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 respostas truncadas no limite de saida sao tratadas por falha de sintaxe no diff e rejeitadas)
   - decisao (Gemini): Detectar diff cortado por limites de hunk/tokens e solicitar continuacao ou reenvio completo; custo moderado, risco de retries lentos.
   - reaberta: 2026-12-07, a descarte nao se sustentou (o diff cortado nao e rejeitado antes do revisor 7v)
+- **M1361**, aberta: Portar a probe vm-faults para a wt-iphone (afe263869), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-12-07
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (afe263869) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-iphone deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vm-faults:afe263869
+  - prioridade: 5
+  - categoria: iOS
