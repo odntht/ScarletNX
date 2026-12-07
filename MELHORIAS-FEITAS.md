@@ -6659,3 +6659,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - prioridade: 4
   - auditoria: 2026-11-10, o historico e montado em lib/historico.sh:396-399 (conta so tentativas e as de feature) e memoria.py:1 e a linha do tempo de memoria, sem ligacao com tentativas; nada separa tentativas com veredito do jogo das paradas.
+- **M1248**, feita (commit 48f7154): lint_melhorias.py manda para o decidir uma entrada sem arquivo, lugar ou resultado esperado, e junta as entradas repetidas, sem modelo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, analise do script de 2026-11-20
+  - arquivo: novo lint_melhorias.py, chamado no comeco da passada (melhorias-paralelo.sh). Ver triagem e split_entry, que ja existem
+  - evidencia: 392 entradas abertas, 301 escritas por modelos. So 47% das ideias de modelo que fecharam viraram melhoria, contra 69% das de sessao. Os modelos gratis falham mais nas entradas vagas. O passo 5 do plano de autonomia (refinar as entradas) espera 2 relatorios de passada.
+  - mudanca: sem chamar modelo: (1) uma entrada aberta sem campo arquivo com caminho que existe, ou sem campo mudanca, vai para o MELHORIAS-DECIDIR.md com o motivo "lint: falta arquivo" ou "lint: falta mudanca". (2) Duas entradas abertas com o mesmo arquivo e texto parecido (difflib ratio >= 0.8 na ideia) ficam numa so: a mais antiga recebe as evidencias da outra, e a outra vira descartada com "repetida de MNNN". So as entradas com origem de modelo entram no (2). Um --seco mostra o que mudaria, sem gravar.
+  - teste: um caso com 3 entradas falsas (uma sem arquivo, duas repetidas) e o resultado esperado nos 3 arquivos
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 6
