@@ -1,3 +1,34 @@
+def _local_direto(model, depois_do_local):
+    """True when the step has a local model of 9B or less, which runs before the online ones (the print says so)."""
+    try:
+        import memoria_mac
+        _info = memoria_mac.modelo(model) if model else None
+    except Exception:
+        return False   # Ollama does not answer: the online models, as before
+    if _info and _info[0] <= memoria_mac.MAX_B and not depois_do_local:
+        print("# %s: 9B ou menos, roda o local direto" % model, file=sys.stderr)
+        return True
+    return False
+
+
+def _online_uma(m, model, prompt, timeout, pasta, check):
+    """One online model m. -> its text, or None when it gave no answer or an answer that check refuses."""
+    text, _ = ask(prompt, [m], timeout=timeout, pasta=pasta)
+    if not text:
+        return None
+    try:
+        if check:
+            check(text)
+    except Exception as e:
+        print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
+        # M960 (2026-11-13): the first 40 lines of the answer, so that the parser can learn the form of each model
+        print("\n".join("#   | " + l for l in text.split("\n")[:40]), file=sys.stderr)
+        registra(m, time.time(), "sem-uso")
+        return None
+    print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
+    return text
+
+
 def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRIMEIRO_PER, skip=(), primeiro=None,
                     pasta=None, depois_do_local=False):
     """The free online models of opencode before a local model (Fernando, 2026-11-05: online first, the local model
@@ -15,13 +46,7 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     # Fernando, 2026-11-21: a step of 9B or less goes straight to its local model again (it was online first since
     # 2026-11-15, D1). With the OpenCode Go quota spent, 118 online models of 600 s each held one entry for 1.5 h.
     # depois_do_local: the local model of 9B or less failed, and the online models answer before Claude
-    try:
-        import memoria_mac
-        _info = memoria_mac.modelo(model) if model else None
-    except Exception:
-        _info = None   # Ollama does not answer: the online models, as before
-    if _info and _info[0] <= memoria_mac.MAX_B and not depois_do_local:
-        print("# %s: 9B ou menos, roda o local direto" % model, file=sys.stderr)
+    if _local_direto(model, depois_do_local):
         return None, None
     if _ONLINE_FALHOU:   # this step asked them all already (a retry without the schema, or with randomness)
         return None, None
@@ -47,19 +72,9 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
         left = p if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
-        text, _ = ask(prompt, [m], timeout=int(min(p, left)), pasta=pasta)
+        text = _online_uma(m, model, prompt, int(min(p, left)), pasta, check)
         if not text:
             continue
-        try:
-            if check:
-                check(text)
-        except Exception as e:
-            print("# %s: resposta sem uso (%s), pergunta o proximo" % (m, str(e)[:100]), file=sys.stderr)
-            # M960 (2026-11-13): the first 40 lines of the answer, so that the parser can learn the form of each model
-            print("\n".join("#   | " + l for l in text.split("\n")[:40]), file=sys.stderr)
-            registra(m, time.time(), "sem-uso")
-            continue
-        print("# %s: respondeu %s (online gratis), e o local nao rodou" % (model, m), file=sys.stderr)
         _ONLINE_FALHOU = False
         return text, m
     # M1282: after the free models, agy Gemini (the quota of Google AI Pro), before the local model
@@ -144,6 +159,53 @@ def local_ou_claude(body, timeout=900, url="http://localhost:11434/api/chat"):
     return text
 
 
+def _cascata_local(local, system, user, check, shape, format, num_ctx, num_predict, timeout, think, keep_alive,
+                   temperature):
+    """The local model of em_cascata, after the memory gate. -> its text when it passes check, else None."""
+    import urllib.error, memoria_mac
+    text = None
+    # M1269: a prompt longer than the context of the local model is cut by Ollama, and the answer had no block
+    _tokens = len(system + shape + user) // 3.5
+    if _tokens > num_ctx - num_predict:
+        print("# %s: o prompt tem uns %d tokens, mais que o num_ctx %d menos %d da resposta: pula o local" % (
+            local, _tokens, num_ctx, num_predict), file=sys.stderr)
+        return None
+    with um_local(local):
+        if not memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
+            print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+            return None
+        body = {"model": local, "stream": False, "think": think,
+                "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
+                "messages": [{"role": "system", "content": system + ("" if format else shape)},
+                             {"role": "user", "content": user}]}
+        if format:
+            body["format"] = format
+        if keep_alive is not None:
+            body["keep_alive"] = keep_alive
+
+        def _pede():
+            return pede_local(body, timeout)["message"]["content"]
+        try:
+            try:
+                text = _pede()
+            except urllib.error.HTTPError as e:
+                if e.code != 501 or "format" not in body:
+                    raise
+                print("# %s: this model cannot take a JSON schema (HTTP 501): asking without it" % local,
+                      file=sys.stderr)
+                del body["format"]
+                body["messages"][0]["content"] += shape
+                text = _pede()
+            check(text)
+            print("# %s: respondeu o modelo local" % local, file=sys.stderr)
+            return text
+        except Exception as e:
+            print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
+            if text:   # its first line: on 2026-11-23 the "no block" answers were a SKIP of the local model
+                print("#   | " + text.strip().split("\n")[0][:200], file=sys.stderr)
+    return None
+
+
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
                skip=(), settings=None, so_claude=False, claude_check=None, dirs=(), think=False, format=None,
                num_predict=4096, keep_alive=None, temperature=0, shape=""):
@@ -186,45 +248,10 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if so_claude:
         print("# a tentativa antes falhou: pergunta o Claude direto (Sonnet, depois Opus)", file=sys.stderr)
     else:
-        # M1269: a prompt longer than the context of the local model is cut by Ollama, and the answer had no block
-        _tokens = len(system + shape + user) // 3.5
-        if _tokens > num_ctx - num_predict:
-            print("# %s: o prompt tem uns %d tokens, mais que o num_ctx %d menos %d da resposta: pula o local" % (
-                local, _tokens, num_ctx, num_predict), file=sys.stderr)
-        else:
-            with um_local(local):
-                if memoria_mac.espera(local, memoria_mac.MAX_JANELAS):
-                    body = {"model": local, "stream": False, "think": think,
-                            "options": {"temperature": temperature, "num_ctx": num_ctx, "num_predict": num_predict},
-                            "messages": [{"role": "system", "content": system + ("" if format else shape)},
-                                         {"role": "user", "content": user}]}
-                    if format:
-                        body["format"] = format
-                    if keep_alive is not None:
-                        body["keep_alive"] = keep_alive
-
-                    def _pede():
-                        return pede_local(body, timeout)["message"]["content"]
-                    try:
-                        try:
-                            text = _pede()
-                        except urllib.error.HTTPError as e:
-                            if e.code != 501 or "format" not in body:
-                                raise
-                            print("# %s: this model cannot take a JSON schema (HTTP 501): asking without it" % local,
-                                  file=sys.stderr)
-                            del body["format"]
-                            body["messages"][0]["content"] += shape
-                            text = _pede()
-                        check(text)
-                        print("# %s: respondeu o modelo local" % local, file=sys.stderr)
-                        return text, local
-                    except Exception as e:
-                        print("# %s: o modelo local falhou (%s), pergunta o Claude" % (local, str(e)[:100]), file=sys.stderr)
-                        if text:   # its first line: on 2026-11-23 the "no block" answers were a SKIP of the local model
-                            print("#   | " + text.strip().split("\n")[0][:200], file=sys.stderr)
-                else:
-                    print("# %s: sem memoria em %d janelas, pergunta o Claude" % (local, memoria_mac.MAX_JANELAS), file=sys.stderr)
+        text = _cascata_local(local, system, user, check, shape, format, num_ctx, num_predict, timeout, think, keep_alive,
+                              temperature)
+        if text:
+            return text, local
         if not tools:   # a local model of 9B or less went first: now the online models, then Claude (2026-11-21)
             text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
             if text:

@@ -1043,8 +1043,12 @@
   },
   "oc/parte-03.py": {
     "funcoes": {
+      "_ask_erro": 21,
+      "_ask_prompt": 9,
+      "_ask_timeout": 11,
+      "_groq_passa_do_limite": 15,
       "_vivo": 4,
-      "ask": 81,
+      "ask": 37,
       "ask_claude": 47,
       "claude_em_ordem": 16,
       "claude_na_noite": 19,
@@ -1069,10 +1073,13 @@
   },
   "oc/parte-04.py": {
     "funcoes": {
+      "_cascata_local": 45,
+      "_local_direto": 11,
+      "_online_uma": 16,
       "_pede": 2,
-      "em_cascata": 92,
+      "em_cascata": 57,
       "local_ou_claude": 29,
-      "online_primeiro": 73,
+      "online_primeiro": 57,
       "pede_local": 15,
       "um_local": 14
     },

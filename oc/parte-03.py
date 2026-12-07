@@ -1,74 +1,94 @@
-def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
-    """pasta: a copy of a tree (copia_leitura) that the model reads with the agent so-leitura (M1175). Without it, the
-    agent sem-tools in an empty folder. arquivos: files that go with the message (opencode run -f), for example the PNG
-    of the image judge (referencia.py, 2026-11-19). The model reads them with no tool."""
-    models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
+def _ask_prompt(prompt, pasta, arquivos):
+    """The prompt with the rule of the tools in front (M1263: a NUL made the argv of opencode raise)."""
     regra = ("You can read and search the files of this folder with your tools (read, grep, glob, list). You cannot "
              "write. Read the callers and the helpers before you answer." if pasta else
              "Do not use any tool. Answer from the attached file and the text below only." if arquivos else
              "Do not use any tool. Answer from the text below only.")
     # M1263: a NUL in the prompt (a marker, or a file with a NUL in a diff) made the argv of opencode raise "embedded null
     # byte", and the patch was lost
-    prompt = (regra + "\n\n" + prompt).replace("@", "＠").replace("\0", "")
+    return (regra + "\n\n" + prompt).replace("@", "＠").replace("\0", "")
+
+
+def _groq_passa_do_limite(model, prompt):
+    """For groq models, True when the estimated token count exceeds the per-minute limit."""
+    if not model.startswith("groq/"):
+        return False
+    est = len(prompt) / 3.5   # approximate characters per token
+    if model.startswith("groq/qwen/") or model.endswith("qwen3.8-27b"):
+        limit = 7000
+    elif model.startswith("groq/openai/") and model.endswith("gpt-oss-120b"):
+        limit = 8000
+    else:
+        limit = 8000  # fallback default
+    if est > limit:
+        print(f"# {model}: request exceeds token limit per minute ({est:.1f} > {limit}), skipping", file=sys.stderr)
+        return True
+    return False
+
+
+def _ask_timeout(model, t0, timeout, pasta):
+    print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
+    # 2026-11-23: a call with the read tools (pasta) can take minutes. Its timeouts put 22 models that answer a
+    # short question in 2 to 19 s out of every step until the next day. They do not count for the breaker
+    registra(model, t0, "timeout-leitura" if pasta else "timeout")
+    if not pasta:
+        prov = model.split("/", 1)[0] if "/" in model else None
+        if prov and len(timeouts_provedor_hoje(prov)) >= 2:
+            _esgota(prov, "2 modelos com timeout hoje", so_modelo=False, motivo="disjuntor-provedor")
+        elif timeouts_hoje(model) >= TIMEOUTS_DIA:
+            _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
+
+
+def _ask_erro(model, t0, r, agente):
+    """An rc != 0 or an empty answer. -> True when there is no agent (the caller stops), False to go to the next model."""
+    err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr + r.stdout).strip()
+    print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
+    if "Agent not found" in err:
+        # never fall back to the default agent: it has the read tool. The caller asks the local model or Opus
+        print("# oc.py: o opencode nao tem o agente %r. Crie em ~/.config/opencode/opencode.json "
+              "(permission \"*\": deny) e rode `opencode reload`" % agente, file=sys.stderr)
+        registra(model, t0, "erro")
+        return True
+    res = "erro"
+    if SUMIDO.search(err):
+        _esgota(model, err.replace("\n", " "), so_modelo=True)
+        res = "sumido"
+    elif cota_do_dia(err):
+        # a quota of one model only (kafox: "uso unico por conta", llmtr: "does not reset during this offer"):
+        # on 2026-11-23 one model of kafox marked the provider, and its 5 other models answered
+        _esgota(model, err.replace("\n", " "), so_modelo=bool(SO_DO_MODELO.search(err)))
+        res = "cota"
+    registra(model, t0, res)
+    return False
+
+
+def ask(prompt, models=None, timeout=300, pasta=None, arquivos=()):
+    """pasta: a copy of a tree (copia_leitura) that the model reads with the agent so-leitura (M1175). Without it, the
+    agent sem-tools in an empty folder. arquivos: files that go with the message (opencode run -f), for example the PNG
+    of the image judge (referencia.py, 2026-11-19). The model reads them with no tool."""
+    models = models or (os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else ordena(FREE))
+    prompt = _ask_prompt(prompt, pasta, arquivos)
     work = pasta or tempfile.mkdtemp(prefix="snx-oc-")
     agente = "so-leitura" if pasta else os.environ.get("SNX_OC_AGENT", "sem-tools")
     for pos, model in enumerate(models, 1):
         if _pulado(model):
             continue
         t0 = time.time()
-        # For groq models, skip the request if the estimated token count exceeds the per‑minute limit.
-        if model.startswith("groq/"):
-            # Estimate token count: approximate characters per token.
-            est = len(prompt) / 3.5
-            # Model‑specific per‑minute token limits.
-            if model.startswith("groq/qwen/") or model.endswith("qwen3.8-27b"):
-                limit = 7000
-            elif model.startswith("groq/openai/") and model.endswith("gpt-oss-120b"):
-                limit = 8000
-            else:
-                limit = 8000  # fallback default
-            if est > limit:
-                print(f"# {model}: request exceeds token limit per minute ({est:.1f} > {limit}), skipping",
-                      file=sys.stderr)
-                registra(model, t0, "cota")
-                continue
+        if _groq_passa_do_limite(model, prompt):
+            registra(model, t0, "cota")
+            continue
         oc_andamento.inicio(etapa(), model, pos, len(models), timeout)   # M1272: the screen shows the model that waits
         try:
             r = _run(["opencode", "run", "--standalone", "--agent", agente, "-m", model] +
                      [a for f in arquivos for a in ("-f", os.path.abspath(f))] + [texto_para(model, prompt)], cwd=work,
                      timeout=timeout, env=oc_env())
         except subprocess.TimeoutExpired:
-            print("# %s: no answer in %d s" % (model, timeout), file=sys.stderr)
-            # 2026-11-23: a call with the read tools (pasta) can take minutes. Its timeouts put 22 models that answer a
-            # short question in 2 to 19 s out of every step until the next day. They do not count for the breaker
-            registra(model, t0, "timeout-leitura" if pasta else "timeout")
-            if not pasta:
-                prov = model.split("/", 1)[0] if "/" in model else None
-                if prov and len(timeouts_provedor_hoje(prov)) >= 2:
-                    _esgota(prov, "2 modelos com timeout hoje", so_modelo=False, motivo="disjuntor-provedor")
-                elif timeouts_hoje(model) >= TIMEOUTS_DIA:
-                    _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
+            _ask_timeout(model, t0, timeout, pasta)
             continue
         text = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout).strip()
         if r.returncode or not text:
-            err = re.sub(r"\x1b\[[0-9;]*m", "", r.stderr + r.stdout).strip()
-            print("# %s: rc %d, %s" % (model, r.returncode, err[-200:].replace("\n", " ")), file=sys.stderr)
-            if "Agent not found" in err:
-                # never fall back to the default agent: it has the read tool. The caller asks the local model or Opus
-                print("# oc.py: o opencode nao tem o agente %r. Crie em ~/.config/opencode/opencode.json "
-                      "(permission \"*\": deny) e rode `opencode reload`" % agente, file=sys.stderr)
-                registra(model, t0, "erro")
+            if _ask_erro(model, t0, r, agente):
                 return None, None
-            res = "erro"
-            if SUMIDO.search(err):
-                _esgota(model, err.replace("\n", " "), so_modelo=True)
-                res = "sumido"
-            elif cota_do_dia(err):
-                # a quota of one model only (kafox: "uso unico por conta", llmtr: "does not reset during this offer"):
-                # on 2026-11-23 one model of kafox marked the provider, and its 5 other models answered
-                _esgota(model, err.replace("\n", " "), so_modelo=bool(SO_DO_MODELO.search(err)))
-                res = "cota"
-            registra(model, t0, res)
             continue
         # a provider can give its quota message as the answer, with rc 0: on 2026-11-07 pollinations answered "The API key
         # ... only spends Quest Pollen, and there isn't enough left", and a generator counted it as "no patch"
