@@ -118,11 +118,11 @@ fi
 if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-macos/build/macos/scarletnx" ]; then
     export SRC=$HOME/snx-lab/wt-macos
 fi
-# a passada do iPhone usa a wt-iphone, que segue a branch apple (base_main.sh, 2026-11-16) (atualiza_iphone de base_main.sh,
+# a passada do iPhone usa a wt-apple, que segue a branch apple (base_main.sh, 2026-11-16) (atualiza_iphone de base_main.sh,
 # Fernando 2026-11-06), com as probes portadas para ela em probes/ios/ (as outras vem de probes/). Sem a build de macOS
-# da wt-iphone, a wt-main como antes
-if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-iphone/build/macos/scarletnx" ]; then
-    export SRC=$HOME/snx-lab/wt-iphone
+# da wt-apple, a wt-main como antes
+if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-apple/build/macos/scarletnx" ]; then
+    export SRC=$HOME/snx-lab/wt-apple
     PROBES_BASE=$HERE/probes/ios
 fi
 . "$HERE/pesado.sh"

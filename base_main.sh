@@ -107,7 +107,7 @@ porta_probes_de() {
     case $(basename "$w") in
         wt-switch2) d=$L/probes/switch2 c=SW2 m=$L/probes ;;
         wt-switch2-ios) d=$L/probes/switch2-ios c=SW2 ;;
-        wt-iphone) d=$L/probes/ios c=iOS ;;
+        wt-apple) d=$L/probes/ios c=iOS ;;
         wt-main) d=$L/probes c=Script ;;
         *) return 0 ;;
     esac
@@ -162,8 +162,8 @@ atualiza_sw2_ios() { atualiza_branch "$1" "$HOME/snx-lab/wt-switch2-ios" "$APPLE
 
 # atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows APPLE. wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
 atualiza_sim() { atualiza_branch "$1" "$HOME/snx-lab/wt-simulador" "$APPLE"; }
-# the iPhone passes: wt-iphone follows APPLE
-atualiza_iphone() { atualiza_branch "$1" "$HOME/snx-lab/wt-iphone" "$APPLE"; }
+# the iPhone passes: wt-apple follows APPLE
+atualiza_iphone() { atualiza_branch "$1" "$HOME/snx-lab/wt-apple" "$APPLE"; }
 
 # atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows APPLE.
 # wt-macos is a worktree of its own, detached at the commit of APPLE, made here when it is missing. A pass never writes

@@ -103,9 +103,9 @@ compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas +
 # common.sh de verdade. Confere as pastas, a trava, a base, a branch e os 240 s do Switch 2 no iOS, que o iPhone do
 # Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB
 FH=$OUT/home FHERE=$OUT/logcls
-mkdir -p "$FH/snx-lab/wt-iphone/build/macos" "$FHERE/testes"
+mkdir -p "$FH/snx-lab/wt-apple/build/macos" "$FHERE/testes"
 ln -s "$HOME/snx-lab/iphone" "$FH/snx-lab/iphone"
-: > "$FH/snx-lab/wt-iphone/build/macos/scarletnx"; chmod +x "$FH/snx-lab/wt-iphone/build/macos/scarletnx"
+: > "$FH/snx-lab/wt-apple/build/macos/scarletnx"; chmod +x "$FH/snx-lab/wt-apple/build/macos/scarletnx"
 ln -s "$HERE/lib" "$FHERE/lib"; ln -s "$HERE/pesado.sh" "$FHERE/pesado.sh"
 alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
     ( export HOME=$FH TARGET=$1 SNX_SW2=$2; unset SNX_COMMIT_BRANCH SNX_COMMIT_WT SNX_IOS_SECS SRC PACKS

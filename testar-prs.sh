@@ -32,12 +32,12 @@ parar_vigia etapa="no fim da etapa" pr="no fim do PR"
 # a base de cada plataforma (o SRC de lib/config.sh). O sim e o macos tambem fazem o atualiza_main de antes: o fetch, a
 # conta de commits atras e a build de macOS da wt-main
 case $TARGET in
-    ios) atualiza_iphone "$passada/passada.log" || exit 1; src=$HOME/snx-lab/wt-iphone ;;   # a wt-iphone segue a branch iphone
+    ios) atualiza_iphone "$passada/passada.log" || exit 1; src=$HOME/snx-lab/wt-apple ;;   # a wt-apple segue a branch iphone
     sim) atualiza_main "$passada/passada.log" || exit 1; atualiza_sim "$passada/passada.log" || exit 1; src=$HOME/snx-lab/wt-simulador ;;
     macos) atualiza_main "$passada/passada.log" || exit 1; atualiza_macos "$passada/passada.log" || exit 1; src=$HOME/snx-lab/wt-macos ;;
     *) atualiza_main "$passada/passada.log" || exit 1; src=$HOME/snx-lab/wt-main ;;
 esac
-# como em lib/config.sh: sem a build de macOS da wt-iphone ou da wt-macos, a base e a wt-main
+# como em lib/config.sh: sem a build de macOS da wt-apple ou da wt-macos, a base e a wt-main
 case $TARGET in ios | macos) [ -x "$src/build/macos/scarletnx" ] || src=$HOME/snx-lab/wt-main ;; esac
 main=$(git -C "$src" rev-parse --short=8 HEAD)
 gh_() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }

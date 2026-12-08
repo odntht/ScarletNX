@@ -12,7 +12,7 @@ ios/1 secs=240 alvo=iPhone (Switch 2)
 ios/0 RODADAS=./rodadas-ios
 ios/0 TESTE=~/snx-lab/wt-test-ios
 ios/0 ACUM=~/snx-lab/wt-acum-ios
-ios/0 SRC=~/snx-lab/wt-iphone
+ios/0 SRC=~/snx-lab/wt-apple
 ios/0 MEU_LOCK=./testes/.lock-ios
 ios/0 ACEITOS_BRANCH=logcls/aceitos
 ios/0 ACEITOS_WT=~/snx-lab/wt-commits
