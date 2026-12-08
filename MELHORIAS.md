@@ -673,7 +673,7 @@ sai na proxima vez que ele marca uma.
   - categoria: ScarletNX
   - decisao: Implementar script para automatizar testes comparativos nos três cenários no iPhone, coletar métricas e gerar relatório; risco baixo, custo de tempo de desenvolvimento moderado.
   - prioridade: 3
-- **M1004**, aberta: testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pra GPU mobile custa menos
+- **M1362**, aberta: testar SGSR 1 junto do FSR 1 da M1001 no iPhone, para ver se o upscaler feito pra GPU mobile custa menos
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
   - arquivo: src/nx/gpu/vk/renderer.c (present)
@@ -1531,15 +1531,6 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - prioridade: media
   - decisao: Teste o app normal da main no iPhone em pé e deitado, compare logs e só abra issue/PR se o problema persistir no bundle sem JIT.
-- **M1230**, decidir (lib/config.sh:15,34,45,82 ja separa RODADAS por alvo, e a sessao de 2026-11-24 nao achou o caminho errado. Descartar?): Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_175022 (?)
-  - arquivo: base_main.sh
-  - evidencia: rodadas-switch2/2026-11-19_175022/relatorio.md:1
-  - mudanca: Modificar a construção do caminho de diretório para que utilize a variável de plataforma (por exemplo, SNX_PLATAFORMA) ao gerar o caminho "rodadas-<plataforma>", de modo que execuções macOS criem caminhos como "rodadas-macos" em vez de "rodadas-switch2".
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
-  - categoria: SW2
 - **M1231**, aberta: O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por jogo e plataforma, fora da pasta da run, para a rodada seguinte encontrá-lo mesmo com uma pasta de run nova.
   - data: 2026-11-19
   - rodada: 2026-11-19_185856 (?)

@@ -1,7 +1,7 @@
 ios/1 RODADAS=./rodadas-ios-switch2
 ios/1 TESTE=~/snx-lab/wt-test-ios-switch2
 ios/1 ACUM=~/snx-lab/wt-acum-ios-switch2
-ios/1 SRC=~/snx-lab/wt-switch2-ios
+ios/1 SRC=~/snx-lab/wt-apple
 ios/1 MEU_LOCK=./testes/.lock-ios
 ios/1 ACEITOS_BRANCH=apple
 ios/1 ACEITOS_WT=~/conductor/workspaces/ScarletNX/raleigh
@@ -23,7 +23,7 @@ ios/0 secs=60 alvo=iPhone
 macos/1 RODADAS=./rodadas-switch2
 macos/1 TESTE=~/snx-lab/wt-test-switch2
 macos/1 ACUM=~/snx-lab/wt-acum-switch2
-macos/1 SRC=~/snx-lab/wt-switch2
+macos/1 SRC=~/snx-lab/wt-apple
 macos/1 MEU_LOCK=./testes/.lock-sw2
 macos/1 ACEITOS_BRANCH=apple
 macos/1 ACEITOS_WT=~/conductor/workspaces/ScarletNX/raleigh

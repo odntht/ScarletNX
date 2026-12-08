@@ -112,7 +112,7 @@ def lint(texto):
 def main(md, seco):
     lock = None
     if not seco:
-        lock = open(md + ".lock", "w")
+        lock = open(os.path.realpath(md) + ".lock", "w")
         fcntl.flock(lock, fcntl.LOCK_EX)
     try:
         velho = open(md, encoding="utf-8").read()

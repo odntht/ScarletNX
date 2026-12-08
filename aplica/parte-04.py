@@ -168,9 +168,12 @@ def need_entry(e, need):
             return re.sub(r"^- \*\*M\d+\*\*, ", "", head)[:200]
     # the files that the NEED names, else the two files of the models (M1167 needed lib/jogar.sh)
     arq = ", ".join(valid_files(re.sub(r"[`'\"()]", " ", need))) or "aplica_melhoria.py, oc.py"
-    # the ID lock of melhorias.adiciona, also in a worker (md is the list of the main tree)
-    os.makedirs(os.path.join(os.path.dirname(md), "testes"), exist_ok=True)
-    with open(os.path.join(os.path.dirname(md), "testes", ".melhorias-id.lock"), "w") as idl, open(md + ".lock", "w") as lock:
+    # the ID lock of melhorias.adiciona, also in a worker (md is the list of the main tree); shared across worktrees
+    shared_dir = os.path.dirname(os.path.realpath(md))
+    id_lock = os.path.join(shared_dir, "testes", ".melhorias-id.lock")
+    md_lock = os.path.realpath(md) + ".lock"
+    os.makedirs(os.path.dirname(id_lock), exist_ok=True)
+    with open(id_lock, "w") as idl, open(md_lock, "w") as lock:
         fcntl.flock(idl, fcntl.LOCK_EX)
         fcntl.flock(lock, fcntl.LOCK_EX)
         t = open(md, encoding="utf-8").read()
@@ -194,7 +197,13 @@ def doc_entries(e, h):
     """Each DOC line of the answer becomes a new entry for a person (Fernando, 2026-11-07). -> the new ids."""
     if not DOCS:
         return []
-    with open(md + ".lock", "w") as lock:
+    # shared across worktrees
+    shared_dir = os.path.dirname(os.path.realpath(md))
+    id_lock = os.path.join(shared_dir, "testes", ".melhorias-id.lock")
+    md_lock = os.path.realpath(md) + ".lock"
+    os.makedirs(os.path.dirname(id_lock), exist_ok=True)
+    with open(id_lock, "w") as idl, open(md_lock, "w") as lock:
+        fcntl.flock(idl, fcntl.LOCK_EX)
         fcntl.flock(lock, fcntl.LOCK_EX)
         t = open(md, encoding="utf-8").read()
         ids = [int(x) for p in [md] + arquiva_melhorias.caminhos(md) if os.path.exists(p)

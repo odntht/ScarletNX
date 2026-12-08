@@ -33,7 +33,7 @@ ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, ")
 
 
 def preenche(md):
-    with open(md + ".lock", "w") as lk:
+    with open(os.path.realpath(md) + ".lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         lines = open(md, encoding="utf-8").read().split("\n")
         out, i, conta = [], 0, {}

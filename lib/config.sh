@@ -26,7 +26,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # nossa switch2/game-B-boot, que fica guardada. Antes: a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
     # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 120 (Fernando, 2026-11-13; antes 30)
     # desde 2026-11-16 a wt-switch2 segue a branch apple (atualiza_sw2 de base_main.sh)
-    export SRC=$HOME/snx-lab/wt-switch2
+    export SRC=$HOME/snx-lab/wt-apple
     # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
     # gen_patch.py o leem (Fernando, 2026-11-01: "olhar outros projetos no github")
     export SNX_DICAS=${SNX_DICAS:-$HERE/dicas/switch2.md}
@@ -39,7 +39,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
     if [ "${TARGET:-ios}" = ios ]; then
         # a base do iOS e a wt-switch2-ios, que segue a branch apple (atualiza_sw2_ios de base_main.sh, 2026-11-16)
-        export SRC=$HOME/snx-lab/wt-switch2-ios
+        export SRC=$HOME/snx-lab/wt-apple
         # its own probes (2026-11-10): the sw2-macos moved to main, and the probes of probes/switch2 followed it
         export PROBES_BASE=$HERE/probes/switch2-ios
         RODADAS=$HERE/rodadas-ios-switch2
@@ -87,7 +87,7 @@ if [ "${TARGET:-ios}" = sim ]; then
     export PACKS=$L/packs-sim SNX_GENCHECK=$HOME/snx-lab/wt-gencheck-sim
     # desde 2026-11-06 a base do simulador e a wt-simulador, que segue a branch apple (base_main.sh, 2026-11-16)
     # (atualiza_sim de base_main.sh). A wt-main fica como base do Mac
-    export SRC=$HOME/snx-lab/wt-simulador
+    export SRC=$HOME/snx-lab/wt-apple
 fi
 if [ "${SNX_SW2:-0}" = 1 ]; then
     MEU_LOCK=$HERE/testes/.lock-sw2
@@ -115,8 +115,8 @@ if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && [ ! -e "$TESTE/.git"
 fi
 # a passada de macOS de um jogo de Switch 1 usa a wt-macos, que segue a branch apple (base_main.sh, 2026-11-16)
 # (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
-if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-macos/build/macos/scarletnx" ]; then
-    export SRC=$HOME/snx-lab/wt-macos
+if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/snx-lab/wt-apple/build/macos/scarletnx" ]; then
+    export SRC=$HOME/snx-lab/wt-apple
 fi
 # a passada do iPhone usa a wt-apple, que segue a branch apple (base_main.sh, 2026-11-16) (atualiza_iphone de base_main.sh,
 # Fernando 2026-11-06), com as probes portadas para ela em probes/ios/ (as outras vem de probes/). Sem a build de macOS

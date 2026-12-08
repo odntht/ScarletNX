@@ -194,7 +194,8 @@ def render(i, e):
 
 
 # one function for the ID of every entry (Fernando, 2026-11-14): porta_probes.py and decidir_sem_jogo.py call it too.
-# Each one took max(ids)+1 under its own md.lock, and M1004 to M1007 came 2 times with different entries
+# Shared lock path is now derived from os.path.realpath(md) in adiciona() (and in need_entry/doc_entries), so that
+# worktrees lock the same file. This constant is kept for compatibility only.
 ID_LOCK = os.path.join(HERE, "testes", ".melhorias-id.lock")
 ANY_ID = re.compile(r"^- \*\*M(\d+)\*\*", re.M)
 SAME_SYSTEM = """You compare a new entry of a list of improvements of a lab pipeline with the entries of the list that

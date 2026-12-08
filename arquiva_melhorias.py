@@ -23,7 +23,7 @@ TITULOS = {"feita": "# Melhorias feitas\n\nAs entradas feitas do MELHORIAS.md, q
 
 def caminhos(md):
     """The two archive files beside md."""
-    d = os.path.dirname(os.path.abspath(md))
+    d = os.path.dirname(os.path.realpath(md))
     return [os.path.join(d, f) for f in ARQUIVOS.values()]
 
 
@@ -40,7 +40,7 @@ def arquiva(md, travado=False):
     """Move the feita and descartada entries of md. travado: the caller holds md.lock. -> the number of moved entries."""
     lock = None
     if not travado:
-        lock = open(md + ".lock", "w")
+        lock = open(os.path.realpath(md) + ".lock", "w")
         fcntl.flock(lock, fcntl.LOCK_EX)
     try:
         fica, sai, estado = [], {k: [] for k in ARQUIVOS}, None
@@ -54,7 +54,7 @@ def arquiva(md, travado=False):
         n = sum(1 for k in sai for l in sai[k] if ENTRY.match(l))
         if not n:
             return 0
-        d = os.path.dirname(os.path.abspath(md))
+        d = os.path.dirname(os.path.realpath(md))
         for k, linhas in sai.items():
             if not linhas:
                 continue

@@ -43,7 +43,7 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
   - prioridade: 1
   - auditoria: 2026-11-10, precisa do aparelho e de duas respostas do Fernando; singapore Frontend.swift:94 ainda usa [.item] no picker.
-- **M1007**, aberta: decidir (falta: lint: falta arquivo): game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
+- **M1366**, aberta: decidir (falta: lint: falta arquivo): game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
   - arquivo: (do ScarletNX, a achar)
@@ -253,4 +253,13 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:swapchain:e116fab28
   - prioridade: 5
+  - categoria: SW2
+- **M1230**, aberta: decidir (lib/config.sh:15,34,45,82 ja separa RODADAS por alvo, e a sessao de 2026-11-24 nao achou o caminho errado. Descartar?): Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_175022 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-19_175022/relatorio.md:1
+  - mudanca: Modificar a construção do caminho de diretório para que utilize a variável de plataforma (por exemplo, SNX_PLATAFORMA) ao gerar o caminho "rodadas-<plataforma>", de modo que execuções macOS criem caminhos como "rodadas-macos" em vez de "rodadas-switch2".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2

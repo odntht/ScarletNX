@@ -4383,7 +4383,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - falha: revisao: PROBLEM: `lib/experimentos.sh:350` takes the flags from the first `.c` entry in `compile_commands.json`, whichever target it belongs to. I could not read the real file, so this is unconfirmed. - **What the code does:** `e = next((x for x in es if x["file"].endswith(".c")), None)` builds the clang co
   - decisao: Modificar o script para obter flags específicas de cada header pesquisando a entrada correta em compile_commands.json, ao invés da primeira .c; risco baixo, esforço moderado.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `lib/experimentos.sh:334-335` reads `compile_commands.json` at `$FEATWT/` and `$SRC/`, and no script writes it there. The new check therefore never runs. - **Where the file is:** every other script reads `build/macos/compile_commands.json`. That includes `check_compile.py:12-14`, `write_tes)
-- **M1006**, feita (commit cf89190, pelo pipeline): Numa falha de imagem no macOS, rodar a mesma cena no KosmicKrisp para separar um bug do MoltenVK de um bug do runtime
+- **M1364**, feita (commit cf89190, pelo pipeline): Numa falha de imagem no macOS, rodar a mesma cena no KosmicKrisp para separar um bug do MoltenVK de um bug do runtime
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
   - arquivo: lib/jogar.sh (jogar_mac)
@@ -4574,7 +4574,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - decisao: (Fernando, 2026-11-16, revisao das descartadas) etapas/auto.sh, etapa_auto: pular a 5b e a 4b quando o values_needed da etapa 5 esta vazio e a etapa 6 nao gravou um valores.txt novo. A entrada delas e a mesma, e a saida tambem
   - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The text "faltam:" and the steps 6, 5b and 4b are in `etapas/auto.sh:380-456`, not in `investigate.p
   - tentativas: 1 (a ultima: revisao: PROBLEM: `etapas/auto.sh:694` (also 667-691 and 748). No caller reads the new signal, so the entry's goal is not met: steps 6, 5b and 4b still run. - The diff changes only `investigate.py`. After the early exit, `auto.sh` still goes on to step 6 (`etapa_medir`, line 681), to 5b (`etapa_investigar`,)
-- **M1005**, feita (commit 2656d7b, pelo pipeline): O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
+- **M1363**, feita (commit 2656d7b, pelo pipeline): O roteiro do game-A nao mostra o lado da estacao em que as paredes somem: girar a camera e tirar capturas na plataforma
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
   - arquivo: lib/jogar.sh, roteiros/title-id-A.ini (antes: roteiros/title-id-A.ini)
@@ -6344,7 +6344,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - arquivo: etapas/auto.sh, etapas/auto/rodada.sh, etapas/auto/avalia.sh, etapas/auto/fecha.sh, testes/tamanho-base.json, testes-pipeline/casos/M715.sh
   - categoria: Script
   - prioridade: 1
-- **M1310**, feita: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
+- **M1365**, feita: Reestruturar MELHORIAS.md em pasta com subpastas por categoria e um arquivo por melhoria, e MELHORIAS.md vira índice (mantém o nome). Plano em .context/melhorias-reestrutura.md (7 passos, esforço 4-6h). Decisão pendente: manter MELHORIAS.md como índice ou symlink. Prioridade 1.
   - data: 2026-12-04
   - arquivo: MELHORIAS.md, arquiva_melhorias.py, aplica_melhoria.py, melhorias.py, categoria.py, testa-pipeline.sh
   - categoria: Script

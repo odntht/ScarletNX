@@ -71,7 +71,7 @@ def lista(md):
 
 def opcoes(md, mid, ask=None):
     """The approaches of mid. The first time, the model gives them and the entry keeps them."""
-    lock = open(md + ".lock", "w")
+    lock = open(os.path.realpath(md) + ".lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     try:
         head, bl = le(md)
@@ -105,7 +105,7 @@ def opcoes(md, mid, ask=None):
 def escolhe(md, mid, k, porque=None, quem="Fernando"):
     """Approach k (1, 2, ...) or "descartar". porque: the reason of a discard of the pipeline (auto), in place of the
     menu. -> the line for the menu."""
-    lock = open(md + ".lock", "w")
+    lock = open(os.path.realpath(md) + ".lock", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     try:
         head, bl = le(md)
@@ -189,7 +189,7 @@ def auto(md, ask=None):
             print("# decidir [%d de %d] %s: descartada (%s)" % (k, len(fila), i, porque[:110]), file=sys.stderr, flush=True)
             continue
         if n:   # a new decision: the reason of the failure goes into the entry, and into the question of the model
-            with open(md + ".lock", "w") as lock:
+            with open(os.path.realpath(md) + ".lock", "w") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 head, bl = le(md)
                 x = next((x for j, x in bl if j == i), None)
@@ -205,7 +205,7 @@ def auto(md, ask=None):
         if campo(b, "sem abordagem"):   # the second question with no approach
             out.append(escolhe(md, i, "descartar", "pelo pipeline, nenhum modelo deu abordagens, duas vezes"))
             continue
-        with open(md + ".lock", "w") as lock:
+        with open(os.path.realpath(md) + ".lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             head, bl = le(md)
             x = next((x for j, x in bl if j == i), None)

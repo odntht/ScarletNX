@@ -127,9 +127,13 @@ def adiciona(md, cands):
     -> the added candidates, each with its "id"."""
     paths = [md] + arquiva_melhorias.caminhos(md)
     kept, same = _novas(cands, paths)
-    os.makedirs(os.path.dirname(ID_LOCK), exist_ok=True)
-    with open(ID_LOCK, "w") as idl, open(md + ".lock", "w") as lock:
-        fcntl.flock(idl, fcntl.LOCK_EX)   # every writer of an entry, also of another MELHORIAS.md
+    # shared across worktrees: resolve md to the main tree, so every worktree locks the same file
+    shared_dir = os.path.dirname(os.path.realpath(md))
+    id_lock = os.path.join(shared_dir, "testes", ".melhorias-id.lock")
+    md_lock = os.path.realpath(md) + ".lock"
+    os.makedirs(os.path.dirname(id_lock), exist_ok=True)
+    with open(id_lock, "w") as idl, open(md_lock, "w") as lock:
+        fcntl.flock(idl, fcntl.LOCK_EX)   # every writer of an entry, also of another MELHORIAS.md (shared across worktrees)
         fcntl.flock(lock, fcntl.LOCK_EX)   # two passes (iPhone and Mac) can end a round at the same time
         return _grava(md, paths, kept, same)
 
