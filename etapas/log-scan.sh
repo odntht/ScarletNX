@@ -5,7 +5,7 @@ etapa_log() {
     titulo "Etapa 1: pegar o log"
     menu "De onde vem o log?" \
         "Do iPhone agora (logs-ios.sh: copia pro Mac e APAGA no iPhone)" \
-        "Da ultima execucao no $(alvo_nome) (~/snx-lab/iphone/runs)" \
+        "Da ultima execucao no $(alvo_nome) (~/Documents/ScarletNX/lab/iphone/runs)" \
         "De um arquivo (arraste pro Terminal)" \
         "Voltar"
     local f=
@@ -16,10 +16,10 @@ etapa_log() {
         local g=$JOGO id
         id=$(game_id "$g") || return
         sim "O logs-ios.sh apaga os logs no iPhone depois de copiar. Continuar?" || return
-        "$HOME/snx-lab/iphone/logs-ios.sh" "$g" ||
+        "$HOME/Documents/ScarletNX/lab/iphone/logs-ios.sh" "$g" ||
             { erro "logs-ios.sh falhou (veja a mensagem acima). Nenhuma rodada nova: o menu continua na anterior."; pausa; return; }
         local d
-        d=$(ls -1dt "$HOME/snx-lab/iphone/logs"/*/ 2>/dev/null | head -1)
+        d=$(ls -1dt "$HOME/Documents/ScarletNX/lab/iphone/logs"/*/ 2>/dev/null | head -1)
         f=$(find "${d%/}" -name "$id.log" 2>/dev/null | head -1)
         ;;
     2)
@@ -27,9 +27,9 @@ etapa_log() {
         # a ultima execucao desta plataforma: runs/ e de todas as passadas. Em 2026-10-30 a passada do iPhone pegou o log
         # de uma execucao no Mac da outra passada (-mac), e a rodada viu "sem falha"
         if [ "$TARGET" = ios ]; then
-            d=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            d=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
         else
-            d=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
+            d=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
         fi
         f=${d%/}/game.log
         ;;
@@ -51,7 +51,7 @@ etapa_log() {
 etapa_scan() {
     titulo "Etapa 2: resumo do log (--scan-log)"
     tem jogo.log || { aviso "Faca a etapa 1 antes."; pausa; return; }
-    [ -x "$SCAN_BIN" ] || { erro "Sem $SCAN_BIN. Rode ~/snx-lab/iphone/install-scarletnx.sh antes."; pausa; return; }
+    [ -x "$SCAN_BIN" ] || { erro "Sem $SCAN_BIN. Rode ~/Documents/ScarletNX/lab/iphone/install-scarletnx.sh antes."; pausa; return; }
     "$SCAN_BIN" --scan-log "$RUN/jogo.log" > "$RUN/scan.json" 2>/dev/null
     # o modo "Ate o erro" (plano modos-de-teste): o vigia parou o jogo no primeiro problema (vigia.txt na pasta da
     # execucao). O log cortado nao e um travamento nem uma morte: as 3 checagens disso nao rodam

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # commit_patch.py RUN_DIR REPO MODEL RESULT REVIEW TARGET
 # Commits RUN_DIR/patch.diff, after the judge and the opencode reviewer accepted it, to the local branch
-# logcls/aceitos in the worktree ~/snx-lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
+# apple (the default branch) in the worktree ~/Documents/ScarletNX/lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
 # we open the PR together"). It never pushes. The signing key is in 1Password: when it is locked, the commit fails,
 # and this script does not turn signing off. It undoes the apply and prints PENDENTE; the diff stays in aceitos/.
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
@@ -14,8 +14,8 @@
 import os, re, subprocess, sys, tempfile
 
 run, repo, model, result, review, target = sys.argv[1:7]
-WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/snx-lab/wt-commits")  # the env: for a test
-BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "logcls/aceitos"
+WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/Documents/ScarletNX/lab/wt-commits")  # the env: for a test
+BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "apple"
 # branch-alvo-<target>.conf, one line "BRANCH WORKTREE": the branch of a Conductor workspace, so that each accepted
 # patch is a commit there (Fernando, 2026-10-31: "the tests add code to the workspace's branch"). The env wins
 _conf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch-alvo-%s.conf" % target)
@@ -30,6 +30,24 @@ if os.path.exists(os.path.join(WT, ".git")):
     if os.path.realpath(os.path.join(WT, _mine)) != os.path.realpath(os.path.join(repo, _repo)):
         print("PENDENTE: %s is a worktree of another repository" % WT)
         sys.exit(0)
+
+
+def checked_out_in(branch, cwd):
+    # the worktree path that has BRANCH checked out, or None
+    path = None
+    for line in subprocess.run(["git", "-C", cwd, "worktree", "list", "--porcelain"],
+                               capture_output=True, text=True).stdout.splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree "):]
+        elif line == "branch refs/heads/" + branch:
+            return path
+    return None
+
+
+# BRANCH checked out in another worktree (apple, in wt-apple): WT takes it detached, the commit goes there, and
+# BRANCH moves to it by a fast-forward. A branch cannot be checked out twice, and this never touches that worktree's files
+ELSEWHERE = checked_out_in(BRANCH, repo)
+DETACHED = bool(ELSEWHERE) and os.path.realpath(ELSEWHERE) != os.path.realpath(WT)
 
 
 def git(*args, cwd=WT, timeout=120):
@@ -49,18 +67,26 @@ def done(line):
 if not os.path.exists(os.path.join(WT, ".git")):
     base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()  # the base of the rounds (wt-main), so the diffs apply
     exists = git("rev-parse", "--verify", "-q", BRANCH, cwd=repo).returncode == 0
-    r = git("worktree", "add", WT, BRANCH, cwd=repo) if exists else git("worktree", "add", "-b", BRANCH, WT, base, cwd=repo)
+    if DETACHED:
+        r = git("worktree", "add", "--detach", WT, BRANCH, cwd=repo)
+    else:
+        r = git("worktree", "add", WT, BRANCH, cwd=repo) if exists else git("worktree", "add", "-b", BRANCH, WT, base, cwd=repo)
     if r.returncode:
         done("PENDENTE: worktree: " + r.stderr.strip()[-200:])
 if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
     done("PENDENTE: %s has changes that are not committed" % WT)
-# a workspace checks out its own branch, and a commit there must go on BRANCH, not on what a person checked out
-if git("symbolic-ref", "-q", "--short", "HEAD").stdout.strip() != BRANCH:
+if DETACHED:
+    # WT is clean (checked above), so moving it to the tip of BRANCH loses nothing
+    r = git("checkout", "-q", "--detach", BRANCH)
+    if r.returncode:
+        done("PENDENTE: could not move %s to %s: %s" % (WT, BRANCH, r.stderr.strip()[-200:]))
+elif git("symbolic-ref", "-q", "--short", "HEAD").stdout.strip() != BRANCH:
+    # a workspace checks out its own branch, and a commit there must go on BRANCH, not on what a person checked out
     done("PENDENTE: %s is not on the branch %s" % (WT, BRANCH))
 # a branch behind the base of the rounds (main moved, the branch has none of its own commits since): fast-forward it
 # first, or the patch, made on the new main, does not apply. A fast-forward makes no commit, so no signature
 _base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()
-if _base and git("merge-base", "--is-ancestor", "HEAD", _base).returncode == 0 and \
+if not DETACHED and _base and git("merge-base", "--is-ancestor", "HEAD", _base).returncode == 0 and \
         git("rev-parse", "HEAD").stdout.strip() != _base:
     r = git("merge", "-q", "--ff-only", _base)
     if r.returncode:
@@ -145,6 +171,11 @@ if err:
     git("reset", "-q", "--hard", "HEAD")
     done("PENDENTE: the commit failed, the signing key may be locked: " + err[-200:])
 sha = git("rev-parse", "HEAD").stdout.strip()
+if DETACHED:
+    r = git("merge", "--ff-only", sha, cwd=ELSEWHERE)
+    if r.returncode:
+        done("PENDENTE: commit %s is on %s (detached), and %s did not fast-forward to it: %s"
+             % (sha[:9], WT, BRANCH, r.stderr.strip()[-200:]))
 # M1303: the other cells that this commit must run on before a PR. problemas.py verifica reads verificar.tsv against the
 # base runs of the next passes, which have this commit in their base
 subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "problemas.py"), "exige",

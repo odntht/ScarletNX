@@ -11,7 +11,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
 # o teto do objetivo fps nos alvos do iPhone: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 30)
 export SNX_FPS_ALVO=${SNX_FPS_ALVO:-120}
@@ -70,7 +70,7 @@ if [ "$sw2" = 1 ]; then
 else
     atualiza_iphone "$passada/passada.log" || exit 1   # a wt-apple segue a branch iphone (singapore)
 fi
-"$HOME/snx-lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
+"$HOME/Documents/ScarletNX/lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o
 # status-ios.sh mostra "not installed" (2026-10-30). As duas causas pedem coisas diferentes da pessoa
 # o plano da sessao automatica, parte D, item 5 (2026-11-15): antes de cada jogo, e nao uma vez so antes de todos. Um
@@ -81,7 +81,7 @@ espera_iphone() {   # espera_iphone LOG: 0 com o iPhone e o app, 1 (e uma linha 
         apps=$(limite 30 xcrun devicectl device info apps --device "$UDID" 2>&1)
         if ! printf '%s' "$apps" | grep -qE 'error 4016|usage assertion|not connected|unavailable'; then
             printf '%s' "$apps" | grep -q "$BUNDLE" && return 0
-            echo "== $(date +%H:%M) PAROU: o iPhone nao tem o ScarletNX ($BUNDLE). Rode ~/snx-lab/iphone/install-scarletnx.sh" | tee -a "$1"
+            echo "== $(date +%H:%M) PAROU: o iPhone nao tem o ScarletNX ($BUNDLE). Rode ~/Documents/ScarletNX/lab/iphone/install-scarletnx.sh" | tee -a "$1"
             return 1
         fi
         [ "$t" -lt 3 ] || break

@@ -103,9 +103,9 @@ compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas +
 # common.sh de verdade. Confere as pastas, a trava, a base, a branch e os 240 s do Switch 2 no iOS, que o iPhone do
 # Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB
 FH=$OUT/home FHERE=$OUT/logcls
-mkdir -p "$FH/snx-lab/wt-apple/build/macos" "$FHERE/testes"
-ln -s "$HOME/snx-lab/iphone" "$FH/snx-lab/iphone"
-: > "$FH/snx-lab/wt-apple/build/macos/scarletnx"; chmod +x "$FH/snx-lab/wt-apple/build/macos/scarletnx"
+mkdir -p "$FH/Documents/ScarletNX/lab/wt-apple/build/macos" "$FHERE/testes"
+mkdir -p "$FH/Documents/ScarletNX/lab" && ln -s "$HOME/Documents/ScarletNX/lab/iphone" "$FH/Documents/ScarletNX/lab/iphone"
+: > "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"; chmod +x "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"
 ln -s "$HERE/lib" "$FHERE/lib"; ln -s "$HERE/pesado.sh" "$FHERE/pesado.sh"
 alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
     ( export HOME=$FH TARGET=$1 SNX_SW2=$2; unset SNX_COMMIT_BRANCH SNX_COMMIT_WT SNX_IOS_SECS SRC PACKS
@@ -117,7 +117,7 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
 }
 { alvo ios 1; alvo ios 0; alvo macos 1
   n=454557696   # 434 MB
-  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$HOME/snx-lab/iphone/common.sh") no common.sh)"
+  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$HOME/Documents/ScarletNX/lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
 # o desenho de uma issue (feature.py desenho-issue, plano issues-option.md revisao 4, fase 2), sem modelo: as respostas
@@ -158,7 +158,7 @@ printf 'int ring_count(void)\n{\n    return 4;\n}\n' > "$IC/repo/src/nx/ring.c"
     echo "FALHOU FALHOU (o build falhou)" > "$IC/ri/ios/resultado.txt"
     HOME=$IC/home bash "$IC/here/issue_commit.sh" 901 "$IC/ri" | sed -E 's/COMMIT [0-9a-f]+ /COMMIT SHA /'
     git -C "$IC/repo" branch --list 'issue-901-*' --format='%(refname:short)' | sed -E 's/[0-9]{8}-[0-9]{4}$/DATA/'
-    git -C "$IC/home/snx-lab/wt-issues"/issue-901-* log -1 --format=%B
+    git -C "$IC/home/Documents/ScarletNX/lab/wt-issues"/issue-901-* log -1 --format=%B
     echo "== sem ACEITO"; echo "FALHOU x" > "$IC/ri/macos/resultado.txt"; HOME=$IC/home bash "$IC/here/issue_commit.sh" 901 "$IC/ri"
     unset GIT_CONFIG_GLOBAL GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 } > "$OUT/issue-commit.txt" 2>&1

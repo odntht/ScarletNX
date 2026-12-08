@@ -89,7 +89,7 @@ for c in "$T"/*/; do
 import json, sys
 print(json.dumps(json.loads(sys.stdin.readline()).get("answer") or {}))
 ' > "$RUN/analysis.json"
-        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/snx-lab/wt-main" > /dev/null
+        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null
         echo "saida: $?"; grep '^S[0-9]*: ' "$RUN/prompt.txt" 2> /dev/null
         echo "== veredito (o mesmo log com e sem o patch)"; veredito "$RUN" "$RUN"
     } > "$RUN/resultado.txt" 2>&1
@@ -228,7 +228,7 @@ fi
 # corridas alternadas, as chaves de cada variante, o codigo da base de volta no fim, e de volta depois de um kill -9
 if [ -d "$T/rodada-teoria-mac" ]; then
     casos=$((casos + 1))
-    TM=$OUT/tm; rm -rf "$TM"; mkdir -p "$TM/here/testes" "$TM/home/snx-lab/iphone/runs" "$TM/tools/src/common/cpu/aarch64" "$TM/data/recompiled/G"
+    TM=$OUT/tm; rm -rf "$TM"; mkdir -p "$TM/here/testes" "$TM/home/Documents/ScarletNX/lab/iphone/runs" "$TM/tools/src/common/cpu/aarch64" "$TM/data/recompiled/G"
     ln -s "$HERE/teorias.py" "$TM/here/teorias.py"; cp -R "$T/rodada-teoria-mac/teorias" "$TM/here/teorias"; mkdir -p "$TM/here/teorias"; cp "$HERE/teorias/"*.py "$TM/here/teorias/"
     echo '#define SNX_ABI 17' > "$TM/tools/src/common/cpu/aarch64/cpu.h"
     echo base > "$TM/data/recompiled/G/G_code.so"; echo 17 > "$TM/data/recompiled/G/G.abi"
@@ -237,13 +237,13 @@ if [ -d "$T/rodada-teoria-mac" ]; then
     chmod +x "$TM/here/recompila-mac.sh" "$TM/scan.sh"
     (   eval "$(awk '/^(etapa_teoria|_teo_[a-z_]+|teo_restaura|teo_ini_ios|teo_lc_solta|ultima_run)\(\) *\{/,/^}/' "$HERE/etapas/teoria.sh" "$HERE/etapas/teoria-parte2.sh" "$HERE/lib/historico.sh" "$HERE/lib/historico-final.sh")"
         export DATA=$TM/data SNX_TEO_CARGA=0
-        HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/snx-lab
+        HERE=$TM/here HOME=$TM/home TOOLS=$TM/tools SCAN_BIN=$TM/scan.sh TARGET=macos L=$TM/home/Documents/ScarletNX/lab
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$HERE/testes/.teoria-ios
         game_id() { echo "$1"; }; is_sw2() { return 1; }; wait_machine_free() { :; }; antes_de_pesar() { :; }
         info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }
         N=0
         jogar_local() {   # uma corrida: o codigo e as chaves que ela recebeu, e um fps que depende deles
-            local d c fps=40; N=$((N + 1)); d=$HOME/snx-lab/iphone/runs/$RANDOM$RANDOM-mac; mkdir -p "$d"; sleep 1
+            local d c fps=40; N=$((N + 1)); d=$HOME/Documents/ScarletNX/lab/iphone/runs/$RANDOM$RANDOM-mac; mkdir -p "$d"; sleep 1
             c=$(cat "$DATA/recompiled/$1/$1_code.so"); case "$c $*" in *opt=s* | *resolution=0.5*) fps=60 ;; esac
             echo "corrida $N: codigo [$c] args [${*:4}]"
             printf '[  40.00] perf: %s frames a second over 5.0 s (1 shown in all)\n' "$fps" > "$d/game.log"

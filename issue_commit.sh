@@ -2,7 +2,7 @@
 # issue_commit.sh N RUN_ISSUE: the local commit of an issue fix (the option "Issues abertas", plan issues-option.md
 # revision 4). It reads RUN_ISSUE/<platform>/resultado.txt of this pass. With no ACEITO, no commit. The first platform
 # with ACEITO, in the order macos, sw2, sim, ios, gives the run folder and the base tree (its src.txt). The branch is
-# issue-<N>-<date> in the worktree ~/snx-lab/wt-issues/issue-<N>-<date>, from the HEAD of that tree. The subject ends
+# issue-<N>-<date> in the worktree ~/Documents/ScarletNX/lab/wt-issues/issue-<N>-<date>, from the HEAD of that tree. The subject ends
 # with (partial) when a platform of the set has no ACEITO (R6). It never pushes.
 # Prints the line of commit_patch.py (COMMIT <sha> <subject>, or PENDENTE: <reason>), or "SEM COMMIT: <why>".
 set -uo pipefail
@@ -35,6 +35,6 @@ printf '%s (#%s)%s\n' "${titulo:-Fix issue $n}" "$n" "$parcial" > "$ri/assunto.t
     printf 'This commit came from the logcls pipeline (%s). Read it again before a PR.\n' "$(basename "$ri")"
 } > "$ri/corpo.txt"
 alvo=$(basename "$run")
-SNX_COMMIT_WT=$HOME/snx-lab/wt-issues/issue-$n-$data SNX_COMMIT_BRANCH=issue-$n-$data \
+SNX_COMMIT_WT=$HOME/Documents/ScarletNX/lab/wt-issues/issue-$n-$data SNX_COMMIT_BRANCH=issue-$n-$data \
     SNX_COMMIT_ASSUNTO=$ri/assunto.txt SNX_COMMIT_CORPO=$ri/corpo.txt \
     python3 -I "$HERE/commit_patch.py" "$run" "$repo" feature ACEITO - "$alvo"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # game-A no Mac com o runtime da wt-macos, sem teto de fps, 600 s com o roteiro. Mede min, max e media do fps.
 set -uo pipefail
-GID=title-id-A SECS=${SECS:-600} L=$HOME/snx-lab LAB_HOME=$HOME/snx-lab/home
+GID=title-id-A SECS=${SECS:-600} L=$HOME/Documents/ScarletNX/lab LAB_HOME=$HOME/Documents/ScarletNX/lab/home
 DATA="$LAB_HOME/Library/Application Support/scarletnx" G="$DATA/recompiled/$GID"
 RT=${RT_BIN:-$L/wt-macos/build/macos/scarletnx} ROT=${ROT:-$L/logcls/roteiros/$GID.ini}
 OUT=${OUT_DIR:?}; mkdir -p "$OUT"

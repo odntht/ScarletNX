@@ -11,7 +11,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 . "$HERE/lib/trava.sh"
 . "$HERE/base_main.sh"
 . "$HERE/lib/parar.sh"

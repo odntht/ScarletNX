@@ -1,7 +1,7 @@
 #!/bin/bash
 # melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas do MELHORIAS.md com N workers ao mesmo tempo (1 por padrao desde 2026-11-21,
 # de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13). Todas as categorias desde 2026-11-19 (Fernando).
-# Cada worker e um melhorias-todas.sh na sua worktree (~/snx-lab/logcls-wt/wN, branch melhorias/wN), com a lista do main
+# Cada worker e um melhorias-todas.sh na sua worktree (~/Documents/ScarletNX/lab/wt-apple/logcls-wt/wN, branch melhorias/wN), com a lista do main
 # (--lista). O aplica_melhoria.py da worktree reserva os arquivos da entrada (testes/claims do main) e leva o commit ao
 # main por fast-forward, um worker por vez, depois do testa-pipeline.sh sobre o main daquele momento.
 # Cada worktree recebe as copias dos jogo.log de testes-pipeline/ (fora do git, e o testa-pipeline.sh precisa deles) e
@@ -21,7 +21,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
-WT=${SNX_MELHORIA_WT:-$HOME/snx-lab/logcls-wt}
+WT=${SNX_MELHORIA_WT:-$HOME/Documents/ScarletNX/lab/wt-apple/logcls-wt}
 n=1 so_prepara="" cada=() cat=() inicio=$(date +%s)
 for a in "$@"; do
     case $a in
@@ -36,7 +36,7 @@ for a in "$@"; do
     esac
 done
 . "$HERE/lib/worktree.sh"
-prepara() { faz_worktree "$WT/$1" "melhorias/$1"; }   # prepara wN: lib/worktree.sh
+prepara() { faz_worktree "$WT/$1"; }   # prepara wN: lib/worktree.sh
 # uma run por vez: o prepara faz o reset --hard de cada wN, e uma segunda run apagava o trabalho dos workers da primeira.
 # O macOS nao tem o flock(1): o python3 trava o fd 9 do shell, e a trava fica com esse fd (e com o de cada worker)
 mkdir -p "$HERE/testes"
@@ -47,7 +47,7 @@ for i in $(seq 1 "$n"); do prepara "w$i" || { echo "melhorias-paralelo: a worktr
 [ -n "$so_prepara" ] && exit 0
 # confere_main: lib/worktree.sh (plano autonomia, passo 1)
 confere_main || exit 1
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 prazo_passou() { [ -n "${SNX_MELHORIA_ATE:-}" ] && [ "$(date +%s)" -ge "$SNX_MELHORIA_ATE" ]; }
 if [ -n "${SNX_MELHORIA_ATE:-}" ]; then
     # o wait_machine_free num subshell: a espera acaba no prazo, sem uma copia da conferencia do common.sh

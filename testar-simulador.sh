@@ -1,6 +1,6 @@
 #!/bin/bash
 # testar-simulador.sh JOGO...: o modo automatico do snx-etapas.sh com TARGET=sim, jogo por jogo, no simulador de iOS
-# deste Mac (o iPhone 14 Pro do lab, em ~/snx-lab/sims). Sem aparelho, sem StikDebug e sem toques: o app do lab abre
+# deste Mac (o iPhone 14 Pro do lab, em ~/Documents/ScarletNX/lab/sims). Sem aparelho, sem StikDebug e sem toques: o app do lab abre
 # o jogo do autorun.txt. A mesma escala de modelos dos outros scripts (locais, online gratis, Claude Code).
 # O simulador mostra falhas e avisos do log. A imagem pode ficar preta (o Metal do simulador nao desenha drawIndexed
 # com base vertex diferente de 0), e o fps e a memoria nao sao os de um aparelho.
@@ -13,15 +13,15 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 PACKS=$L/packs-sim   # o mesmo de lib/config.sh, para a conta de disco
 caffeinate -dimsu -w $$ &
 [ $# -gt 0 ] || { echo "testar-simulador.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 # o que o simulador precisa e o lab ja tem: sem uma dessas partes, a passada para antes de qualquer build
 falta=""
-xcrun simctl --set "$HOME/snx-lab/sims" list devices 2>/dev/null | grep -q "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" ||
-    falta="$falta o simulador do lab (~/snx-lab/sims);"
-[ -d "$L/lab/mvk-sim-framework/MoltenVK.framework" ] || falta="$falta o MoltenVK do simulador (~/snx-lab/build-mvk-sim.sh);"
+xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" list devices 2>/dev/null | grep -q "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" ||
+    falta="$falta o simulador do lab (~/Documents/ScarletNX/lab/sims);"
+[ -d "$L/lab/mvk-sim-framework/MoltenVK.framework" ] || falta="$falta o MoltenVK do simulador (~/Documents/ScarletNX/lab/build-mvk-sim.sh);"
 [ -d "$L/apple-llvm/iossim/lib/cmake/llvm" ] || falta="$falta o LLVM do simulador (scripts/apple-llvm.sh iossim);"
 if [ -n "$falta" ]; then echo "PAROU: falta$falta"; exit 1; fi
 # so uma passada do simulador por vez: ela acha a rodada pela pasta mais nova de rodadas-sim/. O lock, as rodadas, as
@@ -50,7 +50,7 @@ espera_lock() {
     printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock-sim/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null; xcrun simctl --set "$HOME/snx-lab/sims" shutdown all >/dev/null 2>&1' EXIT
+trap 'rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null; xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" shutdown all >/dev/null 2>&1' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-sim
 mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
@@ -68,7 +68,7 @@ for g in "$@"; do
     wait_machine_free
     # o plano da sessao automatica, parte D, item 6: o simulador do lab responde antes de cada jogo (o -b liga um
     # simulador desligado). Uma noite sem pessoa nao tem quem veja um simulador que nao liga
-    limite 120 xcrun simctl --set "$HOME/snx-lab/sims" bootstatus "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" -b > /dev/null 2>&1 ||
+    limite 120 xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" bootstatus "${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}" -b > /dev/null 2>&1 ||
         { echo "== $(date +%H:%M) PAROU: o simulador do lab nao ligou em 120 s (xcrun simctl bootstatus)" | tee -a "$passada/passada.log"; exit 1; }
     # disco: sem o pack de iOS, a recompilacao ocupa uns 4 vezes o NSP (como no Mac), e a copia no simulador mais 1
     if ! disco_ok "$id" 5 0 "$PACKS/$id/${id}_code.snxobj"; then

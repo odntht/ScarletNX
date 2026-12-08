@@ -10,7 +10,7 @@
 set -uo pipefail
 unset SNX_CLAUDE   # Fernando, 2026-11-21: the scripts never call Claude Code
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 . "$HERE/lib/parar.sh"
 [ $# = 2 ] || { echo "uso: testar-matriz.sh JOGO_SW1 JOGO_SW2"; exit 2; }
 sw1=$(game_id "$1") && sw2=$(game_id "$2") || { echo "testar-matriz.sh: jogo desconhecido"; exit 2; }
@@ -19,7 +19,7 @@ is_sw2 "$sw2" || { echo "testar-matriz.sh: $2 e de Switch 1, o segundo jogo e de
 export SNX_MAX_RODADAS=${SNX_MAX_RODADAS:-3}
 # a worktree that git no longer knows: on 2026-11-25 19 of them (wt-test-ios and others) had lost their entry in
 # .git/worktrees, and the iPhone cells stopped with "fatal: not a git repository: (null)" after 2 hours of the Mac cells
-quebradas=$(for f in "$HOME"/snx-lab/wt-*/.git; do [ -f "$f" ] && ! [ -d "$(sed -n 's/^gitdir: //p' "$f")" ] && basename "$(dirname "$f")"; done | tr '\n' ' ')
+quebradas=$(for f in "$HOME"/Documents/ScarletNX/lab/wt-*/.git; do [ -f "$f" ] && ! [ -d "$(sed -n 's/^gitdir: //p' "$f")" ] && basename "$(dirname "$f")"; done | tr '\n' ' ')
 [ -z "$quebradas" ] || { echo "testar-matriz.sh: o git nao conhece estas worktrees: $quebradas"; exit 2; }
 passada=${SNX_MATRIZ_PASTA:-$HERE/testes/$(date +%Y-%m-%d_%H%M)-matriz}
 mkdir -p "$passada"

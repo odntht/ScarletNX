@@ -83,7 +83,7 @@ run, src, category = sys.argv[1:4]
 _scan = json.load(open(os.path.join(run, "scan.json"))) if os.path.exists(os.path.join(run, "scan.json")) else {}
 HANG = _scan.get("outcome") == "hang" and bool(_scan.get("hang"))
 # SNX_GENCHECK: the iPhone pass has its own, because it runs beside the Mac pass (2026-10-30)
-CHECK = os.path.expanduser(os.environ.get("SNX_GENCHECK") or "~/snx-lab/wt-gencheck")
+CHECK = os.path.expanduser(os.environ.get("SNX_GENCHECK") or "~/Documents/ScarletNX/lab/wt-gencheck")
 # the inputs of this step: a missing worktree or investigacao.json stops the step with 2 and its name, before any work.
 # In a linked worktree .git is a file, so the test accepts a file or a folder
 if not os.path.isdir(CHECK) or not os.path.exists(os.path.join(CHECK, ".git")):

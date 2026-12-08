@@ -6,10 +6,10 @@
 #   pesado_pega LABEL SECONDS   waits until no other pass holds the lock, then takes it for at most SECONDS
 #   pesado_solta                gives the lock back (only the pass that holds it)
 #
-# The lock is the folder ~/snx-lab/logcls/testes/.pesado, with the file dono: "PID UNTIL LABEL". A lock whose PID is
+# The lock is the folder ~/Documents/ScarletNX/lab/wt-apple/logcls/testes/.pesado, with the file dono: "PID UNTIL LABEL". A lock whose PID is
 # gone, or whose UNTIL is past, is stale, and the next pass takes it. The PID is the pass's script ($$), so a
 # heavy step of the same pass takes the lock again with no wait. The SECONDS is a safety limit, not the wait.
-PESADO_DIR=$HOME/snx-lab/logcls/testes/.pesado
+PESADO_DIR=$HOME/Documents/ScarletNX/lab/wt-apple/logcls/testes/.pesado
 pesado_pega() {
     local label=$1 secs=${2:-1800} n=0 pid ate
     mkdir -p "$(dirname "$PESADO_DIR")"
@@ -42,7 +42,7 @@ pesado_solta() {
 # .lock-sw2 (Switch 2 on the Mac). MEU_LOCK names the lock of this pass
 outra_passada_ativa() {
     local l
-    for l in "$HOME/snx-lab/logcls/testes/".lock{,-ios,-sim,-sw2}; do
+    for l in "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/testes/".lock{,-ios,-sim,-sw2}; do
         [ "$l" = "${MEU_LOCK:-}" ] && continue
         [ -d "$l" ] && return 0
     done

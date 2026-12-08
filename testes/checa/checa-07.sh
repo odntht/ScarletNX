@@ -169,17 +169,17 @@ compara integra "$OUT/integra.txt" "$OUT/integra.esperado" || falhas=$((falhas +
 # de antes do no_main deixava a mudanca la, sem o commit dela no main. Um patch do Claude muda o a.sh e um arquivo de
 # FORA_OK (o HOME de rascunho), e o main que andou falha o teste de novo
 casos=$((casos + 1))
-fi5=$OUT/fi5; rm -rf "$fi5"; mkdir -p "$fi5/main" "$fi5/home/snx-lab/iphone"
+fi5=$OUT/fi5; rm -rf "$fi5"; mkdir -p "$fi5/main" "$fi5/home/Documents/ScarletNX/lab/iphone"
 cp "$HERE/aplica_melhoria.py" "$HERE/arquiva_melhorias.py" "$HERE/repair_diff.py" "$fi5/main/"
 cp -R "$HERE/aplica" "$fi5/main/"
 printf '%s\n' '#!/bin/bash' '[ -f "${FALHA:-}" ] && { echo "falhou de proposito"; exit 1; }' \
     '[ -f "${GANCHO:-}" ] && { mv "$GANCHO" "$GANCHO.feito"; bash "$GANCHO.feito"; }' 'exit 0' > "$fi5/main/testa-pipeline.sh"
 chmod +x "$fi5/main/testa-pipeline.sh"
 printf 'testes/\n__pycache__/\nMELHORIAS.md.lock\n' > "$fi5/main/.gitignore"
-printf 'echo a\n' > "$fi5/main/a.sh"; printf 'echo b\n' > "$fi5/main/b.sh"; printf 'echo x\n' > "$fi5/home/snx-lab/iphone/x.sh"
-printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a e x" "  - arquivo: a.sh, $fi5/home/snx-lab/iphone/x.sh" > "$fi5/main/MELHORIAS.md"
+printf 'echo a\n' > "$fi5/main/a.sh"; printf 'echo b\n' > "$fi5/main/b.sh"; printf 'echo x\n' > "$fi5/home/Documents/ScarletNX/lab/iphone/x.sh"
+printf '%s\n' "# MELHORIAS" "- **M900**, aberta: a e x" "  - arquivo: a.sh, $fi5/home/Documents/ScarletNX/lab/iphone/x.sh" > "$fi5/main/MELHORIAS.md"
 printf '%s\n' "FILE: a.sh" "<<<<<<< OLD" "echo a" "=======" "echo a novo" ">>>>>>> NEW" \
-    "FILE: $fi5/home/snx-lab/iphone/x.sh" "<<<<<<< OLD" "echo x" "=======" "echo x novo" ">>>>>>> NEW" > "$fi5/resposta.txt"
+    "FILE: $fi5/home/Documents/ScarletNX/lab/iphone/x.sh" "<<<<<<< OLD" "echo x" "=======" "echo x novo" ">>>>>>> NEW" > "$fi5/resposta.txt"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_MAIN=$fi5/main
     g() { git -C "$fi5/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
@@ -188,7 +188,7 @@ printf '%s\n' "FILE: a.sh" "<<<<<<< OLD" "echo a" "=======" "echo a novo" ">>>>>
     printf '%s\n' "cd '$fi5/main' && git commit -q -m mais -- b.sh && touch '$fi5/falha'" > "$fi5/gancho"
     HOME=$fi5/home GANCHO=$fi5/gancho FALHA=$fi5/falha SNX_MELHORIA_WORKER=w1 SNX_MELHORIA_QUEM=claude/claude-sonnet-5-5 \
         SNX_MELHORIA_RESPOSTA=$fi5/resposta.txt python3 -I "$fi5/w1/aplica_melhoria.py" "$fi5/main/MELHORIAS.md" --id 900
-    echo "x.sh: $(cat "$fi5/home/snx-lab/iphone/x.sh"), copias: [$(ls "$fi5/home/snx-lab/iphone" | grep antes | tr '\n' ' ')]"
+    echo "x.sh: $(cat "$fi5/home/Documents/ScarletNX/lab/iphone/x.sh"), copias: [$(ls "$fi5/home/Documents/ScarletNX/lab/iphone" | grep antes | tr '\n' ' ')]"
     echo "a.sh no main: $(cat "$fi5/main/a.sh"), main: $(g log --format=%s | tr '\n' ' ')"
 ) 2>&1 | sed "s|$fi5/||g" > "$OUT/fora-integra.txt"
 printf '%s\n' "aplica_melhoria: M900: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
@@ -214,9 +214,9 @@ printf '*.log\nrodadas*/\n' > "$pp/main/.gitignore"
     [ -e "$pp/wt/w3" ] && echo "w3 sobrou"
     g worktree list | wc -l | tr -d ' '
 ) > "$OUT/paralelo.txt" 2>&1
-printf '%s\n' "prepara: ok" "w1: melhorias/w1, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
+printf '%s\n' "prepara: ok" "w1: , log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
     "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" \
-    "w2: melhorias/w2, log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
+    "w2: , log gpu-oom, log morte-silenciosa" "  rodadas -> main/rodadas" "  rodadas-ios -> main/rodadas-ios" \
     "  rodadas-sim -> main/rodadas-sim" "  rodadas-switch2 -> main/rodadas-switch2" "3" > "$OUT/paralelo.esperado"
 compara paralelo "$OUT/paralelo.txt" "$OUT/paralelo.esperado" || falhas=$((falhas + 1))
 # duas runs do melhorias-paralelo.sh ao mesmo tempo: a segunda fazia o reset --hard da w1 da primeira. Com a trava de

@@ -6,7 +6,7 @@
 # passadas do iPhone e do Mac, entao uma teoria espera a passada que ja roda.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HOME/snx-lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 [ $# -eq 3 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2 TEORIA=$3
 case $TARGET in ios | macos) ;; *) echo "TARGET e ios ou macos, nao $TARGET"; exit 2 ;; esac

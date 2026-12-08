@@ -5,7 +5,7 @@
 # no JIT, no StikDebug and no LocalDevVPN. main.c already has the weak hook snx_module_static ("a build that links a
 # game's code into the runtime defines it"). The steps:
 #   1. the macOS recompiler of the tree, with probes/_ios-macho.patch (SNX_IOS_TRIPLE: Mach-O objects, not ELF)
-#   2. the game's pack in Mach-O (recompile-ios.sh with PACKS=~/snx-lab/packs-ios-static)
+#   2. the game's pack in Mach-O (recompile-ios.sh with PACKS=~/Documents/ScarletNX/lab/packs-ios-static)
 #   3. the pack's objects in one archive, the runtime helpers (rtlib.c) in Mach-O, and snx_module_static()
 #   4. the iOS app of the tree, in build/ios-static, linked with them, then the IPA (out-static/)
 #   5. the signature and the install on the iPhone (apple-resign.sh)
@@ -18,9 +18,9 @@
 # Never share the IPA: it holds the game's code. Time: 20 to 40 minutes, 10 with --no-recompile.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
 . "$HERE/pesado.sh"
-game="" tree=$HOME/snx-lab/wt-revert recompile=1 install=1 base="" keep=""
+game="" tree=$HOME/Documents/ScarletNX/lab/wt-revert recompile=1 install=1 base="" keep=""
 while [ $# -gt 0 ]; do
     case $1 in
     --tree) tree=$2; shift ;;
@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$game" ] || { echo "ios_sem_jit.sh: diga o jogo (game-A ou um title ID)"; exit 2; }
 id=$(game_id "$game")
-st=$HOME/snx-lab/static/$id
+st=$HOME/Documents/ScarletNX/lab/static/$id
 mkdir -p "$st"
 say() { printf '== %s %s\n' "$(date +%H:%M)" "$*"; }
 die() { printf '== %s PAROU: %s\n' "$(date +%H:%M)" "$*"; exit 1; }
@@ -81,10 +81,10 @@ if [ -n "$recompile" ]; then
     (cd "$tree" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null && nice -n 10 cmake --build --preset macos --parallel "$JOBS") \
         > "$st/build-macos.txt" 2>&1 || die "build de macOS ($st/build-macos.txt)"
     say "2. o pacote do jogo em Mach-O"
-    SRC=$tree PACKS=$HOME/snx-lab/packs-ios-static SNX_IOS_TRIPLE=arm64-apple-ios16.0 nice -n 10 \
-        "$HOME/snx-lab/iphone/recompile-ios.sh" "$id" > "$st/recompile.txt" 2>&1 || die "recompile ($st/recompile.txt)"
+    SRC=$tree PACKS=$HOME/Documents/ScarletNX/lab/packs-ios-static SNX_IOS_TRIPLE=arm64-apple-ios16.0 nice -n 10 \
+        "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$id" > "$st/recompile.txt" 2>&1 || die "recompile ($st/recompile.txt)"
 fi
-pack=$HOME/snx-lab/packs-ios-static/$id/${id}_code.snxobj
+pack=$HOME/Documents/ScarletNX/lab/packs-ios-static/$id/${id}_code.snxobj
 [ -f "$pack" ] || die "sem o pacote Mach-O $pack: rode sem --no-recompile"
 
 say "3. a biblioteca do jogo, os helpers e a entrada"
@@ -132,7 +132,7 @@ say "IPA: $ipa ($(du -h "$ipa" | cut -f1))"
 [ -n "$install" ] || exit 0
 
 say "5. assinar e instalar no iPhone"
-out=$HOME/snx-lab/ios-signed-static/$(date +%Y-%m-%d_%H%M)
+out=$HOME/Documents/ScarletNX/lab/ios-signed-static/$(date +%Y-%m-%d_%H%M)
 mkdir -p "$out"
 sh "$tree/scripts/apple-resign.sh" "$ipa" --team "$TEAM" --bundle "$BUNDLE" --identity "$IDENTITY" --device "$UDID" \
     --out "$out" > "$st/install.txt" 2>&1 || die "assinatura ou instalacao ($st/install.txt: $(tail -2 "$st/install.txt" | tr '\n' ' ' | cut -c1-160))"

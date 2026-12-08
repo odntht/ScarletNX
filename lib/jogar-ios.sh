@@ -54,13 +54,13 @@ ios_fps() {
     # com a resolution do objetivo fps, vsync=0: com ela, a tela de 60 Hz seria o teto, e a meta e 120 (2026-11-13)
     [ -n "$res" ] && sw2kv+=("Graphics.resolution=$res" "Graphics.vsync=0")
     tmp=$(mktemp -d)
-    mkdir -p "$HOME/snx-lab/iphone/ini-backups"
+    mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
     for remoto in "Library/scarletnx/config/settings.ini" "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
         ini_le "$remoto" "$tmp/ini" || continue
         # replace '/' with '_' in the remote path for backup filename
         safe_remoto="${remoto//\//_}"
-        cp "$tmp/ini" "$HOME/snx-lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${safe_remoto}.ini"
+        cp "$tmp/ini" "$HOME/Documents/ScarletNX/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${safe_remoto}.ini"
         if grep -q '^fps_limit=' "$tmp/ini"; then
             sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
         else
@@ -109,7 +109,7 @@ sem_last_run_ios() {
 }
 LDV=com.jkcoxson.LocalDevVPN
 ios_vpn() {
-    local out t="$HOME/snx-lab/lab/ios-ui/device-test.sh" log="$HOME/snx-lab/lab/ios-ui/device/last.log"
+    local out t="$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" log="$HOME/Documents/ScarletNX/lab/lab/ios-ui/device/last.log"
     out=$(UDID=$UDID limite 180 "$t" "has|$LDV|Connected to|5" 2>&1)
     if grep -qiE 'Unable to Install|profile has expired|Missing test product' "$log" 2>/dev/null; then
         if grep -q 'profile has expired' "$log"; then

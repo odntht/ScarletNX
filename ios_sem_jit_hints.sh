@@ -8,14 +8,14 @@
 # Fernando, 2026-11-02: the first no-JIT runs of game-A went 1.6 s, then 47 s at 15 fps, each time to one missed pc.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-. "$HOME/snx-lab/iphone/common.sh" > /dev/null 2>&1
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
 game=${1:?diga o jogo (game-A ou um title ID)} voltas=${2:-10} secs=${3:-180}
 id=$(game_id "$game")
-hints=$HOME/snx-lab/packs-ios-static/$id/$id.hints
+hints=$HOME/Documents/ScarletNX/lab/packs-ios-static/$id/$id.hints
 glog=Library/scarletnx/state/recompiled/$id/$id.log
 say() { printf '== %s %s\n' "$(date +%H:%M)" "$*"; }
 for volta in $(seq 1 "$voltas"); do
-    d=${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
+    d=${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
     mkdir -p "$d"
     pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk '/ScarletNX.app\/scarletnx/ {print $1; exit}')
     [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" > /dev/null 2>&1

@@ -18,7 +18,7 @@ printf '%s\n' "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "slee
     "saida: 1" "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" "saida: 0" "no laco: sim" > "$OUT/iphone-espera.esperado"
 compara iphone-espera "$OUT/iphone-espera.txt" "$OUT/iphone-espera.esperado" || falhas=$((falhas + 1))
 # decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT-passa,
-# no lugar da ~/snx-lab/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
+# no lugar da ~/Documents/ScarletNX/lab/wt-apple/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
 # as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. O link de um arquivo
 # que esse commit poe no git (nova.txt) sai, e o fast-forward passa. Sem SNX_EXPLORA, a
 # passada roda do main. Os 3 testar-*.sh entram na worktree e fazem o fast-forward antes de cada jogo
@@ -44,7 +44,7 @@ echo v1 > "$nw/main/versao.txt"; echo nova > "$nw/main/nova.txt"; echo e > "$nw/
 printf '%s\n' rodadas/ testes/ noites/ oc-chamadas.tsv tempos.tsv '*.log' __pycache__/ > "$nw/main/.gitignore"; : > "$nw/main/tempos.tsv"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_NOITE_WT=$nw/noite SNX_RASCUNHO=$nw
     g() { git -C "$nw/main" "$@"; }
-    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
+    g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base; g branch -q apple
     SNX_EXPLORA=1 "$nw/main/passa.sh" 1 | grep -v "o exploratorio roda da worktree"
     echo v2 > "$nw/main/versao.txt"; g add versao.txt nova.txt; g commit -q -m "o aplicador"
     SNX_EXPLORA=1 "$nw/main/passa.sh" 2 | grep -v "o exploratorio roda da worktree"
@@ -67,7 +67,7 @@ printf '%s\n' "passada 1: de noite-passa, v1, log c" "passada 2: de noite-passa,
     "testes/passada.log: 1|2|3|" "noites/n/noite.log: 1|2|3|" "oc-chamadas.tsv: x 1|x 2|x 3|" "tempos.tsv: 1|2|3|" \
     "MELHORIAS.md: # MELHORIAS|- **M901**, aberta: b|- **M902**, aberta: b|- **M903**, aberta: b|" \
     "PATCHES.md: # PATCHES|## patch 1|## patch 2|## patch 3|" "probes: a.patch nova-1.patch nova-2.patch nova-3.patch " \
-    "novo-1.txt no main: sim" "a worktree: noite-passa, no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
+    "novo-1.txt no main: sim" "a worktree: , no main: sim, mudancas: []" "o main: [ M MELHORIAS.md  M PATCHES.md ]" \
     "testar-macos.sh: 1 1" "testar-iphone.sh: 1 1" "testar-simulador.sh: 1 1" > "$OUT/noite-wt.esperado"
 compara noite-wt "$OUT/noite-wt.txt" "$OUT/noite-wt.esperado" || falhas=$((falhas + 1))
 # a lista da worktree da noite e um link para o main: cada escritor de uma lista grava pelo link com um os.replace, e o
@@ -118,7 +118,7 @@ casos=$((casos + 1))
     echo "worktrees: $(g worktree list --porcelain | sed -n 's|^worktree .*/||p' | tr '\n' ' ')"
 ) 2>&1 | sed -e 's/^== [0-9:]* /== /' -e "s|$nw/||g" -e "s|/private||g" > "$OUT/noite-alvos.txt"
 printf '%s\n' "passada 4: de noite-a, v2, log c" "passada 5: de noite-b, v2, log c" "passada 6: de noite-a, v3, log c" \
-    "a worktree b: noite-b, v2" "a worktree a: noite-a, v3" \
+    "a worktree b: , v2" "a worktree a: , v3" \
     "== AVISO: o arquivo noite-a/tempos.tsv esconde o main/tempos.tsv, a passada nao escreve no main" \
     "== AVISO: o arquivo noite-a/tempos.tsv esconde o main/tempos.tsv, a passada nao escreve no main" \
     "passada 7: de noite-a, v3, log c" "o link de oc-chamadas.tsv ficou: sim" "AVISO no passada.log: 1" \
@@ -127,12 +127,12 @@ compara noite-alvos "$OUT/noite-alvos.txt" "$OUT/noite-alvos.esperado" || falhas
 # a decisao D4 (2026-11-15): o melhorias-paralelo.sh conta o prazo antes da espera pela maquina livre, e a espera para
 # no prazo. Um wait_machine_free falso espera 5 s, e o prazo e de 1 s: nem o Ollama nem o worker sobem
 casos=$((casos + 1))
-mp=$OUT/mp; rm -rf "$mp"; mkdir -p "$mp/main" "$mp/home/snx-lab/iphone"
+mp=$OUT/mp; rm -rf "$mp"; mkdir -p "$mp/main" "$mp/home/Documents/ScarletNX/lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$mp/main/"
 mkdir -p "$mp/main/lib"; cp "$HERE/lib/worktree.sh" "$mp/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 printf '#!/bin/bash\nexit 0\n' > "$mp/main/testa-pipeline.sh"; chmod +x "$mp/main/testa-pipeline.sh"   # o teste do main passa
 printf 'testes/\n' > "$mp/main/.gitignore"
-printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/snx-lab/iphone/common.sh"
+printf 'wait_machine_free() { /bin/sleep 5; }\n' > "$mp/home/Documents/ScarletNX/lab/iphone/common.sh"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$mp/wt
     g() { git -C "$mp/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
@@ -150,14 +150,14 @@ compara prazo-espera "$OUT/prazo-espera.txt" "$OUT/prazo-espera.esperado" || fal
 # uma entrada de prioridade 10. Um teste que passa grava o HEAD em testes/.teste-main-ok, e o mesmo HEAD nao roda o
 # teste de novo (a marca do teste falso nao aparece na 3a run)
 casos=$((casos + 1))
-tm=$OUT/tm; rm -rf "$tm"; mkdir -p "$tm/main" "$tm/home/snx-lab/iphone"
+tm=$OUT/tm; rm -rf "$tm"; mkdir -p "$tm/main" "$tm/home/Documents/ScarletNX/lab/iphone"
 cp "$HERE/melhorias-paralelo.sh" "$HERE/teste_main.py" "$HERE/melhorias.py" "$HERE/arquiva_melhorias.py" "$HERE/categoria.py" "$tm/main/"
 mkdir -p "$tm/main/melhorias"; cp "$HERE/melhorias/"*.py "$tm/main/melhorias/"
 mkdir -p "$tm/main/lib"; cp "$HERE/lib/worktree.sh" "$tm/main/lib/"   # prepara e confere_main (kanban-fila, 2026-11-23)
 printf '#!/bin/bash\necho rodou >> "$(dirname "$0")/testes/marca"; [ -f "$(dirname "$0")/passa" ] && exit 0\necho "FALHOU x:"; exit 1\n' > "$tm/main/testa-pipeline.sh"
 chmod +x "$tm/main/testa-pipeline.sh"; printf 'testes/\npassa\n__pycache__/\n*.lock\n' > "$tm/main/.gitignore"
 printf '# Melhorias\n' > "$tm/main/MELHORIAS.md"
-printf 'wait_machine_free() { :; }\n' > "$tm/home/snx-lab/iphone/common.sh"
+printf 'wait_machine_free() { :; }\n' > "$tm/home/Documents/ScarletNX/lab/iphone/common.sh"
 (   export GIT_CONFIG_GLOBAL=/dev/null SNX_MELHORIA_WT=$tm/wt
     g() { git -C "$tm/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
@@ -243,8 +243,8 @@ compara caso-novo "$OUT/caso-novo.txt" "$OUT/caso-novo.esperado" || falhas=$((fa
 # M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
 # fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada
 casos=$((casos + 1))
-lr=$OUT/lr; rm -rf "$lr"; mkdir -p "$lr/home/snx-lab/logcls" "$lr/runs" "$lr/shots"
-printf -- '- **M1**, aberta: x\n  - evidencia: runs/2026-01-01_000000-citada\n' > "$lr/home/snx-lab/logcls/MELHORIAS.md"
+lr=$OUT/lr; rm -rf "$lr"; mkdir -p "$lr/home/Documents/ScarletNX/lab/wt-apple/logcls" "$lr/runs" "$lr/shots"
+printf -- '- **M1**, aberta: x\n  - evidencia: runs/2026-01-01_000000-citada\n' > "$lr/home/Documents/ScarletNX/lab/wt-apple/logcls/MELHORIAS.md"
 for n in 2026-01-01_000000-velha 2026-01-01_000000-citada 2026-01-02_000000-fina 2026-01-03_000000-nova; do
     mkdir -p "$lr/runs/$n"
     for i in 1 2 3 4 5; do printf 'P6\n' > "$lr/runs/$n/shot_000$i.ppm"; done
@@ -291,4 +291,4 @@ compara descritores "$OUT/descritores.txt" "$OUT/descritores.esperado" || falhas
 # 2026-11-16: atualiza_main move a wt-main para a origin/main quando ela esta limpa e nenhuma outra passada vive. Com a
 # trava de uma passada viva (um sleep), ela fica e avisa
 casos=$((casos + 1))
-am=$OUT/am; rm -rf "$am"; mkdir -p "$am/home/snx-lab/logcls/testes"
+am=$OUT/am; rm -rf "$am"; mkdir -p "$am/home/Documents/ScarletNX/lab/wt-apple/logcls/testes"

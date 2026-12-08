@@ -4,18 +4,18 @@
 (   export GIT_CONFIG_GLOBAL=/dev/null HOME=$am/home
     git init -q -b main "$am/origem"; git -C "$am/origem" config user.name t; git -C "$am/origem" config user.email t@t
     echo a > "$am/origem/f"; git -C "$am/origem" add f; git -C "$am/origem" commit -q -m um
-    git clone -q "$am/origem" "$am/home/snx-lab/wt-main"; git -C "$am/home/snx-lab/wt-main" checkout -q --detach
+    git clone -q "$am/origem" "$am/home/Documents/ScarletNX/lab/wt-main"; git -C "$am/home/Documents/ScarletNX/lab/wt-main" checkout -q --detach
     echo b > "$am/origem/f"; git -C "$am/origem" commit -q -am dois; novo=$(git -C "$am/origem" rev-parse --short=8 HEAD)
-    mkdir -p "$am/home/snx-lab/wt-main/build/macos"; : > "$am/home/snx-lab/wt-main/build/macos/scarletnx"
-    chmod +x "$am/home/snx-lab/wt-main/build/macos/scarletnx"; printf '%s\n' "$novo" > "$am/home/snx-lab/wt-main/build/macos/.base-main"
+    mkdir -p "$am/home/Documents/ScarletNX/lab/wt-main/build/macos"; : > "$am/home/Documents/ScarletNX/lab/wt-main/build/macos/scarletnx"
+    chmod +x "$am/home/Documents/ScarletNX/lab/wt-main/build/macos/scarletnx"; printf '%s\n' "$novo" > "$am/home/Documents/ScarletNX/lab/wt-main/build/macos/.base-main"
     mkdir -p "$am/bin"; printf '#!/bin/sh\nexit 0\n' > "$am/bin/cmake"; chmod +x "$am/bin/cmake"; export PATH=$am/bin:$PATH
-    mkdir -p "$am/home/snx-lab/iphone"; echo LLVM_MACOS=x > "$am/home/snx-lab/iphone/common.sh"
+    mkdir -p "$am/home/Documents/ScarletNX/lab/iphone"; echo LLVM_MACOS=x > "$am/home/Documents/ScarletNX/lab/iphone/common.sh"
     . "$HERE/base_main.sh"
-    sleep 30 & vivo=$!; mkdir "$am/home/snx-lab/logcls/testes/.lock-ios"; printf 'x, PID %s, desde 00:00\n' "$vivo" > "$am/home/snx-lab/logcls/testes/.lock-ios/dono"
+    sleep 30 & vivo=$!; mkdir "$am/home/Documents/ScarletNX/lab/wt-apple/logcls/testes/.lock-ios"; printf 'x, PID %s, desde 00:00\n' "$vivo" > "$am/home/Documents/ScarletNX/lab/wt-apple/logcls/testes/.lock-ios/dono"
     atualiza_main "$am/log" > /dev/null; LIMPA_FEITO=1
     kill "$vivo"; wait "$vivo" 2>/dev/null
     atualiza_main "$am/log" > /dev/null
-    [ "$(git -C "$am/home/snx-lab/wt-main" rev-parse --short=8 HEAD)" = "$novo" ] && echo "a wt-main esta na origin/main"
+    [ "$(git -C "$am/home/Documents/ScarletNX/lab/wt-main" rev-parse --short=8 HEAD)" = "$novo" ] && echo "a wt-main esta na origin/main"
     sed -E 's/^== [0-9:]+ /== HH:MM /; s/\([0-9a-f]{8}\)/(H)/g; s/de [0-9a-f]{8} para/de H para/; s/origin\/main \([0-9a-f]{8},/origin\/main (H,/' "$am/log"
 ) > "$OUT/atualiza-main.txt" 2>&1
 printf '%s\n' "a wt-main esta na origin/main" \

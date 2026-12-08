@@ -12,7 +12,7 @@ _INTEGRA = []   # worker mode: the open integration lock while this process hold
 MAX_LINES = 4000   # of each file that goes to the model
 # the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
 # a port of probes, was discarded because the model saw only this folder)
-TREES = [d for d in (os.path.expanduser("~/snx-lab/" + n) for n in ("wt-switch2", "wt-switch2-ios", "wt-main",
+TREES = [d for d in (os.path.expanduser("~/Documents/ScarletNX/lab/" + n) for n in ("wt-switch2", "wt-switch2-ios", "wt-main",
          "wt-apple", "wt-macos", "wt-simulador", "wt-caminhos", "iphone")) if os.path.isdir(d)]
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
 ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(.*?): (.*)$")
@@ -53,7 +53,7 @@ GATE = ("commit_patch.py", "regras.py", "review_patch.py", "veredito.py", "etapa
 JUIZ = GATE + ("aplica_melhoria.py", "oc.py", "repair_diff.py", "arquiva_melhorias.py", "seguro.py")
 # the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
 # applier keeps a copy <file>.antes-MNNN, and git does not see these files
-FORA_OK = [os.path.expanduser("~/snx-lab/iphone") + os.sep]
+FORA_OK = [os.path.expanduser("~/Documents/ScarletNX/lab/iphone") + os.sep]
 
 
 def fora(p):
@@ -105,7 +105,7 @@ def arvore_da_probe(e, files):
         p = os.path.join(HERE, f)
         texto = open(p, encoding="utf-8").read() if os.path.isfile(p) else " ".join(str(v) for v in e.values())
         for n in set(re.findall(r"^\+\+\+ b/(\S+)", texto, re.M) or re.findall(r"\bsrc/[\w/.-]+\.[ch]\b", texto)):
-            oc.LEITURA_EXTRA["%s/%s" % (arv, n)] = os.path.expanduser("~/snx-lab/%s/%s" % (arv, n))
+            oc.LEITURA_EXTRA["%s/%s" % (arv, n)] = os.path.expanduser("~/Documents/ScarletNX/lab/%s/%s" % (arv, n))
     if not oc.LEITURA_EXTRA:
         return ""
     return ("\n\nA copy of the files of the ScarletNX tree that the probe changes is in the working folder, under "

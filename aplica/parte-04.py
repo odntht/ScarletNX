@@ -254,7 +254,7 @@ def checks(files):
         p = os.path.join(HERE, f)
         m = NEW_PROBE.fullmatch(f)
         if m and m.group(1) in PROBE_TREES:   # M837: a probe applies in the tree of its platform, or it is no probe
-            t = os.path.expanduser("~/snx-lab/" + PROBE_TREES[m.group(1)])
+            t = os.path.expanduser("~/Documents/ScarletNX/lab/" + PROBE_TREES[m.group(1)])
             r = subprocess.run(["git", "-C", t, "apply", "--check", p], capture_output=True, text=True)
             if r.returncode:
                 return "%s: nao aplica na %s: %s" % (f, t, (r.stderr.strip().split("\n") or ["?"])[0][:140])
@@ -286,7 +286,7 @@ def checks(files):
     # 2026-11-10: a base that moved broke the probes of probes/switch2, and that case undid M423 and M426, which do not
     # touch probes. Such a failure is not the entry's: the probes get their port (porta_probes.py), and the test runs again
     if casos and set(casos) <= {"probes-switch2"} and not any(f.startswith("probes/") for f in files):
-        w = os.path.expanduser("~/snx-lab/wt-switch2")
+        w = os.path.expanduser("~/Documents/ScarletNX/lab/wt-switch2")
         with integra():   # wt-switch2 is shared by the workers
             subprocess.run([sys.executable, "-I", os.path.join(HERE, "porta_probes.py"), w,
                             os.path.join(HERE, "probes", "switch2"), "--categoria", "SW2"], timeout=900)

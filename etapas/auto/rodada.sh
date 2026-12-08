@@ -105,14 +105,14 @@
             trun=$(date +%s)
             SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
-            primeiro=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ | head -1)
+            primeiro=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             # o modo "Eu jogo": a pessoa joga uma vez so, e a 2a execucao seria outra partida
             [ "$(base_modo "$volta")" = manual ] ||
             SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
-            segundo=$(ls -1dt "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}"/*-$RUNSUF/ | head -1)
+            segundo=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             if [ "$segundo" != "$primeiro" ] && [ ! -s "${segundo}game.log" ] && [ -s "${primeiro}game.log" ]; then
                 aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
                 rm -rf "$segundo"; unico=1
@@ -133,11 +133,11 @@
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             trun=$(date +%s)
             SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
-                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
         fi
-        novo jogo.log || { lnd=$(log_novo_diz jogo.log); rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $lnd $(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+        novo jogo.log || { lnd=$(log_novo_diz jogo.log); rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $lnd $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         # o nome do jogo ao lado do id, como nos menus: o Switch 2 por sw2_nome, o resto pelo nome do NSP em $GAMES
         local gnome=""
         if is_sw2 "$gid" 2>/dev/null; then gnome=$(sw2_nome "$gid" 2>/dev/null)
@@ -171,7 +171,7 @@
             if [ "${_fonte##*/}" = jogo-com-patch.log ] || { [ -n "$_fonte" ] && case $_fonte in "$RODADAS"/*) [ "$(printf '%s' "$_fonte" | sed "s|$RODADAS/||; s|/.*||")" != "$(basename "$RUN")" ] ;; *) false ;; esac; }; then
                 rel "1b. o log da etapa 1 ($_fonte) nao e de uma run do app da base desta rodada: o jogo roda com a base e o resumo e refeita"
                 if [ "$TARGET" = ios ]; then
-                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/snx-lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
+                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
                 else
                     { base_rt && SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
                     [ "$BASE_RT" = "$TESTE" ] && limpa_teste
@@ -1249,7 +1249,7 @@ PY
         printf '%s\n' "$RUN" > "$RODADAS/.ultima-aceita"
         registra_patch "$modelo" "$resultado"
         # Fernando, 2026-10-30: a patch that the judge and the opencode reviewer accept becomes a commit on the local
-        # branch logcls/aceitos (~/snx-lab/wt-commits), for a PR that he opens with a person. Never a push
+        # branch logcls/aceitos (~/Documents/ScarletNX/lab/wt-commits), for a PR that he opens with a person. Never a push
         # um candidato da fila (Fernando, 2026-11-07): so MELHOROU vira commit, nunca MUDOU, e a mensagem leva a
         # assinatura do .assin dele (SNX_COMMIT_ASSINATURA). Com MUDOU, o patch vai para $PENDENTES sem o .cmd
         local commit sem_cmd=""

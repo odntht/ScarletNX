@@ -83,8 +83,8 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
   info() { :; }; aviso() { echo "aviso: $*"; }; limite() { shift; "$@"; }
   antes_de_pesar() { :; }; wait_machine_free() { :; }; sem_save() { :; }; is_sw2() { return 1; }
   codigo_velho() { return 1; }   # M1305: o jogo de mentira e do codigo de agora; o caso M1305 testa o carimbo
-  HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum RUNS_DIR=$OUT/md/home/snx-lab/iphone/runs
-  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/snx-lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
+  HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum RUNS_DIR=$OUT/md/home/Documents/ScarletNX/lab/iphone/runs
+  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/Documents/ScarletNX/lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
   joga() {   # joga MODO_DA_BASE: os argumentos que o runtime recebeu, sem --shot
       local id=title-id-B
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/md/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
@@ -139,7 +139,7 @@ compara modos "$OUT/modos.txt" "$OUT/modos.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 2 (2026-11-13): os argumentos do jogo no Mac (um runtime falso que escreve os seus), os inis
 # que o ios_fps escreve num iPhone falso, e a INVALIDA de uma run com outra resolution
 casos=$((casos + 1))
-rm -rf "$OUT/fa"; mkdir -p "$OUT/fa/tools/src/common/cpu/aarch64" "$OUT/fa/home/snx-lab/iphone" "$OUT/fa/rod"
+rm -rf "$OUT/fa"; mkdir -p "$OUT/fa/tools/src/common/cpu/aarch64" "$OUT/fa/home/Documents/ScarletNX/lab/iphone" "$OUT/fa/rod"
 printf '#define SNX_ABI 7\n' > "$OUT/fa/tools/src/common/cpu/aarch64/cpu.h"
 printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
 ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
@@ -148,7 +148,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
   codigo_velho() { return 1; }   # M1305, como no caso modos
   is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
   SW2_ARGS="--resolution=0.25 --docked=0 --shadows=0 --anisotropy=0 --log=2"
-  HOME=$OUT/fa/home DATA=$OUT/fa/data TOOLS=$OUT/fa/tools RODADAS=$OUT/fa/rod L=/nenhum LAB_HOME=/nenhum SNX_JOGA="" RUNS_DIR=$OUT/fa/home/snx-lab/iphone/runs
+  HOME=$OUT/fa/home DATA=$OUT/fa/data TOOLS=$OUT/fa/tools RODADAS=$OUT/fa/rod L=/nenhum LAB_HOME=/nenhum SNX_JOGA="" RUNS_DIR=$OUT/fa/home/Documents/ScarletNX/lab/iphone/runs
   joga() {   # joga ID ARGS...: os argumentos que o runtime recebeu, sem --seconds e --shot
       local id=$1; shift
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/fa/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
@@ -173,7 +173,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
           echo "-- ${f%%/*}/.../${f##*/}"; grep . "$PH/$f"
       done
   done
-  echo "copias de antes: $([ -n "$(ls "$HOME/snx-lab/iphone/ini-backups")" ] && echo sim || echo nao)"
+  echo "copias de antes: $([ -n "$(ls "$HOME/Documents/ScarletNX/lab/iphone/ini-backups")" ] && echo sim || echo nao)"
 ) > "$OUT/fps-args.txt" 2>&1
 mkdir -p "$OUT/fa/v"
 printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.json"; cp "$OUT/fa/v/scan.json" "$OUT/fa/v/jogo-com-patch.scan.json"

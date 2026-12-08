@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # veredito.py RUN OBJ ALVO FPS_BEFORE FPS_AFTER [GAME_RUN_DIR [DROPS_BEFORE DROPS_AFTER]]: the verdict of step 10 (MELHOROU, MUDOU, PIOROU, IGUAL),
 # from RUN/scan.json (the run without the patch) and RUN/jogo-com-patch.scan.json and .log (the run with it).
-# GAME_RUN_DIR is the folder of the run with the patch (~/snx-lab/iphone/runs/<data>-<id>), for its screenshots.
+# GAME_RUN_DIR is the folder of the run with the patch (~/Documents/ScarletNX/lab/iphone/runs/<data>-<id>), for its screenshots.
 # Prints the verdict on one line. Writes the shader counts and the brightness to RUN/tela.txt.
 # Env: HERE (the logcls folder, for silences.py), TARGET (ios, macos, sim).
 # A run can pass the old failure because the game draws nothing: shaders that MoltenVK does not compile ("Shader

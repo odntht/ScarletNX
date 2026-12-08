@@ -229,6 +229,7 @@
   },
   "commit_patch.py": {
     "funcoes": {
+      "checked_out_in": 10,
       "clean": 2,
       "done": 3,
       "git": 2,
@@ -1057,15 +1058,8 @@
     "linhas": 6
   },
   "oc/parte-01.py": {
-    "funcoes": {
-      "_esgotados": 22,
-      "cota_do_dia": 2,
-      "cota_na_resposta": 2,
-      "orcamento_gerador": 8,
-      "orcamento_opus": 2,
-      "remoto": 3
-    },
-    "linhas": 296
+    "funcoes": {},
+    "linhas": 176
   },
   "oc/parte-02.py": {
     "funcoes": {
