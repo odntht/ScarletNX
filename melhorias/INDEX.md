@@ -11,7 +11,6 @@
 - M415 | aberta | p1 | SW2 | src/nx/runtime/driver/extract.c (--update) | Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao ( | <lab>
 - M418 | aberta | p1 | SW2 | src/nx/hle/services/native_video.c:526, :300-306 (antes: native_video.c:522, :300-306) | Switch 2, video nativo: guardar todos os pacotes no lugar de NVIDEO_INPUT_FULL e | <lab>
 - M420 | aberta | p1 | SW2 | src/nx/gpu/video/, src/nx/hle/services/nvdrv.c | Switch 2, decoder de video do nn::codec e eventos de syncpoint do nxnative | <lab>
-- M426 | aberta | p1 | SW2 | etapas/teoria.sh, testar-teorias.sh, snx-etapas.sh (antes: etapas/teoria.sh) | Uma teoria de Switch 2 so roda no Mac, e a memoria do iPhone nao tem como ser te | <lab>
 - M545 | aberta | p7 | Script | ~/.config/opencode/opencode.json | instalar o plugin opencode-dynamic-context-pruning no opencode | <lab>
 - M549 | aberta | p7 | Script | ~/.config/opencode/opencode.json | instalar o plugin opencode-lmstudio no opencode | <lab>
 - M550 | aberta | p7 | Script | ~/.config/opencode/opencode.json | usar o benchmark evanwtf/local-llm para escolher o modelo local do Mac de 36 GB | <lab>
@@ -23,10 +22,6 @@
 - M629 | aberta | p4 | Script | README.md | a documentacao ficou desatualizada: line 27 says that the two critics read the p | <lab>
 - M649 | aberta | p3 | iOS | dist/apple/Frontend.swift (snx_apple_pick, o delegate Picker) | testar o picker de arquivo e de pasta do iOS em cada forma de instalar (TrollSto | <lab>
 - M650 | aberta | p4 | Script | README.md | a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps g | <lab>
-- M663 | aberta | p4 | Script | plan.py, investigate.py | plan.py e investigate.py tem um limite de etapa (SIGALRM) com as constantes de o | <lab>
-- M664 | aberta | p4 | Script | critic.py, memoria_mac.py, etapas/analista-plano.sh | critic.py, memoria_mac.py e analista-plano.sh usam as constantes de tempo de oc. | <lab>
-- M674 | aberta | p4 | Script | investigate.py, critic.py, testa-pipeline.sh (antes: investigate.py, critic.py) | investigate.py e critic.py usam oc.em_cascata | <lab>
-- M675 | aberta | p4 | Script | oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py) | write_test.py e gen_patch.py usam oc.em_cascata | <lab>
 - M873 | aberta | p6 | Script | validate_step.py | O revisor 4v deve receber a classe e o resumo da falha e recusar um plano cujos  | <lab>
 - M874 | aberta | p6 | Script | gen_patch.py | O gerador deve receber a definição das funções que os lugares do plano chamam, p | <lab>
 - M875 | aberta | p6 | Script | review_patch.py | O revisor 7v e a reescrita 7c devem receber o código das funções que o revisor d | <lab>
