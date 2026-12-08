@@ -176,8 +176,16 @@ _toques_abre_normal() {
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
     # levou 4 s numa vez e quase 60 s em outra, e os toques de 10 s depois cairam no StikDebug
-    UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX" \
+    # 2026-12-07: o toque no botao "Enable JIT" abria o ScarletNX sem o JIT (o jogo nao gravava log). O que deu o JIT foi o
+    # o universal.js precisa estar atribuido ao ScarletNX no StikDebug (menu do toque longo > Assign Script). Com ele,
+    # o toque em "Enable JIT for ScarletNX" mostra "Running universal.js". Sem essa tela, o passo para antes do jogo
+    UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX;wait|3;has|$STIK|Running universal.js|10;at|$BUNDLE|0.5|0.5;wait|4" \
         > "$dir/ui.log" 2>&1
+    if ! grep -q 'SESSION has Running universal.js yes' "$dir/ui.log"; then
+        erro "O JIT nao ficou ativo: a tela 'Running universal.js' do StikDebug nao apareceu (capturas em $dir/shots)."
+        printf '%s\n' "o JIT nao ficou ativo (sem a tela Running universal.js)" > "$RUNS_DIR/.parou"
+        return 1
+    fi
     # Fernando, 2026-10-30: os piores tempos das 5 medicoes como piso. O menu levou de 4 a 6 s depois do toque no JIT:
     # o script espera 6 s antes da primeira captura, e depois o menu (2 capturas seguidas), por ate 120 s
     sleep 6
@@ -190,7 +198,7 @@ _toques_abre_normal() {
         "at|$BUNDLE|$TOQUE_OK_LAST_RUN;wait|2;at|$BUNDLE|$TOQUE_GAMES;wait|3" >> "$dir/ui.log" 2>&1
     _toques_localiza_nsp "$dir"
     UDID=$UDID limite 180 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
-        "at|$BUNDLE|0.25|0.197;wait|2;at|$BUNDLE|0.25|0.197" >> "$dir/ui.log" 2>&1
+        "at|$BUNDLE|0.25|${ZA_LINHA:-0.197};wait|2;at|$BUNDLE|0.25|${ZA_LINHA:-0.197}" >> "$dir/ui.log" 2>&1
     return 0
 }
 
@@ -199,9 +207,19 @@ _toques_abre_normal() {
 # nessa pasta). Coordenadas medidas numa captura de 2556x1179: a linha do game-A, o Locate... do menu e o 20__game-A
 # (5o item da lista). Depois, a captura fica em DIR/shots/localiza-nsp.png para conferir.
 _toques_localiza_nsp() {
-    local dir="$1"
+    local dir="$1" linha="0.197" lay
     info "Localizando o NSP do game-A no ScarletNX (Locate... e o arquivo 20__game-A)..."
+    # a lista muda: com a secao "Recent Games" em cima, a linha do game-A desce de 0,197 para 0,282 (2026-12-07). Uma captura
+    # do ponto (0,30 0,197) diz qual e: fundo bege = secao Recent; faixa escura = a linha do game-A na lista principal
+    UDID=$UDID limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$dir/shots/antes-localiza.png" >/dev/null 2>&1 || :
+    lay=$(python3 -I -c 'import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB"); w, h = im.size
+print("recent" if im.getpixel((int(0.30 * w), int(0.197 * h))) == (218, 214, 190) else "principal")' "$dir/shots/antes-localiza.png" 2>/dev/null) || lay=principal
+    [ "$lay" = recent ] && linha="0.282"
+    ZA_LINHA="$linha"
+    info "Lista: $lay (linha do game-A em $linha)"
     UDID=$UDID limite 120 "$HOME/snx-lab/lab/ios-ui/device-test.sh" \
-        "at|$BUNDLE|0.258|0.197;wait|2;at|$BUNDLE|0.806|0.662;wait|3;at|$BUNDLE|0.821|0.521;wait|3" >> "$dir/ui.log" 2>&1
+        "at|$BUNDLE|0.258|$linha;wait|2;at|$BUNDLE|0.806|0.662;wait|3;at|$BUNDLE|0.821|0.521;wait|3" >> "$dir/ui.log" 2>&1
     UDID=$UDID limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$dir/shots/localiza-nsp.png" >/dev/null 2>&1 || :
 }
