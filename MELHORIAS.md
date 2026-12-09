@@ -1291,7 +1291,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar uma tentativa de re‑execução do investigador após timeout 
   - categoria: Script
-- **M1201**, aberta: Se o investigador não responder, reutilizar os fatos medidos anteriormente (fatos.txt) para continuar a rodada ao invés de abortar imediatamente.
+- **M1201**, descartada (fatos.txt ja e reutilizado na etapa 2 pelo historico antes do investigador, e sem investigacao.json nao ha condicoes para medir): Se o investigador não responder, reutilizar os fatos medidos anteriormente (fatos.txt) para continuar a rodada ao invés de abortar imediatamente.
   - data: 2026-11-19
   - rodada: 2026-11-19_022759 (macos)
   - arquivo: investigate.py
