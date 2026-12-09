@@ -72,8 +72,10 @@ PY
             # a base com a probe _frame-time, que conta as quedas (plano explora-60fps 1.3): sem ela, a medida nao vale. No
             # iPhone, o app da base ja tem os patches de lab (instala_base_ios), e uma base sem a probe da PAROU abaixo
             if [ "$TARGET" != ios ] && ! fps_base_build; then
+                local falhou_fps
+                falhou_fps=$(sed -n 's/^FALHOU: //p' "$RUN/build-fps.txt" 2>/dev/null | tail -1)
                 limpa_teste
-                rel "PAROU: a base com a probe _frame-time nao montou ou nao compilou ($RUN/build-fps.txt): as runs do fps nao contam as quedas"; exit 1
+                rel "PAROU: a base com a probe _frame-time nao montou ou nao compilou${falhou_fps:+ ($falhou_fps)} ($RUN/build-fps.txt): as runs do fps nao contam as quedas"; exit 1
             fi
             piso=$(fps_piso "$gid")
             # 3 runs de 600 s com o roteiro do jogo, a resolution 1 e o teto do alvo (jogar_mac troca o --fps_limit=0),

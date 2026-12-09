@@ -2443,7 +2443,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:swapchain:e116fab28
   - prioridade: 5
   - categoria: SW2
-- **M1237**, aberta: PROBLEM: falha no build não é identificada como etapa — `lib/jogar-fps.sh:83-84`. Se `antes_de_pesar` ou o CMake falhar, a função retorna erro, mas não grava `FALHOU: build` em `build-fps.txt`. Assim, `rodada-04.sh:77-78` não encontra uma linha `FALHOU:` e o relatório continua sem dizer qual passo f, antes: o patch muda arquivos fora da entrada (lib/jogar-fps.sh etapas/auto/rodada-04.sh testes-pipeline/casos/M1237.sh): a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+- **M1237**, feita (fps_base_build grava FALHOU em build-fps.txt, rodada-04.sh reporta a etapa que falhou, _frame-time.patch atualizado para wt-main, caso M1237.sh): a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
   - data: 2026-11-19
   - rodada: 2026-11-19_194622 (macos)
   - arquivo: lib/jogar-fps.sh, etapas/auto/rodada-04.sh (antes: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489))

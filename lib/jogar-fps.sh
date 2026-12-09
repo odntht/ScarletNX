@@ -75,13 +75,16 @@ fps_jogo() {
 fps_base_build() {
     local p f="$RUN/build-fps.txt"
     mkdir -p "$RUN"; : > "$f"
-    limpa_teste >> "$f" 2>&1 || return 1
-    git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" >> "$f" 2>&1 || return 1
-    apply_base >> "$f" 2>&1 || return 1
-    for p in _probe-ns _frame-time; do aplica_lab "$TESTE" "$(probe_patch "$p")" >> "$f" 2>&1 || return 1; done
+    limpa_teste >> "$f" 2>&1 || { printf 'FALHOU: limpa_teste\n' >> "$f"; return 1; }
+    git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" >> "$f" 2>&1 || { printf 'FALHOU: checkout\n' >> "$f"; return 1; }
+    apply_base >> "$f" 2>&1 || { printf 'FALHOU: apply_base\n' >> "$f"; return 1; }
+    for p in _probe-ns _frame-time; do
+        aplica_lab "$TESTE" "$(probe_patch "$p")" >> "$f" 2>&1 || { printf 'FALHOU: aplica_lab %s\n' "$p" >> "$f"; return 1; }
+    done
     wait_machine_free
-    antes_de_pesar "o build" && (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
-        nice -n 10 cmake --build --preset macos --parallel "$JOBS") >> "$f" 2>&1 < /dev/null
+    antes_de_pesar "o build" || return 1
+    (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        nice -n 10 cmake --build --preset macos --parallel "$JOBS") >> "$f" 2>&1 < /dev/null || { printf 'FALHOU: build\n' >> "$f"; return 1; }
 }
 
 # jogar_com_toques TITLE_ID SEGUNDOS: abre o ScarletNX com JIT e o jogo, sem um toque da pessoa. Numa sessao de UI

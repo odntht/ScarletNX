@@ -1721,6 +1721,10 @@
     "funcoes": {},
     "linhas": 13
   },
+  "testes-pipeline/casos/M1235.sh": {
+    "funcoes": {},
+    "linhas": 26
+  },
   "testes-pipeline/casos/M1244.sh": {
     "funcoes": {},
     "linhas": 126

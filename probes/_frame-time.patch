@@ -1,24 +1,33 @@
 diff --git a/src/nx/gpu/gpu.c b/src/nx/gpu/gpu.c
-index 27ad3d965..396c2d97c 100644
 --- a/src/nx/gpu/gpu.c
 +++ b/src/nx/gpu/gpu.c
-@@ -1075,2 +1075,5 @@ void gpu_report_stall(void) {
- }
+@@ -1502,6 +1502,9 @@
+ /* the GPU thread's time outside its wait for work (gpu_thread_busy_ns), atomic */
+ static _Atomic u64 g_busy_ns;
+ u64 gpu_thread_busy_ns(void) { return atomic_load_explicit(&g_busy_ns, memory_order_relaxed); }
 +/* LAB PROBE (not a fix, never commit): frame-time, the time that the GPU thread waits for work (renderer.c reads it) */
 +extern u64 g_probe_gpu_idle_ns;
 +u64 g_probe_gpu_idle_ns;
  static void gpu_thread(void* arg) {
-@@ -1080,3 +1083,6 @@ static void gpu_thread(void* arg) {
+     (void)arg;
+     t_gpu = 1;
+@@ -1509,7 +1512,10 @@
      pm_lock(&g_qlk);
+     SNX_LOCK_MARK(gpu_queue_context()); /* held here, the game threads' submissions wait */
 +    u64 probe_t0 = 0; /* LAB PROBE (not a fix, never commit): frame-time, the start of the idle wait */
      for (;;) {
 +        if (probe_t0) __atomic_add_fetch(&g_probe_gpu_idle_ns, probe_ns() - probe_t0, __ATOMIC_RELAXED); /* LAB PROBE */
 +        probe_t0 = 0;
          u64 gen = g_qgen;
-@@ -1084,2 +1090,3 @@ static void gpu_thread(void* arg) {
-         if (run_pass(&wake)) continue;
+         i64 wake = -1;
+         const u64 t0 = plat_ns();
+@@ -1522,6 +1528,7 @@
+             atomic_store_explicit(&g_qpolls, polls, memory_order_seq_cst);
+             if (polls) continue;
+         }
 +        probe_t0 = probe_ns(); /* LAB PROBE: the pass ran nothing, and the GPU thread waits for work */
          /* A whole pass ran nothing: sleep until a new item, a kick, or the next look at a wait. A plot, not a zone:
+            this wait can last the rest of the run. */
 diff --git a/src/nx/gpu/vk/renderer.c b/src/nx/gpu/vk/renderer.c
 index b116a7d9c..b6790b1f5 100644
 --- a/src/nx/gpu/vk/renderer.c
@@ -114,21 +123,32 @@ index b116a7d9c..b6790b1f5 100644
 +        probe_ft_present(released_ns); /* LAB PROBE (not a fix, never commit): frame-time */
          g_vk_present++;
 diff --git a/src/nx/runtime/present.c b/src/nx/runtime/present.c
-index 063e80e62..9826a281a 100644
 --- a/src/nx/runtime/present.c
 +++ b/src/nx/runtime/present.c
-@@ -65,2 +65,6 @@ u64 present_display_period(u64 period, u64 refresh) {
+@@ -78,6 +78,10 @@
+     return n && (d > period ? d - period : period - d) <= period / 512 ? d : period;
+ }
  
 +/* LAB PROBE (not a fix, never commit): frame-time, the time that the game's threads wait in present_pace (renderer.c
 +   reads it) */
 +extern u64 g_probe_pace_ns;
 +u64 g_probe_pace_ns;
  static void released(int slot, u64 period) {
-@@ -86,2 +90,3 @@ void present_pace(u32 interval, int slot) {
-         int r = g_renderer->display_wait(stuck ? start : start + 2 * period, &shown);
+     if (slot < 0 || slot >= VI_SLOTS) return;
+     atomic_store_explicit(&g_pace.released_ns[slot], plat_ns(), memory_order_relaxed);
+@@ -102,6 +106,7 @@
+         /* two periods at most, or none while the display is stuck: only whether it took the frames since */
+         u64 cap = stuck ? start : start + 2 * period;
+         int r = g_renderer->display_wait(cap < deadline_ns ? cap : deadline_ns, &shown);
 +        __atomic_add_fetch(&g_probe_pace_ns, plat_ns() - start, __ATOMIC_RELAXED); /* LAB PROBE: frame-time */
-         if (r >= 0) __atomic_store_n(&g_pace.display_stuck, !r, __ATOMIC_RELAXED);
-@@ -104,2 +109,3 @@ void present_pace(u32 interval, int slot) {
+         if (!r && plat_ns() >= deadline_ns) return 0;
+         if (r >= 0) atomic_store_explicit(&g_pace.display_stuck, !r, memory_order_relaxed);
+         if (r > 0 && shown) {
+@@ -137,6 +142,7 @@
+     }
+     g_pace.last = next;
      pm_unlock(&g_pace.lock);
 +    if (next > now) __atomic_add_fetch(&g_probe_pace_ns, next - now, __ATOMIC_RELAXED); /* LAB PROBE: the pace sleep */
-     if (next > now) plat_sleep_ns((i64)(next - now));
+     if (next > now) {
+         SNX_PLOT("rt present sleep ms", (double)(next - now) / 1e6);
+         plat_sleep_ns((i64)(next - now)); /* the wait stays outside the zone below */
