@@ -804,6 +804,7 @@
       "log_novo_diz": 7,
       "lugar_fora": 3,
       "painel": 50,
+      "plano_resumo": 3,
       "registra_patch": 28,
       "rel": 9,
       "rodada_nova_sem_log": 5
@@ -1717,6 +1718,10 @@
       "main": 20
     },
     "linhas": 40
+  },
+  "testes-pipeline/casos/M1186.sh": {
+    "funcoes": {},
+    "linhas": 15
   },
   "testes-pipeline/casos/M1188.sh": {
     "funcoes": {},

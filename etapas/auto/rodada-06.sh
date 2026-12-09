@@ -127,7 +127,7 @@
         else
         painel 4 "onde mexer no codigo, e o plano (o planejador e 2 criticos)"
         t4b=$(date +%s); AUTO_PICK=1 etapa_plano; t4b=$(( $(date +%s) - t4b ))
-        rel "4b. plano com os valores (modelo $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get('model') or '?')" "$RUN/plano.json"), $t4b s): $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(', '.join('%s:%d' % (x['file'].split('/')[-1], x['first']) for x in d.get('places',[])))" "$RUN/plano.json")"
+        rel "4b. plano com os valores $(plano_resumo "$RUN/plano.json" "$t4b")"
         fi
         # 4v: o opencode confere o plano. Um PROBLEMA faz o planejador rodar mais uma vez, com o problema no prompt
         # plano_obj: o 4v deu PROBLEMA e o 4v2 nao deu OK (sem resposta, SEM PROVA): a linha PROXIMA culpa o plano, e nao

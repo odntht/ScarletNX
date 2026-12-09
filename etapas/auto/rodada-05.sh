@@ -20,7 +20,7 @@
         python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));d['seconds']=int(sys.argv[2]);json.dump(d,open(sys.argv[1],'w'),ensure_ascii=False,indent=1)" "$RUN/plano.json" "$t4a"
         # com 0 lugares, as primeiras 200 letras da hipotese (plan.py grava "hypothesis"): o planejador nao achou o
         # codigo, ou achou que nao ha nada a mudar (rodadas/2026-11-05_140034/relatorio.md:11)
-        rel "4. plano $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));p=d.get('places',[]);c=d.get('check') or [];s=', '.join('%s:%d'%(x['file'],x['first']) for x in p[:3]);print('(modelo %s, %s s):'%(d.get('model') or '?',d.get('seconds','?')),len(p),('lugares: '+s) if s else 'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else '')+('' if p else ' | hipotese: '+(' '.join(str(d.get('hypothesis') or '').split())[:200] or 'sem hipotese')))" "$RUN/plano.json")"
+        rel "4. plano $(plano_resumo "$RUN/plano.json")"
         # 4i: quais das issues parecidas da 3i o plano cita (issues.py usadas): os arquivos citados nas issues (a linha
         # "Cited code:") com o mesmo nome de um lugar do plano. O plano (plano.json) so tem arquivos e primeira linha nos
         # lugares, sem funcoes: a comparacao e por nome de arquivo. Em 2026-11-07 o plano foi para am.swipc e am.c,

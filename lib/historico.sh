@@ -173,3 +173,7 @@ conta_feature() { grep -cE '^## [0-9:]+, feature( #|-)[0-9]' "$1" 2>/dev/null ||
 lugar_fora() {
     python3 -I -c "import json,sys;f=json.load(open(sys.argv[1])).get('fora') or [];print('o plano voltou sem lugares' if not f else 'o plano tem %d lugar(es) fora do codigo enviado: %s' % (len(f), ', '.join('%s:%s-%s' % (x.get('file'), x.get('first'), x.get('last')) for x in f[:4])))" "$1" 2>/dev/null
 }
+# plano_resumo JSON [SEGUNDOS]: linha resumida do plano (modelo, tempo, lugares e problemas da checagem) para 4. e 4b.
+plano_resumo() {
+    python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));p=d.get('places',[]);c=d.get('check') or [];sec=sys.argv[2] if len(sys.argv)>2 and sys.argv[2] else d.get('seconds','?');s=', '.join('%s:%d'%(x['file'],x['first']) for x in p[:3]);print('(modelo %s, %s s):'%(d.get('model') or '?',sec),len(p),('lugares: '+s) if s else 'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else '')+('' if p else ' | hipotese: '+(' '.join(str(d.get('hypothesis') or '').split())[:200] or 'sem hipotese')))" "$1" "${2:-}"
+}

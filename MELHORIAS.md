@@ -1529,7 +1529,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o revisor e gerador devem operar no contexto conciso da hipotese e nao em arvore recursiva de dependencias)
   - decisao (Gemini): Buscar definicoes de funcoes faltantes citadas na objecao e re-executar revisor 7v e reescrita 7c; custo moderado, risco de latencia maior.
-- **M877**, aberta: A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, como a linha 4, porque ela só lista os lugares e não diz se o plano novo passou na checagem.
+- **M877**, feita (plano_resumo em lib/historico.sh, usado em rodada-05.sh e rodada-06.sh, caso M877.sh): A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, como a linha 4, porque ela só lista os lugares e não diz se o plano novo passou na checagem.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
   - arquivo: etapas/auto.sh
