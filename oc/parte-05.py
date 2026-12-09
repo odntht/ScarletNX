@@ -27,6 +27,11 @@ _ask_claude_real = ask_claude
 if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     assert orcamento_gerador() == ORCAMENTO_GERADOR
+    _n0 = len(FREE)
+    _carrega_opencode_models(["ollama/qwen3:8b", "a-dahl/deepseek-ai/DeepSeek-V4-Flash-0731", FREE[0]])
+    assert len(FREE) == _n0 + 1 and "a-dahl" in REMOTOS and "ollama/qwen3:8b" not in FREE
+    FREE.pop()
+    REMOTOS.discard("a-dahl")
     os.environ["SNX_GERADOR_LIMITE"] = "450"
     assert orcamento_gerador() == 450
     del os.environ["SNX_GERADOR_LIMITE"]

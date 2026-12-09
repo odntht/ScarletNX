@@ -27,6 +27,7 @@ ATUALIZA=""
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
 OUT=$(mktemp -d)
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
+export SNX_OC_SEM_OPENCODE_MODELS=1
 export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)
 # as checagens estao em testes/checa/, em partes de ate 300 linhas, na ordem dos nomes (M1254)
 for p in "$HERE"/testes/checa/checa-*.sh; do . "$p"; done

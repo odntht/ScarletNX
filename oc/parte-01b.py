@@ -16,6 +16,25 @@ except OSError:
     pass
 if _DESCOBERTA_MODELS:
     FREE = _DESCOBERTA_MODELS + FREE
+
+
+def _carrega_opencode_models(linhas=None):
+    """Inclui modelos de `opencode models` em FREE e REMOTOS (exceto ollama/ local)."""
+    if linhas is None:
+        try:
+            r = subprocess.run(["opencode", "models"], capture_output=True, text=True, timeout=15)
+            linhas = r.stdout.splitlines() if r.returncode == 0 else []
+        except Exception:
+            linhas = []
+    vistos = set(FREE)
+    for _l in linhas:
+        _m = _l.strip()
+        if "/" in _m and not _m.startswith("ollama/") and _m not in vistos:
+            vistos.add(_m)
+            FREE.append(_m)
+            REMOTOS.add(_m.split("/", 1)[0])
+
+
 # the prefixes (the text before the first "/") of the online models: Claude Code and each provider of FREE. A local
 # Ollama model ("qwen3.8:27b", "huihui_ai/...", "hf.co/...") has none of them
 REMOTOS = {"claude", "agy"} | {m.split("/", 1)[0] for m in FREE}
@@ -23,6 +42,8 @@ REMOTOS = {"claude", "agy"} | {m.split("/", 1)[0] for m in FREE}
 for _m in _DESCOBERTA_MODELS:
     if "/" in _m:
         REMOTOS.add(_m.split("/", 1)[0])
+if os.environ.get("SNX_OC_SEM_OPENCODE_MODELS") != "1" and sys.argv[1:] != ["--self-test"]:
+    _carrega_opencode_models()
 # Step budget (in seconds) for each pipeline stage
 STEP_BUDGET = 600
 # Per-request timeout for online calls (Fernando, 2026-11-13: M664 budget constants)
