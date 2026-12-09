@@ -1806,6 +1806,10 @@
     "funcoes": {},
     "linhas": 28
   },
+  "testes-pipeline/casos/M1346.sh": {
+    "funcoes": {},
+    "linhas": 10
+  },
   "testes-pipeline/casos/M695.sh": {
     "funcoes": {},
     "linhas": 8

@@ -1471,7 +1471,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: hang_scan.py:172 — the change reads `d["stderr"]` from the scan JSON, but no script ever writes a `stderr` field into `scan.json`; the measurement error text goes to `$RUN/build-medir.txt`, `$RUN/medir-compila.txt`, and `$RUN/medicao.log` (and `valores_da_medicao` / `etapa_medir` report via)
   - decisao: Atualizar hang_scan.py para ler os arquivos de erro existentes (build-medir.txt, medir-compila.txt, medicao.log) e anexá-los ao relatório. Risco: baixo, pois os arquivos já existem.
-- **M1188**, aberta: Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
+- **M1188**, feita (painel fim imprime "fim" em vez de "fim. inicio" em lib/historico.sh, caso M1188.sh): Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
   - data: 2026-11-18
   - rodada: 2026-11-18_214406 (?)
   - arquivo: base_main.sh
