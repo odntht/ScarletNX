@@ -2232,7 +2232,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
   - decisao (auto): Fazer manualmente numa sessão Claude Code: inspecionar scan.json e jogo.log, classificar o crash e escrever a regra sem depender de revisor.
-- **M1199**, aberta: Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
+- **M1199**, descartada (o codigo ja deduplica: plan/parte-04.py:206 usa set para _diag_files e plan/parte-03.py envia trechos unicos de places, sem arquivos inteiros repetidos): Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
   - data: 2026-11-19
   - rodada: 2026-11-19_022759 (macos)
   - arquivo: plan.py
