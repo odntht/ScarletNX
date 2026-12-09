@@ -5186,3 +5186,327 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - auditoria: 2026-11-10, write_test.py:90-110 e gen_patch.py:402-473 montam a cascata a mao e oc.em_cascata (oc.py:479) ainda nao aceita think nem num_predict, entao so roda depois da M673; refactor com risco.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: write_test.py:108 passes `timeout=900` to `oc.em_cascata`, and oc.py:649 uses that same value for the Opus call. Before this change, the Opus fallback had 1800 s. Now it gets half of that. **The timeout defect** 1. The old path in write_test.py was `oc.local_ou_claude(body)`. Its 900 s defa)
   - decisao: (Claude pelo Fernando, 2026-11-15) usar o oc.em_cascata, mas manter os 1800 s que o caminho antigo dava ao Opus: um timeout proprio para o Opus no em_cascata, ou o valor de 1800 nesta chamada. Um assert confere que o Opus recebe 1800 s
+- **M572**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): o PR #1307 precisa de uma rodada no iPhone e de duas respostas do Fernando
+  - data: 2026-11-07
+  - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
+  - arquivo: ~/snx-lab/wt-pr-ioslogs (fork gui-apple-launcher-logs)
+  - evidencia: singapore/.context/egm/review-1306-1307.md: B9 (a linha host: no LiveContainer) precisa do aparelho. O app da branch iphone 33f9d6d2e no iPhone ja tem o codigo.
+  - mudanca: Rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Perguntas: a troca de .item por .data no Frontend.swift:56, e se as linhas de lifecycle voltam a mostrar o estado do menu.
+  - origem: sessao Claude Code (singapore, branch iphone)
+  - chave: sessao:singapore-572
+  - categoria: iOS
+  - decisao antes: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, rodar o app no iPhone e ler as linhas picker, lifecycle, run e host. Levar as 2 perguntas ao Fernando.
+  - prioridade: 1
+  - auditoria: 2026-11-10, precisa do aparelho e de duas respostas do Fernando; singapore Frontend.swift:94 ainda usa [.item] no picker.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Pedir ao Fernando as duas respostas por mensagem, usando o código e o diff do PR (Frontend.swift:56 e :94) sem aparelho; custo baixo, mas B9 fica sem confirmação.
+- **M1243**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
+  - arquivo: <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
+  - evidencia: o perf_gate.py herdou o --frames=-1 e o runtime respondeu "--frames requires a whole number, not -1". O teste bench_nvn_game_test.py nao pega, porque o runtime falso aceita -1 (linha 175).
+  - mudanca: no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 pertence ao repositorio ScarletNX em tools/bench_nvn_game.py e src/common/utilities/cli.c, fora do repo logcls)
+  - decisao antes (Fernando): no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Fazer à mão numa sessão Claude Code dentro do repositório ScarletNX: o bench_nvn_game.py deixa de passar --frames no modo por tempo, e o teste falso recusa -1. Custo baixo, e evita o lint do logcls.
+- **M547**, descartada (pelo Fernando, no menu Decidir melhorias): instalar o plugin opencode-skillful no opencode
+  - data: 2026-11-07
+  - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
+  - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
+  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
+  - origem: sessao Claude Code (raleigh), pedido do Fernando
+  - chave: sessao:repo-opencode-skillful
+  - categoria: Script
+  - decisao antes: Instalar opencode-skillful, executar skill de disasm, medir tokens; custo baixo, risco moderado de incompatibilidade.
+  - prioridade: 7
+  - decisoes: 2
+  - falha: pede uma decisao: instalar o plugin no ~/.config/opencode?
+  - decisao antes: Use tools disasm.py e symbols.py diretamente, sem plugin novo: custo zero, risco funcional limitado.
+  - falta: o OK do Fernando para instalar o plugin no ~/.config/opencode (2026-11-24: a decisao "sem plugin novo" veio do decidir.py auto, nao dele)
+- **M1366**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
+  - arquivo: (do ScarletNX, a achar)
+  - evidencia: conductor/workspaces/ScarletNX/singapore/.context/fps-livre/fps.txt (min 20,3, max 120, mediana 75,7, desvio 40,4; na estacao 34 a 36 fps, uns 27 ms por quadro)
+  - mudanca: E o objetivo fps do exploratorio (piso 45), que nunca rodou por causa do aviso falso das rodadas 1 a 9 (corrigido no logcls 6abe2c4). Rodar o exploratorio do macOS e deixar o objetivo fps medir com as 3 runs de 600 s. A medida precisa do Mac livre: as runs de hoje tiveram carga de 15 a 85.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-fps-instavel-macos
+  - categoria: MacOS
+  - prioridade: 4
+  - decisao antes (auto): Rodar à mão numa sessão Claude Code o exploratório do macOS com o Mac ocioso e o objetivo fps nas 3 runs de 600 s; custa tempo do Mac parado.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Corrigir a falta de arquivo apontada pelo lint (achar o arquivo do ScarletNX) e então rodar o exploratório do macOS com o Mac ocioso; custa pouco, mas ainda depende do Mac parado.
+- **M1147**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe caches para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/caches.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:caches:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler surface.c na wt-switch2, reescrever o patch com o mesmo log e validar com git apply --check --recount; custo moderado, mais seguro.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Criar o arquivo probes/switch2/caches.patch com o conteúdo faltante: reescrever à mão numa sessão do Claude Code a partir de surface.c e validar com git apply --check --recount; custo moderado.
+- **M1148**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe hle-results para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/hle-results.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:hle-results:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão Claude Code: ler ipc.c na wt-switch2, reescrever a probe com o mesmo log e validar com git apply --check --recount; custo moderado, mais confiável.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Portar à mão numa sessão Claude Code, mas gravando também o arquivo probes/switch2/hle-results.patch e conferindo o lint (falta arquivo) antes de fechar; custo moderado, evita repetir a falha.
+- **M1149**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe main-loop-lag para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:main-loop-lag:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão Claude Code: ler main.c da wt-switch2 (7c3186dd1), reescrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo humano.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o patch com um modelo lendo o main.c da wt-switch2 (7c3186dd1), com o mesmo texto de log, e incluir o arquivo que faltou no lint; custo: revisão humana do resultado.
+- **M1150**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe nvdrv para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/nvdrv.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/services/nvdrv.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:nvdrv:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler nvdrv.c na wt-switch2, reescrever a probe com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Corrigir o lint: criar o arquivo probes/switch2/nvdrv.patch ausente, gerando o patch a partir da probe atual com git apply -3 e resolvendo o conflito manualmente; custo: revisão manual.
+- **M1151**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe nvn para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:nvn:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler o hookgen.c atual da wt-switch2, reescrever o patch nvn com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Criar o arquivo probes/switch2/nvn.patch vazio ou mínimo para passar o lint, depois portar o patch à mão numa sessão do Claude Code; custo: tempo manual moderado.
+- **M1152**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe regs-at-crash para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/regs-at-crash.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:regs-at-crash:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler crash.c na wt-switch2 (7c3186dd1), reescrever o patch com o mesmo texto de log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Fazer à mão numa sessão do Claude Code: ler crash.c na wt-switch2, reescrever o patch com o mesmo log e criar o arquivo probes/switch2/regs-at-crash.patch; custo: tempo manual.
+- **M1153**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe thermal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/thermal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:thermal:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão Claude Code: ler o main.c atual da wt-switch2, reescrever o patch thermal com o mesmo log e validar com git apply --check --recount; custo médio, risco baixo.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o patch com um script que recebe o main.c atual da wt-switch2 e pede a um modelo para reescrever a probe thermal; custo de tokens, risco médio de erro semântico.
+- **M1154**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe trim para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/trim.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:trim:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler surface.c na wt-switch2 (7c3186dd1), reescrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Criar o arquivo probes/switch2/trim.patch, que faltou no lint: ler surface.c na wt-switch2 (7c3186dd1), escrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+- **M1223**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe cores para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/cores.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/cores.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:cores:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler thread.c atual da wt-switch2, reescrever a probe cores e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o patch com um modelo lendo o thread.c atual da wt-switch2 e gravar o arquivo probes/switch2/cores.patch, que faltava; custo: patch pode errar e exigir revisão.
+- **M1224**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe host-threads para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/host-threads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/host-threads.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:host-threads:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler thread.c na wt-switch2 (fbd0cc457), reescrever a probe com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Reescrever a probe à mão numa sessão do Claude Code, criando o arquivo probes/switch2/host-threads.patch (que faltava no lint) e validando com git apply --check --recount; custo: tempo manual.
+- **M1225**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe ipc para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/ipc.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/ipc.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:ipc:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler o ipc.c da wt-switch2, resolver o conflito, gerar ipc.patch e validar com git apply --check --recount; custo médio, mas é o mais confiável.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o ipc.patch à mão numa sessão do Claude Code, lendo o ipc.c da wt-switch2 e validando com git apply --check --recount; custo médio, mas o lint exige o arquivo gravado.
+- **M1226**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe present para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/present.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:present:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão Claude Code: ler present.c na wt-switch2, reescrever a probe com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Reaproveitar o patch da probe da wt-switch2 mais recente (e116fab28) à mão, resolvendo o conflito em present.c e criando o arquivo ausente; custo: tempo manual.
+- **M1227**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe sync-short para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/sync-short.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/kernel.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync-short.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:sync-short:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler kernel.c na wt-switch2 (fbd0cc457), reescrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Criar o arquivo probes/switch2/sync-short.patch (faltava) escrevendo o patch à mão numa sessão do Claude Code, lendo kernel.c na wt-switch2 e validando com git apply --check --recount; custo: tempo manual.
+- **M1290**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): o revisor do agy nao achou o REVISAO.md "in this folder"
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy, worktree sonnet-review-m547-...-a2281c)
+  - arquivo: kanban.py
+  - evidencia: o primeiro comando (pwd; ls; cat REVISAO.md) falhou, e o modelo disse '"This folder" is unclear; search the workspaces'. O REVISAO.md existe na worktree. O modelo gastou 5 comandos para achar o arquivo. Na segunda revisao (worktree ...-154d33) o modelo disse "The working directory is a .git folder": o agy comeca dentro do .git da worktree, e por isso o cat falha.
+  - mudanca: o texto do card usa o caminho absoluto do REVISAO.md e do TAREFA.md da worktree, nao "in this folder". Conferir tambem por que o cat falhou (sandbox do agy ou cwd diferente).
+  - teste: no teste do kanban.py, o texto do card tem um caminho que comeca com "/" e termina em REVISAO.md.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 6
+  - decisao antes (auto): Trocar "in this folder" no texto do card por caminhos absolutos do REVISAO.md e do TAREFA.md da worktree no kanban.py, e testar que o caminho começa com "/"; custo baixo.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Em kanban.py, usar caminhos absolutos do REVISAO.md e TAREFA.md no texto do card, e adicionar "cd" para a worktree no início do comando; custo baixo, corrige a causa do cwd dentro do .git.
+- **M1292**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): o revisor do agy espera o teste com timers em vez da notificacao
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy)
+  - arquivo: REVISAO.md
+  - evidencia: o revisor marcou 6 timers (120 s a 240 s) e checou a task 5 vezes enquanto o testa-pipeline.sh rodava. Depois um timer velho (task-48) gerou uma segunda resposta repetida, em portugues. O revisor tambem deixou 2 achados "nao verificados" (chave plugin x plugins, nome do pacote) que uma leitura do README do plugin resolvia.
+  - mudanca: o REVISAO.md manda rodar o testa-pipeline.sh em primeiro plano, com timeout, e responder uma vez so. Um achado sobre um formato externo cita a doc lida (URL), ou sai do relatorio.
+  - teste: nenhum automatico. Conferir no log da proxima revisao do agy que nao ha "Scheduled timer".
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 5
+  - decisao antes (auto): Editar o REVISAO.md à mão numa sessão Claude Code: testa-pipeline.sh em primeiro plano com timeout, resposta única, achados citam a URL da doc. Custo baixo; só se confirma na próxima revisão.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Corrigir o lint: criar o arquivo que falta (ou ajustar o caminho do REVISAO.md) e reaplicar a mudança com um script, validando com o lint antes de gravar. Custo baixo.
+- **M1295**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe main-loop-lag para a wt-switch2 (683f63d92), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-24
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:main-loop-lag:683f63d92
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler main.c na wt-switch2, reescrever o patch e validar com git apply --check --recount; custo moderado, resultado confiável.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gravar o patch já em probes/switch2/main-loop-lag.patch, pois a falha foi arquivo ausente; depois validar com git apply --check --recount na wt-switch2. Custo baixo, risco pequeno de erro de conteúdo.
+- **M1348**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe _autorun-ios para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_autorun-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_autorun-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_autorun-ios:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler src/gui/main.c na wt-switch2, reescrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Fazer à mão numa sessão do Claude Code: ler src/gui/main.c na wt-switch2, reescrever o patch e criar o arquivo probes/switch2/_autorun-ios.patch; custo: tempo manual.
+- **M1349**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe _logsink-ios para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_logsink-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_logsink-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_logsink-ios:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler src/gui/main.c na wt-switch2, reescrever o patch com o mesmo log e validar com git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o patch por script (modelo lê src/gui/main.c da wt-switch2), gravando antes o arquivo probes/switch2/_logsink-ios.patch para o lint passar; custo: o modelo pode errar o contexto.
+- **M1350**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): Portar a probe swapchain para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/swapchain.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/record.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/swapchain.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:swapchain:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+  - decisao antes (auto): Fazer à mão numa sessão do Claude Code: ler record.c na wt-switch2, reescrever o patch com o mesmo log, rodar git apply --check --recount; custo: tempo manual.
+  - decisoes: 2
+  - falha: falta: lint: falta arquivo
+  - decisao (auto): Gerar o patch com um modelo lendo record.c da wt-switch2, incluindo o arquivo do patch no commit para passar o lint; custo: revisar a saída e possível retrabalho.

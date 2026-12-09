@@ -970,6 +970,7 @@
       "caminho_existe": 8,
       "campo": 6,
       "de_modelo": 2,
+      "detalhe_arquivo": 6,
       "entradas": 14,
       "lint": 33,
       "main": 22,
@@ -1115,6 +1116,7 @@
   },
   "oc/parte-01b.py": {
     "funcoes": {
+      "_carrega_opencode_models": 15,
       "_esgotados": 22,
       "cota_do_dia": 2,
       "cota_na_resposta": 2,
