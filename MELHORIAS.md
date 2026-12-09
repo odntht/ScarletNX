@@ -1273,24 +1273,6 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
   - categoria: Script
-- **M1193**, aberta: Remover comentários dos arquivos fonte antes de enviá‑los ao planejador, reduzindo drasticamente o número de tokens do prompt.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_232638 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-18_232638/relatorio.md:15
-  - mudanca: Antes de concatenar o conteúdo dos arquivos para o prompt, aplicar uma rotina que elimina comentários de linha (//…) e blocos (/* … */) usando expressões regulares, mantendo a formatação de código; isso diminui o tamanho do prompt sem perder a lógica necessária para o modelo.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:remover comentários dos arquivos fonte antes de enviá‑los ao planejado
-  - categoria: Script
-- **M1195**, aberta: Filtrar lugares propostos pelo planejador que já foram refutados em execuções anteriores antes de aceitar o plano ou de enviá‑lo ao revisor.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_000618 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-19_000618/relatorio.md:14 | rodadas-switch2/2026-11-19_014645/relatorio.md:13
-  - mudanca: Adicionar, após a geração do plano, uma etapa que verifica cada lugar contra o histórico de falhas (arquivo fatos.txt ou base de dados de runs). Se o lugar aparecer como "refutado" em execuções passadas, removê‑lo do plano e solicitar ao planejador novos lugares, registrando a remoção no relatório.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:filtrar lugares propostos pelo planejador que já foram refutados em ex
-  - categoria: Script
 - **M1196**, aberta: Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
   - data: 2026-11-19
   - rodada: 2026-11-19_005611 (macos)
@@ -1299,24 +1281,6 @@ sai na proxima vez que ele marca uma.
   - mudanca: Adicionar, em validate_step.py, uma verificação que confirme que o caminho do arquivo citado em cada lugar existe e está listado nos arquivos compilados (p.ex. usando build_names.py). Se algum lugar não atender, abortar a rodada com mensagem clara e solicitar novo plano.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
-  - categoria: Script
-- **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_014645 (macos)
-  - arquivo: investigate.py
-  - evidencia: rodadas-switch2/2026-11-19_014645/relatorio.md:18
-  - mudanca: No script investigate.py (ou no wrapper etapas/investigar.sh) introduzir uma variável de tempo limite (ex.: INVESTIGATOR_TIMEOUT=120). Envolver a chamada ao modelo em um bloco que monitora o tempo; ao exceder o limite, encerrar o processo, escrever no relatório a linha PAROU com o motivo 'investigador timeout' e prosseguir para a lógica de abortar ou pular as próximas etapas. Isso impede esperas indefinidas quando o modelo ou a infraestrutura falham.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:implementar timeout para a etapa de investigação; se o investigador nã
-  - categoria: Script
-- **M1199**, aberta: Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
-  - data: 2026-11-19
-  - rodada: 2026-11-19_022759 (macos)
-  - arquivo: plan.py
-  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:13
-  - mudanca: Antes de montar a lista de arquivos para o prompt, coletar os caminhos em um conjunto (set) para eliminar duplicatas, e então gerar o prompt apenas com os arquivos únicos. Também registrar no log a contagem de arquivos únicos enviad​os.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
   - categoria: Script
 - **M1200**, aberta: Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
   - data: 2026-11-19
@@ -1496,35 +1460,6 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
-- **M1186**, aberta: Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como “4. inicio” que causa confusão.
-  - data: 2026-11-18
-  - rodada: 2026-11-18_203042 (macos)
-  - arquivo: etapas/auto.sh, lib/historico.sh (antes: snx-etapas.sh)
-  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
-  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
-  - origem: modelo ovh-free/gpt-oss-120b
-  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
-  - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the file does not exist.)
-  - decisao antes: Modificar snx-etapas.sh para usar um contador sequencial único por rodada, evitando resets; custo: baixo risco de quebra, mas requer revisão manual do script.
-  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the files do not exist.)
-  - decisoes: 2
-  - falha: SKIP com a abordagem do Fernando: the files do not exist.
-  - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: o change apenas declara `local etapa_num=0` (etapas/auto.sh:45) e nunca o usa, incrementa nem imprime — a lógica de numeração das etapas ("1. log", "4. plano", "4. inicio") fica intacta, então a mudança não faz nada pela entrada. I confirmed that `etapa_num` appears nowhere else in the tree)
-- **M150**, aberta: Um crash novo dentro da função que o patch muda deve ser classificado como regressão do patch, e não como MUDOU.
-  - data: 2026-11-05
-  - rodada: 2026-11-04_232541 (ios)
-  - arquivo: veredito.py, etapas/jogo.sh (antes: gen_patch.py (antes: veredito.py))
-  - evidencia: rodadas-ios/2026-11-04_232541/relatorio.md:40
-  - mudanca: Comparar o símbolo do crash novo com os nomes das funções e dos objetos que o diff toca (aqui, descriptor pool). Se o crash é um acesso inválido nesse objeto e ocorre nos primeiros segundos, gravar o veredito REGRESSAO em vez de MUDOU.
-  - origem: modelo claude/claude-opus-5-5
-  - chave: modelo:um crash novo dentro da função que o patch muda deve ser classificado 
-  - categoria: Script
-  - decisao antes: (Fernando, 2026-11-16, revisao das descartadas) veredito.py, o ultimo ramo (MUDOU): quando a assinatura nova e um crash numa funcao dos cabecalhos @@ do RUN/patch.diff, dar PIOROU (o veredito que ja existe). Hoje o MUDOU vira a base da rodada seguinte (auto.sh, perto da linha 1336)
-  - reaberta: 2026-11-16, o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: The REGRESSAO verdict does not exist in the callers. `etapas/auto.sh:782`, `gen_patch.py:577` and `r
-  - decisao: Atualizar gen_patch.py para aceitar o padrão `PIOROU:` além de `MUDOU:`, permitindo registrar regressões automaticamente.
-  - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, 2 decisoes falharam: o modelo precisa de: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU, M1127 aberta, antes: 
 - **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
   - data: 2026-11-19
   - rodada: 2026-11-19_005611 (macos)
@@ -2168,15 +2103,6 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:present-targets:e116fab28
   - prioridade: 5
   - categoria: SW2
-- **M1346**, aberta: nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
-  - data: 2026-11-25
-  - rodada: 2026-11-25_164231 (macos)
-  - arquivo: classify.py
-  - evidencia: rodadas/2026-11-25_164231/analysis.json:1 (category UNCLASSIFIED)
-  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
-  - origem: regra analista
-  - chave: regra-analista:crash (invalid memory access) in N main
-  - categoria: Script
 - **M1347**, aberta: Portar a probe video para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
@@ -2283,3 +2209,247 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2
   - decisao (auto): Descartar a entrada: lib/config.sh já separa RODADAS por alvo e a sessão de 2026-11-24 não achou o erro; custo quase nulo, risco baixo de ocultar bug raro.
+- **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_014645 (macos)
+  - arquivo: investigate.py
+  - evidencia: rodadas-switch2/2026-11-19_014645/relatorio.md:18
+  - mudanca: No script investigate.py (ou no wrapper etapas/investigar.sh) introduzir uma variável de tempo limite (ex.: INVESTIGATOR_TIMEOUT=120). Envolver a chamada ao modelo em um bloco que monitora o tempo; ao exceder o limite, encerrar o processo, escrever no relatório a linha PAROU com o motivo 'investigador timeout' e prosseguir para a lógica de abortar ou pular as próximas etapas. Isso impede esperas indefinidas quando o modelo ou a infraestrutura falham.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar timeout para a etapa de investigação; se o investigador nã
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao (auto): Fazer manualmente em uma sessão Claude Code: editar investigate.py e testar o timeout, evitando a dependência do revisor.
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 128 caso(s) com diferenca (M1198): FALHOU M1198: | -PAROU: investigador timeout)
+- **M1346**, aberta: nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
+  - data: 2026-11-25
+  - rodada: 2026-11-25_164231 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-25_164231/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:crash (invalid memory access) in N main
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao (auto): Fazer manualmente numa sessão Claude Code: inspecionar scan.json e jogo.log, classificar o crash e escrever a regra sem depender de revisor.
+- **M1199**, aberta: Deduplicar os arquivos enviados ao planejador removendo arquivos repetidos antes da chamada, reduzindo o tamanho do prompt.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_022759 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-19_022759/relatorio.md:13
+  - mudanca: Antes de montar a lista de arquivos para o prompt, coletar os caminhos em um conjunto (set) para eliminar duplicatas, e então gerar o prompt apenas com os arquivos únicos. Também registrar no log a contagem de arquivos únicos enviad​os.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:deduplicar os arquivos enviados ao planejador removendo arquivos repet
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 128 caso(s) com diferenca (plano-alvos M1199): FALHOU plano-alvos: | src/nx/gpu/vk/cmd.c ring_take() | -src/nx/gpu/vk/cmd.c frame_recycle() | -src/nx/gpu/vk/cmd.c vk_frame_check() | +src/nx/gpu/vk/memory.c vk_image_create_r() | +src/nx/runtime/main.c [ 70.10] perf | FALHOU M1199: | +error: 1Password: failed to fill whole buffer | + | +fatal: failed to write commit object | lugares do arquivo no prompt: 1)
+  - decisao (auto): Executar a mudança manualmente numa sessão Claude Code, validando os testes; custo: tempo manual e risco de ambiente.
+- **M1366**, aberta: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
+  - data: 2026-11-13
+  - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
+  - arquivo: (do ScarletNX, a achar)
+  - evidencia: conductor/workspaces/ScarletNX/singapore/.context/fps-livre/fps.txt (min 20,3, max 120, mediana 75,7, desvio 40,4; na estacao 34 a 36 fps, uns 27 ms por quadro)
+  - mudanca: E o objetivo fps do exploratorio (piso 45), que nunca rodou por causa do aviso falso das rodadas 1 a 9 (corrigido no logcls 6abe2c4). Rodar o exploratorio do macOS e deixar o objetivo fps medir com as 3 runs de 600 s. A medida precisa do Mac livre: as runs de hoje tiveram carga de 15 a 85.
+  - origem: sessao Claude Code (singapore)
+  - chave: sessao:game-A-fps-instavel-macos
+  - categoria: MacOS
+  - prioridade: 4
+- **M1147**, aberta: Portar a probe caches para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/caches.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:caches:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1148**, aberta: Portar a probe hle-results para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/hle-results.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:hle-results:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1149**, aberta: Portar a probe main-loop-lag para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:main-loop-lag:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1150**, aberta: Portar a probe nvdrv para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/nvdrv.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/services/nvdrv.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:nvdrv:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1151**, aberta: Portar a probe nvn para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:nvn:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1152**, aberta: Portar a probe regs-at-crash para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/regs-at-crash.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:regs-at-crash:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1153**, aberta: Portar a probe thermal para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/thermal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:thermal:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1154**, aberta: Portar a probe trim para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-16
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/trim.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:trim:7c3186dd1
+  - prioridade: 5
+  - categoria: SW2
+- **M1223**, aberta: Portar a probe cores para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/cores.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/cores.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:cores:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1224**, aberta: Portar a probe host-threads para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/host-threads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/host-threads.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:host-threads:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1225**, aberta: Portar a probe ipc para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/ipc.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/ipc.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:ipc:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1226**, aberta: Portar a probe present para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/present.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:present:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1227**, aberta: Portar a probe sync-short para a wt-switch2 (fbd0cc457), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-19
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/sync-short.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/kernel.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync-short.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:sync-short:fbd0cc457
+  - prioridade: 5
+  - categoria: SW2
+- **M1290**, aberta: o revisor do agy nao achou o REVISAO.md "in this folder"
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy, worktree sonnet-review-m547-...-a2281c)
+  - arquivo: kanban.py
+  - evidencia: o primeiro comando (pwd; ls; cat REVISAO.md) falhou, e o modelo disse '"This folder" is unclear; search the workspaces'. O REVISAO.md existe na worktree. O modelo gastou 5 comandos para achar o arquivo. Na segunda revisao (worktree ...-154d33) o modelo disse "The working directory is a .git folder": o agy comeca dentro do .git da worktree, e por isso o cat falha.
+  - mudanca: o texto do card usa o caminho absoluto do REVISAO.md e do TAREFA.md da worktree, nao "in this folder". Conferir tambem por que o cat falhou (sandbox do agy ou cwd diferente).
+  - teste: no teste do kanban.py, o texto do card tem um caminho que comeca com "/" e termina em REVISAO.md.
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 6
+- **M1292**, aberta: o revisor do agy espera o teste com timers em vez da notificacao
+  - data: 2026-11-24
+  - rodada: card [Sonnet] Review M547 (agy)
+  - arquivo: REVISAO.md
+  - evidencia: o revisor marcou 6 timers (120 s a 240 s) e checou a task 5 vezes enquanto o testa-pipeline.sh rodava. Depois um timer velho (task-48) gerou uma segunda resposta repetida, em portugues. O revisor tambem deixou 2 achados "nao verificados" (chave plugin x plugins, nome do pacote) que uma leitura do README do plugin resolvia.
+  - mudanca: o REVISAO.md manda rodar o testa-pipeline.sh em primeiro plano, com timeout, e responder uma vez so. Um achado sobre um formato externo cita a doc lida (URL), ou sai do relatorio.
+  - teste: nenhum automatico. Conferir no log da proxima revisao do agy que nao ha "Scheduled timer".
+  - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
+  - categoria: Script
+  - prioridade: 5
+- **M1295**, aberta: Portar a probe main-loop-lag para a wt-switch2 (683f63d92), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-24
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:main-loop-lag:683f63d92
+  - prioridade: 5
+  - categoria: SW2
+- **M1348**, aberta: Portar a probe _autorun-ios para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_autorun-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_autorun-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_autorun-ios:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+- **M1349**, aberta: Portar a probe _logsink-ios para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/_logsink-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_logsink-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:_logsink-ios:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+- **M1350**, aberta: Portar a probe swapchain para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/switch2/swapchain.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/record.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/swapchain.patch. git apply --check --recount na wt-switch2 deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:switch2:swapchain:e116fab28
+  - prioridade: 5
+  - categoria: SW2
+- **M1237**, aberta: PROBLEM: falha no build não é identificada como etapa — `lib/jogar-fps.sh:83-84`. Se `antes_de_pesar` ou o CMake falhar, a função retorna erro, mas não grava `FALHOU: build` em `build-fps.txt`. Assim, `rodada-04.sh:77-78` não encontra uma linha `FALHOU:` e o relatório continua sem dizer qual passo f, antes: o patch muda arquivos fora da entrada (lib/jogar-fps.sh etapas/auto/rodada-04.sh testes-pipeline/casos/M1237.sh): a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar-fps.sh, etapas/auto/rodada-04.sh (antes: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489))
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta

@@ -27,6 +27,7 @@
       "desfaz": 9,
       "devolve_fora": 6,
       "do_juiz": 4,
+      "expande_wrappers": 10,
       "files_of": 3,
       "fora": 3,
       "forma_do_caso": 18,
@@ -1133,6 +1134,7 @@
       "_pulado": 3,
       "_run": 25,
       "_sai_143": 2,
+      "erros_consecutivos_provedor_hoje": 19,
       "etapa": 2,
       "nenhum_com_cota": 16,
       "oc_env": 13,
@@ -1177,6 +1179,7 @@
   "oc/parte-04.py": {
     "funcoes": {
       "_cascata_local": 45,
+      "_cascata_local_ou_menor": 19,
       "_local_direto": 11,
       "_online_uma": 16,
       "_pede": 2,
