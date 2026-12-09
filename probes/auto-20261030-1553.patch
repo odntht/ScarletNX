@@ -2,7 +2,7 @@ diff --git a/src/nx/runtime/crash.c b/src/nx/runtime/crash.c
 index e2152665..e984cef8 100644
 --- a/src/nx/runtime/crash.c
 +++ b/src/nx/runtime/crash.c
-@@ -161,2 +161,30 @@ void crash_report(void* host_pc, void* fault, int sig) {
+@@ -214,2 +214,30 @@ void crash_report(void* host_pc, void* fault, int sig) {
          kernel_dump_regs(&t->cpu);
 +        /* LAB PROBE (not a fix, never commit): for GUEST_HEAP_INIT_FAILED, the values the investigation of the
 +           crash still needs, from the game's registers at the crash:
@@ -32,4 +32,4 @@ index e2152665..e984cef8 100644
 +                    LOG("probe: byte at x0=%02x (x0=%llx)\n", *(const unsigned char*)GP(a), (unsigned long long)a);
 +            }
 +        }
-     } else
+     } else {

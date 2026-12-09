@@ -2,7 +2,7 @@ diff --git a/src/nx/runtime/crash.c b/src/nx/runtime/crash.c
 index e2152665..bd4289ae 100644
 --- a/src/nx/runtime/crash.c
 +++ b/src/nx/runtime/crash.c
-@@ -161,2 +161,24 @@ void crash_report(void* host_pc, void* fault, int sig) {
+@@ -214,2 +214,24 @@ void crash_report(void* host_pc, void* fault, int sig) {
          kernel_dump_regs(&t->cpu);
 +        /* LAB PROBE (not a fix, never commit): the bytes at each register that points at mapped, readable game memory,
 +           for ~/snx-lab/logcls. The investigation asks for fields of the crashing function's arguments ("the byte at
@@ -26,4 +26,4 @@ index e2152665..bd4289ae 100644
 +                LOG("probe: reg x%d=%llx +0x%02llx: %s\n", k, (unsigned long long)v, (unsigned long long)off, hex);
 +            }
 +        }
-     } else
+     } else {

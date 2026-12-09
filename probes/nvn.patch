@@ -2,9 +2,10 @@ diff --git a/src/nx/gpu/nvn/nvn_loader.c b/src/nx/gpu/nvn/nvn_loader.c
 index 29380fc4..e6b0835c 100644
 --- a/src/nx/gpu/nvn/nvn_loader.c
 +++ b/src/nx/gpu/nvn/nvn_loader.c
-@@ -31,7 +31,45 @@
+@@ -33,8 +33,46 @@
  #include "nx/runtime/platform/plat.h"
  #include <string.h>
+ #include <stdatomic.h>
  
 +/* LAB PROBE (not a fix, never commit): a count of each NVN call that the runtime takes, and a line each second with
 +   the calls, the queue submits and the five most called functions */
@@ -52,19 +53,20 @@ diff --git a/tools/hookgen/hookgen.c b/tools/hookgen/hookgen.c
 index a5612722..8d1631d3 100644
 --- a/tools/hookgen/hookgen.c
 +++ b/tools/hookgen/hookgen.c
-@@ -1174,6 +1174,8 @@ static void adapter(const Entry* e, int index) {
+@@ -1503,7 +1503,9 @@ static void adapter(const Entry* e, int index) {
      out("/* %s, %s */\n", h->symbol, range);
      out("static void %s_fn_%d(CPU* RESTRICT c, u64 entry) {\n", prefix, index);
-     out("    (void)entry;\n");
+     /* the hooked function's own address, for a handler that hands a case to its own code (hook_run_original) */
+     out("    c->pc = entry;\n");
 +    /* LAB PROBE (not a fix, never commit): a count of each call, where the file that includes the table defines it */
 +    out("#ifdef HOOK_PROBE_CALL\n    HOOK_PROBE_CALL(%d);\n#endif\n", index);
      out("    ");
      switch (h->ret) {
          case T_VOID: break;
-@@ -1263,7 +1265,9 @@ static void adapter_a32(const Entry* e, int index) {
+@@ -1595,7 +1597,9 @@ static void adapter_a32(const Entry* e, int index, const char* stem) {
      const Hook* h = &hooks[e->hook];
      int i;
-     out("static void %s_a32_%d(SnxArmCPU* RESTRICT arm) {\n", prefix, index);
+     out("static void %s%s_%d(SnxArmCPU* RESTRICT arm) {\n", prefix, stem, index);
 -    out("    CPU* c = hook_a32_cpu(arm);\n    ");
 +    out("    CPU* c = hook_a32_cpu(arm);\n");
 +    /* LAB PROBE (not a fix, never commit): the same count for a 32-bit program */

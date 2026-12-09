@@ -17,12 +17,11 @@ diff --git a/src/nx/gpu/vk/texture.c b/src/nx/gpu/vk/texture.c
 index a8c8be32..67db8a1c 100644
 --- a/src/nx/gpu/vk/texture.c
 +++ b/src/nx/gpu/vk/texture.c
-@@ -366,8 +366,17 @@ static int tex_upload_(Surf* t);
- /* a texture's upload as a profiler zone (SNX_TRACY builds) */
- static int tex_upload(Surf* t) {
-     SNX_ZONE_V(z, "texture upload", t->size);
+@@ -2217,7 +2217,16 @@ static int tex_upload_(Surf* t);
+     vk_stamp_runtime_begin();
 +    u64 probe_t0 = probe_ns(); /* LAB PROBE (not a fix, never commit) */
      int r = tex_upload_(t);
+     vk_stamp_runtime_end();
      SNX_ZONE_END(z);
 +    if (t->size > (8ull << 20)) /* LAB PROBE: an upload above 8 MiB, with its format and size */
 +        LOG_LIMIT(300,

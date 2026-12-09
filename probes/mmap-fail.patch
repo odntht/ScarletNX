@@ -2,9 +2,10 @@ diff --git a/src/nx/runtime/main.c b/src/nx/runtime/main.c
 index fb46d396..bf300abe 100644
 --- a/src/nx/runtime/main.c
 +++ b/src/nx/runtime/main.c
-@@ -624,6 +624,46 @@ void snx_save_before_exit(void) {
- 
- /* ---- the frontend's loop ---- */
+@@ -800,5 +800,45 @@ static void switch_tick(void)    /* a program switch's screen (transition_screen
+ /* this long without a new frame is worth a line and a dump; and without progress on the shader loading screen, a
+    line (prepare_wait) */
+ #define STALL_NS ((u64)15000000000u)
  
 +/* LAB PROBE (not a fix, never commit): each second, the failed mmap and mprotect calls that plat_posix.c kept (the
 +   first 64 one by one, then their count), and each change of the largest free run of the address space by more than
@@ -46,10 +47,8 @@ index fb46d396..bf300abe 100644
 +    }
 +}
 +#endif
- /* this long without a new frame is worth a line and a dump; and without progress on the shader loading screen, a
-    line (prepare_wait) */
- #define STALL_NS ((u64)15000000000u)
-@@ -785,6 +825,9 @@ static void frontend_loop(void) {
+ static void write_threads(u64 second) {
+@@ -1050,6 +1090,9 @@ static void frontend_loop(void) {
              gpu_report_stall();
              report_lock_waits();
          }
@@ -58,15 +57,15 @@ index fb46d396..bf300abe 100644
 +#endif
          /* paced at the display's rate, from a schedule: one far behind (a stop in the debugger) starts again */
          next += period;
-         if (now > next + 100000000u)
+         if (now > next + 100000000u) next = now;
 diff --git a/src/nx/runtime/platform/plat_posix.c b/src/nx/runtime/platform/plat_posix.c
 index 759911e5..dad456a2 100644
 --- a/src/nx/runtime/platform/plat_posix.c
 +++ b/src/nx/runtime/platform/plat_posix.c
-@@ -63,6 +63,43 @@
- #define MAP_ANONYMOUS MAP_ANON
+@@ -73,6 +73,43 @@
+ #if defined(__APPLE__)
+ #include <mach/mach.h>
  #endif
- 
 +/* LAB PROBE (not a fix, never commit): each failed mmap and mprotect of this file, the first 64, kept for the probe in
 +   main.c, which logs them each second. A fault handler calls mprotect, so the record is only atomics and stores: no
 +   lock and no log line here. Each record: the call (0 mmap, 1 mprotect) with errno << 8 and the protection << 32, the
@@ -104,6 +103,6 @@ index 759911e5..dad456a2 100644
 +#define mmap(a, size, prot, flags, fd, off) probe_mmap_fail_mmap(a, size, prot, flags, fd, off)
 +#define mprotect(a, size, prot) probe_mmap_fail_mprotect(a, size, prot)
 +
- /* the crash report needs about 12 KiB of stack; a thread whose own stack overflowed has none left */
- #define ALT_STACK_SIZE 32768
- /* below this a thread is a small helper that gets no alternate signal stack */
+ #if defined(__APPLE__) || defined(__FreeBSD__)
+ #include <sys/sysctl.h>
+ #endif

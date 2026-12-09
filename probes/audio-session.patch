@@ -2,9 +2,9 @@ diff --git a/src/nx/runtime/platform/backend/sdl3.c b/src/nx/runtime/platform/ba
 index e0196ea4..b6fa8946 100644
 --- a/src/nx/runtime/platform/backend/sdl3.c
 +++ b/src/nx/runtime/platform/backend/sdl3.c
-@@ -90,6 +90,67 @@ static struct {
- static SDL_Haptic* g_buzzer; /* the phone's vibrator, for the on-screen controls' taps (Android) */
- static u32 g_generation;     /* the window's surface came back this many times */
+@@ -164,6 +164,67 @@ static void set_fullscreen(int on);
+ } g_sdl3;
+ static void set_fullscreen(int on);
  
 +/* LAB PROBE (not a fix, never commit): on iOS, each notification of the audio session (an interruption, a route
 +   change, a loss or a reset of the media services, a hint to silence secondary audio), with its user info, the first
@@ -70,7 +70,7 @@ index e0196ea4..b6fa8946 100644
  struct PAudio {
      SDL_AudioStream* stream;
      int logged_data, logged_nonzero;
-@@ -124,6 +185,19 @@ void plat_audio_close(PAudio* a) {
+@@ -236,7 +297,20 @@
  
  int plat_audio_queue(PAudio* a, const void* samples, u32 bytes) {
      if (!a || !bytes) return 0;
@@ -87,16 +87,19 @@ index e0196ea4..b6fa8946 100644
 +                          probe_n, bytes, (unsigned long long)(probe_gap / 1000000));
 +        }
 +    }
+     audio_volume(a); /* a change since the last buffer, heard from what SDL has queued on */
      /* SDL's length is signed. Split only at whole stereo frames, without truncating a large guest buffer. */
      const u8* p = samples;
      u32 left = bytes;
-@@ -503,6 +577,9 @@ void video_init(const char* title, const char* addons) {
+@@ -618,8 +692,11 @@ void video_init(const char* title, const char* addons) {
      SDL_AddEventWatch(lifecycle, NULL);
- #ifdef SDL_PLATFORM_IOS
+ #ifdef SDL_PLATFORM_APPLE
      pressure_watch();
-+#endif
 +#ifdef SNX_IOS
 +    probe_audio_session_watch(); /* LAB PROBE (not a fix, never commit) */
++#endif
+ #else
+     plat_memory_watch(memory_line); /* Linux, Windows; its log line says why where it cannot */
  #endif
      /* a game runs for minutes with nobody touching the screen: a phone that locks it takes the GPU from the app */
      SDL_DisableScreenSaver();

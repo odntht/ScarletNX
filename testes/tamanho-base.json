@@ -573,7 +573,8 @@
       "_fim_do_limite": 6,
       "cut_with_no_diff": 2,
       "length_messages": 9,
-      "outside_hunks": 14
+      "outside_hunks": 14,
+      "truncated_diff": 20
     },
     "linhas": 238
   },
@@ -842,12 +843,15 @@
   },
   "lib/jogar-mac.sh": {
     "funcoes": {
+      "_mac_tas_rec": 14,
+      "_mac_tas_tag": 8,
+      "estavel_feito": 4,
       "fps_feito": 4,
       "imagem_adia": 10,
       "imagem_feito": 4,
       "imagem_numeros": 12,
       "imagem_sem_juiz": 6,
-      "jogar_mac": 138,
+      "jogar_mac": 134,
       "objetivo": 37,
       "secs_roteiro": 9
     },
@@ -889,14 +893,16 @@
       "_toques_abre_sem_senha": 41,
       "_toques_escolhe": 14,
       "_toques_localiza_nsp": 7,
+      "_toques_secs": 7,
       "_toques_vpn": 8,
-      "jogar_com_toques": 60
+      "jogar_com_toques": 58
     },
     "linhas": 190
   },
   "lib/jogar-vigia.sh": {
     "funcoes": {
       "alvo_aviso": 65,
+      "vigia_fps": 20,
       "vigia_imagem": 14,
       "vigia_jogo": 18,
       "vigia_mac": 16
@@ -1618,6 +1624,18 @@
     },
     "linhas": 140
   },
+  "tas.py": {
+    "funcoes": {
+      "_self_test": 7,
+      "check_fps_limit": 6,
+      "main": 22,
+      "read_fps_limit": 10,
+      "tag_fps_limit": 12,
+      "trim_file": 11,
+      "trim_lines": 14
+    },
+    "linhas": 109
+  },
   "teorias.py": {
     "funcoes": {},
     "linhas": 6
@@ -1731,6 +1749,14 @@
     "funcoes": {},
     "linhas": 13
   },
+  "testes-pipeline/casos/M1215.sh": {
+    "funcoes": {},
+    "linhas": 13
+  },
+  "testes-pipeline/casos/M1232.sh": {
+    "funcoes": {},
+    "linhas": 19
+  },
   "testes-pipeline/casos/M1235.sh": {
     "funcoes": {},
     "linhas": 26
@@ -1750,6 +1776,10 @@
   "testes-pipeline/casos/M1246.sh": {
     "funcoes": {},
     "linhas": 73
+  },
+  "testes-pipeline/casos/M1247.sh": {
+    "funcoes": {},
+    "linhas": 14
   },
   "testes-pipeline/casos/M1263.sh": {
     "funcoes": {},
@@ -1819,6 +1849,10 @@
     "funcoes": {},
     "linhas": 10
   },
+  "testes-pipeline/casos/M189.sh": {
+    "funcoes": {},
+    "linhas": 16
+  },
   "testes-pipeline/casos/M695.sh": {
     "funcoes": {},
     "linhas": 8
@@ -1830,6 +1864,22 @@
   "testes-pipeline/casos/M877.sh": {
     "funcoes": {},
     "linhas": 14
+  },
+  "testes-pipeline/casos/M897.sh": {
+    "funcoes": {},
+    "linhas": 25
+  },
+  "testes-pipeline/casos/M900-android.sh": {
+    "funcoes": {},
+    "linhas": 18
+  },
+  "testes-pipeline/casos/M915.sh": {
+    "funcoes": {},
+    "linhas": 25
+  },
+  "testes-pipeline/casos/M940.sh": {
+    "funcoes": {},
+    "linhas": 22
   },
   "testes-pipeline/compara.sh": {
     "funcoes": {

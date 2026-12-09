@@ -2,10 +2,9 @@ diff --git a/src/nx/hle/kernel/ipc.c b/src/nx/hle/kernel/ipc.c
 index fd78420c..2a23f4bc 100644
 --- a/src/nx/hle/kernel/ipc.c
 +++ b/src/nx/hle/kernel/ipc.c
-@@ -68,9 +68,66 @@ void ipc_ring_text(u32 seq, char* out, size_t n) {
- }
+@@ -59,8 +59,65 @@ static void ring_set(u32 seq, u32 kind, const char* name, u32 type, u32 cmd, con
  /* each request takes the next entry, served or not; the number it returns names it */
- static u32 ring_claim(void) { return __atomic_fetch_add(&g_hle.ipc.ring_n, 1, __ATOMIC_RELAXED); }
+ static u32 ring_claim(void) { return atomic_fetch_add_explicit(&g_hle.ipc.ring_n, 1, memory_order_relaxed); }
 +/* LAB PROBE (not a fix, never commit): the count of each service command, which the first served command after each
 +   10 s logs and sets back to zero. A slot is free while its key is 0. A hash of the name and the command is the key */
 +#define PROBE_IPC_N 1024
@@ -67,5 +66,5 @@ index fd78420c..2a23f4bc 100644
 +        }
 +    }
      IpcRec* r = &g_hle.ipc.ring[seq & 31];
-     if (__atomic_load_n(&g_hle.ipc.ring_n, __ATOMIC_RELAXED) - seq > 32) return;
+     if (atomic_load_explicit(&g_hle.ipc.ring_n, memory_order_relaxed) - seq > 32) return;
      r->name = name;

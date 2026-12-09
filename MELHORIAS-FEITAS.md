@@ -7073,3 +7073,333 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 respostas truncadas no limite de saida sao tratadas por falha de sintaxe no diff e rejeitadas)
   - decisao (Gemini): Detectar diff cortado por limites de hunk/tokens e solicitar continuacao ou reenvio completo; custo moderado, risco de retries lentos.
   - reaberta: 2026-12-07, a descarte nao se sustentou (o diff cortado nao e rejeitado antes do revisor 7v)
+- **M1311**, feita: Portar a probe audio-session para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/audio-session.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/audio-session.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:audio-session:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1312**, feita: Portar a probe audio para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/audio.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/services/audio.c, src/nx/hle/services/audren.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/services/audio.c, src/nx/hle/services/audren.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/audio.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:audio:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1313**, feita: Portar a probe auto-20261030-1516 para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/auto-20261030-1516.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/auto-20261030-1516.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:auto-20261030-1516:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1314**, feita: Portar a probe auto-20261030-1553 para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/auto-20261030-1553.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/auto-20261030-1553.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:auto-20261030-1553:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1315**, feita: Portar a probe caches para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/caches.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/caches.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:caches:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1316**, feita: Portar a probe cores para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/cores.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/cores.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:cores:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1317**, feita: Portar a probe draw-skip-reasons para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/draw-skip-reasons.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/draw-skip-reasons.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:draw-skip-reasons:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1318**, feita: Portar a probe fs-reads para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/fs-reads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/filesystem/fs.c, src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/fs-reads.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:fs-reads:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1319**, feita: Portar a probe gpu-waits para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/gpu-waits.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/owned.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/gpu-waits.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:gpu-waits:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1320**, feita: Portar a probe hle-results para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/hle-results.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/hle-results.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:hle-results:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1321**, feita: Portar a probe host-threads para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/host-threads.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/host-threads.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:host-threads:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1322**, feita: Portar a probe ipc para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ipc.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ipc.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:ipc:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1323**, feita: Portar a probe jit-arena para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/jit-arena.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c, src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c, src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/jit-arena.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:jit-arena:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1324**, feita: Portar a probe main-loop-lag para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/main-loop-lag.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/main-loop-lag.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:main-loop-lag:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1325**, feita: Portar a probe mmap-fail para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/mmap-fail.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/main.c, src/nx/runtime/platform/plat_posix.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/main.c, src/nx/runtime/platform/plat_posix.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/mmap-fail.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:mmap-fail:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1326**, feita: Portar a probe nvdrv para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/nvdrv.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/services/nvdrv.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/nvdrv.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:nvdrv:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1327**, feita: Portar a probe nvn para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/nvn.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:nvn:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1328**, feita: Portar a probe page-at-crash para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/page-at-crash.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/page-at-crash.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:page-at-crash:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1330**, feita: Portar a probe pipelines-metal para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/pipelines-metal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/pipeline.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/pipeline.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/pipelines-metal.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:pipelines-metal:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1331**, feita: Portar a probe present-targets para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/present-targets.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/present-targets.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:present-targets:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1332**, feita: Portar a probe present para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/present.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/present.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:present:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1333**, feita: Portar a probe regs-at-crash para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/regs-at-crash.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/regs-at-crash.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:regs-at-crash:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1334**, feita: Portar a probe shaders para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/shaders.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/pipeline.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/compute.c, src/nx/gpu/vk/pipeline.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/shaders.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:shaders:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1335**, feita: Portar a probe swapchain para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/swapchain.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/record.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/record.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/swapchain.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:swapchain:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1336**, feita: Portar a probe sync-short para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/sync-short.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/kernel.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/sync-short.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:sync-short:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1337**, feita: Portar a probe sync para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/sync.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/kernel/sync.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/kernel/sync.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/sync.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:sync:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1338**, feita: Portar a probe thermal para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/thermal.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/thermal.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:thermal:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1339**, feita: Portar a probe threads-cpu para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/threads-cpu.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/threads-cpu.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:threads-cpu:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1340**, feita: Portar a probe trim para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/trim.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/trim.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:trim:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1341**, feita: Portar a probe video para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/video.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/video/nvdec.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/video/nvdec.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/video.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:video:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1342**, feita: Portar a probe vk-allocs para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/vk-allocs.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/vk-allocs.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:vk-allocs:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1343**, feita: Portar a probe vm-faults para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/vm-faults.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/vm-faults.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:vm-faults:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1355**, feita: Portar a probe nvn para a wt-main (5d85e96fa), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/nvn.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/nvn.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:nvn:5d85e96fa
+  - prioridade: 5
+  - categoria: Script

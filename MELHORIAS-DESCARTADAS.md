@@ -6438,3 +6438,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2
   - decisao (auto): Descartar a entrada: lib/config.sh já separa RODADAS por alvo e a sessão de 2026-11-24 não achou o erro; custo quase nulo, risco baixo de ocultar bug raro.
+- **M1329**, descartada: Portar a probe pcs-at para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - motivo: src/common/cpu/recompiler/llvm/ir_codegen.c (LLVM recompiler) foi removido na wt-main (c2057750a)
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/pcs-at.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/svc/svc.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/svc/svc.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/pcs-at.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:pcs-at:883c50299
+  - prioridade: 5
+  - categoria: Script
