@@ -6810,3 +6810,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - origem: Fernando, 2026-11-20
   - categoria: Script
   - prioridade: 2
+- **M1369**, feita (2e9c638: o base de tamanho volta a bater com os arquivos; testa-pipeline.sh, 127 casos, todos iguais ao esperado, exit 0)
+  - data: 2026-12-08
+  - origem: pipeline (teste_main.py)
+  - categoria: Script
