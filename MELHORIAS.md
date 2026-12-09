@@ -2209,7 +2209,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
   - categoria: SW2
   - decisao (auto): Descartar a entrada: lib/config.sh já separa RODADAS por alvo e a sessão de 2026-11-24 não achou o erro; custo quase nulo, risco baixo de ocultar bug raro.
-- **M1198**, aberta: Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
+- **M1198**, descartada (proposta invalida de modelo: a evidencia relatorio.md:17-18 parou em 0 s sem timeout, e investigar.sh/oc.py ja tem timeouts proprios; teto de 120 s cortaria memoria_mac/local/Claude): Implementar timeout para a etapa de investigação; se o investigador não responder dentro de um período configurável, abortar a rodada e registrar a parada como 'investigador timeout'.
   - data: 2026-11-19
   - rodada: 2026-11-19_014645 (macos)
   - arquivo: investigate.py
