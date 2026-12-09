@@ -1273,7 +1273,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar tentativas de re‑execução da medição quando nenhum valores.t
   - categoria: Script
-- **M1196**, aberta: Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
+- **M1196**, descartada (proposta invalida de modelo: build_names.py so le erros de build.txt, plan.py ja checa arquivos fora da arvore em plan['fora'], e na evidencia relatorio.md:14 todos os 3 arquivos existem): Validar que cada lugar retornado pelo planejador corresponde a um arquivo que faz parte da compilação da base antes de gerar patches.
   - data: 2026-11-19
   - rodada: 2026-11-19_005611 (macos)
   - arquivo: validate_step.py
