@@ -66,7 +66,7 @@ TIMEOUTS_DIA = int(os.environ.get("SNX_OC_TIMEOUTS_DIA") or 3)
 # 2026-11-23: online_primeiro asks at most this many online models, then the local model answers. On 11-23 one entry
 # waited more than 1 h while the cascade went from model to model. Only a real call counts (TENTATIVA): a model that
 # _pulado, the groq TPM check, a quota or a model that is gone skips at once costs no time
-MAX_ONLINE_TENTATIVAS = int(os.environ.get("SNX_OC_MAX_TENTATIVAS") or 4)
+MAX_ONLINE_TENTATIVAS = int(os.environ.get("SNX_OC_MAX_TENTATIVAS") or 0)
 TENTATIVA = ("ok", "timeout", "timeout-leitura", "erro")
 _TENTATIVAS = [0]   # the real calls of this process (registra)
 

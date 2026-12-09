@@ -152,19 +152,20 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     assert online_primeiro("big", "", "u", skip={FREE[0]}) == ("ok", FREE[1])
     assert online_primeiro("big", "", "u", skip={FREE[0]}, primeiro=FREE[0]) == ("ok", FREE[0])
     assert online_primeiro("big", "", "u", skip=set(FREE)) == (None, None) and _ONLINE_FALHOU
-    # 2026-11-23: at most MAX_ONLINE_TENTATIVAS real calls, and a quota costs no try. GO_PER with no read tools,
+    # 2026-11-23: at most MAX_ONLINE_TENTATIVAS real calls when > 0, and a quota costs no try. GO_PER with no read tools,
     # LEITURA_PER with them
     def _ask_t(prompt, models, timeout=300, pasta=None):
         asked.append((models[0], timeout))
         registra(models[0], time.time(), "cota" if len(asked) <= 2 else "timeout")
         return None, None
+    _max, MAX_ONLINE_TENTATIVAS = MAX_ONLINE_TENTATIVAS, 4
     ask, asked[:], _ONLINE_FALHOU = _ask_t, [], False
     assert online_primeiro("big", "", "u") == (None, None) and len(asked) == 2 + MAX_ONLINE_TENTATIVAS, asked
     assert asked[0] == (FREE[0], GO_PER) and FREE[0].startswith("opencode-go/") and GO_PER == 180, asked[0]
     asked[:], _ONLINE_FALHOU = [], False
     assert online_primeiro("big", "", "u", pasta="/x") == (None, None) and asked[0][1] == LEITURA_PER, asked[0]
-    # MAX_ONLINE_TENTATIVAS 0 (externa.sh, 2026-11-23): every online model is asked
-    _max, MAX_ONLINE_TENTATIVAS, asked[:], _ONLINE_FALHOU = MAX_ONLINE_TENTATIVAS, 0, [], False
+    # MAX_ONLINE_TENTATIVAS 0 (padrao desde 2026-12-08): every online model is asked
+    MAX_ONLINE_TENTATIVAS, asked[:], _ONLINE_FALHOU = 0, [], False
     assert online_primeiro("big", "", "u") == (None, None) and len(asked) == len(FREE), (len(asked), len(FREE))
     MAX_ONLINE_TENTATIVAS = _max
     # a model of 9B or less asks no online model (2026-11-21)
