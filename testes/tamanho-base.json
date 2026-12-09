@@ -329,6 +329,50 @@
     "funcoes": {},
     "linhas": 37
   },
+  "etapas/auto/rodada-01.sh": {
+    "funcoes": {},
+    "linhas": 15
+  },
+  "etapas/auto/rodada-02.sh": {
+    "funcoes": {},
+    "linhas": 10
+  },
+  "etapas/auto/rodada-03.sh": {
+    "funcoes": {},
+    "linhas": 165
+  },
+  "etapas/auto/rodada-04.sh": {
+    "funcoes": {},
+    "linhas": 172
+  },
+  "etapas/auto/rodada-05.sh": {
+    "funcoes": {},
+    "linhas": 100
+  },
+  "etapas/auto/rodada-06.sh": {
+    "funcoes": {},
+    "linhas": 216
+  },
+  "etapas/auto/rodada-07.sh": {
+    "funcoes": {},
+    "linhas": 50
+  },
+  "etapas/auto/rodada-08.sh": {
+    "funcoes": {},
+    "linhas": 250
+  },
+  "etapas/auto/rodada-09.sh": {
+    "funcoes": {},
+    "linhas": 125
+  },
+  "etapas/auto/rodada-10.sh": {
+    "funcoes": {},
+    "linhas": 18
+  },
+  "etapas/auto/rodada-11.sh": {
+    "funcoes": {},
+    "linhas": 108
+  },
   "etapas/auto/rodada.sh": {
     "funcoes": {},
     "linhas": 74
