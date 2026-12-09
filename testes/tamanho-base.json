@@ -231,6 +231,7 @@
       "ask": 49,
       "fora": 11,
       "main": 10,
+      "rule_guest_crash": 10,
       "rule_no_failure": 5,
       "unclassified": 3
     },
@@ -1724,6 +1725,10 @@
   "testes-pipeline/casos/M1235.sh": {
     "funcoes": {},
     "linhas": 26
+  },
+  "testes-pipeline/casos/M1237.sh": {
+    "funcoes": {},
+    "linhas": 20
   },
   "testes-pipeline/casos/M1244.sh": {
     "funcoes": {},

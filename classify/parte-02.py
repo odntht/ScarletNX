@@ -1,5 +1,19 @@
 
 
+# GUEST_CRASH with no model (M1346, 2026-12-09): crash inside the game's recompiled code (place.kind == "game"),
+# checked after GPU_OOM and NULL_CALLBACK_CALL
+def rule_guest_crash(scan, scan_path):
+    if scan.get("outcome") != "crash":
+        return None
+    f = scan.get("failure") or {}
+    place = (f.get("place") or {}).get("kind")
+    details = " ".join(f.get("details") or [])
+    if place != "game" and "inside the recompiled code of game function" not in details:
+        return None
+    return {"category": "GUEST_CRASH", "evidence": [f.get("fatal") or "", scan.get("signature") or ""],
+            "rule": "crash inside the game's recompiled code (place.kind == game), with no model"}
+
+
 # NO_FAILURE with no model (2026-11-15, the automatic-session plan, part B): hermes3:8b gave the 5 answers that no
 # rule gave in 104 analyses, and all 5 were NO_FAILURE for a summary with no failure line
 def rule_no_failure(scan, scan_path):
@@ -86,7 +100,7 @@ def _self_test():
 def _classifica_um(model, path):
     try:
         scan = json.load(open(path))
-        if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_image(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path) or rule_no_failure(scan, path)):
+        if (answer := rule_killed(scan, path) or rule_hang(scan, path) or rule_loading(scan, path) or rule_image(scan, path) or rule_gpu_oom(scan, path) or rule_null_callback(scan, path) or rule_guest_crash(scan, path) or rule_no_failure(scan, path)):
             print(json.dumps({"model": model, "log": path.rsplit("/", 1)[-1], "s": 0.0, "answer": answer},
                              ensure_ascii=False))
             return

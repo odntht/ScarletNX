@@ -2221,7 +2221,7 @@ sai na proxima vez que ele marca uma.
   - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
   - decisao (auto): Fazer manualmente em uma sessão Claude Code: editar investigate.py e testar o timeout, evitando a dependência do revisor.
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 128 caso(s) com diferenca (M1198): FALHOU M1198: | -PAROU: investigador timeout)
-- **M1346**, aberta: nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
+- **M1346**, feita (rule_guest_crash em classify/parte-02.py, caso M1346.sh): nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
   - data: 2026-11-25
   - rodada: 2026-11-25_164231 (macos)
   - arquivo: classify.py
