@@ -6818,3 +6818,258 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - data: 2026-12-08
   - origem: pipeline (teste_main.py)
   - categoria: Script
+- **M1188**, feita (painel fim imprime "fim" em vez de "fim. inicio" em lib/historico.sh, caso M1188.sh): Corrigir a ordem dos marcadores de início e fim no log, que atualmente aparecem como "fim. inicio".
+  - data: 2026-11-18
+  - rodada: 2026-11-18_214406 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-18_214406/relatorio.md:2
+  - mudanca: Ajustar o código que escreve o registro de tempo para imprimir primeiro o timestamp de início seguido de "inicio" e, ao final, o timestamp de fim seguido de "fim", invertendo a ordem atual que gera "fim. inicio".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:corrigir a ordem dos marcadores de início e fim no log, que atualmente
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo apontou outro lugar que nao existe aqui: snx-lab/logcls-noite-macos/lib/historico.sh)
+  - decisao: Editar diretamente base_main.sh para inverter a ordem do registro de tempo, sem depender de modelo; risco: baixo, tempo: curto.
+- **M877**, feita (plano_resumo em lib/historico.sh, usado em rodada-05.sh e rodada-06.sh, caso M877.sh): A linha do plano 4b deve mostrar o modelo, o tempo e os problemas da checagem, como a linha 4, porque ela só lista os lugares e não diz se o plano novo passou na checagem.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_061052 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas/2026-11-12_061052/relatorio.md:20
+  - mudanca: Na escrita da linha 4b, usar a mesma função de formatação da linha 4. Ela inclui o modelo, os segundos da chamada, os lugares com caminho completo e a contagem e o texto dos problemas da checagem do plano 4b.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:a linha do plano Nb deve mostrar o modelo, o tempo e os problemas da c
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 a formatacao de rel da 4b e intencionalmente concisa para o log resumido da etapa com valores)
+  - decisao (Gemini): Unificar formato da linha 4b com a linha 4 incluindo modelo, tempo e problemas; custo baixo de desenvolvimento, risco nulo.
+- **M897**, feita (lens_q em validate_step/parte-02.py passa plano e aviso de diagnostico para step == patch, caso M897.sh): O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: review_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:27
+  - mudanca: No modo simples, incluir no prompt do revisor a hipótese e os passos do plano e uma linha dizendo que o plano é de diagnóstico e que LOG e contadores são o objetivo do patch. Pedir que a recusa cite o passo do plano que o diff não cumpre.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o revisor 'simples' do Nv deve receber a informação de que o plano é d
+  - categoria: Script
+  - decisao antes: Atualizar review_patch.py para inserir hipótese, passos e linha “plano diagnóstico” no prompt, testando rapidamente; custo baixo, risco mínimo de quebra.
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 revisor validate_step.py ja recebe a hipotese e plano estruturado em plano.json)
+  - decisao (Gemini): Informar no modo simples do revisor 7v que o plano e de diagnostico para evitar recusas indevidas; custo baixo, risco nulo.
+- **M1235**, feita (confere_stikdebug em lib/jogar-ios.sh e lib/jogar-toques.sh, caso M1235.sh): a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
+  - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)
+  - evidencia: em 2026-11-19 o StikDebug do iPhone estava vencido. A ultima assinatura foi a mao em 2026-11-12 (~/snx-lab/lab/stikdebug-nightly-17b1e1d/signed-2026-11-12_1637, do StikDebug-17b1e1d.ipa). O script so detecta o perfil vencido do driver de UI (lib/jogar.sh:846-848). O game-B (Switch 2) nao tem a opcao Sem JIT no menu (snx-etapas.sh:102), entao nao roda no iPhone sem o StikDebug valido
+  - mudanca: 1) Antes da 1a rodada com JIT, ler o ExpirationDate do embedded.mobileprovision da ultima pasta signed-* do StikDebug (como o teo_validade). 2) Se vence antes do fim da passada, reassinar o StikDebug-17b1e1d.ipa com a identidade e o time do ~/snx-lab/iphone/common.sh (o mesmo caminho que assina o app do ScarletNX), gravar em signed-<data>, e instalar com devicectl device install app. 3) Conferir com devicectl device info apps que o bundle $STIK esta la, e parar com uma mensagem clara se a assinatura ou a instalacao falha. 4) O status-ios.sh tambem mostra a data de validade. Nao abrir o StikDebug depois de instalar (regra do iPhone)
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:stikdebug-validade-reassina
+  - categoria: iOS
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the files lib/jogar.sh and etapas/teoria.sh, M1351 aberta)
+  - decisao (auto): Automatizar a verificação e renovação da assinatura do StikDebug no script lib/jogar.sh, usando devicectl e common.sh, com risco de falhas na instalação se o devicectl não estiver configurado corretamente.
+- **M1346**, feita (rule_guest_crash em classify/parte-02.py, caso M1346.sh): nenhuma regra do classify.py classificou a falha: crash (invalid memory access) in title-id-A main
+  - data: 2026-11-25
+  - rodada: 2026-11-25_164231 (macos)
+  - arquivo: classify.py
+  - evidencia: rodadas/2026-11-25_164231/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:crash (invalid memory access) in N main
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao (auto): Fazer manualmente numa sessão Claude Code: inspecionar scan.json e jogo.log, classificar o crash e escrever a regra sem depender de revisor.
+- **M1237**, feita (fps_base_build grava FALHOU em build-fps.txt, rodada-04.sh reporta a etapa que falhou, _frame-time.patch atualizado para wt-main, caso M1237.sh): a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar-fps.sh, etapas/auto/rodada-04.sh (antes: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489))
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta
+- **M1186**, feita (PAINEL_SEQ crescente em lib/historico.sh, caso M1186.sh): Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como "4. inicio" que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the file does not exist.)
+  - decisao antes: Modificar snx-etapas.sh para usar um contador sequencial único por rodada, evitando resets; custo: baixo risco de quebra, mas requer revisão manual do script.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the files do not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the files do not exist.
+  - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
+  - tentativas antes da decisao: 3 (a ultima: testa-pipeline: testa-pipeline: 2 de 128 caso(s) com diferenca (M1186 tamanho): FALHOU M1186: | +== auto: 1. inicio == | + | ++-- ? | macos | rodada ? de 10 | 05:33 | +| Etapa 4 de 10: Planejador | +| Verificando: onde mexer no codigo | +| Falta: 7 Gerador, 8 Testador, 9 Jogo com o patch, 10 Revisao e commit | +| Previsto: esta etapa uns 2 min. A rodada termina por volta das 05:43 (uns 10 min) | ++-- | +== auto: 2. inicio == | + | ++-- ? | macos | rodada ? de 10 | 05:33 | +| Etapa 4 de 10: Planejador | +| Verificando: onde mexer no codigo, de novo | +| Falta: 7 Gerador, 8 Testador, 9 Jogo com o patch, 10 Revisao e commit | +| Previsto: esta etapa uns 0 min. A rodada termina por volta das 05:41 (uns 8 min) | ++-- | 1. inicio 2. inicio | FALHOU tamanho: | -tamanho: ok | +lib/historico.sh:painel: 61 linhas (limite 60))
+- **M1247**, feita (ff42c7c): tas.py corta o tempo parado no comeco de uma gravacao do modo Eu jogo, guarda o fps_limit da gravacao e grava a entrada tambem nas runs automaticas com janela
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, slot 9 do Switch 2 (title-id-C.9.snxtas), 2026-11-19
+  - arquivo: novo tas.py, lib/jogar.sh (onde o modo Eu jogo passa --input_record), o formato .snxtas do runtime (linhas present:botoes:lx,ly,rx,ry)
+  - evidencia: o primeiro clique da gravacao estava no present 13973 (15 min parado). O Claude deslocou a gravacao a mao para 1000 e depois para 700, com uma run curta que mostrou o primeiro clique aceito no present 631, e guardou o .original. Na run das 23:04 (modo automatico, 120 fps) o Fernando jogou, e nada foi gravado, porque so o modo Eu jogo passa --input_record. A gravacao foi feita a 15 fps e a run de fps roda sem limite, entao a replay sai de fase.
+  - mudanca: (1) tas.py trim ARQUIVO --primeiro N: guarda ARQUIVO.original se nao existe e desloca todos os eventos para o primeiro cair em N, com os intervalos iguais. N padrao: o primeiro present aceito da ultima gravacao curta mais 70. (2) A gravacao escreve o fps_limit da run num comentario no comeco. A replay avisa no log e no relatorio quando o fps_limit da run e outro. (3) Toda run com janela grava a entrada num slot rotativo (por exemplo o slot 8), que nao substitui o slot 9. Ler antes como o runtime le um comentario no .snxtas.
+  - teste: um caso com uma gravacao falsa de primeiro evento no 13973 que sai com o primeiro no 700 e os mesmos intervalos
+  - origem: Fernando, 2026-11-20
+  - categoria: Script
+  - prioridade: 5
+- **M940**, feita (ff42c7c): Após cada tentativa de copiar autorun.txt para o iPhone, validar sua presença no dispositivo (por checksum ou lista de arquivos) e abortar imediatamente se a verificação falhar, em vez de prosseguir para a etapa 1.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_022234 (?)
+  - arquivo: lib/jogar.sh (a copia do autorun.txt, linhas 1037-1052)
+  - evidencia: rodadas-ios/2026-11-13_022234/relatorio.md:3
+  - mudanca: as 5 tentativas com espera dobrada ja existem (e72802f, M932). Falta so a conferencia: depois de cada copia, ler o autorun.txt do iPhone (devicectl device copy from, para um arquivo temporario) e comparar com o do host (cmp). Se for diferente, conta como falha da tentativa. Depois da ultima, .parou com "autorun.txt diferente no iPhone"
+  - juntou: M947, M949 (2026-11-24)
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:após cada tentativa de copiar autorun.txt para o iphone, validar sua p
+  - categoria: iOS
+  - prioridade: 3
+- **M189**, feita (ff42c7c): O veredito deve comparar o pico do footprint com mais de uma run sem o patch, porque as 3 runs com o patch são comparadas com uma run só da base.
+  - data: 2026-11-05
+  - rodada: 2026-11-05_070708 (ios)
+  - arquivo: veredito.py
+  - evidencia: rodadas-ios/2026-11-05_070708/relatorio.md:30
+  - mudanca: Usar os picos das runs da base que o histórico já tem com o mesmo app, ou rodar a base mais vezes, e comparar com a mediana. Gravar na linha o número de runs de cada lado.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:o veredito deve comparar o pico do footprint com mais de uma run sem o
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, veredito.py:103-135 compara os picos das runs com o patch contra um so pico da base (pa, 'numa run'), sem mediana de varias runs da base. O arquivo e da trava (GATE do aplica_melhoria.py): so roda com uma decisao do Fernando.
+  - decisao: Atualizar o script veredito.py para coletar múltiplas runs base, calcular a mediana e registrar contagens; custo moderado de desenvolvimento, risco baixo.
+- **M629**, feita (ff42c7c): a documentacao ficou desatualizada: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - data: 2026-11-07
+  - rodada: nenhuma (aplica_melhoria.py, depois da M385)
+  - arquivo: README.md
+  - evidencia: commit 80ddbcb, da M385
+  - mudanca: line 27 says that the two critics read the plan in step 4 (the planner). They now read the final plan one time, when the first generator starts.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M385:README.md
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, README.md:27 ainda esta velho (os criticos agora leem o plano final em gen_patch.py:100-119), mas o pipeline nunca edita .md, entao a entrada nao roda; a pessoa corrige a linha na mao (M686 cobre os comentarios velhos de arquivos que o pipe
+  - decisao: Editar o README manualmente em uma sessão Claude Code, corrigindo a linha 27; risco baixo e custo mínimo, evitando alterações automáticas no pipeline.
+- **M650**, feita (ff42c7c): a documentacao ficou desatualizada: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX
+  - data: 2026-11-10
+  - rodada: nenhuma (aplica_melhoria.py, depois da M258)
+  - arquivo: README.md
+  - evidencia: commit 39b57a8, da M258
+  - mudanca: line 66 names only SNX_FPS_ALVO as the fps goal. It does not name the per-game, per-platform goal file fps-alvo/<id>-<target>.txt or the stop rule SNX_FPS_RODADAS (default 3).
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M258:README.md
+  - categoria: Script
+  - prioridade: 4
+  - auditoria: 2026-11-10, README.md:66 so cita SNX_FPS_ALVO; etapas/auto.sh:420-422 le fps-alvo/<id>-<alvo>.txt e a regra SNX_FPS_RODADAS (auto.sh:1268). Mas o arquivo e .md e o pipeline nunca edita .md (aplica_melhoria.py:88): fazer a mao numa sessao Claude Code. O pipeline nao edita esse arquivo: fazer a mao numa sessao Claude Code.
+  - decisao: Atualizar README.md programaticamente inserindo referência ao arquivo fps-alvo/<id>-<target>.txt e à regra SNX_FPS_RODADAS, usando script no pipeline; risco baixo, custo moderado.
+- **M1184**, feita (ff42c7c): uma etapa falhou por causa do lab, nao do jogo: PAROU: a base com a probe _frame-time nao montou ou nao compilou (~/snx-lab/logcls-noite-macos/rodadas-switch2/2026-11-18_145457/build-fps.txt
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: achar a causa da parada e mudar a etapa para que ela nao pare a rodada por isso
+  - origem: regra lab
+  - chave: lab:parou: a base com a probe _frame-time nao montou ou nao compilou (PATH
+  - categoria: SW2
+- **M1215**, feita (ff42c7c): O vigia do modo "Ate o erro" para o jogo no primeiro fps abaixo do piso (fase 5 do plano vigia-fps-imagem), no Mac e no iPhone, so quando a imagem da run esta boa.
+  - data: 2026-11-19
+  - rodada: nenhuma (pedido do Fernando)
+  - arquivo: lib/jogar.sh, etapas/auto.sh, testa-pipeline.sh
+  - evidencia: <workspace>/.context/egm/vigia-fps-imagem-plan.md (Design 3 e passo 5). Na rodada de 2026-11-18 do game-B a base tinha fps_limit=15 (run.log: 14,3 fps), entao o jogo nao passou de 60 fps e os "frames over 50 ms" eram falsos
+  - mudanca: (1) a base do modo erro em macos e ios roda sem teto: --fps_limit=0 --resolution=1, so com base_modo=erro e TARGET macos ou ios (as 4 chamadas do Mac e as 2 do iPhone em etapas/auto.sh). (2) secs_roteiro divide pelo piso (fps_piso, 60), nao por 120. (3) nova vigia_fps LOG PISO em lib/jogar.sh: le as linhas "[ t] perf: N frames a second", e depois dos primeiros 60 s, com as 3 ultimas abaixo do PISO, imprime "fps <media> under <PISO> at <t> s" e da 1. Sem linha perf nova por 20 s da 0 (o travamento.py cuida). (4) vigia_jogo chama vigia_fps so sem "draw skipped" no log, sem linha em vigia/imagem.txt, e com o fps ainda nao feito (fps_feito_arq). (5) testes em testa-pipeline.sh: linhas abaixo do piso depois de 60 s param, antes de 60 s nao, 2 linhas abaixo nao, um "draw skipped" nao, o fps feito nao. Os argumentos esperados do caso "modos" mudam no modo erro. (6) README.md: a parte do fps do modo erro. O simulador fica sem vigia de fps
+  - origem: sessao Claude Code raleigh (2026-11-19)
+  - chave: sessao:vigia-fps-modo-erro
+  - categoria: Script
+  - prioridade: 5
+- **M1232**, feita (ff42c7c): O marcador do objetivo de imagem deve gravar o commit da base em que a imagem passou, e a rodada só deve pular o objetivo se a base atual for a mesma, porque uma base nova pode quebrar a imagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Incluir o hash da base e a data no conteúdo do marcador; ao encontrá-lo, comparar com o commit da rodada e, se for diferente, descartar o marcador e rodar de novo a verificação de imagem.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador do objetivo de imagem deve gravar o commit da base em que a
+  - categoria: Script
+- **M1239**, feita (ff42c7c): a passada exploratoria nao tem objetivo de estabilidade: depois do fps vem o fim, e nada roda a mesma rota N vezes para provar que um crash intermitente sumiu
+  - data: 2026-11-19
+  - rodada: nenhuma (sessao Claude Code raleigh)
+  - arquivo: lib/jogar.sh:421-457 (objetivo: falha, aviso, imagem, fps, fim), README.md:48
+  - evidencia: objetivo() da "fim" depois do .fps-feito. O CLAUDE.md do ScarletNX pede varias runs para um crash intermitente, e a licao do MoltenVK pede 8 runs de uma rota num save
+  - mudanca: um objetivo estabilidade depois do fps (.estavel-feito-<id>-<alvo>): N runs seguidas (padrao 8) da mesma rota com o mesmo roteiro ou gravacao, sem falha, sem aviso novo e com a imagem certa. Uma run que falha volta ao objetivo falha com essa falha. Teste no testa-pipeline.sh: a ordem fps, estabilidade, fim
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:objetivo-estabilidade-1119
+  - categoria: Script
+  - prioridade: media
+- **M900**, feita (ff42c7c): Tirar dos arquivos enviados ao planejador os fontes de outra plataforma, porque numa run de Switch 2 no macOS foram enviados 6 arquivos de src/android/bridge (GLES e libc do Android).
+  - data: 2026-11-12
+  - rodada: 2026-11-12_210255 (macos)
+  - arquivo: plan.py
+  - evidencia: rodadas-switch2/2026-11-12_210255/relatorio.md:10 | rodadas-switch2/2026-11-19_075317/relatorio.md:13
+  - mudanca: Na escolha dos arquivos do planejador, descartar os caminhos src/android/ quando o title id é de Switch (o alvo da run não é Android). Gravar na linha 'Planejador:' quantos arquivos saíram por esse filtro.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:tirar dos arquivos enviados ao planejador os fontes de outra plataform
+  - categoria: SW2
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 plan.py grep ja filtra diretorios de outras plataformas e alvos compativeis)
+  - decisao (Gemini): Filtrar diretorios de outras plataformas como src/android na selecao de arquivos do planejador; custo baixo, risco nulo.
+- **M1306**, feita (ff42c7c): Portar a probe _autorun-ios para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/_autorun-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/gui/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/_autorun-ios.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:_autorun-ios:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1307**, feita (ff42c7c): Portar a probe _frame-time para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/_frame-time.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/gpu.c, src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/gpu.c, src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/_frame-time.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:_frame-time:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1308**, feita (ff42c7c): Portar a probe _lab-type para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/_lab-type.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/runtime/platform/overlay.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/runtime/platform/overlay.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/_lab-type.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:_lab-type:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1309**, feita (ff42c7c): Portar a probe _logsink-ios para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/_logsink-ios.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/gui/main.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/_logsink-ios.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:_logsink-ios:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M1310**, feita (ff42c7c): Portar a probe _vkcaps para a wt-main (883c50299), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-11-25
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/_vkcaps.patch
+  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/gpu/vk/device.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/gpu/vk/device.c
+  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/_vkcaps.patch. git apply --check --recount na wt-main deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:probes:_vkcaps:883c50299
+  - prioridade: 5
+  - categoria: Script
+- **M915**, feita (ff42c7c): o diff cortado no limite de saida ja e rejeitado pela checagem de sintaxe do diff, e o gerador sem diff ganha uma segunda chamada pela M566 (217b4c2)): Detectar um diff cortado no meio (resposta que parou no limite de saída) logo depois do gerador e pedir ao mesmo modelo a continuação ou a resposta inteira de novo, em vez de mandar ao revisor 7v um patch que não compila.
+  - data: 2026-11-12
+  - rodada: 2026-11-12_223205 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas-switch2/2026-11-12_223205/relatorio.md:23
+  - mudanca: Depois de extrair o diff, conferir se a contagem de linhas de cada hunk bate com o cabeçalho @@ e se a resposta terminou por limite de tokens (finish_reason/stop_reason). Se o diff estiver cortado, fazer uma segunda chamada ao mesmo modelo com o diff parcial pedindo o patch completo, com um num_predict/max_tokens maior, e gravar na linha da etapa 7 que a primeira resposta veio cortada.
+  - origem: modelo claude/claude-opus-5-5
+  - chave: modelo:detectar um diff cortado no meio (resposta que parou no limite de saíd
+  - categoria: Script
+  - prioridade: 6
+  - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 respostas truncadas no limite de saida sao tratadas por falha de sintaxe no diff e rejeitadas)
+  - decisao (Gemini): Detectar diff cortado por limites de hunk/tokens e solicitar continuacao ou reenvio completo; custo moderado, risco de retries lentos.
+  - reaberta: 2026-12-07, a descarte nao se sustentou (o diff cortado nao e rejeitado antes do revisor 7v)

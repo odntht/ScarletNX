@@ -6294,3 +6294,147 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: sessao Claude Code (raleigh), log da revisao M547 colado pelo Fernando
   - categoria: Script
   - prioridade: 5
+- **M934**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Registrar detalhadamente o estado do dispositivo (versão iOS, status da conexão, saída completa do comando devicectl) quando a transferência de autorun.txt falhar, facilitando a depuração posterior.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_010414 (?)
+  - arquivo: ios_sem_jit.sh
+  - evidencia: rodadas-ios/2026-11-13_010414/relatorio.md:3
+  - mudanca: Ampliar o bloco de tratamento de erro da cópia de autorun.txt para capturar stdout/stderr do devicectl, salvar esses dados em um arquivo de log (ex.: autorun_error.log) e incluir um resumo no relatório da rodada indicando iOS version, estado da conexão e código de erro.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar detalhadamente o estado do dispositivo (versão ios, status d
+  - categoria: iOS
+  - prioridade: 3
+- **M938**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Adicionar verificação da instalação correta do app da base antes de iniciar a rodada e abortar ou reinstalar se faltar.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_012326 (ios)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios/2026-11-13_012326/relatorio.md:6
+  - mudanca: No início do script base_main.sh, inserir um teste que use o arquivo base-instalada.txt (ou verifique via devicectl) para confirmar que o aplicativo da base está instalado; se a verificação falhar, registrar um erro "PAROU: app da base não instalado" e interromper a rodada ou reinstalar automaticamente antes de continuar.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação da instalação correta do app da base antes de in
+  - categoria: iOS
+  - prioridade: 3
+- **M951**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Registrar, a cada falha de transferência de autorun.txt, o estado atual do iPhone (nível de bateria, status da conexão Wi‑Fi, se está pareado via cabo) para diagnóstico posterior.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_024828 (?)
+  - arquivo: decidir.py
+  - evidencia: rodadas-ios/2026-11-13_024828/relatorio.md:3
+  - mudanca: Incluir, logo após detectar falha na cópia, chamadas a devicectl (ou equivalente) que consultem a bateria (`battery`), a rede Wi‑Fi (`wifi status`) e o modo de pareamento. Escrever esses dados em um arquivo de log (ex.: device_status.log) que o relatório da rodada incluirá.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:registrar, a cada falha de transferência de autorun.txt, o estado atua
+  - categoria: iOS
+  - prioridade: 3
+- **M952**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Se a cópia de autorun.txt falhar, tentar reiniciar o iPhone (por devicectl reboot) antes de abortar a rodada.
+  - data: 2026-11-13
+  - rodada: 2026-11-13_032540 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios/2026-11-13_032540/relatorio.md:3
+  - mudanca: Adicionar, após a terceira tentativa falha de transferência, um comando `devicectl reboot` (ou equivalente) e aguardar até 60 s por resposta antes de declarar PAROU. Se o reboot restaurar a conexão, repetir a transferência; caso contrário, abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:se a cópia de autorun.txt falhar, tentar reiniciar o iphone (por devic
+  - categoria: iOS
+  - prioridade: 3
+- **M1111**, descartada (ja atendido em experimentos-feature.sh / rodada-05.sh): Quando um passo da feature devolve 0 linhas de diff, pular a compilação e registrar a causa como 'resposta vazia' em vez de tentar o build.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_055334 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-16_055334/relatorio.md:15
+  - mudanca: Adicionar uma verificação após receber a resposta do modelo: se o diff tiver 0 linhas, não chamar a compilação e registrar a falha como 'resposta vazia' no relatório, pulando para o próximo modelo ou passo.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:quando um passo da feature devolve N linhas de diff, pular a compilaçã
+  - categoria: Script
+  - prioridade: 6
+- **M1112**, descartada (ja atendido em experimentos-feature.sh / rodada-05.sh): O relatório deve atualizar o número de passos feitos após cada passo tentado, em vez de mostrar apenas o cabeçalho inicial.
+  - data: 2026-11-16
+  - rodada: 2026-11-16_055334 (macos)
+  - arquivo: gen_patch.py
+  - evidencia: rodadas/2026-11-16_055334/relatorio.md:14
+  - mudanca: Gravar uma linha de progresso após cada passo (sucesso ou falha) mostrando 'X passos feitos de Y', atualizando o contador em vez de repetir apenas o cabeçalho inicial da feature.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:o relatório deve atualizar o número de passos feitos após cada passo t
+  - categoria: Script
+  - prioridade: 6
+- **M1125**, descartada (nota DOC historica de MELHORIAS-FEITAS.md): a documentacao ficou desatualizada: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not d
+  - data: 2026-11-16
+  - rodada: nenhuma (aplica_melhoria.py, depois da M541)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit ac51046, da M541
+  - mudanca: M327 and M435 now only partly done. Stage titles, the wait title, and the same title in etapas/issue.sh and etapas/auto.sh pre-flight (M542) are not done.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M541:MELHORIAS.md
+  - categoria: Script
+  - prioridade: 7
+- **M1157**, descartada (nota DOC historica de MELHORIAS-FEITAS.md): a documentacao ficou desatualizada: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
+  - data: 2026-11-17
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1061)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit 8e84959, da M1061
+  - mudanca: the text about the ABI check of codigo_ios_abi (it now compares the ABI of pushed-from.txt, not of the pack) is out of date.
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1061:MELHORIAS.md
+  - categoria: Script
+  - prioridade: 7
+- **M1189**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Adicionar verificação pré‑execução da existência do Runner de UI antes de iniciar a etapa iPhone e abortar com erro claro se faltando.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: Inserir, no início do script testar-iphone.sh, um teste que verifica a presença de lab/ios-ui/device/build-out/Driver-Runner.app. Se o arquivo não existir, imprimir uma mensagem de erro específica e encerrar o script com código de saída não‑zero, evitando iniciar a corrida do jogo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:adicionar verificação pré‑execução da existência do runner de ui antes
+  - categoria: iOS
+- **M1190**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Separar no relatório o motivo de PAROU como falha de infraestrutura (lab) ao invés de falha de jogo, possibilitando filtragem automática.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: parar.py
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: Modificar parar.py para analisar a mensagem de PAROU; quando contiver termos como "runner de UI" ou "Driver-Runner.app" classificar o motivo como "lab_resource_missing" e gravar essa categoria no relatório, permitindo que análises posteriores distingam falhas de ambiente.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:separar no relatório o motivo de parou como falha de infraestrutura (l
+  - categoria: iOS
+- **M1191**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Implementar fallback automático para o modo 2 (sem senha) quando o Runner de UI não for encontrado, evitando intervenção manual.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_221002 (?)
+  - arquivo: testar-iphone.sh
+  - evidencia: rodadas-ios-switch2/2026-11-18_221002/relatorio.md:3
+  - mudanca: No script testar-iphone.sh, após a verificação de existência do Runner de UI, se a verificação falhar, invocar automaticamente a rotina que executa o jogo no modo 2 (sem usar o Runner), registrando no log que a mudança de modo foi automática.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
+  - categoria: iOS
+- **M1212**, descartada (ja atendido em experimentos-feature.sh / rodada-05.sh): Não iniciar a investigação quando o plano revisto ainda tem problemas na checagem.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_075317 (macos)
+  - arquivo: decidir.py
+  - evidencia: rodadas-switch2/2026-11-19_075317/relatorio.md:17
+  - mudanca: Adicionar validação que impede o avanço para etapa 5 (investigação) quando o plano revisto (4r) ainda possui problemas na checagem. Em vez disso, solicitar novo plano ou parar a rodada com mensagem clara sobre os problemas pendentes.
+  - origem: modelo ovh-free/Qwen3.5-397B-A17B
+  - chave: modelo:não iniciar a investigação quando o plano revisto ainda tem problemas 
+  - categoria: Script
+- **M1219**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Antes de iniciar a etapa que lança o jogo no iPhone, verificar se já existe um processo do app em execução e, se houver, encerrá‑lo ou abortar com mensagem clara indicando que o app estava ativo antes da run.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_150906 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-ios-switch2/2026-11-19_150906/relatorio.md:3
+  - mudanca: Adicionar, no início de base_main.sh, um comando que use devicectl (ou ferramenta equivalente) para listar processos do aplicativo alvo; se encontrado, tentar matá‑lo com devicectl kill ou reiniciar o dispositivo. Caso o processo não possa ser encerrado, registrar PAROU com detalhamento "app já em execução" e abortar a rodada.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:antes de iniciar a etapa que lança o jogo no iphone, verificar se já e
+  - categoria: iOS
+- **M1231**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): O marcador de objetivo de imagem concluído deve ficar num arquivo de estado por jogo e plataforma, fora da pasta da run, para a rodada seguinte encontrá-lo mesmo com uma pasta de run nova.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_185856 (?)
+  - arquivo: etapas/auto.sh
+  - evidencia: rodadas-switch2/2026-11-19_185856/relatorio.md:1
+  - mudanca: Gravar e ler o marcador em um caminho fixo por jogo e plataforma (por exemplo features/estado/imagem-<id>-<plataforma>) em vez de um arquivo oculto dentro de rodadas-switch2/, e checar esse caminho no início da rodada.
+  - origem: modelo kafox/deepseek-freemium (free)
+  - chave: modelo:o marcador de objetivo de imagem concluído deve ficar num arquivo de e
+  - categoria: SW2
+- **M1230**, descartada (alucinacao de modelo sobre arquivos/fluxos inexistentes): Usar o diretório de plataforma correto ao registrar o caminho da próxima etapa, evitando misturar "rodadas-switch2" em execuções macOS.
+  - data: 2026-11-19
+  - rodada: 2026-11-19_175022 (?)
+  - arquivo: base_main.sh
+  - evidencia: rodadas-switch2/2026-11-19_175022/relatorio.md:1
+  - mudanca: Modificar a construção do caminho de diretório para que utilize a variável de plataforma (por exemplo, SNX_PLATAFORMA) ao gerar o caminho "rodadas-<plataforma>", de modo que execuções macOS criem caminhos como "rodadas-macos" em vez de "rodadas-switch2".
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:usar o diretório de plataforma correto ao registrar o caminho da próxi
+  - categoria: SW2
+  - decisao (auto): Descartar a entrada: lib/config.sh já separa RODADAS por alvo e a sessão de 2026-11-24 não achou o erro; custo quase nulo, risco baixo de ocultar bug raro.
