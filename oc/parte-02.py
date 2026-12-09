@@ -86,13 +86,13 @@ def timeouts_provedor_hoje(prov):
         pass
     return modelos
 
-def timeouts_hoje(model):
+def timeouts_hoje(model, tipo="timeout"):
     """The timeout lines of model in CHAMADAS with the date of today."""
     hoje, n = time.strftime("%Y-%m-%d"), 0
     try:
         for line in open(CHAMADAS, encoding="utf-8"):
             c = line.split("\t")
-            if len(c) >= 5 and c[0] == hoje and c[2] == model and c[4].strip() == "timeout":
+            if len(c) >= 5 and c[0] == hoje and c[2] == model and c[4].strip() == tipo:
                 n += 1
     except OSError:
         pass

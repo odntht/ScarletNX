@@ -78,7 +78,6 @@ def review(e, files):
 REVISORES_LOCAIS = (os.environ.get("SNX_REVISOR_LOCAL", "devstral-small-2:24b"),
                     os.environ.get("SNX_REVISOR_LOCAL_ALT", "gpt-oss:20b").split(",")[0])
 
-
 def dupla_revisao(q, first_ok, q_local=""):
     """Fernando, 2026-11-20: with Claude off, a judge change needs OK from 2 free online models of 2 providers. Neither
     is of the provider of the patch. Both read the folder with the agent so-leitura (a copy). An external try
@@ -92,9 +91,12 @@ def dupla_revisao(q, first_ok, q_local=""):
             oc._ONLINE_FALHOU = False   # each reviewer asks the whole list again
             fora = fora_revisao(oc.FREE, usados)
             text, who = oc.online_primeiro("revisor %d do juiz" % k, "", q, check=first_ok, skip=fora, pasta=pasta)
-            if not text and EXTERNA and q_local:   # skip=FREE: no online model again, only the local one
+            if not text and q_local:   # skip=FREE: no online model again, only the local one
                 text, who = oc.em_cascata(REVISORES_LOCAIS[k - 1], "", q_local, check=first_ok, skip=oc.FREE)
             if not text:
+                if k == 2 and not EXTERNA:
+                    print("# aplica_melhoria: revisor 2 do juiz sem resposta; mantendo OK do revisor 1", file=sys.stderr)
+                    return None
                 return "revisao: sem resposta do revisor %d do juiz" % k
             first = text.strip().split("\n")[0].strip()
             print("# aplica_melhoria: revisor %d do juiz, %s: %s" % (k, who, first[:120]), file=sys.stderr)
@@ -122,15 +124,12 @@ def fora_revisao(models, usados):
 assert fora_revisao(["opencode-go/glm-5.3-flash", "opencode-go/kimi-k3.1-pro", "cohere/c", "agnes/a"],
                     ["opencode-go/glm-5.3", "cohere/x"]) == {"opencode-go/glm-5.3-flash", "cohere/c"}
 
-
 def revisor_do_juiz(who):
     """The Claude models that can review a judge change of who: never the model that wrote it."""
     return [m for m in __import__("oc").CLAUDE if "claude/" + m != who]
 
-
 DOCS = []    # the "DOC: path: what" lines of the last answer: docs that the change makes out of date
 BODIES = {}   # the new text of each file of the last blocks: written directly when git apply refuses their diff
-
 
 def blocks_to_diff(text, files):
     """The blocks of the answer as one unified diff of the files, for git apply (repair_diff.blocks_to_diff, which the

@@ -37,6 +37,8 @@ def _ask_timeout(model, t0, timeout, pasta):
             _esgota(prov, "2 modelos com timeout hoje", so_modelo=False, motivo="disjuntor-provedor")
         elif timeouts_hoje(model) >= TIMEOUTS_DIA:
             _esgota(model, "%d timeouts hoje" % timeouts_hoje(model), so_modelo=True, motivo="disjuntor")
+    elif timeouts_hoje(model, "timeout-leitura") >= 2:
+        _esgota(model, "2 timeouts de leitura hoje", so_modelo=True, motivo="disjuntor")
 
 
 def _ask_erro(model, t0, r, agente):

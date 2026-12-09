@@ -206,6 +206,27 @@ def _cascata_local(local, system, user, check, shape, format, num_ctx, num_predi
     return None
 
 
+def _cascata_local_ou_menor(local, system, user, check, shape, format, num_ctx, num_predict, timeout, think, keep_alive,
+                            temperature):
+    import memoria_mac
+    text = _cascata_local(local, system, user, check, shape, format, num_ctx, num_predict, timeout, think, keep_alive,
+                          temperature)
+    if text:
+        return text, local
+    _menor = os.environ.get("SNX_LOCAL_MENOR", "huihui_ai/qwen3.5-abliterated:9b")
+    try:
+        _mi = memoria_mac.modelo(_menor) if _menor and local != _menor else None
+    except Exception:
+        _mi = None
+    if _mi and _mi[0] <= memoria_mac.MAX_B:
+        print("# %s: tentando fallback local menor (%s)" % (local, _menor), file=sys.stderr)
+        text = _cascata_local(_menor, system, user, check, shape, format, num_ctx, num_predict, timeout, think,
+                              keep_alive, temperature)
+        if text:
+            return text, _menor
+    return None, None
+
+
 def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None, num_ctx=32768, timeout=1800,
                skip=(), settings=None, so_claude=False, claude_check=None, dirs=(), think=False, format=None,
                num_predict=4096, keep_alive=None, temperature=0, shape=""):
@@ -248,10 +269,10 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
     if so_claude:
         print("# a tentativa antes falhou: pergunta o Claude direto (Sonnet, depois Opus)", file=sys.stderr)
     else:
-        text = _cascata_local(local, system, user, check, shape, format, num_ctx, num_predict, timeout, think, keep_alive,
-                              temperature)
+        text, _loc_who = _cascata_local_ou_menor(local, system, user, check, shape, format, num_ctx, num_predict,
+                                                 timeout, think, keep_alive, temperature)
         if text:
-            return text, local
+            return text, _loc_who
         if not tools:   # a local model of 9B or less went first: now the online models, then Claude (2026-11-21)
             text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
             if text:

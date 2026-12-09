@@ -201,7 +201,7 @@ def _main_valida(e, files):
         print("aplica_melhoria: M%03d: %s tem mudancas sem commit, fica para depois" % (e["id"], " ".join(files)))
         return None
     caso = caso_de(e)
-    com_caso = lambda fs: fs + [caso] if caso else fs   # not in claim: one file for each entry, no other worker writes it
+    com_caso = lambda fs: expande_wrappers(fs + ([caso] if caso else []))   # not in claim: one file for each entry, no other worker writes it
     if EXTERNA_PROMPT:
         os.makedirs(externa_dir(e["id"]), exist_ok=True)
     if EXTERNA:

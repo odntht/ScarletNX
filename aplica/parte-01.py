@@ -226,6 +226,18 @@ def valid_files(text, cap=3):
     return list(dict.fromkeys(out))[:cap]
 
 
+def expande_wrappers(files):
+    """Expande wrappers (ex: plan.py -> plan/parte-*.py) quando o wrapper referencia parte-."""
+    out = []
+    for f in files:
+        out.append(f)
+        if not os.path.isabs(f) and f.endswith(".py"):
+            p, stem = os.path.join(HERE, f), os.path.join(HERE, f[:-3])
+            if os.path.isfile(p) and os.path.isdir(stem) and "parte-" in open(p, encoding="utf-8", errors="replace").read():
+                out.extend(sorted(os.path.relpath(x, HERE) for x in glob.glob(os.path.join(stem, "parte-*.py"))))
+    return list(dict.fromkeys(out))
+
+
 def so_leitura(e):
     """The files of FORA_OK that the entry names and that are not writable (plan part C, item 9)."""
     out = []
