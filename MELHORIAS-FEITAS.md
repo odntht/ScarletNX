@@ -6814,3 +6814,7 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - data: 2026-12-08
   - origem: pipeline (teste_main.py)
   - categoria: Script
+- **M1370**, feita (76f178a: a base de tamanho volta a bater com as partes de rodada.sh; o gate passa, 127 casos iguais ao esperado; a falha de 22:08 nao reproduziu, causa nao identificada)
+  - data: 2026-12-08
+  - origem: pipeline (teste_main.py)
+  - categoria: Script
