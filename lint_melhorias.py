@@ -109,6 +109,14 @@ def lint(texto):
     return saida, feito
 
 
+def detalhe_arquivo(texto, num):
+    for b in entradas(texto)[1]:
+        if b[0].startswith("- **%s**" % num):
+            arq = campo(b, "arquivo").strip()
+            return " (nao existe: %s)" % arq[:80] if arq else " (campo 'arquivo' vazio)"
+    return ""
+
+
 def main(md, seco):
     lock = None
     if not seco:
@@ -118,7 +126,8 @@ def main(md, seco):
         velho = open(md, encoding="utf-8").read()
         novo, feito = lint(velho)
         for num, o in feito:
-            print("%s: %s" % (num, o))
+            extra = detalhe_arquivo(velho, num) if o == "lint: falta arquivo" else ""
+            print("%s: %s%s" % (num, o, extra))
         print("lint_melhorias: %d entrada(s)%s" % (len(feito), " (seco, nada gravado)" if seco else ""))
         if seco or not feito:
             return
