@@ -1460,7 +1460,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:objetivo-estabilidade-1119
   - categoria: Script
   - prioridade: media
-- **M1197**, aberta: Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
+- **M1197**, descartada (arquivo/etapa errada de modelo: hang_scan.py e scanner de hang nas etapas 2/9, e etapas/medir.sh ja grava e exibe medir-compila.txt e build-medir.txt): Registrar no relatório o motivo detalhado da falha da medição, incluindo stderr e mensagens de erro, para que a falta de valores não seja apenas um aviso genérico.
   - data: 2026-11-19
   - rodada: 2026-11-19_005611 (macos)
   - arquivo: hang_scan.py
