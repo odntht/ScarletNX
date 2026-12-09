@@ -97,8 +97,10 @@ _toques_abre() {
     if [ -n "$mao" ]; then
         _toques_abre_mao
     elif [ -n "$sem_senha" ]; then
+        confere_stikdebug || return 1
         _toques_abre_sem_senha || return 1
     else
+        confere_stikdebug || return 1
         _toques_abre_normal || return 1
     fi
     return 0

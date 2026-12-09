@@ -826,6 +826,7 @@
   "lib/jogar-ios.sh": {
     "funcoes": {
       "confere_iphone": 21,
+      "confere_stikdebug": 26,
       "espera_menu": 23,
       "ini_le": 11,
       "ios_fps": 52,

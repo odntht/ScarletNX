@@ -2113,7 +2113,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:video:e116fab28
   - prioridade: 5
   - categoria: SW2
-- **M1235**, aberta: a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
+- **M1235**, feita (confere_stikdebug em lib/jogar-ios.sh e lib/jogar-toques.sh, caso M1235.sh): a passada do iPhone deve conferir a validade da assinatura do StikDebug antes da rodada, e reassinar e reinstalar sozinha quando venceu, porque o perfil gratis dura 7 dias e o jogo de Switch 2 so roda com JIT
   - data: 2026-11-19
   - rodada: nenhuma (sessao Claude Code raleigh, pedido do Fernando)
   - arquivo: lib/jogar.sh (antes do launch stikjit://, perto da linha 1059), etapas/teoria.sh:56 (teo_validade, que ja le o ExpirationDate de um app assinado), ~/snx-lab/iphone/status-ios.sh:24 (so confere se o StikDebug esta instalado)

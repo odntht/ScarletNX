@@ -134,6 +134,33 @@ ios_vpn() {
     return 1
 }
 
+# confere_stikdebug: confere a validade do ultimo StikDebug assinado e reassina/instala se vencer antes de 1 dia (M1235)
+confere_stikdebug() {
+    [ -n "${_STIK_CONFERIDO:-}" ] && return 0
+    [ -n "${SNX_IOS_LC:-}" ] || [ -n "${SNX_IOS_SEM_JIT:-}" ] && return 0
+    local raiz="$HOME/Documents/ScarletNX/lab/lab/stikdebug-nightly-17b1e1d" app e t lim=$(( $(date +%s) + 86400 ))
+    app=$(ls -1dt "$raiz"/signed-*/StikDebug.app 2>/dev/null | head -1)
+    if [ -n "$app" ] && [ -f "$app/embedded.mobileprovision" ]; then
+        e=$(security cms -D -i "$app/embedded.mobileprovision" 2>/dev/null | plutil -extract ExpirationDate raw -o - - 2>/dev/null)
+        t=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$e" +%s 2>/dev/null || echo 0)
+        [ "$t" -ge "$lim" ] && { _STIK_CONFERIDO=1; return 0; }
+    fi
+    info "StikDebug ausente ou vencendo (${e:-sem perfil}); reassinando e instalando no iPhone..."
+    sh "$HOME/Documents/ScarletNX/lab/iphone/reassina-stikdebug.sh" </dev/null || {
+        erro "StikDebug: falha ao reassinar."
+        [ -n "${RUNS_DIR:-}" ] && { mkdir -p "$RUNS_DIR"; printf '%s\n' "StikDebug: falha ao reassinar" > "$RUNS_DIR/.parou"; }
+        return 1
+    }
+    app=$(ls -1dt "$raiz"/signed-*/StikDebug.app 2>/dev/null | head -1)
+    [ -d "$app" ] && limite 300 xcrun devicectl device install app --device "$UDID" "$app" >/dev/null 2>&1 &&
+        limite 60 xcrun devicectl device info apps --device "$UDID" --bundle-id "$STIK" 2>/dev/null | grep -q "$STIK" || {
+        erro "StikDebug: falha ao instalar ou confirmar $STIK no iPhone."
+        [ -n "${RUNS_DIR:-}" ] && { mkdir -p "$RUNS_DIR"; printf '%s\n' "StikDebug: falha ao instalar no iPhone" > "$RUNS_DIR/.parou"; }
+        return 1
+    }
+    _STIK_CONFERIDO=1
+    return 0
+}
 # confere_iphone: a conferencia do iPhone que falhou antes da rodada, ou nada. Como o testar-iphone.sh (2026-10-30): o
 # erro 4016 do CoreDevice e um iPhone bloqueado, com a tela apagada ou fora do Wi-Fi, e a lista de apps sem o ScarletNX
 # e um iPhone sem o app. O .app-ios diz se o app e o da base. Nunca para a rodada: o relatorio diz a conferencia
