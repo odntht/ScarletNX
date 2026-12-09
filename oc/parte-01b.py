@@ -109,7 +109,9 @@ COTA = re.compile(r"free usage|per.?day|daily|today|quota|credit|balance|insuffi
                   r"cota (gratuita )?(do dia|di[aá]ria)|saldo insuficiente|recarregue|meia-noite|"
                   # 2026-11-23: "OpenCode Go weekly usage limit reached". Not a quota, so each review tried the 4 Go
                   # models first, used its 4 tries on them, and no reviewer of another provider ran
-                  r"(weekly|monthly) usage limit", re.I)
+                  r"(weekly|monthly) usage limit|"
+                  # 2026-12-09: Cohere Trial key ("upgrade to a Production key with higher rate limits")
+                  r"higher rate limits|upgrade to a production key", re.I)
 # a limit for a minute, for one request or for one model: the next model answers, and the provider stays in the list
 PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|temporarily|retry shortly|"
                         r"not available on the .*plan|"
@@ -139,6 +141,7 @@ def cota_na_resposta(text):
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 assert cota_do_dia("Error: OpenCode Go weekly usage limit reached. Switch to a free model, or turn on Extra Usage")
 assert cota_do_dia("Error: OpenCode Go monthly usage limit reached. Switch to a free model, or turn on Extra Usage")
+assert cota_do_dia("upgrade to a Production key with higher rate limits at 'https://dashboard.cohere.com/api-keys'")
 
 
 # a provider whose quota comes back in a window shorter than the day: its mark lasts RECARGA[provider] seconds, also

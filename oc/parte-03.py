@@ -59,6 +59,10 @@ def _ask_erro(model, t0, r, agente):
         _esgota(model, err.replace("\n", " "), so_modelo=bool(SO_DO_MODELO.search(err)))
         res = "cota"
     registra(model, t0, res)
+    if res == "erro" and "/" in model:
+        prov = model.split("/", 1)[0]
+        if erros_consecutivos_provedor_hoje(prov) >= ERROS_PROVEDOR_DIA:
+            _esgota(prov, "%d erros seguidos hoje" % ERROS_PROVEDOR_DIA, so_modelo=False, motivo="disjuntor-provedor")
     return False
 
 

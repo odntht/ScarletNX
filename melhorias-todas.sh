@@ -119,7 +119,7 @@ while :; do
     rotulo=$pega
     [ "$id" != "${pega%% *}" ] && rotulo=$id   # the label shows the entry that ran, not the one of --escolhe
     diga "$n $rotulo: $linha"
-    [ -f "$det" ] && grep -E '^# .*: (sem cota|disjuntor), pulado |^# decidir .* descartada |^# .*: (nenhum modelo online respondeu, roda o local|sem memoria em 2 janelas)' "$det" \
+    [ -f "$det" ] && grep -E '^# .*: (sem cota|disjuntor|disjuntor-provedor), pulado |^# decidir .* descartada |^# .*: (nenhum modelo online respondeu, roda o local|sem memoria em 2 janelas)' "$det" \
         | awk '!seen[$0]++' | while IFS= read -r av; do diga "   aviso: ${av#\# }"; done
     diga "   as etapas: $det"
     case $linha in

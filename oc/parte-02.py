@@ -63,6 +63,7 @@ def etapa():
 # the circuit breaker (Fernando, 2026-11-21): a model with TIMEOUTS_DIA timeouts today is skipped until tomorrow. On
 # 2026-11-21 the record had 2966 timeouts in 14281 calls, and each timeout costs the whole timeout of the step
 TIMEOUTS_DIA = int(os.environ.get("SNX_OC_TIMEOUTS_DIA") or 3)
+ERROS_PROVEDOR_DIA = int(os.environ.get("SNX_OC_ERROS_PROVEDOR") or 5)
 # 2026-11-23: online_primeiro asks at most this many online models, then the local model answers. On 11-23 one entry
 # waited more than 1 h while the cascade went from model to model. Only a real call counts (TENTATIVA): a model that
 # _pulado, the groq TPM check, a quota or a model that is gone skips at once costs no time
@@ -95,6 +96,27 @@ def timeouts_hoje(model):
                 n += 1
     except OSError:
         pass
+    return n
+
+
+def erros_consecutivos_provedor_hoje(prov):
+    """Consecutive 'erro' lines of provider prov today at the tail of CHAMADAS."""
+    hoje, n = time.strftime("%Y-%m-%d"), 0
+    try:
+        linhas = open(CHAMADAS, encoding="utf-8").read().splitlines()
+    except OSError:
+        return 0
+    for line in reversed(linhas):
+        c = line.split("\t")
+        if len(c) < 5 or c[0] != hoje:
+            continue
+        if c[2].split("/", 1)[0] != prov:
+            continue
+        res = c[4].strip()
+        if res == "erro":
+            n += 1
+        elif res in ("ok", "cota", "sumido", "sem-uso"):
+            break
     return n
 
 

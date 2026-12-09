@@ -43,6 +43,14 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     _tmp = tempfile.mkdtemp(prefix="oc-teste-")
     os.environ.pop("SNX_ETAPA", None)   # the step column below is the name of this script
     CHAMADAS, ESGOTADOS = os.path.join(_tmp, "ch.tsv"), os.path.join(_tmp, "esg.tsv")
+    # disjuntor-provedor para erros consecutivos hoje
+    _ch_bkp, _esg_bkp = CHAMADAS, ESGOTADOS
+    CHAMADAS, ESGOTADOS = os.path.join(_tmp, "ch_err.tsv"), os.path.join(_tmp, "esg_err.tsv")
+    _r_err = types.SimpleNamespace(returncode=1, stdout="", stderr="generic failure")
+    for _i in range(ERROS_PROVEDOR_DIA):
+        _ask_erro("provx/m%d" % _i, time.time(), _r_err, "sem-tools")
+    assert erros_consecutivos_provedor_hoje("provx") == ERROS_PROVEDOR_DIA and _pulado("provx/m99")
+    CHAMADAS, ESGOTADOS = _ch_bkp, _esg_bkp
     # ordena: 5 calls with 0 used go last, 4 calls with 0 used (under minimo) and old calls keep their place
     hoje, velho = time.strftime("%Y-%m-%d"), "2000-01-01"
     with open(CHAMADAS, "w") as f:
