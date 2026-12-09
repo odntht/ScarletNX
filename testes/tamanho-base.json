@@ -148,6 +148,14 @@
     },
     "linhas": 100
   },
+  "atualizar_lista.py": {
+    "funcoes": {
+      "main": 46,
+      "modelos_opencode": 5,
+      "provedor": 2
+    },
+    "linhas": 84
+  },
   "base_main.sh": {
     "funcoes": {
       "atualiza_branch": 35,
@@ -1061,6 +1069,17 @@
     "funcoes": {},
     "linhas": 176
   },
+  "oc/parte-01b.py": {
+    "funcoes": {
+      "_esgotados": 22,
+      "cota_do_dia": 2,
+      "cota_na_resposta": 2,
+      "orcamento_gerador": 8,
+      "orcamento_opus": 2,
+      "remoto": 3
+    },
+    "linhas": 153
+  },
   "oc/parte-02.py": {
     "funcoes": {
       "_esgota": 11,
@@ -1675,6 +1694,10 @@
   "testes-pipeline/casos/M1271.sh": {
     "funcoes": {},
     "linhas": 39
+  },
+  "testes-pipeline/casos/M1272.sh": {
+    "funcoes": {},
+    "linhas": 25
   },
   "testes-pipeline/casos/M1275.sh": {
     "funcoes": {},
