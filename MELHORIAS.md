@@ -10,3 +10,24 @@ ideia, dos arquivos e da mudanca. Uma pessoa pode trocar o campo. A opcao 8 do m
 As entradas feitas ficam em MELHORIAS-FEITAS.md, e as descartadas em MELHORIAS-DESCARTADAS.md (desde 2026-11-06).
 O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). Uma entrada que uma sessao marca a mao
 sai na proxima vez que ele marca uma.
+
+- **M1372**, aberta: Portar a probe vk-allocs para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-12-09
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vk-allocs.patch
+  - evidencia: git apply -3 da probe em <lab> (bdc12afa5) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c
+  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-apple deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vk-allocs:bdc12afa5
+  - prioridade: 5
+  - categoria: iOS
+- **M1373**, aberta: Portar a probe vm-faults para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-12-09
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply -3 da probe em <lab> (bdc12afa5) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vm-faults:bdc12afa5
+  - prioridade: 5
+  - categoria: iOS
