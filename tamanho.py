@@ -89,6 +89,7 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
     base_path = os.path.join("testes", "tamanho-base.json")
     atual = mede()
     # carrega base
