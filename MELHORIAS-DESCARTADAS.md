@@ -5510,3 +5510,62 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisoes: 2
   - falha: falta: lint: falta arquivo
   - decisao (auto): Gerar o patch com um modelo lendo record.c da wt-switch2, incluindo o arquivo do patch no commit para passar o lint; custo: revisar a saída e possível retrabalho.
+- **M1371**, descartada (obsoleta: a M1368 ja foi resolvida e testa-pipeline.sh passa): Ampliar o pipeline para que a M1368 possa ser feita: a way to read testa-pipeline.sh and its test cases, plus a run of it on the clean main. Right now the pipeline only gives me the three docs (MELHORIAS
+  - data: 2026-12-08
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1368)
+  - arquivo: testa-pipeline.sh, melhorias/INDEX.md
+  - evidencia: o modelo da M1368 respondeu NEED: a way to read testa-pipeline.sh and its test cases, plus a run of it on the clean main. Right now the pipeline only gives me the three docs (MELHORIAS-DESCARTADAS.md, MELHORIAS.md, melhorias/INDEX.md). The entry asks me to find the commit that broke 18 cases and to fix the code or the case, but none of those files are among the files I may change. Nothing in them can fix the failing cases. A later try needs these two things:
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1368 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1368
+  - prioridade: 9
+  - categoria: Script
+- **M1368**, descartada (ja corrigida antes: testa-pipeline.sh passa em 4a0a05e): o testa-pipeline.sh falha no main limpo (alvos, atualiza-main, fora-integra, fps-args, issue-commit, limpa-runs, M1272, M1275, modos, noite-alvos, noite-link, noite-wt, paralelo, prazo-espera, tamanho, teoria-app, teoria-mac, teste-main), e a passada nao comeca
+  - data: 2026-12-08
+  - rodada: nenhuma (teste_main.py, melhorias-paralelo.sh)
+  - arquivo: MELHORIAS-DESCARTADAS.md, MELHORIAS.md, melhorias/INDEX.md
+  - evidencia: testa-pipeline.sh no main 463a8f1 Descartar M426, M663, M664, M674, M675 (ja feitos/obsoletos): FALHOU alvos, atualiza-main, fora-integra, fps-args, issue-commit, limpa-runs, M1272, M1275, modos, noite-alvos, noite-link, noite-wt, paralelo, prazo-espera, tamanho, teoria-app, teoria-mac, teste-main
+  - mudanca: achar o commit que quebrou o caso (o ultimo commit e 463a8f1 Descartar M426, M663, M664, M674, M675 (ja feitos/obsoletos)) e corrigir o codigo ou o caso. Rodar testa-pipeline.sh antes do commit
+  - origem: pipeline (teste_main.py)
+  - chave: teste-main:alvos,atualiza-main,fora-integra,fps-args,issue-commit,limpa-runs,M1272,M1275,modos,noite-alvos,noite-link,noite-wt,paralelo,prazo-espera,tamanho,teoria-app,teoria-mac,teste-main:2026-12-08
+  - prioridade: 10
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a way to read testa-pipeline.sh and its test cases (testes-pipeline/casos/*.sh), plus a run of testa-pipeline.sh on the )
+  - decisao antes (auto): Abrir uma sessão manual do Claude Code: rodar testa-pipeline.sh no main 463a8f1, usar git bisect para achar o commit quebrador e corrigir; custa tempo humano, mas é o mais confiável.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: uma sessão com acesso ao git do main (repositório do pipeline) e permissão para rodar `testa-pipeline.sh` em 463a8f1, us)
+  - decisoes: 2
+  - falha: o modelo precisa de: uma sessão com acesso ao git do main (repositório do pipeline) e permissão para rodar `testa-pipeline.sh` em 463a8f1, us
+  - decisao (auto): Rodar cada caso falho isoladamente no main 463a8f1 e comparar as mensagens de erro; talvez a causa seja única, como ambiente ou dependência comum. Custo baixo, mas pode não achar o commit.
+- **M1237**, descartada (pelo pipeline, 2 decisoes falharam: revisao (coarena/gpt-6-luna): PROBLEM: falha no build não é identificada como etapa — `lib/jogar-fps.sh:83-84`. Se `antes_de_pesar` ou o CMake falhar, a função retorna erro, mas não grava `FALHOU: build` em `build-fps.txt`. Assim, `rodada-04.sh:77-78` não encontra uma linha `FALHOU:` e o relatório continua sem dizer qual passo f, antes: o patch muda arquivos fora da entrada (lib/jogar-fps.sh etapas/auto/rodada-04.sh testes-pipeline/casos/M1237.sh): a rodada do fps para com "a probe _frame-time nao montou ou nao compilou", e o build-fps.txt que o relatorio cita nao existe
+  - data: 2026-11-19
+  - rodada: 2026-11-19_194622 (macos)
+  - arquivo: lib/jogar-fps.sh, etapas/auto/rodada-04.sh (antes: lib/jogar.sh (antes: lib/jogar.sh:699-706 (fps_base_build), etapas/auto.sh:489))
+  - evidencia: rodadas-switch2/2026-11-19_194622/relatorio.md (PAROU 19:46:30). A pasta da rodada nao tem build-fps.txt. O fps_base_build so escreve esse arquivo no build, entao a falha veio antes dele: limpa_teste, o checkout da base, apply_base ou o aplica_lab de _probe-ns ou _frame-time (a probe nao aplica na base fbd0cc4)
+  - mudanca: (1) gravar a saida de cada passo do fps_base_build (limpa_teste, checkout, apply_base, aplica_lab de cada probe) no build-fps.txt, e o relatorio dizer qual passo falhou. (2) achar por que a probe nao aplica na base de hoje e atualizar o patch da probe. (3) um caso no testa-pipeline.sh com uma probe que nao aplica: o build-fps.txt existe e nomeia a probe
+  - origem: sessao Claude Code (pedido do Fernando)
+  - chave: sessao:fps-probe-frame-time-1119
+  - categoria: Script
+  - prioridade: alta
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 2 de 121 caso(s) com diferenca (M1237 M1246): FALHOU M1237: | -OK | FALHOU M1246: | - chave: probe-falha:M1246-probes:quebrada:HEADBASE | - prioridade: 9 | build-fps existe: sim | +=== limpa_teste === | limpeza ok | +=== checkout base === | +=== apply_base === | base ok | +=== aplica_lab _probe-ns === | aplicou probe $OUT/M1246-probes/ok.patch | +=== aplica_lab _frame-time === | aplicou probe $OUT/M1246-probes/ok.patch | +=== build === | +FALHOU: build)
+  - decisao antes (auto): Atualizar o patch da probe e gravar a saída de cada passo do fps_base_build no build-fps.txt, identificando o passo que falhou (custo: médio, risco: baixo).
+  - tentativas antes da decisao: 2 (a ultima: o patch muda arquivos fora da entrada (lib/jogar-fps.sh etapas/auto/rodada-04.sh testes-pipeline/casos/M1237.sh))
+  - decisoes: 2
+  - falha: o patch muda arquivos fora da entrada (lib/jogar-fps.sh etapas/auto/rodada-04.sh testes-pipeline/casos/M1237.sh
+  - decisao (auto): Corrigir manualmente em sessão Claude Code adicionando gravação de saída a cada passo do fps_base_build, evitando patches que alterem arquivos fora da entrada; custo médio, risco baixo.
+  - tentativas antes da decisao: 2 (a ultima: revisao (coarena/gpt-6-luna): PROBLEM: falha no build não é identificada como etapa — `lib/jogar-fps.sh:83-84`. Se `antes_de_pesar` ou o CMake falhar, a função retorna erro, mas não grava `FALHOU: build` em `build-fps.txt`. Assim, `rodada-04.sh:77-78` não encontra uma linha `FALHOU:` e o relatório continua sem dizer qual passo f)
+- **M1185**, descartada (pelo pipeline, o codigo ja faz o que ela pede: lib/jogar-fps.sh:7, fps_quedas()): Modificar a medição de FPS para contabilizar quedas de frames, integrando a contagem de frames perdidos ao cálculo do FPS em vez de apenas usar a média.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_145457 (macos)
+  - arquivo: etapas/medir.sh
+  - evidencia: rodadas-switch2/2026-11-18_145457/relatorio.md:9
+  - mudanca: Alterar o script etapas/medir.sh para analisar o log de FPS, identificar timestamps onde o intervalo entre frames excede o esperado (indicando queda) e incluir esse número no relatório de FPS, ajustando a métrica para refletir tanto a média quanto a quantidade de frames perdidos.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:modificar a medição de fps para contabilizar quedas de frames, integra
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the files do not exist.)
+  - decisao antes: Modificar o script `etapas/medir.sh` manualmente em uma sessão Claude Code para integrar a contagem de frames perdidos ao cálculo do FPS, com risco de erro humano.
+  - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: the added loop reads, from `$RUN/medicao.log` (the copy of `game.log`), lines that are only a decimal number (`if [[ $linha =~ ^[0-9]+\.[0-9]+$ ]]`), a format that no script writes — etapas/medir.sh (the inserted block after the `cp "${depois%/}/game.log" "$RUN/medicao.log"` line). The proo)
+  - decisoes: 2
+  - falha: revisao: PROBLEM: the added loop reads, from `$RUN/medicao.log` (the copy of `game.log`), lines that are only a decimal number (`if [[ $linha =~ ^[0-9]+\.[0-9]+$ ]]`), a format that no script writes — etapas/medir.sh (the inserted block after the `cp "${depois%/}/game.log" "$RUN/medicao.log"` line). The proo
+  - decisao: Modificar o script `etapas/medir.sh` para analisar o log de FPS corretamente, identificando intervalos entre frames e ajustando a métrica, com risco de erro de implementação.
+  - tentativas: 1 (a ultima: o caso novo passa sem a mudanca)
