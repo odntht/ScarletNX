@@ -107,7 +107,7 @@ painel_tempo() {   # painel_tempo ETAPA: os segundos previstos
 }
 # painel ETAPA "o que verifica" [MODELOS_DEPOIS]: fecha o tempo da etapa anterior e mostra a nova. MODELOS_DEPOIS: os
 # geradores que ainda vem depois deste (as etapas 7 a 9 repetem para cada um)
-PAINEL_ETAPA="" PAINEL_T=""
+PAINEL_ETAPA="" PAINEL_T="" PAINEL_SEQ=0
 painel() {
     pesado_solta   # uma etapa nova: o trabalho pesado da etapa de antes acabou (pesado.sh)
     local e=$1 o_que=${2:-} depois=${3:-} agora fim s f falta="" n i nome
@@ -120,13 +120,13 @@ painel() {
     # status 5 encerra a rodada, e o laco das rodadas limpa a maquina. Fora de um subshell, o sair parar limpa e sai
     if [ "$e" != fim ] && parar_pedido etapa; then
         rel "PAROU: Ctrl+Esc, no fim da etapa ${PAINEL_ETAPA:-?}. A etapa $e (${PAINEL_NOMES[$e]:-}) nao comecou."
-        PAINEL_ETAPA="" PAINEL_T=""
+        PAINEL_ETAPA="" PAINEL_T="" PAINEL_SEQ=0
         [ "$BASH_SUBSHELL" -gt 0 ] && exit 5
         sair parar
     fi
-    PAINEL_ETAPA=$e PAINEL_T=$agora
+    PAINEL_ETAPA=$e PAINEL_T=$agora PAINEL_SEQ=$(( ${PAINEL_SEQ:-0} + 1 ))
     # a hora do inicio de cada etapa no relatorio, para uma parada mostrar qual ficou presa (2026-11-16)
-    [ "$e" = fim ] && rel "fim" || rel "$e. inicio"
+    [ "$e" = fim ] && rel "fim" || rel "$PAINEL_SEQ. inicio$([ "$PAINEL_SEQ" != "$e" ] && echo " (etapa $e)")"
     if [ "$e" = fim ]; then
         # a rodada inteira: T0 vem da rodada (etapas/auto.sh); o recomeco com AUTO_FROM=7 poe T0=0, e ai nao sai a linha
         [ "${T0:-0}" -gt 0 ] && rel "a rodada levou $(( (agora - T0) / 60 )) min (de $(date -r "$T0" +%H:%M))"

@@ -1718,6 +1718,10 @@
     },
     "linhas": 40
   },
+  "testes-pipeline/casos/M1188.sh": {
+    "funcoes": {},
+    "linhas": 13
+  },
   "testes-pipeline/casos/M1194.sh": {
     "funcoes": {},
     "linhas": 13

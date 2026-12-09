@@ -2453,3 +2453,19 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:fps-probe-frame-time-1119
   - categoria: Script
   - prioridade: alta
+- **M1186**, feita (PAINEL_SEQ crescente em lib/historico.sh, caso M1186.sh): Garantir que cada etapa do pipeline tenha um número único crescente no log, evitando a reutilização de números como "4. inicio" que causa confusão.
+  - data: 2026-11-18
+  - rodada: 2026-11-18_203042 (macos)
+  - arquivo: etapas/auto.sh, lib/historico.sh (antes: snx-etapas.sh)
+  - evidencia: rodadas-switch2/2026-11-18_203042/relatorio.md:22
+  - mudanca: Modificar a lógica de impressão de etapas em snx-etapas.sh para usar um contador sequencial que só incrementa e nunca é reiniciado dentro da mesma rodada; substituir quaisquer resets do contador por incremento simples e garantir que o número seja exibido antes de cada sub‑passo.
+  - origem: modelo ovh-free/gpt-oss-120b
+  - chave: modelo:garantir que cada etapa do pipeline tenha um número único crescente no
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: SKIP de cohere/command-a-03-2025: the file does not exist.)
+  - decisao antes: Modificar snx-etapas.sh para usar um contador sequencial único por rodada, evitando resets; custo: baixo risco de quebra, mas requer revisão manual do script.
+  - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: the files do not exist.)
+  - decisoes: 2
+  - falha: SKIP com a abordagem do Fernando: the files do not exist.
+  - decisao: Implementar um contador sequencial único em auto.sh e historico.sh, evitando resets; custo: baixo risco, mas exige revisão manual e testes adicionais.
+  - tentativas antes da decisao: 3 (a ultima: testa-pipeline: testa-pipeline: 2 de 128 caso(s) com diferenca (M1186 tamanho): FALHOU M1186: | +== auto: 1. inicio == | + | ++-- ? | macos | rodada ? de 10 | 05:33 | +| Etapa 4 de 10: Planejador | +| Verificando: onde mexer no codigo | +| Falta: 7 Gerador, 8 Testador, 9 Jogo com o patch, 10 Revisao e commit | +| Previsto: esta etapa uns 2 min. A rodada termina por volta das 05:43 (uns 10 min) | ++-- | +== auto: 2. inicio == | + | ++-- ? | macos | rodada ? de 10 | 05:33 | +| Etapa 4 de 10: Planejador | +| Verificando: onde mexer no codigo, de novo | +| Falta: 7 Gerador, 8 Testador, 9 Jogo com o patch, 10 Revisao e commit | +| Previsto: esta etapa uns 0 min. A rodada termina por volta das 05:41 (uns 8 min) | ++-- | 1. inicio 2. inicio | FALHOU tamanho: | -tamanho: ok | +lib/historico.sh:painel: 61 linhas (limite 60))
