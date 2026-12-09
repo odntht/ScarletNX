@@ -217,7 +217,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se a cópia de autorun.txt falhar, tentar reiniciar o iphone (por devic
   - categoria: iOS
   - prioridade: 3
-- **M953**, aberta: Registrar no relatório o número de tentativas de transferência de autorun.txt e o motivo da falha para facilitar diagnóstico.
+- **M953**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Registrar no relatório o número de tentativas de transferência de autorun.txt e o motivo da falha para facilitar diagnóstico.
   - data: 2026-11-13
   - rodada: 2026-11-13_032540 (?)
   - arquivo: parar.py
@@ -227,7 +227,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:registrar no relatório o número de tentativas de transferência de auto
   - categoria: Script
   - prioridade: 6
-- **M954**, aberta: Usar um código de erro específico (ex.: AUTORUN_TRANSFER_FAILED) na mensagem PAROU para distinguir falha de transferência de falha de conectividade do dispositivo.
+- **M954**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Usar um código de erro específico (ex.: AUTORUN_TRANSFER_FAILED) na mensagem PAROU para distinguir falha de transferência de falha de conectividade do dispositivo.
   - data: 2026-11-13
   - rodada: 2026-11-13_032540 (?)
   - arquivo: parar.py
@@ -237,7 +237,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:usar um código de erro específico (ex.: autorun_transfer_failed) na me
   - categoria: Script
   - prioridade: 6
-- **M957**, aberta: Abort a rodada imediatamente quando o planejador, após revisão, devolve zero lugares acionáveis, registrando a causa no relatório.
+- **M957**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Abort a rodada imediatamente quando o planejador, após revisão, devolve zero lugares acionáveis, registrando a causa no relatório.
   - data: 2026-11-13
   - rodada: 2026-11-13_024647 (macos)
   - arquivo: plan.py
@@ -247,7 +247,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:abort a rodada imediatamente quando o planejador, após revisão, devolv
   - categoria: Script
   - prioridade: 6
-- **M958**, aberta: Limitar o número total de chamadas de geradores (incluindo todas as variantes de temperatura) por rodada a um teto configurável, interrompendo os demais geradores quando o limite é atingido.
+- **M958**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Limitar o número total de chamadas de geradores (incluindo todas as variantes de temperatura) por rodada a um teto configurável, interrompendo os demais geradores quando o limite é atingido.
   - data: 2026-11-13
   - rodada: 2026-11-13_024647 (macos)
   - arquivo: decidir.py
@@ -257,7 +257,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:limitar o número total de chamadas de geradores (incluindo todas as va
   - categoria: Script
   - prioridade: 6
-- **M962**, aberta: Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
+- **M962**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar verificação de que o patch gerado cobre todos os lugares e alterações exigidas pelo plano antes de enviá‑lo ao revisor, abortando ou ajustando o patch se houver omissões.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
   - arquivo: gen_patch.py
@@ -267,7 +267,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar verificação de que o patch gerado cobre todos os lugares e a
   - categoria: Script
   - prioridade: 6
-- **M963**, aberta: Quando o plano revisado passa a checagem sem nenhum problema, pular a etapa de investigação e avançar diretamente para a geração de patches, pois não há condições faltantes a serem medidas.
+- **M963**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o plano revisado passa a checagem sem nenhum problema, pular a etapa de investigação e avançar diretamente para a geração de patches, pois não há condições faltantes a serem medidas.
   - data: 2026-11-13
   - rodada: 2026-11-13_044129 (macos)
   - arquivo: investigate.py
@@ -278,7 +278,7 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - prioridade: 6
 
-- **M971**, aberta: Adicionar registro explícito quando o analista é pulado porque o objetivo é um aviso.
+- **M971**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar registro explícito quando o analista é pulado porque o objetivo é um aviso.
   - data: 2026-11-13
   - rodada: 2026-11-13_110328 (macos)
   - arquivo: decidir.py
@@ -288,7 +288,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar registro explícito quando o analista é pulado porque o objet
   - categoria: Script
   - prioridade: 6
-- **M972**, aberta: Quando o objetivo da rodada é apenas remover um aviso, evitar invocar o planejador se nenhum código relevante foi enviado, encerrando a rodada com status concluído ou indicando ausência de ação.
+- **M972**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o objetivo da rodada é apenas remover um aviso, evitar invocar o planejador se nenhum código relevante foi enviado, encerrando a rodada com status concluído ou indicando ausência de ação.
   - data: 2026-11-13
   - rodada: 2026-11-13_111106 (macos)
   - arquivo: plan.py
@@ -298,7 +298,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o objetivo da rodada é apenas remover um aviso, evitar invocar 
   - categoria: Script
   - prioridade: 6
-- **M973**, aberta: Se a checagem do plano retorna “0 problemas” mas o gerador não produz nenhum diff, tratar o plano como insuficiente e solicitar de imediato um plano revisado antes de chamar os geradores.
+- **M973**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se a checagem do plano retorna “0 problemas” mas o gerador não produz nenhum diff, tratar o plano como insuficiente e solicitar de imediato um plano revisado antes de chamar os geradores.
   - data: 2026-11-13
   - rodada: 2026-11-13_111818 (macos)
   - arquivo: plan.py
@@ -308,7 +308,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se a checagem do plano retorna “N problemas” mas o gerador não produz 
   - categoria: Script
   - prioridade: 6
-- **M974**, aberta: Quando o primeiro gerador responde sem diff, interromper imediatamente todas as chamadas restantes de geradores (incluindo variantes de temperatura e outros modelos) e avançar para a solicitação de um novo plano.
+- **M974**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o primeiro gerador responde sem diff, interromper imediatamente todas as chamadas restantes de geradores (incluindo variantes de temperatura e outros modelos) e avançar para a solicitação de um novo plano.
   - data: 2026-11-13
   - rodada: 2026-11-13_111818 (macos)
   - arquivo: decidir.py
@@ -318,7 +318,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o primeiro gerador responde sem diff, interromper imediatamente
   - categoria: Script
   - prioridade: 6
-- **M975**, aberta: Se o resumo da rodada for "no failure logged" e o objetivo for apenas um aviso, pular as etapas de planejamento e geração de patches, registrando a rodada como concluída sem tentativa de correção de código.
+- **M975**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se o resumo da rodada for "no failure logged" e o objetivo for apenas um aviso, pular as etapas de planejamento e geração de patches, registrando a rodada como concluída sem tentativa de correção de código.
   - data: 2026-11-13
   - rodada: 2026-11-13_112439 (macos)
   - arquivo: decidir.py
@@ -328,7 +328,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o resumo da rodada for "no failure logged" e o objetivo for apenas 
   - categoria: Script
   - prioridade: 6
-- **M976**, aberta: Criar uma regra de classificação para avisos de "memory: the task's address space" que reconheça que o problema é de configuração de memória, não de bug de código, e redirecione a rodada para ajuste de parâmetros em vez de usar o planejador.
+- **M976**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Criar uma regra de classificação para avisos de "memory: the task's address space" que reconheça que o problema é de configuração de memória, não de bug de código, e redirecione a rodada para ajuste de parâmetros em vez de usar o planejador.
   - data: 2026-11-13
   - rodada: 2026-11-13_112439 (macos)
   - arquivo: classify.py
@@ -338,7 +338,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:criar uma regra de classificação para avisos de "memory: the task's ad
   - categoria: Script
   - prioridade: 6
-- **M979**, aberta: Incluir também os arquivos de cabeçalho (e demais dependências) relacionados aos lugares identificados ao enviar código ao planejador, para que o modelo tenha contexto suficiente.
+- **M979**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Incluir também os arquivos de cabeçalho (e demais dependências) relacionados aos lugares identificados ao enviar código ao planejador, para que o modelo tenha contexto suficiente.
   - data: 2026-11-13
   - rodada: 2026-11-13_113234 (macos)
   - arquivo: plan.py
@@ -348,7 +348,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir também os arquivos de cabeçalho (e demais dependências) relaci
   - categoria: Script
   - prioridade: 6
-- **M980**, aberta: Validar, no plan.py, que o lugar retornado pelo planejador realmente contém a string do aviso ou código relacionado ao problema antes de avançar para a geração de patches.
+- **M980**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Validar, no plan.py, que o lugar retornado pelo planejador realmente contém a string do aviso ou código relacionado ao problema antes de avançar para a geração de patches.
   - data: 2026-11-13
   - rodada: 2026-11-13_113906 (macos)
   - arquivo: plan.py
@@ -358,7 +358,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:validar, no plan.py, que o lugar retornado pelo planejador realmente c
   - categoria: Script
   - prioridade: 6
-- **M981**, aberta: Filtrar os arquivos enviados ao planejador, mantendo apenas aqueles que realmente contêm a string do aviso alvo, diminuindo o número de tokens e o tempo de geração do plano.
+- **M981**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Filtrar os arquivos enviados ao planejador, mantendo apenas aqueles que realmente contêm a string do aviso alvo, diminuindo o número de tokens e o tempo de geração do plano.
   - data: 2026-11-13
   - rodada: 2026-11-13_114531 (macos)
   - arquivo: plan.py
@@ -368,7 +368,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:filtrar os arquivos enviados ao planejador, mantendo apenas aqueles qu
   - categoria: Script
   - prioridade: 6
-- **M982**, aberta: Validar que os lugares retornados pelo planejador realmente apontam para o código relacionado ao aviso; se não corresponderem, rejeitar o plano e solicitar um novo.
+- **M982**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Validar que os lugares retornados pelo planejador realmente apontam para o código relacionado ao aviso; se não corresponderem, rejeitar o plano e solicitar um novo.
   - data: 2026-11-13
   - rodada: 2026-11-13_114531 (macos)
   - arquivo: plan.py
@@ -378,7 +378,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:validar que os lugares retornados pelo planejador realmente apontam pa
   - categoria: Script
   - prioridade: 6
-- **M983**, aberta: Se o objetivo da rodada é apenas remover um aviso, o pipeline deve detectar que se trata de um aviso que pode ser ignorado ou resolvido por configuração e encerrar a rodada sem chamar o planejador nem os geradores.
+- **M983**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se o objetivo da rodada é apenas remover um aviso, o pipeline deve detectar que se trata de um aviso que pode ser ignorado ou resolvido por configuração e encerrar a rodada sem chamar o planejador nem os geradores.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
   - arquivo: decidir.py
@@ -388,7 +388,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o objetivo da rodada é apenas remover um aviso, o pipeline deve det
   - categoria: Script
   - prioridade: 6
-- **M984**, aberta: Antes de montar a lista de arquivos enviados ao planejador, buscar no log a linha do aviso, mapear para a função que a gera (ex.: largest_hole em mem.c) e incluir somente esse arquivo e suas dependências, descartando arquivos irrelevantes como thread.c.
+- **M984**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Antes de montar a lista de arquivos enviados ao planejador, buscar no log a linha do aviso, mapear para a função que a gera (ex.: largest_hole em mem.c) e incluir somente esse arquivo e suas dependências, descartando arquivos irrelevantes como thread.c.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
   - arquivo: plan.py
@@ -398,7 +398,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:antes de montar a lista de arquivos enviados ao planejador, buscar no 
   - categoria: Script
   - prioridade: 6
-- **M985**, aberta: Quando o plano retornado contém 0 lugares, registrar no relatório que não há ponto de ação e abortar a rodada em vez de avançar para o nível seguinte.
+- **M985**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o plano retornado contém 0 lugares, registrar no relatório que não há ponto de ação e abortar a rodada em vez de avançar para o nível seguinte.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
   - arquivo: decidir.py
@@ -408,7 +408,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o plano retornado contém N lugares, registrar no relatório que 
   - categoria: Script
   - prioridade: 6
-- **M986**, aberta: Reduzir o tamanho do prompt enviado ao planejador cortando o código‑fonte ao redor das linhas de interesse (ex.: +/- 20 linhas) para que o número de tokens fique bem abaixo de 5 k, diminuindo risco de timeout ou truncamento.
+- **M986**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Reduzir o tamanho do prompt enviado ao planejador cortando o código‑fonte ao redor das linhas de interesse (ex.: +/- 20 linhas) para que o número de tokens fique bem abaixo de 5 k, diminuindo risco de timeout ou truncamento.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
   - arquivo: bench_plan.py
@@ -418,7 +418,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o tamanho do prompt enviado ao planejador cortando o código‑fo
   - categoria: Script
   - prioridade: 6
-- **M987**, aberta: Mesmo quando o analista é pulado porque o objetivo é um aviso, a classificação do aviso deve ser salva no histórico para que rodadas subsequentes do mesmo aviso não repitam chamadas desnecessárias ao analista.
+- **M987**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Mesmo quando o analista é pulado porque o objetivo é um aviso, a classificação do aviso deve ser salva no histórico para que rodadas subsequentes do mesmo aviso não repitam chamadas desnecessárias ao analista.
   - data: 2026-11-13
   - rodada: 2026-11-13_115235 (macos)
   - arquivo: classify.py
@@ -428,7 +428,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:mesmo quando o analista é pulado porque o objetivo é um aviso, a class
   - categoria: Script
   - prioridade: 6
-- **M990**, aberta: Incluir na validação do plano (validate_step.py) um teste que garante que cada lugar retornado está em um arquivo modificável (não gerado, não read‑only) e que a linha é efetivamente editável; caso contrário, marcar o plano como problemático e solicitar revisão.
+- **M990**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Incluir na validação do plano (validate_step.py) um teste que garante que cada lugar retornado está em um arquivo modificável (não gerado, não read‑only) e que a linha é efetivamente editável; caso contrário, marcar o plano como problemático e solicitar revisão.
   - data: 2026-11-13
   - rodada: 2026-11-13_115823 (macos)
   - arquivo: validate_step.py
@@ -438,7 +438,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir na validação do plano (validate_step.py) um teste que garante 
   - categoria: Script
   - prioridade: 6
-- **M991**, aberta: Adicionar validação no plan.py para garantir que ao menos um lugar retornado esteja no arquivo que gera o texto do aviso, verificando a presença da string de aviso próximo à linha indicada.
+- **M991**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar validação no plan.py para garantir que ao menos um lugar retornado esteja no arquivo que gera o texto do aviso, verificando a presença da string de aviso próximo à linha indicada.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
   - arquivo: plan.py
@@ -448,7 +448,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar validação no plan.py para garantir que ao menos um lugar ret
   - categoria: Script
   - prioridade: 6
-- **M992**, aberta: Quando um gerador devolve resposta sem diff, re‑promptar o mesmo modelo uma única vez com um prompt que explicitamente pede um diff unificado, antes de abandonar o modelo.
+- **M992**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando um gerador devolve resposta sem diff, re‑promptar o mesmo modelo uma única vez com um prompt que explicitamente pede um diff unificado, antes de abandonar o modelo.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
   - arquivo: decidir.py
@@ -458,7 +458,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando um gerador devolve resposta sem diff, re‑promptar o mesmo model
   - categoria: Script
   - prioridade: 6
-- **M993**, aberta: Limitar o tamanho do prompt enviado ao planejador ao extrair apenas o trecho de código que inclui ±20 linhas ao redor de cada lugar identificado, reduzindo assim os tokens sem perder contexto.
+- **M993**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Limitar o tamanho do prompt enviado ao planejador ao extrair apenas o trecho de código que inclui ±20 linhas ao redor de cada lugar identificado, reduzindo assim os tokens sem perder contexto.
   - data: 2026-11-13
   - rodada: 2026-11-13_120535 (macos)
   - arquivo: plan.py
@@ -468,7 +468,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:limitar o tamanho do prompt enviado ao planejador ao extrair apenas o 
   - categoria: Script
   - prioridade: 6
-- **M994**, aberta: Incluir o texto completo do aviso como contexto no prompt enviado ao planejador, para que o modelo produza lugares que realmente eliminem o aviso.
+- **M994**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Incluir o texto completo do aviso como contexto no prompt enviado ao planejador, para que o modelo produza lugares que realmente eliminem o aviso.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
   - arquivo: plan.py
@@ -478,7 +478,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:incluir o texto completo do aviso como contexto no prompt enviado ao p
   - categoria: Script
   - prioridade: 6
-- **M995**, aberta: Se o plano passa na checagem com "0 problemas" mas não remove o aviso, registrar essa situação no relatório e abortar a rodada ou solicitar re‑planejamento.
+- **M995**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se o plano passa na checagem com "0 problemas" mas não remove o aviso, registrar essa situação no relatório e abortar a rodada ou solicitar re‑planejamento.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
   - arquivo: decidir.py
@@ -488,7 +488,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o plano passa na checagem com "N problemas" mas não remove o aviso,
   - categoria: Script
   - prioridade: 6
-- **M996**, aberta: Anotar explicitamente no relatório que o analista foi pulado porque o objetivo era apenas remover um aviso, para melhorar a auditabilidade.
+- **M996**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Anotar explicitamente no relatório que o analista foi pulado porque o objetivo era apenas remover um aviso, para melhorar a auditabilidade.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
   - arquivo: decidir.py
@@ -498,7 +498,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:anotar explicitamente no relatório que o analista foi pulado porque o 
   - categoria: Script
   - prioridade: 6
-- **M997**, aberta: Quando um gerador responde sem diff, marcar a tentativa como "resposta vazia" e refletir esse status na linha PROXIMA, evitando confusão com "sem patch".
+- **M997**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando um gerador responde sem diff, marcar a tentativa como "resposta vazia" e refletir esse status na linha PROXIMA, evitando confusão com "sem patch".
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
   - arquivo: decidir.py
@@ -508,7 +508,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando um gerador responde sem diff, marcar a tentativa como "resposta
   - categoria: Script
   - prioridade: 6
-- **M998**, aberta: Impor um limite de tentativas para o mesmo aviso (por exemplo 50) e abortar a rodada quando o histórico ultrapassar esse número, evitando ciclos improdutivos.
+- **M998**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Impor um limite de tentativas para o mesmo aviso (por exemplo 50) e abortar a rodada quando o histórico ultrapassar esse número, evitando ciclos improdutivos.
   - data: 2026-11-13
   - rodada: 2026-11-13_121149 (macos)
   - arquivo: decidir.py
@@ -518,7 +518,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:impor um limite de tentativas para o mesmo aviso (por exemplo N) e abo
   - categoria: Script
   - prioridade: 6
-- **M999**, aberta: Relaxar a validação de evidências no passo de checagem para aceitar strings que não correspondam a IDs conhecidos, evitando falhas de plano por mensagens como "evidence that is not an id of the list".
+- **M999**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Relaxar a validação de evidências no passo de checagem para aceitar strings que não correspondam a IDs conhecidos, evitando falhas de plano por mensagens como "evidence that is not an id of the list".
   - data: 2026-11-13
   - rodada: 2026-11-13_121807 (macos)
   - arquivo: validate_step.py
@@ -528,7 +528,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:relaxar a validação de evidências no passo de checagem para aceitar st
   - categoria: Script
   - prioridade: 6
-- **M1000**, aberta: Quando o objetivo da rodada é apenas um aviso e não há falha de jogo, pular a fase completa de planejamento e investigação e encaminhar diretamente para um step de remoção de aviso, reduzindo tempo e chamadas de modelo.
+- **M1000**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o objetivo da rodada é apenas um aviso e não há falha de jogo, pular a fase completa de planejamento e investigação e encaminhar diretamente para um step de remoção de aviso, reduzindo tempo e chamadas de modelo.
   - data: 2026-11-13
   - rodada: 2026-11-13_121807 (macos)
   - arquivo: decidir_sem_jogo.py
@@ -717,7 +717,7 @@ sai na proxima vez que ele marca uma.
   - categoria: ScarletNX
   - decisao: Integrar FSR 3.1 com geração de frames, automatizar testes de FPS, latência e artefatos; custo moderado de desenvolvimento, risco de regressões no HUD.
   - prioridade: 3
-- **M988**, aberta: Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
+- **M988**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar verificação pós‑teste que conta quantas vezes o aviso objetivo aparece no game.log e só considera a rodada concluída quando o contador chega a zero, interrompendo o loop de geração de patches.
   - data: 2026-11-13
   - rodada: 2026-11-13_115823 (macos)
   - arquivo: veredito.py
@@ -789,7 +789,7 @@ sai na proxima vez que ele marca uma.
   - mudanca: Ajustar a etapa de medição para usar o único autorun.txt e a única aplica_probes padronizados. (a mudanca toda da M389: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.)
   - parte: 2 de 2, junto com M1019
   - chave: sessao:egm-389:parte2
-- **M1064**, aberta: Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
+- **M1064**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Abort a long‑running game execution early if, after a configurable timeout, the log still shows no failure, to evitar a execução de centenas de segundos desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
   - arquivo: etapas/jogo.sh
@@ -799,7 +799,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:abort a long‑running game execution early if, after a configurable tim
   - categoria: Script
   - prioridade: 6
-- **M1065**, aberta: Se o histórico já contém um registro recente da mesma base com "no failure logged", pular todo o ciclo de execução da rodada para economizar tempo e recursos.
+- **M1065**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se o histórico já contém um registro recente da mesma base com "no failure logged", pular todo o ciclo de execução da rodada para economizar tempo e recursos.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
   - arquivo: decidir.py
@@ -809,7 +809,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o histórico já contém um registro recente da mesma base com "no fai
   - categoria: Script
   - prioridade: 6
-- **M1066**, aberta: Reduzir a espera pré‑jogo (VPN, JIT, menu) quando já se sabe que a execução anterior não gerou falha, evitando perda de mais de 200 s de espera desnecessária.
+- **M1066**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Reduzir a espera pré‑jogo (VPN, JIT, menu) quando já se sabe que a execução anterior não gerou falha, evitando perda de mais de 200 s de espera desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_175705 (ios)
   - arquivo: base_main.sh
@@ -819,7 +819,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir a espera pré‑jogo (vpn, jit, menu) quando já se sabe que a exe
   - categoria: Script
   - prioridade: 6
-- **M1077**, aberta: Implementar parada precoce da medição de FPS quando, após duas execuções, a métrica já atende ao objetivo, evitando a terceira execução desnecessária.
+- **M1077**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Implementar parada precoce da medição de FPS quando, após duas execuções, a métrica já atende ao objetivo, evitando a terceira execução desnecessária.
   - data: 2026-11-14
   - rodada: 2026-11-14_231211 (macos)
   - arquivo: etapas/medir.sh
@@ -829,7 +829,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:implementar parada precoce da medição de fps quando, após duas execuçõ
   - categoria: Script
   - prioridade: 6
-- **M1080**, aberta: Limitar o tempo total da medição de FPS a um valor máximo configurável (ex.: 600 s) e abortar a etapa se ultrapassar esse limite.
+- **M1080**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Limitar o tempo total da medição de FPS a um valor máximo configurável (ex.: 600 s) e abortar a etapa se ultrapassar esse limite.
   - data: 2026-11-15
   - rodada: 2026-11-14_235335 (macos)
   - arquivo: bench_plan.py
@@ -839,7 +839,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:limitar o tempo total da medição de fps a um valor máximo configurável
   - categoria: Script
   - prioridade: 6
-- **M1084**, aberta: Durante a medição de FPS, registrar estatísticas completas (mínimo, máximo, média, desvio) de cada execução e os intervalos de tempo em que o FPS ficou abaixo de 60, em vez de apenas contar quedas.
+- **M1084**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Durante a medição de FPS, registrar estatísticas completas (mínimo, máximo, média, desvio) de cada execução e os intervalos de tempo em que o FPS ficou abaixo de 60, em vez de apenas contar quedas.
   - data: 2026-11-15
   - rodada: 2026-11-15_004237 (macos)
   - arquivo: bench_gen.py
@@ -849,7 +849,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:durante a medição de fps, registrar estatísticas completas (mínimo, má
   - categoria: Script
   - prioridade: 6
-- **M1087**, aberta: Abortar a medição de fps após a primeira execução se a métrica já satisfaz o objetivo ou não mostra melhora, evitando as duas execuções restantes.
+- **M1087**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Abortar a medição de fps após a primeira execução se a métrica já satisfaz o objetivo ou não mostra melhora, evitando as duas execuções restantes.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
   - arquivo: etapas/medir.sh
@@ -859,7 +859,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:abortar a medição de fps após a primeira execução se a métrica já sati
   - categoria: Script
   - prioridade: 6
-- **M1088**, aberta: Cachear os artefatos compilados da base com a probe entre rodadas de medição, de modo a não recompilar o mesmo código a cada medição.
+- **M1088**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Cachear os artefatos compilados da base com a probe entre rodadas de medição, de modo a não recompilar o mesmo código a cada medição.
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
   - arquivo: etapas/medir.sh
@@ -869,7 +869,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear os artefatos compilados da base com a probe entre rodadas de m
   - categoria: Script
   - prioridade: 6
-- **M1089**, aberta: Emitir um aviso e permitir abortar a etapa de medição caso o tempo total ultrapasse um limite configurável (por exemplo, 30 min).
+- **M1089**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Emitir um aviso e permitir abortar a etapa de medição caso o tempo total ultrapasse um limite configurável (por exemplo, 30 min).
   - data: 2026-11-15
   - rodada: 2026-11-15_015040 (macos)
   - arquivo: etapas/medir.sh
@@ -898,7 +898,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, amostrar o processo no iPhone durante a pausa (sample ou spindump) para achar onde para. Sem patch antes do mecanismo.
   - decisao: Executar sessão Claude Code amostrando o iPhone com spindump durante a pausa para identificar o ponto de bloqueio; custo baixo, risco mínimo.
-- **M1090**, aberta: Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
+- **M1090**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Reduzir o número padrão de execuções da medição de FPS de três para duas, evitando tempo excessivo de ~30 min por rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_180531 (macos)
   - arquivo: etapas/medir.sh
@@ -908,7 +908,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reduzir o número padrão de execuções da medição de fps de três para du
   - categoria: Script
   - prioridade: 6
-- **M1091**, aberta: Se o analista classifica a rodada como NO_FAILURE, encerrar imediatamente a rodada sem avançar para planeamento, investigação ou passos da feature.
+- **M1091**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se o analista classifica a rodada como NO_FAILURE, encerrar imediatamente a rodada sem avançar para planeamento, investigação ou passos da feature.
   - data: 2026-11-15
   - rodada: 2026-11-15_195940 (macos)
   - arquivo: decidir.py
@@ -918,7 +918,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:se o analista classifica a rodada como no_failure, encerrar imediatame
   - categoria: Script
   - prioridade: 6
-- **M1094**, aberta: Remover sugestões de issues duplicadas antes de enviá‑las ao planejador.
+- **M1094**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Remover sugestões de issues duplicadas antes de enviá‑las ao planejador.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
   - arquivo: issues.py
@@ -928,7 +928,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:remover sugestões de issues duplicadas antes de enviá‑las ao planejado
   - categoria: Script
   - prioridade: 6
-- **M1095**, aberta: Encerrar a rodada imediatamente quando o objetivo já está satisfeito pela medição da base, evitando etapas desnecessárias.
+- **M1095**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Encerrar a rodada imediatamente quando o objetivo já está satisfeito pela medição da base, evitando etapas desnecessárias.
   - data: 2026-11-15
   - rodada: 2026-11-15_211619 (macos)
   - arquivo: decidir.py
@@ -938,7 +938,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:encerrar a rodada imediatamente quando o objetivo já está satisfeito p
   - categoria: Script
   - prioridade: 6
-- **M1098**, aberta: Separar o tempo gasto na medição do tempo total da rodada para que grandes durações de medição não inflacionem o limite de timeout da rodada.
+- **M1098**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Separar o tempo gasto na medição do tempo total da rodada para que grandes durações de medição não inflacionem o limite de timeout da rodada.
   - data: 2026-11-15
   - rodada: 2026-11-15_221442 (macos)
   - arquivo: base_main.sh
@@ -948,7 +948,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:separar o tempo gasto na medição do tempo total da rodada para que gra
   - categoria: Script
   - prioridade: 6
-- **M1100**, aberta: Reordenar o fluxo para classificar a falha imediatamente após a captura do log, de modo que a medição só seja executada se a classificação indicar que há falha.
+- **M1100**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Reordenar o fluxo para classificar a falha imediatamente após a captura do log, de modo que a medição só seja executada se a classificação indicar que há falha.
   - data: 2026-11-16
   - rodada: 2026-11-15_231353 (macos)
   - arquivo: decidir.py
@@ -958,7 +958,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:reordenar o fluxo para classificar a falha imediatamente após a captur
   - categoria: Script
   - prioridade: 6
-- **M1102**, aberta: Separar o tempo gasto na construção da base com a probe do tempo real de medição de FPS, reportando-os como métricas distintas.
+- **M1102**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Separar o tempo gasto na construção da base com a probe do tempo real de medição de FPS, reportando-os como métricas distintas.
   - data: 2026-11-16
   - rodada: 2026-11-16_014445 (macos)
   - arquivo: bench_gen.py
@@ -968,7 +968,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:separar o tempo gasto na construção da base com a probe do tempo real 
   - categoria: Script
   - prioridade: 6
-- **M1104**, aberta: Antes de compilar o passo da feature, verificar se o erro de compilação se refere a um arquivo que o passo realmente modificou e abortar a feature se não for o caso, evitando compilações desnecessárias da base.
+- **M1104**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Antes de compilar o passo da feature, verificar se o erro de compilação se refere a um arquivo que o passo realmente modificou e abortar a feature se não for o caso, evitando compilações desnecessárias da base.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
   - arquivo: check_compile.py
@@ -978,7 +978,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:antes de compilar o passo da feature, verificar se o erro de compilaçã
   - categoria: Script
   - prioridade: 6
-- **M1105**, aberta: Registrar detalhadamente quais arquivos foram compilados e o tempo gasto em cada um durante o build da feature, facilitando a identificação rápida de falhas.
+- **M1105**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Registrar detalhadamente quais arquivos foram compilados e o tempo gasto em cada um durante o build da feature, facilitando a identificação rápida de falhas.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
   - arquivo: check_compile.py
@@ -988,7 +988,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:registrar detalhadamente quais arquivos foram compilados e o tempo gas
   - categoria: Script
   - prioridade: 6
-- **M1106**, aberta: Filtrar a lista de issues parecidas mostrada ao usuário, exibindo apenas as relevantes ao objetivo da rodada (por exemplo, performance/FPS), reduzindo ruído e distrações.
+- **M1106**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Filtrar a lista de issues parecidas mostrada ao usuário, exibindo apenas as relevantes ao objetivo da rodada (por exemplo, performance/FPS), reduzindo ruído e distrações.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
   - arquivo: issues.py
@@ -998,7 +998,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:filtrar a lista de issues parecidas mostrada ao usuário, exibindo apen
   - categoria: Script
   - prioridade: 6
-- **M1107**, aberta: Separar o histórico de tentativas por plataforma (macOS, iPhone, etc.) para permitir análises de reincidência específicas por OS.
+- **M1107**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Separar o histórico de tentativas por plataforma (macOS, iPhone, etc.) para permitir análises de reincidência específicas por OS.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
   - arquivo: crash_history.py
@@ -1008,7 +1008,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:separar o histórico de tentativas por plataforma (macos, iphone, etc.)
   - categoria: Script
   - prioridade: 6
-- **M1108**, aberta: Medir e registrar o tempo real gasto em cada passo da feature (ex.: desenho) ao invés de sempre mostrar 0 s, melhorando a visibilidade do progresso.
+- **M1108**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Medir e registrar o tempo real gasto em cada passo da feature (ex.: desenho) ao invés de sempre mostrar 0 s, melhorando a visibilidade do progresso.
   - data: 2026-11-16
   - rodada: 2026-11-16_023946 (macos)
   - arquivo: feature.py
@@ -1018,7 +1018,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:medir e registrar o tempo real gasto em cada passo da feature (ex.: de
   - categoria: Script
   - prioridade: 6
-- **M1109**, aberta: Pular a medição de FPS quando a classificação foi NO_FAILURE, já que não há falha a medir, reduzindo tempo de execução da rodada.
+- **M1109**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Pular a medição de FPS quando a classificação foi NO_FAILURE, já que não há falha a medir, reduzindo tempo de execução da rodada.
   - data: 2026-11-16
   - rodada: 2026-11-16_033210 (macos)
   - arquivo: etapas/medir.sh
@@ -1028,7 +1028,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:pular a medição de fps quando a classificação foi no_failure, já que n
   - categoria: Script
   - prioridade: 6
-- **M1110**, aberta: Cachear os resultados de medição de FPS por commit da base; se a mesma base (mesmo hash) já foi medida numa rodada anterior, reutilizar os valores armazenados em vez de refazer a medição completa.
+- **M1110**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Cachear os resultados de medição de FPS por commit da base; se a mesma base (mesmo hash) já foi medida numa rodada anterior, reutilizar os valores armazenados em vez de refazer a medição completa.
   - data: 2026-11-16
   - rodada: 2026-11-16_042915 (macos)
   - arquivo: memoria.py
@@ -1058,7 +1058,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:o relatório deve atualizar o número de passos feitos após cada passo t
   - categoria: Script
   - prioridade: 6
-- **M1113**, aberta: Antes de iniciar a medição de FPS, comparar as estatísticas da run base com o objetivo e, se já atendido, pular a medição para economizar tempo.
+- **M1113**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Antes de iniciar a medição de FPS, comparar as estatísticas da run base com o objetivo e, se já atendido, pular a medição para economizar tempo.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
   - arquivo: memoria.py
@@ -1068,7 +1068,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:antes de iniciar a medição de fps, comparar as estatísticas da run bas
   - categoria: Script
   - prioridade: 6
-- **M1114**, aberta: Cachear o binário da probe compilado entre execuções quando a probe e a base não mudaram, reduzindo o tempo da medição de FPS.
+- **M1114**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Cachear o binário da probe compilado entre execuções quando a probe e a base não mudaram, reduzindo o tempo da medição de FPS.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
   - arquivo: write_probe.py
@@ -1078,7 +1078,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:cachear o binário da probe compilado entre execuções quando a probe e 
   - categoria: Script
   - prioridade: 6
-- **M1115**, aberta: Aplicar automaticamente as melhorias registradas em MELHORIAS.md ao final de cada rodada.
+- **M1115**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Aplicar automaticamente as melhorias registradas em MELHORIAS.md ao final de cada rodada.
   - data: 2026-11-16
   - rodada: 2026-11-16_065004 (macos)
   - arquivo: aplica_melhoria.py
@@ -1138,7 +1138,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:switch2:vm-faults:7c3186dd1
   - prioridade: 5
   - categoria: SW2
-- **M1155**, aberta: Adicionar validação do plano que verifica se todas as instruções LOG_LIMIT exigidas pelos objetivos (ex.: registro de motivos de rejeição no caminho de render‑target) estão presentes, abortando a geração de patches e solicitando um novo plano quando faltarem passos críticos.
+- **M1155**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar validação do plano que verifica se todas as instruções LOG_LIMIT exigidas pelos objetivos (ex.: registro de motivos de rejeição no caminho de render‑target) estão presentes, abortando a geração de patches e solicitando um novo plano quando faltarem passos críticos.
   - data: 2026-11-17
   - rodada: 2026-11-17_132157 (macos)
   - arquivo: validate_step.py
@@ -1148,7 +1148,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:adicionar validação do plano que verifica se todas as instruções log_l
   - categoria: Script
   - prioridade: 6
-- **M1156**, aberta: Registrar, ao montar o prompt para o planejador, o número de tokens de cada arquivo enviado e incluí‑los no relatório, permitindo identificar rapidamente arquivos que inflacionam o prompt e ajustar a seleção de arquivos.
+- **M1156**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Registrar, ao montar o prompt para o planejador, o número de tokens de cada arquivo enviado e incluí‑los no relatório, permitindo identificar rapidamente arquivos que inflacionam o prompt e ajustar a seleção de arquivos.
   - data: 2026-11-17
   - rodada: 2026-11-17_132157 (macos)
   - arquivo: plan.py
@@ -1168,7 +1168,7 @@ sai na proxima vez que ele marca uma.
   - chave: doc:M1061:MELHORIAS.md
   - categoria: Script
   - prioridade: 7
-- **M1158**, aberta: Abortar a rodada imediatamente se a medição não gerar valores, evitando etapas subsequentes inúteis.
+- **M1158**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Abortar a rodada imediatamente se a medição não gerar valores, evitando etapas subsequentes inúteis.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
   - arquivo: decidir.py
@@ -1178,7 +1178,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:abortar a rodada imediatamente se a medição não gerar valores, evitand
   - categoria: Script
   - prioridade: 6
-- **M1159**, aberta: Quando o revisor de patches (7v) não devolve resposta, tratá‑lo como rejeição automática e continuar com o próximo patch.
+- **M1159**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o revisor de patches (7v) não devolve resposta, tratá‑lo como rejeição automática e continuar com o próximo patch.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
   - arquivo: review_patch.py
@@ -1188,7 +1188,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:quando o revisor de patches (Nv) não devolve resposta, tratá‑lo como r
   - categoria: Script
   - prioridade: 6
-- **M1160**, aberta: Saltar a fase de geração de patches quando o plano retornado é meramente diagnóstico e não altera fluxo de controle.
+- **M1160**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Saltar a fase de geração de patches quando o plano retornado é meramente diagnóstico e não altera fluxo de controle.
   - data: 2026-11-17
   - rodada: 2026-11-17_140030 (macos)
   - arquivo: decidir.py
@@ -1198,7 +1198,7 @@ sai na proxima vez que ele marca uma.
   - chave: modelo:saltar a fase de geração de patches quando o plano retornado é meramen
   - categoria: Script
   - prioridade: 6
-- **M1164**, aberta: Incluir no relatório a hipótese completa fornecida pelo planejador, para que seja possível diagnosticar inconsistências entre a hipótese e o plano gerado.
+- **M1164**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Incluir no relatório a hipótese completa fornecida pelo planejador, para que seja possível diagnosticar inconsistências entre a hipótese e o plano gerado.
   - data: 2026-11-17
   - rodada: 2026-11-17_160748 (macos)
   - arquivo: plan.py
@@ -1300,7 +1300,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:se o investigador não responder, reutilizar os fatos medidos anteriorm
   - categoria: Script
-- **M1202**, aberta: Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído na lista de arquivos compilados da base; descartar probes que apontam para arquivos fora da compilação para evitar tentativas inúteis.
+- **M1202**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Antes de criar ou aplicar uma probe, verificar se o arquivo alvo está incluído na lista de arquivos compilados da base; descartar probes que apontam para arquivos fora da compilação para evitar tentativas inúteis.
   - data: 2026-11-19
   - rodada: 2026-11-19_032055 (macos)
   - arquivo: write_probe.py
@@ -1309,7 +1309,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de criar ou aplicar uma probe, verificar se o arquivo alvo está 
   - categoria: Script
-- **M1203**, aberta: Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela não responder, pular a etapa e registrar a parada como ‘investigador indisponível’ ao invés de aguardar indefinidamente.
+- **M1203**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Antes de chamar o investigador, fazer um health‑check rápido da API e, se ela não responder, pular a etapa e registrar a parada como ‘investigador indisponível’ ao invés de aguardar indefinidamente.
   - data: 2026-11-19
   - rodada: 2026-11-19_040850 (macos)
   - arquivo: investigate.py
@@ -1318,7 +1318,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:antes de chamar o investigador, fazer um health‑check rápido da api e,
   - categoria: Script
-- **M1204**, aberta: Quando o planejador devolve um plano com “0 problemas na checagem” para uma falha classificada como IMAGE_WRONG, gerar um aviso de que o plano provavelmente não resolve o problema visual e abortar a rodada em vez de prosseguir para investigação e geração de patches.
+- **M1204**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o planejador devolve um plano com “0 problemas na checagem” para uma falha classificada como IMAGE_WRONG, gerar um aviso de que o plano provavelmente não resolve o problema visual e abortar a rodada em vez de prosseguir para investigação e geração de patches.
   - data: 2026-11-19
   - rodada: 2026-11-19_040850 (macos)
   - arquivo: plan.py
@@ -1327,7 +1327,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:quando o planejador devolve um plano com “N problemas na checagem” par
   - categoria: Script
-- **M1208**, aberta: Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
+- **M1208**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Tratar a classificação UNCLASSIFIED como término precoce da rodada, pulando planejamento, investigação e geração de patches quando o analista não consegue identificar a falha.
   - data: 2026-11-19
   - rodada: 2026-11-19_045617 (macos)
   - arquivo: classify.py
@@ -1336,7 +1336,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:tratar a classificação unclassified como término precoce da rodada, pu
   - categoria: Script
-- **M1210**, aberta: Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplicar, garantindo que o repositório volte ao estado limpo antes da próxima tentativa.
+- **M1210**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Reverter quaisquer alterações parciais quando um patch (ou probe) falha ao aplicar, garantindo que o repositório volte ao estado limpo antes da próxima tentativa.
   - data: 2026-11-19
   - rodada: 2026-11-19_045617 (macos)
   - arquivo: commit_patch.py
@@ -1345,7 +1345,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:reverter quaisquer alterações parciais quando um patch (ou probe) falh
   - categoria: Script
-- **M1211**, aberta: Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
+- **M1211**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Se a criação da nova probe falhar ao aplicar e não produzir valores, abortar a rodada em vez de reutilizar o plano anterior e prosseguir com geração de patches.
   - data: 2026-11-19
   - rodada: 2026-11-19_065641 (macos)
   - arquivo: decidir.py
@@ -1374,7 +1374,7 @@ sai na proxima vez que ele marca uma.
   - chave: sessao:vigia-fps-modo-erro
   - categoria: Script
   - prioridade: 5
-- **M1216**, aberta: Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
+- **M1216**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Adicionar lógica de repetição com timeout configurável na etapa 1 para aguardar até que um novo game.log seja gerado antes de abortar a rodada.
   - data: 2026-11-19
   - rodada: 2026-11-19_105700 (?)
   - arquivo: etapas/jogo.sh
@@ -1383,7 +1383,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar lógica de repetição com timeout configurável na etapa N para
   - categoria: Script
-- **M1218**, aberta: Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
+- **M1218**, descartada (triagem de lote gpt-oss-120b: proposta ja existe no codigo ou contraria o desenho do pipeline): Quando o objetivo de imagem é concluído, encerrar a rodada em vez de avançar automaticamente para o objetivo de fps.
   - data: 2026-11-19
   - rodada: 2026-11-19_141254 (?)
   - arquivo: decidir.py
