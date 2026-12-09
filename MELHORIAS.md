@@ -1264,7 +1264,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:implementar fallback automático para o modo N (sem senha) quando o run
   - categoria: iOS
-- **M1192**, aberta: Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerado, tentando até duas vezes antes de abortar a rodada.
+- **M1192**, descartada (desenho intencional em etapas/auto/rodada-06.sh:49-55: a rodada segue sem valores quando a medicao falha em vez de abortar, e memoria.py nao gera valores.txt): Adicionar tentativas de re‑execução da medição quando nenhum valores.txt é gerado, tentando até duas vezes antes de abortar a rodada.
   - data: 2026-11-18
   - rodada: 2026-11-18_232638 (macos)
   - arquivo: memoria.py
