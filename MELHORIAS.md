@@ -1282,7 +1282,7 @@ sai na proxima vez que ele marca uma.
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:validar que cada lugar retornado pelo planejador corresponde a um arqu
   - categoria: Script
-- **M1200**, aberta: Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
+- **M1200**, descartada (duplicada da M1198: investigate/parte-02.py ja faz 4 tentativas em ask_any() e a evidencia parou em 0 s, nao foi timeout): Implementar uma tentativa de re‑execução do investigador após timeout antes de abortar a rodada.
   - data: 2026-11-19
   - rodada: 2026-11-19_022759 (macos)
   - arquivo: investigate.py
