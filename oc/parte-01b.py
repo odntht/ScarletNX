@@ -119,7 +119,7 @@ PASSAGEIRO = re.compile(r"per minute|\(I?TPM\)|request too large|upstream|tempor
                         # upstream of one model). Kafox in Portuguese: "temporariamente indisponível", "no limite agora.
                         # Tente de novo em 45s", and its limits of requests "por minuto" and "por hora"
                         r"on their side|that is on us|temporariamente|no limite agora|tente (de )?novo em \d|"
-                        r"por minuto|por hora", re.I)
+                        r"por minuto|por hora|concurrency capacity|other models available now", re.I)
 
 
 SO_DO_MODELO = re.compile(r"uso unico|uso único|one.?time|does not reset|this account's free allowance for", re.I)
@@ -142,6 +142,7 @@ LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
 assert cota_do_dia("Error: OpenCode Go weekly usage limit reached. Switch to a free model, or turn on Extra Usage")
 assert cota_do_dia("Error: OpenCode Go monthly usage limit reached. Switch to a free model, or turn on Extra Usage")
 assert cota_do_dia("upgrade to a Production key with higher rate limits at 'https://dashboard.cohere.com/api-keys'")
+assert not cota_do_dia("This model is at concurrency capacity. Top up at https://inference.dahl.global/account. Other models available now: MiniMaxAI/MiniMax-M2.7")
 
 
 # a provider whose quota comes back in a window shorter than the day: its mark lasts RECARGA[provider] seconds, also
