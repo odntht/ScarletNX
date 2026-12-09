@@ -69,9 +69,11 @@ QUESTIONS = {
 
 
 def lens_q(lens):
+    diag = ("\nPlan (diagnostic — LOG lines and counters requested here are the goal):\n" + plan_text
+            if step == "patch" and (plan.get("diagnostic") or plan.get("so_medicoes")) else "")
     return ("You check one %s for ScarletNX, a C99 runtime for Switch games. You do not check style or the details. "
-            "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s\n\nThe %s:\n%s\n\nThe runtime code "
-            "around the places:\n%s\n\n%s\n%s" % (step, goal, facts or "none", step,
+            "You check only one thing.\n\nGoal: %s\n\nFacts that measures proved:\n%s%s\n\nThe %s:\n%s\n\nThe runtime code "
+            "around the places:\n%s\n\n%s\n%s" % (step, goal, facts or "none", diag, step,
                                                 diff if step == "patch" else plan_text + resolved, code or "none", LENS[lens][step],
                                                 QUESTIONS.get(lens, "Answer OK, or PROBLEM: and one to three sentences "
                                                                     "that say what is wrong and what to do instead.")))

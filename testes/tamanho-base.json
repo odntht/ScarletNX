@@ -1827,6 +1827,10 @@
     "funcoes": {},
     "linhas": 9
   },
+  "testes-pipeline/casos/M877.sh": {
+    "funcoes": {},
+    "linhas": 14
+  },
   "testes-pipeline/compara.sh": {
     "funcoes": {
       "compara": 9

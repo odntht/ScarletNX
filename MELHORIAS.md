@@ -1553,7 +1553,7 @@ sai na proxima vez que ele marca uma.
   - prioridade: 6
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 o gerador gen_patch.py recebe contexto do plano e regras muito rigidas de diff impedem fixes legitimos)
   - decisao (Gemini): Instruir explicitamente no prompt que planos de diagnostico so acrescentem linhas sem apagar codigo; custo baixo, risco minimo.
-- **M897**, aberta: O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
+- **M897**, feita (lens_q em validate_step/parte-02.py passa plano e aviso de diagnostico para step == patch, caso M897.sh): O revisor 'simples' do 7v deve receber a informação de que o plano é de diagnóstico, porque o gpt-oss-120b recusou patches de LOG e contadores dizendo que eles não têm ligação com a falha, que é justamente o que o plano pede.
   - data: 2026-11-12
   - rodada: 2026-11-12_210255 (macos)
   - arquivo: review_patch.py
