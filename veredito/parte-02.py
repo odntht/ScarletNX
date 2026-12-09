@@ -57,20 +57,28 @@ elif sb == sa or mem or img:
     # the measure first: the peak footprint in the 10 s before the death of the base. One run gives a verdict "numa run",
     # and the caller runs the game 2 more times (M032): then 2 of the 3 runs must agree
     lim = float(os.environ.get("SNX_PICO_MIB", "100"))
-    pa, end = peak_footprint(os.path.join(r, "jogo.log"))
+    base_logs = [os.path.join(r, "jogo.log")] + [p for p in os.environ.get("SNX_BASE_EXTRA", "").split() if os.path.isfile(p)]
+    pa, end = peak_footprint(base_logs[0])
     logs = [os.path.join(r, "jogo-com-patch.log")] + os.environ.get("SNX_LOGS_EXTRA", "").split()
     peaks = [peak_footprint(p, end)[0] if os.path.isfile(p) else None for p in logs]
     # the peak in the burst of the scene when the base has one: a run with no burst did not reach the scene and does
     # not count ("?"), and a window by time no longer takes the peak before a burst that came later
-    ba, _ = burst_peak(os.path.join(r, "jogo.log"))
+    ba, _ = burst_peak(base_logs[0])
     if ba is not None:
-        pa = ba
+        base_peaks = [v for v in (burst_peak(p)[0] for p in base_logs) if v is not None]
         peaks = [burst_peak(p)[0] if os.path.isfile(p) else None for p in logs]
+    else:
+        base_peaks = [v for v in (peak_footprint(p, end)[0] for p in base_logs) if v is not None]
+    if base_peaks:
+        import statistics
+        pa = int(round(statistics.median(base_peaks)))
+    base_tag = "%d base runs (median %d MiB)" % (len(base_peaks), pa) if len(base_peaks) > 1 and pa is not None else "the base run"
+    base_contra = ("mediana de %d MiB (%d runs da base)" % (pa, len(base_peaks)) if len(base_peaks) > 1 else "%d MiB" % pa) if pa is not None else "?"
     medida = ""
     if pa is not None and peaks[0] is not None:
         lista = ", ".join("%d MiB" % p if p is not None else "?" for p in peaks)
-        PICOS.append("the peak footprint in the 10 s before the death of the base (%.2f to %.2f s): %d MiB in the base "
-                     "run, %s in the run%s with the change" % (max(0.0, end - 10), end, pa, lista, "s" if len(peaks) > 1 else ""))
+        PICOS.append("the peak footprint in the 10 s before the death of the base (%.2f to %.2f s): %d MiB in %s, "
+                     "%s in the run%s with the change" % (max(0.0, end - 10), end, pa, base_tag, lista, "s" if len(peaks) > 1 else ""))
         down = [p for p in peaks if p is not None and p <= pa - lim]
         up = [p for p in peaks if p is not None and p >= pa + lim]
         if os.environ.get("SNX_TEMPOS_EXTRA") is None:
@@ -83,11 +91,11 @@ elif sb == sa or mem or img:
                 medida = "PIOROU: o pico do footprint subiu de %d para %d MiB (%+d MiB) nos 10 s antes da morte da base, numa run: %s" % (
                     pa, peaks[0], peaks[0] - pa, sb)
         elif len(down) >= 2:
-            medida = "MELHOROU: o pico do footprint caiu %d MiB ou mais em %d de %d runs (%s, contra %d MiB): %s" % (
-                lim, len(down), len(peaks), lista, pa, sb)
+            medida = "MELHOROU: o pico do footprint caiu %d MiB ou mais em %d de %d runs (%s, contra %s): %s" % (
+                lim, len(down), len(peaks), lista, base_contra, sb)
         elif len(up) >= 2:
-            medida = "PIOROU: o pico do footprint subiu %d MiB ou mais em %d de %d runs (%s, contra %d MiB): %s" % (
-                lim, len(up), len(peaks), lista, pa, sb)
+            medida = "PIOROU: o pico do footprint subiu %d MiB ou mais em %d de %d runs (%s, contra %s): %s" % (
+                lim, len(up), len(peaks), lista, base_contra, sb)
     # the scene measure of a death by memory: the seconds that each run lives after its footprint reaches 3000 MiB, and
     # its footprint at the moment after the start where the base died. The peak sits at the kill in each run, and a run
     # that lived 30 s more in the scene was only 1.14 times the base in total, so IGUAL took it (2026-11-04)

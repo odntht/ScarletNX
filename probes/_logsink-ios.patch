@@ -2,7 +2,7 @@ diff --git a/dist/apple/Info-iOS.plist b/dist/apple/Info-iOS.plist
 index c1fab5bd7..3d8d969d9 100644
 --- a/dist/apple/Info-iOS.plist
 +++ b/dist/apple/Info-iOS.plist
-@@ -45,6 +45,8 @@
+@@ -44,6 +44,8 @@
  		<integer>2</integer>
  	</array>
  	<!-- the Documents folder is the data folder: the Files app and the Finder show it, for games/ and the logs -->
@@ -15,7 +15,8 @@ diff --git a/src/gui/main.c b/src/gui/main.c
 index f441096b0..595b9be8e 100644
 --- a/src/gui/main.c
 +++ b/src/gui/main.c
-@@ -3694,6 +3694,142 @@ static int SDLCALL dump_icons_run(void* data) {
+@@ -4993,8 +4993,144 @@ static int SDLCALL dump_icons_run(void* data) {
+         SDL_UnlockMutex(d->lock);
      }
      return 0;
  }
@@ -156,20 +157,24 @@ index f441096b0..595b9be8e 100644
 +}
 +#endif
  static char* find_driver(const App* app, int item);
- static const char* driver_name(int item);
+ static bool driver_run(const App* app, int item, GuiDriverRun* run);
+ static void driver_missing(const App* app, int item, char* out, size_t size);
  static unsigned loads_off(App* app);
-@@ -17306,6 +17442,14 @@ int snx_gui_main(const char* self) {
-     left_behind(&app);
-     app.left_shown = app.lefts > 0;
-     splash_start(&app);
+@@ -26404,9 +26540,17 @@ int snx_gui_main(const char* self) {
+     app->dump_icons.live = true; /* the dumps' icons asked on a thread of their own */
+     space_start(app);            /* the footer's disk */
+     splash_start(app);
 +#ifdef SNX_IOS
-+    if (app.data_dir) {   /* LAB (logsink): copies, because Settings can free the folders of app */
++    if (app->data_dir) {   /* LAB (logsink): copies, because Settings can free the folders of app */
 +        LogsinkArgs* la = snx_alloc(sizeof *la);
-+        la->data_dir = snx_strdup(app.data_dir);
-+        la->state_dir = app.state_dir ? snx_strdup(app.state_dir) : snx_menu_dir(app.data_dir, SNX_USER_STATE);
++        la->data_dir = snx_strdup(app->data_dir);
++        la->state_dir = app->state_dir ? snx_strdup(app->state_dir) : snx_menu_dir(app->data_dir, SNX_USER_STATE);
 +        if (la->state_dir) SDL_DetachThread(SDL_CreateThread(logsink_run, "logsink", la));
 +    }
 +#endif
-     while (!app.menu.quit) {
+ #ifdef SDL_PLATFORM_ANDROID
+     app->play_due = true; /* the PLAY that started the app, if one did */
+ #endif
+     while (!app->menu.quit) {
          SDL_Event e;
  #ifdef SDL_PLATFORM_ANDROID

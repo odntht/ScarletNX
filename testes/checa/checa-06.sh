@@ -121,9 +121,9 @@ SNX_MODO=minutos: base 1 'minutos', base 2 'minutos', secs 180
 SNX_MODO=manual: base 1 'manual', base 2 '', secs 60
 secs_roteiro: 120 60 900 60
 == sem modo
-args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15
 == minutos (3)
-args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --fps_limit=15
+args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15
 == manual
 args: --stats=2 --input_record=9 --fps_limit=15
 == manual, a run do patch sem a gravacao
@@ -195,14 +195,14 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
 cat > "$OUT/fps-args.esperado" <<'EOF'
 == Switch 1, fps
 wait_machine_free
-args: --stats=2 --fps_limit=60 --vsync=0 --resolution=1
+args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1
 == Switch 1, aviso
-args: --stats=2 --fps_limit=15 --shot_every=15
+args: --stats=2 --input_record=8 --fps_limit=15 --shot_every=15
 == Switch 2, fps
 wait_machine_free
-args: --stats=2 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2
+args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2
 == Switch 2, aviso
-args: --stats=2 --fps_limit=15 --memory_fit_mode=1 --log=2 --shot_every=15
+args: --stats=2 --input_record=8 --fps_limit=15 --memory_fit_mode=1 --log=2 --shot_every=15
 == ios_fps 30 title-id-B 1: rc 0
 -- Library/.../settings.ini
 [Graphics]

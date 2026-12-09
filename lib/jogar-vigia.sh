@@ -102,6 +102,9 @@ vigia_jogo() {
     [ -n "$o" ] && { printf 'aviso %s\n' "$o"; return 1; }
     [ -n "${3:-}" ] || return 0
     [ -s "$v/imagem.txt" ] && { cat "$v/imagem.txt"; return 1; }
+    if [ "${SNX_BASE_MODO:-}" = erro ] && [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ] && ! grep -qi 'draw skipped' "$v/jogo.log"; then
+        vigia_fps "$v/jogo.log" "$(fps_piso "${AUTO_JOGO:-}")" || return 1
+    fi
     # uma checagem por vez, 30 s depois do fim da ultima. A saida vai para /dev/null: o $(...) de quem chama nao espera
     if [ ! -e "$v/imagem.rodando" ] && [ $(( $(date +%s) - $(cat "$v/imagem-t" 2>/dev/null || echo 0) )) -ge 30 ]; then
         : > "$v/imagem.rodando"
@@ -128,5 +131,26 @@ vigia_imagem() {
     o=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["failure"]["fatal"] if d.get("outcome") in ("image wrong", "image differs") else "")' "$v/imagem-scan.json" 2>/dev/null)
     [ -n "$o" ] && printf 'imagem %s\n' "$o" > "$v/imagem.txt"
     date +%s > "$v/imagem-t"
+}
+# vigia_fps LOG PISO (M1215): depois de 60 s, 3 linhas perf seguidas abaixo de PISO param o jogo no modo Ate o erro
+vigia_fps() {
+    python3 -I - "$1" "${2:-60}" <<'PY'
+import re, sys
+piso = float(sys.argv[2])
+perf = []
+last_t = 0.0
+for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    mt = re.match(r"^\[\s*(\d+(?:\.\d+)?)\]", l)
+    if mt:
+        last_t = float(mt.group(1))
+    mp = re.match(r"^\[\s*(\d+(?:\.\d+)?)\]\s+perf:\s+(\d+(?:\.\d+)?)\s+frames a second", l)
+    if mp:
+        perf.append((float(mp.group(1)), float(mp.group(2))))
+if len(perf) >= 3 and perf[-1][0] >= 60.0 and last_t - perf[-1][0] <= 20.0:
+    u3 = [f for _, f in perf[-3:]]
+    if all(f < piso for f in u3):
+        print("fps %.1f under %g at %.1f s" % (sum(u3) / 3.0, piso, perf[-1][0]))
+        sys.exit(1)
+PY
 }
 # o fps medio do log (linhas "perf:" do --stats), ou vazio

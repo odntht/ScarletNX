@@ -60,6 +60,28 @@ def cut_with_no_diff(done_reason, has_diff):
     return done_reason == "length" and not has_diff
 
 
+def truncated_diff(text, diff, done_reason=None):
+    """True when a reply was cut mid-diff: token limit, unclosed ```diff fence, or a @@ hunk with fewer lines than declared."""
+    if done_reason == "length":
+        return True
+    i = text.rfind("```diff\n")
+    if i >= 0 and "```" not in text[i + 8:]:
+        return True
+    if not diff:
+        return False
+    hunks = re.split(r"(?m)^(?=@@ )", diff)
+    for h in hunks:
+        m = re.match(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@", h)
+        if not m:
+            continue
+        lines = h.split("\n")[1:]
+        if m.group(1) and sum(1 for l in lines if l.startswith((" ", "-"))) < int(m.group(1)):
+            return True
+        if m.group(2) and sum(1 for l in lines if l.startswith((" ", "+"))) < int(m.group(2)):
+            return True
+    return False
+
+
 def outside_hunks(diff, places, slack=10):
     """(file, line, distance) of each hunk whose first changed line is more than slack lines from each place of the
     plan in its file (2026-10-30: two patches changed sync.c:232 and 262, outside the places 283-343 and 360-420, and
@@ -85,6 +107,9 @@ if sys.argv[1:] == ["--self-test"]:
     _m = length_messages("S", "U", "the first answer")
     assert [x["role"] for x in _m] == ["system", "user", "assistant", "user"] and _m[2]["content"] == "the first answer"
     assert cut_with_no_diff("length", False) and not cut_with_no_diff("length", True) and not cut_with_no_diff("stop", False)
+    assert truncated_diff("```diff\n@@ -1,2 +1,2 @@\n a\n", "", None)
+    assert truncated_diff("x", "--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n a\n-b\n", None)
+    assert not truncated_diff("```diff\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n```", "--- a/f\n+++ b/f\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n", "stop")
     print("self-test OK")
     sys.exit(0)
 

@@ -11,7 +11,7 @@ diff --git a/src/nx/gpu/gpu.c b/src/nx/gpu/gpu.c
  static void gpu_thread(void* arg) {
      (void)arg;
      t_gpu = 1;
-@@ -1509,7 +1512,10 @@
+@@ -1509,6 +1512,9 @@
      pm_lock(&g_qlk);
      SNX_LOCK_MARK(gpu_queue_context()); /* held here, the game threads' submissions wait */
 +    u64 probe_t0 = 0; /* LAB PROBE (not a fix, never commit): frame-time, the start of the idle wait */
@@ -21,7 +21,7 @@ diff --git a/src/nx/gpu/gpu.c b/src/nx/gpu/gpu.c
          u64 gen = g_qgen;
          i64 wake = -1;
          const u64 t0 = plat_ns();
-@@ -1522,6 +1528,7 @@
+@@ -1522,5 +1528,6 @@
              atomic_store_explicit(&g_qpolls, polls, memory_order_seq_cst);
              if (polls) continue;
          }

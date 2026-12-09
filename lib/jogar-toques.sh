@@ -3,6 +3,13 @@
 # variaveis dela (bash escopo dinamico), e um return 1 de uma parte vira "|| return 1" no chamador. As partes que
 # fazem a run estao em jogar-toques-run.sh, carregado aqui.
 . "$(dirname "${BASH_SOURCE[0]}")/jogar-toques-run.sh"
+_toques_secs() {
+    local gid=$1 secs=$2 _tfps=${SNX_IOS_FPS:-10}
+    [ "${_tfps:-0}" -le 0 ] 2>/dev/null && _tfps=$(fps_piso "$gid")
+    [ "${SNX_BASE_MODO:-}" = erro ] && [ -s "$HERE/roteiros/$gid.ini" ] &&
+        secs=$(secs_roteiro "$(sed -n 's/^script=//p' "$HERE/roteiros/$gid.ini" | head -1)" "$secs" "$_tfps")
+    printf '%s\n' "$secs"
+}
 jogar_com_toques() {
     local gid=$1 secs=$2 dir n=0 t0 glog="Library/scarletnx/state/recompiled/$1/$1.log" fim=ran mao=""
     export JOGO_DIR=""
@@ -14,9 +21,7 @@ jogar_com_toques() {
     [ -n "${SNX_IOS_LC:-}" ] && proc=LiveContainer.app/ nome=livecontainer
     # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02). O modo "Eu jogo": sem roteiro, a pessoa joga
     if [ "${SNX_BASE_MODO:-}" = manual ]; then SNX_JOGA=0 ios_roteiro "$gid"; else ios_roteiro "$gid"; fi
-    # o modo "Ate o erro": o roteiro todo (a 10 fps), e o vigia para o jogo antes
-    [ "${SNX_BASE_MODO:-}" = erro ] && [ -s "$HERE/roteiros/$gid.ini" ] &&
-        secs=$(secs_roteiro "$(sed -n 's/^script=//p' "$HERE/roteiros/$gid.ini" | head -1)" "$secs" 10)
+    secs=$(_toques_secs "$gid" "$secs")
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
     # SNX_IOS_RES: a resolution do objetivo fps (1). Vazia, os inis ficam com a resolution que tem
@@ -136,7 +141,9 @@ _toques_abre_sem_senha() {
         # ate 5 tentativas, com a espera dobrando a cada uma (30, 60, 120 e 240 s). O erro de cada tentativa fica em autorun.err
         local tent_a erro_a espera_a=30
         for tent_a in 1 2 3 4 5; do
-            phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" && break
+            phone_put "$dir/autorun.txt" "Documents/autorun.txt" 2> "$dir/autorun.err" &&
+                phone_get "Documents/autorun.txt" "$dir/autorun.chk" >/dev/null 2>&1 &&
+                cmp -s "$dir/autorun.txt" "$dir/autorun.chk" && break
             if [ "$tent_a" -eq 5 ]; then
                 erro_a=$(grep -v -E '^[[:space:]-]*$' "$dir/autorun.err" | tail -1 | sed 's/^[[:space:]]*//')
                 printf '%s\n' "falha ao transferir autorun.txt depois de 5 tentativas (o iPhone responde?): ${erro_a:-sem erro do devicectl}" > "$RUNS_DIR/.parou"

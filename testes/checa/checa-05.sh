@@ -226,7 +226,9 @@ rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
   echo "exploratorio, a imagem feita: $(SNX_EXPLORA=1 objetivo), $(saida)"
   fps_feito "$AUTO_JOGO" "sem queda"
   echo "exploratorio, a imagem e o fps feitos: $(SNX_EXPLORA=1 objetivo)"
-  rm -f "$(imagem_feito_arq "$AUTO_JOGO")" "$(fps_feito_arq "$AUTO_JOGO")"
+  estavel_feito "$AUTO_JOGO" "8 runs limpas"
+  echo "exploratorio, estabilidade feita: $(SNX_EXPLORA=1 objetivo)"
+  rm -f "$(imagem_feito_arq "$AUTO_JOGO")" "$(fps_feito_arq "$AUTO_JOGO")" "$(estavel_feito_arq "$AUTO_JOGO")"
   printf '{"outcome": "no failure logged", "missed": [], "warnings": []}\n' > "$RUN/scan.json"
   echo "exploratorio, o simulador: $(TARGET=sim SNX_EXPLORA=1 objetivo)"
 ) > "$OUT/objetivo-ordem.txt" 2>&1
@@ -237,7 +239,8 @@ printf '%s\n' "fora do exploratorio: falha, image differs" "exploratorio, sem o 
     "exploratorio, com um aviso: aviso" "exploratorio, sem falha e com o fps feito: imagem" \
     "exploratorio, o aviso em desistidos: imagem" "rel: PROXIMA: o objetivo imagem esta feito" \
     "exploratorio, a imagem feita: fps, no failure logged" "rel: PROXIMA: o objetivo fps esta feito" \
-    "exploratorio, a imagem e o fps feitos: fim" "exploratorio, o simulador: fps" > "$OUT/objetivo-ordem.esperado"
+    "exploratorio, a imagem e o fps feitos: estavel" "rel: PROXIMA: o objetivo estabilidade esta feito" \
+    "exploratorio, estabilidade feita: fim" "exploratorio, o simulador: fps" > "$OUT/objetivo-ordem.esperado"
 compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" || falhas=$((falhas + 1))
 # o vigia do modo "Ate o erro" (plano modos-de-teste, 2026-11-18): logs feitos a mao, o que ele imprime e o codigo de saida
 casos=$((casos + 1))

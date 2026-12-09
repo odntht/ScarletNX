@@ -32,6 +32,6 @@
     # e a base da rodada seguinte. Depois da falha, os avisos, depois o fps. Para com Ctrl+C, ou quando nada sobra
     [ -n "${SNX_EXPLORA:-}" ] && maxv=${SNX_MAX_RODADAS:-1000000}
     # o objetivo fps comeca de novo em cada passada exploratoria: o arquivo de fps_feito vale so para a passada que o fez
-    [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")" "$(imagem_feito_arq "$gid")"
+    [ -n "${SNX_EXPLORA:-}" ] && rm -f "$(fps_feito_arq "$gid")" "$(imagem_feito_arq "$gid")" "$(estavel_feito_arq "$gid")"
     if [ -n "${SNX_EXPLORA:-}" ]; then info "Teste exploratorio: $([ -n "${SNX_MAX_RODADAS:-}" ] && echo "ate $maxv rodada(s)" || echo "sem teto de rodadas"). Pare com Ctrl+Esc (no fim da etapa ou da rodada) ou Ctrl+C (agora)."
     elif [ -n "${SNX_ATE_CORRIGIR:-}" ]; then info "Modo ate corrigir: no maximo $maxv rodadas."; fi

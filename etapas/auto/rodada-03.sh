@@ -15,9 +15,11 @@
             local est=${BASE_DIFF%.diff}.estavel
             # the base with the accepted patches (base_rt): the wt-main or the wt-macos, or the wt-test with the patches
             base_rt || { erro "auto: a base com os patches aceitos nao montou ou nao compilou ($RODADAS/build-base.txt)."; limpa_teste; exit 1; }
+            local _ef=() _bm; _bm=$(base_modo "$volta")
+            [ "$_bm" = erro ] && [ "$TARGET" = macos ] && _ef=(--fps_limit=0 --resolution=1) || _ef=(--fps_limit=15)
             if [ -s "$est" ]; then
             trun=$(date +%s)
-            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            SNX_BASE_MODO=$_bm jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef[@]}" || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
             if [ "$(cat "$est")" = 1 ]; then
@@ -26,12 +28,12 @@
             fi
             else
             trun=$(date +%s)
-            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            SNX_BASE_MODO=$_bm jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef[@]}" || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
             primeiro=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             # o modo "Eu jogo": a pessoa joga uma vez so, e a 2a execucao seria outra partida
-            [ "$(base_modo "$volta")" = manual ] ||
-            SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15 || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
+            [ "$_bm" = manual ] ||
+            SNX_BASE_MODO=$_bm jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef[@]}" || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
@@ -55,7 +57,10 @@
         else
             # o jogo nao rodou no iPhone (a VPN, o JIT, o aparelho): a rodada para, e nao le um log velho
             trun=$(date +%s)
-            SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
+            local _ibm _ifps="" _ires=""
+            _ibm=$(base_modo "$volta")
+            [ "$_ibm" = erro ] && [ "$TARGET" = ios ] && _ifps=0 _ires=1
+            SNX_IOS_FPS=${_ifps:-${SNX_IOS_FPS:-}} SNX_IOS_RES=${_ires:-${SNX_IOS_RES:-}} SNX_BASE_MODO=$_ibm jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
                 { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
@@ -84,7 +89,30 @@
         local obj=falha
         # no iPhone o objetivo e so a falha, menos no teste exploratorio: depois dela vem os avisos
         { [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; } && obj=$(objetivo)
-        [ "$obj" = fim ] && { rel "FIM: sem falha e sem aviso, e os objetivos imagem e fps estao feitos ($(cat "$(imagem_feito_arq "$gid")" 2>/dev/null); $(cat "$(fps_feito_arq "$gid")" 2>/dev/null)). Nada mais a corrigir neste jogo."; exit 0; }
+        [ "$obj" = fim ] && { rel "FIM: sem falha e sem aviso, e os objetivos imagem, fps e estabilidade estao feitos ($(cat "$(imagem_feito_arq "$gid")" 2>/dev/null); $(cat "$(fps_feito_arq "$gid")" 2>/dev/null); $(cat "$(estavel_feito_arq "$gid")" 2>/dev/null)). Nada mais a corrigir neste jogo."; exit 0; }
+        # M1239: objetivo estabilidade depois do fps: N runs seguidas (padrao 8) sem falha, aviso novo ou imagem errada
+        if [ "$obj" = estavel ]; then
+            local _n=${SNX_ESTAVEL_RUNS:-8} _i _o2
+            rel "1d. estabilidade: $_n runs seguidas com a base para provar que nao ha crash intermitente"
+            for ((_i = 1; _i <= _n; _i++)); do
+                if [ "$TARGET" = ios ]; then
+                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: estabilidade $_i/$_n falhou ao abrir"; exit 1; }
+                else
+                    { base_rt && SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: estabilidade $_i/$_n falhou ao abrir"; exit 1; }
+                    [ "$BASE_RT" = "$TESTE" ] && limpa_teste
+                fi
+                AUTO_PICK="Da ultima execucao" etapa_log
+                etapa_scan
+                _o2=$(objetivo)
+                if [ "$_o2" = falha ] || [ "$_o2" = aviso ] || [ "$_o2" = imagem ]; then
+                    rel "estabilidade $_i/$_n pegou $_o2: volta para corrigir"
+                    obj=$_o2; break
+                fi
+            done
+            if [ "$obj" = estavel ]; then
+                estavel_feito "$gid" "$_n runs seguidas sem falha, sem aviso novo e com a imagem certa"; exit 3
+            fi
+        fi
         # o fps do simulador nao e o de um aparelho: sem falha nem aviso, a rodada acaba. No iPhone o fps e objetivo desde
         # 2026-11-13 (plano explora-60fps 1.2, as runs por jogar_com_toques), mas a decisao tambem vem da base desta rodada
         if { [ "$TARGET" = sim ] || [ "$TARGET" = ios ]; } && [ "$obj" = fps ]; then
@@ -94,9 +122,14 @@
             if [ "${_fonte##*/}" = jogo-com-patch.log ] || { [ -n "$_fonte" ] && case $_fonte in "$RODADAS"/*) [ "$(printf '%s' "$_fonte" | sed "s|$RODADAS/||; s|/.*||")" != "$(basename "$RUN")" ] ;; *) false ;; esac; }; then
                 rel "1b. o log da etapa 1 ($_fonte) nao e de uma run do app da base desta rodada: o jogo roda com a base e o resumo e refeita"
                 if [ "$TARGET" = ios ]; then
-                    SNX_BASE_MODO=$(base_modo "$volta") jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
+                    local _ibm2 _if2="" _ir2=""
+                    _ibm2=$(base_modo "$volta")
+                    [ "$_ibm2" = erro ] && [ "$TARGET" = ios ] && _if2=0 _ir2=1
+                    SNX_IOS_FPS=${_if2:-${SNX_IOS_FPS:-}} SNX_IOS_RES=${_ir2:-${SNX_IOS_RES:-}} SNX_BASE_MODO=$_ibm2 jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
                 else
-                    { base_rt && SNX_BASE_MODO=$(base_modo "$volta") jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" --fps_limit=15; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
+                    local _ef2=() _bm2; _bm2=$(base_modo "$volta")
+                    [ "$_bm2" = erro ] && [ "$TARGET" = macos ] && _ef2=(--fps_limit=0 --resolution=1) || _ef2=(--fps_limit=15)
+                    { base_rt && SNX_BASE_MODO=$_bm2 jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef2[@]}"; } || { rel "FIM adiado: o jogo nao rodou com a base"; exit 1; }
                     [ "$BASE_RT" = "$TESTE" ] && limpa_teste
                 fi
                 AUTO_PICK="Da ultima execucao" etapa_log

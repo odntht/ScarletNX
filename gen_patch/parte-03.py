@@ -91,6 +91,14 @@ if cut_with_no_diff(_done, bool(_diff_of(text)[0] or BLOCK.search(text))):
     if _second:
         open(os.path.join(run, "patch-reply-1.md"), "w").write(text)   # the first answer, cut
         text = _second
+elif truncated_diff(text, _diff_of(text)[0], _done):
+    print("the answer was cut mid-diff: asking for the complete diff", flush=True)
+    _second = _call_again("\n\nYour last answer was cut off mid-diff. Give only the complete change as blocks of old "
+                          "and new text (FILE:, <<<<<<< OLD, =======, >>>>>>> NEW) or one complete ```diff block, "
+                          "with no prose.")
+    if _second:
+        open(os.path.join(run, "patch-reply-1.md"), "w").write(text)
+        text = _second
 if not _diff_of(text)[0] and not BLOCK.search(text):
     _more = _code_it_asks_for(text)
     if _more:
@@ -172,11 +180,14 @@ elif raw:
             open(os.path.join(run, "patch.diff.model"), "w").write(diff)
             open(path, "w").write(fixed)
             print("the model's diff did not apply: repaired from the file (%s)" % ("; ".join(notes) or "headers"))
-    # still no line changed after the repair: no patch
+    # still no line changed or still does not apply after the repair: no patch
     ns = subprocess.run(["git", "-C", src, "apply", "--numstat", "--recount", path], capture_output=True, text=True)
     if os.path.exists(path) and not any(l.split()[:2] != ["0", "0"] for l in ns.stdout.splitlines() if l.strip()):
         os.rename(path, os.path.join(run, "patch.diff.empty"))
         print("EMPTY: the diff changes no line, even after the repair (patch.diff.empty)")
+    elif os.path.exists(path) and subprocess.run(["git", "-C", src, "apply", "--check", "--recount", path], capture_output=True).returncode:
+        os.rename(path, os.path.join(run, "patch.diff.broken"))
+        print("BROKEN: the diff does not apply, even after the repair (patch.diff.broken)")
     print("patch.diff written" if os.path.exists(path) else "no patch.diff")
     # a hunk far from each place of the plan, in a file of the plan: no patch (patch.diff.outside)
     _far = outside_hunks(open(path).read(), plan.get("places") or []) if os.path.exists(path) and plan else []

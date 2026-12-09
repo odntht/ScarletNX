@@ -257,7 +257,7 @@ if "nn::audio" in str(scan.get("signature") or ""):
 # and 4 of its functions into the Mac's game-A plan, and 4 measures had shown no GPU-owned range at the crash
 RULED_FILES = {r"no GPU-owned range": "src/nx/memory/own.c"}
 _out = {f for pat, f in RULED_FILES.items() if re.search(pat, _facts0)}
-places[:] = [p for p in places if p["file"] not in _out]
+places[:] = [p for p in places if p["file"] not in _out and not p["file"].startswith("src/android/")]
 # a function that a fact says is not the place ("layout_for() is not the place"): on 2026-10-30 three game-A plans in a
 # row went to layout_for, which never runs on the Mac
 _ruled_fn = set(re.findall(r"(\w+)\(\) is not the place", _facts0))

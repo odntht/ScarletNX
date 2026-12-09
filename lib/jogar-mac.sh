@@ -15,6 +15,28 @@ secs_roteiro() {
     fi
     printf '%s\n' "$s"
 }
+_mac_tas_rec() {
+    local gid=$1 lim=$2 replay=$3
+    if [ "${SNX_BASE_MODO:-}" = manual ]; then
+        segs=0 teto=86400 rec=(--input_record=9)
+        info "Jogue no Mac. Feche a janela do jogo quando terminar."
+    elif [ -n "$replay" ]; then
+        rec=(--input_replay=9)
+        local _tas_av
+        _tas_av=$(python3 -I "$HERE/tas.py" check-fps "$DATA/recompiled/$gid/tas/$gid.9.snxtas" "${lim:-15}" 2>/dev/null)
+        [ -n "$_tas_av" ] && { aviso "$_tas_av"; rel "$_tas_av" 2>/dev/null || :; }
+    elif [[ " ${*:4} " != *" --input_record="* ]] && [[ " ${*:4} " != *" --input_replay="* ]]; then
+        rec=(--input_record=8)
+    fi
+}
+_mac_tas_tag() {
+    local g=$1 gid=$2 lim=$3 r0=$4
+    if [ "${SNX_BASE_MODO:-}" = manual ] && [ -f "$g/tas/$gid.9.snxtas" ]; then
+        python3 -I "$HERE/tas.py" tag-fps "$g/tas/$gid.9.snxtas" "${lim:-15}" 2>/dev/null || :
+    elif [ "$r0" = "--input_record=8" ] && [ -f "$g/tas/$gid.8.snxtas" ]; then
+        python3 -I "$HERE/tas.py" tag-fps "$g/tas/$gid.8.snxtas" "${lim:-15}" 2>/dev/null || :
+    fi
+}
 jogar_mac() {
     # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
     # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
@@ -123,12 +145,7 @@ jogar_mac() {
     # o modo "Eu jogo": sem tempo (--seconds=0), ate a pessoa fechar a janela, com a entrada gravada no slot 9
     # (tas/<id>.9.snxtas na pasta do jogo). As outras runs do modo tocam essa entrada. Um dia de teto no limite
     local segs=$secs teto=$((secs + 120)) rec=() sa=()
-    if [ "${SNX_BASE_MODO:-}" = manual ]; then
-        segs=0 teto=86400 rec=(--input_record=9)
-        info "Jogue no Mac. Feche a janela do jogo quando terminar."
-    elif [ -n "$replay" ]; then
-        rec=(--input_replay=9)
-    fi
+    _mac_tas_rec "$gid" "${lim:-15}" "$replay" "$@"
     # sem --seconds, a run nao tem limite: o runtime recusa --seconds=0 ("requires a positive number", 2026-11-19)
     [ "$segs" = 0 ] || sa=(--seconds="$segs")
     info "Rodando $gid no Mac por $([ "$segs" = 0 ] && echo "quanto voce jogar" || echo "$secs s") com $rt..."
@@ -147,6 +164,7 @@ jogar_mac() {
     if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
     cp -p "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
+    _mac_tas_tag "$g" "$gid" "${lim:-15}" "${rec[0]:-}"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
     [ -s "$dir/game.log" ] || cp "$dir/run.log" "$dir/game.log"
     [ "$vk_nome" = KosmicKrisp ] && printf 'the driver that runs: %s\n' "$vk_nome" >> "$dir/game.log"
@@ -184,11 +202,19 @@ PY
     # (uma tela preta, um draw pulado), e o fps de uma imagem errada mede a coisa errada. No exploratorio: aviso, imagem
     # (ate imagem_feito), fps (ate fps_feito), e depois fim. Fora dele, o fps como antes
     if [ "$o" = "aviso?" ] || [ "$o" = "imagem?" ] || [ "$o" = "imagem!" ]; then
+        local _iarq _ibase _curbase
+        _iarq=$(imagem_feito_arq "${AUTO_JOGO:-}")
+        if [ -f "$_iarq" ]; then
+            _ibase=$(sed -n 's/^base://p' "$_iarq" | head -1)
+            _curbase=$(git -C "${SRC:-${TOOLS:-.}}" rev-parse --short HEAD 2>/dev/null || :)
+            [ -n "$_ibase" ] && [ -n "$_curbase" ] && [ "$_ibase" != "$_curbase" ] && rm -f "$_iarq"
+        fi
         if [ -n "$(DESISTIDOS=$HERE/desistidos/$id-$TARGET.txt alvo_aviso "$RUN/scan.json")" ]; then r=aviso
         elif [ -z "${SNX_EXPLORA:-}" ]; then r=fps
         # o simulador fica sem o objetivo imagem: o Metal dele desenha preto num drawIndexed com base vertex (jogar_sim)
-        elif [ "${TARGET:-}" != sim ] && [ ! -e "$(imagem_feito_arq "${AUTO_JOGO:-}")" ]; then r=imagem
+        elif [ "${TARGET:-}" != sim ] && [ ! -e "$_iarq" ]; then r=imagem
         elif [ ! -e "$(fps_feito_arq "${AUTO_JOGO:-}")" ]; then r=fps
+        elif [ ! -e "$(estavel_feito_arq "${AUTO_JOGO:-}")" ]; then r=estavel
         else r=fim; fi
         case $o in imagem?|imagem!) [ "$r" != imagem ] && imagem_adia "$RUN/scan.json" ;; esac
         o=$r
@@ -215,17 +241,24 @@ if "capturas" in r:
 # imagem_feito ID MOTIVO [NUMEROS]: o objetivo imagem acabou, e a passada segue para o fps. NUMEROS (M1234) vai no motivo.
 # A linha cita o piso do fps do jogo (fps_piso, M1233): o objetivo seguinte tem uma meta, e o numero dela vem aqui
 imagem_feito() {
-    local motivo=$2${3:+ ($3)}
-    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$motivo" > "$(imagem_feito_arq "$1")"
+    local motivo=$2${3:+ ($3)} sha
+    sha=$(git -C "${SRC:-${TOOLS:-.}}" rev-parse --short HEAD 2>/dev/null || :)
+    { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$motivo"; [ -n "$sha" ] && printf 'base:%s\n' "$sha"; } > "$(imagem_feito_arq "$1")"
     rel "PROXIMA: o objetivo imagem esta feito ($motivo). A rodada seguinte parte para o fps, piso de $(fps_piso "$1") fps ($(imagem_feito_arq "$1"))."
 }
 # fps_feito_arq ID: o arquivo que marca o objetivo fps como feito nesta passada exploratoria (rodadas*/.fps-feito-<id>-<alvo>)
 fps_feito_arq() { printf '%s/.fps-feito-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
 # fps_feito ID MOTIVO: o objetivo fps acabou (a meta, ou SNX_FPS_RODADAS rodadas sem patch). Ele vem depois da imagem
-# (2026-11-18): com os dois feitos, o objetivo e fim
+# (2026-11-18): com os dois feitos, o objetivo segue para estabilidade
 fps_feito() {
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(fps_feito_arq "$1")"
-    rel "PROXIMA: o objetivo fps esta feito ($2). A imagem ja estava feita: a rodada seguinte acaba o jogo ($(fps_feito_arq "$1"))."
+    rel "PROXIMA: o objetivo fps esta feito ($2). A rodada seguinte parte para a estabilidade ($(fps_feito_arq "$1"))."
+}
+# estavel_feito_arq ID: o objetivo estabilidade (M1239), N runs seguidas sem falha apos o fps
+estavel_feito_arq() { printf '%s/.estavel-feito-%s-%s\n' "$RODADAS" "$1" "$TARGET"; }
+estavel_feito() {
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$2" > "$(estavel_feito_arq "$1")"
+    rel "PROXIMA: o objetivo estabilidade esta feito ($2). A rodada seguinte acaba o jogo ($(estavel_feito_arq "$1"))."
 }
 # imagem_adia SCAN: o "image differs" de SCAN espera o objetivo imagem. O resumo volta a "no failure logged", e a falha da
 # imagem fica em referencia.adiada: o veredito do aviso e do fps nao a conta como uma falha do patch
