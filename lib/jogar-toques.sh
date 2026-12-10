@@ -126,6 +126,7 @@ _toques_abre_mao() {
 # o jogo abre pelo link do JIT e pelo autorun.txt, sem o driver de UI
 _toques_abre_sem_senha() {
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
+        UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "kill|$BUNDLE" >> "$dir/ui.log" 2>&1 || :
         para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
         # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
