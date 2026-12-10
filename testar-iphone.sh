@@ -42,7 +42,11 @@ espera_lock() {
         if { [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; } ||
             { [ -z "$pid" ] && [ $(( $(date +%s) - $(stat -f %m "$HERE/testes/.lock-ios" 2>/dev/null || date +%s) )) -gt 120 ]; }; then
             echo "$(date +%H:%M) a trava testes/.lock-ios era de uma passada que morreu ($([ -n "$pid" ] && echo "PID $pid" || echo "sem dono")): tirei"
-            rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null
+            if [ -L "$HERE/testes/.lock-ios" ]; then
+                rm -f "$HERE/testes/.lock-ios"
+            else
+                rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null
+            fi
             continue
         fi
         if [ $((n % 10)) -eq 0 ]; then
