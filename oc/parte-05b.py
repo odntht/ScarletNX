@@ -30,7 +30,11 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
                                                         io.BytesIO(b'{"message": {"content": "bad"}}'))
     assert em_cascata("small:4b", "s", "u", _no) == ("good", "claude/claude-opus-5-5")
     urllib.request.urlopen = _urlopen0
-    assert order == ["small:4b"] + FREE + ["claude-sonnet-5-5", "claude-opus-5-5"], order[:2] + order[-3:]
+    # the local model fails, then the 9B fallback (SNX_LOCAL_MENOR), then the free models, then Claude (2026-12-11: this
+    # was missing the fallback, so it failed at HEAD since the fallback was added)
+    # the free models come in the order of ordena() (the score), so the check is on the set of them
+    assert order[:2] == ["small:4b", "huihui_ai/qwen3.5-abliterated:9b"] and order[-2:] == ["claude-sonnet-5-5", "claude-opus-5-5"], order
+    assert sorted(order[2:-2]) == sorted(FREE) and len(order) == len(FREE) + 4, order[:2] + order[-3:]
     assert ["small:4b", "ok"] in [l.split("\t")[2:5:2] for l in open(CHAMADAS)]   # the local call is recorded
     order.clear()
     assert ask_fora("p") == ("bad", "claude/claude-sonnet-5-5") and order[-1] == "claude-sonnet-5-5"   # no check
