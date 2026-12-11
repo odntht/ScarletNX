@@ -52,3 +52,23 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vm-faults:eb954329c
   - prioridade: 5
   - categoria: iOS
+
+- **M1375**, aberta: Nao classificar como travamento uma run do iPhone em que o console mostra quadros ate o fim. O game.log do app para de crescer aos 51 s, e so o console continua.
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-11_002134
+  - arquivo: travamento.py
+  - evidencia: <lab> tem a ultima linha do jogo em 8.53 s, e o scan diz "no failure logged after 51.3 s". As linhas [console] perf vao ate "8.4 frames a second (742 shown in all)", com fps_limit=10. O resumo deu "hang: no frame", e o analista deu GPU_OOM. O revisor 4v recusou o plano porque os fatos nao mostram falta de memoria.
+  - mudanca: o travamento.py le as linhas [console] perf do fim do log. Se o total "shown in all" cresce nos ultimos 30 s, a run nao e um travamento sem quadro. Investigar tambem por que o game.log da pasta do app para de crescer (o lib/jogar-toques-run.sh ja cita isso).
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 2
+  - categoria: iOS
+
+- **M1376**, aberta: A etapa 4 (plan.py) levou 1671 s com bazaarlink/qwen/qwen3.7-flash:free numa rodada do iPhone, e o limite da etapa e 180 s por modelo.
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-10_234251
+  - arquivo: plan.py
+  - evidencia: "4. etapa lenta, 1671 s: 4: 0 s antes do planejador, 1671 s no plan.py com bazaarlink/qwen/qwen3.7-flash:free (tempo-plano.txt)".
+  - mudanca: ler tempo-plano.txt e oc-chamadas.tsv dessa rodada, achar qual chamada passou do orcamento, e cortar a cascata do planejador no tempo total da etapa.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 3
+  - categoria: Script

@@ -115,6 +115,12 @@ if sys.argv[1:] == ["--self-test"]:
 
 model, run, src = sys.argv[1], sys.argv[2], sys.argv[3]
 specs = sys.argv[4:]
+# Fernando, 2026-11-21: the script never calls Claude Code. A claude/ generator (the level 3 list, a queued candidate)
+# then asks the free models, as the menu label says. On 2026-12-11 the 3 generators of a round each stopped in 8 s
+# with "no answer from claude/claude-sonnet-5-5", and the pass ended with no patch in the game
+if model.startswith("claude/") and oc.SEM_CLAUDE:
+    print("gen_patch: Claude desligado, %s vira %s (a cascata gratis)" % (model, oc.FREE[0]), flush=True)
+    model = oc.FREE[0]
 # the inputs of this step: a file that is missing stops the step with 2 and its name, before any work. plano.json is
 # not one of them: the generator runs with no plan too
 for _need in ("scan.json", "analysis.json"):
