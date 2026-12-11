@@ -7249,3 +7249,36 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: porta:switch2:swapchain:e116fab28
   - prioridade: 5
   - categoria: SW2
+- **M1382**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: no usable answer, the last one was refused: the answer has no block): Ampliar o pipeline para que a M1377 possa ser feita: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a regra específica.
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1377)
+  - arquivo: rodadas-ios/2026-12-11_004321/scan.json
+  - evidencia: o modelo da M1377 respondeu NEED: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a regra específica.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1377 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1377
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao antes (auto): Reescrever o parser de resposta do modelo para aceitar texto puro, evitando a falha de ausência de bloco estruturado.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisoes: 2
+  - falha: no usable answer, the last one was refused: the answer has no block
+  - decisao (auto): Modifique o parser para aceitar texto puro, evitando a falha de ausência de bloco estruturado, com baixo risco de regressão.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+- **M1377**, descartada (pelo pipeline, 2 decisoes falharam: o caso novo passa sem a mudanca, antes: o modelo precisa de: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a reg, M1382 aberta): nenhuma regra do classify.py classificou a falha: hang: no frame, host threads wait on a condition
+  - data: 2026-12-11
+  - rodada: 2026-12-11_004321 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-12-11_004321/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:hang: no frame, host threads wait on a condition
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao antes (auto): Investigar scan.json e jogo.log numa sessão do Claude Code e escrever a regra específica; exige revisão manual e pode depender de evidências incompletas.
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a reg, M1382 aberta)
+  - decisoes: 2
+  - falha: o modelo precisa de: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a reg, M1382 aberta
+  - decisao (auto): Corrija o pipeline para anexar scan.json e jogo.log em formato legível e refaça a análise; custa uma alteração no fluxo, mas preserva as evidências.
+  - tentativas antes da decisao: 3 (a ultima: o caso novo passa sem a mudanca)

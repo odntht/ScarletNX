@@ -231,11 +231,10 @@ else:
         print("gen_patch: respondeu %s (online gratis), e o local %s nao rodou" % (_who, model), flush=True)
         model, _c = _who, ""
         oc_user = oc.sem_jogo(user) if os.environ.get("SNX_FILTRA_JOGO") == "1" else user
-    elif not _mm.espera(body.get("model", ""), _mm.MAX_JANELAS):   # a large local model waits for memory
-        _motivo = "sem memoria para o modelo local em 2 janelas"
     else:
         try:
-            _out = oc.pede_local(body, oc.orcamento_opus())   # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
+            # through oc.py, with a line in oc-chamadas.tsv, under the lock of the large local model and after its memory wait
+            _out = oc.pede_local_com_memoria(body, oc.orcamento_opus())
             text, _done = _out["message"]["content"], _out.get("done_reason")
             if not text.strip():
                 _motivo = "o modelo local deu uma resposta vazia"
@@ -244,7 +243,7 @@ else:
                 # (validate_step.py, local_model) skips it, so that no local model reviews its own patch
                 with open(_usados_f, "a", encoding="utf-8") as _f:
                     _f.write(model + "\n")
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, RuntimeError) as e:
             _motivo = "o modelo local falhou (%s)" % str(e)[:100]
     if _motivo:
         # M108, and the local model that fails (Fernando, 2026-11-04): the free opencode models, then Sonnet and Opus

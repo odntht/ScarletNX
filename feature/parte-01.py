@@ -189,12 +189,11 @@ def review(issue, text, src, issue_md=None):
             system = open(os.path.join(REVISOR_DIR, name + ".md"), encoding="utf-8").read()
             # with read tools in the source tree: a reviewer must find the callers and the users that the design does
             # not name (the shaders, render.c and a test of the first #731 design)
-            if oc.SEM_CLAUDE:   # Claude off (2026-11-17): the online models, then the local one, with no tools
-                text, _ = oc.em_cascata(LOCAL_ISSUE, system, user, oc.tem_texto, timeout=1800)
-            else:
-                text, _ = oc.ask_claude(system + "\n\n" + user + "\n\nYou can read and search the source tree with your "
-                                        "tools: look also at the code that the design does not name.",
-                                        oc.CLAUDE, timeout=1800, tools="Read,Grep,Glob", cwd=src)
+            # the online models first (they read the copy of the tree when Claude is off), then the local one, then Claude
+            # only with SNX_CLAUDE=1 (Fernando, 2026-12-11: no call to the WS models before the others)
+            text, _ = oc.em_cascata(LOCAL_ISSUE, system, user, oc.tem_texto, timeout=1800,
+                                    claude_user=user + "\n\nYou can read and search the source tree with your tools: look "
+                                    "also at the code that the design does not name.", tools="Read,Grep,Glob", cwd=src)
             if not text:
                 raise RuntimeError("no answer from %s" % REVISOR_MODELO)
             return name, text.strip()

@@ -67,15 +67,12 @@ def ask(model, scan, temperature=0, system=SYSTEM, schema=SCHEMA, user=None, num
         ", ".join(schema.get("properties", {})), user, check=lambda s: json.loads(re.search(r"\{.*\}", s, re.S).group(0)))
     if online:
         return re.search(r"\{.*\}", online, re.S).group(0), time.time() - t
-    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
-        return fora("sem memoria em 2 janelas")
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            out = json.load(r)
+    try:   # under the lock of the large local model and after its memory wait (oc.pede_local_com_memoria)
+        out = __import__("oc").pede_local_com_memoria(body, timeout)
         if not str(out["message"]["content"]).strip():
             raise ValueError("empty answer")
+    except RuntimeError as e:   # no memory in 2 windows
+        return fora(str(e))
     except (OSError, ValueError, KeyError) as e:
         return fora("falhou (%s)" % str(e)[:100])
     return out["message"]["content"], time.time() - t

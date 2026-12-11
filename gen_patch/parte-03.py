@@ -11,12 +11,11 @@ def _call_again(extra, messages=None):
         return t or ""
     b = dict(body)
     b["messages"] = messages or [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user + extra}]
-    (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac")).espera(b.get("model", ""))   # a large local model waits for memory
     try:
-        t = __import__("oc").pede_local(b, oc.orcamento_opus())["message"]["content"]   # through oc.py (plan part A, item 11)
+        t = __import__("oc").pede_local_com_memoria(b, oc.orcamento_opus())["message"]["content"]   # under the lock and the memory wait
         if t.strip():
             return t
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, RuntimeError) as e:
         print("gen_patch: o modelo local falhou de novo (%s)" % str(e)[:100], flush=True)
     # the local model failed: opencode, then Opus. Not "import oc" here: a local name oc made each oc. above in this
     # function an UnboundLocalError (2026-11-05, 6 feature steps of a night)

@@ -160,6 +160,21 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     _r = subprocess.run([sys.executable, "-I", __file__, "--ask-claude", "--tools", "Read,Edit"], input="p",
                         capture_output=True, text=True, env=_env)
     assert _r.returncode == 1 and open(os.path.join(_tmp, "args")).read() == _args, _r
+    # pede_local_com_memoria: no call without the memory, and the call with it (a temporary lock file, not the real one)
+    TRAVA_LOCAL = os.path.join(tempfile.mkdtemp(), "trava.lock")
+    _pede_real = pede_local
+    pede_local = lambda body, timeout=900, url=None: {"message": {"content": "pedido"}}
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
+                                                       espera=lambda m, j: False)
+    try:
+        pede_local_com_memoria({"model": "big", "messages": []})
+        raise AssertionError("no RuntimeError without memory")
+    except RuntimeError:
+        pass
+    sys.modules["memoria_mac"] = types.SimpleNamespace(modelo=lambda m: (27, 0), MAX_B=9, MAX_JANELAS=2,
+                                                       espera=lambda m, j: True)
+    assert pede_local_com_memoria({"model": "big", "messages": []})["message"]["content"] == "pedido"
+    pede_local = _pede_real
     print("self-test OK")
 
 # oc.py --ask-claude [--tools T] [--cwd TREE] (plan part A, item 9): the prompt on stdin, the answer of Sonnet, then Opus

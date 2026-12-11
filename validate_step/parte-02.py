@@ -9,15 +9,15 @@ def ask_local(prompt, model, timeout=None):
             "options": {"temperature": 0, "num_ctx": 16384, "num_predict": 1024},
             "messages": [{"role": "user", "content": prompt}]}
     mm = (sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))) or __import__("memoria_mac"))
-    if not mm.espera(body.get("model", ""), mm.MAX_JANELAS):   # a large local model waits for memory
+    try:
+        # through oc.py, with a line in oc-chamadas.tsv, under the lock of the large local model and after its memory wait
+        text = oc.pede_local_com_memoria(body, timeout, "http://127.0.0.1:11434/api/chat").get("message", {}).get("content", "").strip()
+    except RuntimeError:
         # M112: no room for the local reviewer in MAX_JANELAS windows: the free opencode models, then Opus. The caller
         # sees the name of the one that answered
         mm.log("revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Claude" % model)
         mm.na_tela("Revisor: sem memoria para %s, revisa um modelo online do opencode, ou o Claude" % model)
         return fora(prompt)
-    try:
-        # through oc.py, with a line in oc-chamadas.tsv (plan part A, item 11)
-        text = oc.pede_local(body, timeout, "http://127.0.0.1:11434/api/chat").get("message", {}).get("content", "").strip()
     except (OSError, ValueError) as e:
         print("# %s: %s" % (model, e), file=sys.stderr)
         text = ""

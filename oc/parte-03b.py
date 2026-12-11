@@ -53,9 +53,10 @@ def filtra_jogo(text):
     return sem_jogo(text) if os.environ.get("SNX_FILTRA_JOGO") == "1" else text
 
 
-def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
+def ask_fora(prompt, budget=None, per=ONLINE_BUDGET_PER):
     """The answer in place of a local model that had no memory for 2 windows (Fernando, 2026-11-04): first the free
-    online models of opencode, one at a time, for at most budget seconds in all, then Sonnet and Opus (CLAUDE). Both get the whole text, as
+    online models of opencode, one at a time, each with per seconds, then Sonnet and Opus (CLAUDE). budget: the seconds
+    for all of them, None for no total limit (Fernando, 2026-12-11: no limit but the WS models). Both get the whole text, as
     oc.chat gives it to an opencode model when SNX_FILTRA_JOGO is not 1 (Fernando, 2026-11-04: a critic with no log
     lines cannot compare the plan with the log). SNX_FILTRA_JOGO=1 sends sem_jogo() to opencode, as in oc.chat.
     -> (text, "provider/model") or (None, None)"""
@@ -64,7 +65,7 @@ def ask_fora(prompt, budget=STEP_BUDGET, per=ONLINE_BUDGET_PER):
     # online_primeiro() already asked them all in this step (Fernando, 2026-11-05: online, then the large local
     # model, then Claude Code). Do not ask them again
     for m in ([] if _ONLINE_FALHOU else FREE):
-        left = budget - (time.time() - t0)
+        left = per if budget is None else budget - (time.time() - t0)
         if left < 30:
             break
         text, _ = ask(safe, [m], timeout=int(min(per, left)))

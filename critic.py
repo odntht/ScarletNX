@@ -114,18 +114,17 @@ def ask(model, user, schema):
         body["format"] = SCHEMA
     else:  # the MLX runner here has no xgrammar and answers 501 to a schema
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + EXAMPLE
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            text = json.load(r)["message"]["content"]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+    try:   # under the lock of the large local model and after its memory wait (oc.pede_local_com_memoria)
+        text = oc.pede_local_com_memoria(body, 600)["message"]["content"]
         if not text.strip():
             raise ValueError("empty answer")
     except urllib.error.HTTPError as e:
         if e.code == 501:   # no schema on this runner: critique() asks again without it
             raise
         return local_falhou(model, e, SYSTEM, user, EXAMPLE)
-    except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
+    except (OSError, ValueError, RuntimeError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
         return local_falhou(model, e, SYSTEM, user, EXAMPLE)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads
@@ -231,18 +230,17 @@ def ask_patch(model, user, schema):
         body["format"] = PATCH_SCHEMA
     else:
         body["messages"][0]["content"] += "\nAnswer with one JSON object and nothing else, in this shape:\n" + PATCH_EXAMPLE
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            text = json.load(r)["message"]["content"]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oc
+    try:   # under the lock of the large local model and after its memory wait (oc.pede_local_com_memoria)
+        text = oc.pede_local_com_memoria(body, 600)["message"]["content"]
         if not text.strip():
             raise ValueError("empty answer")
     except urllib.error.HTTPError as e:
         if e.code == 501:   # no schema on this runner: critique() asks again without it
             raise
         return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
-    except (OSError, ValueError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
+    except (OSError, ValueError, RuntimeError) as e:   # the local model failed: opencode, then Opus (Fernando, 2026-11-04)
         return local_falhou(model, e, PATCH_SYSTEM, user, PATCH_EXAMPLE)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from jsonfix import loads

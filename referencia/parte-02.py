@@ -137,7 +137,8 @@ def sim_de(resposta):
 # The free online vision models before the local one (Fernando, 2026-11-19: the local gemma4:31b takes about 19 GB).
 # Test of 2026-11-19 with referencia-hm-are-you.png: the 4 saw the image, 7 to 13 s. Regolo (the same gemma-4-31b as the
 # local judge) is out since 2026-12-04 (HTTP 403). SNX_JUIZ_SO_LOCAL=1: only the local model, as before
-JUIZ_ONLINE = os.environ.get("SNX_JUIZ_ONLINE", "kafox/nvidia/nemotron-3.5-super-vl-120b-a12b (free),ovh-free/Qwen3.5-397B-A17B").split(",")
+# Fernando, 2026-12-11: every free online model, in the order of oc.ordena(). SNX_JUIZ_ONLINE=a,b keeps a short list
+JUIZ_ONLINE = os.environ["SNX_JUIZ_ONLINE"].split(",") if os.environ.get("SNX_JUIZ_ONLINE") else None
 
 
 def _sim_ou_nao(resposta):
@@ -156,8 +157,9 @@ def pergunta(png, model, prompt):
             raise RuntimeError("exit %d: %s" % (r.returncode, r.stderr.strip()[:120]))
         return r.stdout, "cmd"
     import base64, oc
-    if os.environ.get("SNX_JUIZ_SO_LOCAL") != "1":
-        for m in oc.ordena(JUIZ_ONLINE):
+    # a local model of 9B or less goes first, as in oc.online_primeiro (the rule of 2026-11-21)
+    if os.environ.get("SNX_JUIZ_SO_LOCAL") != "1" and not oc._local_direto(model, False):
+        for m in oc.ordena(JUIZ_ONLINE or oc.FREE):
             text, _ = oc.ask(prompt, [m], timeout=90, arquivos=[png])
             if _sim_ou_nao(text):
                 return text, m
