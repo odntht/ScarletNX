@@ -25,3 +25,11 @@ REVISOR_LOCAL_TIMEOUT = 1
 
 def pede_local(body, timeout, url=None):
     return {"message": {"content": "OK"}}
+
+
+# as the real oc.pede_local_com_memoria: no memory in the windows, RuntimeError (the caller asks the online models)
+def pede_local_com_memoria(body, timeout, url=None):
+    import memoria_mac
+    if not memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS):
+        raise RuntimeError("sem memoria em %d janelas" % memoria_mac.MAX_JANELAS)
+    return pede_local(body, timeout, url)

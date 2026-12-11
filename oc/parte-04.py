@@ -111,18 +111,6 @@ def um_local(model):
         yield
 
 
-def pede_local_com_memoria(body, timeout=900, url="http://localhost:11434/api/chat"):
-    """pede_local() under the lock of um_local() and after the memory wait, for the callers that have no fallback of
-    their own (Fernando, 2026-12-11: a large local model never loads next to another one). Raises RuntimeError when the
-    memory does not come in MAX_JANELAS windows. Do not call it inside um_local(): the lock is a flock on a new file, so
-    the same process would wait for itself."""
-    import memoria_mac
-    with um_local(body.get("model", "")):
-        if not memoria_mac.espera(body.get("model", ""), memoria_mac.MAX_JANELAS):
-            raise RuntimeError("sem memoria em %d janelas" % memoria_mac.MAX_JANELAS)
-        return pede_local(body, timeout, url)
-
-
 def pede_local(body, timeout=900, url="http://localhost:11434/api/chat"):
     """One call of a local Ollama model, with its line in oc-chamadas.tsv (plan part A, items 10 and 11: the local
     calls go into the record too, and the steps call Ollama only here). -> the JSON of the answer. Raises as urlopen
