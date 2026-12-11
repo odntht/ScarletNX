@@ -7282,3 +7282,51 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: o modelo precisa de: acesso legível a rodadas-ios/2026-12-11_004321/scan.json e jogo.log para investigar as evidências antes de definir a reg, M1382 aberta
   - decisao (auto): Corrija o pipeline para anexar scan.json e jogo.log em formato legível e refaça a análise; custa uma alteração no fluxo, mas preserva as evidências.
   - tentativas antes da decisao: 3 (a ultima: o caso novo passa sem a mudanca)
+- **M1376**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 143 caso(s) com diferenca (M1376): FALHOU M1376: | -, antes: no usable answer, the last one was refused: the answer has no block): A etapa 4 (plan.py) levou 1671 s com bazaarlink/qwen/qwen3.7-flash:free numa rodada do iPhone, e o limite da etapa e 180 s por modelo.
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-10_234251
+  - arquivo: plan.py
+  - evidencia: "4. etapa lenta, 1671 s: 4: 0 s antes do planejador, 1671 s no plan.py com bazaarlink/qwen/qwen3.7-flash:free (tempo-plano.txt)".
+  - mudanca: ler tempo-plano.txt e oc-chamadas.tsv dessa rodada, achar qual chamada passou do orcamento, e cortar a cascata do planejador no tempo total da etapa.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 3
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identifi, M1381 aberta)
+  - decisao antes (auto): Analisar tempo-plano.txt e oc-chamadas.tsv, identificar a chamada lenta e impor prazo total à cascata; risco de interromper um plano incompleto.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisoes: 2
+  - falha: no usable answer, the last one was refused: the answer has no block
+  - decisao (auto): Implementar timeout global no plan.py para interromper a cascata em 180s, evitando planos incompletos e garantindo conformidade com o limite da etapa.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 143 caso(s) com diferenca (M1376): FALHOU M1376: | -)
+- **M1380**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: no usable answer, the last one was refused: the answer has no block): python3 oc.py --self-test falha numa assercao da ordem dos modelos, ja no HEAD de 2026-12-11.
+  - data: 2026-12-11
+  - rodada: nenhuma
+  - arquivo: oc/parte-05b.py
+  - evidencia: AssertionError: ['small:4b', 'huihui_ai/qwen3.5-abliterated:9b', 'tokenharbor/claude-fable-5.2-fast', 'claude-sonnet-5-5', 'claude-opus-5-5'].
+  - mudanca: achar a assercao, ver se a lista nova (tokenharbor) e o esperado, e corrigir o teste ou a ordem.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 3
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao antes (auto): Abra oc/parte-05b.py no Claude Code, localize a asserção e ajuste a lista para incluir tokenharbor, garantindo que a ordem reflita a prioridade atual.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisoes: 2
+  - falha: no usable answer, the last one was refused: the answer has no block
+  - decisao (auto): Abra oc/parte-05b.py no Claude Code, localize a asserção e ajuste a lista para incluir tokenharbor, garantindo que a ordem reflita a prioridade atual.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+- **M1382**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: no usable answer, the last one was refused: a block for testes-pipeline/casos/M1382.sh, which does not exist (a new file has an empty OLD text): a coarena responde sem o bloco que o script espera (gpt-6-luna e gemini-3-8-flash), e a rodada caiu no local.
+  - data: 2026-12-11
+  - rodada: logcls-wt/w1, M1381 (testes/melhorias/2026-12-11_135605-M1381.log)
+  - arquivo: oc/parte-04.py (_online_uma) e aplica/parte-03.py
+  - evidencia: "# coarena/gpt-6-luna: resposta sem uso (the answer has no block), pergunta o proximo" e "# coarena/gemini-3-8-flash: resposta sem uso (the answer has no block)" no log da rodada.
+  - mudanca: ler a forma das respostas da coarena nas linhas "#   |" do log e ajustar o analisador, ou pedir o formato na mensagem.
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao antes (auto): Ajustar o analisador em oc/parte-04.py para tolerar respostas sem bloco, evitando falhas locais e mantendo a automação.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: a block for testes-pipeline/casos/M1382.sh, which does not exist (a new file has an empty OLD text))
+  - decisoes: 2
+  - falha: no usable answer, the last one was refused: a block for testes-pipeline/casos/M1382.sh, which does not exist (a new file has an empty OLD text
+  - decisao (auto): Criar M1382.sh manualmente via Claude Code, definindo OLD vazio para arquivos novos e evitando a falha de parsing do analisador.
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)

@@ -7415,3 +7415,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
   - decisao (auto): Reabrir a M1376 após o script anexar o tempo-plano.txt e o oc-chamadas.tsv correspondentes ao contexto; exige localizar corretamente os arquivos.
+- **M1383**, feita (commit c20f365, pelo pipeline): dois modelos da lista estao mortos e so geram erro.
+  - data: 2026-12-11
+  - arquivo: oc/parte-01.py
+  - evidencia: "nightrouter/glm-5.3-flash-free: Model glm-5.3-flash-free is not registered in any channel" e "nvidia-build/deepseek-ai/deepseek-v4.1-flash: has reached its end of life on 2026-11-16" no modelos-2026-12-11.log.
+  - mudanca: tirar os dois da lista FREE (ou pelo atualizar_lista.py).
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 143 caso(s) com diferenca (M1383): FALHOU M1383: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'parte_01')
