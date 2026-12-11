@@ -63,24 +63,6 @@ sai na proxima vez que ele marca uma.
   - prioridade: 2
   - categoria: iOS
 
-- **M1376**, aberta: A etapa 4 (plan.py) levou 1671 s com bazaarlink/qwen/qwen3.7-flash:free numa rodada do iPhone, e o limite da etapa e 180 s por modelo.
-  - data: 2026-12-11
-  - rodada: rodadas-ios/2026-12-10_234251
-  - arquivo: plan.py
-  - evidencia: "4. etapa lenta, 1671 s: 4: 0 s antes do planejador, 1671 s no plan.py com bazaarlink/qwen/qwen3.7-flash:free (tempo-plano.txt)".
-  - mudanca: ler tempo-plano.txt e oc-chamadas.tsv dessa rodada, achar qual chamada passou do orcamento, e cortar a cascata do planejador no tempo total da etapa.
-  - origem: sessao do Claude Code (2026-12-11)
-  - prioridade: 3
-  - categoria: Script
-- **M1377**, aberta: nenhuma regra do classify.py classificou a falha: hang: no frame, host threads wait on a condition
-  - data: 2026-12-11
-  - rodada: 2026-12-11_004321 (ios)
-  - arquivo: classify.py
-  - evidencia: rodadas-ios/2026-12-11_004321/analysis.json:1 (category UNCLASSIFIED)
-  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
-  - origem: regra analista
-  - chave: regra-analista:hang: no frame, host threads wait on a condition
-  - categoria: Script
 
 - **M1378**, aberta: O planejador acha a hipotese certa, mas aponta o arquivo errado. Em 5 rodadas do iPhone o revisor recusou o plano por causa do lugar.
   - data: 2026-12-11
@@ -111,3 +93,51 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (2026-12-11)
   - prioridade: 3
   - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 142 caso(s) com diferenca (M1380): FALHOU M1380: | -self-test OK | +# provx/m0: rc 1, generic failure | +# provx/m1: rc 1, generic failure | +# provx/m2: rc 1, generic failure | +# provx/m3: rc 1, generic failure | +# provx/m4: rc 1, generic failure | +# provx: disjuntor-provedor, pulado ate amanha (5 erros seguidos hoje) | +# lento/m: no answer in 1 s | +# lento/m: disjuntor, pulado ate amanha (3 timeouts hoje) | +# apinex: sem cota, pulado ate 12/12 13:30 (Error: Insufficient balance.) | +# groq/x: rc 1, Error: Model unavailable: groq/x | +# groq/x: sumiu, pulado ate amanha (Error: Model unavailable: groq/x) | +# groq/y: rc 1, Provider returned error | +# m/1: rc 1, Error: Agent not found: "sem-tools" | +# oc.py: o opencode nao tem o agente 'sem-tools'. Crie em ~/.config/opencode/opencode.json (permission "*": deny) e r)
+- **M1251**, aberta: no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
+  - data: 2026-11-20
+  - rodada: sessao Claude Code raleigh, teste do item 4 do perf gate (frame_log no iPhone), runs 2026-11-20_222628 e 2026-11-20_232007 em ~/snx-lab/iphone/runs/
+  - arquivo: ~/snx-lab/packs-ios/title-id-A/title-id-A.ini (renderdoc=snx e renderdoc_frames=3), o mesmo .ini no iPhone (Library/scarletnx/config/recompiled/title-id-A/), ~/snx-lab/iphone/push-game-ios.sh (o --code-only copia o .ini do pack)
+  - evidencia: em ~/snx-lab/iphone/runs/2026-11-20_232007-title-id-A/game.log, a linha 15 diz "renderdoc=snx, renderdoc_frames=3" e a linha 535 "renderdoc: Metal capture". Depois, "perf: 0.0 frames a second (1 shown in all)" aos 18 s, e o log para ai, numa run de 228 s. A run 222628 deixou o game.log com 0 bytes. Nao confirmado: nenhuma run sem a captura foi feita. O .ini do iPhone tambem ficou com frame_log=frames.txt (linha 1168), sobra de uma run com FRAME_LOG=1 que nao devolveu o .ini.
+  - espera: a mudanca sem commit em src/common/cpu/recompiler/llvm/code_loader.c (ios_low_runs, IOS_EXEC_TOP) no raleigh, da sessao 05dfe6f2. Primeiro o build com ela e a leitura da maior faixa baixa livre. So depois testar sem renderdoc
+  - mudanca: (1) tirar renderdoc e renderdoc_frames do .ini do pack e do iPhone, e rodar o game-A de novo com FRAME_LOG=1 play-ios.sh game-A 300. Se ele passar do quadro 1, a causa e a captura. (2) O recompile-ios.sh ou o push-game-ios.sh avisa quando o .ini do pack tem renderdoc ligado. (3) Com o game-A rodando, fechar o teste do item 4: o frames.txt aparece ao lado do log do jogo e o frame_gate.py julga ele.
+  - origem: Fernando, 2026-11-20
+  - categoria: iOS
+  - prioridade: 2
+  - falta: ~/snx-lab/iphone/push-game-ios.sh is read-only
+  - decisao antes: Criar script próprio que remove renderdoc/renderdoc_frames e frame_log do .ini do pack antes de cada push; custo: mais um script pequeno para manter e lembrar de rodar.
+  - decisao antes: Criar script separado que modifica cópia temporária do .ini antes de enviar para iPhone; custo: gerenciar arquivos temporários.
+  - decisao antes (Gemini): liberar a escrita (Fernando faz o chmod)
+  - decisao (Fernando): liberar a escrita (Fernando faz o chmod)
+- **M1377**, aberta: nenhuma regra do classify.py classificou a falha: hang: no frame, host threads wait on a condition
+  - data: 2026-12-11
+  - rodada: 2026-12-11_004321 (ios)
+  - arquivo: classify.py
+  - evidencia: rodadas-ios/2026-12-11_004321/analysis.json:1 (category UNCLASSIFIED)
+  - mudanca: escrever uma regra rule_* para esta falha, pelas linhas do scan.json e do jogo.log, e chamar a regra no main antes do rules-only
+  - origem: regra analista
+  - chave: regra-analista:hang: no frame, host threads wait on a condition
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: revisao: sem resposta do revisor 1 do juiz)
+  - decisao (auto): Investigar scan.json e jogo.log numa sessão do Claude Code e escrever a regra específica; exige revisão manual e pode depender de evidências incompletas.
+- **M1381**, aberta: Ampliar o pipeline para que a M1376 possa ser feita: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identificar a chamada que excedeu o or
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1376)
+  - arquivo: rodadas-ios/2026-12-10_234251/tempo-plano.txt
+  - evidencia: o modelo da M1376 respondeu NEED: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identificar a chamada que excedeu o orçamento sem adivinhar.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1376 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1376
+  - prioridade: 9
+  - categoria: Script
+- **M1376**, aberta: A etapa 4 (plan.py) levou 1671 s com bazaarlink/qwen/qwen3.7-flash:free numa rodada do iPhone, e o limite da etapa e 180 s por modelo.
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-10_234251
+  - arquivo: plan.py
+  - evidencia: "4. etapa lenta, 1671 s: 4: 0 s antes do planejador, 1671 s no plan.py com bazaarlink/qwen/qwen3.7-flash:free (tempo-plano.txt)".
+  - mudanca: ler tempo-plano.txt e oc-chamadas.tsv dessa rodada, achar qual chamada passou do orcamento, e cortar a cascata do planejador no tempo total da etapa.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 3
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identifi, M1381 aberta)
+  - decisao (auto): Analisar tempo-plano.txt e oc-chamadas.tsv, identificar a chamada lenta e impor prazo total à cascata; risco de interromper um plano incompleto.

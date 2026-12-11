@@ -927,6 +927,10 @@
     },
     "linhas": 92
   },
+  "lib/log.sh": {
+    "funcoes": {},
+    "linhas": 9
+  },
   "lib/menu.sh": {
     "funcoes": {
       "antes_de_pesar": 22,
@@ -1148,6 +1152,7 @@
     "funcoes": {
       "_esgota": 11,
       "_fim_da_marca": 9,
+      "_log_chamada": 15,
       "_pulado": 3,
       "_run": 25,
       "_sai_143": 2,
