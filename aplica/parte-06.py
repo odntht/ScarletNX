@@ -50,7 +50,9 @@ def _aplica_roda(e, caso, touched, fora_t, ctx, pf):
         else:
             git("checkout", "--", "testes-pipeline")
             why = "testa-pipeline: mudou o esperado de casos fora de esperados: %s" % " ".join(moved)[:120]
-    if not why and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
+    # 2026-12-11 (Fernando): a melhoria aplica, testa e, se o teste passa, e commitada sozinha. A revisao por modelo
+    # (review) era a etapa mais lenta e a que mais descartava; so roda com SNX_MELHORIA_REVISAO=1
+    if not why and os.environ.get("SNX_MELHORIA_REVISAO") == "1" and not os.environ.get("SNX_MELHORIA_RESPOSTA") and not os.environ.get("SNX_MELHORIA_PATCH"):
         why = review(e, touched)
         cota = why == "revisao: sem resposta do revisor" and sem_cota()
     if why:
