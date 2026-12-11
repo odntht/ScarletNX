@@ -185,9 +185,13 @@ def round_context(rodada):
     else:
         return ""
     out = "\n\nThe round of the entry, %s/%s:" % (base, rid)
-    for name in ["relatorio.md"] + sorted(f for f in os.listdir(d) if f.endswith(".err")):
+    for name in ["relatorio.md", "tempo-plano.txt", "oc-chamadas.tsv"] + sorted(f for f in os.listdir(d) if f.endswith(".err")):
         try:
-            tail = open(os.path.join(d, name), encoding="utf-8", errors="replace").read().split("\n")[-60 if name == "relatorio.md" else -15:]
+            tail = open(os.path.join(d, name), encoding="utf-8", errors="replace").read().split("\n")
+            if name == "relatorio.md":
+                tail = tail[-60:]
+            elif name not in ("tempo-plano.txt", "oc-chamadas.tsv"):
+                tail = tail[-15:]
         except OSError:
             continue
         if any(l.strip() for l in tail):
