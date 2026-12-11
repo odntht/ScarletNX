@@ -185,6 +185,23 @@ def _sai_143(signum, frame):
     raise SystemExit(143)
 
 
+def _log_chamada(cmd, t0, codigo, err):
+    """One line per model call in logs/modelos-AAAA-MM-DD.log: the program, the model, the exit code, the seconds and the
+    start of the error text. A key or a long code in the error text is hidden. The prompt is never logged."""
+    import time as _tm
+    modelo = next((cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a in ("--model", "-m")), "")
+    trecho = re.sub(r"[A-game-A-z0-9_\-]{32,}", "<oculto>", (err or "").replace("\n", " "))[:160]
+    pasta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+    try:
+        os.makedirs(pasta, exist_ok=True)
+        with open(os.path.join(pasta, "modelos-%s.log" % _tm.strftime("%Y-%m-%d")), "a", encoding="utf-8") as f:
+            f.write("%s %s modelo=%s codigo=%s segundos=%s erro=%s\n" % (
+                _tm.strftime("%H:%M:%S"), os.path.basename(cmd[0]), modelo, codigo,
+                int(_tm.time() - t0), trecho))
+    except OSError:
+        pass
+
+
 def _run(cmd, timeout, input=None, cwd=None, env=None):
     """subprocess.run(capture_output=True, text=True) in a new session. On the timeout, or on the generator limit of
     gen_patch.py (a BaseException), SIGTERM goes to the whole process group before the exception goes on: on
@@ -192,13 +209,16 @@ def _run(cmd, timeout, input=None, cwd=None, env=None):
     # a SIGTERM to this Python (a step that is killed) is SystemExit(143) here, so that the except below kills the
     # group: on 2026-11-09 10 opencode runs of tokenharbor/deepseek-v4.1-flash:free lived up to 3 h with PPID 1
     principal = threading.current_thread() is threading.main_thread()
+    _t0 = __import__("time").time()
     antigo = signal.signal(signal.SIGTERM, _sai_143) if principal else None
     try:
         with subprocess.Popen(cmd, cwd=cwd, env=env, start_new_session=True, stdin=subprocess.PIPE if input is not None else None,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
             try:
                 out, err = p.communicate(input, timeout=timeout)
-            except BaseException:
+                _log_chamada(cmd, _t0, p.returncode, err)
+            except BaseException as _ex:
+                _log_chamada(cmd, _t0, type(_ex).__name__, "")
                 try:
                     os.killpg(p.pid, signal.SIGTERM)
                 except OSError:
