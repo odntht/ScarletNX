@@ -84,7 +84,7 @@ fps_base_build() {
     wait_machine_free
     antes_de_pesar "o build" || return 1
     (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
-        nice -n 10 cmake --build --preset macos --parallel "$JOBS") >> "$f" 2>&1 < /dev/null || { printf 'FALHOU: build\n' >> "$f"; return 1; }
+        log_cmd build_fps_macos nice -n 10 cmake --build --preset macos --parallel "$JOBS") >> "$f" 2>&1 < /dev/null || { printf 'FALHOU: build\n' >> "$f"; return 1; }
 }
 
 # jogar_com_toques TITLE_ID SEGUNDOS: abre o ScarletNX com JIT e o jogo, sem um toque da pessoa. Numa sessao de UI

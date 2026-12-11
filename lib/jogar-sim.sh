@@ -62,7 +62,7 @@ jogar_sim() {
     info "Compilando o app do simulador (a primeira vez demora mais)..."
     if ! (cd "$WTSIM" && antes_de_pesar "o build" && stale_sdk_fix "$WTSIM/build/ios-simulator" &&
           cmake --preset ios-simulator -DLLVM_DIR="$L/apple-llvm/iossim/lib/cmake/llvm" >/dev/null &&
-          nice -n 10 cmake --build --preset ios-simulator --parallel "$JOBS" &&
+          log_cmd build_sim_ios nice -n 10 cmake --build --preset ios-simulator --parallel "$JOBS" &&
           rm -rf build/stage-sim && cmake --install build/ios-simulator --prefix build/stage-sim >/dev/null) \
           > "$RODADAS/build-sim.txt" 2>&1 < /dev/null; then
         git -C "$WTSIM" checkout -q -- .

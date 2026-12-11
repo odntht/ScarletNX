@@ -154,7 +154,7 @@ base_rt() {
     limpa_teste && git -C "$TESTE" checkout -q --detach "$(git -C "$SRC" rev-parse HEAD)" && apply_base || return 1
     wait_machine_free
     antes_de_pesar "o build" && (cd "$TESTE" && stale_sdk_fix "$TESTE/build/macos" && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
-        nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RODADAS/build-base.txt" 2>&1 < /dev/null
+        log_cmd build_base_macos nice -n 10 cmake --build --preset macos --parallel "$JOBS") > "$RODADAS/build-base.txt" 2>&1 < /dev/null
 }
 mkdir -p "$RODADAS"
 
