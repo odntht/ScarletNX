@@ -134,6 +134,16 @@ def registra(model, t0, res):
         pass
 
 
+def _soma_por_provedor(d_n, d_bom):
+    """The calls and the used answers of each provider: the sums of its models in d_n and d_bom (ordena)."""
+    pv_n, pv_bom = {}, {}
+    for m_ in d_n:
+        p_ = m_.split("/", 1)[0]
+        pv_n[p_] = pv_n.get(p_, 0) + d_n[m_]
+        pv_bom[p_] = pv_bom.get(p_, 0) + d_bom.get(m_, 0)
+    return pv_n, pv_bom
+
+
 def ordena(models, dias=7, minimo=5, passo=None):
     """models by the rate of used answers in the last dias days, the best first (Fernando, 2026-11-10: the models that
     answer, and answer right, go first). The rate is (used + 1) / (calls + 2). A used call is an ok with no sem-uso
@@ -172,18 +182,9 @@ def ordena(models, dias=7, minimo=5, passo=None):
         if n.get(m, 0) < minimo:
             return PRIOR_APINEX if m.startswith("apinex/") else PRIOR
         return (bom.get(m, 0) + 1) / (n[m] + 2)
-    # The provider's rate: the calls of all its models, in this step when it has minimo of them there, else in all the
-    # steps, and PRIOR when it has fewer than minimo. The score of a model is the mean of its own rate and its
-    # provider's (Fernando, 2026-12-11: a model and its provider both count, the one with more points goes first)
-    def soma_prov(d_n, d_bom):
-        pv_n, pv_bom = {}, {}
-        for m_ in d_n:
-            p_ = m_.split("/", 1)[0]
-            pv_n[p_] = pv_n.get(p_, 0) + d_n[m_]
-            pv_bom[p_] = pv_bom.get(p_, 0) + d_bom.get(m_, 0)
-        return pv_n, pv_bom
-    pv_pn, pv_pbom = soma_prov(pn, pbom)
-    pv_n, pv_bom = soma_prov(n, bom)
+    # The score of a model is the mean of its own rate and its provider's (Fernando, 2026-12-11)
+    pv_pn, pv_pbom = _soma_por_provedor(pn, pbom)
+    pv_n, pv_bom = _soma_por_provedor(n, bom)
 
     def taxa_prov(m):
         p_ = m.split("/", 1)[0]

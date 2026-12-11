@@ -29,6 +29,7 @@ ATUALIZA=""
 OUT=$(mktemp -d)
 trap 'type log_fim >/dev/null 2>&1 && log_fim testa-pipeline $?' EXIT
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
+export SNX_OC_ESGOTADOS="$OUT/cota-esgotada.tsv"   # the breaker of today's real quotas must not change the order of the tests (2026-12-11)
 export SNX_OC_SEM_OPENCODE_MODELS=1
 export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)
 # as checagens estao em testes/checa/, em partes de ate 300 linhas, na ordem dos nomes (M1254)

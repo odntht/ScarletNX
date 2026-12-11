@@ -33,7 +33,9 @@ print(t, q)
     echo "chamou com cota: $(cat "$A/chamou" | tr '\n' ' ')"
     echo "primeira linha oc-chamadas: $(head -1 "$A/ch1" | cut -f3)"
 
-    roda ok 2 0 > /dev/null
+    # the cap of 1 call a day (0 is no cap, 2026-12-11): one agy call of today is already in the file, after an opencode line
+    printf '%s\t10:00:00\topencode/x\t1\tok\n%s\t10:00:00\tagy/x\t1\tok\n' "$(date +%Y-%m-%d)" "$(date +%Y-%m-%d)" > "$A/ch2"
+    roda ok 2 1 > /dev/null
     echo "chamou com teto: $(head -1 "$A/chamou")"
     echo "primeira linha com teto nao e agy: $(head -1 "$A/ch2" | grep -qv '^agy/' && echo sim || echo nao)"
 ) > "$OUT/M1287.txt" 2>&1
