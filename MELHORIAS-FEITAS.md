@@ -7403,3 +7403,15 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - chave: porta:probes:nvn:5d85e96fa
   - prioridade: 5
   - categoria: Script
+- **M1381**, feita (commit e03e624, pelo pipeline): Ampliar o pipeline para que a M1376 possa ser feita: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identificar a chamada que excedeu o or
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1376)
+  - arquivo: aplica/parte-02.py (antes: rodadas-ios/2026-12-10_234251/tempo-plano.txt)
+  - evidencia: o modelo da M1376 respondeu NEED: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identificar a chamada que excedeu o orçamento sem adivinhar.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1376 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1376
+  - prioridade: 9
+  - categoria: Script
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao (auto): Reabrir a M1376 após o script anexar o tempo-plano.txt e o oc-chamadas.tsv correspondentes ao contexto; exige localizar corretamente os arquivos.
