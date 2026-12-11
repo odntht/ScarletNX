@@ -22,6 +22,7 @@ jogar_com_toques() {
     # os botoes e o nome do roteiro do jogo, sem driver (2026-11-02). O modo "Eu jogo": sem roteiro, a pessoa joga
     if [ "${SNX_BASE_MODO:-}" = manual ]; then SNX_JOGA=0 ios_roteiro "$gid"; else ios_roteiro "$gid"; fi
     secs=$(_toques_secs "$gid" "$secs")
+    type ios_garante_dados >/dev/null 2>&1 && ios_garante_dados "$gid"
     # 10 fps fora dos testes de desempenho, para gastar menos bateria (Fernando, 2026-11-02). Uma teoria de desempenho
     # (opcao 7) passa SNX_IOS_FPS=0: com o 10 fixo, ela media so o limite (2026-11-05)
     # SNX_IOS_RES: a resolution do objetivo fps (1). Vazia, os inis ficam com a resolution que tem
@@ -126,7 +127,6 @@ _toques_abre_mao() {
 # o jogo abre pelo link do JIT e pelo autorun.txt, sem o driver de UI
 _toques_abre_sem_senha() {
         info "Sem senha: o link do JIT abre o ScarletNX pelo StikDebug, e o autorun.txt abre o jogo $gid..."
-        UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "kill|$BUNDLE" >> "$dir/ui.log" 2>&1 || :
         para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
         # o log do jogo vazio antes: o laco abaixo le o log do iPhone, e o FATAL de uma execucao antiga parecia novo
         # one line, not an empty file: afcclient did not replace the log with an empty one, and a game that never
@@ -189,7 +189,7 @@ _toques_abre_normal() {
     # 2026-12-07: o toque no botao "Enable JIT" abria o ScarletNX sem o JIT (o jogo nao gravava log). O que deu o JIT foi o
     # o universal.js precisa estar atribuido ao ScarletNX no StikDebug (menu do toque longo > Assign Script). Com ele,
     # o toque em "Enable JIT for ScarletNX" mostra "Running universal.js". Sem essa tela, o passo para antes do jogo
-    UDID=$UDID limite 180 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX;wait|3;has|$STIK|Running universal.js|10;at|$BUNDLE|0.5|0.5;wait|4" \
+    UDID=$UDID limite 180 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX;wait|3;has|$STIK|Running universal.js|10;at|$BUNDLE|0.5|0.5;wait|4;alerts|4" \
         > "$dir/ui.log" 2>&1
     if ! grep -q 'SESSION has Running universal.js yes' "$dir/ui.log"; then
         erro "O JIT nao ficou ativo: a tela 'Running universal.js' do StikDebug nao apareceu (capturas em $dir/shots)."
@@ -199,7 +199,10 @@ _toques_abre_normal() {
     # Fernando, 2026-10-30: os piores tempos das 5 medicoes como piso. O menu levou de 4 a 6 s depois do toque no JIT:
     # o script espera 6 s antes da primeira captura, e depois o menu (2 capturas seguidas), por ate 120 s
     sleep 6
-    if ! espera_menu "$dir" 120; then
+    # a system alert of iOS (the local network one of a new install, 2026-12-10) hides the menu: the robot permits it
+    # and the script waits for the menu one more time. The robot taps only a button that permits (Driver.swift)
+    if ! espera_menu "$dir" 120 && ! { UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
+            "alerts|5" >> "$dir/ui.log" 2>&1 && grep -q 'SESSION alerts tapped' "$dir/ui.log" && espera_menu "$dir" 60; }; then
         erro "O menu do ScarletNX nao apareceu em 120 s depois do toque no JIT (as capturas estao em $dir/shots)."
         printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$RUNS_DIR/.parou"
         return 1

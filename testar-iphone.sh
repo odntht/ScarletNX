@@ -15,6 +15,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 caffeinate -dimsu -w $$ &
 # o teto do objetivo fps nos alvos do iPhone: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 30)
 export SNX_FPS_ALVO=${SNX_FPS_ALVO:-120}
+# Fernando, 2026-12-10: with no person at the iPhone. The path with no passcode (the JIT link and autorun.txt) is the
+# default, as in noite.sh and the menu. The UI robot asks for the passcode after each restart of the iPhone
+export SNX_IOS_SEM_SENHA=${SNX_IOS_SEM_SENHA-1}
 if [ "${1:-}" = --after ]; then
     echo "esperando o processo $2 terminar"
     while kill -0 "$2" 2>/dev/null; do sleep 30; done

@@ -59,6 +59,8 @@ ios_fps() {
     [ -n "${SNX_IOS_VKREC+x}" ] && sw2kv+=("Graphics.vk_record=$SNX_IOS_VKREC")
     [ -n "${SNX_IOS_GPUPROF+x}" ] && sw2kv+=("Graphics.vk_gpu_profile=$SNX_IOS_GPUPROF")
     [ -n "${SNX_IOS_ASYNC+x}" ] && sw2kv+=("Graphics.async_pipelines=$SNX_IOS_ASYNC")
+    # the data of the game is on the iPhone (ios_garante_dados): the game reads it, not the dump in the Files app
+    [ -n "${IOS_SEM_SOURCE:-}" ] && sw2kv+=("Game.source=")
     tmp=$(mktemp -d)
     mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
