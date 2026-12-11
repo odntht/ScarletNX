@@ -139,6 +139,9 @@ base_suja_no_inicio() {
     git -C "$src" diff -- src tests > "$f" 2>/dev/null
     aviso "A base $src tem mudancas que nao sao commits ($(base_estado "$src" | wc -l | tr -d ' ') arquivos, diff em $f)."
     aviso "As medidas desta passada saem desse codigo. Limpe a base (git -C $src checkout -- src tests) se elas nao sao suas."
+    # the test tree gets the same changes before each patch (apply_base), so a patch of a dirty file applies there too
+    export BASE_SUJA_DIFF=$f
+    aviso "O teste aplica esse diff antes de cada patch (apply_base)."
 }
 pendentes_na_base() {
     local acu=$1 acum=$2 p n=0

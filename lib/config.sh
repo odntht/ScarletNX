@@ -134,7 +134,14 @@ BASE_DIFF=${BASE_DIFF:-}
 # o rc do git apply (M370): 0 quando BASE_DIFF esta vazio ou nao existe. etapas/medir.sh ignora o rc
 # a marca $RODADAS/.mexeu-teste-$$ (limpa_teste, lib/jogar.sh): a etapa 8 e a de medir aplicam o patch depois daqui, sem
 # limpa_teste quando a arvore ja esta limpa, e um Ctrl+C entao limpa a wt-test
-apply_base() { { : > "$RODADAS/.mexeu-teste-$$"; } 2>/dev/null; [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0; git -C "$TESTE" apply --recount "$BASE_DIFF"; }
+# BASE_SUJA_DIFF (base_suja_no_inicio): the changes of the base that are not commits. The generators read the code of
+# $SRC with them, so the test tree gets them first. Without them, a patch of a dirty file did not apply (2026-12-11)
+apply_base() {
+    { : > "$RODADAS/.mexeu-teste-$$"; } 2>/dev/null
+    if [ -n "${BASE_SUJA_DIFF:-}" ] && [ -s "$BASE_SUJA_DIFF" ]; then git -C "$TESTE" apply --recount "$BASE_SUJA_DIFF" || return 1; fi
+    [ -n "$BASE_DIFF" ] && [ -s "$BASE_DIFF" ] || return 0
+    git -C "$TESTE" apply --recount "$BASE_DIFF"
+}
 # base_rt: the root of the runtime of the base of this round, in BASE_RT, for the runs without patch of etapa_auto. With
 # no accepted patch (or on the iPhone), $TOOLS. In the simulator, $SRC: jogar_sim builds the diff of the root. On the Mac,
 # the $TESTE with apply_base and its build (RODADAS/build-base.txt): the wt-acum has no build/macos. 1 when the base does
