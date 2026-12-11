@@ -53,6 +53,12 @@ ios_fps() {
     fi
     # com a resolution do objetivo fps, vsync=0: com ela, a tela de 60 Hz seria o teto, e a meta e 120 (2026-11-13)
     [ -n "$res" ] && sw2kv+=("Graphics.resolution=$res" "Graphics.vsync=0")
+    # the keys of a diagnostic pass (SNX_IOS_*), only when the variable is set. They go to the game ini, like the others
+    [ "${SNX_IOS_STATS:-0}" = 1 ] && sw2kv+=(Overlay.stats=1)
+    [ -n "${SNX_IOS_DT+x}" ] && sw2kv+=("Graphics.draw_timing=$SNX_IOS_DT")
+    [ -n "${SNX_IOS_VKREC+x}" ] && sw2kv+=("Graphics.vk_record=$SNX_IOS_VKREC")
+    [ -n "${SNX_IOS_GPUPROF+x}" ] && sw2kv+=("Graphics.vk_gpu_profile=$SNX_IOS_GPUPROF")
+    [ -n "${SNX_IOS_ASYNC+x}" ] && sw2kv+=("Graphics.async_pipelines=$SNX_IOS_ASYNC")
     tmp=$(mktemp -d)
     mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
@@ -247,8 +253,9 @@ para_apps_ios() {
         [ -n "$lista" ] || return 0
         vivo=""; printf '%s' "$lista" | grep -qi -E 'scarletnx\.app/scarletnx|livecontainer\.app/' && vivo=1
         [ "$i" -gt 1 ] && [ -z "$vivo" ] && return 0
-        # a primeira volta fecha tambem o StikDebug, sempre (como antes: a folha da sessao anterior cobria o botao do JIT)
-        for p in 'ScarletNX.app/scarletnx' 'LiveContainer.app/' 'StikDebug.app'; do
+        # a primeira volta fecha tambem o StikDebug antes do ScarletNX (se o StikDebug estiver segurando o JIT/debugserver,
+        # o devicectl nao consegue matar o ScarletNX enquanto o StikDebug nao sair)
+        for p in 'StikDebug.app' 'ScarletNX.app/scarletnx' 'LiveContainer.app/'; do
             pid=$(printf '%s' "$lista" | awk -v p="$p" 'index(tolower($0), tolower(p)) {print $1; exit}')
             [ -n "$pid" ] && limite 30 xcrun devicectl device process terminate --device "$UDID" --pid "$pid" >/dev/null 2>&1 || :
         done
