@@ -120,3 +120,28 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: acesso de leitura a `rodadas-ios/2026-12-10_234251/tempo-plano.txt` e ao `oc-chamadas.tsv` correspondente, para identifi, M1381 aberta)
   - decisao (auto): Analisar tempo-plano.txt e oc-chamadas.tsv, identificar a chamada lenta e impor prazo total à cascata; risco de interromper um plano incompleto.
+- **M1382**, aberta: a coarena responde sem o bloco que o script espera (gpt-6-luna e gemini-3-8-flash), e a rodada caiu no local.
+  - data: 2026-12-11
+  - rodada: logcls-wt/w1, M1381 (testes/melhorias/2026-12-11_135605-M1381.log)
+  - arquivo: oc/parte-04.py (_online_uma) e aplica/parte-03.py
+  - evidencia: "# coarena/gpt-6-luna: resposta sem uso (the answer has no block), pergunta o proximo" e "# coarena/gemini-3-8-flash: resposta sem uso (the answer has no block)" no log da rodada.
+  - mudanca: ler a forma das respostas da coarena nas linhas "#   |" do log e ajustar o analisador, ou pedir o formato na mensagem.
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
+- **M1383**, aberta: dois modelos da lista estao mortos e so geram erro.
+  - data: 2026-12-11
+  - arquivo: oc/parte-01.py
+  - evidencia: "nightrouter/glm-5.3-flash-free: Model glm-5.3-flash-free is not registered in any channel" e "nvidia-build/deepseek-ai/deepseek-v4.1-flash: has reached its end of life on 2026-11-16" no modelos-2026-12-11.log.
+  - mudanca: tirar os dois da lista FREE (ou pelo atualizar_lista.py).
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
+- **M1384**, aberta: vireonix/auto estoura o limite de 120 s em quase toda chamada.
+  - data: 2026-12-11
+  - arquivo: oc/parte-01b.py (ONLINE_PRIMEIRO_PER) e oc/parte-01.py (VIREONIX)
+  - evidencia: "vireonix/auto codigo=TimeoutExpired segundos=120" nas 13:58 e no modelos-2026-12-11.log; 13:07 e 13:25 ele respondeu em 11 a 20 s.
+  - mudanca: medir a latencia do vireonix em mais rodadas antes de mudar o limite; se continuar, tirar da primeira posicao.
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
