@@ -66,7 +66,8 @@ def le(md):
 def lista(md):
     for i, b in le(md)[1]:
         m = HEAD.match(b[0])
-        print("%s\t%s" % (i, (m.group(2) if m else b[0])[:110]))
+        # the whole title: the menu of the decisions shows it in full (2026-12-11, Fernando)
+        print("%s\t%s" % (i, m.group(2) if m else b[0]))
 
 
 def opcoes(md, mid, ask=None):

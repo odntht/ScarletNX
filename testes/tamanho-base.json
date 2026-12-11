@@ -725,6 +725,7 @@
   },
   "lib/config.sh": {
     "funcoes": {
+      "apply_base": 6,
       "base_rt": 10,
       "jogo_curto": 7,
       "probe_patch": 6,
@@ -815,6 +816,13 @@
   "lib/hora.pl": {
     "funcoes": {},
     "linhas": 77
+  },
+  "lib/jogar-dados.sh": {
+    "funcoes": {
+      "_dados_faltam": 13,
+      "ios_garante_dados": 21
+    },
+    "linhas": 44
   },
   "lib/jogar-fps.sh": {
     "funcoes": {
