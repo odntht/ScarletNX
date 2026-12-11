@@ -228,7 +228,7 @@
     "funcoes": {
       "_classifica_um": 46,
       "_self_test": 15,
-      "ask": 49,
+      "ask": 46,
       "fora": 11,
       "main": 10,
       "rule_guest_crash": 10,
@@ -257,9 +257,9 @@
   },
   "critic.py": {
     "funcoes": {
-      "ask": 29,
+      "ask": 28,
       "ask_opus": 11,
-      "ask_patch": 29,
+      "ask_patch": 28,
       "choose": 18,
       "critique": 23,
       "critique_all": 25,
@@ -269,7 +269,7 @@
       "online": 11,
       "usados_da_rodada": 9
     },
-    "linhas": 276
+    "linhas": 274
   },
   "decidir.py": {
     "funcoes": {
@@ -517,15 +517,15 @@
       "ask": 5,
       "features": 8,
       "load": 21,
-      "one": 16,
+      "one": 15,
       "path": 2,
       "problems": 16,
       "resposta_pronta": 8,
-      "review": 45,
+      "review": 44,
       "save": 9,
       "steps": 17
     },
-    "linhas": 212
+    "linhas": 211
   },
   "feature/parte-02.py": {
     "funcoes": {
@@ -584,12 +584,12 @@
       "_read": 3,
       "missing_values": 7
     },
-    "linhas": 267
+    "linhas": 266
   },
   "gen_patch/parte-03.py": {
     "funcoes": {
       "_best_hit": 11,
-      "_call_again": 24,
+      "_call_again": 23,
       "_code_it_asks_for": 28,
       "_diff_of": 12,
       "add_headers": 9,
@@ -1192,6 +1192,7 @@
       "copia_leitura": 15,
       "filtra_jogo": 3,
       "linhas_do_log": 10,
+      "pede_local_com_memoria": 10,
       "sem_jogo": 10,
       "texto_do_env": 10,
       "texto_para": 3
@@ -1862,6 +1863,10 @@
     "funcoes": {},
     "linhas": 10
   },
+  "testes-pipeline/casos/M1381.sh": {
+    "funcoes": {},
+    "linhas": 9
+  },
   "testes-pipeline/casos/M189.sh": {
     "funcoes": {},
     "linhas": 16
@@ -1908,7 +1913,8 @@
     "funcoes": {
       "ask": 6,
       "ordena": 2,
-      "pede_local": 2
+      "pede_local": 2,
+      "pede_local_com_memoria": 5
     },
     "linhas": 27
   },
