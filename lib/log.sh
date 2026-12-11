@@ -7,3 +7,7 @@ log_arq() { mkdir -p "$LOG_DIR" && printf '%s/%s.log' "$LOG_DIR" "$(date +%Y-%m-
 log_linha() { printf '%s [%s] %s\n' "$(date +%H:%M:%S)" "$1" "$2" >> "$(log_arq)"; }
 log_inicio() { LOG_T0=$(date +%s); log_linha "$1" "inicio pid=$$ args=$*"; }
 log_fim() { log_linha "$1" "fim codigo=$2 segundos=$(( $(date +%s) - ${LOG_T0:-$(date +%s)} ))"; }
+# log_cmd NOME CMD...: runs a direct call (xcodebuild, a device tool) and logs its name, exit code and seconds. No timeout here
+log_cmd() { local nome=$1 rc t0; shift; t0=$(date +%s); "$@"; rc=$?
+    printf '%s [%s] cmd=%s codigo=%s segundos=%s\n' "$(date +%H:%M:%S)" "${LOG_NOME:-cmd}" "$nome" "$rc" "$(( $(date +%s) - t0 ))" >> "${LOG_ARQ:-/dev/null}" 2>/dev/null
+    return $rc; }

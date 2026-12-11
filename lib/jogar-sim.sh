@@ -146,7 +146,7 @@ jogar_sim() {
         steps=$(grep -vE '^[[:space:]]*(#|$)' "$toques" | sed "s/|s|/|$SIMAPP_ID|/" | paste -sd ';' -)
         xt=$(ls -t "$UITEST"/build-sim/Build/Products/*.xctestrun 2>/dev/null | head -1)
         if [ -n "$xt" ]; then
-            (cd "$UITEST" && TEST_RUNNER_STEPS="$steps" xcodebuild test-without-building -xctestrun "$xt" \
+            (cd "$UITEST" && TEST_RUNNER_STEPS="$steps" log_cmd ui_sim_xcodebuild xcodebuild test-without-building -xctestrun "$xt" \
                 -destination "platform=iOS Simulator,id=$SIMDEV" -only-testing:Driver/Driver/testSession) > "$dir/toques.log" 2>&1 &
             upid=$!
         else
