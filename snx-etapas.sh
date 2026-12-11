@@ -11,6 +11,7 @@ unset SNX_CLAUDE
 {
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+. "$HERE/lib/log.sh"; log_inicio snx-etapas "$@"; trap 'log_fim snx-etapas $?' EXIT   # logs/ ao lado do script
 # o Terminal do Dock da 256 descritores por processo. Em 2026-11-18 a limpa_runs passou disso ("Too many open files"), e
 # o fetch da passada falhou. A causa saiu (sem < <(...) em lacos), e o teto sobe para 4096 para os filhos tambem
 ulimit -n 4096 2>/dev/null || :

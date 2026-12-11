@@ -50,3 +50,6 @@ KANBAN.md.tmp
 agy-erros.log
 problemas.tsv
 verificar.tsv
+
+# logs/: the log of each script (lib/log.sh), local only
+logs/
