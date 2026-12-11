@@ -1,6 +1,7 @@
 """M1282: the agy (Antigravity CLI) in the cascade of oc.py. Fernando, 2026-11-23: the OpenCode Go quota ended, and agy
 uses the quota of Google AI Pro (another fixed subscription). Each call costs about 9500 input tokens of the agy system
-prompt alone, so a cap per day (SNX_AGY_MAX_DIA, lib/config.sh, default 60) counts the calls in oc-chamadas.tsv.
+prompt alone. The Google AI Pro account warns and blocks at its own daily, weekly and monthly limits, so there is no cap here
+by default (Fernando, 2026-12-11). SNX_AGY_MAX_DIA=N gives a cap of N calls a day, counted in oc-chamadas.tsv.
 The order: the free models of opencode, agy GEMINI, the local model, agy SONNET. SNX_AGY=0 turns agy off.
 This is not Claude Code: the rule of 2026-11-21 (the script never calls Claude Code) stays, and SNX_CLAUDE stays off.
 The functions get the module oc as a parameter (oc.py may run as __main__, and a second import would be a second copy).
@@ -10,7 +11,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, time
 AGY_BIN = os.environ.get("SNX_AGY_BIN") or "~/.local/bin/agy"
 GEMINI = "gemini-3.8-flash-medium"
 SONNET = "claude-sonnet-5-5-medium"
-MAX_DIA = 60
+MAX_DIA = 0   # 0: no cap (the account blocks at its own limits)
 ERROS = os.environ.get("SNX_AGY_ERROS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "agy-erros.log")
 QUOTA = re.compile(r"quota|rate.?limit|exhausted|resource.?exhausted|usage limit|limit reached|credits?|429|"
                    r"too many requests|upgrade", re.I)
@@ -46,7 +47,7 @@ def disponivel(oc):
         return "SNX_AGY=0"
     if oc._pulado("agy/x"):
         return "sem cota"
-    if chamadas_hoje(oc) >= max_dia():
+    if max_dia() and chamadas_hoje(oc) >= max_dia():
         return "SNX_AGY_MAX_DIA: %d chamadas hoje" % max_dia()
     return ""
 

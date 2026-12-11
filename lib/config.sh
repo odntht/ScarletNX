@@ -199,4 +199,4 @@ AUTO=${AUTO:-}
 # A step that sends its output to a file for minutes calls it before and after (Fernando, 2026-11-13)
 andamento() { [ -n "${SNX_ANDAMENTO:-}" ] && printf '%s\n' "${1:-}" > "$SNX_ANDAMENTO"; return 0; }
 # M1282: o agy (Antigravity CLI) na cascata do oc.py: o teto de chamadas por dia (conta o oc-chamadas.tsv). SNX_AGY=0 desliga
-: "${SNX_AGY_MAX_DIA:=60}"; export SNX_AGY_MAX_DIA
+: "${SNX_AGY_MAX_DIA:=0}"; export SNX_AGY_MAX_DIA   # 0: sem teto (a conta do Google avisa e bloqueia no limite dela)
