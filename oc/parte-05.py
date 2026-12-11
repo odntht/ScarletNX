@@ -87,6 +87,16 @@ if __name__ == "__main__" and sys.argv[1:] == ["--self-test"]:
     del os.environ["SNX_ORDEM_GLOBAL"]
     with open(CHAMADAS, "w") as f:
         f.write(_l6)
+    # the provider term (2026-12-11): bom/a and mal/c have the same model rate (6/7). bom/a's provider is bom (11/12), and
+    # mal/c's is mal (6/12, its other model fails). So bom/a goes first, against the input order
+    with open(CHAMADAS, "w") as f:
+        f.write("".join("%s\t10:00:00\tbom/a\t3\tok\n" % hoje for _ in range(5)))
+        f.write("".join("%s\t10:00:00\tbom/b\t3\tok\n" % hoje for _ in range(5)))
+        f.write("".join("%s\t10:00:00\tmal/c\t3\tok\n" % hoje for _ in range(5)))
+        f.write("".join("%s\t10:00:00\tmal/d\t300\ttimeout\n" % hoje for _ in range(5)))
+    assert ordena(["mal/c", "bom/a"], passo="outro") == ["bom/a", "mal/c"], ordena(["mal/c", "bom/a"], passo="outro")
+    with open(CHAMADAS, "w") as f:
+        f.write(_l6)
     # the apinex mark lasts 1 h, the mark of another provider the whole day, and an old line of 2 fields still reads
     with open(ESGOTADOS, "w") as f:
         f.write("%s\tapinex\t%d\n%s\tgroq\t%d\n%s\tkilo-free\n" % (hoje, time.time() - 7200, hoje, time.time() - 7200, hoje))
