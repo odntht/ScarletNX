@@ -81,3 +81,33 @@ sai na proxima vez que ele marca uma.
   - origem: regra analista
   - chave: regra-analista:hang: no frame, host threads wait on a condition
   - categoria: Script
+
+- **M1378**, aberta: O planejador acha a hipotese certa, mas aponta o arquivo errado. Em 5 rodadas do iPhone o revisor recusou o plano por causa do lugar.
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-11_022234 a 2026-12-11_035101
+  - arquivo: plan.py
+  - evidencia: a hipotese do primitive restart apontou module_pipeline de src/common/gpu/vk/vk_common.c, que so cria pipelines de compute. O revisor 4v2 disse que as pipelines graficas sao montadas em outro lugar. A hipotese do heap apontou svc_mem.c:223, e a mudanca real (heap_budget) fica em svc_mem.c:204.
+  - mudanca: quando o revisor diz que a funcao do plano nao faz a operacao da hipotese, o plan.py busca no codigo a funcao que faz (por exemplo VkGraphicsPipelineCreateInfo em src/nx/gpu/vk/) e manda essas linhas ao planejador na nova tentativa.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 1
+  - categoria: Script
+
+- **M1379**, aberta: O resumo da etapa 7 diz "resposta sem diff" quando o diff existe e a regra OUTSIDE o tirou (mais de 10 linhas do lugar do plano).
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-11_035101
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: o gpt-oss deu um bloco valido para heap_budget (svc_mem.c:206). gen_patch.py escreveu patch.diff.outside ("17 lines away"), e o resumo disse "sem patch (resposta sem diff)".
+  - mudanca: com patch.diff.outside na rodada, o resumo diz "fora do plano (OUTSIDE, N linhas)". Pensar tambem se um hunk na mesma funcao do lugar do plano pode passar.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 2
+  - categoria: Script
+
+- **M1380**, aberta: python3 oc.py --self-test falha numa assercao da ordem dos modelos, ja no HEAD de 2026-12-11.
+  - data: 2026-12-11
+  - rodada: nenhuma
+  - arquivo: oc/parte-05b.py
+  - evidencia: AssertionError: ['small:4b', 'huihui_ai/qwen3.5-abliterated:9b', 'tokenharbor/claude-fable-5.2-fast', 'claude-sonnet-5-5', 'claude-opus-5-5'].
+  - mudanca: achar a assercao, ver se a lista nova (tokenharbor) e o esperado, e corrigir o teste ou a ordem.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 3
+  - categoria: Script

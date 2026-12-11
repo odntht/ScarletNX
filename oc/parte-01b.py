@@ -131,7 +131,7 @@ def cota_do_dia(err):
 # COTA ("quota", "today", "credit") also come in a real answer: on 2026-11-10 the approaches of M546 (the plugin
 # opencode-quota) marked inception, groq and vireonix as with no quota for the day
 COTA_RESPOSTA = re.compile(r"free usage|free-models-per-day|check.?in required|insufficient (credits|balance)|"
-                           r"no resource package|quest pollen|isn.?t enough left|额度|"
+                           r"no resource package|quest pollen|spends quest balance|allow paid balance|isn.?t enough left|额度|"
                            r"prevent abuse of free resources|not been recharged", re.I)
 
 
@@ -139,6 +139,8 @@ def cota_na_resposta(text):
     return len(text) < 800 and bool(COTA_RESPOSTA.search(text)) and cota_do_dia(text)
 # a prompt too long for one model is not the quota of its provider: the next model of the same provider can take it
 LONGO = re.compile(r"context|too long|max(imum)?[ _]?tokens|token limit", re.I)
+# 2026-12-11: a gen_patch answer of pollinations, with rc 0, that the old pattern took as the patch
+assert cota_na_resposta("This key only spends Quest balance. This request needs about $0.3825 available. [Complete a Quest](<https://enter.pollinations.ai/quests>) or [allow paid balance](<https://enter.pollinations.ai/edit-key>)")
 assert cota_do_dia("Error: OpenCode Go weekly usage limit reached. Switch to a free model, or turn on Extra Usage")
 assert cota_do_dia("Error: OpenCode Go monthly usage limit reached. Switch to a free model, or turn on Extra Usage")
 assert cota_do_dia("upgrade to a Production key with higher rate limits at 'https://dashboard.cohere.com/api-keys'")
