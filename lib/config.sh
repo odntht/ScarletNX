@@ -46,11 +46,11 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
         TESTE=$HOME/Documents/ScarletNX/lab/wt-test-ios-switch2
         ACUM=$HOME/Documents/ScarletNX/lab/wt-acum-ios-switch2
         STATUS=$HERE/testes/status-ios-switch2.txt
-        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/conductor/workspaces/ScarletNX/raleigh}
+        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/wt-commits}
     fi
-    # 2026-11-16 (Fernando): a main juntou o Switch 1 e o Switch 2, e os patches aceitos do Switch 2 vao para a apple do
-    # raleigh, como os do iPhone e do Mac. As rodadas, as worktrees e as probes do Switch 2 continuam separadas
-    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/conductor/workspaces/ScarletNX/raleigh}
+    # 2026-11-16 (Fernando): a main juntou o Switch 1 e o Switch 2, e os patches aceitos do Switch 2 vao para a apple da
+    # wt-commits (o raleigh saiu, 2026-12), como os do iPhone e do Mac. As rodadas, as worktrees e as probes do Switch 2 continuam separadas
+    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/wt-commits}
     # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
     # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
     export PROBES_BASE=${PROBES_BASE:-$HERE/probes/switch2}
