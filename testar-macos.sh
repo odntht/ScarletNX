@@ -7,6 +7,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-macos "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
@@ -47,7 +48,7 @@ espera_lock() {
     printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.$LK/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.$LK/dono"; rmdir "$HERE/testes/.$LK" 2>/dev/null' EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-macos $?; rm -f "$HERE/testes/.$LK/dono"; rmdir "$HERE/testes/.$LK" 2>/dev/null' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)$suf
 mkdir -p "$passada"
 jogos=("$@")

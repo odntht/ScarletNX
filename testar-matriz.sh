@@ -10,6 +10,8 @@
 set -uo pipefail
 unset SNX_CLAUDE   # Fernando, 2026-11-21: the scripts never call Claude Code
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-matriz "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-matriz $?' EXIT
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 . "$HERE/lib/parar.sh"
 [ $# = 2 ] || { echo "uso: testar-matriz.sh JOGO_SW1 JOGO_SW2"; exit 2; }

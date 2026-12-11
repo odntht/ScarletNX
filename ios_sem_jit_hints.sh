@@ -8,6 +8,8 @@
 # Fernando, 2026-11-02: the first no-JIT runs of game-A went 1.6 s, then 47 s at 15 fps, each time to one missed pc.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio ios_sem_jit_hints "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim ios_sem_jit_hints $?' EXIT
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
 game=${1:?diga o jogo (game-A ou um title ID)} voltas=${2:-10} secs=${3:-180}
 id=$(game_id "$game")

@@ -6,6 +6,7 @@
 # passadas do iPhone e do Mac, entao uma teoria espera a passada que ja roda.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-teorias "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 [ $# -eq 3 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2 TEORIA=$3
@@ -24,7 +25,7 @@ fi
 caffeinate -dimsu -w $$ &
 . "$HERE/lib/trava.sh"
 toma_trava "$trava" "$(basename "$0") $TARGET $id $TEORIA"
-trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-teorias $?; rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
 # o Switch 2 roda no mesmo Mac com outra trava (.lock-sw2): uma teoria do Mac espera ele terminar
 while [ "$trava" = macos ] && [ -d "$HERE/testes/.lock-sw2" ] &&
     kill -0 "$(grep -oE 'PID [0-9]+' "$HERE/testes/.lock-sw2/dono" 2>/dev/null | cut -d' ' -f2)" 2>/dev/null; do

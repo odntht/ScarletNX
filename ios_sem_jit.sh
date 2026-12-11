@@ -18,6 +18,7 @@
 # Never share the IPA: it holds the game's code. Time: 20 to 40 minutes, 10 with --no-recompile.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio ios_sem_jit "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
 . "$HERE/pesado.sh"
 game="" tree=$HOME/Documents/ScarletNX/lab/wt-revert recompile=1 install=1 base="" keep=""
@@ -42,7 +43,7 @@ die() { printf '== %s PAROU: %s\n' "$(date +%H:%M)" "$*"; exit 1; }
 
 if [ -z "$keep" ]; then
 pesado_pega "ios_sem_jit $id" 5400
-trap pesado_solta EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim ios_sem_jit $?; pesado_solta' EXIT
 # the lab patches on the tree: the Mach-O triple of the recompiler and the autorun of the app
 git -C "$tree" checkout -q -- .
 fi

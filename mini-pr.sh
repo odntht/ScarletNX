@@ -1,4 +1,5 @@
 #!/bin/bash
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio mini-pr "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 # mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). With PR "base", only step 1. snx-etapas.sh --pr copies
 # it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
 # snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
@@ -38,7 +39,7 @@ c=$(docker ps -a --filter name=^snx-prs- --format '{{.Names}} {{.Status}}' | tr 
 prev=$(git -C "$T" rev-parse HEAD)
 [ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
 volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; mkdir -p "${SV%/*}"; cp -a "$P/save-backup" "$SV"; }; }
-trap volta EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim mini-pr $?; volta' EXIT
 git -C "$T" fetch -q origin main && git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
 [ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
 # a base of before M102 has run.log only: the main is built again, and the runs that are missing run

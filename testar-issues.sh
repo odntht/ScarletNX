@@ -11,6 +11,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-issues "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 . "$HERE/lib/trava.sh"
 . "$HERE/base_main.sh"
@@ -35,7 +36,7 @@ mkdir -p "$passada" "$HERE/issues/runs"
 log=$passada/passada.log
 LOCK=""
 solta() { [ -n "$LOCK" ] && { rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null; }; LOCK=""; }
-trap solta EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-issues $?; solta' EXIT
 diz() { echo "== $(date +%H:%M) $*" | tee -a "$log"; }
 { echo "# Passada de issues ($dia, modo $MODO)"; echo; } > "$passada/RELATORIO.md"
 

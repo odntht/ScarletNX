@@ -10,6 +10,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-simulador "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
@@ -50,7 +51,7 @@ espera_lock() {
     printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock-sim/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null; xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" shutdown all >/dev/null 2>&1' EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-simulador $?; rm -f "$HERE/testes/.lock-sim/dono"; rmdir "$HERE/testes/.lock-sim" 2>/dev/null; xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" shutdown all >/dev/null 2>&1' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-sim
 mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"

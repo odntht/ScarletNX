@@ -8,6 +8,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-iphone "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
@@ -61,7 +62,7 @@ espera_lock() {
     printf '%s, PID %s, desde %s\n' "$(basename "$0") $*" "$$" "$(date +%H:%M)" > "$HERE/testes/.lock-ios/dono"
 }
 espera_lock "$@"
-trap 'rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null' EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-iphone $?; rm -f "$HERE/testes/.lock-ios/dono"; rmdir "$HERE/testes/.lock-ios" 2>/dev/null' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios$([ "$sw2" = 1 ] && echo -sw2)
 mkdir -p "$passada"
 [ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (game-A ou um title ID)"; exit 2; }

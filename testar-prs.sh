@@ -9,6 +9,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-prs "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 [ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2
@@ -22,7 +23,7 @@ caffeinate -dimsu -w $$ &
 # tem o dele: um teste por vez la, e o Mac fica livre
 . "$HERE/lib/trava.sh"
 toma_trava "$TARGET" "$(basename "$0") $TARGET $JOGO"
-trap 'rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
+trap 'type log_fim >/dev/null 2>&1 && log_fim testar-prs $?; rm -f "$LOCK/dono"; rmdir "$LOCK" 2>/dev/null' EXIT
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-prs-$TARGET
 mkdir -p "$passada"
 id=$(game_id "$JOGO") || { echo "Jogo desconhecido: $JOGO" | tee "$passada/passada.log"; exit 1; }

@@ -4,6 +4,8 @@
 # pair from pendentes/<branch>/ (the passes stop putting it in the base, because the branch has it now).
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio commita-pendentes "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim commita-pendentes $?' EXIT
 n=0 ok=0
 for cmd in "$HERE"/pendentes/*/*.cmd; do
     [ -f "$cmd" ] || continue

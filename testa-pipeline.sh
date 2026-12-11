@@ -19,6 +19,7 @@ if [ -z "${SNX_TESTA_LIMPO:-}" ]; then
         SNX_TESTA_LIMPO=1 /bin/bash "$0" "$@"
 fi
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testa-pipeline "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HERE/lib/parar.sh"   # parar_pedido: the cases eval etapa_teoria, and it checks the Ctrl+Esc (M544)
 T=$HERE/testes-pipeline
 SCAN_BIN=${SCAN_BIN:-$HOME/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx}
@@ -26,6 +27,7 @@ ATUALIZA=""
 [ "${1:-}" = --atualiza ] && ATUALIZA=1
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }
 OUT=$(mktemp -d)
+trap 'type log_fim >/dev/null 2>&1 && log_fim testa-pipeline $?' EXIT
 export SNX_OC_CHAMADAS="$OUT/oc-chamadas.tsv"   # the fake opencode calls of the tests stay out of oc-chamadas.tsv
 export SNX_OC_SEM_OPENCODE_MODELS=1
 export SNX_CLAUDE=1   # the cases with a fake claude in PATH test the Claude paths (Claude is off by default, 2026-11-17)

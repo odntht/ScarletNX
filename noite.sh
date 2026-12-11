@@ -13,6 +13,8 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio noite "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim noite $?' EXIT
 dry="" args=()
 for a in "$@"; do case $a in --dry) dry=1 ;; *) args+=("$a") ;; esac; done
 set -- ${args[@]+"${args[@]}"}

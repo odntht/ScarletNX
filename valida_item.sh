@@ -5,6 +5,8 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio valida_item "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim valida_item $?' EXIT
 JOBS=${JOBS:-6}
 IMPLEMENTA_PY=${SNX_IMPLEMENTA_PY:-$HERE/implementa.py}
 

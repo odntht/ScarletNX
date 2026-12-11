@@ -21,6 +21,7 @@ set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio melhorias-paralelo "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 WT=${SNX_MELHORIA_WT:-$HOME/Documents/ScarletNX/lab/wt-apple/logcls-wt}
 n=1 so_prepara="" cada=() cat=() inicio=$(date +%s)
 for a in "$@"; do

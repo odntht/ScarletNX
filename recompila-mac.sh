@@ -1,4 +1,6 @@
 #!/bin/bash
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio recompila-mac "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim recompila-mac $?' EXIT
 # recompila-mac.sh GAME [--KEY=VALUE ...]: recompiles a game for this Mac, as iphone/recompile-macos.sh does.
 # A Switch 2 game (title ID 04...) has no NSP: it recompiles the extracted folder $DATA/cache/work/<title ID>
 # (common.sh, sw2_ids). Any other game goes to recompile-macos.sh, which is read-only (Fernando, 2026-10-31)

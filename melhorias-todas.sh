@@ -25,6 +25,7 @@
 # (the model of the patch, of the review, the checks): testes/melhorias/DATE-MNNN.log.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio melhorias-todas "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 export SNX_MELHORIAS_RUN=$$
 log=$HERE/melhorias-todas.log
 diga() { echo "$(date +%H:%M:%S) $*" | tee -a "$log"; }
@@ -66,7 +67,7 @@ if ! ollama_no_ar; then
     diga "subindo ollama serve"
     OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 nohup ollama serve >> "$HOME/lab-ollama/serve.log" 2>&1 &
     subi_ollama=$!
-    trap 'kill "$subi_ollama" 2>/dev/null' EXIT
+    trap 'type log_fim >/dev/null 2>&1 && log_fim melhorias-todas $?; kill "$subi_ollama" 2>/dev/null' EXIT
     for _ in $(seq 1 30); do ollama_no_ar && break; sleep 1; done
     ollama_no_ar || diga "aviso: o ollama serve nao subiu em 30 s (~/lab-ollama/serve.log), sigo sem o modelo local"
 fi

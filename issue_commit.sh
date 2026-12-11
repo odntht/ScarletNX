@@ -7,6 +7,8 @@
 # Prints the line of commit_patch.py (COMMIT <sha> <subject>, or PENDENTE: <reason>), or "SEM COMMIT: <why>".
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio issue_commit "$(cd "$(dirname "$0")" && pwd)" "$@"; }
+trap 'type log_fim >/dev/null 2>&1 && log_fim issue_commit $?' EXIT
 n=$1 ri=$2
 nome() { case $1 in macos) echo macOS ;; sw2) echo "SW2 (a Switch 2 game on macOS)" ;; sim) echo "the iOS Simulator" ;; ios) echo iOS ;; *) echo "$1" ;; esac; }
 run="" verificado=() parcial=""
