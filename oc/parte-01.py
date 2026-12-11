@@ -22,7 +22,7 @@ except ImportError:   # a copy of oc.py alone (a test, a worktree): no progress 
         inicio = staticmethod(lambda *a: None)
         fim = staticmethod(lambda *a: None)
 
-FREE = ["opencode/deepseek-v4.1-flash-free", "opencode/nemotron-3.5-lightning-free"]
+FREE = ["opencode/nemotron-3.5-lightning-free"]
 # 2026-11-06: the other free models of opencode in "opencode models" that day. They share the free limit of opencode
 FREE += ["opencode/big-pickle", "opencode/mimo-v2.6-flash-free", "opencode/nemotron-3.5-super-vl-free",
          "opencode/flint-40b-free", "opencode/iceman-free"]
