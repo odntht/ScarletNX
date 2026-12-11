@@ -222,7 +222,10 @@ def sem_cota():
     """The reason when Claude gave no answer for its limit (oc.CLAUDE_SEM_COTA: SNX_CLAUDE_MAX or the limit of the plan),
     else "". Plan part C, item 10: then the try does not count."""
     oc = sys.modules.get("oc")
-    return getattr(oc, "CLAUDE_SEM_COTA", "") if oc else ""
+    motivo = getattr(oc, "CLAUDE_SEM_COTA", "") if oc else ""
+    # 2026-12-11: "Claude desligado" is not a limit. With Claude off the free models take the step, and a failure of
+    # theirs is a try of the entry, as it should be (before, the 3 entries of a night waited for tomorrow)
+    return "" if motivo.startswith("Claude desligado") else motivo
 
 
 def sem_modelo_com_cota():
