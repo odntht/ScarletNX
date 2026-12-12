@@ -39,7 +39,7 @@ print(t, q)
     echo "chamou com teto: $(head -1 "$A/chamou")"
     echo "primeira linha com teto nao e agy: $(head -1 "$A/ch2" | grep -qv '^agy/' && echo sim || echo nao)"
 ) > "$OUT/M1287.txt" 2>&1
-printf '%s\n' "com cota: ola do agy agy/claude-sonnet-5-5-medium " "chamou com cota: claude-sonnet-5-5-medium " \
-    "primeira linha oc-chamadas: agy/claude-sonnet-5-5-medium" \
+printf '%s\n' "com cota: ola do opencode opencode-go/glm-5.3 " "chamou com cota: opencode-run " \
+    "primeira linha oc-chamadas: opencode-go/glm-5.3" \
     "chamou com teto: opencode-run" "primeira linha com teto nao e agy: sim" > "$OUT/M1287.esperado"
 compara M1287 "$OUT/M1287.txt" "$OUT/M1287.esperado" || falhas=$((falhas + 1))

@@ -54,14 +54,7 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
     if os.environ.get("SNX_FILTRA_JOGO") == "1":
         prompt = sem_jogo(prompt)
     t0 = time.time()
-    # M1287: in aplica_melhoria, agy Sonnet comes before the free models
-    if etapa() == "aplica_melhoria" and "agy/" + _agy().SONNET not in skip:
-        text, who = _agy().em_ordem(sys.modules[__name__], prompt, _agy().SONNET, check,
-                                   timeout=180 if not pasta else 300)
-        if text:
-            _ONLINE_FALHOU = False
-            return text, who
-    ordem = ([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
+    ordem =([primeiro] if primeiro in FREE else []) + [m for m in ordena(FREE) if m != primeiro and m not in skip]
     inicio = _TENTATIVAS[0]
     for m in ordem:
         if MAX_ONLINE_TENTATIVAS and _TENTATIVAS[0] - inicio >= MAX_ONLINE_TENTATIVAS:   # 0: no limit (externa.sh)
@@ -77,12 +70,14 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
             continue
         _ONLINE_FALHOU = False
         return text, m
-    # M1282: after the free models, agy Gemini (the quota of Google AI Pro), before the local model
-    text, who = (None, None) if "agy/" + _agy().GEMINI in skip else _agy().em_ordem(
-        sys.modules[__name__], prompt, _agy().GEMINI, check, timeout=180 if not pasta else 300)
-    if text:
-        _ONLINE_FALHOU = False
-        return text, who
+    # Fernando, 2026-12-11: after the free models, the agy models in this order, then the local model
+    for ag in _agy().CASCATA:
+        if "agy/" + ag in skip:
+            continue
+        text, who = _agy().em_ordem(sys.modules[__name__], prompt, ag, check, timeout=180 if not pasta else 300)
+        if text:
+            _ONLINE_FALHOU = False
+            return text, who
     print("# %s: nenhum modelo online respondeu, roda o local" % model, file=sys.stderr)
     _ONLINE_FALHOU = True
     return None, None
@@ -277,11 +272,6 @@ def em_cascata(local, system, user, check, claude_user=None, tools="", cwd=None,
             text, who = online_primeiro(local, system + shape, user, check=check, skip=skip, depois_do_local=True)
             if text:
                 return text, who
-    if not so_claude:   # M1282: agy Sonnet after the local model, the place of Sonnet in the order of 2026-11-15
-        text, who = _agy().em_ordem(sys.modules[__name__], system + shape + "\n\n" + (claude_user or user),
-                                    _agy().SONNET, claude_check or check, timeout=min(timeout, 600))
-        if text:
-            return text, who
     return claude_em_ordem(system + shape + "\n\n" + (claude_user or user), claude_check or check, timeout=timeout,
                            tools=tools, cwd=cwd, settings=settings, dirs=dirs)
 

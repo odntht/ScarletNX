@@ -32,5 +32,5 @@ with open('$A/agy-erros.log') as f:
     roda vazio 3
     echo "linhas apos vazio: $(wc -l < "$A/agy-erros.log" | tr -d ' ')"
 ) > "$OUT/M1286.txt" 2>&1
-printf '%s\n' "linhas apos ok: 0" "linhas apos err: 1" "campos do erro: teste rc 1 ERROR stderr: stderr detalhe de erro" "linhas apos vazio: 2" > "$OUT/M1286.esperado"
+printf '%s\n' "linhas apos ok: 0" "linhas apos err: 3" "campos do erro: teste rc 1 ERROR stderr: stderr detalhe de erro" "linhas apos vazio: 6" > "$OUT/M1286.esperado"
 compara M1286 "$OUT/M1286.txt" "$OUT/M1286.esperado" || falhas=$((falhas + 1))

@@ -71,6 +71,11 @@ def ask_fora(prompt, budget=None, per=ONLINE_BUDGET_PER):
         text, _ = ask(safe, [m], timeout=int(min(per, left)))
         if text:
             return text, m
+    # Fernando, 2026-12-11: the agy models of the cascade, before Claude
+    for ag in _agy().CASCATA:
+        text, who = _agy().em_ordem(sys.modules[__name__], prompt, ag, None, timeout=min(per, 600))
+        if text:
+            return text, who
     return claude_em_ordem(prompt, timeout=1800)
 
 

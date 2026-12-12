@@ -25,6 +25,6 @@ print(t, q)'
     echo "skip: $(roda ok 4 1 60 skip | tr '\n' ' ')"
     echo "desligado: $(roda ok 3 0 | tr '\n' ' ')"
 ) > "$OUT/M1282.txt" 2>&1
-printf '%s\n' "sucesso: ola agy/gemini-3.8-flash-medium chamadas: 1 " "cota: None None chamadas: 1 " "cota marca o agy: agy " \
-    "depois da cota: None None chamadas: 0 " "teto: None None chamadas: 0 " "skip: None None chamadas: 0 " "desligado: None None chamadas: 0 " > "$OUT/M1282.esperado"
+printf '%s\n' "sucesso: ola agy/claude-sonnet-5-5-medium chamadas: 1 " "cota: None None chamadas: 1 " "cota marca o agy: agy " \
+    "depois da cota: None None chamadas: 0 " "teto: None None chamadas: 0 " "skip: ola agy/claude-sonnet-5-5-medium chamadas: 1 " "desligado: None None chamadas: 0 " > "$OUT/M1282.esperado"
 compara M1282 "$OUT/M1282.txt" "$OUT/M1282.esperado" || falhas=$((falhas + 1))

@@ -47,6 +47,7 @@
   },
   "aplica/parte-02.py": {
     "funcoes": {
+      "commit_estado": 9,
       "commit_lista": 5,
       "git": 2,
       "integra": 15,
@@ -135,8 +136,9 @@
   },
   "aplica_melhoria.py": {
     "funcoes": {
+      "_main": 29,
       "_sinal": 2,
-      "main": 29
+      "main": 7
     },
     "linhas": 109
   },
@@ -1209,9 +1211,9 @@
       "_local_direto": 11,
       "_online_uma": 16,
       "_pede": 2,
-      "em_cascata": 57,
+      "em_cascata": 52,
       "local_ou_claude": 29,
-      "online_primeiro": 57,
+      "online_primeiro": 52,
       "pede_local": 15,
       "um_local": 14
     },
@@ -1869,6 +1871,10 @@
   "testes-pipeline/casos/M1381.sh": {
     "funcoes": {},
     "linhas": 9
+  },
+  "testes-pipeline/casos/M1383.sh": {
+    "funcoes": {},
+    "linhas": 17
   },
   "testes-pipeline/casos/M189.sh": {
     "funcoes": {},
