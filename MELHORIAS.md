@@ -21,6 +21,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vm-faults:bdc12afa5
   - prioridade: 5
   - categoria: iOS
+  - tentativas: 1 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: corrupt patch at <lab>
 
 - **M1374**, aberta: No pre-voo do iPhone, tocar "Allow" no aviso de rede local do iOS ("Allow ScarletNX to find devices on local networks?"). Uma instalacao com um perfil novo mostra o aviso, e ele fica na frente do menu do ScarletNX.
   - data: 2026-12-10
