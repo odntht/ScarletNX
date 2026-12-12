@@ -7330,3 +7330,34 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: no usable answer, the last one was refused: a block for testes-pipeline/casos/M1382.sh, which does not exist (a new file has an empty OLD text
   - decisao (auto): Criar M1382.sh manualmente via Claude Code, definindo OLD vazio para arquivos novos e evitando a falha de parsing do analisador.
   - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+- **M1384**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'oc', antes: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'parte_01'): vireonix/auto estoura o limite de 120 s em quase toda chamada.
+  - data: 2026-12-11
+  - arquivo: oc/parte-01b.py (ONLINE_PRIMEIRO_PER) e oc/parte-01.py (VIREONIX)
+  - evidencia: "vireonix/auto codigo=TimeoutExpired segundos=120" nas 13:58 e no modelos-2026-12-11.log; 13:07 e 13:25 ele respondeu em 11 a 20 s.
+  - mudanca: medir a latencia do vireonix em mais rodadas antes de mudar o limite; se continuar, tirar da primeira posicao.
+  - origem: sessao do Claude Code (2026-12-11)
+  - categoria: Script
+  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao antes (auto): Aumentar o timeout para 300s e adicionar retry com backoff, aceitando risco de latência maior no pipeline.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'parte_01')
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'parte_01'
+  - decisao (auto): Corrigir o import de 'parte_01' para 'oc.parte_01' no script, evitando o erro de módulo e mantendo a lógica de timeout.
+  - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'oc')
+- **M1379**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas): O resumo da etapa 7 diz "resposta sem diff" quando o diff existe e a regra OUTSIDE o tirou (mais de 10 linhas do lugar do plano).
+  - data: 2026-12-11
+  - rodada: rodadas-ios/2026-12-11_035101
+  - arquivo: etapas/patch-teste.sh
+  - evidencia: o gpt-oss deu um bloco valido para heap_budget (svc_mem.c:206). gen_patch.py escreveu patch.diff.outside ("17 lines away"), e o resumo disse "sem patch (resposta sem diff)".
+  - mudanca: com patch.diff.outside na rodada, o resumo diz "fora do plano (OUTSIDE, N linhas)". Pensar tambem se um hunk na mesma funcao do lugar do plano pode passar.
+  - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 2
+  - categoria: Script
+  - tentativas antes da decisao: 3 (a ultima: o caso novo passa sem a mudanca)
+  - decisao antes (auto): Corrigir a lógica em patch-teste.sh para validar diffs OUTSIDE e permitir hunks na mesma função, evitando falsos negativos.
+  - tentativas antes da decisao: 3 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas))
+  - decisoes: 2
+  - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas
+  - decisao (auto): Corrigir o erro de sintaxe 'local' no M1379.sh e ajustar a lógica para validar diffs OUTSIDE na mesma função, evitando falsos negativos.
+  - tentativas antes da decisao: 3 (a ultima: no usable answer, the last one was refused: the answer has no block)

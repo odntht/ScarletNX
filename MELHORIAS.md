@@ -64,25 +64,7 @@ sai na proxima vez que ele marca uma.
   - categoria: iOS
 
 
-- **M1378**, aberta: O planejador acha a hipotese certa, mas aponta o arquivo errado. Em 5 rodadas do iPhone o revisor recusou o plano por causa do lugar.
-  - data: 2026-12-11
-  - rodada: rodadas-ios/2026-12-11_022234 a 2026-12-11_035101
-  - arquivo: plan.py
-  - evidencia: a hipotese do primitive restart apontou module_pipeline de src/common/gpu/vk/vk_common.c, que so cria pipelines de compute. O revisor 4v2 disse que as pipelines graficas sao montadas em outro lugar. A hipotese do heap apontou svc_mem.c:223, e a mudanca real (heap_budget) fica em svc_mem.c:204.
-  - mudanca: quando o revisor diz que a funcao do plano nao faz a operacao da hipotese, o plan.py busca no codigo a funcao que faz (por exemplo VkGraphicsPipelineCreateInfo em src/nx/gpu/vk/) e manda essas linhas ao planejador na nova tentativa.
-  - origem: sessao do Claude Code (2026-12-11)
-  - prioridade: 1
-  - categoria: Script
 
-- **M1379**, aberta: O resumo da etapa 7 diz "resposta sem diff" quando o diff existe e a regra OUTSIDE o tirou (mais de 10 linhas do lugar do plano).
-  - data: 2026-12-11
-  - rodada: rodadas-ios/2026-12-11_035101
-  - arquivo: etapas/patch-teste.sh
-  - evidencia: o gpt-oss deu um bloco valido para heap_budget (svc_mem.c:206). gen_patch.py escreveu patch.diff.outside ("17 lines away"), e o resumo disse "sem patch (resposta sem diff)".
-  - mudanca: com patch.diff.outside na rodada, o resumo diz "fora do plano (OUTSIDE, N linhas)". Pensar tambem se um hunk na mesma funcao do lugar do plano pode passar.
-  - origem: sessao do Claude Code (2026-12-11)
-  - prioridade: 2
-  - categoria: Script
 
 - **M1251**, aberta: no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
   - data: 2026-11-20
@@ -99,11 +81,14 @@ sai na proxima vez que ele marca uma.
   - decisao antes: Criar script separado que modifica cópia temporária do .ini antes de enviar para iPhone; custo: gerenciar arquivos temporários.
   - decisao antes (Gemini): liberar a escrita (Fernando faz o chmod)
   - decisao (Fernando): liberar a escrita (Fernando faz o chmod)
-- **M1384**, aberta: vireonix/auto estoura o limite de 120 s em quase toda chamada.
+- **M1378**, aberta: O planejador acha a hipotese certa, mas aponta o arquivo errado. Em 5 rodadas do iPhone o revisor recusou o plano por causa do lugar.
   - data: 2026-12-11
-  - arquivo: oc/parte-01b.py (ONLINE_PRIMEIRO_PER) e oc/parte-01.py (VIREONIX)
-  - evidencia: "vireonix/auto codigo=TimeoutExpired segundos=120" nas 13:58 e no modelos-2026-12-11.log; 13:07 e 13:25 ele respondeu em 11 a 20 s.
-  - mudanca: medir a latencia do vireonix em mais rodadas antes de mudar o limite; se continuar, tirar da primeira posicao.
+  - rodada: rodadas-ios/2026-12-11_022234 a 2026-12-11_035101
+  - arquivo: plan.py
+  - evidencia: a hipotese do primitive restart apontou module_pipeline de src/common/gpu/vk/vk_common.c, que so cria pipelines de compute. O revisor 4v2 disse que as pipelines graficas sao montadas em outro lugar. A hipotese do heap apontou svc_mem.c:223, e a mudanca real (heap_budget) fica em svc_mem.c:204.
+  - mudanca: quando o revisor diz que a funcao do plano nao faz a operacao da hipotese, o plan.py busca no codigo a funcao que faz (por exemplo VkGraphicsPipelineCreateInfo em src/nx/gpu/vk/) e manda essas linhas ao planejador na nova tentativa.
   - origem: sessao do Claude Code (2026-12-11)
+  - prioridade: 1
   - categoria: Script
-  - prioridade: 3
+  - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
+  - decisao (auto): Implementar busca por símbolos no plan.py para localizar a função correta antes de enviar ao planejador, evitando erros de arquivo.
