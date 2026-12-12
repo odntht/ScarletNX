@@ -136,6 +136,11 @@ def para_decidir(e, note):
     # plan autonomia, step 4 (Fernando, 2026-11-20): the case of the test first failed in each try, with each free model
     if gastas and CASO_FALHOU.search(tent):
         return "nenhum modelo gratis conseguiu fazer o caso de teste, %d tentativas" % MAX_TRIES_CASO
+    # 2026-12-11: a model that gives a patch git cannot read (no header, corrupt) again and again: after 2 of these the
+    # entry goes to decidir, not back to the queue (M1372 was tried 5 times with the same broken patch)
+    n_tent = int((re.match(r"(\d+)", tent) or ["", "0"])[1])
+    if n_tent >= 2 and re.search(r"patch fragment|corrupt patch", tent):
+        return "patch que o git nao le, 2 vezes seguidas"
     return "%d tentativas" % MAX_TRIES if gastas else ""
 
 
