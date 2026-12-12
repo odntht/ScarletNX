@@ -12,16 +12,6 @@ O aplica_melhoria.py move cada uma quando muda o estado (arquiva_melhorias.py). 
 sai na proxima vez que ele marca uma.
 
 
-- **M1374**, aberta: No pre-voo do iPhone, tocar "Allow" no aviso de rede local do iOS ("Allow ScarletNX to find devices on local networks?"). Uma instalacao com um perfil novo mostra o aviso, e ele fica na frente do menu do ScarletNX.
-  - data: 2026-12-10
-  - rodada: testes/2026-12-10_2244-ios (pre-voo)
-  - arquivo: lib/jogar-toques.sh
-  - evidencia: <lab> mostra o aviso. O ui.log do JIT passou, o game.log ficou vazio, e o pre-voo parou com "o menu do ScarletNX nao apareceu depois do JIT".
-  - mudanca: depois do JIT, se a captura do menu mostra o aviso de rede local, o driver de UI toca "Allow" (tapif, como o "Done" do StikDebug) e espera o menu de novo.
-  - origem: sessao do Claude Code (2026-12-10)
-  - prioridade: 2
-  - categoria: iOS
-  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 145 caso(s) com diferenca (M1374): FALHOU M1374: | -)
 
 - **M1375**, aberta: Nao classificar como travamento uma run do iPhone em que o console mostra quadros ate o fim. O game.log do app para de crescer aos 51 s, e so o console continua.
   - data: 2026-12-11
@@ -51,3 +41,12 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (tamanho): FALHOU tamanho: | -tamanho: ok | +plan/parte-04.py: 305 linhas (limite 300
   - decisao (auto): Dividir plan.py em módulos menores, mantendo cada parte <300 linhas, e atualizar o buscador de símbolos para usar os novos arquivos.
+- **M1386**, aberta: a documentacao ficou desatualizada: o caso M1374 esta feito; mover o bloco de "aberta" para as feitas
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1374)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit f7b989c, da M1374
+  - mudanca: o caso M1374 esta feito; mover o bloco de "aberta" para as feitas
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1374:MELHORIAS.md
+  - categoria: Script

@@ -7436,3 +7436,13 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: o patch muda arquivos fora da entrada (aplica/parte-01.py testes-pipeline/casos/M1385.sh))
   - decisao (auto): Fazer manualmente em sessão Claude Code: copiar o arquivo para o workspace, aplicar a mudança e testar; custo de tempo, risco de não integrar ao pipeline.
+- **M1374**, feita (commit f7b989c, pelo pipeline): No pre-voo do iPhone, tocar "Allow" no aviso de rede local do iOS ("Allow ScarletNX to find devices on local networks?"). Uma instalacao com um perfil novo mostra o aviso, e ele fica na frente do menu do ScarletNX.
+  - data: 2026-12-10
+  - rodada: testes/2026-12-10_2244-ios (pre-voo)
+  - arquivo: lib/jogar-toques.sh
+  - evidencia: <lab> mostra o aviso. O ui.log do JIT passou, o game.log ficou vazio, e o pre-voo parou com "o menu do ScarletNX nao apareceu depois do JIT".
+  - mudanca: depois do JIT, se a captura do menu mostra o aviso de rede local, o driver de UI toca "Allow" (tapif, como o "Done" do StikDebug) e espera o menu de novo.
+  - origem: sessao do Claude Code (2026-12-10)
+  - prioridade: 2
+  - categoria: iOS
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 145 caso(s) com diferenca (M1374): FALHOU M1374: | -)
