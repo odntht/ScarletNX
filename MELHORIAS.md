@@ -22,6 +22,7 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (2026-12-11)
   - prioridade: 2
   - categoria: iOS
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 146 caso(s) com diferenca (M1375): FALHOU M1375: | +/Applications/Xcode.app/Contents/Developer/usr/bin/python3: can't open file '<lab>': [Errno 2] No such file or directory)
 
 
 
