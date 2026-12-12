@@ -60,3 +60,4 @@ sai na proxima vez que ele marca uma.
   - chave: need:M1251
   - prioridade: 9
   - categoria: Script
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1385): FALHOU M1385: | -writable)
