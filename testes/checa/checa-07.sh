@@ -147,7 +147,7 @@ printf 'SKIP: vaga demais\n' > "$ig/skip.txt"
     printf 'echo b mais\n' > "$ig/main/b.sh"
     printf '%s\n' "cd '$ig/main' && git commit -q -m mais -- b.sh && touch '$ig/falha'" > "$ig/gancho"
     GANCHO=$ig/gancho FALHA=$ig/falha SNX_MELHORIA_PATCH=$ig/c.diff aplica w1 902
-    g log --format=%s | sed 's/([0-9a-f]*)/(H)/'
+    g log --format=%s | grep -v 'estado da passada' | sed 's/([0-9a-f]*)/(H)/'
     echo "a.sh: $(cat "$ig/main/a.sh"), b.sh: $(cat "$ig/main/b.sh"), c.sh: $(cat "$ig/main/c.sh"), sem commit: [$(g status --porcelain | tr '\n' ' ')]"
     grep -E '^(- |  - )' "$ig/main/MELHORIAS.md"
     grep -c -E '^- \*\*M90[03]' "$ig/main/MELHORIAS-FEITAS.md" "$ig/main/MELHORIAS-DESCARTADAS.md" | sed "s|$ig/main/||"
@@ -159,7 +159,7 @@ printf '%s\n' "aplica_melhoria: M900 feita pelo pipeline, commit H (a.sh)" \
     "aplica_melhoria: M904: fica aberta, SKIP com a abordagem do Fernando: vaga demais" \
     "aplica_melhoria: M902: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
     "mais" "melhorias: M903 descartada pelo modelo" "outro" "melhorias: M900 feita (H)" "melhorias: M900 by the pipeline, a" "base" \
-    "a.sh: echo a novo, b.sh: echo b mais, c.sh: echo c, sem commit: [ M MELHORIAS.md ]" \
+    "a.sh: echo a novo, b.sh: echo b mais, c.sh: echo c, sem commit: []" \
     "- **M901**, aberta: b" "  - arquivo: b.sh" "  - tentativas: 1 (a ultima: o patch nao aplica sobre o main de agora (conflito em b.sh))" \
     "- **M902**, aberta: c" "  - arquivo: c.sh" "  - tentativas: 1 (a ultima: sobre o main de agora: testa-pipeline: falhou de proposito)" \
     "- **M904**, aberta: e" "  - arquivo: b.sh" "  - decisao: z" "  - tentativas: 1 (a ultima: SKIP com a abordagem do Fernando: vaga demais)" \
@@ -189,7 +189,7 @@ printf '%s\n' "FILE: a.sh" "<<<<<<< OLD" "echo a" "=======" "echo a novo" ">>>>>
     HOME=$fi5/home GANCHO=$fi5/gancho FALHA=$fi5/falha SNX_MELHORIA_WORKER=w1 SNX_MELHORIA_QUEM=claude/claude-sonnet-5-5 \
         SNX_MELHORIA_RESPOSTA=$fi5/resposta.txt python3 -I "$fi5/w1/aplica_melhoria.py" "$fi5/main/MELHORIAS.md" --id 900
     echo "x.sh: $(cat "$fi5/home/Documents/ScarletNX/lab/iphone/x.sh"), copias: [$(ls "$fi5/home/Documents/ScarletNX/lab/iphone" | grep antes | tr '\n' ' ')]"
-    echo "a.sh no main: $(cat "$fi5/main/a.sh"), main: $(g log --format=%s | tr '\n' ' ')"
+    echo "a.sh no main: $(cat "$fi5/main/a.sh"), main: $(g log --format=%s | grep -v 'estado da passada' | tr '\n' ' ')"
 ) 2>&1 | sed "s|$fi5/||g" > "$OUT/fora-integra.txt"
 printf '%s\n' "aplica_melhoria: M900: desfeito, sobre o main de agora: testa-pipeline: falhou de proposito" \
     "x.sh: echo x, copias: []" "a.sh no main: echo a, main: mais base " > "$OUT/fora-integra.esperado"
@@ -259,7 +259,7 @@ printf -- '--- a/a.sh\n+++ b/a.sh\n@@ -1 +1 @@\n-echo a\n+echo a novo\n' > "$lw/
         "$lw/w1/melhorias-todas.sh" --categoria Script --lista "$lw/main/MELHORIAS.md" < /dev/null |
         grep -v 'as etapas:' | sed 's/^[0-9:]* //'
     g checkout -q -- a.sh
-    echo "main: $(g log --format=%s | tr '\n' ' ')"
+    echo "main: $(g log --format=%s | grep -v 'estado da passada' | tr '\n' ' ')"
     grep -E '^(- |  - )' "$lw/main/MELHORIAS.md"
     grep -E '^- ' "$lw/main/MELHORIAS-DECIDIR.md"   # 2 tries: M901 waits for Fernando (para_decidir)
 ) > "$OUT/worker.txt" 2>&1

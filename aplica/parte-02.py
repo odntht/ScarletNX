@@ -99,6 +99,17 @@ def no_main(files):
     return None
 
 
+def commit_estado(tentativas):
+    """The state of the open entries (tries, decidir marks) of this run, as one commit, when the lists changed. The
+    commits of feita and descartada are made already (commit_lista). Without this, a run that only counts its tries
+    leaves MELHORIAS.md dirty (2026-12-11: 34 tries, one commit). Only the lists and their archive files are added."""
+    a = arquiva(md)
+    if not git("status", "--porcelain", "--", *a, d=MAIN).stdout.strip():
+        return
+    git("add", "--", *a, d=MAIN)
+    git("commit", "-q", "-m", "melhorias: estado da passada, %s" % tentativas, "--", *a, d=MAIN)
+
+
 def commit_lista(msg):
     """The commit of the list and of its archive files (arquiva), in the tree of the list: the main tree of a worker."""
     a = arquiva(md)

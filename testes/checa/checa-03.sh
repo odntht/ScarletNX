@@ -5,7 +5,7 @@
     g() { git -C "$jo/main" "$@"; }
     g init -q -b main; g config user.name teste; g config user.email teste@teste; g add -A; g commit -q -m base
     SNX_MELHORIA_QUEM=opencode/x SNX_MELHORIA_RESPOSTA=$jo/oc.txt python3 -I "$jo/main/aplica_melhoria.py" "$jo/main/MELHORIAS.md" --id 900 2>/dev/null
-    echo "oc.py: $(sed -n 2p "$jo/main/oc.py"), commits: $(g log --format=%s | tr '\n' ' ')"
+    echo "oc.py: $(sed -n 2p "$jo/main/oc.py"), commits: $(g log --format=%s | grep -v 'estado da passada' | tr '\n' ' ')"
     python3 -I - "$jo/main" <<'PY'
 import sys, importlib.util
 sys.argv = ["aplica_melhoria.py", sys.argv[1] + "/MELHORIAS.md", "--escolhe"]   # on import main() only prints the entry
@@ -47,7 +47,7 @@ printf 'SKIP: nao sei\n' > "$ex/skip.txt"
     g reset -q --hard HEAD~1
     SNX_MELHORIA_EXTERNA=$ex/bom.txt SNX_MELHORIA_QUEM=externo/teste am
     echo "x.sh: $(cat "$ex/main/x.sh")"
-    g log --format=%s | head -2 | sed 's/([0-9a-f]*)/(H)/'
+    g log --format=%s | grep -v 'estado da passada' | head -2 | sed 's/([0-9a-f]*)/(H)/'
 ) > "$OUT/externa.txt" 2>&1
 printf '%s\n' "aplica_melhoria: M900: prompt em EX/main/testes/externa/M900/prompt.md" "prompt: arquivo inteiro 1, log do jogo 0" \
     "aplica_melhoria: M900: a IA externa respondeu: SKIP: nao sei" "aplica_melhoria: M900: os arquivos mudaram, gere outro prompt" \

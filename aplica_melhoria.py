@@ -58,6 +58,15 @@ for _parte in sorted(glob.glob(os.path.join(HERE, "aplica", "parte-*.py"))):
         exec(compile(_f.read(), _parte, "exec"), globals())
 
 def main():
+    # the state of the entries is committed at the end of every run, whatever the run did (2026-12-11: a passada of 34
+    # tries left the lists dirty). A run with nothing changed commits nothing
+    try:
+        _main()
+    finally:
+        commit_estado("%d tentativa(s)" % TRIES[0] if TRIES[0] else "sem tentativa")
+
+
+def _main():
     global BASE
     _r = _main_setup()
     if _r is None:
