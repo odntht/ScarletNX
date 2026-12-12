@@ -17,3 +17,14 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes (Gemini): liberar a escrita (Fernando faz o chmod)
   - decisao (Fernando): liberar a escrita (Fernando faz o chmod)
   - tentativas: 2 (a ultima: o modelo precisa de: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvor, M1385 aberta)
+- **M1385**, aberta: decidir (2 tentativas): Ampliar o pipeline para que a M1251 possa ser feita: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvore de teste) para a mudança do 
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1251)
+  - arquivo: aplica/parte-01.py (antes: ~/snx-lab/iphone/push-game-ios.sh)
+  - evidencia: o modelo da M1251 respondeu NEED: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvore de teste) para a mudança do aviso de renderdoc ser feita e o caso M1251 testá-la; hoje ele está fora do workspace e ilegível (external_directory negada), e o frame_gate.py também não existe no pipeline para fechar o item 4.
+  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1251 depois
+  - origem: pipeline (linha NEED do modelo)
+  - chave: need:M1251
+  - prioridade: 9
+  - categoria: Script
+  - tentativas: 2 (a ultima: o patch muda arquivos fora da entrada (aplica/parte-01.py testes-pipeline/casos/M1385.sh))
