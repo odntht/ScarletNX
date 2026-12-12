@@ -31,6 +31,7 @@ sai na proxima vez que ele marca uma.
   - chave: porta:ios:vm-faults:eb954329c
   - prioridade: 5
   - categoria: iOS
+  - tentativas: 1 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
 
 - **M1375**, aberta: Nao classificar como travamento uma run do iPhone em que o console mostra quadros ate o fim. O game.log do app para de crescer aos 51 s, e so o console continua.
   - data: 2026-12-11
