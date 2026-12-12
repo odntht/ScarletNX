@@ -53,7 +53,8 @@ GATE = ("commit_patch.py", "regras.py", "review_patch.py", "veredito.py", "etapa
 JUIZ = GATE + ("aplica_melhoria.py", "oc.py", "repair_diff.py", "arquiva_melhorias.py", "seguro.py")
 # the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
 # applier keeps a copy <file>.antes-MNNN, and git does not see these files
-FORA_OK = [os.path.expanduser("~/Documents/ScarletNX/lab/iphone") + os.sep]
+FORA_OK = [os.path.expanduser("~/Documents/ScarletNX/lab/iphone") + os.sep,
+           "~/snx-lab/iphone/" + os.sep]
 
 
 def fora(p):
