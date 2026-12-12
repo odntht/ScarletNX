@@ -81,4 +81,4 @@ sai na proxima vez que ele marca uma.
   - decisoes: 2
   - falha: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@
   - decisao (auto): Reescrever o patch usando git diff do código atual, evitando erros de formatação; baixo custo e baixo risco.
-  - tentativas: 1 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - tentativas: 2 (a ultima: o caso novo nao roda sem a mudanca: Command '['/var/folders/n4/_42wdcyn42nfcdfyr138fxpw0000gn/T/snx-caso-he0pw41r/testes-pipeline/roda-caso.sh', 'M1375']' timed out after 300 seconds)
