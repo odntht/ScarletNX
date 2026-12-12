@@ -273,6 +273,10 @@ if _back:
     user += ("\n\nYour last answer went back to places that the game refuted, with no new fact: %s. For each such "
              "place, give in \"evidence\" a log line that the refuted plan did not cite, or choose other places."
              % ", ".join(dict.fromkeys(_back)))
+    # M1378: the names of the hypothesis, where the tree has them (the operation the place must do)
+    _onde = onde_esta(plan.get("hypothesis", ""), src) if isinstance(plan, dict) else []
+    if _onde:
+        user += "\nWhere the names of your hypothesis are in the tree:\n" + "\n".join(_onde)
     _first = plan
     try:
         plan = ask(0)

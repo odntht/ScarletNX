@@ -192,3 +192,29 @@ def _func_entry_of(lr):
     return hex(v & ~0xfff) if v >= 0x1000 else None
 
 
+
+
+def onde_esta(texto, src, limite=5):
+    """Where the names of texto (CamelCase or snake_case, from the hypothesis of a refuted plan) are in the tree src: the
+    first git grep lines of each name, at most limite in all. M1378 (2026-12-11): a refuted place sent the planner back
+    with no code of the operation it named (VkGraphicsPipelineCreateInfo was in the hypothesis, not in the place)."""
+    nomes = list(dict.fromkeys(re.findall(r"\b[A-Z][A-game-A-z0-9]{5,}\b|\b[a-z]+_[a-z_]{3,}\b", str(texto or ""))))[:4]
+    out = []
+    for nome in nomes:
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-w", "-m", "2", "-F", nome, "--", "src"],
+                           capture_output=True, text=True)
+        out += [h[:160] for h in r.stdout.splitlines()[:2]]
+    return out[:limite]
+
+
+# self-check of onde_esta: a name that the tree has is found, and a name it does not have gives nothing
+def _self_test_onde_esta():
+    import tempfile
+    d = tempfile.mkdtemp()
+    subprocess.run(["git", "-C", d, "init", "-q"])
+    os.makedirs(os.path.join(d, "src"))
+    open(os.path.join(d, "src", "a.c"), "w").write("VkGraphicsPipelineCreateInfo x;\n")
+    subprocess.run(["git", "-C", d, "add", "src"])
+    assert any("a.c:1" in h for h in onde_esta("usa VkGraphicsPipelineCreateInfo", d))
+    assert onde_esta("usa NomeQueNaoExiste", d) == []
+_self_test_onde_esta()

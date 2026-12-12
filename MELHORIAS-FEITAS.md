@@ -7456,3 +7456,12 @@ As entradas feitas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui.
   - prioridade: 2
   - categoria: iOS
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 146 caso(s) com diferenca (M1375): FALHOU M1375: | +/Applications/Xcode.app/Contents/Developer/usr/bin/python3: can't open file '<lab>': [Errno 2] No such file or directory)
+- **M1386**, feita (ja estava: o M1374 foi para as feitas, commit f7b989c): a documentacao ficou desatualizada: o caso M1374 esta feito; mover o bloco de "aberta" para as feitas
+  - data: 2026-12-11
+  - rodada: nenhuma (aplica_melhoria.py, depois da M1374)
+  - arquivo: MELHORIAS.md
+  - evidencia: commit f7b989c, da M1374
+  - mudanca: o caso M1374 esta feito; mover o bloco de "aberta" para as feitas
+  - origem: pipeline (linha DOC do modelo)
+  - chave: doc:M1374:MELHORIAS.md
+  - categoria: Script
