@@ -27,10 +27,11 @@ TS = re.compile(r"^\[\s*([0-9.]+)\]")
 PERF = re.compile(r"^\[\s*([0-9.]+)\] perf: ([0-9.]+) frames a second")
 IPC = re.compile(r"^\[\s*([0-9.]+)\] IPC (\S+) cmd (\d+)")
 DRAW = re.compile(r"^\[\s*([0-9.]+)\] probe: frame-time .*?, (\d+) draws")
+C_PERF = re.compile(r"^\[console\] perf: .*?\((\d+) shown in all\)")
 
 
 def hang(lines):
-    zero, first, waits = 0, None, 0
+    zero, first, waits, shown = 0, None, 0, []
     for line in lines:
         m = PERF.match(line)
         if m:
@@ -39,10 +40,16 @@ def hang(lines):
                 first = first or m.group(1)
             else:
                 zero, first, waits = 0, None, 0   # frames again: only a hang to the end counts (M422)
+        elif (m := C_PERF.match(line)):
+            shown.append(int(m.group(1)))
         elif re.search(r"host thread \d+ waits on a condition", line):
             waits += 1
     # two reports of no frame in a row (10 s), to the end of the log, or the dump of the waiting host threads
     if zero < 2 and not waits:
+        return None
+    # M1375: the app console keeps drawing frames after the game.log stopped growing (each perf report covers 5 s, so
+    # the last 6 of them are ~30 s): when the total "shown in all" grows to the end, this is no hang without a frame
+    if len(shown) >= 2 and shown[-1] > shown[max(0, len(shown) - 6)]:
         return None
     failure = "hang: no frame from %s s" % (first or "?")
     if waits:
@@ -133,6 +140,9 @@ def self_test():
             "[ 120.00] end"]
     assert hang(early) and hang(early)[1] == "hang: no frame, host threads wait on a condition"
     assert hang(early + late) is None, "M422: frames after the no-frame reports are no hang"
+    assert hang(early + ["[console] perf: 8.4 frames a second over 5.0 s (500 shown in all)",
+                         "[console] perf: 8.4 frames a second over 5.0 s (742 shown in all)"]) is None, \
+        "M1375: the console drawing frames to the end is no hang"
     l = loading(early + fs + poll + late)
     assert l and l[1] == "loading stuck: nn::hid::IHidServer cmd 214" and l[2]["draws"] == 5, l
     assert loading(early + fs + late) is None, "no poll: no judgment"
