@@ -7395,3 +7395,20 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@
   - decisao (auto): Executar um script que gera o patch via git diff na wt-apple após editar own.c, evitando texto manual com caracteres corrompidos; risco: conflito pode persistir.
   - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch failed: src/nx/memory/own.c:56)
+- **M1375**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@, antes: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@): Portar a probe vm-faults para a wt-apple (eb954329c), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - data: 2026-12-10
+  - rodada: nenhuma (porta_probes.py)
+  - arquivo: probes/ios/vm-faults.patch
+  - evidencia: git apply -3 da probe em <lab> (eb954329c) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
+  - origem: pipeline (porta_probes.py)
+  - chave: porta:ios:vm-faults:eb954329c
+  - prioridade: 5
+  - categoria: iOS
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - decisao antes (auto): Rodar uma sessão Claude Code manual: ler as funções de own.c nas duas árvores e escrever o patch à mão; custo: horas de trabalho humano.
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
+  - decisoes: 2
+  - falha: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@
+  - decisao (auto): Reescrever o patch usando git diff do código atual, evitando erros de formatação; baixo custo e baixo risco.
+  - tentativas antes da decisao: 3 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)

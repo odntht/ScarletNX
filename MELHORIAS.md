@@ -50,6 +50,7 @@ sai na proxima vez que ele marca uma.
   - decisao antes: Criar script separado que modifica cópia temporária do .ini antes de enviar para iPhone; custo: gerenciar arquivos temporários.
   - decisao antes (Gemini): liberar a escrita (Fernando faz o chmod)
   - decisao (Fernando): liberar a escrita (Fernando faz o chmod)
+  - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1251): FALHOU M1251: | -warning: title-id-A.ini has renderdoc enabled, which can hang the game at the first frame. | - Remove renderdoc and renderdoc_frames from the ini before pushing. | +sed: <lab> No such file or directory | +<lab> line 8: warn_renderdoc: command not found)
 - **M1378**, aberta: O planejador acha a hipotese certa, mas aponta o arquivo errado. Em 5 rodadas do iPhone o revisor recusou o plano por causa do lugar.
   - data: 2026-12-11
   - rodada: rodadas-ios/2026-12-11_022234 a 2026-12-11_035101
