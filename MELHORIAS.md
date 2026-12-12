@@ -21,17 +21,6 @@ sai na proxima vez que ele marca uma.
   - origem: sessao do Claude Code (2026-12-10)
   - prioridade: 2
   - categoria: iOS
-- **M1375**, aberta: Portar a probe vm-faults para a wt-apple (eb954329c), porque ela nao aplica mais e o merge de 3 vias deu conflito.
-  - data: 2026-12-10
-  - rodada: nenhuma (porta_probes.py)
-  - arquivo: probes/ios/vm-faults.patch
-  - evidencia: git apply -3 da probe em <lab> (eb954329c) deixa conflito em: src/nx/memory/own.c
-  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
-  - origem: pipeline (porta_probes.py)
-  - chave: porta:ios:vm-faults:eb954329c
-  - prioridade: 5
-  - categoria: iOS
-  - tentativas: 1 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
 
 - **M1375**, aberta: Nao classificar como travamento uma run do iPhone em que o console mostra quadros ate o fim. O game.log do app para de crescer aos 51 s, e so o console continua.
   - data: 2026-12-11
