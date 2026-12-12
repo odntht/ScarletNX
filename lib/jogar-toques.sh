@@ -199,10 +199,10 @@ _toques_abre_normal() {
     # Fernando, 2026-10-30: os piores tempos das 5 medicoes como piso. O menu levou de 4 a 6 s depois do toque no JIT:
     # o script espera 6 s antes da primeira captura, e depois o menu (2 capturas seguidas), por ate 120 s
     sleep 6
-    # a system alert of iOS (the local network one of a new install, 2026-12-10) hides the menu: the robot permits it
-    # and the script waits for the menu one more time. The robot taps only a button that permits (Driver.swift)
+    # a system alert of iOS (the local network one of a new install, 2026-12-10) hides the menu: the driver taps
+    # "Allow" (tapif, as the "Done" of StikDebug) and the script waits for the menu one more time
     if ! espera_menu "$dir" 120 && ! { UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
-            "alerts|5" >> "$dir/ui.log" 2>&1 && grep -q 'SESSION alerts tapped' "$dir/ui.log" && espera_menu "$dir" 60; }; then
+            "tapif|$BUNDLE|Allow|5" >> "$dir/ui.log" 2>&1 && grep -q 'SESSION tapif' "$dir/ui.log" && espera_menu "$dir" 60; }; then
         erro "O menu do ScarletNX nao apareceu em 120 s depois do toque no JIT (as capturas estao em $dir/shots)."
         printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$RUNS_DIR/.parou"
         return 1
