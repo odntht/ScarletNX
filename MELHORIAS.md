@@ -92,3 +92,4 @@ sai na proxima vez que ele marca uma.
   - categoria: Script
   - tentativas antes da decisao: 2 (a ultima: no usable answer, the last one was refused: the answer has no block)
   - decisao (auto): Implementar busca por símbolos no plan.py para localizar a função correta antes de enviar ao planejador, evitando erros de arquivo.
+  - tentativas: 1 (a ultima: o patch so tem o caso novo, sem a mudanca)
