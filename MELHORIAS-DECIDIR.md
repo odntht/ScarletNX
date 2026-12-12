@@ -1,6 +1,7 @@
 # Melhorias a decidir
 
 As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 10 do menu, "Decidir melhorias" (decidir.py), da as abordagens e volta a escolhida para o MELHORIAS.md.
+
 - **M1251**, aberta: decidir (2 tentativas): no iPhone, o game-A (app ed4a179d1, ABI 19) fica na tela preta: mostra 1 quadro e para. Causa provavel (outra sessao, 2026-11-20): o StikDebug pos a arena de codigo em 0x7c00000000, onde o codigo nao roda (KERN_CODESIGN_ERROR em 0x7c000075ac, logs em ~/snx-lab/iphone/logs/2026-11-20_223748/). A captura Metal do .ini e so uma segunda hipotese, mais fraca
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, teste do item 4 do perf gate (frame_log no iPhone), runs 2026-11-20_222628 e 2026-11-20_232007 em ~/snx-lab/iphone/runs/
@@ -17,14 +18,3 @@ As entradas abertas que comecam com "decidir". Elas esperam o Fernando: a opcao 
   - decisao antes (Gemini): liberar a escrita (Fernando faz o chmod)
   - decisao (Fernando): liberar a escrita (Fernando faz o chmod)
   - tentativas: 2 (a ultima: o modelo precisa de: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvor, M1385 aberta)
-- **M1385**, aberta: decidir (2 tentativas): Ampliar o pipeline para que a M1251 possa ser feita: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvore de teste) para a mudança do 
-  - data: 2026-12-11
-  - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1251)
-  - arquivo: aplica/parte-01.py (antes: ~/snx-lab/iphone/push-game-ios.sh)
-  - evidencia: o modelo da M1251 respondeu NEED: o pipeline precisa fornecer o arquivo `~/snx-lab/iphone/push-game-ios.sh` (gravável, presente na árvore de teste) para a mudança do aviso de renderdoc ser feita e o caso M1251 testá-la; hoje ele está fora do workspace e ilegível (external_directory negada), e o frame_gate.py também não existe no pipeline para fechar o item 4.
-  - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1251 depois
-  - origem: pipeline (linha NEED do modelo)
-  - chave: need:M1251
-  - prioridade: 9
-  - categoria: Script
-  - tentativas: 2 (a ultima: o patch muda arquivos fora da entrada (aplica/parte-01.py testes-pipeline/casos/M1385.sh))
