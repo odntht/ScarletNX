@@ -6,12 +6,12 @@ instala_app_ios() {
     [ "${SNX_SW2:-0}" = 1 ] && outra=$HERE/rodadas-ios
     [ "$outra" != "$RODADAS" ] && [ -d "$outra" ] && echo desconhecido > "$outra/.app-ios"
     if [ -z "${SNX_IOS_SEM_JIT:-}" ]; then
-        SRC=$TESTE nice -n 10 "$SNX_ROOT/lab/iphone/install-scarletnx.sh" --no-pull || return
+        SRC=$TESTE nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/install-scarletnx.sh" --no-pull || return
         guarda_simbolos "$TESTE/build/ios/scarletnx.app/scarletnx"
         return
     fi
     local g=${AUTO_JOGO:-$(grep -a -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" 2>/dev/null)} rec=--no-recompile
-    [ -n "$g" ] || g=$(game_id "${JOGO:-game-A}")
+    [ -n "$g" ] || g=$(game_id "${JOGO:-ZA}")
     { [ "$1" = base ] || { [ "$1" = medida ] && [ -n "${PROBE_PCS:-}" ]; }; } && rec=""
     # SNX_IOS_NO_RECOMPILE=1 (2026-11-06): the game code of the last base install stays. The tipo runtime of a theory
     # installs one app for each variant, and its patches never change the game code (the ABI check)
@@ -63,10 +63,10 @@ diagnostico_ios() {
 # recebe o diagnostico, e o envio roda mais uma vez quando o container responde de novo
 envia_codigo_ios() {
     container_ios_pronto || { erro "O container do app no iPhone não respondeu em 180 s."; diagnostico_ios; return 1; }
-    "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null && return 0
+    "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null && return 0
     aviso "O envio do código de $1 falhou."
     diagnostico_ios
-    container_ios_pronto && "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null
+    container_ios_pronto && "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$1" --code-only < /dev/null
 }
 # codigo_ja_no_iphone LOCAL ID: o arquivo LOCAL esta em Documents/recompiled/ID/ do app, com o mesmo tamanho e uma
 # data mais nova que a do LOCAL (a copia foi feita depois do build). O ls -l do afcclient da "14 Nov 2026 16:43:40"
@@ -82,8 +82,8 @@ codigo_ja_no_iphone() {
         END { exit !f }'
 }
 codigo_ios_abi() {
-    local g=${AUTO_JOGO:-$(game_id "${JOGO:-game-A}")} pack from abi_pack abi_app pushed abi_pushed= abi_velho=
-    pack=${PACKS:-$SNX_ROOT/lab/packs-ios}/$g
+    local g=${AUTO_JOGO:-$(game_id "${JOGO:-ZA}")} pack from abi_pack abi_app pushed abi_pushed= abi_velho=
+    pack=${PACKS:-$HOME/Documents/ScarletNX/lab/packs-ios}/$g
     from=$(cat "$pack/built-from.txt" 2>/dev/null)
     # If the pack does not exist or the code object is missing, treat the ABI as unknown
     # (abi_pack empty) so the function will trigger a recompile.
@@ -137,7 +137,7 @@ codigo_ios_abi() {
           HOME=$LAB_HOME nice -n 10 "$TESTE/build/macos/scarletnx" -r --target ios --outdir "$PACKS" -- "$DATA/cache/work/$g" < /dev/null &&
               codigo_carimba "$pack" "$TESTE" )
     else
-        SRC=$TESTE nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$g" < /dev/null && codigo_carimba "$pack" "$TESTE"
+        SRC=$TESTE nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$g" < /dev/null && codigo_carimba "$pack" "$TESTE"
     fi &&
         { info "Enviando o código ($(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 )) MB) pelo Wi‑Fi: uns $(( $(wc -c < "$pack/${g}_code.snxobj") / 1048576 / 42 + 1 )) min a 0,7 MB/s"
           envia_codigo_ios "$g" &&
@@ -194,7 +194,7 @@ instala_base_ios() {
     # arquivo e a culpada
     if [ $rc -ne 0 ]; then
         local o ruins_ld=""
-        for o in $(grep -oE ' in [A-game-A-z0-9_]+\.c\.o' "$RODADAS/base-instalada.txt" | grep -oE '[A-game-A-z0-9_]+\.c' | sort -u); do
+        for o in $(grep -oE ' in [A-Za-z0-9_]+\.c\.o' "$RODADAS/base-instalada.txt" | grep -oE '[A-Za-z0-9_]+\.c' | sort -u); do
             for p in $postas; do
                 case " $ruins $ruins_ld " in *" $p "*) continue ;; esac
                 grep -qE "^\+\+\+ b/(.*/)?$o\$" "$(probe_patch "$p")" 2>/dev/null && ruins_ld="$ruins_ld $p"

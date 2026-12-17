@@ -85,7 +85,7 @@ checa_regras_claude() {
     [ -n "$memstruct" ] && errs="${errs}regra CLAUDE.md: memset ou memcpy de struct inteiro (use = {0} ou copia direta):\n$memstruct\n"
 
     # 5. helper que ja existe em common/utilities/
-    helpers=$(grep -E '^\+[^+].*(#\s*define\s+(align_up|align_down|ALIGN_UP|ALIGN_DOWN|clamp|CLAMP|is_power_of_two|is_pow2|IS_POW2|fnv1a|FNV1A|load_be|load_le|store_be|store_le|swap16|swap32|swap64|bswap)\b|(static\s+[a-game-A-Z0-9_*]+\s+(align_up|align_down|clamp|is_power_of_two|fnv1a|load_be|load_le|store_be|store_le))\s*\()' "$diff" 2>/dev/null || true)
+    helpers=$(grep -E '^\+[^+].*(#\s*define\s+(align_up|align_down|ALIGN_UP|ALIGN_DOWN|clamp|CLAMP|is_power_of_two|is_pow2|IS_POW2|fnv1a|FNV1A|load_be|load_le|store_be|store_le|swap16|swap32|swap64|bswap)\b|(static\s+[a-zA-Z0-9_*]+\s+(align_up|align_down|clamp|is_power_of_two|fnv1a|load_be|load_le|store_be|store_le))\s*\()' "$diff" 2>/dev/null || true)
     [ -n "$helpers" ] && errs="${errs}regra CLAUDE.md: helper que ja existe em common/utilities/:\n$helpers\n"
 
     [ -n "$errs" ] && { printf '%b' "$errs"; return 1; }

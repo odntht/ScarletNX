@@ -104,7 +104,7 @@ compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas +
 # Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB
 FH=$OUT/home FHERE=$OUT/logcls
 mkdir -p "$FH/Documents/ScarletNX/lab/wt-apple/build/macos" "$FHERE/testes"
-mkdir -p "$FH/Documents/ScarletNX/lab" && ln -s "$SNX_ROOT/lab/iphone" "$FH/Documents/ScarletNX/lab/iphone"
+mkdir -p "$FH/Documents/ScarletNX/lab" && ln -s "$HOME/Documents/ScarletNX/lab/iphone" "$FH/Documents/ScarletNX/lab/iphone"
 : > "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"; chmod +x "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"
 ln -s "$HERE/lib" "$FHERE/lib"; ln -s "$HERE/pesado.sh" "$FHERE/pesado.sh"
 alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
@@ -117,7 +117,7 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
 }
 { alvo ios 1; alvo ios 0; alvo macos 1
   n=454557696   # 434 MB
-  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$SNX_ROOT/lab/iphone/common.sh") no common.sh)"
+  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$HOME/Documents/ScarletNX/lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
 # o desenho de uma issue (feature.py desenho-issue, plano issues-option.md revisao 4, fase 2), sem modelo: as respostas
@@ -201,7 +201,7 @@ done
 casos=$((casos + 1))
 rm -rf "$OUT/ob"; mkdir -p "$OUT/ob/run"
 ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null; rel() { echo "rel: ${*%% (*}"; }
-  RUN=$OUT/ob/run RODADAS=$OUT/ob TARGET=macos AUTO_JOGO=title-id-B DESISTIDOS=""; : > "$RUN/jogo.log"
+  RUN=$OUT/ob/run RODADAS=$OUT/ob TARGET=macos AUTO_JOGO=0100A00000000000 DESISTIDOS=""; : > "$RUN/jogo.log"
   dif='{"outcome": "image differs", "signature": "image differs from the reference video", "failure": {"kind": "image"}, "missed": [], "warnings": []}'
   saida() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["outcome"])' "$RUN/scan.json"; }
   printf '%s\n' "$dif" > "$RUN/scan.json"; echo "fora do exploratorio: $(SNX_EXPLORA="" objetivo), $(saida)"
@@ -246,7 +246,7 @@ compara objetivo-ordem "$OUT/objetivo-ordem.txt" "$OUT/objetivo-ordem.esperado" 
 casos=$((casos + 1))
 rm -rf "$OUT/vg"; mkdir -p "$OUT/vg/desistidos"
 ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
-  HERE=$OUT/vg TARGET=macos; id=title-id-B
+  HERE=$OUT/vg TARGET=macos; id=0100A00000000000
   printf 'gpu: format 7 is unsupported\n' > "$HERE/desistidos/$id-macos.txt"
   caso() {   # caso NOME LINHA: um log com o title ID e LINHA
       printf '[   0.10] title %s\n[   1.00] %s\n' "$id" "$2" > "$OUT/vg/$1.log"
@@ -264,4 +264,4 @@ compara vigia "$OUT/vigia.txt" "$OUT/vigia.esperado" || falhas=$((falhas + 1))
 # a imagem no vigia (plano vigia-fps-imagem, parte A): capturas feitas a mao, a checagem em segundo plano e o problema
 # na chamada seguinte. A captura mais nova fica de fora, e sem SHOTS nao ha checagem
 casos=$((casos + 1))
-rm -rf "$OUT/vi"; mkdir -p "$OUT/vi/referencias/title-id-B"
+rm -rf "$OUT/vi"; mkdir -p "$OUT/vi/referencias/0100A00000000000"

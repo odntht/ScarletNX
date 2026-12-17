@@ -4,7 +4,7 @@
 ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null
   L=$HERE HERE=$OUT/vi TARGET=macos SCAN_BIN=$OUT/vi/scan.sh
   cp "$L/imagem.py" "$HERE/imagem.py"
-  printf '#!/bin/sh\necho %s\n' "'{\"outcome\": \"no failure logged\", \"title_id\": \"title-id-B\"}'" > "$SCAN_BIN"
+  printf '#!/bin/sh\necho %s\n' "'{\"outcome\": \"no failure logged\", \"title_id\": \"0100A00000000000\"}'" > "$SCAN_BIN"
   chmod +x "$SCAN_BIN"; : > "$OUT/vi/j.log"
   cenas() {   # cenas PASTA LETRAS: uma captura de 10x10 por letra (c conteudo, b preta), com 1 min de idade
       mkdir -p "$1"; python3 -I - "$1" "$2" <<'PY'
@@ -28,7 +28,7 @@ PY
   cenas "$OUT/vi/run-sem" c$(printf 'b%.0s' 1 2 3 4 5 6 7 8 9 10 11); caso sem
   [ -e "$OUT/vi/run-sem/vigia/imagem-t" ] && echo "sem: checou a imagem"
   # o video de referencia: um referencia.py falso que da "image differs"
-  printf '{}\n' > "$HERE/referencias/title-id-B/index.json"
+  printf '{}\n' > "$HERE/referencias/0100A00000000000/index.json"
   cat > "$HERE/referencia.py" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[2])); d["outcome"] = "image differs"; d["failure"] = {"fatal": "image differs: 12 s"}
@@ -84,9 +84,9 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
   antes_de_pesar() { :; }; wait_machine_free() { :; }; sem_save() { :; }; is_sw2() { return 1; }
   codigo_velho() { return 1; }   # M1305: o jogo de mentira e do codigo de agora; o caso M1305 testa o carimbo
   HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum RUNS_DIR=$OUT/md/home/Documents/ScarletNX/lab/iphone/runs
-  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$SNX_ROOT/lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
+  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/Documents/ScarletNX/lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/0100A00000000000.ini"
   joga() {   # joga MODO_DA_BASE: os argumentos que o runtime recebeu, sem --shot
-      local id=title-id-B
+      local id=0100A00000000000
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/md/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
       echo 7 > "$DATA/recompiled/$id/$id.abi"
       # o modo Eu jogo sem a gravacao para com erro (jogar.sh, 2026-11-19): sem game.log, so o rc. O caminho temporario sai
@@ -100,9 +100,9 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
   echo "== minutos (3)"; SNX_MODO=minutos joga minutos 2>&1 | sed 's/--seconds=60/--seconds=60 (o secs da base)/'
   echo "== manual"; SNX_MODO=manual joga manual
   echo "== manual, a run do patch sem a gravacao"; SNX_MODO=manual joga ""
-  mkdir -p "$DATA/recompiled/title-id-B/tas"; : > "$DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas"
+  mkdir -p "$DATA/recompiled/0100A00000000000/tas"; : > "$DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas"
   echo "== manual, a gravacao vazia"; SNX_MODO=manual joga ""
-  echo x > "$DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas"
+  echo x > "$DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas"
   echo "== manual, a run do patch com a gravacao"; SNX_MODO=manual joga ""
 ) > "$OUT/modos.txt" 2>&1
 cat > "$OUT/modos.esperado" <<'EOF'
@@ -127,10 +127,10 @@ args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_le
 == manual
 args: --stats=2 --input_record=9 --fps_limit=15
 == manual, a run do patch sem a gravacao
-erro: Modo Eu jogo: sem a gravacao DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas. Jogue a run da base primeiro.
+erro: Modo Eu jogo: sem a gravacao DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas. Jogue a run da base primeiro.
 rc 1
 == manual, a gravacao vazia
-erro: Modo Eu jogo: sem a gravacao DATA/recompiled/title-id-B/tas/title-id-B.9.snxtas. Jogue a run da base primeiro.
+erro: Modo Eu jogo: sem a gravacao DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas. Jogue a run da base primeiro.
 rc 1
 == manual, a run do patch com a gravacao
 args: --seconds=60 --stats=2 --input_replay=9 --fps_limit=15
@@ -155,16 +155,16 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
       echo 7 > "$DATA/recompiled/$id/$id.abi"
       jogar_mac "$id" 60 "$OUT/fa/rt" "$@"; sed -E 's/ --seconds=[0-9]+ --shot=[^ ]*//' "$JOGO_DIR/game.log"
   }
-  echo "== Switch 1, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga title-id-B --fps_limit=0 --resolution=1
-  echo "== Switch 1, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga title-id-B --fps_limit=15
+  echo "== Switch 1, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga 0100A00000000000 --fps_limit=0 --resolution=1
+  echo "== Switch 1, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga 0100A00000000000 --fps_limit=15
   # 2026-11-16: o Switch 2 com os argumentos do Switch 1, sem o SW2_ARGS, mais memory_fit_mode=1 e log=2
-  echo "== Switch 2, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga title-id-D --fps_limit=0 --resolution=1
-  echo "== Switch 2, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga title-id-D --fps_limit=15
+  echo "== Switch 2, fps"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 SNX_SEM_CAPTURAS=1 joga 0400A00000000000 --fps_limit=0 --resolution=1
+  echo "== Switch 2, aviso"; SNX_FPS_ALVO=60 SNX_EXPLORA=1 joga 0400A00000000000 --fps_limit=15
   # o iPhone falso: ini_le e phone_put leem e escrevem em PH
   PH=$OUT/fa/ph
   ini_le() { if [ -f "$PH/$1" ]; then cp "$PH/$1" "$2"; else : > "$2"; fi; }
   phone_put() { mkdir -p "$(dirname "$PH/$2")" && cp "$1" "$PH/$2"; }
-  for id in title-id-B title-id-D; do
+  for id in 0100A00000000000 0400A00000000000; do
       rm -rf "$PH"; mkdir -p "$PH/Library/scarletnx/config/recompiled/$id"
       printf '[Graphics]\nresolution=0.25\n[Performance]\nfps_limit=10\n' > "$PH/Library/scarletnx/config/settings.ini"
       printf 'script=1000:1\n[Graphics]\nresolution=0.5\n' > "$PH/Library/scarletnx/config/recompiled/$id/$id.ini"
@@ -173,7 +173,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
           echo "-- ${f%%/*}/.../${f##*/}"; grep . "$PH/$f"
       done
   done
-  echo "copias de antes: $([ -n "$(ls "$SNX_ROOT/lab/iphone/ini-backups")" ] && echo sim || echo nao)"
+  echo "copias de antes: $([ -n "$(ls "$HOME/Documents/ScarletNX/lab/iphone/ini-backups")" ] && echo sim || echo nao)"
 ) > "$OUT/fps-args.txt" 2>&1
 mkdir -p "$OUT/fa/v"
 printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.json"; cp "$OUT/fa/v/scan.json" "$OUT/fa/v/jogo-com-patch.scan.json"
@@ -188,7 +188,7 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
   is_sw2() { case $1 in 04*) return 0 ;; esac; return 1; }
   jogar_local() { echo "local $* sem=${SNX_SEM_CAPTURAS:-}"; }
   jogar_com_toques() { echo "toques $* sem=${SNX_SEM_CAPTURAS:-} shot=$SNX_IOS_SHOT_S fps=$SNX_IOS_FPS res=$SNX_IOS_RES"; }
-  for TARGET in macos ios; do for id in title-id-B title-id-D; do for m in "" imagem; do
+  for TARGET in macos ios; do for id in 0100A00000000000 0400A00000000000; do for m in "" imagem; do
       echo "== $TARGET $id ${m:-fps}"; SNX_FPS_ALVO=60 SNX_JOGA=1 fps_jogo "$id" RAIZ $m
   done; done; done
 ) >> "$OUT/fps-args.txt" 2>&1
@@ -203,12 +203,12 @@ wait_machine_free
 args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2
 == Switch 2, aviso
 args: --stats=2 --input_record=8 --fps_limit=15 --memory_fit_mode=1 --log=2 --shot_every=15
-== ios_fps 30 title-id-B 1: rc 0
+== ios_fps 30 0100A00000000000 1: rc 0
 -- Library/.../settings.ini
 [Graphics]
 [Performance]
 fps_limit=30
--- Library/.../title-id-B.ini
+-- Library/.../0100A00000000000.ini
 script=1000:1
 [Graphics]
 resolution=1
@@ -216,19 +216,19 @@ resolution=1
 fps_limit=30
 [Graphics]
 vsync=0
--- Documents/.../title-id-B.ini
+-- Documents/.../0100A00000000000.ini
 [Performance]
 fps_limit=30
 [Graphics]
 resolution=1
 [Graphics]
 vsync=0
-== ios_fps 30 title-id-D 1: rc 0
+== ios_fps 30 0400A00000000000 1: rc 0
 -- Library/.../settings.ini
 [Graphics]
 [Performance]
 fps_limit=30
--- Library/.../title-id-D.ini
+-- Library/.../0400A00000000000.ini
 script=1000:1
 [Graphics]
 resolution=1
@@ -240,7 +240,7 @@ memory_fit_mode=1
 log=2
 [Graphics]
 vsync=0
--- Documents/.../title-id-D.ini
+-- Documents/.../0400A00000000000.ini
 [Performance]
 fps_limit=30
 [Performance]
@@ -254,22 +254,22 @@ vsync=0
 copias de antes: sim
 INVALIDA: a run jogo-com-patch.log rodou com resolution=0.25, e o objetivo fps pede 1 (o settings.ini global do iPhone vence o ini do jogo)
 IGUAL: 30 fps para 30 fps (menos de 5%)
-== macos title-id-B fps
-local title-id-B 600 RAIZ --fps_limit=0 --resolution=1 sem=1
-== macos title-id-B imagem
-local title-id-B 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
-== macos title-id-D fps
-local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 sem=1
-== macos title-id-D imagem
-local title-id-D 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
-== ios title-id-B fps
-toques title-id-B 600 sem=1 shot=10 fps=60 res=1
-== ios title-id-B imagem
-toques title-id-B 600 sem= shot=1 fps=60 res=1
-== ios title-id-D fps
-toques title-id-D 600 sem=1 shot=10 fps=60 res=1
-== ios title-id-D imagem
-toques title-id-D 600 sem= shot=1 fps=60 res=1
+== macos 0100A00000000000 fps
+local 0100A00000000000 600 RAIZ --fps_limit=0 --resolution=1 sem=1
+== macos 0100A00000000000 imagem
+local 0100A00000000000 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
+== macos 0400A00000000000 fps
+local 0400A00000000000 600 RAIZ --fps_limit=0 --resolution=1 sem=1
+== macos 0400A00000000000 imagem
+local 0400A00000000000 600 RAIZ --fps_limit=0 --resolution=1 --shot_every=60 sem=
+== ios 0100A00000000000 fps
+toques 0100A00000000000 600 sem=1 shot=10 fps=60 res=1
+== ios 0100A00000000000 imagem
+toques 0100A00000000000 600 sem= shot=1 fps=60 res=1
+== ios 0400A00000000000 fps
+toques 0400A00000000000 600 sem=1 shot=10 fps=60 res=1
+== ios 0400A00000000000 imagem
+toques 0400A00000000000 600 sem= shot=1 fps=60 res=1
 EOF
 compara fps-args "$OUT/fps-args.txt" "$OUT/fps-args.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 3 (2026-11-13): as quedas da probe _frame-time (uma linha por janela de 1 s). Uma parada de

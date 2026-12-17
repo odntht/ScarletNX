@@ -6,7 +6,7 @@
 # externa_segredo FILE: the lines that look like a key (32 hex digits, a key file) or a game dump (design R5). A SHA-1
 # (40) or a SHA-256 (64) is no key. Nothing: the prompt can go out
 externa_segredo() {
-    grep -nE 'prod\.keys|title\.keys|(^|[^0-9a-fA-F])[0-9a-fA-F]{32}([^0-9a-fA-F]|$)|/[A-game-A-z0-9 ._-]+\.(xci|nsp|nca)([^A-game-A-z]|$)' "$1" | cut -c1-120 | head -3
+    grep -nE 'prod\.keys|title\.keys|(^|[^0-9a-fA-F])[0-9a-fA-F]{32}([^0-9a-fA-F]|$)|/[A-Za-z0-9 ._-]+\.(xci|nsp|nca)([^A-Za-z]|$)' "$1" | cut -c1-120 | head -3
 }
 
 # externa_resposta PROMPT -> REPLY: the answer on the clipboard, or return 1 when it is not an answer (empty, the
@@ -84,7 +84,7 @@ melhoria_externa() {
             menu "Qual IA respondeu?" "gemini" "chatgpt" "outra" "Copiar o prompt de novo" "Voltar"
             case $ESCOLHA in
             1) quem=gemini ;; 2) quem=chatgpt ;;
-            3) pergunta "Nome da IA" || continue; quem=$(printf '%s' "$REPLY" | tr -cd 'A-game-A-z0-9._-') ;;
+            3) pergunta "Nome da IA" || continue; quem=$(printf '%s' "$REPLY" | tr -cd 'A-Za-z0-9._-') ;;
             # Fernando, 2026-11-23: the prompt again, after the clipboard took something else
             4) pbcopy < "$prompt"; info "M$mid: o prompt esta de novo na area de transferencia"; continue ;;
             *) return 1 ;;

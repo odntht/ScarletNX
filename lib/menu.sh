@@ -74,7 +74,7 @@ limpa_caminho() {
 }
 pausa() { [ -n "$AUTO" ] && return 0; parar_pausa; read -r -p "${D}Enter pra voltar ao menu${N} " _; parar_volta; }
 # pergunta_jogo -> JOGO, em maiusculas e conferido por game_id antes de qualquer passo longo.
-# Em 2026-10-29 um "game-A" em minusculas so falhou no play-ios.sh, depois de 15 minutos de build
+# Em 2026-10-29 um "za" em minusculas so falhou no play-ios.sh, depois de 15 minutos de build
 # escolhe_jogo -> JOGO (o title ID): um menu com os jogos base da pasta dos NSPs ($GAMES), pelo nome do arquivo, e os
 # jogos de Switch 2 ja extraidos (sw2_ids de common.sh, 2026-11-16). O title ID diz depois se o jogo e de Switch 2.
 # Um update (title ID que termina em 800) nao e um jogo: ele entra junto com o base (Fernando, 2026-10-30)
@@ -102,7 +102,7 @@ pergunta_jogo() {
     # sem o modo automatico, a lista da pasta dos NSPs
     if [ -z "$AUTO" ]; then escolhe_jogo; return; fi
     # M689: com AUTO o laco nunca repetia (o erro ja volta com return 1), entao e um if
-    pergunta "Jogo (game-A, AC, game-F, game-H, game-M, game-J, game-E, game-W, game-B ou um title ID)" "${AUTO_JOGO:-game-A}"
+    pergunta "Jogo (ZA, AC, SMB, TOTK, SILK, MK8, ODYSSEY, WONDER, POKOPIA ou um title ID)" "${AUTO_JOGO:-ZA}"
     JOGO=$(printf '%s' "$REPLY" | tr '[:lower:]' '[:upper:]')
     (game_id "$JOGO" >/dev/null 2>&1) && return 0
     erro "Jogo desconhecido: $REPLY"
@@ -167,9 +167,9 @@ mata_filhos() {
 devolve_runtime() {
     local gt
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
-    if [ -n "$gt" ] && [ -f "$SNX_ROOT/lab/iphone/runtime-de-antes-$gt" ]; then
+    if [ -n "$gt" ] && [ -f "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gt" ]; then
         # um arquivo novo e um mv, como o jogar_mac: um cp no mesmo inode deu "Killed: 9" na proxima run
-        cp -p "$SNX_ROOT/lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt.novo" &&
+        cp -p "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt.novo" &&
             mv -f "$DATA/recompiled/$gt/$gt.novo" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
     fi
     return 0
@@ -212,8 +212,8 @@ pendencias() {
     if [ "$alvo" = macos ]; then
         (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gp") > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
     else
-        { (SRC=$TOOLS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gp") &&
-          { [ "$alvo" != ios ] || "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
+        { (SRC=$TOOLS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gp") &&
+          { [ "$alvo" != ios ] || "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
     fi && rm -f "$RODADAS/.pcs-pendente" || aviso "A recompilacao sem o gancho falhou ($RODADAS/pendencia-pcs.txt)."
 }
 

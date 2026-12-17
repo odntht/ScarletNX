@@ -3,7 +3,7 @@ def grep(text):
                         "src/**/*.h"], capture_output=True, text=True)
     out = []
     # logscan.c reads the log for --scan-log: it holds the text of the messages, and it never prints one
-    # a Switch game runs only src/nx and src/common: on 2026-10-30 a game-N plan got 3DS files, which print a
+    # a Switch game runs only src/nx and src/common: on 2026-10-30 a Jamboree plan got 3DS files, which print a
     # message with the same text
     other = ("src/common/utilities/logscan.c:", "src/3ds/", "src/vita/", "src/gnuabi/", "src/agb/", "src/gui/", "src/multicall/")
     for hit in [h for h in r.stdout.splitlines() if not h.startswith(other)][:3]:
@@ -36,16 +36,16 @@ if os.path.exists(vpath):
               if "probe:" in l and (re.search(r"-> [0-9a-f]+", l) and not re.search(r"-> 0( |$)", l)
                                     or "crash address" in l)]
 # a failed result that a proven fact rules out ("LimitReached is not the cause", fatos.txt) is no place: on 2026-10-30
-# the re-plan of the Mac's game-A went back to the budget check from the only failed line, the LimitReached
+# the re-plan of the Mac's Z-A went back to the budget check from the only failed line, the LimitReached
 _facts0 = open(os.path.join(run, "fatos.txt"), encoding="utf-8", errors="replace").read() \
     if os.path.exists(os.path.join(run, "fatos.txt")) else ""
 _ruled = set(re.findall(r"(\w+) is not the cause", _facts0))
 failed = [l for l in failed if not any("(%s)" % w in l for w in _ruled)]
 wanted = [l for l in wanted if not any(w in l for w in _ruled)]
-# the runtime's last line of each crash tells nothing about the cause (2026-10-30: 4 places of the game-N plan)
+# the runtime's last line of each crash tells nothing about the cause (2026-10-30: 4 places of the Jamboree plan)
 wanted = [l for l in wanted if "FATAL: The game crashed" not in l]
 # the lines that each run prints at its start, on this host, failure or not: on 2026-10-30 three crash plans in a row
-# (game-A, game-N) went to the address-space line. They stay citable for a warning goal of their own
+# (Z-A, Jamboree) went to the address-space line. They stay citable for a warning goal of their own
 STARTUP = re.compile(r"memory: the task's address space|memory: \d+ KiB host pages|memory: no traps on this host|"
                      r"descriptor set \(.*\) is past this GPU's per-stage limits")
 if goal != "aviso":
@@ -57,7 +57,7 @@ if HANG:
     failed, wanted = [], []
 places, seen = [], set()
 for l in failed[:6]:
-    m = re.search(r"probe: svc([A-game-A-z]+)", l)
+    m = re.search(r"probe: svc([A-Za-z]+)", l)
     if not m or m.group(1) in seen:
         continue
     seen.add(m.group(1))
@@ -105,7 +105,7 @@ if m_sm:
                        "why": "an interface that answers the name %s now. A name list such as \"is time:a, time:s\" "
                               "gives it more names" % base})
 # "not translated: RED ebf9000000270406": a Maxwell opcode and its instruction word. The text is too short for the
-# fragment search (2026-10-30, game-C). The places are the opcode's cases in the translator: supported() and the emitter
+# fragment search (2026-10-30, Arceus). The places are the opcode's cases in the translator: supported() and the emitter
 m_op = re.search(r"not translated: ([A-Z][A-Z0-9_]{1,9}) ([0-9a-f]{16})\b", goal_line) if goal == "aviso" else None
 if m_op:
     r_op = subprocess.run(["git", "-C", src, "grep", "-n", "case O_%s:" % m_op.group(1), "--", "src/nx/gpu/shader/"],
@@ -125,7 +125,7 @@ if m_op:
                        "why": "a case of O_%s in the translator. The instruction word is %016x%s" % (
                            op_name, w, (": " + fld_desc) if fld_desc else "")})
 # the SVC that a proven fact shows refused ("svcMapPhysicalMemory ... -> 10801 (LimitReached)"): its handler is a place,
-# found by a search with no model. On 2026-10-30 the game-A on the iPhone had that fact 8 times, but the planner got only
+# found by a search with no model. On 2026-10-30 the Z-A on the iPhone had that fact 8 times, but the planner got only
 # lines 1-120 of svc_mem.c (a hint file), so it cited ipc.c and the round stopped with no place
 _svc_seen = set()
 for _m in re.finditer(r"\bsvc([A-Z]\w+)\b[^\n]*->\s*([0-9a-f]+)\s*\((\w+)\)", _facts0):
@@ -133,7 +133,7 @@ for _m in re.finditer(r"\bsvc([A-Z]\w+)\b[^\n]*->\s*([0-9a-f]+)\s*\((\w+)\)", _f
     if code == "0" or name in _svc_seen:
         continue
     _svc_seen.add(name)
-    r_svc = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^/\* svc%s([^A-game-A-z0-9_]|$)" % name, "--", "src/nx/hle/svc/"],
+    r_svc = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^/\* svc%s([^A-Za-z0-9_]|$)" % name, "--", "src/nx/hle/svc/"],
                            capture_output=True, text=True)
     for hit in r_svc.stdout.splitlines()[:1]:
         path, num, _ = hit.split(":", 2)
@@ -205,7 +205,7 @@ for _n, _fns, _why in [x for x in _count if x[0]][:3]:
     for _fn in _fns:
         # "file:function" names one file: two files can define a static function with the same name (2026-11-21)
         _file, _, _fn = _fn.rpartition(":")
-        _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(_fn), "--"]
+        _r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-Za-z].*[ *]%s\(" % re.escape(_fn), "--"]
                             + ([_file] if _file else ["src/*.c", "src/**/*.c"]), capture_output=True, text=True)
         _hit = next((h for h in _r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
         if _hit and not any(p.get("why", "").startswith("alvos.txt: %s()" % _fn) for p in places):
@@ -254,11 +254,11 @@ if "nn::audio" in str(scan.get("signature") or ""):
         if os.path.isfile(os.path.join(src, _a)) and not any(p["file"] == _a for p in places):
             places.append({"file": _a, "line": 0, "why": "the audio service: the summary names nn::audio"})
 # the files that a proven fact rules out: on 2026-10-30 the startup line "memory: no traps on this host" pulled own.c
-# and 4 of its functions into the Mac's game-A plan, and 4 measures had shown no GPU-owned range at the crash
+# and 4 of its functions into the Mac's Z-A plan, and 4 measures had shown no GPU-owned range at the crash
 RULED_FILES = {r"no GPU-owned range": "src/nx/memory/own.c"}
 _out = {f for pat, f in RULED_FILES.items() if re.search(pat, _facts0)}
 places[:] = [p for p in places if p["file"] not in _out and not p["file"].startswith("src/android/")]
-# a function that a fact says is not the place ("layout_for() is not the place"): on 2026-10-30 three game-A plans in a
+# a function that a fact says is not the place ("layout_for() is not the place"): on 2026-10-30 three Z-A plans in a
 # row went to layout_for, which never runs on the Mac
 _ruled_fn = set(re.findall(r"(\w+)\(\) is not the place", _facts0))
 places[:] = [p for p in places if not any(f + "()" in p["why"] for f in _ruled_fn)]

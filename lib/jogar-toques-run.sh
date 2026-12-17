@@ -229,7 +229,7 @@ d=open(sys.argv[1],'rb').read();o=int.from_bytes(d[10:14],'little');p=d[o:];prin
 _toques_console() {
     # os erros do MoltenVK vao para o log do console do app (Documents/logs/scarletnx-console-<dia>.log), nao para o do
     # jogo. Em 2026-11-02 o "VK_ERROR_OUT_OF_DEVICE_MEMORY: vkAllocateMemory() ... 134217728 bytes" antes dos crashes do
-    # game-A so estava la, e o planejador apontou outro lugar. As linhas [mvk-*] desta execucao (depois do ultimo
+    # Z-A so estava la, e o planejador apontou outro lugar. As linhas [mvk-*] desta execucao (depois do ultimo
     # "ScarletNX starts") vao para o fim do game.log
     if [ -s "$dir/game.log" ] && phone_get "Documents/logs/scarletnx-console-$(date +%Y-%m-%d).log" "$dir/console.log"; then
         # os erros e as linhas do crash inteiros (ate 30), os avisos uma vez cada, com a contagem: 50 avisos iguais do
@@ -261,7 +261,7 @@ _toques_resultado() {
     if [ -n "${SNX_IOS_SEM_JIT:-}" ] && [ -n "$falta" ]; then
         # sem JIT, o codigo que o AOT perdeu para o jogo: o endereco vai para os hints do pacote Mach-O, e o proximo app
         # da base (instala_base_ios, que o exploratorio refaz numa parada) o gera (ios_sem_jit_hints.sh faz o mesmo)
-        printf '%s\n' "$falta" >> "$SNX_ROOT/lab/packs-ios-static/$gid/$gid.hints"
+        printf '%s\n' "$falta" >> "$HOME/Documents/ScarletNX/lab/packs-ios-static/$gid/$gid.hints"
         erro "Sem JIT: o jogo chegou ao codigo $falta, que o AOT nao gerou. Ele entrou nos hints; o proximo app da base o tem."
         printf '%s\n' "faltou o codigo $falta no app sem JIT (agora nos hints)" > "$RUNS_DIR/.parou"
         return 1

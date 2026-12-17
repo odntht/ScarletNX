@@ -2,9 +2,9 @@
 
 Research date: 2026-11-01. Read-only research with `gh api` and the web. No code went into the repo.
 
-The most important result: Eden-NS2 (github.com/0x2593/Eden-NS2) reports game-B (`title-id-C`) as
+The most important result: Eden-NS2 (github.com/0x2593/Eden-NS2) reports Pokopia (`0400A3A01EE4C000`) as
 "Playable; stable 60 FPS" (from README only). Its gsv server has all six of the first commands that ScarletNX needs
-(4, 11, 101, 1501, 1502, 1402). I read these handlers in code. Eglantine cannot run game-B from its files ("main/sdk/subsdk0
+(4, 11, 101, 1501, 1502, 1402). I read these handlers in code. Eglantine cannot run Pokopia from its files ("main/sdk/subsdk0
 fail LZ4 and SHA-256 checks", from its notes only), and it has no handler for 11, 1501 or 1502.
 
 All Eden forks are C++, and ScarletNX is C99. "Port" here means that you write the logic again in C, keep the
@@ -46,7 +46,7 @@ Size is the line count of the file that I downloaded, unless the cell says "byte
 | 6 | Eden-NS2 | `src/core/hle/service/ns/platform_service_manager.cpp`, `builtin_font.h` | GPL-3.0-or-later | 251 and 29 | C++ | `pl:u` 2000 GetBuiltInFontSharedMemory and 2010 GetBuiltInFontData, with the 12-byte descriptor {type, flags, u16, u32 offset, u32 size} | Yes, with credit |
 | 6 | Eglantine | `src/core/hle/service/nx2_streamplay.h`, `audio/nx2_audio_user_client.h` | GPL-3.0-or-later | 65 and 55 | C++ | `stpl:u` 0 GetUserService and 300 GetEvent (guessed names). `aud:u` 2 | Yes, with credit |
 | 6 | Eglantine, Eden-NS2 | `src/core/hle/service/sm/sm.cpp` | GPL-3.0-or-later | not counted | C++ | A Switch 2 process that asks for an unknown service (for example `audsmx:u` or `auddmg:u`) gets a stub session. I found no real code for `audsmx:u` or `auddmg:u` | Yes, the idea. No real protocol exists to port |
-| all | Apollo422/PokeDinner (mirror of Franseven's Eglantine fork) | macOS build scripts, `ampere` and `nvdrv` commits | GPL-3.0 | not counted | C++ | A macOS Apple Silicon build of Eglantine through MoltenVK, with more lowering fixes. game-B not named (from README only) | Yes, with credit. Low value |
+| all | Apollo422/PokeDinner (mirror of Franseven's Eglantine fork) | macOS build scripts, `ampere` and `nvdrv` commits | GPL-3.0 | not counted | C++ | A macOS Apple Silicon build of Eglantine through MoltenVK, with more lowering fixes. Pokopia not named (from README only) | Yes, with credit. Low value |
 | all | 969981/Eden-NS2, zortos293/Eglantine | CI and fork commits | GPL-3.0 | not counted | C++ | macOS release builds of the two forks (Vulkan libraries bundled for macOS) | Yes, with credit. Look at them for MoltenVK problems |
 
 ### Checked and rejected
@@ -56,7 +56,7 @@ Size is the line count of the file that I downloaded, unless the cell says "byte
 | NeXoNetwork/NeXo2-emu (GPL-3.0) | Switch 1 homebrew only. Switch 2 content is three docs files (`docs/05-switch2-system/`). No gsv, Ampere or SM86 code |
 | EglantineEmu/Eglantine-Switch-Emulator (MIT) | Files of 30 to 70 bytes. No real code |
 | Hassaku-Emulator, Axiom4912/Axiom | No license, 5 to 6 KB of content. No code |
-| jeremy516/eden-ns2-mac ("macOS build with game-B fixes") | No license, one README of 70 bytes. Read only, and nothing to read |
+| jeremy516/eden-ns2-mac ("macOS build with Pokopia fixes") | No license, one README of 70 bytes. Read only, and nothing to read |
 | Ree2Jinx/Ree2Jinx-old | 25 KB, NOASSERTION license, older than the console. No code |
 | ShadyHero/Eden-NS2, oekports67/Eden-NS2-android | Mirrors or ports of 0x2593/Eden-NS2. Use the upstream |
 | pragma-pro, Aurae, Dekopon (Switch 2) | GitHub search found no repo for these names |
@@ -66,7 +66,7 @@ Size is the line count of the file that I downloaded, unless the cell says "byte
 
 1. **Eden-NS2 `graphics_supervisor.cpp` and `graphics_supervisor_protocol.h`** (gap 1, GPL-3.0-or-later). It has the
    exact handlers for 4, 11, 101, 1501, 1502 and 1402, in the order of a phase machine. 1402 gives a MOVE handle to an
-   nvdrv session, so nvsrv is the nvdrv protocol. Eden-NS2 runs game-B (from README only).
+   nvdrv session, so nvsrv is the nvdrv protocol. Eden-NS2 runs Pokopia (from README only).
    https://github.com/0x2593/Eden-NS2/blob/main/src/core/hle/service/am/service/graphics_supervisor.cpp
 2. **Eden-NS2 `gpu_session.cpp`, with `ISyncpointSupervisor` and `IVi2Session`** (gap 2, GPL-3.0-or-later). These
    are the sub-sessions that come next: CreateGpuAccessibleMemory, NormalMapGpuMemory4K, CreateSparseRegion, the
@@ -88,8 +88,8 @@ Size is the line count of the file that I downloaded, unless the cell says "byte
 
 ## Claims from README or notes only
 
-- Eden-NS2 runs game-B at 60 FPS: from README only.
-- Eglantine cannot load the game-B ExeFS: from `NX2_NOTES.md` only.
+- Eden-NS2 runs Pokopia at 60 FPS: from README only.
+- Eglantine cannot load the Pokopia ExeFS: from `NX2_NOTES.md` only.
 - 390 of 394 shaders lower in Eden-NS2: from `docs/ns2/NOTES.md` only.
 - Each GPU channel needs its own MME data RAM: from the notes of both forks only.
 - PokeDinner runs on macOS through MoltenVK: from README only.

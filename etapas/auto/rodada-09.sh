@@ -66,7 +66,7 @@
                 rel "9f. $fp"
                 # o patch e so log: ele nao e um fix. Guarda como probe e nao chama a etapa 10
                 local probe_nome
-                probe_nome=$(printf '%s' "$modelo" | tr -c 'a-game-A-Z0-9' '-' | sed 's/^-*//; s/-*$//')
+                probe_nome=$(printf '%s' "$modelo" | tr -c 'a-zA-Z0-9' '-' | sed 's/^-*//; s/-*$//')
                 [ -z "$probe_nome" ] && probe_nome="probe-$(date +%s)"
                 cp "$RUN/patch.diff" "$HERE/probes/${probe_nome}.patch"
                 printf '%s\n' "$fp" > "$HERE/probes/${probe_nome}.txt"
@@ -104,7 +104,7 @@
                 printf '\n'
             } >> "$RUN/tentativas.txt"
             # a segunda opiniao, de um modelo gratis do opencode (pedido do Fernando, 2026-10-30): o juiz ve so o log.
-            # Na mesma noite, o juiz aceitou um patch do game-D que fazia um cabecalho comer a palavra seguinte
+            # Na mesma noite, o juiz aceitou um patch do Galaxy que fazia um cabecalho comer a palavra seguinte
             case $resultado in MELHOROU* | MUDOU*)
                 local revisao
                 painel 10 "3 modelos online gratis revisam o patch do $modelo, cada um sem ver os outros. Se nenhum recusar, vira commit local" "$nger"

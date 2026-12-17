@@ -72,7 +72,7 @@ candidatos_da_falha() {
 }
 # aceitos_diff DIFF SRC: the patches of logcls/aceitos (wt-commits) that main does not have yet, as one diff. Each pass
 # starts from the newest main with them on top (Fernando, 2026-10-31): before, a pass started from main alone, and the
-# game-A rounds stopped again at the svcBreak that the layout_for patch of 10-30 had fixed. 0 with no patch to give
+# Z-A rounds stopped again at the svcBreak that the layout_for patch of 10-30 had fixed. 0 with no patch to give
 aceitos_diff() {
     local out=$1 src=$2 c=$ACEITOS_WT mb
     git -C "$c" rev-parse -q --verify "$ACEITOS_BRANCH" > /dev/null 2>&1 || return 1
@@ -89,7 +89,7 @@ scan_da_base() {
     local src=$1 b=$HERE/bin
     [ "$src" = "$TOOLS" ] && return 0
     mkdir -p "$b"
-    if /usr/bin/clang -std=c99 -O2 -I"$src/src" -I"$TOOLS/build/macos/src/common/a64dec" -I"$SNX_ROOT/lab/cpm-cache/yyjson/4aac/src" \
+    if /usr/bin/clang -std=c99 -O2 -I"$src/src" -I"$TOOLS/build/macos/src/common/a64dec" -I"$HOME/Documents/ScarletNX/lab/cpm-cache/yyjson/4aac/src" \
         "$src/src/common/utilities/logscan_main.c" "$src/src/common/utilities/logscan.c" "$src/src/common/utilities/demangle.c" \
         -lc++ -o "$b/snx-logscan-base" > "$RODADAS/scan-base.txt" 2>&1; then
         printf '#!/bin/bash\n# scarletnx --scan-log LOG [...] as snx-logscan LOG [...]: the scan of the base (scan_da_base)\n[ "$1" = --scan-log ] && shift\nexec "%s" "$@"\n' "$b/snx-logscan-base" > "$b/scan-base"

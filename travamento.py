@@ -18,7 +18,7 @@
 # 2026-11-11 (gameplay): with no frame-time probe, the captures of SHOT_DIR decide. A game polls hid and audio each
 # frame in any scene, and can read no file for minutes, so the poll and the quiet files also match gameplay. A load
 # screen keeps its image: at most 1.6% of the 64x36 thumbnail of the last MOVE_N captures differs from the first of
-# them (the two load screens of 2026-11-07). Gameplay changes it (99% to 100% in 40 game-A runs). Above MOVE: no judgment.
+# them (the two load screens of 2026-11-07). Gameplay changes it (99% to 100% in 40 Z-A runs). Above MOVE: no judgment.
 import collections, json, os, re, sys
 
 LOAD_S, RATE, DRAWS = 45.0, 10.0, 10   # 45 s: a Mac run of 60 s reads its last file at 6 s

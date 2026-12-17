@@ -3,7 +3,7 @@
 As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aqui. Para abrir uma de novo, mova o bloco para o MELHORIAS.md com o estado aberta.
 - **M007**, descartada (o Fernando decidiu em 2026-11-03: uma mudanca de comportamento e um progresso, e o MUDOU com a tela preta continua podendo virar a base): decidir se um MUDOU com a tela preta pode ser a base da rodada seguinte
   - data: 2026-11-02
-  - rodada: 2026-11-02_172627-title-id-A-semjit (ios, o experimento dos argument buffers)
+  - rodada: 2026-11-02_172627-0100F43008C44000-semjit (ios, o experimento dos argument buffers)
   - arquivo: snx-etapas.sh (o fim da rodada em etapa_auto: "MUDOU*) ... exit 2") e veredito.py
   - evidencia: veredito.py:152 (um MELHOROU com a tela preta ou com 5 ou mais falhas de shader e pipeline vira MUDOU, e um MUDOU faz a rodada seguinte partir do patch)
   - mudanca: o Fernando ainda nao decidiu. Uma opcao: um MUDOU que vem da tela preta nao entra na base (status 4, nao 2). Nao mudar antes da decisao dele
@@ -663,7 +663,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-05
   - rodada: 2026-11-05_162942 (macos, Switch 2)
   - arquivo: etapas/patch-teste.sh, write_test.py
-  - evidencia: testes/2026-11-05_1625-sw2/title-id-C.txt, das 16:52 as 17:07 ("ainda rodando, sem saida ha 15 min"), e depois "o teste novo nao compila (teste-novo-build.txt)"
+  - evidencia: testes/2026-11-05_1625-sw2/0400A3A01EE4C000.txt, das 16:52 as 17:07 ("ainda rodando, sem saida ha 15 min"), e depois "o teste novo nao compila (teste-novo-build.txt)"
   - mudanca: dar ao write_test.py o limite de tempo dos outros modelos (o de gen_patch), e seguir sem teste novo quando ele passa
   - origem: sessao Claude Code
   - chave: sessao:write-test-limite-de-tempo
@@ -681,7 +681,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, singapore)
   - arquivo: probes/audio-session.patch, probes/page-at-crash.patch, probes/vm-faults.patch
-  - evidencia: nos 7 builds do teste de memoria do iPhone (~/snx-lab/game-A-mem-variants/driver*.out, bases 3093fb35f e 57a0e6c69) as tres deram "(sempre ligada) nao aplica na base: ficou de fora". Os logs dessas corridas nao tem as linhas delas
+  - evidencia: nos 7 builds do teste de memoria do iPhone (~/snx-lab/za-mem-variants/driver*.out, bases 3093fb35f e 57a0e6c69) as tres deram "(sempre ligada) nao aplica na base: ficou de fora". Os logs dessas corridas nao tem as linhas delas
   - mudanca: portar cada probe para a main 3468cf241 numa worktree descartavel, como o vk-allocs-main.patch (1cfdd8e), e guardar a versao da main ao lado da antiga ate a wt-main andar. Conferir com `git apply --check` na main e com um build de macOS sem aviso
   - origem: sessao Claude Code
   - chave: sessao:probes-main-3468cf241
@@ -749,13 +749,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar só os arquivos que o passo muda antes do build completo, para
   - categoria: Script
-- **M313**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The give-up path exists but never runs for this game. Game ID title-id-C does not match '01[0-9A-F]{11}000' in historico(), lib/historico.sh:132, so idnow is empty. With idnow empty, level 3 ski): Parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugares do plano, termina sem patch em 2 rodadas seguidas, e passar para o próximo objetivo, porque a passada exploratória girou 7 rodadas e ~45 geradores sem nenhum patch.
+- **M313**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The give-up path exists but never runs for this game. Game ID 0400A3A01EE4C000 does not match '01[0-9A-F]{11}000' in historico(), lib/historico.sh:132, so idnow is empty. With idnow empty, level 3 ski): Parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugares do plano, termina sem patch em 2 rodadas seguidas, e passar para o próximo objetivo, porque a passada exploratória girou 7 rodadas e ~45 geradores sem nenhum patch.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
   - arquivo: etapas/auto.sh, lib/historico.sh
   - evidencia: rodadas-switch2/2026-11-06_202140 até 2026-11-06_211721 (relatorio.md: PROXIMA nivel 1 -> 2 -> 3 -> 1 de novo)
   - mudanca: No fim da rodada, gravar no diário a chave aviso+lugares do plano. Se a mesma chave terminou sem patch na rodada anterior, marcar o aviso como 'precisa de humano' no diário e escolher o próximo aviso, ou o fps, como objetivo. No modo exploratório, isso também vale, e a passada só para quando não sobra objetivo.
-  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do Pokopia 20:19-21:21
   - chave: manual:parar de tentar um objetivo quando o mesmo aviso, com os mesmos lugare
   - categoria: Script
 - **M197**, descartada (revisao de 2026-11-07: duplicada da M145; etapas/medir.sh:150-156 ja tem o caminho do macOS): Checar no começo da rodada se a medição funciona na plataforma da run, antes do planejador de 984 s, porque a run é do Mac e a medição parou 7 s depois de começar.
@@ -816,7 +816,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: etapas/jogo.sh, lib/experimentos.sh, lib/historico.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F3
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-zoomout.md#F3
   - mudanca: Uma funcao resume_log LOG DIR (scan, travamento, hang_scan, classify --morte) nos 3 lugares.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-345
@@ -825,7 +825,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: 2026-11-07_004228 (macos, Switch 2)
   - arquivo: travamento.py, classify.py, etapas/auto.sh
-  - evidencia: iphone/runs/2026-11-07_004125-title-id-C-mac/game.log: a ultima linha "RomFS: reading" e aos 5.70 s de 60 s. De 10 s ate o fim, a linha "threads:" da 4.6 a 5.0 s de CPU em cada 5 s para uma thread do jogo. Depois de 5.70 s, so 10928 hid 214 (20 por segundo, sem mudar) e 3280 hid 3112. O jogo desenha a 15 fps, sem draw pulado. O scanner deu "no failure logged", e a rodada foi atras do aviso do ssl:s, que nao tem relacao com o loading.
+  - evidencia: iphone/runs/2026-11-07_004125-0400A3A01EE4C000-mac/game.log: a ultima linha "RomFS: reading" e aos 5.70 s de 60 s. De 10 s ate o fim, a linha "threads:" da 4.6 a 5.0 s de CPU em cada 5 s para uma thread do jogo. Depois de 5.70 s, so 10928 hid 214 (20 por segundo, sem mudar) e 3280 hid 3112. O jogo desenha a 15 fps, sem draw pulado. O scanner deu "no failure logged", e a rodada foi atras do aviso do ssl:s, que nao tem relacao com o loading.
   - mudanca: Dar o veredito "travado no loading" quando, nos ultimos 30 s da execucao, nao ha linha "RomFS: reading" e uma thread do jogo tem mais de 90% de CPU em cada linha "threads:". Este veredito vem antes dos avisos e do fps. O objetivo da rodada passa a ser o travamento, e o planejador recebe o tempo da ultima leitura, a thread que gira e os comandos de HLE que repetem.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - chave: sessao:sw2-loading-stall-433
@@ -849,26 +849,26 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: sessao:sem-patch-deixa-sujo
   - categoria: Script
   - prioridade: alta
-- **M432**, descartada (pelo Fernando, no menu Decidir melhorias): procurar "transform-feedback" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
+- **M432**, descartada (pelo Fernando, no menu Decidir melhorias): procurar "transform-feedback" no ultimo log do Pokopia. Se a linha aparecer, fazer o cherry-pick do port do #812 na branch sw2 (nukualofa).
   - data: 2026-11-07
   - rodada: nenhuma (aviso da sessao worcester)
   - arquivo: ScarletNX sw2 (nukualofa), nao um script do logcls
   - revisao de 2026-11-07: a branch sw2 agora se chama sw2-macos. O aviso procurado existe em nvn_draw.c:1405 da sw2-macos. 48211ca44 ainda esta so na macos.
-  - evidencia: worcester/.context/za60/RELATORIO.md (game-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
-  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do game-B. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
+  - evidencia: worcester/.context/za60/RELATORIO.md (Z-A no macOS: triangulos enormes e chapados sem transform feedback, #719)
+  - mudanca: Procurar "transform-feedback control operation ... could not run" no ultimo log do Pokopia. Se a linha aparecer, fazer o cherry-pick de 48211ca44 e ed6bc7ba2 (branch macos do worcester) na sw2. Nao usar a ponta do PR #1306 (d9f38d258), que quebra os modelos no MoltenVK em 3 de 4 runs.
   - origem: sessao nukualofa (Claude Code), pedido do Fernando
   - categoria: SW2
-- **M315**, descartada (pelo Fernando, no menu Decidir melhorias): O aviso 'unsupported texture format 0, header word 0 00000000' do game-B vem de um descritor de textura todo zerado, não de um formato que falta mapear. Investigar com o sdk-scout qual chamada NVN liga essa textura, em vez de pedir patch aos geradores.
+- **M315**, descartada (pelo Fernando, no menu Decidir melhorias): O aviso 'unsupported texture format 0, header word 0 00000000' do Pokopia vem de um descritor de textura todo zerado, não de um formato que falta mapear. Investigar com o sdk-scout qual chamada NVN liga essa textura, em vez de pedir patch aos geradores.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
   - arquivo: src/nx/gpu/vk/format.c, src/nx/gpu/nvn/
   - evidencia: game.log:222 da run 2026-11-06_202038 (header word 0 00000000, a 1,19 s)
   - mudanca: Tirar esse aviso dos objetivos automáticos. A M313 foi descartada (MELHORIAS-DESCARTADAS.md:816), entao nada o tira sozinho hoje (revisao de 2026-11-07). Achar a chamada NVN e o endereço do descritor que dá o header zerado: o jogo pode ligar uma textura vazia de propósito, ou o runtime pode ler o descritor de um lugar errado ou cedo demais. Só depois decidir entre tratar o descritor zerado como 'sem textura' ou corrigir a leitura.
-  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
-  - destino: 2026-11-07, vai para a sessao do nukualofa (memoria project_switch2_game-B_boot), com o sdk-scout
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do Pokopia 20:19-21:21
+  - destino: 2026-11-07, vai para a sessao do nukualofa (memoria project_switch2_pokopia_boot), com o sdk-scout
   - chave: manual:decidir: o aviso 'unsupported texture format 0, header word 0 00000000
   - categoria: SW2
-  - resultado: 2026-11-07 10:20, nenhum dos 6 logs do game-B de 09:05 a 10:17 (rodadas-switch2 e rodadas-ios-switch2) tem 'transform-feedback'. A condicao nao acontece: sem cherry-pick.
+  - resultado: 2026-11-07 10:20, nenhum dos 6 logs do Pokopia de 09:05 a 10:17 (rodadas-switch2 e rodadas-ios-switch2) tem 'transform-feedback'. A condicao nao acontece: sem cherry-pick.
 - **M504**, descartada (duplicada da M497, que o Fernando decidiu em 2026-11-07: parar depois de 5 rodadas da mesma falha): Quando o histórico tem 71 tentativas com a mesma falha e classe, o pipeline deve parar ou exigir mudança de estratégia antes de chamar o planejador.
   - data: 2026-11-07
   - rodada: 2026-11-07_064349 (macos)
@@ -927,7 +927,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: etapa-lenta:ios-sw2:4
   - categoria: Script
   - tentativas: 1 (a ultima: testa-pipeline: testa-pipeline: 1 de 42 caso(s) com diferenca (base-confere))
-- **M472**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change is already in the files. `confere_iphone` in `lib/jogar.sh:479` checks whether the iPhone answers (locked, screen off or off Wi-Fi), whether the app is there and whether it is the base app.): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/title-id-C/0400A3A01EE4C00
+- **M472**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the change is already in the files. `confere_iphone` in `lib/jogar.sh:479` checks whether the iPhone answers (locked, screen off or off Wi-Fi), whether the app is there and whether it is the base app.): uma etapa falhou por causa do lab, nao do jogo: PAROU: o jogo nao rodou no iPhone: o ini do jogo de Switch 2 nao recebeu memory_fit_mode=1 (Library/scarletnx/config/recompiled/0400A3A01EE4C000/0400A3A01EE4C00
   - data: 2026-11-07
   - rodada: 2026-11-07_030037 (ios)
   - arquivo: lib/jogar.sh, etapas/auto.sh
@@ -951,7 +951,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: etapas/analista-plano.sh, classify.py, plan.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-zoomout.md#F9
   - mudanca: Hoje 3 modelos dao a categoria, o next_step vai cru para o plano e o gerador, e um empate de 3 segue com 1 de 3. Proposta: regras, um modelo, sem next_step, parar quando agree < 2.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-386
@@ -971,7 +971,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-08
   - rodada: nenhuma (a M386 dividida, sessao Claude Code, raleigh)
   - arquivo: etapas/analista-plano.sh
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F9
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-zoomout.md#F9
   - mudanca: Hoje um empate de 3 segue com 1 de 3. Com a mudanca, a rodada para quando agree < 2, com uma linha que diz isso.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M386)
   - chave: sessao:egm-386-632
@@ -1092,7 +1092,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/runtime/platform/plat_win32.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Lichii 9fa4a71, GPL-3.0)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Lichii 9fa4a71, GPL-3.0)
   - mudanca: So Windows. O Lichii nao mediu ganho claro. 3 h.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-414
@@ -1102,7 +1102,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: oh-my-opencode-slim (multiagente enxuto), opencode-mem e opencode-agent-memory (memoria), opencode-pty (processos em segundo plano), opencode-plugin-otel (OpenTelemetry), opencode-notifier e opencode-notify (notificacoes), opencode-worktree, awesome-opencode (o indice). Links e motivos em <workspace>/.context/opencode-repos/opencode-repos-analysis.md Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: oh-my-opencode-slim (multiagente enxuto), opencode-mem e opencode-agent-memory (memoria), opencode-pty (processos em segundo plano), opencode-plugin-otel (OpenTelemetry), opencode-notifier e opencode-notify (notificacoes), opencode-worktree, awesome-opencode (o indice). Links e motivos em /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Olhar com o Fernando e abrir uma entrada para cada um que ele quiser.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-lista1-outros
@@ -1111,17 +1111,17 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: getpaseo/paseo e stablyai/orca (orquestracao, o Conductor ja faz), agent-herder (MCP que controla o opencode), hol-guard (bloqueia tools de risco e prompt injection), Liiesl/models (fork do models.dev). Links e motivos em <workspace>/.context/opencode-repos/opencode-repos-analysis.md Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: getpaseo/paseo e stablyai/orca (orquestracao, o Conductor ja faz), agent-herder (MCP que controla o opencode), hol-guard (bloqueia tools de risco e prompt injection), Liiesl/models (fork do models.dev). Links e motivos em /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Olhar com o Fernando e abrir uma entrada para cada um que ele quiser.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-lista2-outros
   - categoria: Script
-- **M573**, descartada (pelo Fernando, no menu Decidir melhorias): o game-B no app da branch iphone aborta no nnosInitialize (svcGetInfo 0x1d)
+- **M573**, descartada (pelo Fernando, no menu Decidir melhorias): o Pokopia no app da branch iphone aborta no nnosInitialize (svcGetInfo 0x1d)
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
   - arquivo: app do iPhone (branch iphone), branch sw2-ios do amarillo
-  - evidencia: singapore/.context/game-B/2026-11-07_0041-game-B-ios.log: svcGetInfo 1d (sub-id 0): unknown, InvalidEnumValue, depois nn::diag abort 0xf001 (2001-0120) aos 3,54 s.
-  - mudanca: Nada a mudar na branch iphone: o suporte a Switch 2 fica na sw2-ios do amarillo. Rodar o game-B no iPhone so com o app da opcao 6.
+  - evidencia: singapore/.context/pokopia/2026-11-07_0041-pokopia-ios.log: svcGetInfo 1d (sub-id 0): unknown, InvalidEnumValue, depois nn::diag abort 0xf001 (2001-0120) aos 3,54 s.
+  - mudanca: Nada a mudar na branch iphone: o suporte a Switch 2 fica na sw2-ios do amarillo. Rodar o Pokopia no iPhone so com o app da opcao 6.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:singapore-573
   - categoria: SW2
@@ -1129,51 +1129,51 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/texture.c:588
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S2 (LASRecomp 9ba196d, MIT)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S2 (LASRecomp 9ba196d, MIT)
   - mudanca: Todas as plataformas. 1 dia.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-410
   - categoria: MacOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: medir antes o tempo do hash em texture.c:588 num frame no Mac. Trocar o hash so com ganho claro.
-- **M416**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do game-B (shots/hwopus-1) nao pede auddmg:u nem audsmx:u, a condicao da propria entrada): Switch 2, auddmg:u e audsmx:u, as saidas de audio dos videos
+- **M416**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do Pokopia (shots/hwopus-1) nao pede auddmg:u nem audsmx:u, a condicao da propria entrada): Switch 2, auddmg:u e audsmx:u, as saidas de audio dos videos
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/hle/services/audio.c (nao existe)
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#3, eden-forks.md S2-3 (Eglantine 140489e5)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#3, eden-forks.md S2-3 (Eglantine 140489e5)
   - mudanca: So se um log com log=2 mostrar o pedido. 1 dia.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-416
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
-  - decisao: Procurar auddmg:u e audsmx:u no proximo log do game-B com log=2. So implementar se o pedido aparecer.
-- **M417**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do game-B nao tem gsv 9xx, a condicao da propria entrada): Switch 2, gsv 906 abre o contexto do decoder de video (u8, u64 versao da biblioteca)
+  - decisao: Procurar auddmg:u e audsmx:u no proximo log do Pokopia com log=2. So implementar se o pedido aparecer.
+- **M417**, descartada (Claude, com OK do Fernando, 2026-11-09: o log do Pokopia nao tem gsv 9xx, a condicao da propria entrada): Switch 2, gsv 906 abre o contexto do decoder de video (u8, u64 versao da biblioteca)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: gsv.swipc, gsv.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md S2-4 (eden-nx2 92f0d805)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md S2-4 (eden-nx2 92f0d805)
   - mudanca: So se o log mostrar o comando. 1 h.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-417
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
-  - decisao: Procurar o gsv 906 no proximo log do game-B. So implementar se o comando aparecer (1 h).
+  - decisao: Procurar o gsv 906 no proximo log do Pokopia. So implementar se o comando aparecer (1 h).
 - **M419**, descartada (Claude, com OK do Fernando, 2026-11-09: o core 2 esta a 18-30% nos logs novos (hwopus-1, fix-3), e debug.c ja loga o held por thread): Switch 2, achar quem segura o core 2 (92% held por 60 s, nenhuma thread passa de 1%)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/hle/kernel/thread.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md (nota do log de 2026-11-06 21:17)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md (nota do log de 2026-11-06 21:17)
   - mudanca: Uma probe por thread no core 2. 1 h.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-419
   - categoria: SW2
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
-  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, uma probe por thread no core 2 numa corrida do game-B (1 h).
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, uma probe por thread no core 2 numa corrida do Pokopia (1 h).
 - **M571**, descartada (Claude, com OK do Fernando, 2026-11-09: o PR #1306 foi mergeado em 2026-11-07 (ce2ec7134); uma correcao vira um PR novo depois da M570): o push do ccdbc204a no PR #1306 e o comentario com os resultados do Mac e do iPhone
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
   - arquivo: ~/snx-lab/wt-pr-xfb (fork vk-xfb-stores)
-  - evidencia: worcester/.context/za60/RESULTADO-pr1306-mac.md: o ccdbc204a passa no KosmicKrisp (59,3 fps) e no MoltenVK (modelos inteiros). iPhone: kill aos 146,6 s, pico 3723 MiB, so Begin e End (singapore/.context/za60/2026-11-06_2237-game-A-xfb-good-ios.log).
+  - evidencia: worcester/.context/za60/RESULTADO-pr1306-mac.md: o ccdbc204a passa no KosmicKrisp (59,3 fps) e no MoltenVK (modelos inteiros). iPhone: kill aos 146,6 s, pico 3723 MiB, so Begin e End (singapore/.context/za60/2026-11-06_2237-za-xfb-good-ios.log).
   - mudanca: Build e ctest do wt-pr-xfb, push sem force, corpo do PR com o limite conhecido (as gravacoes da memoria de controle saem). O comentario espera o OK do Fernando.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:singapore-571
@@ -1183,7 +1183,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: etapas/auto.sh
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-zoomout.md#F2
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-zoomout.md#F2
   - mudanca: Hoje: plano, investigar, medir, investigar, ..., plano, revisao, plano. Proposta: medir, investigar (de novo so com valores novos), planejar uma vez, revisar. Tira o 1o plano, a investigacao 5 e ate 4 chamadas.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-382
@@ -1195,7 +1195,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: oc.py
-  - evidencia: github.com/cenglin123/ocsr. Usa o `opencode run` headless como backend de subagente, com allowlist de modelos e revisao com contexto novo. Docs em chines, scripts em PowerShell. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/cenglin123/ocsr. Usa o `opencode run` headless como backend de subagente, com allowlist de modelos e revisao com contexto novo. Docs em chines, scripts em PowerShell. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: So leitura: SKILL.md e refs/hierarchical-command.md. Anotar o que o oc.py ainda nao tem (allowlist, recolha de artefatos, papeis).
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-ocsr
@@ -1486,7 +1486,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json, oc.py, cota-esgotada.tsv
-  - evidencia: github.com/slkiser/opencode-quota (1.1k, MIT). Mostra a cota e os tokens de cada provedor, sem texto no contexto. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/slkiser/opencode-quota (1.1k, MIT). Mostra a cota e os tokens de cada provedor, sem texto no contexto. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Ver se ele cobre os provedores gratis de oc.FREE. Se cobrir, o oc.py pode ler a cota antes de chamar, e o cota-esgotada.tsv fica so para os que ele nao cobre.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-quota
@@ -1524,7 +1524,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: plan.py, investigate.py, gen_patch.py, write_probe.py, write_test.py, review_patch.py, validate_step.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#4
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-readiness.md#4
   - mudanca: Uma checagem no inicio de cada script. write_probe.py confere a worktree SNX_GENCHECK. Diff vazio sai com 2.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-356
@@ -1534,7 +1534,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: oc.py, gen_patch.py, plan.py, critic.py, investigate.py, write_test.py, write_probe.py, review_patch.py, validate_step.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-readiness.md#8
   - mudanca: Constantes de orcamento em oc.py, budget= no oc.ask, e um limite de etapa (SIGALRM) em plan.py e investigate.py.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-358
@@ -1544,7 +1544,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: lib/historico.sh, etapas/teoria.sh, etapas/pr.sh, etapas/patch-teste.sh, testar-*.sh
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-codebase.md#11
   - mudanca: Um helper para cada um (ultima_run, resume_log, abi_de, conta_testes com $TESTE, pr_pula, lib/passada.sh com roda_jogo e disco_ok).
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-391
@@ -1555,7 +1555,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: oc.py, plan.py, investigate.py, critic.py, write_test.py, gen_patch.py, review_patch.py, validate_step.py, write_probe.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#10
   - mudanca: oc.em_cascata com think, format, num_predict e keep_alive, jsonfix.shape, e ler, objetivo, dicas, revisao e para_fora em oc.py. O SNX_REVISAO entra duas vezes no gen_patch.py com SNX_FILTRA_JOGO=1.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-392
@@ -1566,7 +1566,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: etapas/patch-teste.sh, commit_patch.py, aplica_melhoria.py, lib/config.sh, testar-iphone.sh, testar-teorias.sh, etapas/auto.sh, gen_patch.py, validate_step.py, critic.py, etapas/analista-plano.sh, README.md, hang_scan.py, sistema_ios.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#7
   - mudanca: Corrigir cada um no lugar (a lista esta nos relatorios A, B, C e D de codebase).
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-393
@@ -1577,7 +1577,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: lib/jogar.sh, classify.py, lib/experimentos.sh, etapas/medir.sh, lib/menu.sh, etapas/auto.sh, critic.py, review_patch.py, write_test.py, plan.py, validate_step.py, gen_patch.py, issues.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#12
   - mudanca: Apagar (a lista esta nos relatorios B e C de codebase e no A, item 12). paradas vira local.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-394
@@ -1666,13 +1666,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
   - categoria: Script
   - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M314**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 'Frames over 50 ms' vem do scanner C ($SNX_ROOT/src/common/utilities/logscan.c:1555), que o pipeline nao edita, e etapas/auto.sh nao le essa contagem (o objetivo fps usa fps_do, lib/jogar.sh:340); a tentativa 2 inventou um campo fps_limit que nenhum script escreve.): O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
+- **M314**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 'Frames over 50 ms' vem do scanner C (~/Documents/ScarletNX/src/common/utilities/logscan.c:1555), que o pipeline nao edita, e etapas/auto.sh nao le essa contagem (o objetivo fps usa fps_do, lib/jogar.sh:340); a tentativa 2 inventou um campo fps_limit que nenhum script escreve.): O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
   - arquivo: etapas/auto.sh
   - evidencia: rodadas-switch2/2026-11-06_202140/scan.md (Frames over 50 ms: 584, a run do modo Switch 2 a 15 fps)
   - mudanca: Ler o fps_limit da run (as opções da etapa 1) e contar como lento só o frame acima de 1000/fps_limit ms, com uma folga. Se o fps_limit é 15, o limiar é cerca de 80 ms. Não fazer do fps um objetivo quando a contagem vem do limitador.
-  - origem: sessao Claude Code (seattle), analise da passada exploratoria do game-B 20:19-21:21
+  - origem: sessao Claude Code (seattle), analise da passada exploratoria do Pokopia 20:19-21:21
   - chave: manual:o objetivo de fps no mac deve usar o tempo de frame do fps_limit da ru
   - categoria: MacOS
   - tentativas: 2 (a ultima: revisao: PROBLEM: reads a field that no script writes — etapas/auto.sh around line +269 (+`fpl_run=$([ "${SNX_SW2:-0}" = 1 ] && echo 15 || echo "${SNX_FPS_LIMIT:-0}")`). The entry requires reading `fps_limit` from the run options (etapa 1), but this change reads `SNX_SW2` and `SNX_FPS_LIMIT` from the environ)
@@ -1680,7 +1680,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: snx-etapas.sh, lib/menu.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/A-orquestracao-zoomout.md#F8
   - mudanca: toma_trava do alvo antes de qualquer etapa do menu 2. Com a trava ocupada, recusar.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-331
@@ -1690,7 +1690,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: ~/snx-lab/iphone/common.sh, lib/jogar.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-readiness.md#8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-readiness.md#8
   - mudanca: Copiar para um nome novo, conferir o tamanho e renomear. Conferir o tamanho na leitura. ios_roteiro para com o caminho do backup quando a escrita falha.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-341
@@ -1699,7 +1699,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: plan.py, investigate.py, write_test.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#3
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#3
   - mudanca: Pegar (RuntimeError, ValueError, OSError) em cada tentativa, ir para o LOCAL, e uma mensagem clara com exit 2.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-355
@@ -1709,7 +1709,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: plan.py, critic.py, README.md
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#6
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#6
   - mudanca: Exigir len(each) == len(models), ou corrigir os comentarios e o README.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-363
@@ -1719,15 +1719,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: testar-*.sh, tools do lab
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Tools and test methods)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (Tools and test methods)
   - mudanca: Ler o metodo do Eglantine e do Lichii e fazer igual no lab.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-421
   - categoria: Script
-- **M430**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - os toques do roteiro sao por tempo dentro do runtime (script= em roteiros/game-A-explore.ini) e o .marcos so e conferido depois da run (lib/jogar.sh:173-181), entao esperar um marco da tela exige codigo do runtime fora de logcls; a alternativa do save pronto ja e o campo save - das teorias.): O roteiro game-A-explore deriva entre corridas e muda o caminho da caminhada
+- **M430**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - os toques do roteiro sao por tempo dentro do runtime (script= em roteiros/za-explore.ini) e o .marcos so e conferido depois da run (lib/jogar.sh:173-181), entao esperar um marco da tela exige codigo do runtime fora de logcls; a alternativa do save pronto ja e o campo save - das teorias.): O roteiro za-explore deriva entre corridas e muda o caminho da caminhada
   - data: 2026-11-07
   - rodada: nenhuma (investigacao do #1306 na sessao)
-  - arquivo: roteiros/game-A-explore.ini, lib/jogar.sh
+  - arquivo: roteiros/za-explore.ini, lib/jogar.sh
   - evidencia: worcester, 2026-11-06: em xfb-bad3 o jogo escolheu outra aparencia do personagem nos primeiros menus, e a rota nao foi a mesma de xfb-bad2.
   - mudanca: Esperar um marco da tela (os .marcos) antes de cada toque do menu de personagem, em vez de um tempo fixo. Ou comecar de um save ja pronto na cidade.
   - origem: sessao Claude Code (singapore, branch iphone)
@@ -1737,7 +1737,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (investigacao do #1306 na sessao)
   - arquivo: sistema_ios.py, travamento.py
-  - evidencia: singapore .context/za60/2026-11-06_2237-game-A-xfb-good-ios.log: nenhuma linha de 29 s a 103 s (as linhas resources saem a cada 1 s). Antes disso, 'No new frame for 15 seconds' e o dump das threads. O jogo voltou sozinho a 10 fps. Foi a primeira corrida com o StikDebug.
+  - evidencia: singapore .context/za60/2026-11-06_2237-za-xfb-good-ios.log: nenhuma linha de 29 s a 103 s (as linhas resources saem a cada 1 s). Antes disso, 'No new frame for 15 seconds' e o dump das threads. O jogo voltou sozinho a 10 fps. Foi a primeira corrida com o StikDebug.
   - mudanca: Quando as linhas resources param por mais de 5 s e voltam, o relatorio diz 'app suspenso por N s' e nao conta o travamento. O dump de 'No new frame' dentro desse intervalo nao vira dica.
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:xfb1306-431
@@ -1958,7 +1958,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: commit_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-readiness.md#4
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-readiness.md#4
   - mudanca: Desfazer com apply -R --index e conferir. PENDENTE com a causa e o comando.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-376
@@ -2232,13 +2232,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/cmd.c:232, src/nx/gpu/vk/device.c:926
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md#5 (Eglantine 39b9892)
-  - mudanca: Meio dia. A teoria game-A-ios-vma-block-64 mede a outra metade (blocos de 64 MiB).
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eden-forks.md#5 (Eglantine 39b9892)
+  - mudanca: Meio dia. A teoria za-ios-vma-block-64 mede a outra metade (blocos de 64 MiB).
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-402
   - categoria: iOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
-  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: meio dia, junto com a M397 (o mesmo orcamento UMA). Ver o resultado da teoria game-A-ios-vma-block-64 antes.
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: meio dia, junto com a M397 (o mesmo orcamento UMA). Ver o resultado da teoria za-ios-vma-block-64 antes.
 - **M643**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - base_main.sh nao checa a VPN (a checagem e ios_vpn em lib/jogar.sh:457-474), e o pre-voo de etapas/auto.sh:107-148 ja para antes das rodadas; em rodadas-ios/2026-11-09_140604 a VPN caiu depois do pre-voo, e M524 cobre a ideia.): Fazer a checagem do LocalDevVPN antes de criar o diretório e o cabeçalho da rodada, para não abrir um relatório nem consumir um slot de rodada quando a condição de lab já falta de antemão.
   - data: 2026-11-09
   - rodada: 2026-11-09_140604 (?)
@@ -2279,7 +2279,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
   - arquivo: etapas/patch-teste.sh
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
   - mudanca: Hoje conta_testes (patch-teste.sh:175,176,186) conta em TOOLS e roda em TESTE. Com a mudanca, conta com $TESTE.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
   - chave: sessao:egm-391-670
@@ -2290,7 +2290,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
   - arquivo: oc.py, gen_patch.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
   - mudanca: Os helpers ler, objetivo, dicas, revisao e para_fora vao para oc.py. gen_patch.py passa a usar eles, e o SNX_REVISAO nao entra mais duas vezes com SNX_FILTRA_JOGO=1.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
   - chave: sessao:egm-392-676
@@ -2301,7 +2301,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M393 dividida, sessao Claude Code, raleigh)
   - arquivo: lib/jogar.sh, etapas/jogo.sh, etapas/medir.sh
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#7, <workspace>/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#7, /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-codebase.md#10 (linhas do commit f46b1ee)
   - mudanca: Corrigir jogar.sh:4,872-874, jogo.sh:151 (o README:26 diz outra coisa) e medir.sh:216.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M393)
   - chave: sessao:egm-393-685
@@ -2312,7 +2312,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M394 dividida, sessao Claude Code, raleigh)
   - arquivo: issues.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#12, <workspace>/.context/egm/pipeline/D-patch-codebase.md#1 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#12, /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-codebase.md#1 (linhas do commit f46b1ee)
   - mudanca: query(run, target) em issues.py:67 nao usa target. Tirar o parametro e conferir quem chama.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M394)
   - chave: sessao:egm-394-692
@@ -2335,11 +2335,11 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - prioridade: alta
   - auditoria: 2026-11-10, resultado errado (imagem escura) em janela com as opcoes padrao; a causa nao esta provada e shadows=0 ja foi excluida (a propria entrada).
   - tentativas: 1 (a ultima: embedded null byte)
-- **M625**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change belongs in src/nx/hle/services/fs.c of the runtime worktree and not in a script of this folder, and the owner chose a manual Claude Code session without the script for it.): o game-B talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
+- **M625**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change belongs in src/nx/hle/services/fs.c of the runtime worktree and not in a script of this folder, and the owner chose a manual Claude Code session without the script for it.): o Pokopia talvez pare no loading porque os saves do primeiro inicio nao sao criados (fs.c)
   - data: 2026-11-07
-  - rodada: rodadas-switch2/2026-11-07_222856 (game-B, Switch 2 no macOS, rodada 2)
+  - rodada: rodadas-switch2/2026-11-07_222856 (Pokopia, Switch 2 no macOS, rodada 2)
   - arquivo: src/nx/hle/services/fs.c (o caminho que cria os saves), lido pelo plan.py
-  - evidencia: ~/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
+  - evidencia: /Users/f.cavalcante/snx-lab/logcls/rodadas-switch2/2026-11-07_222856/patch-reply.md e tentativas.txt (22:39 kimi-k3, 22:40 qwen-3.8-max)
   - mudanca: Dois geradores diferentes, fora do plano, apontaram o mesmo lugar: o recurso 0xcd2c353f fica com o bit "loading" e talvez dependa de /G00/CMNDAT.BIN, /G00/SCSHDAT.BIN e /S00/SYDAT.BIN, que o jogo cria no primeiro inicio. As leituras de arquivo param aos 5,7 s. Medir antes de corrigir: um LOG em cada create, open e commit de save do fs.c, e ver no log se o jogo pede esses arquivos e qual resultado recebe. O PopLaunchParameter ja foi descartado (rodada 2026-11-07_210005: o jogo pega o usuario padrao aos 0,57 s).
   - origem: sessao Claude Code (raleigh, branch ci/cross-path)
   - chave: sessao:raleigh-625
@@ -2366,7 +2366,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo qwen3.8:27b
   - chave: modelo:quando o analista classifica a falha como image_wrong, a rodada deve p
   - categoria: Script
-  - motivo: Fernando, 2026-11-11. Parar no IMAGE_WRONG tira do pipeline a falha do game-B (a cena 3D branca). Em vez disso, o plan.py da ao planejador os lugares de pulo de draw do renderer (1dc928f), e a M824 pede a probe do motivo dos pulos
+  - motivo: Fernando, 2026-11-11. Parar no IMAGE_WRONG tira do pipeline a falha do Pokopia (a cena 3D branca). Em vez disso, o plan.py da ao planejador os lugares de pulo de draw do renderer (1dc928f), e a M824 pede a probe do motivo dos pulos
 - **M781**, descartada: Abortar a rodada automaticamente após várias repetições consecutivas do mesmo resumo “loading stuck”, indicando que a falha é de laboratório e não será resolvida por patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_041945 (macos)
@@ -2386,7 +2386,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:estender hang_scan.py para reconhecer mensagens de "loading stuck" e t
   - categoria: Script
-  - motivo: Fernando, 2026-11-11: tratar "loading stuck" como hang mistura duas falhas diferentes, e o rotulo era falso no game-B (bacdc19 corrige a causa)
+  - motivo: Fernando, 2026-11-11: tratar "loading stuck" como hang mistura duas falhas diferentes, e o rotulo era falso no Pokopia (bacdc19 corrige a causa)
 - **M796**, descartada: Encerrar a rodada automaticamente e solicitar revisão humana sempre que o plano revisado (4c) ainda apresentar problemas na checagem, em vez de prosseguir para o próximo nível de geradores.
   - data: 2026-11-11
   - rodada: 2026-11-11_063202 (macos)
@@ -2396,7 +2396,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:encerrar a rodada automaticamente e solicitar revisão humana sempre qu
   - categoria: Script
-  - motivo: Fernando, 2026-11-11: as rodadas do game-B de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
+  - motivo: Fernando, 2026-11-11: as rodadas do Pokopia de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
 - **M804**, descartada: Adicionar regra específica em classify.py para mapear falhas de 'loading stuck' ao subsistema de áudio, direcionando a investigação e o plano para arquivos relacionados a nn::audio.
   - data: 2026-11-11
   - rodada: 2026-11-11_071322 (macos)
@@ -2406,7 +2406,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:adicionar regra específica em classify.py para mapear falhas de 'loadi
   - categoria: Script
-  - motivo: Fernando, 2026-11-11: o "loading stuck: IAudioOut cmd 8" do game-B era falso: o jogo consulta o audio a cada frame. Mapear loading para o audio repete esse erro
+  - motivo: Fernando, 2026-11-11: o "loading stuck: IAudioOut cmd 8" do Pokopia era falso: o jogo consulta o audio a cada frame. Mapear loading para o audio repete esse erro
 - **M830**, descartada: Abortar a rodada imediatamente se o plano revisto (etapa 4c) ainda apresentar problemas na checagem, ao invés de avançar para a geração de patches.
   - data: 2026-11-11
   - rodada: 2026-11-11_142525 (macos)
@@ -2416,12 +2416,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:abortar a rodada imediatamente se o plano revisto (etapa Nc) ainda apr
   - categoria: Script
-  - motivo: Fernando, 2026-11-11: as rodadas do game-B de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
+  - motivo: Fernando, 2026-11-11: as rodadas do Pokopia de 2026-11-11 a tarde que acharam o renderer tinham problemas na checagem e mesmo assim avancaram. Parar ali tira o progresso
 - **M400**, descartada (sessao Claude Code worcester, 2026-11-12: ja existe desde f440387f0, de 2026-10-25. Um clear antes do passe vira o load op dele (render.c g_rp.clears), e um clear no meio usa vkCmdClearAttachments, que nao quebra o passe): um clear espera o proximo passe e vira o load action dele, sem stores de alvo na GPU de tiles
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/render.c:682, :120
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#5 (MacNativeGames 2be215ae, MIT)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#5 (MacNativeGames 2be215ae, MIT)
   - mudanca: 1 a 2 dias. Medir com os contadores de quebra de render pass.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-400
@@ -2434,7 +2434,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/common/cpu/recompiler/llvm/ir_ldst.c:195
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance)
   - mudanca: Todas as plataformas. Conferir com o snx-arm64-expert e o llvm_qemu_differential. Muda a ABI do codigo do jogo (recompile).
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-406
@@ -2447,7 +2447,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/buffer.c, src/nx/gpu/shader/
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#4 (Kenji-NX 7d952e3, MIT)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#4 (Kenji-NX 7d952e3, MIT)
   - mudanca: Contar antes os binds abaixo do alinhamento.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-413
@@ -2460,7 +2460,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/render.c:87 (g_pass_ends), src/nx/gpu/vk/buffer.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (macOS), eden-forks.md#4 (Eglantine f500990)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md (macOS), eden-forks.md#4 (Eglantine f500990)
   - mudanca: Contar antes as quebras e as causas em render.c e buffer.c.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-401
@@ -2469,14 +2469,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: contar as quebras e as causas em render.c e buffer.c primeiro. Junto com a M400, numa so medida.
   - prioridade: media
   - auditoria: 2026-11-10, mesma medida da M400 (quebras em render.c e buffer.c), ainda nao feita.
-  - medida 2026-11-12 (sessao Claude Code worcester, plano EGM em <workspace>/.context/egm/m401-plan.md): 46% das quebras de passe no game-A no Mac vem da barreira kind 0 do NVN (renderer.c:225), e nao do upload em buffer mapeado (buffer.c:2735, 4%). Das 200000 chamadas de kind 0, 92% tem ORDER_FRAGMENTS e INVALIDATE_TEXTURE juntos, 4% so ORDER_FRAGMENTS e 4% so INVALIDATE_TEXTURE. O pulo seguro (so ORDER_FRAGMENTS, modo 2) tira so 4%: parado no gate da etapa 1. O ganho grande pede resolver antes o caso aberto: um store de buffer na memoria do jogo que um draw depois amostra como textura. So o kind 0 ordena esse caso hoje
+  - medida 2026-11-12 (sessao Claude Code worcester, plano EGM em /Users/f.cavalcante/conductor/workspaces/ScarletNX/worcester/.context/egm/m401-plan.md): 46% das quebras de passe no Z-A no Mac vem da barreira kind 0 do NVN (renderer.c:225), e nao do upload em buffer mapeado (buffer.c:2735, 4%). Das 200000 chamadas de kind 0, 92% tem ORDER_FRAGMENTS e INVALIDATE_TEXTURE juntos, 4% so ORDER_FRAGMENTS e 4% so INVALIDATE_TEXTURE. O pulo seguro (so ORDER_FRAGMENTS, modo 2) tira so 4%: parado no gate da etapa 1. O ganho grande pede resolver antes o caso aberto: um store de buffer na memoria do jogo que um draw depois amostra como textura. So o kind 0 ordena esse caso hoje
   - medida 2026-11-12, etapa 2 (A/B, 5+5 a 15 fps e 5+5 sem limite, --frames=3150): --vk_descriptors=1 tira todas as quebras de renderer.c:225 (47% para 0%), mas os passes por present ficam iguais (A 359,5, B 361,1): as quebras so mudam de lugar. Sem limite, as corridas limpas dao A 31,0 fps e B 30,6 fps (A1, A2, A4 contra B1, B2, B3; as outras pegaram carga do Mac). Diferenca de pixels B contra A (6,7) dentro da de A contra A (6,1). Sem ganho: gate reprovado
-- **M407**, descartada (por Fernando, sessao Claude Code worcester, 2026-11-12: partia das mesmas quebras de render pass da M401. O A/B da M401 mostrou que os passes por present nao mudam e o fps fica igual, A 31,0 contra B 30,6. A propria entrada dizia que ela nao ajuda a cutscene do game-A no MoltenVK, presa na GPU): submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
+- **M407**, descartada (por Fernando, sessao Claude Code worcester, 2026-11-12: partia das mesmas quebras de render pass da M401. O A/B da M401 mostrou que os passes por present nao mudam e o fps fica igual, A 31,0 contra B 30,6. A propria entrada dizia que ela nao ajuda a cutscene do Z-A no MoltenVK, presa na GPU): submeter um render pass pronto no meio do frame (troca de alvo depois de mais de 96 draws)
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/cmd.c:735, src/nx/gpu/nvn/nvn_queue.c:184 (nvn_QueueFlush vazio)
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#1 (Citron 7298f3d, so a ideia)
-  - mudanca: Todas as plataformas, mais nas GPUs de tiles. Nao ajuda a cutscene do game-A no MoltenVK, que esta presa na GPU. 1 a 2 dias.
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#1 (Citron 7298f3d, so a ideia)
+  - mudanca: Todas as plataformas, mais nas GPUs de tiles. Nao ajuda a cutscene do Z-A no MoltenVK, que esta presa na GPU. 1 a 2 dias.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-407
   - categoria: MacOS
@@ -2488,7 +2488,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S1 (totk-pc-recomp 3af201b, MIT)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md S1 (totk-pc-recomp 3af201b, MIT)
   - mudanca: Todas as plataformas. 1 dia.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-409
@@ -2497,14 +2497,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: medir antes quanto o bind dos uniform blocks pesa num frame no Mac. So seguir com ganho claro.
   - prioridade: baixa
   - auditoria: 2026-11-10, so uma ideia de medida, sem codigo; a decisao pede medir o bind dos uniform blocks antes.
-- **M888**, descartada (era M881 ate 2026-11-12, numero repetido; sessao Claude Code worcester, 2026-11-12: a M880 resolveu, e desistidos/ so vale para avisos, nao para falhas): Tirar a falha "image differs from the reference video" do game-A no macos da lista de falhas ate a M880 ficar pronta, porque a passada gasta a noite inteira num falso positivo.
+- **M888**, descartada (era M881 ate 2026-11-12, numero repetido; sessao Claude Code worcester, 2026-11-12: a M880 resolveu, e desistidos/ so vale para avisos, nao para falhas): Tirar a falha "image differs from the reference video" do Z-A no macos da lista de falhas ate a M880 ficar pronta, porque a passada gasta a noite inteira num falso positivo.
   - data: 2026-11-12
   - rodada: 2026-11-12_061052 (macos)
-  - arquivo: desistidos/title-id-A-macos.txt
+  - arquivo: desistidos/0100F43008C44000-macos.txt
   - evidencia: M880. As capturas 184 a 199 seguem o video de 83 a 92 s, com o mesmo corte preto.
-  - mudanca: Se o Fernando aceitar, gravar a assinatura em desistidos/title-id-A-macos.txt com o motivo "falso positivo do referencia.py (M880)". A passada seguinte parte do aviso seguinte.
+  - mudanca: Se o Fernando aceitar, gravar a assinatura em desistidos/0100F43008C44000-macos.txt com o motivo "falso positivo do referencia.py (M880)". A passada seguinte parte do aviso seguinte.
   - origem: sessao Claude Code (worcester)
-  - chave: sessao:game-A-macos-image-falso-positivo
+  - chave: sessao:za-macos-image-falso-positivo
   - categoria: Script
   - prioridade: alta
 - **M881**, descartada (por Fernando, sessao Claude Code worcester, 2026-11-12: as 3 recusas do revisor estavam certas, e nenhum patch chegou ao jogo. A causa e a M889: o plano de diagnostico foi aos geradores, que escreveram probes incompletas. Trocar o revisor nao ajuda): o revisor recusou todos os 3 patches da rodada (free, kimi-k3, nemotron-3-ultra-550b-a55b:free)
@@ -2583,7 +2583,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: sessao Claude Code singapore, instala_base_ios na base 2d5ec80b5
   - arquivo: probes/vma-heaps.patch, probes/vk-allocs.patch, lib/jogar.sh (antes: probes/*.patch que tocam src/nx/gpu/vk/memory.c (vk-allocs, vma-heaps e outras), etapas/medir.sh probes_sempre)
-  - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver game-A-mem-variants/run.sh
+  - evidencia: memory.c:1534 'undeclared identifier VmaBudget' no check_compile. 22 probes 'ficou de fora' na mesma base. A montagem rodou com SNX_SEM_PROBES=1 no driver za-mem-variants/run.sh
   - mudanca: portar as probes de memoria para a API devmem (vk_devmem_budgets, DevMemBudget), e fazer o aplica_lab desfazer uma probe que nao compila em vez de quebrar a base. Os _autorun-ios e _probe-ns ja foram portados (logcls 0097581, 180e727)
   - categoria: Script
   - prioridade: alta
@@ -2592,8 +2592,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-iphone (f31c13d85) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vk-allocs:f31c13d85
   - prioridade: alta
@@ -2602,7 +2602,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: lib/jogar.sh, etapas/medir.sh, etapas/jogo.sh, ios_sem_jit.sh
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-zoomout.md#F8
   - mudanca: Hoje sao 5 jeitos de abrir e 3 conjuntos de caminhos do autorun.txt, e as probes entram de 6 jeitos. O patch le um autorun.txt so.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-389
@@ -2615,7 +2615,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json, oc.py
-  - evidencia: github.com/yuhp/opencode-models-discovery (207, MIT). Le a lista de modelos de cada provedor compativel com OpenAI no inicio. Hoje o opencode.json lista 23 provedores a mao. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/yuhp/opencode-models-discovery (207, MIT). Le a lista de modelos de cada provedor compativel com OpenAI no inicio. Hoje o opencode.json lista 23 provedores a mao. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Ver se oc.FREE pode vir da lista que o plugin descobre, e o que acontece com um provedor que tira um modelo.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-models-discovery
@@ -2632,11 +2632,11 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1025
   - prioridade: alta
   - categoria: Script
-- **M1029**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change cannot go in oc.py. It needs aplica_melhoria.py:117 to allow a path outside this folder (~/snx-lab/iphone/common.sh), and it needs a new test step on the real iPhone (UDID): Ampliar o pipeline para que a M1028 possa ser feita: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `pho
+- **M1029**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: The change cannot go in oc.py. It needs aplica_melhoria.py:117 to allow a path outside this folder (/Users/f.cavalcante/snx-lab/iphone/common.sh), and it needs a new test step on the real iPhone (UDID): Ampliar o pipeline para que a M1028 possa ser feita: write access to /Users/f.cavalcante/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `pho
   - data: 2026-11-14
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1028)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1028 respondeu NEED: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `phone_rm` against the real iPhone (UDID connected, app installed) to test them. common.sh has only `phone_put`, `phone_get` and `phone_mtime` today. apli
+  - evidencia: o modelo da M1028 respondeu NEED: write access to /Users/f.cavalcante/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `phone_mv` and a recursive `phone_rm` against the real iPhone (UDID connected, app installed) to test them. common.sh has only `phone_put`, `phone_get` and `phone_mtime` today. apli
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1028 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1028
@@ -2646,7 +2646,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
   - arquivo: testa-pipeline.sh
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-codebase.md#11 (linhas do commit f46b1ee)
   - mudanca: Hoje testa-pipeline.sh:65-68 (prepara) tem uma copia do que a M667 chama de resume_log (scan-log, travamento.py, hang_scan.py e classify.py --morte). Depende da M667 criar essa funcao em lib/historico.sh; so entao prepara() passa a chamar.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
   - chave: sessao:egm-391-668
@@ -2692,7 +2692,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M391 dividida, sessao Claude Code, raleigh)
   - arquivo: testar-iphone.sh
-  - evidencia: <workspace>/.context/egm/pipeline/D-patch-codebase.md#11, <workspace>/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/D-patch-codebase.md#11, /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/A-orquestracao-codebase.md#6 (linhas do commit f46b1ee)
   - mudanca: testar-iphone.sh:79-96 tem o laco por jogo copiado, com diferencas (parar_pedido, .inicio, RELATORIO.md). Depende de M671, que cria roda_jogo e disco_ok em base_main.sh (hoje nao existem); fazer so depois dela.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M391)
   - chave: sessao:egm-391-672
@@ -2707,7 +2707,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - rodada: passada 2026-11-14 12:36 (opcao 6)
   - arquivo: ../iphone/recompile-ios.sh
   - evidencia: iphone/recompile-ios.sh:47 passa --name "$id" ao scarletnx -r. Em 2026-11-10 o logcls 42f0dd7 tirou o --name do recompila-mac.sh e do recompile-macos.sh, mas nao do recompile-ios.sh. O codigo_ios_abi chama o recompile-ios.sh, entao a recompilacao para o ABI novo falharia mesmo com a chamada certa.
-  - mudanca: fazer no recompile-ios.sh o mesmo que o 42f0dd7 fez no recompile-macos.sh. Conferir com um recompile do jogo title-id-C depois da correcao da M1056.
+  - mudanca: fazer no recompile-ios.sh o mesmo que o 42f0dd7 fez no recompile-macos.sh. Conferir com um recompile do jogo 0400A3A01EE4C000 depois da correcao da M1056.
   - origem: Claude Code (amarillo)
   - chave: recompile-ios:--name
   - prioridade: alta
@@ -2717,8 +2717,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-14
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (9a0507fa9) deixa conflito em: (o merge de 3 vias nao deu nada)
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/vk-allocs.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:vk-allocs:9a0507fa9
   - prioridade: alta
@@ -2772,9 +2772,9 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: need:M1027
   - prioridade: alta
   - categoria: Script
-  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: write access to ~/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `, M1029 aberta)
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: write access to /Users/f.cavalcante/snx-lab/iphone/common.sh for the pipeline, plus a step that runs a new `phone_ls`, `, M1029 aberta)
   - decisao antiga: Implementar o helper no pipeline, concedendo write access ao common.sh; custo moderado de desenvolvimento, risco baixo se testado.
-  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: a person must give the pipeline write access to ~/snx-lab/iphone/common.sh. The owner chose to add pho)
+  - tentativas antes da decisao: 1 (a ultima: o modelo precisa de: a person must give the pipeline write access to /Users/f.cavalcante/snx-lab/iphone/common.sh. The owner chose to add pho)
   - motivo do descarte: (Claude pelo Fernando, 2026-11-15) a M1027 ja esta feita (eab0089)
 - **M1034**, descartada (pelo Fernando, no menu Decidir melhorias): Ampliar o pipeline para que a M674 possa ser feita: permission to change testa-pipeline.sh in the same patch as critic.py. The "criticos" case expects critic.ask_patch to call oc.ask_fora when the local
   - data: 2026-11-14
@@ -2969,7 +2969,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: lib/jogar.sh, oc.py
-  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/tiagovilasboas/downshift. Compacta a saida longa de comandos e mantem as falhas. Suporta o OpenCode. O codigo dele nao chama LLM. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Ver se ele compacta log de jogo ou so saida de teste e build. Medir os tokens de uma etapa com e sem ele.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-downshift
@@ -2989,12 +2989,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas antes da decisao: 1 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
   - decisao: Atualizar aplica_melhoria.py para aceitar arquivos em probes/switch2-ios/ e ajustar testa-pipeline.sh; esforço baixo, risco mínimo.
-- **M648**, descartada (dividida em M1092, M1093 pelo pipeline, mais de 3 arquivos, divisao de ovh-free/Qwen3.5-397B-A17B): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir
+- **M648**, descartada (dividida em M1092, M1093 pelo pipeline, mais de 3 arquivos, divisao de ovh-free/Qwen3.5-397B-A17B): No iPhone, a queda de quadros da cutscene do comeco do Z-A vira objetivo da passada: descobrir o mecanismo e corrigir
   - data: 2026-11-09
   - rodada: nenhuma (pedido do Fernando, sessao singapore)
   - arquivo: etapas/auto.sh, etapas/jogo.sh, veredito.py (antes: etapas/auto.sh (a decisao do objetivo, linhas ~288-322), lib/jogar.sh (o fps do iPhone), roteiros/ (um roteiro que chega)
   - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
-  - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
+  - mudanca: (1) Um objetivo novo "fps-cutscene" no iPhone, para o Z-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria za-cmpq). Transform feedback ausente (#719, teorias za-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso)
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-cutscene-fps
   - categoria: iOS
@@ -3002,7 +3002,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
   - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the Z-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
   - decisao: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
 - **M1081**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `lib/experimentos.sh:392` and `:403`. The change does nothing for the real failure, and it removes the abort that caught it. The other reviewer's claim is false. The diff uses `deftipo` in every place: declared at line 383, set at 388, tested at 392 and used at 403. `deftype` does not appea, antes: testa-pipeline: testa-pipeline: 2 de 80 caso(s) com diferenca (juiz-claude noite-wt): Ao falhar a compilação de um passo da feature por tipo desconhecido (ex.: "i64"), incluir a definição do tipo no prompt para uma nova tentativa em vez de abortar a rodada.
   - data: 2026-11-15
@@ -3149,7 +3149,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
   - arquivo: testar-*.sh, lib/trava.sh, lib/config.sh
-  - evidencia: <workspace>/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/A-orquestracao-zoomout.md#F7
   - mudanca: Hoje a trava segue a opcao do menu: uma passada mista do macOS roda jogos de Switch 2 com as pastas do Switch 2 sob a .lock, Desde a7c17a2 (2026-11-07) a passada do Switch 2 no iOS usa a wt-switch2-ios (branch sw2-ios), e o testar-macos.sh e o testar-teorias.sh nao movem mais a base dela. Sobra a trava que segue a opcao do menu.
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - chave: sessao:egm-387
@@ -3179,7 +3179,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - rodada: nenhuma (mesmo video do M977, sessao Claude Code, dar-es-salaam)
   - arquivo: investigate.py, tools/disasm.py
   - evidencia: no video o modelo decompila o validador e confere o hash no assembly, instrucao por instrucao. O REA (github.com/morluto/rea, MIT) da ao agente as tools do Ghidra. O M547 ja cobre a ideia de carregar as tools so quando o agente pede.
-  - mudanca: testar numa funcao conhecida do game-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
+  - mudanca: testar numa funcao conhecida do Z-A (StandardAllocator::Initialize) se o decompilado do Ghidra da ao investigador uma causa mais precisa que o disasm.py sozinho. Instalar so com o OK do Fernando.
   - origem: sessao Claude Code (dar-es-salaam), pedido do Fernando
   - chave: sessao:investigador-ghidra-decompilado
   - categoria: Script
@@ -3205,7 +3205,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `gen_patch.py:21` and `gen_patch.py:44`. The generator's 900 s alarm now cuts off the local qwen3.8:27b call, which `noite.sh:44` makes the first call. - **Local-first path:** with `SNX_LOCAL_PRIMEIRO=1`, `oc.online_primeiro` returns `(None, None)` (`oc.py:591`). `gen_patch.py:453` and `gen
   - decisao: Diminuir num_ctx para 32768, mantendo q8_0, para reduzir uso de memória e evitar timeout; risco baixo, custo mínimo.
   - tentativas: 1 (a ultima: revisao: PROBLEM: `noite.sh:17`. `export OLLAMA_NUM_CTX=32768` does nothing, because no script reads `OLLAMA_NUM_CTX`. The other reviewer was right that 32768 doesn't match the 65536 or 131072 the entry asks for. The bigger defect is that the variable has no effect at all: - `investigate.py:222` and `gen_pat)
-- **M229**, descartada (pelo pipeline, 2 decisoes falharam: etapas/auto.sh: ~/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s, antes: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s): Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
+- **M229**, descartada (pelo pipeline, 2 decisoes falharam: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s, antes: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s): Compilar os arquivos que o patch muda antes do revisor 7v, para um erro de sintaxe sair do compilador e não do modelo revisor.
   - data: 2026-11-05
   - rodada: 2026-11-05_120131 (macos)
   - arquivo: etapas/auto.sh, check_compile.py (antes: etapas/auto.sh)
@@ -3215,15 +3215,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo claude/claude-opus-5-5
   - chave: modelo:compilar os arquivos que o patch muda antes do revisor Nv, para um err
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1033: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1033: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
   - prioridade: media
   - auditoria: 2026-11-10, check_compile.py so roda dentro de etapa_teste (etapas/patch-teste.sh:177), depois do 7v em etapas/auto.sh:904-940, entao o revisor ainda ve erros de sintaxe que o compilador acharia.
   - decisao antes: Criar um worktree descartável, aplicar o patch, compilar com check_compile.py e, se falhar, enviar a primeira linha de erro ao revisor antes do bloco 7v.
-  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
   - decisoes: 2
-  - falha: etapas/auto.sh: ~/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
+  - falha: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w1/etapas/auto.sh: line 1035: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s
   - decisao: Criar script externo que, após 7v, gera worktree temporário, compila e, se falhar, grava erro em arquivo lido pelo revisor; risco baixo, custo de manutenção.
-  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: ~/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
+  - tentativas antes da decisao: 2 (a ultima: etapas/auto.sh: /Users/f.cavalcante/snx-lab/logcls-wt/w2/etapas/auto.sh: line 1072: ` { printf '## %s, %s: o revisor recusou o patch revisto (7v): %s)
 - **M1127**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: a entrada pede um veredito REGRESSAO (ou o uso de PIOROU), que é uma decisão sobre vereditos e sobre o gen_patch.py, e nada disso está em aplica_melhoria.py ou oc.py. Não há formato nem comportamento ): Ampliar o pipeline para que a M150 possa ser feita: Nenhum script da pasta conhece o veredito REGRESSAO. Só `etapas/auto.sh:1265` trata a lista fixa MELHOROU, MUDOU, PIOROU e IGUAL, e a pasta não tem ge
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M150)
@@ -3306,7 +3306,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: lib/experimentos.sh:312-314. `[ ! -s "$RUN/patch.diff" ]` also catches answers that did have diff lines, so the new FALHOU line mislabels them as empty. The other reviewer's defect is not real. `gen_patch.py:672-674` already renames a diff with no changed line to `patch.diff.empty`. A white
   - decisao: Alterar lib/experimentos.sh para verificar se "$RUN/patch.diff.empty" existe e, nesse caso, registrar falha como “resposta vazia”.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: lib/experimentos.sh, around the `if [ -e "$RUN/patch.diff.empty" ]; then …; else …; fi` block (lines ≈ 371‑376). The change adds a special “resposta vazia” message when `patch.diff.empty` exists, but it then `continue`s without setting any success flag. If **all** generators produce an empt)
-- **M284**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta, antes: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5): o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
+- **M284**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: read access to /Users/f.cavalcante/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta, antes: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5): o app estatico do iPhone (ios_sem_jit.sh) precisa da route list dos hooks, senao toda funcao exportada passa pelo slot
   - data: 2026-11-06
   - rodada: nenhuma (sessao Claude Code, raleigh)
   - arquivo: ios_sem_jit.sh, probes/_ios-static-routes.patch (novo)
@@ -3321,8 +3321,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisoes: 2
   - falha: no answer from opencode, qwen3.8:27b or Claude (claude-sonnet-5-5, claude-opus-5-5
   - decisao: Ajustar permissões de leitura ao diretório ~/snx-lab/wt-caminhos e aplicar o patch _ios-static-routes.patch; risco: exposição de arquivos sensíveis.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: read access to ~/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta)
-- **M1092**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime, M1134 aberta, antes: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 1 de 2 da M648)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: read access to /Users/f.cavalcante/snx-lab/wt-caminhos, so a later try can copy the real `git diff` of `src/main.c` and , M1133 aberta)
+- **M1092**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do Z-A (0100F43008C44000), por exemplo uma probe de runtime, M1134 aberta, antes: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix): No iPhone, a queda de quadros da cutscene do comeco do Z-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 1 de 2 da M648)
   - data: 2026-11-09
   - rodada: nenhuma (pedido do Fernando, sessao singapore)
   - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
@@ -3332,18 +3332,18 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
   - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the Z-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
   - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
   - arquivo: etapas/auto.sh, lib/jogar.sh
-  - mudanca: Adicionar o objetivo "fps-cutscene" ao auto.sh e as funcoes de medicao de fps da cutscene ao jogar.sh (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - mudanca: Adicionar o objetivo "fps-cutscene" ao auto.sh e as funcoes de medicao de fps da cutscene ao jogar.sh (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o Z-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria za-cmpq). Transform feedback ausente (#719, teorias za-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
   - parte: 1 de 2, junto com M1093
   - chave: sessao:ios-cutscene-fps:parte1
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix)
   - decisoes: 2
   - falha: SKIP com a abordagem do Fernando: a entrada não diz como o log marca o início e o fim da cutscene, nem o roteiro que chega nela. Também não define a "faix
   - decisao: Instrumentar o runtime iOS para emitir timestamps no início e fim da cutscene, medir fps entre eles via script; custo moderado, risco baixo de quebrar pipeline.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime, M1134 aberta)
-- **M1093**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o game-A sem save chegar à cutscene, antes: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta): No iPhone, a queda de quadros da cutscene do comeco do game-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 2 de 2 da M648)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um marcador no log do jogo para o começo e o fim da cutscene do Z-A (0100F43008C44000), por exemplo uma probe de runtime, M1134 aberta)
+- **M1093**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o Z-A sem save chegar à cutscene, antes: o modelo precisa de: o roteiro de toques que leva o Z-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta): No iPhone, a queda de quadros da cutscene do comeco do Z-A vira objetivo da passada: descobrir o mecanismo e corrigir (parte 2 de 2 da M648)
   - data: 2026-11-09
   - rodada: nenhuma (pedido do Fernando, sessao singapore)
   - evidencia: auto.sh:291 diz "No iPhone o fps ainda nao e objetivo". A passada do iPhone so trata falha (e avisos no exploratorio). A queda na cutscene nao vira rodada
@@ -3353,17 +3353,17 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - auditoria: 2026-11-10, etapas/auto.sh:306-307 ainda diz que no iPhone o fps nao e objetivo (obj=falha em 305); mudanca grande (auto.sh, jogar.sh e roteiros/), completa a M214.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: the iPhone needs a way to run a game with no save: today `sem_save` (lib/jogar.sh:15) and `save: novo` (etapas/teoria.sh, M1027 aberta)
   - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois, atualizar jogar.sh; custo moderado, risco de quebra da pipeline existente.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the game-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a measure of the Z-A opening cutscene window in one game log: a helper that gives the first and last second of the cutsc, M1030 aberta)
   - decisao antes: Adicionar objetivo 'fps-cutscene' ao auto.sh, medir fps antes/depois e atualizar jogar.sh; custo moderado, risco de quebrar pipeline existente.
   - arquivo: etapas/jogo.sh, veredito.py, etapas/auto.sh (antes: etapas/auto.sh, lib/jogar.sh (antes: etapas/jogo.sh, veredito.py))
-  - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o game-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria game-A-cmpq). Transform feedback ausente (#719, teorias game-A-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
+  - mudanca: Adicionar os passos de execucao da cutscene ao jogo.sh e a logica de veredito do fps ao veredito.py (a mudanca toda da M648: (1) Um objetivo novo "fps-cutscene" no iPhone, para o Z-A: o jogo roda com o roteiro que chega na cutscene do comeco (jogo sem save), e o fps e o tempo de frame da cutscene sao a medida antes e depois do patch. Sem falha, este objetivo vem antes do FIM. (2) Os passos 3 a 5 (Analista, Planejador, Investigador) recebem como dica, nao como fato, o que ja foi medido no Mac: no MoltenVK 100% dos render enables vao pelo caminho da CPU ("no predicate support (CPU)"), a CPU espera a GPU em nvn_draw_record -> gmem_read -> vk_release_read -> read_queued, e os dois lados comparados sao reports ainda na fila (teoria za-cmpq). Transform feedback ausente (#719, teorias za-xfb-stores*) tambem derrubou a cutscene no Mac. Em log=2 o log da as esperas pela GPU por arquivo:linha e os casos do render enable: a rodada mede isso no iPhone antes de propor. (3) O patch so e aceito com o fps da cutscene acima da faixa da base em 3 corridas, sem crash novo. Completa a M214 (fps do iOS como objetivo quando nao sobra aviso))
   - parte: 2 de 2, junto com M1092
   - chave: sessao:ios-cutscene-fps:parte2
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: o roteiro de toques que leva o Z-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta)
   - decisoes: 2
-  - falha: o modelo precisa de: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta
+  - falha: o modelo precisa de: o roteiro de toques que leva o Z-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em, M1135 aberta
   - decisao: Executar manualmente a sequência da cutscene em sessão Claude Code e registrar os toques, custo baixo, risco de erro humano.
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o game-A sem save chegar à cutscene)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: um roteiro de toques gravado, num arquivo da pasta (coordenadas, tempos e pausas), para o Z-A sem save chegar à cutscene)
 - **M911**, descartada (pelo pipeline, 2 decisoes falharam: revisao: PROBLEM: `etapas/auto.sh:316` blames the pre-flight in the wrong case, so the change misses the entry. The other reviewer's accent claim is wrong, but this is a real defect. **The accent claim is false.** `confere_iphone` (`lib/jogar.sh:716` and `:718`) emits "o iPhone nao respondeu ao devicectl em, antes: revisao: PROBLEM: `etapas/auto.sh`, linha 312 (a nova mensagem `rel "PAROU no pre-voo: $conf. ..."`). A mensagem quebra dois leitores que casam com o prefixo `PAROU:`, com dois-pontos logo depois de `PAROU`. O novo texto é `PAROU no pre-voo:`, e nenhum dos dois casa com ele. - **`etapas/issue.sh:80-81`:** o): Quando a conferência do iPhone antes da rodada falha, a parada deve culpar o pré-voo e não a etapa 1, porque o jogo nem chegou a ser aberto e a mensagem começa dizendo que a etapa 1 não pegou um log novo.
   - data: 2026-11-12
   - rodada: 2026-11-12_231028 (?)
@@ -3396,22 +3396,22 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: SKIP com a abordagem do Fernando: o `Documents/` já existe no container do app, e o `devicectl` não tem `mkdir` (o MELHORIAS.md:3332 e a revisão anterior 
   - decisao: Executar manualmente em sessão Claude Code um script que usa `devicectl` para empurrar `autorun.txt` diretamente ao `Documents/` existente; baixo risco.
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: o destino `Documents/autorun.txt` é a pasta raiz de dados do app no iOS e sempre existe. A falha do relatorio.md:3 veio )
-- **M1132**, descartada (pelo pipeline, o codigo ja faz o que ela pede: aplica_melhoria.py:665, `checks()` runs `git apply --check` for a probe in `~/snx-lab/wt-iphone` (`PROBE_TREES["ios"]`), and `new_probe()` and `diff_of()` let the model write `probes/ios/<name>.patch`. `--recount` is left out on purpose: the scripts that apply probes run `git apply` without it. The ): Ampliar o pipeline para que a M1002 possa ser feita: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and 
+- **M1132**, descartada (pelo pipeline, o codigo ja faz o que ela pede: aplica_melhoria.py:665, `checks()` runs `git apply --check` for a probe in `~/snx-lab/wt-iphone` (`PROBE_TREES["ios"]`), and `new_probe()` and `diff_of()` let the model write `probes/ios/<name>.patch`. `--recount` is left out on purpose: the scripts that apply probes run `git apply` without it. The ): Ampliar o pipeline para que a M1002 possa ser feita: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `/Users/f.cavalcante/snx-lab/wt-iphone` (f31c13d85), and 
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1002)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1002 respondeu NEED: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `~/snx-lab/wt-iphone` (f31c13d85), and a decision on what the probe does with the new allocator. wt-iphone no longer uses VMA. `device.c` has no `vmaCreateAllocator` call, so the VMA memory callbacks have no place to attach. `vk_buffer_create` takes a `DevMemWant*`, not a `VmaAllocationCreateInfo*`. The functions `vk_image_create_r`, `image_in_pieces` and `vk_image_destroy` now use `DevMem` and an `owner` argument. A rewrite by hand therefore needs new probe points in the `DevMem` allocator, and I cannot check the hunk offsets without applying them.
+  - evidencia: o modelo da M1002 respondeu NEED: A way to write `probes/ios/vk-allocs.patch` and to run `git apply --check --recount` against `/Users/f.cavalcante/snx-lab/wt-iphone` (f31c13d85), and a decision on what the probe does with the new allocator. wt-iphone no longer uses VMA. `device.c` has no `vmaCreateAllocator` call, so the VMA memory callbacks have no place to attach. `vk_buffer_create` takes a `DevMemWant*`, not a `VmaAllocationCreateInfo*`. The functions `vk_image_create_r`, `image_in_pieces` and `vk_image_destroy` now use `DevMem` and an `owner` argument. A rewrite by hand therefore needs new probe points in the `DevMem` allocator, and I cannot check the hunk offsets without applying them.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1002 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1002
   - prioridade: alta
   - categoria: Script
   - tentativas: 1 (a ultima: revisao: PROBLEM: `aplica_melhoria.py:665` now accepts a probe that the scripts which apply probes reject. Those scripts run `git apply` without `--recount`, so the probe passes `checks()` and then fails in the measure step. **Where the probe goes after the check:** 1. `lib/config.sh:124` sets `PROBES_BASE=$)
-- **M1135**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the missing piece is the entry M1093's own `arquivo:` field, which needs `lib/jogar.sh` and `lib/fps.sh` added, and neither `aplica_melhoria.py` nor `oc.py` can supply that. The tap script that takes ): Ampliar o pipeline para que a M1093 possa ser feita: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os a
+- **M1135**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the missing piece is the entry M1093's own `arquivo:` field, which needs `lib/jogar.sh` and `lib/fps.sh` added, and neither `aplica_melhoria.py` nor `oc.py` can supply that. The tap script that takes ): Ampliar o pipeline para que a M1093 possa ser feita: o roteiro de toques que leva o Z-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os a
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1093)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1093 respondeu NEED: o roteiro de toques que leva o game-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os arquivos lib/jogar.sh e lib/fps.sh, para ver como `fps_runs` e `fps_jogo` recebem o roteiro e como o tempo de frame é medido. Nenhum dos três arquivos mostra esse roteiro, nem o formato que ele tem. Sem eles, o objetivo "fps-cutscene" e a faixa da base em 3 corridas seriam um palpite.
+  - evidencia: o modelo da M1093 respondeu NEED: o roteiro de toques que leva o Z-A à cutscene do começo num jogo sem save (o que `jogar_com_toques` e `fps_jogo` leem em lib/jogar.sh), junto com os arquivos lib/jogar.sh e lib/fps.sh, para ver como `fps_runs` e `fps_jogo` recebem o roteiro e como o tempo de frame é medido. Nenhum dos três arquivos mostra esse roteiro, nem o formato que ele tem. Sem eles, o objetivo "fps-cutscene" e a faixa da base em 3 corridas seriam um palpite.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1093 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1093
@@ -3431,7 +3431,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-17
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1134 respondeu NEED: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with the time. It also needs a runtime signal for the start and end of the game-A cutscene (title-id-A), and no file shows one. `roteiros/title-id-A.ini` gives only frame 447. `lib/jogar.sh` is the only file this pipeline may change, and it can neither hold the probe nor produce those markers. The `fps-cutscene` objetivo for the iPhone and the `fps_quedas` window can be added only after the markers exist in the game log.
+  - evidencia: o modelo da M1134 respondeu NEED: a way to write a new probe patch in `probes/` (for example `probes/cutscene.patch`) that logs "probe: cutscene start" and "probe: cutscene end" with the time. It also needs a runtime signal for the start and end of the Z-A cutscene (0100F43008C44000), and no file shows one. `roteiros/0100F43008C44000.ini` gives only frame 447. `lib/jogar.sh` is the only file this pipeline may change, and it can neither hold the probe nor produce those markers. The `fps-cutscene` objetivo for the iPhone and the `fps_quedas` window can be added only after the markers exist in the game log.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1134
@@ -3451,7 +3451,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-17
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1134 respondeu NEED: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the game log. `lib/jogar.sh` only starts the game and reads its log, so it has no way to know when the game-A cutscene begins or ends. The only hint in the folder is frame 447 in `roteiros/title-id-A.ini`. Faking the lines in the shell would give wrong fps numbers. The pipeline also needs a cutscene-aware `fps_quedas` and a consumer for the `fps-cutscene` value of `objetivo()`, since the earlier try failed because nothing read that value.
+  - evidencia: o modelo da M1134 respondeu NEED: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the game log. `lib/jogar.sh` only starts the game and reads its log, so it has no way to know when the Z-A cutscene begins or ends. The only hint in the folder is frame 447 in `roteiros/0100F43008C44000.ini`. Faking the lines in the shell would give wrong fps numbers. The pipeline also needs a cutscene-aware `fps_quedas` and a consumer for the `fps-cutscene` value of `objetivo()`, since the earlier try failed because nothing read that value.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1134
@@ -3473,11 +3473,11 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: etapas/auto.sh line ≈ ‑‑‑ ff=$(awk '/^- tentativas do passo:/{s+=$NF} END{print s+0}' "$fe.md" 2>/dev/null) — the script now computes the sum of “‑ tentativas do passo:” but never writes this total back to the feature’s state file (e.g., features/estado/$FEAT_ISSUE.md or a related state fil
   - decisao: Alterar auto.sh para, além de somar, gravar o total em features/estado/$FEAT_ISSUE.md; esforço moderado, risco baixo.
   - tentativas antes da decisao: 2 (a ultima: revisao: PROBLEM: **etapas/auto.sh**, line where the attempts count is written (the `awk` command that inserts “‑ tentativas do passo:” before the “‑ falhas do passo:” line). **Defect** The script inserts the new attempts line only when the feature‑state file already contains a line beginning with “‑ falhas)
-- **M1134**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime s, M1168 aberta, antes: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta): Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene 
+- **M1134**, descartada (pelo pipeline, 2 decisoes falharam: o modelo precisa de: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime s, M1168 aberta, antes: o modelo precisa de: a runtime probe patch in `probes/` that writes `probe: cutscene start` and `probe: cutscene end` with the time into the , M1167 aberta): Ampliar o pipeline para que a M1092 possa ser feita: um marcador no log do jogo para o começo e o fim da cutscene do Z-A (0100F43008C44000), por exemplo uma probe de runtime que escreva "probe: cutscene 
   - data: 2026-11-16
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1092)
   - arquivo: lib/jogar.sh (antes: aplica_melhoria.py, oc.py)
-  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do game-A (title-id-A), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/title-id-A.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
+  - evidencia: o modelo da M1092 respondeu NEED: um marcador no log do jogo para o começo e o fim da cutscene do Z-A (0100F43008C44000), por exemplo uma probe de runtime que escreva "probe: cutscene start" e "probe: cutscene end" com o tempo. Os arquivos da pasta não têm essa linha. `roteiros/0100F43008C44000.ini` só diz que a cutscene começa no frame 447. Sem esses marcos, o `fps_quedas` não consegue medir o fps só da cutscene. O pipeline também precisa de um `objetivo()` que devolva `fps-cutscene` no iPhone. Sem isso, o objetivo nunca é produzido, que foi o defeito da tentativa anterior.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1092 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1092
@@ -3494,7 +3494,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-17
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M1134)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M1134 respondeu NEED: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime source that can tell the start and end of the game-A (title-id-A) cutscene. No file given to me shows that signal. `roteiros/title-id-A.ini` only says the cutscene starts at frame 447. A change in `lib/jogar.sh` alone would repeat the earlier defect. `objetivo()` would return `fps-cutscene`, but `etapas/auto.sh` (lines 333 and 350) would not consume it, and `fps_quedas` would still have no start and end markers to measure.
+  - evidencia: o modelo da M1134 respondeu NEED: a way to write the new file `probes/cutscene.patch`, and a way to edit `etapas/auto.sh`. The patch must hook a runtime source that can tell the start and end of the Z-A (0100F43008C44000) cutscene. No file given to me shows that signal. `roteiros/0100F43008C44000.ini` only says the cutscene starts at frame 447. A change in `lib/jogar.sh` alone would repeat the earlier defect. `objetivo()` would return `fps-cutscene`, but `etapas/auto.sh` (lines 333 and 350) would not consume it, and `fps_quedas` would still have no start and end markers to measure.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M1134 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M1134
@@ -3557,11 +3557,11 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: revisao: PROBLEM: `etapas/medir.sh` line 250–255 (the added `if` block) does not abort the step, so the change does nothing for the entry. - **What it does:** the block calls `aviso` and writes "PAROU" to the report with `rel`. It has no `return` and no `pausa; return`. Its own comment says "sem abortar a me
   - decisao: Adicionar `return` ou `exit` após registrar ‘PAROU’ no bloco if, abortando realmente a etapa; risco baixo, custo mínimo.
   - tentativas antes da decisao: 2 (a ultima: SKIP com a abordagem do Fernando: a checagem em `etapas/medir.sh` não pouparia nada e quebraria a rodada automática. Ela só poderia rodar depois de `valor)
-- **M1169**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry gives no name or format for the "platform variable". The write access to `~/snx-lab/iphone` already exists (`FORA_OK` in aplica_melhoria.py), so M722 must name those files ): Ampliar o pipeline para que a M722 possa ser feita: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this fo
+- **M1169**, descartada (pelo pipeline, o modelo nao achou como mudar sem adivinhar: the entry gives no name or format for the "platform variable". The write access to `/Users/f.cavalcante/snx-lab/iphone` already exists (`FORA_OK` in aplica_melhoria.py), so M722 must name those files ): Ampliar o pipeline para que a M722 possa ser feita: write access to the run writer in `/Users/f.cavalcante/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this fo
   - data: 2026-11-17
   - rodada: nenhuma (aplica_melhoria.py, linha NEED da M722)
   - arquivo: aplica_melhoria.py, oc.py
-  - evidencia: o modelo da M722 respondeu NEED: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this folder.
+  - evidencia: o modelo da M722 respondeu NEED: write access to the run writer in `/Users/f.cavalcante/snx-lab/iphone` (the play scripts and `common.sh`), and a platform variable exported to this folder.
   - mudanca: dar ao aplica_melhoria.py (ou a outra etapa) o que falta, e reabrir a M722 depois
   - origem: pipeline (linha NEED do modelo)
   - chave: need:M722
@@ -3596,7 +3596,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - origem: modelo ovh-free/gpt-oss-120b
   - chave: modelo:corrigir o caminho de armazenamento dos logs para usar a pasta correta
   - categoria: Script
-  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to the run writer in `~/snx-lab/iphone` (the play scripts and `common.sh`), and a platfor, M1169 aberta)
+  - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: write access to the run writer in `/Users/f.cavalcante/snx-lab/iphone` (the play scripts and `common.sh`), and a platfor, M1169 aberta)
   - decisao antes: Criar um link simbólico `macos/runs` apontando para `iphone/runs`, assim o pipeline usa a pasta correta sem mudar scripts; risco baixo, requer permissão admin.
   - tentativas antes da decisao: 2 (a ultima: o modelo precisa de: a step that creates the symlink `~/snx-lab/macos/runs` pointing to `~/snx-lab/iphone/runs` (`ln -s`), done by the owner , M1170 aberta)
   - decisoes: 2
@@ -3973,10 +3973,10 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - reaberta: 2026-11-20 (sessao Claude Code, triagem das descartadas), o descarte foi: pelo pipeline, o modelo nao achou como mudar sem adivinhar: the required files base_main.sh, lib/config.sh, and etapas/medir.sh are not present in this repository, so the change cannot be made.
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161` — it now looks for runs under `$RUNS`, but the game-run writers still create them under `~/snx-lab/iphone/runs` (`lib/jogar.sh:365,1004`). If `RUNS` points to another platform’s directory, the measurement step won’t find the run it just created; its before/after check)
   - decisao antes: Fazer manualmente numa sessao Claude Code: criar base_main.sh, lib/config.sh e etapas/medir.sh e corrigir RUNS; custo: tempo manual.
-  - tentativas antes da decisao: 2 (a ultima: revisao (opencode-go/qwen4-max): PROBLEM: the new `RUNS` directory variable collides with `game-A-mem-variants/run.sh`, which already uses `RUNS` as a run *count* and sources `lib/config.sh`. Let me confirm the caller chain before finalizing. PROBLEM: `lib/config.sh:7` introduces `RUNS` as a runs *directory*, but `game-A-mem-variants/run.s)
+  - tentativas antes da decisao: 2 (a ultima: revisao (opencode-go/qwen4-max): PROBLEM: the new `RUNS` directory variable collides with `za-mem-variants/run.sh`, which already uses `RUNS` as a run *count* and sources `lib/config.sh`. Let me confirm the caller chain before finalizing. PROBLEM: `lib/config.sh:7` introduces `RUNS` as a runs *directory*, but `za-mem-variants/run.s)
   - decisao: Numa sessão Claude Code, mapear chamadores, criar os scripts com RUNS_DIR exclusivo e alinhar gravadores e medição; custa trabalho manual e testes contra regressões.
   - tentativas antes da decisao: 2 (a ultima: revisao (coarena/deepseek-v4-1-flash-1017): PROBLEM: `etapas/medir.sh:161,229` — `RUNS_DIR` is used to find the run, but the callers’ run writers still create it under `~/snx-lab/iphone/runs` (`lib/jogar.sh:204,365,1004`). With a custom `RUNS_DIR`, measuring cannot find the run it just started and fails; the self-test misses this because the)
-  - reaberta: 2026-11-22 (sessao Claude Code): as 6 tentativas de 11-21 e 11-22 cairam na revisao por 2 motivos. (1) os gravadores das runs em lib/jogar.sh:204,365,1004 ainda criam em ~/snx-lab/iphone/runs, e lib/jogar.sh nao estava em arquivo (agora esta). (2) game-A-mem-variants/run.sh ja usa RUNS como contagem e le lib/config.sh: a variavel nova precisa de outro nome (RUNS_DIR)
+  - reaberta: 2026-11-22 (sessao Claude Code): as 6 tentativas de 11-21 e 11-22 cairam na revisao por 2 motivos. (1) os gravadores das runs em lib/jogar.sh:204,365,1004 ainda criam em ~/snx-lab/iphone/runs, e lib/jogar.sh nao estava em arquivo (agora esta). (2) za-mem-variants/run.sh ja usa RUNS como contagem e le lib/config.sh: a variavel nova precisa de outro nome (RUNS_DIR)
 - **M1266**, descartada (pelo pipeline, 2 decisoes falharam: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266, antes: testa-pipeline: testa-pipeline: 1 de 98 caso(s) com diferenca (M1266): o apinex fica pulado ate 00:00 UTC quando falta o check-in
   - data: 2026-11-21
   - rodada: sessao Claude Code raleigh, analise da passada de 2026-11-20 23:56, pedida pelo Fernando
@@ -5132,7 +5132,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
   - arquivo: plan.py, investigate.py
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee) | rodadas-switch2/2026-11-19_000618/relatorio.md:18
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee) | rodadas-switch2/2026-11-19_000618/relatorio.md:18
   - mudanca: Hoje plan.py e investigate.py nao tem limite total de etapa (so gen_patch.py usa SIGALRM, linhas 41-42). Com a mudanca, um signal.alarm com a constante de oc.py (criada pela M662) limita cada etapa. Fazer so depois da M662.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
   - chave: sessao:egm-358-663
@@ -5146,7 +5146,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M358 dividida, sessao Claude Code, raleigh)
   - arquivo: critic.py, memoria_mac.py, etapas/analista-plano.sh
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-readiness.md#8 (linhas do commit f46b1ee)
   - mudanca: Hoje critic.py:139-145, memoria_mac.py:18,21 (2x300) e analista-plano.sh:143 tem limites proprios. Com a mudanca, eles usam as constantes de oc.py. Depende da entrada de oc.py e gen_patch.py da M358.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M358)
   - chave: sessao:egm-358-664
@@ -5160,7 +5160,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
   - arquivo: investigate.py, critic.py, testa-pipeline.sh (antes: investigate.py, critic.py)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
   - mudanca: Hoje investigate.py:185-209 e critic.py:96-125,214-243 montam a cascata com JSON. Depende da entrada de oc.em_cascata da M392.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
   - chave: sessao:egm-392-674
@@ -5175,7 +5175,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-10
   - rodada: nenhuma (a M392 dividida, sessao Claude Code, raleigh)
   - arquivo: oc.py, gen_patch.py, write_test.py (antes: write_test.py, gen_patch.py)
-  - evidencia: <workspace>/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/C-modelos-codebase.md#10 (linhas do commit f46b1ee)
   - mudanca: Depende da M673 (oc.em_cascata com think, format, num_predict e keep_alive). Depois dela, write_test.py:90-110 e gen_patch.py:370-475 usam oc.em_cascata no lugar da cascata montada a mao.
   - origem: sessao Claude Code (revisao EGM de 12 revisores, M392)
   - chave: sessao:egm-392-675
@@ -5204,7 +5204,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
 - **M1243**, descartada (pelo pipeline, 2 decisoes falharam: falta: lint: falta arquivo, antes: falta: lint: falta arquivo): o bench_nvn_game.py passa --frames=-1 no modo por tempo, e o runtime recusa esse valor e para logo
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, item 3a do perf gate (Fase 2), Switch 2 no MoltenVK
-  - arquivo: <workspace>/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), <workspace>/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
+  - arquivo: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/tools/bench_nvn_game.py:561 (f'--frames={-1 if timed else args.frames}'), /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/src/common/utilities/cli.c:165-171 (frames < 0 da erro)
   - evidencia: o perf_gate.py herdou o --frames=-1 e o runtime respondeu "--frames requires a whole number, not -1". O teste bench_nvn_game_test.py nao pega, porque o runtime falso aceita -1 (linha 175).
   - mudanca: no modo por tempo, o bench_nvn_game.py nao passa --frames (como o perf_gate.py faz desde f13bf0ac5), ou o cli.c aceita -1 como "sem limite". Ler antes o que o runtime faz com frames=0 e sem --frames. O teste falso deve recusar -1 como o cli.c.
   - origem: Fernando, 2026-11-20
@@ -5219,7 +5219,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json, ~/.config/opencode/AGENTS.md
-  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/zenobi-us/opencode-skillful (317, MIT). Carrega uma skill so quando o agente pede (skill_find, skill_use, skill_resource). E a ideia 'menos tools' e LeanREA de project_local_model_ideas_todo. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Testar com uma skill que usa tools/disasm.py e tools/symbols.py. Medir os tokens do primeiro turno com e sem o plugin.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-skillful
@@ -6443,8 +6443,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/pcs-at.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/svc/svc.c | git apply -3 da probe em ~/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/svc/svc.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/pcs-at.patch. git apply --check --recount na wt-main deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-main (883c50299) deixa conflito em: src/nx/hle/svc/svc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-main (5d85e96fa) deixa conflito em: src/nx/hle/svc/svc.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-main (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/pcs-at.patch. git apply --check --recount na wt-main deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:probes:pcs-at:883c50299
   - prioridade: 5
@@ -6454,16 +6454,16 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/vk/cmd.c:878, src/nx/gpu/vk/pipeline.c:223
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#4 (totk-pc-recomp 19c9b64), nxnative-nx2apple.md#4 (nx2android gfx_vk_core.c:916), eden-forks.md#1
-  - mudanca: A teoria game-A-ios-desc-pool-64 mede so o tamanho do pool. Esta entrada e a mudanca inteira, com plano EGM (3 a 5 dias).
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/recomps.md#4 (totk-pc-recomp 19c9b64), nxnative-nx2apple.md#4 (nx2android gfx_vk_core.c:916), eden-forks.md#1
+  - mudanca: A teoria za-ios-desc-pool-64 mede so o tamanho do pool. Esta entrada e a mudanca inteira, com plano EGM (3 a 5 dias).
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-398
   - categoria: iOS
   - espera: ideia do runtime (Fernando, 2026-11-07). Vira teoria da opcao 9 quando houver o patch de uma variante
-  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM primeiro. Rodar antes a teoria game-A-ios-desc-pool-64 e so seguir se o pool pesar na memoria.
+  - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: plano EGM primeiro. Rodar antes a teoria za-ios-desc-pool-64 e so seguir se o pool pesar na memoria.
   - prioridade: 4
-  - auditoria: 2026-11-10, mudanca grande de cmd.c e pipeline.c, sem codigo feito; as teorias game-A-ios-desc-pool-64 existem em teorias/ para medir antes.
-  - teoria game-A-ios-desc-pool-64 (2026-11-12, singapore, sobre a M397, app sem JIT, game-A, 3 corridas de 150 s, Wi-Fi; ~/snx-lab/game-A-mem-variants/res/m397-pool64):
+  - auditoria: 2026-11-10, mudanca grande de cmd.c e pipeline.c, sem codigo feito; as teorias za-ios-desc-pool-64 existem em teorias/ para medir antes.
+  - teoria za-ios-desc-pool-64 (2026-11-12, singapore, sobre a M397, app sem JIT, Z-A, 3 corridas de 150 s, Wi-Fi; ~/snx-lab/za-mem-variants/res/m397-pool64):
     - so 1 de 3 corridas deu dados: r1 e r3 sem log (leitura pelo Wi-Fi falhou), r2 com log so ate 25 s
     - r2: a captura mostra a cutscene a 0,3 fps com RAM 3959 MiB e VRAM 2052 de 4096 MiB, no limite. r3: o app fechou (tela inicial as 12:06)
     - sem o patch (res/m397-m408): pico 3969 a 3978 MiB, a mesma faixa. Em 11-03 o 396a5a719 (pools do tamanho dos sets em uso) tambem nao mudou o salto
@@ -6474,7 +6474,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/nvn/nvn_replay.c:256
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#2 (nxnative 12915a3)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#2 (nxnative 12915a3)
   - mudanca: So a ideia. Hoje o replay escreve guest_ticks(). 2 a 3 dias.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-399
@@ -6488,7 +6488,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/shader/emit_float.c:385 e mais 17 chamadas
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#2 (Citron 7c5e3a8, GPL-2.0-or-later, so a ideia)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/emulators-stability-perf.md#2 (Citron 7c5e3a8, GPL-2.0-or-later, so a ideia)
   - mudanca: Risco na profundidade (#519). A/B no corpus e na cutscene antes. 1 dia.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-403
@@ -6502,7 +6502,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: dist/apple/, src/gui/apple.m
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#5 (NX2Apple patches 0014, 0046-0051, 0077)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md#5 (NX2Apple patches 0014, 0046-0051, 0077)
   - mudanca: Comentar na RFC #854 com esta fonte.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-404
@@ -6517,7 +6517,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/hle/kernel/sync.c, src/nx/hle/services/audio.c, audren.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance, 5 itens)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (Stability and performance, 5 itens)
   - mudanca: Todas as plataformas. Um item por vez, cada um com um teste que falha sem a mudanca.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-411
@@ -6526,12 +6526,12 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: um item por vez, cada um com um teste que falha sem a mudanca. Comecar pelo wakeup perdido do sync.c.
   - prioridade: 1
   - auditoria: 2026-11-10, a analise de 2026-11-09 na propria entrada deixa so S4 (servico bt) e S2 (espera o TSan #637); o resto foi descartado.
-- **M415**, descartada: Switch 2, conferir se o ExeFS 1.0 do game-B roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
+- **M415**, descartada: Switch 2, conferir se o ExeFS 1.0 do Pokopia roda com um RomFS de outra versao (o RomFS do jogo base fica vazio)
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/runtime/driver/extract.c (--update)
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#2 (Eglantine c7cd69c, 12f0e1a)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#2 (Eglantine c7cd69c, 12f0e1a)
   - mudanca: Achar a origem do RomFS de 6,1 GiB. Comparar o tamanho do main nos dois ExeFS. 30 min.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-415
@@ -6545,7 +6545,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/hle/services/native_video.c:526, :300-306 (antes: native_video.c:522, :300-306)
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#4 (Lichii add7922, 3b1d6eb)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/eglantine-lichii.md#4 (Lichii add7922, 3b1d6eb)
   - mudanca: Ligar a pista da thread VideoPlay. 2 a 4 h.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-418
@@ -6559,7 +6559,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-06
   - rodada: nenhuma (levantamento de outros projetos, sessao Claude Code, cancun)
   - arquivo: src/nx/gpu/video/, src/nx/hle/services/nvdrv.c
-  - evidencia: ~/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (problema 5)
+  - evidencia: /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/ScarletNX/2026-11-06 — Ideias de outros projetos (Apple, Switch 2, estabilidade)/nxnative-nx2apple.md (problema 5)
   - mudanca: Comparar com o feat/ounce antes.
   - origem: sessao Claude Code (levantamento 2026-11-06)
   - chave: sessao:levantamento-1106-420
@@ -6568,43 +6568,43 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no nukualofa, comparar com o feat/ounce antes de escrever codigo.
   - prioridade: 1
   - auditoria: 2026-11-10, so uma comparacao com o feat/ounce no nukualofa; src/nx/gpu/video/ e nvdrv.c existem, nada feito.
-- **M561**, descartada: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do game-A no iPhone, que leva ao jetsam
+- **M561**, descartada: investigar o pico de ~400 MiB em 1 a 2 s depois do "Ready!" do Z-A no iPhone, que leva ao jetsam
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-07
-  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e, com a main de 11-07 e os PRs #1267 e #1268)
+  - rodada: nenhuma (testes manuais do Z-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e, com a main de 11-07 e os PRs #1267 e #1268)
   - arquivo: nenhum do pipeline (ScarletNX: src/nx/gpu/vk/, staging e VMA)
-  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log:72704 (3737 para 4077 MiB) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log:71590 (3590 para 4020 MiB)
+  - evidencia: /Users/f.cavalcante/snx-lab/night/n27/iphone/runs/2026-11-07_1107-za-sw2ios-048dc1e/za.log:72704 (3737 para 4077 MiB) e /Users/f.cavalcante/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/za.log:71590 (3590 para 4020 MiB)
   - mudanca: Nas duas corridas o footprint subiu de ~3,7 para ~4,05 GiB em 1 a 2 s (Metal +300 MiB, VMA de 755 para 1025 MiB) e o iOS matou o app. Achar quem pede os blocos novos do VMA nesse segundo (staging, render targets ou texturas) com os logs de log=2, e comparar com as corridas de 11-06 (3,6 a 4,2 GiB, morte de 50 a 58 s).
   - origem: sessao Claude Code (amarillo)
-  - chave: sessao:ios-game-A-pico-ready
+  - chave: sessao:ios-za-pico-ready
   - categoria: iOS
   - decisao: A mao numa sessao Claude Code (worktree da plataforma), sem o script: no singapore, logar com log=2 os blocos novos do VMA por chamador no segundo depois do Ready!. Achar o mecanismo antes do patch.
   - prioridade: 5
-  - auditoria: 2026-11-10, o pico de ~400 MiB depois do Ready! mata o game-A no iPhone (game-A.log:72704), a causa nao foi achada; falta logar os blocos novos do VMA.
+  - auditoria: 2026-11-10, o pico de ~400 MiB depois do Ready! mata o Z-A no iPhone (za.log:72704), a causa nao foi achada; falta logar os blocos novos do VMA.
 - **M570**, descartada: mais corridas do #1306 d9f38d258 com e sem as gravacoes da CPU na memoria de controle do xfb
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-07
   - rodada: nenhuma (sessao Claude Code, singapore, branch iphone)
   - arquivo: src/nx/gpu/vk/render.c (xfb_control_stores, no ScarletNX)
-  - nota (2026-11-09): e um teste, nao um patch. Roda pela opcao 9 (Ideias e testes), teoria game-A-xfb-stores-cpu-writes. O aplica_melhoria.py so a pula
+  - nota (2026-11-09): e um teste, nao um patch. Roda pela opcao 9 (Ideias e testes), teoria za-xfb-stores-cpu-writes. O aplica_melhoria.py so a pula
   - evidencia: worcester/.context/za60/xfb-bad2, xfb-bad3, xfb-bad4a, xfb-bad4b, xfb-nowrite-a, xfb-nowrite-b: a versao com as gravacoes quebrou os modelos em 3 de 4 caminhadas, sem elas 2 de 2 inteiras.
-  - mudanca: Rodar a teoria game-A-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
+  - mudanca: Rodar a teoria za-xfb-stores-cpu-writes (opcao 7, 6 corridas de cada, 300 s) e olhar o grid.png de cada corrida. Se a causa se confirmar, achar o mecanismo (a pagina e da GPU? o jogo le os contadores?) e trazer de volta A3 a A6 do review (singapore/.context/egm/review-1306-1307.md).
   - origem: sessao Claude Code (singapore, branch iphone)
   - chave: sessao:singapore-570
   - categoria: MacOS
-  - decisao: Rodar a teoria game-A-xfb-stores-cpu-writes pela opcao 7 (6 corridas de cada, 300 s) e decidir pelo grid.png.
-  - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/game-A-xfb-stores-cpu-writes.txt:13` adds `opcao: 7`, but `opcao` is not one of the fields in `CAMPOS` (`teorias.py:32`). `le()` stops with an error on any field that is not in that set (`teorias.py:81-82`: `campo desconhecido 'opcao'`). The other reviewer's claim is real, but the effe)
+  - decisao: Rodar a teoria za-xfb-stores-cpu-writes pela opcao 7 (6 corridas de cada, 300 s) e decidir pelo grid.png.
+  - tentativas: 1 (a ultima: revisao: PROBLEM: `teorias/za-xfb-stores-cpu-writes.txt:13` adds `opcao: 7`, but `opcao` is not one of the fields in `CAMPOS` (`teorias.py:32`). `le()` stops with an error on any field that is not in that set (`teorias.py:81-82`: `campo desconhecido 'opcao'`). The other reviewer's claim is real, but the effe)
   - prioridade: 4
-  - auditoria: 2026-11-10, teorias/game-A-xfb-stores-cpu-writes.txt existe e ja nao tem a linha opcao: 7 que o revisor apontou; e um teste da opcao 9, nao um patch.
-- **M1004**, descartada: game-A no MoltenVK: os draws com fragment shader de mais de 16 slots de textura nao desenham, e partes de predios somem (a parede do cartaz da estacao)
+  - auditoria: 2026-11-10, teorias/za-xfb-stores-cpu-writes.txt existe e ja nao tem a linha opcao: 7 que o revisor apontou; e um teste da opcao 9, nao um patch.
+- **M1004**, descartada: Z-A no MoltenVK: os draws com fragment shader de mais de 16 slots de textura nao desenham, e partes de predios somem (a parede do cartaz da estacao)
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-13
   - rodada: nenhuma (investigacao da sessao singapore, wt-macos f062ba746)
   - arquivo: src/nx/gpu/vk/pipeline.c, src/nx/gpu/vk/render.c, src/nx/gpu/shader/spirv_translate.c (do ScarletNX)
-  - evidencia: investigacoes/2026-11-13-game-A-paredes-moltenvk.md
+  - evidencia: investigacoes/2026-11-13-za-paredes-moltenvk.md
   - mudanca: Achar o mecanismo e corrigir no ScarletNX. Ja provado: so no MoltenVK (o KosmicKrisp desenha), e descartar no KosmicKrisp os draws com si.ntex > 16 reproduz o bug. Ja descartado: FP64, textura nula, occlusion queries, render enable, limite de 16 samplers (update-after-bind), objetos sampler diferentes, argument buffers. Proximos testes, nesta ordem: (1) validacao do Metal (MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1) ate a estacao com o roteiro2.ini; (2) testar se o problema e a combinacao de muitos slots com color(0) sem uso (G-buffer, shader-fs-dc7f2d3f031bc811); (3) compactar os bindings dos slots usados e ver se as paredes voltam. Com a causa, plano com revisao EGM antes do codigo. Sem causa, issue no MoltenVK com o MSL minimo.
   - origem: sessao Claude Code (singapore)
-  - chave: sessao:game-A-paredes-moltenvk
+  - chave: sessao:za-paredes-moltenvk
   - categoria: MacOS
   - prioridade: 5
 - **M545**, descartada: instalar o plugin opencode-dynamic-context-pruning no opencode
@@ -6612,7 +6612,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: github.com/Tarquinen/opencode-dynamic-context-pruning (4.5k estrelas, AGPL-3.0). Tira do contexto a saida velha das tools. O autor diz que o trabalho novo foi para o Sleev (um proxy). Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/Tarquinen/opencode-dynamic-context-pruning (4.5k estrelas, AGPL-3.0). Tira do contexto a saida velha das tools. O autor diz que o trabalho novo foi para o Sleev (um proxy). Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Instalar com `opencode plugin add @tarquinen/opencode-dcp@latest` (so com OK do Fernando). Comparar quantas compactacoes uma etapa longa do pipeline faz com e sem o plugin, num modelo local de 64k.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-dcp
@@ -6624,7 +6624,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: github.com/agustif/opencode-lmstudio (158, MIT). Acha os modelos do LM Studio. So serve se o LM Studio (MLX) entrar ao lado do Ollama. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/agustif/opencode-lmstudio (158, MIT). Acha os modelos do LM Studio. So serve se o LM Studio (MLX) entrar ao lado do Ollama. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Primeiro decidir se o LM Studio entra (instalar no Mac precisa de OK). Depois instalar o plugin e comparar a velocidade MLX contra o Ollama no mesmo modelo.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-lmstudio
@@ -6636,7 +6636,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/opencode.json
-  - evidencia: github.com/evanwtf/local-llm. Benchmark de modelo + engine + harness, com o OpenCode como harness principal. A recomendacao do Mac e para 128 GB (qwen3.6:27b-coding-mxfp8, 24/24, 31 GB). Os numeros nao valem para outra maquina. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/evanwtf/local-llm. Benchmark de modelo + engine + harness, com o OpenCode como harness principal. A recomendacao do Mac e para 128 GB (qwen3.6:27b-coding-mxfp8, 24/24, 31 GB). Os numeros nao valem para outra maquina. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Ler docs/howto.md e scripts/make_next.py --platform macos. Rodar o benchmark nos modelos que ja temos (gpt-oss:20b, qwen3.6:35b-a3b-coding), fora do horario e com a trava de memoria.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-local-llm
@@ -6648,7 +6648,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.config/opencode/AGENTS.md
-  - evidencia: github.com/joe-broadhead/opencode-evals. Avaliacoes deterministicas de skills, tools e plugins, com o veredito dado por codigo. Precisa de Node 22 e do OpenCode 2.2.3 a 2.2.5. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/joe-broadhead/opencode-evals. Avaliacoes deterministicas de skills, tools e plugins, com o veredito dado por codigo. Precisa de Node 22 e do OpenCode 2.2.3 a 2.2.5. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Conferir a versao do opencode instalado. Escrever 2 ou 3 casos para licoes que o modelo local ja errou, e rodar antes e depois de mudar o AGENTS.md.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-opencode-evals
@@ -6662,7 +6662,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-07
   - rodada: nenhuma (pesquisa de repos opencode no GitHub, sessao Claude Code, raleigh)
   - arquivo: ~/.local/share/opencode/opencode.db
-  - evidencia: github.com/GravionLabs/agentlens (Rust). Le as sessoes locais do Claude Code e do OpenCode, e da o uso de skills e o custo em tokens. Relatorio: <workspace>/.context/opencode-repos/opencode-repos-analysis.md
+  - evidencia: github.com/GravionLabs/agentlens (Rust). Le as sessoes locais do Claude Code e do OpenCode, e da o uso de skills e o custo em tokens. Relatorio: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/.context/opencode-repos/opencode-repos-analysis.md
   - mudanca: Ver se ele le o opencode.db da versao instalada. Comparar com a leitura a mao das sessoes que faco como mentor.
   - origem: sessao Claude Code (raleigh), pedido do Fernando
   - chave: sessao:repo-agentlens
@@ -6686,8 +6686,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, teste da captura Metal)
   - arquivo: src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS), src/nx/gpu/vk/capture_metal.m, dist/apple/Info-iOS.plist, docs/hosts/apple.md (What is missing)
-  - evidencia: run do game-A com renderdoc=snx e renderdoc_frames=3: o gatilho disparou no present 3 e falhou em 0 s com "Metal capture wrote no file: no capture to a file (Metal made a device before MTL_CAPTURE_ENABLED was set)". O launcher cria o device Metal antes do jogo, e o Metal le a variavel so nesse momento. O jogo continuou rodando
-  - mudanca: opcao 1 (~20 min): SNX_IOS_METAL_CAPTURE=ON no CMake poe MetalCaptureEnabled no plist so da IPA do lab, e o codigo para de fazer setenv. Opcao 2 (1 h ou mais): setenv no main do app antes do SDL, por um setting global do launcher, que vale depois de reiniciar o app. Testar primeiro num jogo leve (game-F ou AC), porque com a camada o game-A fechou no carregamento 3 de 3 vezes (M1013). Depois puxar o .gputrace (M1017)
+  - evidencia: run do Z-A com renderdoc=snx e renderdoc_frames=3: o gatilho disparou no present 3 e falhou em 0 s com "Metal capture wrote no file: no capture to a file (Metal made a device before MTL_CAPTURE_ENABLED was set)". O launcher cria o device Metal antes do jogo, e o Metal le a variavel so nesse momento. O jogo continuou rodando
+  - mudanca: opcao 1 (~20 min): SNX_IOS_METAL_CAPTURE=ON no CMake poe MetalCaptureEnabled no plist so da IPA do lab, e o codigo para de fazer setenv. Opcao 2 (1 h ou mais): setenv no main do app antes do SDL, por um setting global do launcher, que vale depois de reiniciar o app. Testar primeiro num jogo leve (SMB ou AC), porque com a camada o Z-A fechou no carregamento 3 de 3 vezes (M1013). Depois puxar o .gputrace (M1017)
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-metal-capture-layer-from-start
   - categoria: iOS
@@ -6709,7 +6709,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
   - arquivo: src/nx/gpu/vk/renderer.c (present)
-  - evidencia: SGSR 1 (Qualcomm, BSD-3-Clause, conferir a licenca no repo) ja esta no PR #781 com FSR 1 e NIS. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - evidencia: SGSR 1 (Qualcomm, BSD-3-Clause, conferir a licenca no repo) ja esta no PR #781 com FSR 1 e NIS. Pesquisa: /Users/f.cavalcante/conductor/workspaces/ScarletNX/singapore/.context/upscalers-survey.md
   - mudanca: Nas mesmas 8 execucoes da M1001, medir tambem o SGSR 1. Comparar tempo de GPU do passo do upscaler e FPS com o FSR 1.
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:upscaler-sgsr1-ios
@@ -6721,7 +6721,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
   - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), interop Vulkan para Metal (VK_EXT_metal_objects)
-  - evidencia: O jogo do Switch 2 chama DLSS pelo NVN com motion vectors, depth e jitter. O PR #2115 atende com FSR 2.2.1. MetalFX temporal e API do sistema desde iOS 16. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - evidencia: O jogo do Switch 2 chama DLSS pelo NVN com motion vectors, depth e jitter. O PR #2115 atende com FSR 2.2.1. MetalFX temporal e API do sistema desde iOS 16. Pesquisa: /Users/f.cavalcante/conductor/workspaces/ScarletNX/singapore/.context/upscalers-survey.md
   - mudanca: Depois do #2115 em main: atender a mesma chamada DLSS com MTLFXTemporalScaler. Comparar qualidade e tempo de GPU com o FSR 2.2.1, no Mac (nukualofa) e no iPhone (amarillo). Se mais de um upscaler temporal der ganho (FSR 2.2.1, MetalFX temporal, Arm ASR da M1006), manter todos como valores de um setting do upscaler temporal. MetalFX so aparece em iOS e macOS.
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:upscaler-metalfx-temporal-sw2
@@ -6733,7 +6733,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
   - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), cmake/dependencies.cmake
-  - evidencia: Arm ASR (MIT, conferir no repo) deriva do FSR 2 e foi otimizado para GPU mobile. Mesma interface de entradas do FSR 2. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - evidencia: Arm ASR (MIT, conferir no repo) deriva do FSR 2 e foi otimizado para GPU mobile. Mesma interface de entradas do FSR 2. Pesquisa: /Users/f.cavalcante/conductor/workspaces/ScarletNX/singapore/.context/upscalers-survey.md
   - mudanca: Trocar o pacote CPM do FSR 2.2.1 pelo Arm ASR atras de um setting. Medir tempo de GPU do upscaler e memoria no iPhone, 8 execucoes por caso.
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:upscaler-arm-asr-sw2
@@ -6745,22 +6745,22 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao Claude Code, singapore, pesquisa de upscalers e frame gen)
   - arquivo: src/nx/gpu/vk/ (o caminho DLSS do PR #2115), src/nx/runtime/present.c (ritmo dos frames)
-  - evidencia: FSR 3 (MIT, FidelityFX SDK) tem frame gen em Vulkan. O frame gen usa motion vectors e depth, que a chamada DLSS do jogo ja entrega. Pesquisa: <workspace>/.context/upscalers-survey.md
+  - evidencia: FSR 3 (MIT, FidelityFX SDK) tem frame gen em Vulkan. O frame gen usa motion vectors e depth, que a chamada DLSS do jogo ja entrega. Pesquisa: /Users/f.cavalcante/conductor/workspaces/ScarletNX/singapore/.context/upscalers-survey.md
   - mudanca: Subir o FSR 2.2.1 para FSR 3.1. Depois ligar o frame gen atras de um setting, com present proprio para os frames gerados. Medir FPS mostrado, latencia e artefatos no HUD.
   - origem: sessao Claude Code (singapore), pedido do Fernando
   - chave: sessao:framegen-fsr3-sw2
   - categoria: ScarletNX
   - decisao: Integrar FSR 3.1 com geração de frames, automatizar testes de FPS, latência e artefatos; custo moderado de desenvolvimento, risco de regressões no HUD.
   - prioridade: 3
-- **M1013**, descartada: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o game-A fechar no carregamento do iPhone
+- **M1013**, descartada: provar em mais runs que a camada GPUToolsCapture (MetalCaptureEnabled no Info.plist) faz o Z-A fechar no carregamento do iPhone
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, teste da captura Metal)
   - arquivo: dist/apple/Info-iOS.plist, src/nx/gpu/vk/renderdoc.c (vk_renderdoc_load, bloco SNX_IOS)
   - evidencia: 3 runs com MetalCaptureEnabled fecharam no carregamento de ~120 s a 0 fps depois do 1o frame (86 s, 109 s, 130 s). Um foi abort em IOGPUMetalDeviceShmem init, com GPUToolsCapture -[CaptureMTLCommandQueue commandBufferWithDescriptor:] na pilha. Dois foram crash em MVKDescriptorPool::initDescriptorSet. 2 runs sem a camada (IPA de 21:18) passaram do carregamento e da 1a cutscene (5-6 fps). O 2o tinha renderdoc=snx, mas a camada nao ligou (ver M1018)
-  - mudanca: rodar o game-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
+  - mudanca: rodar o Z-A 3 vezes com renderdoc= vazio e 3 vezes com renderdoc=snx na IPA sem a chave (a camada so liga por MTL_CAPTURE_ENABLED com renderdoc= preenchido). Anotar quantos passam do carregamento em cada caso
   - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:metal-capture-layer-game-A
+  - chave: sessao:metal-capture-layer-za
   - categoria: iOS
   - decisao: Recomendo executar manualmente os 6 testes via sessão Claude Code, anotando resultados; custo baixo de tempo, risco mínimo de automação incorreta.
   - prioridade: 3
@@ -6769,14 +6769,14 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
   - arquivo: o despejo de threads do aviso de travamento (src/nx/runtime/), src/nx/gpu/vk/
-  - evidencia: 2 runs do game-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
+  - evidencia: 2 runs do Z-A no iPhone (com a camada de captura): aviso em 86,53 s e crash em 86,64 s, numa thread do runtime (MoltenVK+9350). O outro: aviso e crash em 130,3-130,4 s
   - mudanca: descobrir se o despejo do aviso (ou o que roda junto) toca o pool de descritores de outra thread sem a trava. Repetir sem a camada para ver se o crash depende dela
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:mvk-descriptor-pool-after-hang-dump
   - categoria: iOS
   - decisao: Reproduzir o teste sem a camada de captura e observar se o crash ocorre; custo baixo, risco mínimo de regressão.
   - prioridade: 3
-- **M1015**, descartada: o aviso "No new frame for 15 seconds" dispara no carregamento normal do game-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
+- **M1015**, descartada: o aviso "No new frame for 15 seconds" dispara no carregamento normal do Z-A, que fica ~120 s em 0 fps e 0 GPU submissions depois do 1o frame
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore)
@@ -6784,7 +6784,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - evidencia: run sem a camada: 1o frame 18,0 s, aviso em 33 s, 13,8 fps em 140 s. O RenderWorker estava em sdk+4bd9e0 com x1=x2=-1 (espera sem timeout). Um script ou pessoa le o aviso como travamento
   - mudanca: ver o que o RenderWorker espera (tools/disasm.py em sdk+4bd9e0) e se o carregamento pode ser mais curto. Decidir se o aviso deve dizer que o jogo ainda pode estar carregando
   - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:game-A-ios-load-false-hang
+  - chave: sessao:za-ios-load-false-hang
   - categoria: iOS
   - decisao: Alterar a mensagem para 'carregando, pode demorar' e remover o alerta durante a fase inicial; baixo risco, implementação rápida.
   - prioridade: 3
@@ -6792,7 +6792,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-zoomout.md#F8
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - categoria: iOS
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
@@ -6807,7 +6807,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-06
   - rodada: nenhuma (revisao EGM do pipeline, sessao Claude Code, nukualofa, commit f46b1ee)
-  - evidencia: <workspace>/.context/egm/pipeline/B-jogo-zoomout.md#F8
+  - evidencia: /Users/f.cavalcante/conductor/workspaces/ScarletNX/nukualofa/.context/egm/pipeline/B-jogo-zoomout.md#F8
   - origem: sessao Claude Code (revisao EGM de 12 revisores)
   - categoria: iOS
   - espera: a revisao EGM do pipeline (Fernando, 2026-11-07). Revisada contra o codigo de 2026-11-07: ainda vale
@@ -6821,15 +6821,15 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
 - **M560**, descartada: investigar a pausa de ~80 s do processo inteiro no iPhone com o JIT (StikDebug) ligado, logo depois do primeiro quadro
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-07
-  - rodada: nenhuma (testes manuais do game-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e)
+  - rodada: nenhuma (testes manuais do Z-A no iPhone, sessao Claude Code, amarillo, branch sw2-ios 048dc1e)
   - arquivo: nenhum do pipeline (ScarletNX: src/common/cpu/recompiler/llvm/code_loader.c ios_arena, src/nx/runtime/guest_jit.c)
-  - evidencia: ~/snx-lab/night/n27/iphone/runs/2026-11-07_1107-game-A-sw2ios-048dc1e/game-A.log (6,8 s a 100,8 s) e ~/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/game-A.log (22,4 s a 100,5 s)
+  - evidencia: /Users/f.cavalcante/snx-lab/night/n27/iphone/runs/2026-11-07_1107-za-sw2ios-048dc1e/za.log (6,8 s a 100,8 s) e /Users/f.cavalcante/snx-lab/night/n27/iphone/runs/2026-11-07_1115-za2-sw2ios-048dc1e/za.log (22,4 s a 100,5 s)
   - mudanca: Nas duas corridas o log de 1 s ficou mudo por ~78 s, e a CPU do app subiu 0,14 s em 82 s: o processo inteiro parou, com 0 submissoes de GPU. Em 11-06 o JIT nao ligou e o jogo chegou a 10 fps aos 9 s. Hipotese, nao provada: o debugger (brk #0xf00d do JIT em runtime, 4 threads, 52 pcs na fila) para o processo. Medir: uma corrida com jit_threads no minimo ou sem a fila, e o horario de cada pedido ao debugger.
   - origem: sessao Claude Code (amarillo)
-  - revisao de 2026-11-07 11:45 (game-B, runs/2026-11-07_1123-game-B-sw2ios-048dc1e/game-A.log:1717): a pausa tambem
+  - revisao de 2026-11-07 11:45 (Pokopia, runs/2026-11-07_1123-pokopia-sw2ios-048dc1e/za.log:1717): a pausa tambem
   - prioridade: 4
   - auditoria: 2026-11-10, Nao muda nenhum arquivo do pipeline (arquivo nenhum) e pede medir no iPhone com o StikDebug, e src/nx/runtime/guest_jit.c e code_loader.c nao mudaram desde o relato; vira issue ou nota do ScarletNX, nao entrada do logcls.
-    acontece no game-B (46,9 s a 137,5 s). O log diz "gpu: it has waited 133739 ms for a graphics submission (b)" e
+    acontece no Pokopia (46,9 s a 137,5 s). O log diz "gpu: it has waited 133739 ms for a graphics submission (b)" e
     "graphics submissions done 10 of 11": a CPU espera a submissao 11 no vk_finish (cmd.c timeline_wait), e a GPU
     leva ~134 s para terminar. A hipotese do debugger fica mais fraca. Nova hipotese, nao provada: o Metal compila
     os shaders de um pipeline grande no primeiro uso dentro dessa submissao. Medir: o conteudo da submissao 11 e o
@@ -6843,8 +6843,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/audio-session.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio-session.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/audio-session.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:audio-session:7c3186dd1
   - prioridade: 5
@@ -6854,8 +6854,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/audio-session.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/audio-session.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/audio-session.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:audio-session:7c3186dd1
   - prioridade: 5
@@ -6865,8 +6865,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/devmem.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vk-allocs.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/descriptors.c, src/nx/gpu/vk/device.c, src/nx/gpu/vk/memory.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/devmem.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vk-allocs.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:vk-allocs:7c3186dd1
   - prioridade: 5
@@ -6876,8 +6876,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/vm-faults.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/memory/own.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vm-faults.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/vm-faults.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:vm-faults:7c3186dd1
   - prioridade: 5
@@ -6887,8 +6887,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-17
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/audio-session.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/audio-session.patch. git apply --check --recount na wt-iphone deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-iphone (7c3186dd1) deixa conflito em: src/nx/runtime/platform/backend/sdl3.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/audio-session.patch. git apply --check --recount na wt-iphone deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:audio-session:7c3186dd1
   - prioridade: 5
@@ -6898,8 +6898,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-18
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/draw-skip-reasons.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/draw-skip-reasons.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: (o merge de 3 vias nao deu nada) | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/draw-skip-reasons.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:draw-skip-reasons:7c3186dd1
   - prioridade: 5
@@ -6909,8 +6909,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/jit-arena.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/jit-arena.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/common/cpu/recompiler/llvm/code_loader.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/jit-arena.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:jit-arena:fbd0cc457
   - prioridade: 5
@@ -6918,24 +6918,24 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
 - **M1228**, descartada: no iPhone, o app sem JIT girou para retrato e o jogo ficou pequeno, embora o Info-iOS.plist da main aceite so paisagem. Conferir com o app normal da main antes de abrir issue ou PR
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-19
-  - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com game-A-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
+  - rodada: nenhuma (sessao Claude Code raleigh, teste do PR #2551 com za-mem-variants/run.sh pr2551, base a42871f03, SNX_SEM_PROBES=1)
   - arquivo: dist/apple/Info-iOS.plist (UISupportedInterfaceOrientations: so LandscapeLeft e LandscapeRight), src/gui/apple.m, src/nx/runtime/platform/backend/sdl3.c, ios_sem_jit.sh (o bundle do app sem JIT)
-  - evidencia: ~/snx-lab/game-A-mem-variants/res/pr2551/r1/game.log: 'vulkan: swapchain 2556x1179' aos 0,46 s e 'vulkan: swapchain 1179x2556' aos 2,25 s. As capturas shots1s/120s.jpg e 303s.jpg mostram a imagem pequena no canto e a mesma cena: os toques do roteiro caem fora e o jogo nao passa da abertura. O Fernando confirmou a imagem pequena no aparelho, com o iPhone deitado: a causa nao e a posicao do aparelho
+  - evidencia: /Users/f.cavalcante/snx-lab/za-mem-variants/res/pr2551/r1/game.log: 'vulkan: swapchain 2556x1179' aos 0,46 s e 'vulkan: swapchain 1179x2556' aos 2,25 s. As capturas shots1s/120s.jpg e 303s.jpg mostram a imagem pequena no canto e a mesma cena: os toques do roteiro caem fora e o jogo nao passa da abertura. O Fernando confirmou a imagem pequena no aparelho, com o iPhone deitado: a causa nao e a posicao do aparelho
   - mudanca: rodar o app normal da main (install-scarletnx.sh) com o iPhone em pe e depois deitado, e ler as linhas 'swapchain' e 'video: a window' do log. Se o app normal tambem gira: achar o mecanismo (SDL, o plist ou o apple.m) e abrir issue ou PR no ScarletNX. Se so o app sem JIT gira: corrigir o bundle do ios_sem_jit.sh. Deitar o iPhone nao resolve (Fernando, 2026-11-19)
   - origem: sessao Claude Code (pedido do Fernando)
   - chave: sessao:ios-rotacao-retrato-pr2551
   - categoria: iOS
   - prioridade: media
   - decisao: Teste o app normal da main no iPhone em pé e deitado, compare logs e só abra issue/PR se o problema persistir no bundle sem JIT.
-- **M1238**, descartada: o jogo title-id-C no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
+- **M1238**, descartada: o jogo 0400A3A01EE4C000 no macOS nao passa de 60 fps com fps_limit=120 e vsync=0, e cai a 30 fps
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-19
-  - rodada: run 2026-11-19_230446-title-id-C-mac (o Fernando jogou, 526 s)
+  - rodada: run 2026-11-19_230446-0400A3A01EE4C000-mac (o Fernando jogou, 526 s)
   - arquivo: o runtime (o ritmo do present em src/nx/runtime/present.c e src/nx/gpu/vk/renderer.c), e o objetivo fps do pipeline
   - evidencia: game.log:11 (fps_limit=120, vsync=0), :1005 (present interval 1), :1057 (a tela a 120 Hz), :27028 (599 intervalos de 16.87 ms, percentil 99 de 33.70 ms, 53 frames fora de 2 refreshes, 26.5 ms da liberacao ao present). O jogo segura cada frame por 2 refreshes de 120 Hz, entao o teto de 120 nao vale
   - mudanca: (1) achar com tools/disasm.py se o jogo conta o tempo por vsync ou por delta time. Se conta por vsync, mais de 60 fps acelera o jogo, e o objetivo fps deste jogo e "60 sem queda". (2) se usa delta time, achar por que o runtime segue o present interval 1 com fps_limit=120. (3) as quedas a 30 fps: medir com o snx-profile o caminho de 26.5 ms da liberacao ao present, maior que os 16.7 ms de um frame a 60 fps
   - origem: sessao Claude Code (pedido do Fernando)
-  - chave: sessao:fps-teto-60-title-id-C
+  - chave: sessao:fps-teto-60-0400A3A01EE4C000
   - categoria: Desempenho
   - prioridade: alta
 - **M1297**, descartada: o plano de uma funcao NVN que falta (Switch 2, jogos Ounce) anexa a pagina da funcao no manual nvn
@@ -6943,7 +6943,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: sessao Claude Code raleigh, manual publicado pela Lizzie no Discord
   - arquivo: plan.py e investigate.py (onde o plano recebe as funcoes que tools/nvn_missing.py lista)
-  - evidencia: um jogo Ounce chama cerca de 170 funcoes NVN que o Switch 1 nao tem (CLAUDE.md do ScarletNX). Hoje o modelo precisa ler o corpo de cada funcao no driver para saber o que ela faz. O manual (https://scarletnx.github.io/manual/nvn/, copia em ~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/nvn/, 818 paginas) documenta a API NVN e NVN2. A pasta sm86/ (442 paginas) tem o ISA SM86 dos shaders Ounce.
+  - evidencia: um jogo Ounce chama cerca de 170 funcoes NVN que o Switch 1 nao tem (CLAUDE.md do ScarletNX). Hoje o modelo precisa ler o corpo de cada funcao no driver para saber o que ela faz. O manual (https://scarletnx.github.io/manual/nvn/, copia em /Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual/nvn/, 818 paginas) documenta a API NVN e NVN2. A pasta sm86/ (442 paginas) tem o ISA SM86 dos shaders Ounce.
   - mudanca: quando o objetivo e uma funcao NVN sem handler, procurar o nome dela nas paginas nvn/ (ou em nvn/data.js, se for o indice) e anexar o texto da pagina ao plano, junto do disasm do driver. Mesmo cuidado do item sm53: conferir se a pagina vem do driver ou do proprio ScarletNX antes de tratar como fato.
   - teste: um caso com uma funcao NVN falsa e uma pagina falsa. O plano contem o texto da pagina.
   - categoria: SW2
@@ -6952,9 +6952,9 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
 - **M887**, descartada: no iOS, o HUD (stats=1) mostra 'gpu 0%  0.0 ms' o tempo todo, tambem com a GPU no limite
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-12
-  - rodada: iPhone 14 Pro, sessao Claude Code singapore, game-A com M396 + #812 + pool-64, JIT pelo StikDebug
+  - rodada: iPhone 14 Pro, sessao Claude Code singapore, Z-A com M396 + #812 + pool-64, JIT pelo StikDebug
   - arquivo: src/nx/runtime/platform/stats.c:86-91 (m.gpu vem de gpu->busy_ns quando gpu->timed), src/nx/gpu/vk/renderer.c:566, src/nx/gpu/vk/gpuprof.c:136 e 278 (vk_gpuprof_busy_ns, a soma dos timestamps)
-  - evidencia: as capturas de ~/snx-lab/game-A-mem-variants/res/m396-xfb-r025/ dao 'gpu 0%  0.0 ms' na cutscene, quando o log diz 'waits for the GPU: submit 60 ms' por quadro. Hipotese, nao medida: os timestamps do MoltenVK no iOS voltam iguais (busy 0), ou o gpuprof nao liga no iOS
+  - evidencia: as capturas de /Users/f.cavalcante/snx-lab/za-mem-variants/res/m396-xfb-r025/ dao 'gpu 0%  0.0 ms' na cutscene, quando o log diz 'waits for the GPU: submit 60 ms' por quadro. Hipotese, nao medida: os timestamps do MoltenVK no iOS voltam iguais (busy 0), ou o gpuprof nao liga no iOS
   - mudanca: medir primeiro o que o gpuprof le no iOS (log=2: busy_ns e as pontas b e e de cada slot). Se o MoltenVK nao der timestamps de GPU, usar o tempo do MTLCommandBuffer (GPUStartTime e GPUEndTime) ou mostrar 'gpu ?' em vez de 0. Ver tambem o hud-full.patch (GPU %, CPU por thread, footprint, bateria)
   - origem: Fernando, 2026-11-12
   - categoria: iOS
@@ -6966,21 +6966,21 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-20
   - rodada: sessao Claude Code raleigh, Fase 2 do perf gate (plano .context/egm/perf-gate-plan.md, D5 e D6)
-  - arquivo: <workspace>/tools/perf_gate.py, ~/snx-lab/perf-gate/game-B-rota1.snxtas (a rota que o Fernando jogou sem save: menus, nome, ate o fim da conversa com o Tangrowth)
+  - arquivo: /Users/f.cavalcante/conductor/workspaces/ScarletNX/raleigh/tools/perf_gate.py, /Users/f.cavalcante/snx-lab/perf-gate/pokopia-rota1.snxtas (a rota que o Fernando jogou sem save: menus, nome, ate o fim da conversa com o Tangrowth)
   - evidencia: com o prime e 2 runs a rota repete certo (capturas a cada 300 quadros, a conversa termina antes do quadro 14100). Cada run dura uns 4 min e 30 s, e o gate completo leva uns 70 min de Mac livre.
-  - mudanca: rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
+  - mudanca: rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/0400A3A01EE4C000" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/pokopia-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
   - origem: Fernando, 2026-11-20 (o script faz a run completa, nao a sessao)
   - categoria: MacOS
   - prioridade: 3
   - tentativas antes da decisao: 2 (a ultima: kanban-fila 2026-11-25 tarefa manual de execucao de teste de performance no Mac (70 min), fora do escopo de script logcls)
-  - decisao (Fernando): rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/title-id-C" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/game-B-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
+  - decisao (Fernando): rodar, com o Mac livre e nenhum build junto: SDL_VULKAN_LIBRARY=$HOME/snx-lab/lab/mvk-macos/libMoltenVK.dylib DYLD_LIBRARY_PATH=$HOME/snx-lab/lab/mvk-macos python3 -I tools/perf_gate.py --game "$HOME/snx-lab/home-sw2/Library/Application Support/scarletnx/recompiled/0400A3A01EE4C000" --user-data <uma pasta vazia, sem save> --runtime build/scarletnx --out <pasta nova> --column 60 --replay $HOME/snx-lab/perf-gate/pokopia-rota1.snxtas --setting swkbd-text=Tester --setting frames=14400 --runs 13 --warmup-s 120 --frames 7000 --seconds 420. Guardar o results.json e o veredito (0 PASS, 1 FAIL, 2 REFUSED). Um REFUSED por poucos quadros depois do aquecimento quer dizer que a rota ficou fora de passo: conferir com --shot-every=300 num replay.
 - **M1345**, descartada: Portar a probe present-targets para a wt-switch2 (e116fab28), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/present-targets.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/renderer.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present-targets.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/renderer.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present-targets.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:present-targets:e116fab28
   - prioridade: 5
@@ -6990,8 +6990,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/video.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/video/nvdec.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/video.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/video/nvdec.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/video.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:video:e116fab28
   - prioridade: 5
@@ -7001,8 +7001,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/caches.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/caches.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/caches.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:caches:e116fab28
   - prioridade: 5
@@ -7012,8 +7012,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/draw-skip-reasons.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/draw-skip-reasons.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/vk/render.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/draw-skip-reasons.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:draw-skip-reasons:e116fab28
   - prioridade: 5
@@ -7023,8 +7023,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2-ios/video.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/video/nvdec.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/video.patch. git apply --check --recount na wt-switch2-ios deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2-ios (e116fab28) deixa conflito em: src/nx/gpu/video/nvdec.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2-ios (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2-ios/video.patch. git apply --check --recount na wt-switch2-ios deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2-ios:video:e116fab28
   - prioridade: 5
@@ -7034,8 +7034,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-12-03
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (afe263869) deixa conflito em: src/nx/gpu/vk/devmem.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-iphone (afe263869) deixa conflito em: src/nx/gpu/vk/devmem.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-iphone deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vk-allocs:afe263869
   - prioridade: 5
@@ -7045,13 +7045,13 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-12-07
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vm-faults.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-iphone (afe263869) deixa conflito em: src/nx/memory/own.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-iphone deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-iphone (afe263869) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-iphone (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-iphone deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vm-faults:afe263869
   - prioridade: 5
   - categoria: iOS
-- **M1366**, descartada: game-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
+- **M1366**, descartada: Z-A no macOS sem teto de fps: o fps vai de 20 a 120 na mesma run, e 7 de 16 janelas de 5 s ficam abaixo de 45
   - motivo: descartada pelo usuario em 2026-12-09
   - data: 2026-11-13
   - rodada: nenhuma (sessao singapore, run fps-livre, wt-macos f062ba746, --fps_limit=0 --resolution=1, 143 s)
@@ -7059,7 +7059,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - evidencia: conductor/workspaces/ScarletNX/singapore/.context/fps-livre/fps.txt (min 20,3, max 120, mediana 75,7, desvio 40,4; na estacao 34 a 36 fps, uns 27 ms por quadro)
   - mudanca: E o objetivo fps do exploratorio (piso 45), que nunca rodou por causa do aviso falso das rodadas 1 a 9 (corrigido no logcls 6abe2c4). Rodar o exploratorio do macOS e deixar o objetivo fps medir com as 3 runs de 600 s. A medida precisa do Mac livre: as runs de hoje tiveram carga de 15 a 85.
   - origem: sessao Claude Code (singapore)
-  - chave: sessao:game-A-fps-instavel-macos
+  - chave: sessao:za-fps-instavel-macos
   - categoria: MacOS
   - prioridade: 4
 - **M1147**, descartada: Portar a probe caches para a wt-switch2 (7c3186dd1), porque ela nao aplica mais e o merge de 3 vias deu conflito.
@@ -7067,8 +7067,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/caches.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/caches.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:caches:7c3186dd1
   - prioridade: 5
@@ -7078,8 +7078,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/hle-results.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/hle-results.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:hle-results:7c3186dd1
   - prioridade: 5
@@ -7089,8 +7089,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/main-loop-lag.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:main-loop-lag:7c3186dd1
   - prioridade: 5
@@ -7100,8 +7100,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/nvdrv.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/services/nvdrv.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/services/nvdrv.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/services/nvdrv.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvdrv.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvdrv:7c3186dd1
   - prioridade: 5
@@ -7111,8 +7111,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/nvn.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: tools/hookgen/hookgen.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: tools/hookgen/hookgen.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: tools/hookgen/hookgen.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/nvn.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:nvn:7c3186dd1
   - prioridade: 5
@@ -7122,8 +7122,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/regs-at-crash.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/crash.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/crash.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/crash.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/regs-at-crash.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:regs-at-crash:7c3186dd1
   - prioridade: 5
@@ -7133,8 +7133,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/thermal.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/thermal.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:thermal:7c3186dd1
   - prioridade: 5
@@ -7144,8 +7144,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-16
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/trim.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (7c3186dd1) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/gpu/vk/surface.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/surface.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/trim.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:trim:7c3186dd1
   - prioridade: 5
@@ -7155,8 +7155,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/cores.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/cores.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/cores.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:cores:fbd0cc457
   - prioridade: 5
@@ -7166,8 +7166,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/host-threads.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/host-threads.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/thread.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/thread.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/host-threads.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:host-threads:fbd0cc457
   - prioridade: 5
@@ -7177,8 +7177,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/ipc.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/ipc.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/ipc.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/ipc.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/ipc.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:ipc:fbd0cc457
   - prioridade: 5
@@ -7188,8 +7188,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/present.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/present.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/present.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/runtime/present.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/present.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:present:fbd0cc457
   - prioridade: 5
@@ -7199,8 +7199,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-19
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/sync-short.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/kernel.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync-short.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (fbd0cc457) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/hle/kernel/kernel.c | git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/hle/kernel/kernel.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/sync-short.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:sync-short:fbd0cc457
   - prioridade: 5
@@ -7210,8 +7210,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-24
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/main-loop-lag.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (683f63d92) deixa conflito em: src/nx/runtime/main.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/main-loop-lag.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:main-loop-lag:683f63d92
   - prioridade: 5
@@ -7221,8 +7221,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/_autorun-ios.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_autorun-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_autorun-ios.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:_autorun-ios:e116fab28
   - prioridade: 5
@@ -7232,8 +7232,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/_logsink-ios.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_logsink-ios.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/gui/main.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/_logsink-ios.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:_logsink-ios:e116fab28
   - prioridade: 5
@@ -7243,8 +7243,8 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - data: 2026-11-25
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/switch2/swapchain.patch
-  - evidencia: git apply -3 da probe em ~/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/record.c
-  - mudanca: ler as funcoes desses arquivos em ~/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/swapchain.patch. git apply --check --recount na wt-switch2 deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/snx-lab/wt-switch2 (e116fab28) deixa conflito em: src/nx/gpu/vk/record.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/snx-lab/wt-switch2 (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/switch2/swapchain.patch. git apply --check --recount na wt-switch2 deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:switch2:swapchain:e116fab28
   - prioridade: 5
@@ -7345,7 +7345,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'parte_01'
   - decisao (auto): Corrigir o import de 'parte_01' para 'oc.parte_01' no script, evitando o erro de módulo e mantendo a lógica de timeout.
   - tentativas antes da decisao: 2 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1384): FALHOU M1384: | -ok | +Traceback (most recent call last): | + File "<string>", line 4, in <module> | +ModuleNotFoundError: No module named 'oc')
-- **M1379**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas): O resumo da etapa 7 diz "resposta sem diff" quando o diff existe e a regra OUTSIDE o tirou (mais de 10 linhas do lugar do plano).
+- **M1379**, descartada (pelo pipeline, 2 decisoes falharam: no usable answer, the last one was refused: the answer has no block, antes: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +/Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/testes-pipeline/casos/M1379.sh: line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas): O resumo da etapa 7 diz "resposta sem diff" quando o diff existe e a regra OUTSIDE o tirou (mais de 10 linhas do lugar do plano).
   - data: 2026-12-11
   - rodada: rodadas-ios/2026-12-11_035101
   - arquivo: etapas/patch-teste.sh
@@ -7356,59 +7356,59 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - categoria: Script
   - tentativas antes da decisao: 3 (a ultima: o caso novo passa sem a mudanca)
   - decisao antes (auto): Corrigir a lógica em patch-teste.sh para validar diffs OUTSIDE e permitir hunks na mesma função, evitando falsos negativos.
-  - tentativas antes da decisao: 3 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas))
+  - tentativas antes da decisao: 3 (a ultima: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +/Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/testes-pipeline/casos/M1379.sh: line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas))
   - decisoes: 2
-  - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +<lab> line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas
+  - falha: testa-pipeline: testa-pipeline: 1 de 144 caso(s) com diferenca (M1379): FALHOU M1379: | +/Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/testes-pipeline/casos/M1379.sh: line 15: local: can only be used in a function | fora do plano (OUTSIDE, 3 linhas
   - decisao (auto): Corrigir o erro de sintaxe 'local' no M1379.sh e ajustar a lógica para validar diffs OUTSIDE na mesma função, evitando falsos negativos.
   - tentativas antes da decisao: 3 (a ultima: no usable answer, the last one was refused: the answer has no block)
-- **M1372**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vk-allocs.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@, antes: probes/ios/vk-allocs.patch: nao aplica na <lab> error: corrupt patch at <lab> Portar a probe vk-allocs para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+- **M1372**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:14: @@, antes: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: corrupt patch at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:31): Portar a probe vk-allocs para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-12-09
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vk-allocs.patch
-  - evidencia: git apply -3 da probe em <lab> (bdc12afa5) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em <lab> (eea6d8e0a) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em <lab> (e08243f11) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em <lab> (02e316ae5) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em <lab> (8a2afa071) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em <lab> (eb954329c) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c
-  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-apple deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (bdc12afa5) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (eea6d8e0a) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (e08243f11) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (02e316ae5) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (8a2afa071) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (eb954329c) deixa conflito em: src/nx/gpu/vk/cmd.c, src/nx/gpu/vk/devmem.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vk-allocs.patch. git apply --check --recount na wt-apple deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vk-allocs:bdc12afa5
   - prioridade: 5
   - categoria: iOS
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:193: @@)
   - decisao antes (auto): Fazer a portagem manualmente numa sessao Claude Code: editar os dois ficheiros, gerar o patch com git diff e validar com git apply --check; risco: tempo humano.
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: corrupt patch at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:31)
   - decisoes: 2
-  - falha: probes/ios/vk-allocs.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - falha: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: corrupt patch at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:31
   - decisao (auto): Reexecutar a portagem em sessão Claude Code, mas regenerar o patch com `git diff` e validar com `git apply --recount --check`; risco: tempo humano.
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
-- **M1373**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch failed: src/nx/memory/own.c:56, antes: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@): Portar a probe vm-faults para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vk-allocs.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vk-allocs.patch:14: @@)
+- **M1373**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch failed: src/nx/memory/own.c:56, antes: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:105: @@): Portar a probe vm-faults para a wt-apple (bdc12afa5), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-12-09
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vm-faults.patch
-  - evidencia: git apply -3 da probe em <lab> (bdc12afa5) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em <lab> (eea6d8e0a) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em <lab> (e08243f11) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em <lab> (02e316ae5) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em <lab> (8a2afa071) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em <lab> (eb954329c) deixa conflito em: src/nx/memory/own.c
-  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (bdc12afa5) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (eea6d8e0a) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (e08243f11) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (02e316ae5) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (8a2afa071) deixa conflito em: src/nx/memory/own.c | git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (eb954329c) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vm-faults:bdc12afa5
   - prioridade: 5
   - categoria: iOS
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: corrupt patch at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:85)
   - decisao antes (auto): Fazer manualmente em sessão Claude Code, reescrevendo o patch vm-faults para o código atual da wt-apple e validando com git apply --check.
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:105: @@)
   - decisoes: 2
-  - falha: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@
+  - falha: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:105: @@
   - decisao (auto): Executar um script que gera o patch via git diff na wt-apple após editar own.c, evitando texto manual com caracteres corrompidos; risco: conflito pode persistir.
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch failed: src/nx/memory/own.c:56)
-- **M1375**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@, antes: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@): Portar a probe vm-faults para a wt-apple (eb954329c), porque ela nao aplica mais e o merge de 3 vias deu conflito.
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch failed: src/nx/memory/own.c:56)
+- **M1375**, descartada (pelo pipeline, 2 decisoes falharam: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:74: @@, antes: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:74: @@): Portar a probe vm-faults para a wt-apple (eb954329c), porque ela nao aplica mais e o merge de 3 vias deu conflito.
   - data: 2026-12-10
   - rodada: nenhuma (porta_probes.py)
   - arquivo: probes/ios/vm-faults.patch
-  - evidencia: git apply -3 da probe em <lab> (eb954329c) deixa conflito em: src/nx/memory/own.c
-  - mudanca: ler as funcoes desses arquivos em <lab> (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
+  - evidencia: git apply -3 da probe em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (eb954329c) deixa conflito em: src/nx/memory/own.c
+  - mudanca: ler as funcoes desses arquivos em /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple (a arvore do ScarletNX, so leitura), escrever o patch da probe para esse codigo, com o mesmo texto de log, e gravar em probes/ios/vm-faults.patch. git apply --check --recount na wt-apple deve passar.
   - origem: pipeline (porta_probes.py)
   - chave: porta:ios:vm-faults:eb954329c
   - prioridade: 5
   - categoria: iOS
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: corrupt patch at <lab>
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: corrupt patch at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:82)
   - decisao antes (auto): Rodar uma sessão Claude Code manual: ler as funções de own.c nas duas árvores e escrever o patch à mão; custo: horas de trabalho humano.
-  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
+  - tentativas antes da decisao: 2 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:74: @@)
   - decisoes: 2
-  - falha: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@
+  - falha: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:74: @@
   - decisao (auto): Reescrever o patch usando git diff do código atual, evitando erros de formatação; baixo custo e baixo risco.
-  - tentativas antes da decisao: 3 (a ultima: probes/ios/vm-faults.patch: nao aplica na <lab> error: patch fragment without header at <lab> @@)
+  - tentativas antes da decisao: 3 (a ultima: probes/ios/vm-faults.patch: nao aplica na /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple: error: patch fragment without header at /Users/f.cavalcante/Documents/ScarletNX/lab/wt-apple/logcls-wt/w1/probes/ios/vm-faults.patch:74: @@)

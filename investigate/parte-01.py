@@ -91,7 +91,7 @@ def start_of(addr):
     return None
 
 
-# a game without symbols (on 2026-10-29 the Mac's game-A gave only "main+d3eb24"): the functions of the first frames by
+# a game without symbols (on 2026-10-29 the Mac's Z-A gave only "main+d3eb24"): the functions of the first frames by
 # address, the crash site first
 if not texts:
     for k, f in enumerate(frames[:3]):
@@ -174,7 +174,7 @@ EXAMPLE = ('{"conditions": [{"address": "e2b6168", "tests": "text", "value_from"
            '"values_needed": ["text"], "how_to_get_them": "text"}')
 def a64_manual_doc(mnemonic, operands=""):
     """M1298/M1299: Operation, and the Decode of the form the operands name (a64/<MNEMONICO>.html)."""
-    base_dir = os.environ.get("SNX_MANUAL_DIR", "~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "/Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
     a64_dir = os.path.join(base_dir, "a64")
     if not os.path.isdir(a64_dir):
         return ""
@@ -273,7 +273,7 @@ _pc = str((frames[0] or {}).get("address") or "") if frames else ""
 _at = [i for i, dl in enumerate(disasm_lines) if _pc and int(re.match(r"^\s*([0-9a-f]+):", dl).group(1), 16) == int(_pc, 16)]
 tail_inst = disasm_lines[max(0, _at[0] - 3):_at[0] + 1] if _at else []
 for dl in tail_inst:
-    m_mnem = re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f]+\s+([a-game-A-Z.]+)\s*(.*)$", dl)
+    m_mnem = re.search(r"^\s*[0-9a-f]+:\s+[0-9a-f]+\s+([a-zA-Z.]+)\s*(.*)$", dl)
     if m_mnem:
         mnem = m_mnem.group(1)
         doc = a64_manual_doc(mnem, m_mnem.group(2))

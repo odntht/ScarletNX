@@ -8,7 +8,7 @@
         if [ -n "${PROX_LOG:-}" ]; then
             AUTO_PICK="De um arquivo" AUTO_REPLY=$PROX_LOG etapa_log   # o log do jogo com o patch da rodada anterior
         elif [ "$TARGET" != ios ]; then
-            # duas vezes: no Mac o crash do game-A mudou de lugar entre duas execucoes sem patch (2026-10-29). Com a
+            # duas vezes: no Mac o crash do Z-A mudou de lugar entre duas execucoes sem patch (2026-10-29). Com a
             # assinatura instavel, a comparacao da etapa 9 usa so o tipo e o modulo (estavel.txt)
             # a estabilidade da base uma vez por passada (Fernando, 2026-11-07): as rodadas seguintes rodam uma vez, com
             # o resultado das 2 execucoes da primeira (<acumulado>.estavel)
@@ -30,14 +30,14 @@
             trun=$(date +%s)
             SNX_BASE_MODO=$_bm jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef[@]}" || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             local primeiro
-            primeiro=$(ls -1dt "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
+            primeiro=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             # o modo "Eu jogo": a pessoa joga uma vez so, e a 2a execucao seria outra partida
             [ "$_bm" = manual ] ||
             SNX_BASE_MODO=$_bm jogar_local "$gid" "$(secs_base 60)" "$BASE_RT" "${_ef[@]}" || { erro "auto: o jogo nao rodou no Mac."; exit 1; }
             trun=$(( $(date +%s) - trun ))
             # a 2a execucao sem log (o jogo morto antes de escrever, "Killed: 9"): a etapa 1 usa a 1a, e nao para
             local segundo unico=""
-            segundo=$(ls -1dt "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
+            segundo=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ | head -1)
             if [ "$segundo" != "$primeiro" ] && [ ! -s "${segundo}game.log" ] && [ -s "${primeiro}game.log" ]; then
                 aviso "A 2a execucao nao deu log ($segundo): a rodada usa a 1a."
                 rm -rf "$segundo"; unico=1
@@ -61,11 +61,11 @@
             _ibm=$(base_modo "$volta")
             [ "$_ibm" = erro ] && [ "$TARGET" = ios ] && _ifps=0 _ires=1
             SNX_IOS_FPS=${_ifps:-${SNX_IOS_FPS:-}} SNX_IOS_RES=${_ires:-${SNX_IOS_RES:-}} SNX_BASE_MODO=$_ibm jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" ||
-                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+                { rodada_nova_sem_log "$g"; rel "PAROU: o jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
             trun=$(( $(date +%s) - trun ))
             AUTO_PICK="Da ultima execucao" etapa_log
         fi
-        novo jogo.log || { lnd=$(log_novo_diz jogo.log); rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $lnd $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
+        novo jogo.log || { lnd=$(log_novo_diz jogo.log); rodada_nova_sem_log "$g"; rel "PAROU: a etapa 1 nao pegou um log novo. $lnd $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)${conf:+ Conferencia do iPhone antes da rodada: $conf.}"; exit 1; }
         # o nome do jogo ao lado do id, como nos menus: o Switch 2 por sw2_nome, o resto pelo nome do NSP em $GAMES
         local gnome=""
         if is_sw2 "$gid" 2>/dev/null; then gnome=$(sw2_nome "$gid" 2>/dev/null)
@@ -125,7 +125,7 @@
                     local _ibm2 _if2="" _ir2=""
                     _ibm2=$(base_modo "$volta")
                     [ "$_ibm2" = erro ] && [ "$TARGET" = ios ] && _if2=0 _ir2=1
-                    SNX_IOS_FPS=${_if2:-${SNX_IOS_FPS:-}} SNX_IOS_RES=${_ir2:-${SNX_IOS_RES:-}} SNX_BASE_MODO=$_ibm2 jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
+                    SNX_IOS_FPS=${_if2:-${SNX_IOS_FPS:-}} SNX_IOS_RES=${_ir2:-${SNX_IOS_RES:-}} SNX_BASE_MODO=$_ibm2 jogar_com_toques "$gid" "$(secs_base "${SNX_IOS_SECS:-60}")" || { rel "FIM adiado: o jogo nao rodou com a base ($(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null))"; exit 1; }
                 else
                     local _ef2=() _bm2; _bm2=$(base_modo "$volta")
                     [ "$_bm2" = erro ] && [ "$TARGET" = macos ] && _ef2=(--fps_limit=0 --resolution=1) || _ef2=(--fps_limit=15)

@@ -124,8 +124,8 @@ etapa_jogar_teste() {
             local rc
             jogar_com_toques "$gid" "$secs_t"; rc=$?
             if [ $rc -ne 0 ]; then
-                erro "O jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)"
-                rel "9. o jogo com o patch nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)"
+                erro "O jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)"
+                rel "9. o jogo com o patch nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)"
                 : > "$RUN/jogo-sem-log"   # etapa_auto conta isto como uma parada (M113)
                 pausa; return
             fi
@@ -145,7 +145,7 @@ etapa_jogar_teste() {
     python3 -I "$HERE/hang_scan.py" "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" > /dev/null 2>&1 || :
     python3 -I "$HERE/classify.py" --morte "$RUN/jogo-com-patch.scan.json" "$RUN/jogo-com-patch.log" "${d%/}" > /dev/null 2>&1 || :
     # 2026-11-11 (white scene): the image checks of step 2 (etapas/log-scan.sh) on the captures of this run. Without them a
-    # patch had no image failure to lose: each game-A patch for "image differs" was judged by its time alone
+    # patch had no image failure to lose: each Z-A patch for "image differs" was judged by its time alone
     python3 -I "$HERE/imagem.py" "$RUN/jogo-com-patch.scan.json" "${d%/}" > /dev/null 2>&1 || :
     local tid9
     tid9=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("title_id", ""))' "$RUN/jogo-com-patch.scan.json" 2>/dev/null)

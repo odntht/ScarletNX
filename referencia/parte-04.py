@@ -45,7 +45,7 @@ def _cmp_julga(anc, caps, ref, rs, ss, hs, pace):
         near[ci] = best[1]
         good = (best[3] and abs(mc - best[2]) <= LUMA and not sat_off(sat_c, ss[best[1]])
                 and not hue_off(hue_c, hs[best[1]]))
-        # M880: between two anchors the estimate drifts. On 2026-11-12 the game-A's captures 188 to 199 showed the
+        # M880: between two anchors the estimate drifts. On 2026-11-12 the Z-A's captures 188 to 199 showed the
         # video's black cut and the next scene 5 s after the estimate, out of the 2 s above. A frame from the last good
         # one on, up to WIDE s past the estimate, with the same shape (or the same flat image) and brightness, is good
         if not good:

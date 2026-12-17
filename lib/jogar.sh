@@ -3,7 +3,7 @@
 # (2026-11-04). It is not a program: run snx-etapas.sh.
 # jogar_mac TITLE_ID SEGUNDOS RUNTIME [--k=v...]: roda o jogo neste Mac com o runtime RUNTIME (o build/macos/scarletnx
 # do main ou da wt-test) e devolve o runtime de antes no fim. Um codigo de jogo de outro SNX_ABI e recompilado antes
-# (recompile-macos.sh). O log vai para uma pasta nova de $SNX_ROOT/lab/iphone/runs/<data>-<id>-mac/game.log.
+# (recompile-macos.sh). O log vai para uma pasta nova de ~/Documents/ScarletNX/lab/iphone/runs/<data>-<id>-mac/game.log.
 # Sem relacao com desempenho: fps_limit=15, porque o jogo e o LLM local juntos travam o Mac (Fernando, 2026-10-30). O alvo de desempenho roda sem limite, --fps_limit=0 (Fernando, 2026-10-30).
 # jogar_local TITLE_ID SEGUNDOS RAIZ [--k=v...]: o jogo neste Mac (TARGET=macos, o runtime RAIZ/build/macos) ou no
 # simulador de iOS (TARGET=sim, o app compilado da RAIZ)
@@ -59,21 +59,21 @@ jogar_local() {
     if [ "$TARGET" = sim ]; then jogar_sim "$gid" "$secs" "$raiz"
     else jogar_mac "$gid" "$secs" "$raiz/build/macos/scarletnx" "$@"; fi
 }
-# jogar_sim TITLE_ID SEGUNDOS RAIZ: o jogo no simulador de iOS do lab ($SNX_ROOT/lab/sims, um iPhone 14 Pro), com o app
+# jogar_sim TITLE_ID SEGUNDOS RAIZ: o jogo no simulador de iOS do lab (~/Documents/ScarletNX/lab/sims, um iPhone 14 Pro), com o app
 # compilado do commit da RAIZ mais o diff dela (wt-main, ou a wt-test com o patch e os diagnosticos). O app e
-# compilado em $SNX_ROOT/lab/wt-sim, com o _autorun-ios.patch: o jogo abre sozinho. O jogo vem do pack de iOS
-# (recompile-ios.sh, em $SNX_ROOT/lab/packs-ios), copiado para o app do simulador. Limites do simulador (2026-10): o Metal
+# compilado em ~/Documents/ScarletNX/lab/wt-sim, com o _autorun-ios.patch: o jogo abre sozinho. O jogo vem do pack de iOS
+# (recompile-ios.sh, em ~/Documents/ScarletNX/lab/packs-ios), copiado para o app do simulador. Limites do simulador (2026-10): o Metal
 # nao desenha drawIndexed com base vertex diferente de 0 (tela preta) e os_proc_available_memory() devolve 0. O log
 # vale para falhas e avisos, nao para a imagem nem para o fps
-SIMSET=$SNX_ROOT/lab/sims
+SIMSET=$HOME/Documents/ScarletNX/lab/sims
 SIMDEV=${SIMDEV:-FD136049-3EC7-4BED-8B54-58D0ECD39AD7}
 SIMAPP_ID=org.scarletnx
-WTSIM=$SNX_ROOT/lab/wt-sim
+WTSIM=$HOME/Documents/ScarletNX/lab/wt-sim
 simlab() { xcrun simctl ${SIMSET:+--set "$SIMSET"} "$@"; }
 # o simulador dos toques (2026-11-01): o snx-iPhone14Pro do conjunto padrao do Xcode. O xcodebuild (e o XCUITest que
-# toca na tela) nao enxerga o conjunto do lab ($SNX_ROOT/lab/sims)
+# toca na tela) nao enxerga o conjunto do lab (~/Documents/ScarletNX/lab/sims)
 SIMPLAY_DEV=${SIMPLAY_DEV:-18ECF6D7-933C-4C6A-A5F6-C45FE19CC16D}
-UITEST=$SNX_ROOT/lab/lab/ios-ui
+UITEST=$HOME/Documents/ScarletNX/lab/lab/ios-ui
 # espera_enter TEXTO CAPTURA: o modo "Eu jogo" espera o Enter da pessoa. A cada 5 s roda CAPTURA (um comando com eval,
 # que ve $n, o numero da captura, e $dir/shots). O Ctrl+Esc nao le este Enter (parar_pausa)
 espera_enter() {

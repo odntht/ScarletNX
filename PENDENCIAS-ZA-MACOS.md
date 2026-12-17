@@ -1,7 +1,7 @@
-# Pendências: game-A no macOS (worcester, 2026-11-06)
+# Pendências: Z-A no macOS (worcester, 2026-11-06)
 
 O relatório completo da noite e da tarde está em
-`<workspace>/.context/za60/RELATORIO.md`.
+`/Users/f.cavalcante/conductor/workspaces/ScarletNX/worcester/.context/za60/RELATORIO.md`.
 
 ## Já no pipeline
 
@@ -21,7 +21,7 @@ O relatório completo da noite e da tarde está em
 
 ## Teorias e ideias para testar depois
 
-As ideias 1 a 4 e 6 viraram teorias da opção 7 (`teorias/game-A-*.txt`, dry run com `teorias.py plano NOME`). Elas pedem a
+As ideias 1 a 4 e 6 viraram teorias da opção 7 (`teorias/za-*.txt`, dry run com `teorias.py plano NOME`). Elas pedem a
 `wt-main` na main atual: hoje ela está 202 commits atrás, e os patches não aplicam nela.
 
 
@@ -47,7 +47,7 @@ A lista abaixo fica como registro de cada ideia.
    Atualizar o corpo do PR: o fix da memória de controle saiu e é um limite conhecido. Rascunho de comentário com os
    resultados do Mac e do iPhone, para o Fernando aprovar.
 8. O `d9f38d258` quebra os modelos em 3 de 4 caminhadas no MoltenVK. Sem as gravações da CPU na memória de controle
-   (`xfb_control_stores`), 2 de 2 inteiras. Mais corridas: `teorias/game-A-xfb-stores-cpu-writes.txt` (opção 7). Depois,
+   (`xfb_control_stores`), 2 de 2 inteiras. Mais corridas: `teorias/za-xfb-stores-cpu-writes.txt` (opção 7). Depois,
    achar por que a gravação quebra (página da GPU? o jogo lê os contadores?) e trazer de volta A3 a A6 do review
    (`singapore/.context/egm/review-1306-1307.md`).
 9. iPhone com o `ccdbc204a` + probes: kill aos 146,6 s, pico 3723 MiB, só Begin e End. Falta o Fernando dizer se os
@@ -61,7 +61,7 @@ A lista abaixo fica como registro de cada ideia.
 
 - Corrida noturna no Mac precisa de `caffeinate -dimsu`: o Mac entrou em sleep às 01:57 e as corridas seguintes não
   valeram.
-- Corrida do game-A para a cutscene começa de um jogo novo, sem save (`~/snx-lab/home-777`). O save das 21:22 no lab home
+- Corrida do Z-A para a cutscene começa de um jogo novo, sem save (`~/snx-lab/home-777`). O save das 21:22 no lab home
   compartilhado começa depois da cutscene.
 - O `--script` do runtime aceita no máximo 4095 bytes. Um roteiro maior é ignorado inteiro.
 - Gravar a carga da máquina junto com cada corrida (`load.txt`): outras sessões mudam o fps.

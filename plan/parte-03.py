@@ -158,7 +158,7 @@ elif goal == "fps":
                "second. The game does not fail. Plan for the slowest frames of the drops: their waits (GPU, compute, "
                "pace, CPU) tell where the time goes.")
 # facts that the measures of earlier runs of this game proved (fatos.txt, with the count of runs): on 2026-10-30 the
-# plan for the Mac's game-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
+# plan for the Mac's Z-A crash pointed at GPU-owned memory, and 4 measures had shown 0 GPU-owned ranges there
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
 dicas = oc.texto_do_env("SNX_DICAS", 9000)
@@ -198,7 +198,7 @@ def onde_esta(texto, src, limite=5):
     """Where the names of texto (CamelCase or snake_case, from the hypothesis of a refuted plan) are in the tree src: the
     first git grep lines of each name, at most limite in all. M1378 (2026-12-11): a refuted place sent the planner back
     with no code of the operation it named (VkGraphicsPipelineCreateInfo was in the hypothesis, not in the place)."""
-    nomes = list(dict.fromkeys(re.findall(r"\b[A-Z][A-game-A-z0-9]{5,}\b|\b[a-z]+_[a-z_]{3,}\b", str(texto or ""))))[:4]
+    nomes = list(dict.fromkeys(re.findall(r"\b[A-Z][A-Za-z0-9]{5,}\b|\b[a-z]+_[a-z_]{3,}\b", str(texto or ""))))[:4]
     out = []
     for nome in nomes:
         r = subprocess.run(["git", "-C", src, "grep", "-n", "-w", "-m", "2", "-F", nome, "--", "src"],

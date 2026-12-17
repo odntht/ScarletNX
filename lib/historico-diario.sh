@@ -6,10 +6,10 @@ historico() {
     local base8
     base8=$(git -C "$SRC" rev-parse --short=8 HEAD 2>/dev/null)
     local assin velha
-    # sem o deslocamento: no Mac o crash do game-A muda de lugar dentro da mesma funcao (2026-10-29)
+    # sem o deslocamento: no Mac o crash do Z-A muda de lugar dentro da mesma funcao (2026-10-29)
     assin=$(python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$RUN/scan.json")
-    # e do mesmo jogo: "no failure logged" e a assinatura de todo jogo que nao falha. Em 2026-10-29 o game-E
-    # recebeu as tentativas do game-G
+    # e do mesmo jogo: "no failure logged" e a assinatura de todo jogo que nao falha. Em 2026-10-29 o Mario Odyssey
+    # recebeu as tentativas do Super Meat Boy
     # idnow fica global: o fim da rodada o usa (desistidos/<id>)
     idnow=$(grep -m1 -oE '0[14][0-9A-F]{11}000' "$RUN/jogo.log" | head -1)   # -o gives each match of the line: a line with the ID two times split the diary path (2026-11-03)
     # e da mesma plataforma: em 2026-10-30 a primeira rodada do simulador recebeu as tentativas do Mac. Uma rodada
@@ -32,18 +32,18 @@ historico() {
         fi
         if [ "$(python3 -I -c "import json,re,sys;print(re.sub(r'\+[0-9a-f]+\b','',json.load(open(sys.argv[1])).get('signature') or ''))" "$velha/scan.json")" = "$assin" ]; then
             cp "$velha/tentativas.txt" "$RUN/tentativas.txt"
-            # e o que as medicoes de antes provaram: em 2026-10-30 o plano do game-A apontou a memoria da GPU, que 4
+            # e o que as medicoes de antes provaram: em 2026-10-30 o plano do Z-A apontou a memoria da GPU, que 4
             # medicoes ja tinham descartado (0 GPU-owned range no endereco do crash)
             local v
             for v in $(ls -1dt "$RODADAS"/*/ | sed 1d); do
                 [ -s "${v}valores.txt" ] && [ "$(grep -m1 -oE '0[14][0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] && mesma_plat "${v%/}" &&
                 # Fernando, 2026-10-30: so os fatos medidos no mesmo commit. O LimitReached do 112db409 sumiu no 254d4cb8
                 grep -q -m1 "^# .*, build ${base8} " "${v}valores.txt" &&
-                    { grep -hE "probe: (the crash address|page [0-9a-f]+:|svc[A-game-A-z]+ .*-> [1-9a-f])" "${v}valores.txt" \
+                    { grep -hE "probe: (the crash address|page [0-9a-f]+:|svc[A-Za-z]+ .*-> [1-9a-f])" "${v}valores.txt" \
                         | sed -E 's/^\[[^]]*\] *//; s/[0-9a-f]{7,}/ADDR/g' | head -8
                       # o caminho da etapa 6d fica com os enderecos: o codigo do jogo esta no mesmo lugar em cada rodada
                       grep -hE "^- (the instruction at|these listed addresses never ran)" "${v}valores.txt" | head -6
-                      grep -hE "^- [A-game-A-z]+Region(Address|Size) = " "${v}valores.txt" | head -8; }
+                      grep -hE "^- [A-Za-z]+Region(Address|Size) = " "${v}valores.txt" | head -8; }
             # ">>": depois dos fatos desta rodada (os "hang:" da etapa 2). O ">" os apagava (2026-10-30)
             done | sort | uniq -c | sort -rn | head -30 >> "$RUN/fatos.txt"   # 30: as 8 linhas de regioes, as 6 do caminho e as de probe (12 cortava a alias, 2026-10-30)
             # M833 (2026-11-11): os fatos dos patches de log (log_patch_facts.py, etapa 9) do mesmo jogo, da mesma
@@ -52,7 +52,7 @@ historico() {
                 [ -s "${v}fatos-patch.txt" ] && [ "$(grep -m1 -oE '0[14][0-9A-F]{11}000' "${v}jogo.log" 2>/dev/null | head -1)" = "$idnow" ] &&
                     mesma_plat "${v%/}" && grep -hF "(build ${base8})" "${v}fatos-patch.txt"
             done | sort -u | head -12 >> "$RUN/fatos.txt"
-            # os fatos que uma pessoa provou a mao (fatos/<id>.txt) vem primeiro: em 2026-10-30 o replano do game-A
+            # os fatos que uma pessoa provou a mao (fatos/<id>.txt) vem primeiro: em 2026-10-30 o replano do Z-A
             # voltou ao LimitReached, que um teste sem a checagem do orcamento tinha descartado
             [ -s "$HERE/fatos/$idnow.txt" ] && { cat "$HERE/fatos/$idnow.txt"; cat "$RUN/fatos.txt"; } > "$RUN/fatos.tmp" &&
                 mv "$RUN/fatos.tmp" "$RUN/fatos.txt"
@@ -63,7 +63,7 @@ historico() {
             break
         fi
     done
-    # os fatos de uma pessoa (fatos/<id>.txt) entram tambem sem historico: em 2026-10-30 o game-C nao tinha rodada
+    # os fatos de uma pessoa (fatos/<id>.txt) entram tambem sem historico: em 2026-10-30 o Arceus nao tinha rodada
     # antiga, e o fato do RED de 64 bits nao chegava ao gerador
     if [ -s "$HERE/fatos/$idnow.txt" ] && ! grep -qF "$(head -1 "$HERE/fatos/$idnow.txt")" "$RUN/fatos.txt" 2>/dev/null; then
         # o "|| :": sem fatos.txt o cat falha, e o grupo inteiro falhava, sem o mv (2026-10-30)
@@ -250,7 +250,7 @@ diario_de() {
         slug=$(printf '%s' "$alvo" | shasum | cut -c1-16)
         printf '%s/progresso/%s-%s/aviso-%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-aviso}"
     else
-        slug=$(printf '%s' "$(assin_de "$RUN/scan.json")" | tr -c 'A-game-A-z0-9._-' '_' | cut -c1-80)
+        slug=$(printf '%s' "$(assin_de "$RUN/scan.json")" | tr -c 'A-Za-z0-9._-' '_' | cut -c1-80)
         printf '%s/progresso/%s-%s/%s.md' "$HERE" "${idnow:-jogo}" "$TARGET" "${slug:-sem-assinatura}"
     fi
 }

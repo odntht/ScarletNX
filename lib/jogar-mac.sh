@@ -4,7 +4,7 @@ base_modo() { [ "${SNX_MODO:-}" = manual ] && [ "$1" != 1 ] && return 0; printf 
 secs_base() { if [ "${SNX_MODO:-}" = minutos ]; then echo $((${SNX_MINUTOS:-1} * 60)); else echo "$1"; fi; }
 # secs_roteiro SCRIPT SECS FPS: o tempo de uma execucao com o script= SCRIPT. Um script em frames (Nf) dura o roteiro todo:
 # o ultimo frame dividido por FPS (o fps_limit da execucao) mais 20 s de boot, se for maior que SECS. Com roteiro, um
-# jogo vai ate 15 min (Fernando, 2026-11-10). O roteiro do game-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o
+# jogo vai ate 15 min (Fernando, 2026-11-10). O roteiro do Z-A vai ao frame 13000 (13000 / 15 fps + 20 s = 887 s): o
 # teto sobe para 900 s (2026-11-16). Outro script: SECS
 secs_roteiro() {
     local s=$2 nf
@@ -39,7 +39,7 @@ _mac_tas_tag() {
 }
 jogar_mac() {
     # SNX_TOQUES=1: o botao A (bit 0 da mascara do npad) a cada 3 s, dos 6 s ate 3 s antes do fim. Sem entrada, 60 s
-    # mostram so os menus (o game-W e o game-E ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
+    # mostram so os menus (o Wonder e o Odyssey ficaram limpos ali, 2026-10-30). Cada rodada usa a mesma entrada
     local toques="" t nome="" press=300
     export JOGO_DIR=""
     if [ "${SNX_TOQUES:-0}" = 1 ]; then
@@ -113,7 +113,7 @@ jogar_mac() {
         codigo_carimba "$g" "${SRC:-$TOOLS}"
     fi
     # SNX_KOSMIC=1: the game runs on KosmicKrisp in place of MoltenVK, set by environment variables only, no build. It
-    # tells a MoltenVK bug from a bug of the runtime when an image fails (investigacoes/2026-11-13-game-A-paredes-moltenvk.md)
+    # tells a MoltenVK bug from a bug of the runtime when an image fails (investigacoes/2026-11-13-za-paredes-moltenvk.md)
     local vk_lib=$L/lab/mvk-macos/libMoltenVK.dylib vk_dyld=$L/lab/mvk-macos vk_icd="" vk_nome=MoltenVK
     if [ "${SNX_KOSMIC:-}" = 1 ]; then
         vk_dyld=$HOME/VulkanSDK/1.4.363.0/macOS/lib
@@ -127,8 +127,8 @@ jogar_mac() {
     export JOGO_DIR=$dir
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
     # com a marca deste jogo e a copia la, uma run parada no meio deixou o runtime trocado em $g/$gid: a copia de antes fica
-    if [ "$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)" != "$gid" ] || [ ! -f "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid" ]; then
-        cp -p "$g/$gid" "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid"
+    if [ "$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)" != "$gid" ] || [ ! -f "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid" ]; then
+        cp -p "$g/$gid" "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid"
     fi
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
     # um arquivo novo e um mv, nunca um cp por cima: o macOS guarda a assinatura do executavel pelo vnode, e um cp no
@@ -138,7 +138,7 @@ jogar_mac() {
     : > "$DATA/state/recompiled/$gid/$gid.log" 2>/dev/null || :
     # os modelos do Ollama saem da memoria antes do jogo: eles ocupam de 12 a 24 GB da memoria unificada, e o
     # orcamento de memoria do runtime pode depender do que o Mac tem livre (2026-10-29, um MapPhysicalMemory com
-    # LimitReached no game-A). O jogo roda com a memoria de um uso normal. O Ollama carrega de novo quando precisa
+    # LimitReached no Z-A). O jogo roda com a memoria de um uso normal. O Ollama carrega de novo quando precisa
     # o fps quer o Mac livre (Q1 do plano explora-60fps): sem outro build nem recompile, e sem os modelos locais
     [ -n "$fpsrun" ] && wait_machine_free
     antes_de_pesar "o jogo"
@@ -162,7 +162,7 @@ jogar_mac() {
         printf '%s\n' "o jogo $por no Mac" > "$RUNS_DIR/.parou"
     }
     if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
-    cp -p "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
+    cp -p "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     _mac_tas_tag "$g" "$gid" "${lim:-15}" "${rec[0]:-}"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :
@@ -182,7 +182,7 @@ objetivo() {
 import json, os, sys
 d = json.load(open(sys.argv[1]))
 if d.get("outcome") == "image differs" and os.environ.get("SNX_EXPLORA"):
-    # Fernando, 2026-11-17: a scene of LONGA bad captures in a row goes before the fps (the game-B's dark Pokedex, 20
+    # Fernando, 2026-11-17: a scene of LONGA bad captures in a row goes before the fps (the Pokopia's dark Pokedex, 20
     # captures, waited behind an fps goal that never ended)
     cenas = (d.get("referencia") or {}).get("cenas") or []
     print("imagem!" if max([c.get("capturas", 0) for c in cenas] or [0]) >= 20 else "imagem?")
@@ -193,7 +193,7 @@ else:
 PY
 )
     # the same list as alvo_aviso, with the warnings given up (desistidos/<id>-<TARGET>.txt) left out. The etapa 2 calls
-    # this before historico exports DESISTIDOS, so the path comes from the log of this run. On 2026-11-13 the game-A of the
+    # this before historico exports DESISTIDOS, so the path comes from the log of this run. On 2026-11-13 the Z-A of the
     # Mac had its 2 warnings in desistidos: this saw them and said "aviso", alvo_aviso then gave "", and 9 rounds tried to
     # remove the first line of the log
     local id

@@ -15,7 +15,7 @@ ios_roteiro() {
     local id=$1 r=${SNX_ROTEIRO:-$HERE/roteiros/$1.ini} remoto tmp sc nome press
     [ -s "$r" ] || return 0
     sc=$(grep -m1 '^script=' "$r" | cut -d= -f2-)
-    # press= do roteiro (ms): 300, como um dedo. Com 1000, a caixa "Are you OK with this look?" do game-A ignorava o A
+    # press= do roteiro (ms): 300, como um dedo. Com 1000, a caixa "Are you OK with this look?" do Z-A ignorava o A
     press=$(grep -m1 '^press=' "$r" | cut -d= -f2-)
     nome=$(grep -m1 '^tipo=' "$r" | cut -d= -f2-)
     # SNX_JOGA=0 (o exploratorio sem jogar sozinho): o roteiro sai dos inis, senao os botoes de antes continuam la
@@ -62,13 +62,13 @@ ios_fps() {
     # the data of the game is on the iPhone (ios_garante_dados): the game reads it, not the dump in the Files app
     [ -n "${IOS_SEM_SOURCE:-}" ] && sw2kv+=("Game.source=")
     tmp=$(mktemp -d)
-    mkdir -p "$SNX_ROOT/lab/iphone/ini-backups"
+    mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
     # e o settings.ini global, que vence o ini do jogo: em 2026-11-02 ele tinha fps_limit=30, e o do jogo 15
     for remoto in "Library/scarletnx/config/settings.ini" "Library/scarletnx/config/recompiled/$id/$id.ini" "Documents/recompiled/$id/$id.ini"; do
         ini_le "$remoto" "$tmp/ini" || continue
         # replace '/' with '_' in the remote path for backup filename
         safe_remoto="${remoto//\//_}"
-        cp "$tmp/ini" "$SNX_ROOT/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${safe_remoto}.ini"
+        cp "$tmp/ini" "$HOME/Documents/ScarletNX/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$id-${safe_remoto}.ini"
         if grep -q '^fps_limit=' "$tmp/ini"; then
             sed -i '' "s/^fps_limit=.*/fps_limit=$lim/" "$tmp/ini"
         else
@@ -117,7 +117,7 @@ sem_last_run_ios() {
 }
 LDV=com.jkcoxson.LocalDevVPN
 ios_vpn() {
-    local out t="$SNX_ROOT/lab/lab/ios-ui/device-test.sh" log="$SNX_ROOT/lab/lab/ios-ui/device/last.log"
+    local out t="$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" log="$HOME/Documents/ScarletNX/lab/lab/ios-ui/device/last.log"
     out=$(UDID=$UDID limite 180 "$t" "has|$LDV|Connected to|5" 2>&1)
     if grep -qiE 'Unable to Install|profile has expired|Missing test product' "$log" 2>/dev/null; then
         if grep -q 'profile has expired' "$log"; then
@@ -146,7 +146,7 @@ ios_vpn() {
 confere_stikdebug() {
     [ -n "${_STIK_CONFERIDO:-}" ] && return 0
     [ -n "${SNX_IOS_LC:-}" ] || [ -n "${SNX_IOS_SEM_JIT:-}" ] && return 0
-    local raiz="$SNX_ROOT/lab/lab/stikdebug-nightly-17b1e1d" app e t lim=$(( $(date +%s) + 86400 ))
+    local raiz="$HOME/Documents/ScarletNX/lab/lab/stikdebug-nightly-17b1e1d" app e t lim=$(( $(date +%s) + 86400 ))
     app=$(ls -1dt "$raiz"/signed-*/StikDebug.app 2>/dev/null | head -1)
     if [ -n "$app" ] && [ -f "$app/embedded.mobileprovision" ]; then
         e=$(security cms -D -i "$app/embedded.mobileprovision" 2>/dev/null | plutil -extract ExpirationDate raw -o - - 2>/dev/null)
@@ -154,7 +154,7 @@ confere_stikdebug() {
         [ "$t" -ge "$lim" ] && { _STIK_CONFERIDO=1; return 0; }
     fi
     info "StikDebug ausente ou vencendo (${e:-sem perfil}); reassinando e instalando no iPhone..."
-    sh "$SNX_ROOT/lab/iphone/reassina-stikdebug.sh" </dev/null || {
+    sh "$HOME/Documents/ScarletNX/lab/iphone/reassina-stikdebug.sh" </dev/null || {
         erro "StikDebug: falha ao reassinar."
         [ -n "${RUNS_DIR:-}" ] && { mkdir -p "$RUNS_DIR"; printf '%s\n' "StikDebug: falha ao reassinar" > "$RUNS_DIR/.parou"; }
         return 1

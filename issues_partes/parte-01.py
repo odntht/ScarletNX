@@ -42,7 +42,7 @@ def gh(*args):
 
 def words(s):
     s = re.sub(r"\b0x[0-9a-fA-F]+\b|\b[0-9a-fA-F]{8,}\b", " ", s or "")
-    return [w for w in (x.lower() for x in re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{2,}", s)) if w not in STOP]
+    return [w for w in (x.lower() for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", s)) if w not in STOP]
 
 
 def issue_list():
@@ -118,7 +118,7 @@ def cited(i, cs):
     "stage_alloc()"), at most 4 of each. plan.py asks the planner why its plan uses or does not use them."""
     text = (i.get("body") or "") + "\n" + "\n".join(c["body"] for c in cs)
     files = re.findall(r"\b(?:src/)?[\w/-]+\.(?:c|h|swipc)\b", text)
-    fns = re.findall(r"\b([A-game-A-z_]\w{2,})\(\)", text)
+    fns = re.findall(r"\b([A-Za-z_]\w{2,})\(\)", text)
     return list(dict.fromkeys(files))[:4], list(dict.fromkeys(fns))[:4]
 
 

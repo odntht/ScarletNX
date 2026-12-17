@@ -86,7 +86,7 @@ def online_primeiro(model, system, user, check=None, budget=None, per=ONLINE_PRI
 # One large local model at a time (plan melhorias-3workers 1.4, 2026-11-13). memoria_mac.espera() waits for free memory,
 # but it is no mutual exclusion: two workers that see the memory free at the same time load two models.
 # SNX_LLM_LOCAL_TRAVA: another lock file (testa-pipeline.sh, so that its fake calls do not wait for a real one)
-TRAVA_LOCAL = os.environ.get("SNX_LLM_LOCAL_TRAVA") or os.path.expanduser("$SNX_ROOT/lab/.llm-local.lock")
+TRAVA_LOCAL = os.environ.get("SNX_LLM_LOCAL_TRAVA") or os.path.expanduser("~/Documents/ScarletNX/lab/.llm-local.lock")
 
 
 @contextlib.contextmanager

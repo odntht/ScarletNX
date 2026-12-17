@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # check_compile.py WORKTREE: compiles each .c file that WORKTREE changes (git diff) with clang -fsyntax-only, with the
-# flags of $SNX_ROOT/lab/wt-main/build/macos/compile_commands.json, on macOS and again with -DSNX_IOS.
+# flags of ~/Documents/ScarletNX/lab/wt-main/build/macos/compile_commands.json, on macOS and again with -DSNX_IOS.
 # A check of seconds before a build of 15 minutes: on 2026-10-29 a lab patch applied with no conflict and then broke
 # the iOS build with an #ifdef that had no #endif. Exit 1 and the first errors when a file does not compile.
 import json, os, shlex, subprocess, sys
@@ -8,7 +8,7 @@ import json, os, shlex, subprocess, sys
 wt = os.path.abspath(sys.argv[1])
 # the base of the run (SRC of lib/config.sh, wt-switch2 for Switch 2), so its headers and flags: with the flags of
 # wt-main, a probe for the Switch 2 base compiled against headers 657 commits newer (2026-11-05)
-src = os.path.expanduser("$SNX_ROOT/lab/wt-main")
+src = os.path.expanduser("~/Documents/ScarletNX/lab/wt-main")
 if os.environ.get("SRC") and os.path.exists(os.path.join(os.environ["SRC"], "build/macos/compile_commands.json")):
     src = os.path.abspath(os.environ["SRC"])
 commands = {e["file"]: e for e in json.load(open(os.path.join(src, "build/macos/compile_commands.json")))}
@@ -21,7 +21,7 @@ def text(p):
         return open(p, "rb").read()
     except OSError:
         return b""
-# also when the diff itself changes settings.txt: with SRC the test tree (run.sh of game-A-mem-variants), both files are
+# also when the diff itself changes settings.txt: with SRC the test tree (run.sh of za-mem-variants), both files are
 # the patched one, and its build's header is still the one before the patch (2026-11-12, guest_files)
 new_settings = text(os.path.join(wt, settings)) != text(os.path.join(src, settings)) or settings in changed
 def settings_error(line):

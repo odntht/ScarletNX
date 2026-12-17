@@ -54,7 +54,7 @@ for x in plan.get("places", []):
     if not any(f == x["file"] and a <= x["first"] and x["last"] <= b for f, a, b in sent):
         problems.append("place outside the code that the model received: %s:%d-%d" % (x["file"], x["first"], x["last"]))
         x["outside"] = True
-# a place outside the code sent leaves the plan: on 2026-10-30 the game-A plan kept layout_for (mem.c:578), which a fact
+# a place outside the code sent leaves the plan: on 2026-10-30 the Z-A plan kept layout_for (mem.c:578), which a fact
 # had removed from the places. The model took the lines from the history of attempts
 plan["fora"] = [x for x in plan.get("places", []) if x.get("outside")]
 plan["places"] = [x for x in plan.get("places", []) if not x.get("outside")]
@@ -106,7 +106,7 @@ if FALLBACK:
         problems.append("the second plan gave no place inside the fact places: the hypothesis is about other code")
 # no special cases for one game (the project's rule): a plan on 2026-10-29 had a step "for the specific game".
 # Only the steps are checked: they are the changes. A verification that quotes the log's signature ("svcBreak in
-# title-id-A sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
+# 0100F43008C44000 sdk+9ab48") names the title ID and is no special case (a false alarm on 2026-10-29)
 SPECIAL = re.compile(r"specific game|this game|this title|for the game only|\b0[14][0-9A-Fa-f]{14}\b", re.I)
 for k, text in [("step %d" % (j + 1), t) for j, t in enumerate(plan.get("steps", []))]:
     m = SPECIAL.search(str(text))

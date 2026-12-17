@@ -154,7 +154,7 @@ def rule_same_plan():
     if len(rs) < 3 or rs[-1] != run:
         return []
     # a file in the first two places of each plan: the order of the places changes from plan to plan (2026-11-02: cmd.c
-    # and surface.c in 4 rounds of the game-A, in both orders)
+    # and surface.c in 4 rounds of the Z-A, in both orders)
     common = set(plan_files(rs[0], 2))
     for r in rs[1:]:
         common &= set(plan_files(r, 2))

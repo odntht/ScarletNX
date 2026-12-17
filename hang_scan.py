@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # hang_scan.py SCAN_JSON GAME_LOG [FACTS_FILE]
-# A game that shows no frame and whose guest threads all wait is a hang (2026-10-30, the capability test: game-A on the
+# A game that shows no frame and whose guest threads all wait is a hang (2026-10-30, the capability test: Z-A on the
 # Mac showed 0 frames in 60 s, the runtime logged "No new frame for 15 seconds" with the state of 42 guest threads,
 # and the scan may report "no failure logged". Runs after travamento.py, in step 2 and in step 9. When the
 # summary has no failure (or the hang of travamento.py) and the last thread report of the log comes with no frame
@@ -138,7 +138,7 @@ def handlers(src, svcs):
     kernel/sync.c), then the first "u32 svc_" function after it. In the order of svcs, each one time."""
     out = []
     for name in dict.fromkeys(s for s in svcs if s):
-        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^/\* %s([^A-game-A-z0-9_]|$)" % name, "--", "src/nx/hle/"],
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^/\* %s([^A-Za-z0-9_]|$)" % name, "--", "src/nx/hle/"],
                            capture_output=True, text=True)
         for hit in r.stdout.splitlines()[:1]:
             path, num, _ = hit.split(":", 2)

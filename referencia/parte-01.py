@@ -46,7 +46,7 @@ MAX_PACE = 3   # s of video a capture, at most, between a shape anchor and the a
 WIDE = 30      # s past the expected frame that a capture can match when the 2 s around it miss (M880)
 TEXT = 0.6     # the likeness of two lines of dialog that makes an anchor (difflib)
 JUMP = 0.9     # the likeness of a text anchor that jumps ahead of the pace (MAX_PACE)
-IGUAIS_MIN = 95   # % of the judged captures that must match the video (Fernando, 2026-11-19: 24 game-B runs gave 98.8 to
+IGUAIS_MIN = 95   # % of the judged captures that must match the video (Fernando, 2026-11-19: 24 Pokopia runs gave 98.8 to
                   # 100 for a right image, and 63.6 to 91.7 for a wrong one)
 JULGADAS_MIN = 30 # judged captures, at least, for the % to count
 JUIZ_MAX = 20  # pairs of the image judge, at most (9 s a pair with gemma4:31b)

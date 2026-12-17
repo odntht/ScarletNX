@@ -214,7 +214,7 @@ def _log_chamada(cmd, t0, codigo, err):
     start of the error text. A key or a long code in the error text is hidden. The prompt is never logged."""
     import time as _tm
     modelo = next((cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a in ("--model", "-m")), "")
-    trecho = re.sub(r"[A-game-A-z0-9_\-]{32,}", "<oculto>", (err or "").replace("\n", " "))[:160]
+    trecho = re.sub(r"[A-Za-z0-9_\-]{32,}", "<oculto>", (err or "").replace("\n", " "))[:160]
     pasta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
     try:
         os.makedirs(pasta, exist_ok=True)

@@ -50,7 +50,7 @@ def compact(d):
             "tail": d.get("tail", [])[-6:]}
 
 
-# GPU_OOM with no model (2026-11-02): the game-A failed 5 rounds on a GPU out-of-memory, and the analysts said
+# GPU_OOM with no model (2026-11-02): the Z-A failed 5 rounds on a GPU out-of-memory, and the analysts said
 # GUEST_CRASH, GPU_DRIVER_CRASH and ADDRESS_SPACE_RESERVE_FAILED. The out-of-memory line is in the log (the probe
 # vma-heaps, the vulkan: line) or in the app console lines at its end, so a search finds it. Only for a failure: an
 # out-of-memory that the runtime survives is a warning
@@ -100,7 +100,7 @@ def rule_gpu_oom(scan, scan_path):
 
 
 # KILLED_BY_SYSTEM with no model (2026-11-02): iOS ends an app at its memory limit (jetsam) with no signal that the
-# app sees, so the log just stops. The game-A log of 17:58 stops at 70.67 s of a wait of about 280 s, with no FATAL, and its
+# app sees, so the log just stops. The Z-A log of 17:58 stops at 70.67 s of a wait of about 280 s, with no FATAL, and its
 # last resources line says footprint 2445 MiB, may still take 1650 MiB. The summary said "no failure logged", and the
 # round ended with "nothing to fix". The end lines: a fatal error, a crash, the shutdown of an abort or an exception,
 # and the report of a clean exit ("kernel: over N s, cores ...", after --seconds)

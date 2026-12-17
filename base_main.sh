@@ -4,7 +4,7 @@
 #   atualiza_main LOG   fetches origin, and moves wt-main to origin/main when it is clean and no other pass lives
 #                       (2026-11-16). Else it writes how many commits wt-main is behind. It builds wt-main for macOS when that build is missing or old
 #
-# To move wt-main by hand: git -C $SNX_ROOT/lab/wt-main checkout --detach origin/main, with no pass running.
+# To move wt-main by hand: git -C ~/Documents/ScarletNX/lab/wt-main checkout --detach origin/main, with no pass running.
 # The patches that the rounds accepted (logcls/aceitos in wt-commits) stay: snx-etapas.sh puts them on top of wt-main.
 # APPLE (Fernando, 2026-11-16): main unified the code of Switch 1 and Switch 2, and one branch, apple, of the workspace
 # raleigh, now has all the Apple work. Each base worktree of the iPhone, the simulator, the Mac and Switch 2 follows it,
@@ -20,8 +20,8 @@ limpa_runs() {
     [ -n "${LIMPA_FEITO:-}" ] && return 0
     LIMPA_FEITO=1
     # o teste so limpa as pastas que ele mesmo da: sem DIR, o testa-pipeline.sh nao toca nas runs de verdade
-    [ $# -gt 0 ] || { [ -n "${SNX_TESTA_LIMPO:-}" ] && return 0; set -- "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}" "$SNX_ROOT/lab/shots"; }
-    cit=$(cat "$SNX_ROOT/lab/wt-apple/logcls/MELHORIAS.md" "$SNX_ROOT/lab/wt-apple/logcls/aceitos/"* 2>/dev/null)
+    [ $# -gt 0 ] || { [ -n "${SNX_TESTA_LIMPO:-}" ] && return 0; set -- "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}" "$HOME/Documents/ScarletNX/lab/shots"; }
+    cit=$(cat "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/MELHORIAS.md" "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/aceitos/"* 2>/dev/null)
     for d in "$@"; do
         [ -d "$d" ] || continue
         kb0=$(du -sk "$d" | cut -f1)
@@ -50,7 +50,7 @@ limpa_runs() {
     return 0
 }
 atualiza_main() {
-    local log=$1 w=$SNX_ROOT/lab/wt-main t=$SNX_ROOT/lab/wt-apple/logcls/testes depois atras
+    local log=$1 w=$HOME/Documents/ScarletNX/lab/wt-main t=$HOME/Documents/ScarletNX/lab/wt-apple/logcls/testes depois atras
     limpa_runs "$log"
     depois=$(git -C "$w" rev-parse --short=8 HEAD)
     # the fetch only moves origin/main. The checkout moves below, only with no other pass alive
@@ -84,7 +84,7 @@ atualiza_main() {
     # ela deu "no member named ir_stats" numa probe sem erro (2026-10-31): a medicao parou sem rodar
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-main" 2>/dev/null)" != "$depois" ]; then
         echo "== $(date +%H:%M) main: compilando a wt-main de macOS ($depois)..." | tee -a "$log"
-        if (cd "$w" && . "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        if (cd "$w" && . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
             nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-main.txt" 2>&1 < /dev/null; then
             printf '%s\n' "$depois" > "$w/build/macos/.base-main"
         else
@@ -103,7 +103,7 @@ atualiza_main() {
 # tree with a probe folder of its own: the others use probes/, which follows the wt-main. For wt-switch2, also the probes
 # of probes/ with no copy in probes/switch2 that do not apply (--main): their port goes into probes/switch2
 porta_probes_de() {
-    local log=$1 w=$2 d c out m="" L=$SNX_ROOT/lab/wt-apple/logcls
+    local log=$1 w=$2 d c out m="" L=$HOME/Documents/ScarletNX/lab/wt-apple/logcls
     case $(basename "$w") in
         wt-switch2) d=$L/probes/switch2 c=SW2 m=$L/probes ;;
         wt-switch2-ios) d=$L/probes/switch2-ios c=SW2 ;;
@@ -119,12 +119,12 @@ porta_probes_de() {
         git -C "$L" commit -q -m "probes: porta_probes.py para a $(basename "$w") ($(git -C "$w" rev-parse --short=9 HEAD))" -- "$d" MELHORIAS.md 2> /dev/null || :
 }
 atualiza_branch() {
-    local log=$1 w=$2 b=$3 t=$SNX_ROOT/lab/wt-apple/logcls/testes n alvo agora
+    local log=$1 w=$2 b=$3 t=$HOME/Documents/ScarletNX/lab/wt-apple/logcls/testes n alvo agora
     limpa_runs "$log"
     n=$(basename "$w")
-    alvo=$(git -C "$SNX_ROOT" rev-parse --short=9 "$b" 2>/dev/null) || { echo "== $(date +%H:%M) $b: a branch $b nao existe, a passada usa a $n como esta" | tee -a "$log"; return 0; }
+    alvo=$(git -C "$HOME/Documents/ScarletNX" rev-parse --short=9 "$b" 2>/dev/null) || { echo "== $(date +%H:%M) $b: a branch $b nao existe, a passada usa a $n como esta" | tee -a "$log"; return 0; }
     if [ ! -e "$w/.git" ]; then
-        git -C "$SNX_ROOT" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
+        git -C "$HOME/Documents/ScarletNX" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
             { echo "== $(date +%H:%M) $b: nao consegui criar a $n" | tee -a "$log"; return 1; }
         echo "== $(date +%H:%M) $b: a $n nasceu na $b ($alvo)" | tee -a "$log"
     fi
@@ -144,7 +144,7 @@ atualiza_branch() {
     porta_probes_de "$log" "$w"
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-$b" 2>/dev/null)" != "$agora" ]; then
         echo "== $(date +%H:%M) $b: compilando a $n de macOS ($agora)..." | tee -a "$log"
-        if (cd "$w" && . "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        if (cd "$w" && . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
             nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-$n.txt" 2>&1 < /dev/null; then
             printf '%s\n' "$agora" > "$w/build/macos/.base-$b"
         else
@@ -155,26 +155,26 @@ atualiza_branch() {
 }
 
 # atualiza_sw2 LOG: wt-switch2, the base of the Switch 2 passes on the Mac, follows APPLE
-atualiza_sw2() { atualiza_branch "$1" "$SNX_ROOT/lab/wt-switch2" "$APPLE"; }
+atualiza_sw2() { atualiza_branch "$1" "$HOME/Documents/ScarletNX/lab/wt-switch2" "$APPLE"; }
 # atualiza_sw2_ios LOG: the Switch 2 passes on iOS (option 2 with a Switch 2 game) use wt-switch2-ios, which follows APPLE. It is a worktree
 # apart from wt-switch2, so the two passes can run together
-atualiza_sw2_ios() { atualiza_branch "$1" "$SNX_ROOT/lab/wt-switch2-ios" "$APPLE"; }
+atualiza_sw2_ios() { atualiza_branch "$1" "$HOME/Documents/ScarletNX/lab/wt-switch2-ios" "$APPLE"; }
 
 # atualiza_sim LOG: wt-simulador (SRC of the simulator passes) follows APPLE. wt-main stays the base of the iPhone and the Mac. wt-sim is only where the app compiles
-atualiza_sim() { atualiza_branch "$1" "$SNX_ROOT/lab/wt-simulador" "$APPLE"; }
+atualiza_sim() { atualiza_branch "$1" "$HOME/Documents/ScarletNX/lab/wt-simulador" "$APPLE"; }
 # the iPhone passes: wt-apple follows APPLE
-atualiza_iphone() { atualiza_branch "$1" "$SNX_ROOT/lab/wt-apple" "$APPLE"; }
+atualiza_iphone() { atualiza_branch "$1" "$HOME/Documents/ScarletNX/lab/wt-apple" "$APPLE"; }
 
 # atualiza_macos LOG: the base of the macOS passes of Switch 1 games (wt-macos, SRC of lib/config.sh) follows APPLE.
 # wt-macos is a worktree of its own, detached at the commit of APPLE, made here when it is missing. A pass never writes
 # into the workspace. A wt-macos with changes stays as it is. Its macOS build follows when it is missing or old
 # (build/macos/.base-macos). The iPhone passes keep the wt-main
 atualiza_macos() {
-    local log=$1 w=$SNX_ROOT/lab/wt-macos t=$SNX_ROOT/lab/wt-apple/logcls/testes alvo agora
-    alvo=$(git -C "$SNX_ROOT/lab/wt-main" rev-parse --short=9 "$APPLE" 2>/dev/null) ||
+    local log=$1 w=$HOME/Documents/ScarletNX/lab/wt-macos t=$HOME/Documents/ScarletNX/lab/wt-apple/logcls/testes alvo agora
+    alvo=$(git -C "$HOME/Documents/ScarletNX/lab/wt-main" rev-parse --short=9 "$APPLE" 2>/dev/null) ||
         { echo "== $(date +%H:%M) macos: a branch $APPLE nao existe, a passada usa a wt-main" | tee -a "$log"; return 0; }
     if [ ! -d "$w" ]; then
-        git -C "$SNX_ROOT/lab/wt-main" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
+        git -C "$HOME/Documents/ScarletNX/lab/wt-main" worktree add -q --detach "$w" "$alvo" 2>> "$log" ||
             { echo "== $(date +%H:%M) AVISO: a wt-macos nao foi criada, a passada usa a wt-main" | tee -a "$log"; return 0; }
         echo "== $(date +%H:%M) macos: a wt-macos foi criada na macos ($alvo)" | tee -a "$log"
     fi
@@ -193,7 +193,7 @@ atualiza_macos() {
     agora=$(git -C "$w" rev-parse --short=9 HEAD)
     if [ ! -x "$w/build/macos/scarletnx" ] || [ "$(cat "$w/build/macos/.base-macos" 2>/dev/null)" != "$agora" ]; then
         echo "== $(date +%H:%M) macos: compilando a wt-macos ($agora)..." | tee -a "$log"
-        if (cd "$w" && . "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+        if (cd "$w" && . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
             nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") > "$t/build-wt-macos.txt" 2>&1 < /dev/null; then
             printf '%s\n' "$agora" > "$w/build/macos/.base-macos"
         else
@@ -210,7 +210,7 @@ atualiza_macos() {
 # the vk_desc_pools fix did not compile. 1 on a conflict that the Opus does not resolve, or on a failed check.
 # REBASE_PAROU then has the name of the commit. The worktree stays for a person to look at
 rebase_alvo() {
-    local src=$1 br=$2 cw=$3 out=$4 log=$5 w=${ACUM:-$SNX_ROOT/lab/wt-acum} base mb c nome f conf one pr res n=0
+    local src=$1 br=$2 cw=$3 out=$4 log=$5 w=${ACUM:-$HOME/Documents/ScarletNX/lab/wt-acum} base mb c nome f conf one pr res n=0
     # one temporary worktree for each platform (the ACUM of lib/config.sh), so a pass does not remove the worktree of
     # another pass in the middle of its rebase
     w=${w/wt-acum/wt-rebase-alvo}
@@ -245,7 +245,7 @@ rebase_alvo() {
             echo "== rebase: $nome, conflito em $f: o Claude resolve (Sonnet, depois Opus)" >> "$log"
             # through oc.py (plan part A, item 9, 2026-11-15): Sonnet then Opus, the read tools in the worktree, the
             # secret places closed, and a line in oc-chamadas.tsv. 1800 s: 900 s for each model
-            if ! SNX_ETAPA=rebase limite 1800 python3 -I "$SNX_ROOT/lab/wt-apple/logcls/oc.py" --ask-claude --tools Read,Grep,Glob \
+            if ! SNX_ETAPA=rebase limite 1800 python3 -I "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/oc.py" --ask-claude --tools Read,Grep,Glob \
                     --cwd "$w" < "$pr" > "$res" 2>> "$log" || [ ! -s "$res" ]; then
                 REBASE_PAROU="$nome ($f: o Claude nao respondeu)"; break 2
             fi
@@ -259,11 +259,11 @@ rebase_alvo() {
     done
     rm -f "$one" "$pr" "$res"
     [ -z "$REBASE_PAROU" ] || return 1
-    if ! python3 -I "$SNX_ROOT/lab/wt-apple/logcls/check_compile.py" "$w" >> "$log" 2>&1; then
+    if ! python3 -I "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/check_compile.py" "$w" >> "$log" 2>&1; then
         REBASE_PAROU="o check_compile.py falhou com os $n commits do rebase ($w)"; return 1
     fi
     echo "== $(date +%H:%M) rebase: compilando o worktree de macOS..." >> "$log"
-    if ! (cd "$w" && . "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
+    if ! (cd "$w" && . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1 && cmake --preset macos -DLLVM_DIR="$LLVM_MACOS" > /dev/null &&
           nice -n 10 cmake --build --preset macos --parallel "${JOBS:-6}") >> "$log" 2>&1 < /dev/null; then
         REBASE_PAROU="o build de macOS falhou com os $n commits do rebase ($w)"; return 1
     fi

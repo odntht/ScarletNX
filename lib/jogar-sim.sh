@@ -9,7 +9,7 @@ jogar_sim() {
     [ "${SNX_BASE_MODO:-}" = manual ] && toques=/nenhum   # o modo "Eu jogo": a pessoa joga no simulador
     if [ -s "$toques" ]; then
         SIMSET=""; SIMDEV=$SIMPLAY_DEV
-        xcrun simctl --set "$SNX_ROOT/lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
+        xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
     else toques=""; fi
     head=$(git -C "$raiz" rev-parse HEAD) || { erro "$raiz nao e um checkout."; return 1; }
     # 1. o app: wt-sim no commit da raiz, com o diff dela e o autorun do lab
@@ -80,7 +80,7 @@ jogar_sim() {
     # 2. o jogo: o pack de iOS do mesmo commit (o app recusa um pack de outra versao)
     if [ ! -f "$PACKS/$gid/${gid}_code.snxobj" ] || [ "$(cat "$PACKS/$gid/built-from.txt" 2>/dev/null)" != "$head" ]; then
         info "Sem o pack de iOS de $gid do commit ${head:0:8}: recompilando do NSP (de 4 a 60 minutos)..."
-        SRC=$TOOLS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gid" > "$RODADAS/recompile-ios-$gid.txt" 2>&1 ||
+        SRC=$TOOLS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gid" > "$RODADAS/recompile-ios-$gid.txt" 2>&1 ||
             { erro "A recompilacao de iOS falhou ($RODADAS/recompile-ios-$gid.txt)."; return 1; }
     fi
     # 3. o simulador: ligado, com o app novo e o jogo
@@ -99,7 +99,7 @@ jogar_sim() {
     # 15 fps no simulador, como no iPhone e no Mac: o simulador e os modelos locais dividem o Mac (2026-10-30)
     # os dois inis do jogo: o de Documents/recompiled/<id>/ (o do pack) e o de Library/scarletnx/config/recompiled/<id>/
     # (SNX_USER_CONFIG de snx_game_files, o que o runtime le e reescreve 3 s depois de abrir). Em 2026-11-01 o roteiro
-    # so no de Documents nao chegou ao jogo: o game-A ficou na escolha de idioma. Depois do rsync --delete
+    # so no de Documents nao chegou ao jogo: o Z-A ficou na escolha de idioma. Depois do rsync --delete
     local rot=$HERE/roteiros/$gid.ini sini
     [ "${SNX_BASE_MODO:-}" = manual ] && rot=/nenhum
     for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
@@ -122,7 +122,7 @@ jogar_sim() {
         [ -n "$toques" ] && [ "$secs" -lt "${SNX_SIM_TOQUES_SECS:-180}" ] && secs=${SNX_SIM_TOQUES_SECS:-180}
         [ -n "$toques" ] && info "Simulador: os toques de $(basename "$toques") no $SIMDEV, $secs s de jogo"
     elif [ -s "$rot" ]; then
-        # o roteiro passa dos 60 s (o game-A-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao. No modo
+        # o roteiro passa dos 60 s (o za-bench vai a 87 s): a execucao dura SNX_SIM_ROTEIRO_SECS, 130 s por padrao. No modo
         # "Ate o erro", o roteiro todo (secs_roteiro, a 15 fps), e o vigia para o jogo antes
         [ "$secs" -lt "${SNX_SIM_ROTEIRO_SECS:-130}" ] && secs=${SNX_SIM_ROTEIRO_SECS:-130}
         [ "${SNX_BASE_MODO:-}" = erro ] && secs=$(secs_roteiro "$(sed -n 's/^script=//p' "$rot" | head -1)" "$secs" 15)

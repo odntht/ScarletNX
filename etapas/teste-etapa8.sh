@@ -85,7 +85,7 @@ _teste_ctest() {
         # cada teste que falhou roda de novo no build do main (sem patch): em 2026-10-29 o unit_cache falhava no
         # main e barrava um patch que nao tinha relacao com ele
         local falhos novos="" antigos="" t difs="" lp lm
-        falhos=$(sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$RUN/ctest.txt")  # o ctest poe um tab antes
+        falhos=$(sed -nE 's/^[[:space:]]*[0-9]+ - ([A-Za-z0-9_.-]+) \(Failed\).*/\1/p' "$RUN/ctest.txt")  # o ctest poe um tab antes
         for t in $falhos; do
             # ctest -N -R ^teste$ no $SRC tem de listar 1 teste. Senao a falha e nova.
             if [ "$(ctest --test-dir "$SRC/build/macos" -N -R "^${t}\$" 2>/dev/null | sed -nE 's/^Total Tests: ([0-9]+)/\1/p')" = "1" ]; then
@@ -112,7 +112,7 @@ _teste_ctest() {
             fixa=$(python3 -I - "$RUN/ctest.txt" "$RUN/patch.diff" $novos <<'PY'
 import re, sys
 ctest, patch, tests = open(sys.argv[1]).read(), open(sys.argv[2]).read(), sys.argv[3:]
-names = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_.]{5,}", "\n".join(l[1:] for l in patch.split("\n") if l.startswith("+") and not l.startswith("+++"))))
+names = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]{5,}", "\n".join(l[1:] for l in patch.split("\n") if l.startswith("+") and not l.startswith("+++"))))
 names -= {"size", "GIB", "MIB", "u64", "u32", "int", "return 1", "static", "void", "const",
           "unsigned", "struct", "sizeof", "break", "while", "size_t", "uint8_t", "uint64_t"}
 ok = []

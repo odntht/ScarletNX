@@ -15,7 +15,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ENTRY = re.compile(r"^- \*\*(M\d+)\*\*, aberta(?:[^:]*)?: (.*)$")
-RAIZES = [HERE, os.path.expanduser("$SNX_ROOT/lab/wt-main"), os.path.expanduser("~")]
+RAIZES = [HERE, os.path.expanduser("~/Documents/ScarletNX/lab/wt-main"), os.path.expanduser("~")]
 LIMITE = 0.8
 
 

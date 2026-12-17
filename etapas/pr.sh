@@ -9,7 +9,7 @@
 pr_pula() { echo "$1" > "$RUN/pulado.txt"; python3 -I "$HERE/pr_relatorio.py" "$RUN" "$TARGET"; }
 
 ghx() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
-# pr_mini PR MAIN: o mesmo teste no mini-server (Debian, HD 520), so com o game-A, o unico jogo de la. mini-pr.sh faz o
+# pr_mini PR MAIN: o mesmo teste no mini-server (Debian, HD 520), so com o Z-A, o unico jogo de la. mini-pr.sh faz o
 # build, o ctest e o jogo la (nohup, com DONE no fim), e o veredito e o relatorio saem aqui, dos logs que voltam
 pr_mini() {
     local pr=$1 main=$2 rr=lab/scarletnx/results/prs o n=0
@@ -78,7 +78,7 @@ base_run() {
         mkdir -p "$base"
         if [ "$TARGET" = ios ]; then
             instala_base_ios "$SRC" "" && jogar_com_toques "$gid" 60 ||
-                { echo "a base nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
+                { echo "a base nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)" > "$r/base-falhou.txt"; return 1; }
             d=$(ultima_run iphone)
         else
             jogar_local "$gid" 60 "$SRC" --fps_limit=15 ||
@@ -128,13 +128,13 @@ etapa_pr() {
 
 # snx-etapas.sh --pr PR JOGO: o teste de um pull request, sem pergunta (o testar-prs.sh chama assim)
 if [ "${1:-}" = --pr ]; then
-    AUTO=1 AUTO_JOGO=${3:-game-A}
+    AUTO=1 AUTO_JOGO=${3:-ZA}
     etapa_pr "$2"
     exit $?
 fi
 # snx-etapas.sh --auto JOGO: a opcao 0 sem nenhuma pergunta, e sai no fim (o testar-macos.sh chama assim)
 if [ "${1:-}" = --auto ]; then
-    AUTO=1 AUTO_JOGO=${2:-game-A}
+    AUTO=1 AUTO_JOGO=${2:-ZA}
     etapa_auto
     exit $?
 fi

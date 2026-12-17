@@ -28,7 +28,7 @@ idx_probe() {
 registra_patch() {
     local modelo=$1 resultado=$2 n copia f
     # o mesmo patch de novo (uma passada nova parte do main sem ele) nao e um patch novo: em 2026-10-30 o ssl:s do
-    # game-M entrou duas vezes
+    # Silksong entrou duas vezes
     for f in "$HERE"/aceitos/*.diff; do
         [ -f "$f" ] || continue
         if [ "$(grep -E '^[-+][^-+]' "$f")" = "$(grep -E '^[-+][^-+]' "$RUN/patch.diff")" ]; then

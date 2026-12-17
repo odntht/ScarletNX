@@ -212,9 +212,9 @@ PY
                 # pipeline_file falhava nos passos do shader cache (rodadas-ios/2026-11-05_061036/relatorio.md:12)
                 local res_passo semver="" t w desw
                 res_passo=$(head -1 "$RUN/teste.txt")
-                desw=$({ grep -m1 '^# ' "$est.md"; grep -iE '^[[:space:]]*file:' "$est.md"; } 2>/dev/null | tr -cs 'A-game-A-z0-9' '\n' | tr 'A-Z' 'a-z')
+                desw=$({ grep -m1 '^# ' "$est.md"; grep -iE '^[[:space:]]*file:' "$est.md"; } 2>/dev/null | tr -cs 'A-Za-z0-9' '\n' | tr 'A-Z' 'a-z')
                 for t in $(printf '%s\n' "$res_passo" | sed -n 's/.*so falhas que ja existem no main: *\([^)]*\).*/\1/p'); do
-                    for w in $(printf '%s\n' "$t" | tr -cs 'A-game-A-z0-9' '\n' | tr 'A-Z' 'a-z'); do
+                    for w in $(printf '%s\n' "$t" | tr -cs 'A-Za-z0-9' '\n' | tr 'A-Z' 'a-z'); do
                         if [ ${#w} -ge 4 ] && [ "$w" != test ] && [ "$w" != tests ] && grep -qxF "$w" <<< "$desw"; then
                             semver="$semver $t"; break
                         fi

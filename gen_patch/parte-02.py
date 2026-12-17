@@ -28,7 +28,7 @@ SYSTEM += ("\n- R_SUCCEED(), R_THROW(rc), R_UNLESS(cond, rc) and R_TRY(expr) (sr
            "each is a do { ... return ...; } while (0). They have no value. To log the result before the return, "
            "write the LOG line before R_SUCCEED(); or before R_THROW(rc);.")
 # facts that earlier measures and tests proved (fatos.txt): a plan can still point at a place they rule out. On
-# 2026-10-30 the re-plan of the Mac's game-A pointed at the budget check that a test had ruled out
+# 2026-10-30 the re-plan of the Mac's Z-A pointed at the budget check that a test had ruled out
 # SNX_DICAS (Fernando, 2026-11-01): notes from other emulators that solved the same problem, for a platform that the
 # runtime does not know yet (the Switch 2). They are hints, not facts: the prompt says so, and they never go into fatos.txt
 _dicas_path = os.environ.get("SNX_DICAS", "")
@@ -263,4 +263,4 @@ else:
 
 # Fernando, 2026-10-30: an answer with no diff that names a function or a macro outside the lines it got ("layout_for is
 # outside lines 632 to 704") gets that code, and the same model answers one more time. On 2026-10-30 Opus found the
-# mechanism of the game-A failure on the iPhone, and gave no diff only because layout_for was not in its input
+# mechanism of the Z-A failure on the iPhone, and gave no diff only because layout_for was not in its input

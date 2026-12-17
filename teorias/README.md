@@ -33,7 +33,7 @@ corridas: 5
 
 - `roteiro` (opcional, 2026-11-06): o nome de um `roteiros/NOME.ini` (os campos `script=`, `press=` e `tipo=`), no
   lugar do roteiro do jogo. Serve para uma teoria que precisa da propria entrada, como chegar na cutscene a partir de um
-  jogo novo (`game-A-cutscene`) ou andar pela cidade (`game-A-explore`). O runtime ignora um `script` com mais de 4095 bytes.
+  jogo novo (`za-cutscene`) ou andar pela cidade (`za-explore`). O runtime ignora um `script` com mais de 4095 bytes.
 - `save` (opcional, so `novo`): no Mac, cada corrida comeca sem save. O save do lab home sai de lado no comeco da
   passada e volta no fim (tambem no Ctrl+C e na proxima passada depois de um `kill -9`).
 - `base` (opcional, so no tipo `runtime`, 2026-11-06): um commit do repo da wt-main (`3468cf241`, `origin/main`) no
@@ -73,8 +73,8 @@ desempenho: 1
 corridas: 4
 ```
 
-- Cada variante tem so `modo`: `jit` (o app de `$SNX_ROOT/lab/ios-signed/` mais novo, com o pack e o StikDebug), `estatico`
-  (o app de `$SNX_ROOT/lab/ios-signed-static/` mais novo, o codigo do jogo dentro dele) ou `livecontainer` (o app estatico
+- Cada variante tem so `modo`: `jit` (o app de `~/Documents/ScarletNX/lab/ios-signed/` mais novo, com o pack e o StikDebug), `estatico`
+  (o app de `~/Documents/ScarletNX/lab/ios-signed-static/` mais novo, o codigo do jogo dentro dele) ou `livecontainer` (o app estatico
   como hospede do LiveContainer). Nao tem `nce`: o runtime nao liga o NCE no iOS.
 - So no iPhone. A opcao 7 nao pergunta a plataforma nem a senha: todas as variantes abrem sem o driver de UI.
 - `corridas` par. As corridas vao e voltam (v0 v1 v2, v2 v1 v0). Na virada o mesmo modo roda duas vezes, e o app nao
@@ -85,7 +85,7 @@ corridas: 4
 Antes da passada, uma vez:
 1. O app da base no iPhone, com `rodadas-ios/.app-ios` = `base` e `rodadas-ios/.app-ios-pasta` (uma passada do iPhone
    escreve os dois). Sem o `.app-ios-pasta`, a teoria diz o comando que escreve o arquivo.
-2. O app estatico: `ios_sem_jit.sh game-A`. Ele tambem instala o app estatico no iPhone, entao ponha o da base de volta:
+2. O app estatico: `ios_sem_jit.sh ZA`. Ele tambem instala o app estatico no iPhone, entao ponha o da base de volta:
    `xcrun devicectl device install app --device $UDID "$(cat rodadas-ios/.app-ios-pasta)"`.
 3. Para `livecontainer`: o IPA estatico instalado no LiveContainer (Apps, +), e o jogo copiado uma vez para a pasta do
    ScarletNX dentro dele (`Documents/Data/Application/<UUID>/Documents/recompiled/<title ID>/`).
@@ -104,7 +104,7 @@ No Mac (macOS e Switch 2) e no iPhone. Cada item de uma variante e um destes:
   `pcs:` na teoria, cada variante ganha um build do runtime na wt-test da plataforma, a base tambem. Um patch que muda o
   `SNX_ABI` e recusado: isso e o tipo `recompile`.
 - `pcs:ENDERECO[,ENDERECO]`: o gancho da etapa 6d. O build leva o `pcs-at.patch` (`probes/switch2/` no Switch 2), e o
-  jogo e recompilado com `SNX_PROBE_PCS` (uns 4 min no game-B). O runtime loga os registradores antes de cada endereco
+  jogo e recompilado com `SNX_PROBE_PCS` (uns 4 min no Pokopia). O runtime loga os registradores antes de cada endereco
   (`probe: at pc ...`). As outras variantes rodam com o codigo da base, e o codigo sem o gancho volta no fim.
 
 No iPhone (2026-11-06, singapore):

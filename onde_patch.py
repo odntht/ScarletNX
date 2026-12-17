@@ -7,7 +7,7 @@
 import os, re, sys
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@")
-DEF = re.compile(r"^[A-game-A-z_][A-game-A-z0-9_ *]*?\b([A-game-A-z_]\w*)\s*\(")
+DEF = re.compile(r"^[A-Za-z_][A-Za-z0-9_ *]*?\b([A-Za-z_]\w*)\s*\(")
 NOT_DEF = {"if", "for", "while", "switch", "return", "sizeof"}
 
 

@@ -157,7 +157,7 @@ elif sb == sa or mem or img:
         say("IGUAL: a mesma falha com o patch (%s, %s s)" % (sb, tb))
 elif b.get("outcome") == "no failure logged" and a.get("outcome") in ("image wrong", "image differs"):
     # 2026-11-11 (white scene): the base of an image failure runs to the end of the run, so its time is the length of the
-    # run, not a death. The rule below said "IGUAL: lived only 207 s and the base failed at 207 s" to each game-A patch,
+    # run, not a death. The rule below said "IGUAL: lived only 207 s and the base failed at 207 s" to each Z-A patch,
     # also to one that made the image right. With most of the time of the base and no image failure, it is MELHOROU
     if isinstance(sec_a, (int, float)) and isinstance(sec_b, (int, float)) and sec_b < 0.9 * sec_a:
         # PIOROU, not IGUAL: an early stop does not test the image, so it must not count as a refuted place
@@ -235,7 +235,7 @@ def brightness(png):
     return tot / n if n else None
 
 
-# a black game screen with the touch controls of the iPhone gives 12 to 13, a scene of the game-A 27 to 47 (2026-11-02)
+# a black game screen with the touch controls of the iPhone gives 12 to 13, a scene of the Z-A 27 to 47 (2026-11-02)
 DARK = float(os.environ.get("SNX_TELA_PRETA", "20"))
 MANY = int(os.environ.get("SNX_PIPELINES_FALHAS", "5"))
 verdict = OUT[0] if OUT else ""

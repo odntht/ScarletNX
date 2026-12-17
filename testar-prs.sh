@@ -1,6 +1,6 @@
 #!/bin/bash
 # testar-prs.sh TARGET JOGO [PR...]: uma passada de pull requests (Fernando, 2026-11-04). TARGET e ios, sim, macos ou
-# mini (o mini-server, so o game-A: mini-pr.sh roda la).
+# mini (o mini-server, so o Z-A: mini-pr.sh roda la).
 # Sem PR, os PRs abertos de scarletnx/ScarletNX que nao sao rascunho e que ainda nao foram testados neste commit, nesta
 # plataforma e neste jogo (prs/testados.tsv). Cada PR roda snx-etapas.sh --pr: o build e todos os testes com o PR, e o
 # jogo com o PR contra a main. Cada PR fica em prs/<TARGET>/<data>-pr<N>-<jogo>/ (RELATORIO.md e comentario.md, o
@@ -10,13 +10,13 @@ set -uo pipefail
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-prs "$(cd "$(dirname "$0")" && pwd)" "$@"; }
-. "$SNX_ROOT/lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 [ $# -ge 2 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2
 shift 2
 case $TARGET in ios | sim | macos | mini) ;; *) echo "TARGET e ios, sim, macos ou mini, nao $TARGET"; exit 2 ;; esac
-# o mini-server so tem o game-A (extraido em data/.cache/scarletnx/work/Game)
-[ "$TARGET" = mini ] && JOGO=title-id-A
+# o mini-server so tem o Z-A (extraido em data/.cache/scarletnx/work/Game)
+[ "$TARGET" = mini ] && JOGO=0100F43008C44000
 export TARGET
 caffeinate -dimsu -w $$ &
 # o mesmo lock das passadas da plataforma (.lock-ios do iPhone, .lock-sim do simulador, .lock do macOS). O mini-server
@@ -33,13 +33,13 @@ parar_vigia etapa="no fim da etapa" pr="no fim do PR"
 # a base de cada plataforma (o SRC de lib/config.sh). O sim e o macos tambem fazem o atualiza_main de antes: o fetch, a
 # conta de commits atras e a build de macOS da wt-main
 case $TARGET in
-    ios) atualiza_iphone "$passada/passada.log" || exit 1; src=$SNX_ROOT/lab/wt-apple ;;   # a wt-apple segue a branch iphone
-    sim) atualiza_main "$passada/passada.log" || exit 1; atualiza_sim "$passada/passada.log" || exit 1; src=$SNX_ROOT/lab/wt-simulador ;;
-    macos) atualiza_main "$passada/passada.log" || exit 1; atualiza_macos "$passada/passada.log" || exit 1; src=$SNX_ROOT/lab/wt-macos ;;
-    *) atualiza_main "$passada/passada.log" || exit 1; src=$SNX_ROOT/lab/wt-main ;;
+    ios) atualiza_iphone "$passada/passada.log" || exit 1; src=$HOME/Documents/ScarletNX/lab/wt-apple ;;   # a wt-apple segue a branch iphone
+    sim) atualiza_main "$passada/passada.log" || exit 1; atualiza_sim "$passada/passada.log" || exit 1; src=$HOME/Documents/ScarletNX/lab/wt-simulador ;;
+    macos) atualiza_main "$passada/passada.log" || exit 1; atualiza_macos "$passada/passada.log" || exit 1; src=$HOME/Documents/ScarletNX/lab/wt-macos ;;
+    *) atualiza_main "$passada/passada.log" || exit 1; src=$HOME/Documents/ScarletNX/lab/wt-main ;;
 esac
 # como em lib/config.sh: sem a build de macOS da wt-apple ou da wt-macos, a base e a wt-main
-case $TARGET in ios | macos) [ -x "$src/build/macos/scarletnx" ] || src=$SNX_ROOT/lab/wt-main ;; esac
+case $TARGET in ios | macos) [ -x "$src/build/macos/scarletnx" ] || src=$HOME/Documents/ScarletNX/lab/wt-main ;; esac
 main=$(git -C "$src" rev-parse --short=8 HEAD)
 gh_() { GH_CONFIG_DIR=$HOME/.config/gh-odntht gh "$@"; }
 prs=("$@")

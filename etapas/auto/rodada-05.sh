@@ -45,10 +45,10 @@
             unset SNX_REVISAO
             rel "4r. plano revisto com os problemas da checagem: $(python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));c=d.get('check') or [];print(len(d.get('places',[])),'lugares,',len(c),'problemas na checagem'+(': '+' | '.join(str(x)[:160] for x in c) if c else ''))" "$RUN/plano.json")"
         fi
-        # um plano sem lugar no codigo que recebeu nao da patch: em 2026-10-30 os 3 geradores do game-A gastaram 20 min
+        # um plano sem lugar no codigo que recebeu nao da patch: em 2026-10-30 os 3 geradores do Z-A gastaram 20 min
         # num lugar que um fato tinha tirado
         # so sem medicao (aviso, fps): numa falha o plano 4b, com os valores, decide. Em 2026-10-30 esta parada cortou
-        # o game-A antes da probe nova fs-reads rodar
+        # o Z-A antes da probe nova fs-reads rodar
         if [ "$obj" != falha ] &&
             [ "$(python3 -I -c "import json,sys;print(len(json.load(open(sys.argv[1])).get('places',[])))" "$RUN/plano.json")" = 0 ]; then
             # 2026-11-03: um plano sem lugar e uma resposta ruim do planejador, nao uma falha do lab. A rodada seguinte

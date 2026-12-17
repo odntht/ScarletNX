@@ -12,7 +12,7 @@ def name(x):
     t = str(x.get("what", ""))
     return t if len(t) >= 6 else "%s %s %s" % (x.get("area", ""), x.get("kind", ""), t)
 # a warning that 3 generators could not remove is given up (desistidos/<id>-<TARGET>.txt, written at the round's end): on
-# 2026-10-30 the Mac's game-A stopped twice at the FP64 warning, and the warnings after it got no round
+# 2026-10-30 the Mac's Z-A stopped twice at the FP64 warning, and the warnings after it got no round
 # a host pointer ("image 0x11f9ba080") changes from run to run: the goal is the text before it. On 2026-10-31 the
 # storage image warning was in desistidos 9 times, each with a new pointer, and took 8 of 10 rounds. The prefix also
 # keeps "alvo in texts" of the verdict true while the warning stays (the full text with the old pointer never matched)
@@ -116,7 +116,7 @@ vigia_jogo() {
 # (a tela branca ou preta) e, com o video de referencia do jogo, referencia.py (o cache dele deixa a chamada em segundos).
 # --estaveis deixa de fora a captura mais nova e as de menos de 2 s, que o jogo ainda pode escrever. Um "image wrong" ou
 # "image differs" vai para vigia/imagem.txt. vigia/imagem-t tem a hora do fim. Os erros dos dois vao para
-# vigia/imagem.err: em 2026-11-18 o referencia.py nao escreveu nada numa run do game-B com 14 capturas diferentes, e
+# vigia/imagem.err: em 2026-11-18 o referencia.py nao escreveu nada numa run do Pokopia com 14 capturas diferentes, e
 # o /dev/null nao disse por que
 vigia_imagem() {
     local v=$1/vigia s=$2 tid o rc

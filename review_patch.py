@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # review_patch.py RUN_DIR SRC [DIFF]: a second opinion on a patch that the judge accepted (MELHOROU or MUDOU), from a
-# free model of opencode. On 2026-10-30 the judge accepted a game-D patch that made a pushbuffer header eat a method
+# free model of opencode. On 2026-10-30 the judge accepted a Galaxy patch that made a pushbuffer header eat a method
 # word: the warning went, and the command stream broke. A person caught it. Fernando chose a free opencode model for
 # this review.
 #
@@ -59,7 +59,7 @@ for m in re.finditer(r"^\+\+\+ b/(\S+)\n(.*?)(?=^\+\+\+ b/|\Z)", diff, re.M | re
 context = "\n\n".join(context)[:14000]
 
 # the log of the run before the patch (jogo.log) and of the run with it (jogo-com-patch.log), Fernando 2026-11-05: the
-# council saw no log, and on 2026-10-30 a person found in the log that the game-D patch broke the command stream.
+# council saw no log, and on 2026-10-30 a person found in the log that the Galaxy patch broke the command stream.
 # The lines compare with each number as N, and only the error and warning lines: the probes of each second
 # (frame-time, nvn calls) change their text, and with them each line was new and hid the errors (2026-11-05). The
 # probes show in the end of the log. A line shows once for each shape
@@ -161,7 +161,7 @@ from oc import ask, FREE  # noqa: E402
 
 # The council (2026-11-02, from the LLM Council idea): SNX_CONSELHO models (default 3) answer the same prompt at the
 # same time, and none sees the others. One RECUSA refuses the patch: a bad patch that goes to aceitos/ costs the next
-# rounds, as the game-D patch did. When fewer models answer, the verdicts that came decide. SNX_CONSELHO=1 is the old
+# rounds, as the Galaxy patch did. When fewer models answer, the verdicts that came decide. SNX_CONSELHO=1 is the old
 # behavior. shortcut: no peer ranking and no chairman, only the votes; add them if the council disagrees often
 want = max(1, int(os.environ.get("SNX_CONSELHO", "3")))
 left = os.environ["SNX_OC_MODEL"].split(",") if os.environ.get("SNX_OC_MODEL") else list(FREE)

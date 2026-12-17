@@ -272,9 +272,9 @@ def trechos(f, body, e):
             for x in re.split(r"[,-]", m.group(1)):
                 if 0 < int(x) <= len(body):
                     linhas.add(int(x) - 1)
-    palavras = set(re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{3,}", texto))
+    palavras = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]{3,}", texto))
     for k, l in enumerate(body):   # a function of the file that the entry names (python def, or a shell function)
-        m = re.match(r"\s*(?:def ([A-game-A-z_]\w*)\(|(?:function )?([A-game-A-z_]\w*)\(\) *\{)", l)
+        m = re.match(r"\s*(?:def ([A-Za-z_]\w*)\(|(?:function )?([A-Za-z_]\w*)\(\) *\{)", l)
         if m and (m.group(1) or m.group(2)) in palavras:
             linhas.add(k)
     out = []

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # veredito.py RUN OBJ ALVO FPS_BEFORE FPS_AFTER [GAME_RUN_DIR [DROPS_BEFORE DROPS_AFTER]]: the verdict of step 10 (MELHOROU, MUDOU, PIOROU, IGUAL),
 # from RUN/scan.json (the run without the patch) and RUN/jogo-com-patch.scan.json and .log (the run with it).
-# GAME_RUN_DIR is the folder of the run with the patch ($SNX_ROOT/lab/iphone/runs/<data>-<id>), for its screenshots.
+# GAME_RUN_DIR is the folder of the run with the patch (~/Documents/ScarletNX/lab/iphone/runs/<data>-<id>), for its screenshots.
 # Prints the verdict on one line. Writes the shader counts and the brightness to RUN/tela.txt.
 # Env: HERE (the logcls folder, for silences.py), TARGET (ios, macos, sim).
 # A run can pass the old failure because the game draws nothing: shaders that MoltenVK does not compile ("Shader
@@ -31,7 +31,7 @@ game_dir = sys.argv[6] if len(sys.argv) > 6 else ""
 qa, qb = (sys.argv[7:9] + ["", ""])[:2]
 a = json.load(open(os.path.join(r, "scan.json"))); b = json.load(open(os.path.join(r, "jogo-com-patch.scan.json")))
 sa, sb = a.get("signature") or a.get("outcome"), b.get("signature") or b.get("outcome")
-# the offset of a crash changes from run to run (three offsets in one function of the Mac's game-A, 2026-10-29): a crash
+# the offset of a crash changes from run to run (three offsets in one function of the Mac's Z-A, 2026-10-29): a crash
 # compares by its kind and module, always. An unstable signature (instavel.txt) does the same for any failure
 if os.path.exists(os.path.join(r, "instavel.txt")) or (a.get("outcome") or "").startswith("crash"):
     import re

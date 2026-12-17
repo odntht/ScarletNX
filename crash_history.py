@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # crash_history.py LOG: the last change of a block (probe "mem-changes") that covers the game address of the crash,
 # as one "probe:" line for valores.txt. Nothing when the log has no crash on a game address or no block change.
-# On 2026-10-29 the Mac's game-A read 0x18f7a5010 in a free block, and nothing told if that memory had been freed.
+# On 2026-10-29 the Mac's Z-A read 0x18f7a5010 in a free block, and nothing told if that memory had been freed.
 import re, sys
 
 text = open(sys.argv[1], encoding="utf-8", errors="replace").read()

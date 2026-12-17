@@ -1,4 +1,4 @@
-# game-A no macOS: paredes somem no MoltenVK (2026-11-13, sessao singapore)
+# Z-A no macOS: paredes somem no MoltenVK (2026-11-13, sessao singapore)
 
 Base: wt-macos f062ba746, MoltenVK 1.4.2 do lab, Apple M4 Max. Cena: plataforma da estacao, apos o trem, olhando
 para a direita (o cartaz fica "no ar", sem a parede do predio).
@@ -37,9 +37,9 @@ para a direita (o cartaz fica "no ar", sem a parede do predio).
 
 ## Arquivos
 
-- Patches das probes (fora de probes/, que o ios_sem_jit.sh aplica todos): investigacoes/2026-11-13-game-A-paredes/probes/tex-null.patch, draw-log.patch, qvis.patch, render-enable.patch, ntex.patch,
+- Patches das probes (fora de probes/, que o ios_sem_jit.sh aplica todos): investigacoes/2026-11-13-za-paredes/probes/tex-null.patch, draw-log.patch, qvis.patch, render-enable.patch, ntex.patch,
   uab-spike.patch, onesampler.patch. Binarios em ~/snx-lab/bins/macos-*.
 - Runs e capturas: conductor/workspaces/ScarletNX/singapore/.context/ (fps-livre, tex-null*, draw-log*, qvis, ab/).
   O MSL dos shaders esta em .context/ab/mslrun2/msl (dados do jogo: nunca sai da maquina).
-- Roteiro com camera girando: investigacoes/2026-11-13-game-A-paredes/roteiro2.ini (L = analogico direito para a direita, bit 46,
-  0x400000000000, a cada 50 presents do 10500 ao 13000). Script de run com ENVX/EXTRA/RT_BIN: investigacoes/2026-11-13-game-A-paredes/run2.sh. Capturas: base.png (MoltenVK), kk.png (KosmicKrisp), kkdrop16-grade.png.
+- Roteiro com camera girando: investigacoes/2026-11-13-za-paredes/roteiro2.ini (L = analogico direito para a direita, bit 46,
+  0x400000000000, a cada 50 presents do 10500 ao 13000). Script de run com ENVX/EXTRA/RT_BIN: investigacoes/2026-11-13-za-paredes/run2.sh. Capturas: base.png (MoltenVK), kk.png (KosmicKrisp), kkdrop16-grade.png.

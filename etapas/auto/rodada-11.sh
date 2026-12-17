@@ -77,7 +77,7 @@
         printf '%s\n' "$RUN" > "$RODADAS/.ultima-aceita"
         registra_patch "$modelo" "$resultado"
         # Fernando, 2026-10-30: a patch that the judge and the opencode reviewer accept becomes a commit on the local
-        # branch logcls/aceitos ($SNX_ROOT/lab/wt-commits), for a PR that he opens with a person. Never a push
+        # branch logcls/aceitos (~/Documents/ScarletNX/lab/wt-commits), for a PR that he opens with a person. Never a push
         # um candidato da fila (Fernando, 2026-11-07): so MELHOROU vira commit, nunca MUDOU, e a mensagem leva a
         # assinatura do .assin dele (SNX_COMMIT_ASSINATURA). Com MUDOU, o patch vai para $PENDENTES sem o .cmd
         local commit sem_cmd=""
@@ -99,7 +99,7 @@
         printf -- '- Commit: %s\n' "${commit:-PENDENTE}" >> "$HERE/PATCHES.md"
         case $resultado in
         # no Mac o objetivo e o proximo da lista (falha, aviso, fps): um aviso que sumiu leva ao aviso seguinte. Em
-        # 2026-10-30 o game-M parou no FIM depois do ssl:s, e o pedido e seguir ate o jogo rodar limpo
+        # 2026-10-30 o Silksong parou no FIM depois do ssl:s, e o pedido e seguir ate o jogo rodar limpo
         MELHOROU*) if [ "$TARGET" != ios ] || [ -n "${SNX_EXPLORA:-}" ]; then
                 rel "PROXIMA: $resultado com o patch de $modelo. A rodada seguinte parte deste patch."; exit 2
             fi

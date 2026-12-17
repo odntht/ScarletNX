@@ -1,6 +1,6 @@
 # lib/noite-wt.sh: the worktree of logcls that an exploratory pass runs from (the automatic-session plan, decision D6,
 # 2026-11-15). The applier commits to main at the end of each exploratory round (etapas/auto.sh). A pass that runs from
-# the main tree then mixes two versions of its scripts in one game. From $SNX_ROOT/lab/wt-apple/logcls-noite-<target> (SNX_NOITE_WT), the pass
+# the main tree then mixes two versions of its scripts in one game. From ~/Documents/ScarletNX/lab/wt-apple/logcls-noite-<target> (SNX_NOITE_WT), the pass
 # takes the commits of main only before each game, with a fast-forward. Each exploratory pass uses it, from the menu
 # and from noite.sh. It is not a program: testar-macos.sh, testar-iphone.sh and testar-simulador.sh source it.
 # Each target has its own worktree, logcls-noite-<target> (macos, iphone, simulador: the name of the testar-*.sh), on the
@@ -13,7 +13,7 @@
 # tracked files that a pass writes (NOITE_FORA) are out of the sparse checkout of the worktree, and a link takes their
 # place. sparse.expectFilesOutsideOfPatterns keeps these links out of the way of the fast-forward.
 NOITE_ALVO=$(basename "$0" .sh); NOITE_ALVO=${NOITE_ALVO#testar-}   # sourced: $0 is the testar-*.sh
-NOITE_WT=${SNX_NOITE_WT:-$SNX_ROOT/lab/wt-apple/logcls-noite}-$NOITE_ALVO
+NOITE_WT=${SNX_NOITE_WT:-$HOME/Documents/ScarletNX/lab/wt-apple/logcls-noite}-$NOITE_ALVO
 NOITE_FORA=(/MELHORIAS.md /MELHORIAS-DECIDIR.md /MELHORIAS-DESCARTADAS.md /MELHORIAS-FEITAS.md /PATCHES.md /probes/)
 noite_fora() { local q; for q in "${NOITE_FORA[@]}"; do q=${q#/}; [ "$1" = "${q%/}" ] && return 0; done; return 1; }
 noite_principal() { git -C "$HERE" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p'; }

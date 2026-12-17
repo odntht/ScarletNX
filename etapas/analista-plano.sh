@@ -113,7 +113,7 @@ etapa_plano() {
     local cat
     cat=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['category'])" "$RUN/analysis.json")
     # notas do teste de 2026-10-29 (um log): Gemma4 7, qwen3.5 6-7, devstral 5, qwen3.6 5, qwen3.8 5, gpt-oss 3, qwen3-coder 3
-    # o padrao e o Opus (Fernando, 2026-10-30): no game-A, so ele achou o layout de memoria. O melhor local e o Gemma4
+    # o padrao e o Opus (Fernando, 2026-10-30): no Z-A, so ele achou o layout de memoria. O melhor local e o Gemma4
     escolhe_modelo "Modelo do planejador (os criticos continuam locais):" 14 || return 1
     local m=$MODELO t4 t4p t4f segunda=""
     t4=$(date +%s)

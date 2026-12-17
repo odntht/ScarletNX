@@ -16,7 +16,7 @@
     gid=$(game_id "$g")
     case $TARGET in
     ios) info "Precisa: iPhone desbloqueado, no Wi-Fi, LocalDevVPN ligado, e nenhum aviso do iOS na tela." ;;
-    sim) info "Precisa: o simulador do lab ($SNX_ROOT/lab/sims). Nenhum aparelho." ;;
+    sim) info "Precisa: o simulador do lab (~/Documents/ScarletNX/lab/sims). Nenhum aparelho." ;;
     *) info "O jogo roda neste Mac." ;;
     esac
     sim "Comecar?" || { rel "PAROU: o usuario nao confirmou o inicio. responda sim para comecar."; return 1; }

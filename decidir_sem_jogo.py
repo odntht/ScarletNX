@@ -2,7 +2,7 @@
 # decidir_sem_jogo.py MELHORIAS_MD RUN...: M497 (Fernando, 2026-11-07). After 5 rounds in a row of one failure with no
 # patch that reached the game, the pass of the game ends, and this writes an "aberta: decidir" entry for Fernando with
 # the failure, the places of the plans and what the generators asked for (their SEM_CORRECAO and NONE answers).
-# On 2026-11-11/12 the game-A on the Mac made 13 such rounds in one night, rounds 5 to 11 with no patch in the game.
+# On 2026-11-11/12 the Z-A on the Mac made 13 such rounds in one night, rounds 5 to 11 with no patch in the game.
 # --tipo fps|imagem (plan explora-60fps, 2026-11-13): SNX_FPS_RODADAS rounds of the fps goal, or 3 rounds of the image
 # goal, with no accepted patch. The entry gives the findings: the drops of the base (fps-quedas-resumo.txt) or the scene
 # that differs from the reference video (the failure of scan.json).
@@ -143,13 +143,13 @@ def self_test():
           and t.count("SEM_CORRECAO") == 1)
     # the goals of plan explora-60fps: fps with the drops of the base, and imagem with the scene
     for r in runs[-3:]:
-        json.dump({"title_id": "title-id-B", "failure": {"fatal": "image differs from the reference: 12 capturas"}},
+        json.dump({"title_id": "0100A00000000000", "failure": {"fatal": "image differs from the reference: 12 capturas"}},
                   open(os.path.join(r, "scan.json"), "w"))
     open(os.path.join(runs[-1], "fps-quedas-resumo.txt"), "w").write("The base has a median of 7 drops\nat 71 s: 3 s under 45 fps\n")
     fps, img, fps2 = write(md, runs[-3:], "fps"), write(md, runs[-3:], "imagem"), write(md, runs[-3:], "fps")
     t = open(md).read()
     ok = ok and fps == "M012" and img == "M013" and fps2 is None and "median of 7 drops | at 71 s" in t \
-        and "chave: imagem:title-id-B" in t and "12 capturas" in t
+        and "chave: imagem:0100A00000000000" in t and "12 capturas" in t
     # IGUAL with a patch in the game (2026-11-21): the files of the patches go into the entry, once
     for r in runs[:3]:
         json.dump({"signature": "guest crash at 0x10"}, open(os.path.join(r, "scan.json"), "w"))

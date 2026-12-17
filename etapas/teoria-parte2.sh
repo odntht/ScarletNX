@@ -47,7 +47,7 @@ trap '[ -n "${TEO_PASSADA:-}" ] && mata_filhos "$TEO_PASSADA"; teo_restaura; exi
 trap '[ -n "${TEO_PASSADA:-}" ] && mata_filhos "$TEO_PASSADA"; teo_restaura' EXIT
 secs=60 lim=15
 # SNX_TEO_FPS: the limit of a speed theory, 0 (none) by default. The roteiro counts frames, so with no limit the
-# loading screens pass more frames than at 10 to 30 fps, and its presses land early: on 2026-11-05 the game-A
+# loading screens pass more frames than at 10 to 30 fps, and its presses land early: on 2026-11-05 the Z-A
 # stayed in the hair menu. 30 is the iOS goal, and the roteiro holds at 10, 15 and 30
 [ "$TEO_DESEMPENHO" = 1 ] && secs=90 lim=${SNX_TEO_FPS:-0}
 [ -n "${TEO_SEGUNDOS:-}" ] && secs=$TEO_SEGUNDOS

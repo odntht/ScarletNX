@@ -163,7 +163,7 @@ def _parse(t):
         return None
     strip = lambda s: re.sub(r"^```[a-z]*\n|\n```\s*$", "", s.strip()).strip("\n")   # noqa: E731
     csrc, cm_new = strip(m.group(1)), strip(m.group(2))
-    target = re.search(r"add_executable\(\s*([A-game-A-z0-9_.-]+)\s+%s\.c" % NAME, cm_new)
+    target = re.search(r"add_executable\(\s*([A-Za-z0-9_.-]+)\s+%s\.c" % NAME, cm_new)
     if not target or not re.search(r"add_test\(\s*NAME\s+%s\b" % NAME, cm_new):
         sys.exit("write_test.py: the CMake lines have no add_executable of %s.c or no add_test NAME %s" % (NAME, NAME))
     if "SPDX-License-Identifier: GPL-3.0-or-later" not in csrc.split("\n", 1)[0]:

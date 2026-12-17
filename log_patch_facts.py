@@ -50,7 +50,7 @@ def fixed_text(call):
     m = re.search(r'"((?:[^"\\]|\\.)*)"', call)
     if not m:
         return None
-    parts = [p.strip() for p in re.split(r"%[-+ #0-9.*]*(?:hh|h|ll|l|z|j|t|L)?[a-game-A-Z%]|\\n|\\t", m.group(1))]
+    parts = [p.strip() for p in re.split(r"%[-+ #0-9.*]*(?:hh|h|ll|l|z|j|t|L)?[a-zA-Z%]|\\n|\\t", m.group(1))]
     best = max(parts, key=len, default="")
     return best if len(best) >= 8 else None
 

@@ -12,10 +12,10 @@ sugestao() {
     KILLED_BY_SYSTEM) echo "src/nx/gpu/vk/memory.c src/nx/memory/mem.c" ;;
     GPU_DRIVER_CRASH) echo "src/nx/gpu/vk/pipeline.c" ;;
     HOST_ABORT_OOM_OR_DRIVER) echo "src/nx/gpu/vk/cmd.c" ;;
-    # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do game-N foi para ele
+    # o crash.c so escreve o relatorio do crash, nunca e a causa: em 2026-10-30 o plano 4b do Jamboree foi para ele
     GUEST_CRASH) echo "" ;;
     SERVICE_COMMAND_MISSING) echo "src/nx/hle/kernel/ipc.c" ;;
-    # M801 (2026-11-11): a cena branca ou preta vem do renderer. Sem dica, o plano do game-B ia para os comandos am/hid
+    # M801 (2026-11-11): a cena branca ou preta vem do renderer. Sem dica, o plano do Pokopia ia para os comandos am/hid
     IMAGE_WRONG) echo "src/nx/gpu/vk/render.c src/nx/gpu/nvn/nvn_draw.c" ;;
     *) echo "" ;;
     esac

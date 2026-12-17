@@ -34,7 +34,7 @@ def iface_handlers(src, iface, most=120):
     (the C code of a .swipc interface), from the first to the end of the last one, at most `most` lines. None when
     no C file defines one."""
     prefix = iface.replace("::", "_") + "_"
-    r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^static [A-game-A-z].*[ *]%s[A-game-A-z0-9_]+\(" % re.escape(prefix),
+    r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^static [A-Za-z].*[ *]%s[A-Za-z0-9_]+\(" % re.escape(prefix),
                         "--", "src/*.c", "src/**/*.c"], capture_output=True, text=True)
     hits = [h.split(":", 2) for h in r.stdout.splitlines()]
     if not hits:
@@ -84,7 +84,7 @@ def read_src(src, relpath):
 
 def parse_sm53_manual(opcode, word):
     """M1296: parse sm53/<OPCODE>.html from local manual copy to extract field values from the instruction word."""
-    base_dir = os.environ.get("SNX_MANUAL_DIR", "~/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "/Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
     path = os.path.join(base_dir, "sm53", "%s.html" % opcode)
     if not os.path.isfile(path):
         return ""
@@ -139,7 +139,7 @@ def category_places(src, category, table=None):
                 rows.append((p[1], p[2]))
     out = []
     for fn, why in rows:
-        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-game-A-z].*[ *]%s\(" % re.escape(fn), "--", "src/*.c",
+        r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", r"^[A-Za-z].*[ *]%s\(" % re.escape(fn), "--", "src/*.c",
                             "src/**/*.c"], capture_output=True, text=True)
         hit = next((h for h in r.stdout.splitlines() if not h.rstrip().endswith(";")), None)
         if not hit:
@@ -184,7 +184,7 @@ if sys.argv[1:] == ["--self-test"]:
                {"file": "src/a.c", "first": 2, "last": 2, "keep": True}, {"file": "src/b.c", "line": 0, "keep": True},
                {"file": "src/a.c", "first": 1, "last": 1, "keep": True}, {"file": "src/a.c", "first": 2, "last": 3, "keep": True}]
         assert fact_places(_pl, _d, _r) == [_pl[2], _pl[4]], fact_places(_pl, _d, _r)
-    _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "$SNX_ROOT/lab/wt-main"))
+    _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/Documents/ScarletNX/lab/wt-main"))
     _hp = hang_places({"hang": {"waits": [
         {"kind": "condition variable", "count": 32, "svc": "svcWaitProcessWideKeyAtomic", "wakes": "svcSignalProcessWideKey"},
         {"kind": "address", "count": 7, "svc": "svcWaitForAddress", "wakes": "svcSignalToAddress"},

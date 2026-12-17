@@ -54,7 +54,7 @@ def check(diff):
 def self_test():
     ok = "--- a/src/nx/a.c\n+++ b/src/nx/a.c\n@@ -1,2 +1,3 @@\n int a;\n+int b = 2;\n int c;\n"
     assert check(ok) == [], check(ok)
-    tid = ok.replace("+int b = 2;", "+if (title_id == 0xtitle-id-c6db19) return;")
+    tid = ok.replace("+int b = 2;", "+if (title_id == 0x0100E8B01EBEE000) return;")
     assert len(check(tid)) == 1 and "title-ID" in check(tid)[0], check(tid)
     slp = ok.replace("+int b = 2;", "+usleep(1000);")
     assert len(check(slp)) == 1 and "src/nx/a.c:2" in check(slp)[0], check(slp)

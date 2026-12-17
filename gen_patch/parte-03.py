@@ -39,13 +39,13 @@ def _best_hit(hits):
 def _code_it_asks_for(answer):
     """(path, first, last) for each function or macro that the answer names in backticks or as name(), whose
     definition is in src/ and outside the lines already given. At most 4, each at most 160 lines."""
-    names = set(re.findall(r"`([A-game-A-z_][A-game-A-z0-9_]{2,})`", answer)) | set(re.findall(r"\b([a-z_][a-z0-9_]{3,})\(\)", answer))
+    names = set(re.findall(r"`([A-Za-z_][A-Za-z0-9_]{2,})`", answer)) | set(re.findall(r"\b([a-z_][a-z0-9_]{3,})\(\)", answer))
     out = []
     for n in sorted(names):
         if n.isupper():
-            pat = r"^#define %s([^A-game-A-z0-9_]|$)" % n   # git grep -E on macOS has no \\b
+            pat = r"^#define %s([^A-Za-z0-9_]|$)" % n   # git grep -E on macOS has no \\b
         else:
-            pat = r"^(static |inline )*[A-game-A-z_][A-game-A-z0-9_ *]*[ *]%s\(" % n
+            pat = r"^(static |inline )*[A-Za-z_][A-Za-z0-9_ *]*[ *]%s\(" % n
         r = subprocess.run(["git", "-C", src, "grep", "-n", "-E", pat, "--", "src/"], capture_output=True, text=True)
         hits = [l for l in r.stdout.splitlines() if not l.rstrip().endswith(";")]
         hit = _best_hit(hits)

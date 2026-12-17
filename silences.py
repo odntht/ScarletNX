@@ -13,7 +13,7 @@ def read(path):
 goal_line = read(os.path.join(run, "alvo-linha.txt")) or read(os.path.join(run, "alvo.txt"))
 if not os.path.exists(diff):
     sys.exit(0)
-# a diff that a person rejected (aceitos/rejeitados) is no attempt: on 2026-10-30 the judge accepted a game-D patch that
+# a diff that a person rejected (aceitos/rejeitados) is no attempt: on 2026-10-30 the judge accepted a Galaxy patch that
 # made a pushbuffer header eat a method word
 def changes(t):
     return sorted(l for l in t.split("\n") if l[:1] in "+-" and not l.startswith(("+++", "---")) and l[1:].strip())
@@ -24,7 +24,7 @@ for f in sorted(os.listdir(rej)) if os.path.isdir(rej) else []:
         print("the diff is the rejected patch %s (PATCHES.md tells why)" % f)
         sys.exit(1)
 # "reject diff: REGEX" in the run's facts (from fatos/<id>.txt): a change that a person ruled out. On 2026-10-30 a
-# patch let RED's 64-bit size into a 32-bit atomic add (game-C), which gives wrong values with no warning
+# patch let RED's 64-bit size into a 32-bit atomic add (Arceus), which gives wrong values with no warning
 for fact in read(os.path.join(run, "fatos.txt")).split("\n"):
     m = re.match(r"\s*reject diff: (.+?)\s+--\s+(.+)$", fact)
     if not m:
@@ -35,7 +35,7 @@ for fact in read(os.path.join(run, "fatos.txt")).split("\n"):
             sys.exit(1)
 if read(os.path.join(run, "objetivo.txt")) != "aviso" or not goal_line:
     sys.exit(0)
-allw = [w for w in re.split(r"[^A-game-A-z]+", goal_line) if len(w) >= 4]
+allw = [w for w in re.split(r"[^A-Za-z]+", goal_line) if len(w) >= 4]
 words, last = allw[:4], (allw[-1:] or [""])[0]
 hits = [l for l in read(diff).split("\n") if l.startswith("-") and not l.startswith("---")
         and (re.search(r"\b(LOG|WARN|ERR|INFO)\w*\s*\(", l) and sum(w in l for w in words) >= 2 or last and '"%s"' % last in l)]
@@ -64,7 +64,7 @@ if not hits and "not implemented" in goal_line:
         hits = ["new @stub commands and a registration, no C code that does something"]
 # "not translated": a patch that only says that an instruction is supported, with no code that translates it, makes
 # the translator emit a wrong shader with no warning. On 2026-10-30 qwen3.8 and gpt-oss both added
-# "case O_LDC: return 1;" to supported() for game-D 2
+# "case O_LDC: return 1;" to supported() for Galaxy 2
 if not hits and "not translated" in goal_line:
     plus = [l[1:].strip() for l in read(diff).split("\n") if l.startswith("+") and not l.startswith("+++")]
     plus = [t for t in plus if t and not re.match(r"(/\*|\*|//)", t)]

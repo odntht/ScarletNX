@@ -18,7 +18,7 @@ printf '%s\n' "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "slee
     "saida: 1" "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" "saida: 0" "no laco: sim" > "$OUT/iphone-espera.esperado"
 compara iphone-espera "$OUT/iphone-espera.txt" "$OUT/iphone-espera.esperado" || falhas=$((falhas + 1))
 # decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT-passa,
-# no lugar da $SNX_ROOT/lab/wt-apple/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
+# no lugar da ~/Documents/ScarletNX/lab/wt-apple/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
 # as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. O link de um arquivo
 # que esse commit poe no git (nova.txt) sai, e o fast-forward passa. Sem SNX_EXPLORA, a
 # passada roda do main. Os 3 testar-*.sh entram na worktree e fazem o fast-forward antes de cada jogo

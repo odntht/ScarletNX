@@ -3,7 +3,7 @@
 # mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). With PR "base", only step 1. snx-etapas.sh --pr copies
 # it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
 # snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
-#   1. the base, one time for each MAIN: the build, ctest, the recompile of game-A when its .abi is older than SNX_ABI,
+#   1. the base, one time for each MAIN: the build, ctest, the recompile of Z-A when its .abi is older than SNX_ABI,
 #      and three game runs (results/prs/base-<MAIN>/run.log, run2.log, run3.log)
 #   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run, only when
 #      the PR changes src/, cmake/ or CMakeLists.txt (a PR without code is a control of the noise, and gets no game verdict).
@@ -13,7 +13,7 @@
 # line is PASSOU or FALHOU, as snx-etapas.sh writes it), build.txt, ctest.txt, run.log, and DONE at the end.
 set -uo pipefail
 N=$1 MAIN=$2
-R=/home/odntht/lab/scarletnx T=$R/src/pr816 P=$R/results/prs ID=title-id-A
+R=/home/odntht/lab/scarletnx T=$R/src/pr816 P=$R/results/prs ID=0100F43008C44000
 G=$R/data/.local/share/scarletnx/recompiled/$ID SV=$R/data/.local/share/scarletnx/recompiled/$ID/${ID}_data/save
 B=$P/base-$MAIN O=$P/pr$N-$MAIN D=$P/inbox/pr$N.diff
 ARGS="--seconds=120 --press_len=300 --script=15000:1,20000:8000,25000:1,30000:8000,35000:8000,40000:1"
@@ -30,7 +30,7 @@ box() { docker run --rm --name "snx-prs-$N" --device /dev/dri -e HOME=$R/data -e
     -e CPM_SOURCE_CACHE=$R/src/main/.cache/cpm -v $R:$R -w "$1" snx-play bash -c "git config --global --add safe.directory '*'; $2; r=\$?; chown -R 1000:1000 $R/src/pr816 $R/data $P; exit \$r"; }
 build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/scarletnx/recompiled && cmake --build build -j4" > "$1" 2>&1; }
 tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
-    sed -nE 's/^[[:space:]]*[0-9]+ - ([A-game-A-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
+    sed -nE 's/^[[:space:]]*[0-9]+ - ([A-Za-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
 game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo exit \$? >> $1"; }
 # a box of an earlier test that lost its ssh keeps the tree and the name: never start a second one beside it
 c=$(docker ps -a --filter name=^snx-prs- --format '{{.Names}} {{.Status}}' | tr '\n' ' ')

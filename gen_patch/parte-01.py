@@ -183,7 +183,7 @@ for spec in specs:
 # (trace_ident.py, no model). 2026-10-30: the plan said "Falta: the definition of needs_f64 and can_preserve_f64",
 # no step sent it, and the 3 generators gave no diff because "the files do not show where it is set"
 from trace_ident import trace  # noqa: E402
-_idents = re.findall(r"`([A-game-A-z_]\w*)`", str(plan.get("missing") or ""))
+_idents = re.findall(r"`([A-Za-z_]\w*)`", str(plan.get("missing") or ""))
 for _pl in (plan.get("places") or [])[:1]:
     _path = os.path.join(src, str(_pl.get("file", "")))
     if isinstance(_pl.get("first"), int) and os.path.isfile(_path):

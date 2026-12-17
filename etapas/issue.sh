@@ -111,6 +111,6 @@ etapa_issue() {
 # snx-etapas.sh --issue N JOGO: one issue on the platform of TARGET, with no question (testar-issues.sh calls it)
 if [ "${1:-}" = --issue ]; then
     AUTO=1
-    etapa_issue "$2" "${3:-game-A}"
+    etapa_issue "$2" "${3:-ZA}"
     exit $?
 fi

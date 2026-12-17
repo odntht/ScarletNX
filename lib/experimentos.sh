@@ -9,7 +9,7 @@ exp_joga_ios() {
     exp_restaura
 }
 # memoria_nos_fatos: a linha do tempo da memoria antes da falha (memoria.py) vai para os fatos do planejador e, uma vez
-# por rodada, para o diario da falha. Em 2026-11-02 o game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
+# por rodada, para o diario da falha. Em 2026-11-02 o Z-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e o
 # que achou a causa foi ler o que cresceu antes da falha: os descriptor pools de 5 para 15 em 0,3 s
 memoria_nos_fatos() {
     local mem sis
@@ -47,7 +47,7 @@ exp_restaura() {
 }
 # experimentos_da_falha CATEGORIA TITLE_ID (2026-11-02): o jogo sem patch roda uma vez com cada chave de ini de
 # experimentos/<CATEGORIA>.txt ("chave=valor | motivo") que o diario da falha ainda nao mostra como feita, antes dos
-# geradores. O game-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e um teste de chaves de ini, sem patch, mostrou
+# geradores. O Z-A falhou 5 rodadas seguidas numa falta de memoria da GPU, e um teste de chaves de ini, sem patch, mostrou
 # o mecanismo. No iPhone a chave vai para o ini do jogo, que volta ao de antes depois da execucao. No Mac ela vai na linha
 # de comando. O simulador fica de fora. O tempo e a execucao sao os da etapa 10. O veredito (veredito.py) compara com o
 # log sem a chave, e cada resultado entra no diario ("## ..., experimento CHAVE=VALOR: ...") e nos fatos ("fact: ...")
@@ -104,8 +104,8 @@ experimentos_da_falha() {
             if ! phone_get "$remoto" "$tmp/orig"; then
                 rel "3e. experimentos: PAROU, nao li o ini do jogo no iPhone ($remoto)"; rm -rf "$tmp"; break
             fi
-            mkdir -p "$SNX_ROOT/lab/iphone/ini-backups"
-            bk=$SNX_ROOT/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$gid-experimento.ini
+            mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
+            bk=$HOME/Documents/ScarletNX/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$gid-experimento.ini
             cp "$tmp/orig" "$bk"
             printf '%s %s\n' "$remoto" "$bk" > "$RODADAS/.exp-ini"
             { grep -v -E "^[[:space:]]*$chave[[:space:]]*=" "$tmp/orig"; printf '%s\n' "$kv"; } > "$tmp/novo"
@@ -120,13 +120,13 @@ experimentos_da_falha() {
             rm -rf "$tmp"
             jogar_com_toques "$gid" "$secs"; rc=$?
             exp_restaura || { rel "3e. experimentos: PAROU, o ini do jogo nao voltou ao de antes ($RODADAS/.exp-ini)"; return 1; }
-            dir=$(ls -1dt "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
+            dir=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*/ 2>/dev/null | grep -vE -- '-(mac|sim)/$' | head -1)
         else
             jogar_local "$gid" "$secs" "$TOOLS" --fps_limit=15 "--$kv"; rc=0   # a idade do log decide, como na etapa 10
-            dir=$(ls -1dt "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
+            dir=$(ls -1dt "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}"/*-$RUNSUF/ 2>/dev/null | head -1)
         fi
         if [ $rc -ne 0 ] || [ -z "$dir" ] || [ ! -s "${dir%/}/game.log" ] || [ "$(stat -f %m "${dir%/}/game.log")" -lt "$antes" ]; then
-            rel "3e. experimento $kv: sem resultado (o jogo nao abriu ou o log e antigo). $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)"
+            rel "3e. experimento $kv: sem resultado (o jogo nao abriu ou o log e antigo). $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)"
             printf '## %s, experimento %s sem resultado: o jogo nao abriu ou o log e antigo\n\n' "$(date '+%H:%M')" "$kv" >> "$RUN/tentativas.txt"
             continue
         fi

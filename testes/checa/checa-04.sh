@@ -183,32 +183,32 @@ PY
     compara best-hit "$OUT/best-hit.txt" "$OUT/best-hit.esperado" || falhas=$((falhas + 1))
 fi
 # o receptor do log por HTTP (logsink.py): token, nomes, offsets, 409 com X-Size, corpo curto, e a saida sem o pid
-if [ -f "$SNX_ROOT/lab/iphone/logsink_test.py" ]; then
+if [ -f "$HOME/Documents/ScarletNX/lab/iphone/logsink_test.py" ]; then
     casos=$((casos + 1))
-    /usr/bin/python3 -I "$SNX_ROOT/lab/iphone/logsink_test.py" > "$OUT/logsink.txt" 2>&1
+    /usr/bin/python3 -I "$HOME/Documents/ScarletNX/lab/iphone/logsink_test.py" > "$OUT/logsink.txt" 2>&1
     printf '%s\n' "logsink_test: OK" > "$OUT/logsink.esperado"
     compara logsink "$OUT/logsink.txt" "$OUT/logsink.esperado" || falhas=$((falhas + 1))
 fi
 # o terceiro canal do log (probes/_logsink-ios.patch): com o afcclient e o devicectl falhando, o phone_get usa a copia
 # HTTP desta run e escreve canal.txt, e recusa uma copia mais velha que o .inicio da run
-if [ -f "$SNX_ROOT/lab/iphone/common.sh" ] && [ -f "$SNX_ROOT/lab/iphone/logsink.py" ]; then
+if [ -f "$HOME/Documents/ScarletNX/lab/iphone/common.sh" ] && [ -f "$HOME/Documents/ScarletNX/lab/iphone/logsink.py" ]; then
     casos=$((casos + 1))
     sk=$OUT/sink; mkdir -p "$sk/bin" "$sk/run" "$sk/copias"
     for b in afcclient xcrun idevice_id; do printf '#!/bin/sh\nexit 1\n' > "$sk/bin/$b"; chmod +x "$sk/bin/$b"; done
     {   PATH="$sk/bin:$PATH" bash -c '
-            . "$SNX_ROOT/lab/iphone/common.sh" >/dev/null 2>&1
-            SINK=$1/copias; r=Library/scarletnx/state/recompiled/title-id-A/title-id-A.log
+            . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" >/dev/null 2>&1
+            SINK=$1/copias; r=Library/scarletnx/state/recompiled/0100F43008C44000/0100F43008C44000.log
             sleep() { :; }
             limite() { return 1; }; env() { return 1; }; afcclient() { return 1; }; xcrun() { return 1; }
             : > "$1/run/.inicio"; touch -t 202601010000 "$1/run/.inicio"
-            printf "[   1.00] this run\n" > "$SINK/title-id-A.log"
+            printf "[   1.00] this run\n" > "$SINK/0100F43008C44000.log"
             phone_get "$r" "$1/run/game.log" && echo "nova: $(cat "$1/run/game.log")"; cat "$1/run/canal.txt" | cut -c10-
-            echo "hora: $([ "$(phone_mtime "$r")" = "$(stat -f %m "$SINK/title-id-A.log")" ] && echo da copia)"
-            touch -t 202501010000 "$SINK/title-id-A.log"; rm -f "$1/run/game.log"
+            echo "hora: $([ "$(phone_mtime "$r")" = "$(stat -f %m "$SINK/0100F43008C44000.log")" ] && echo da copia)"
+            touch -t 202501010000 "$SINK/0100F43008C44000.log"; rm -f "$1/run/game.log"
             phone_get "$r" "$1/run/game.log" || echo "velha: recusada"
             phone_get Library/outro.txt "$1/run/x.txt" || echo "outro arquivo: sem copia"' _ "$sk"
     } > "$OUT/sink.txt" 2>/dev/null
-    printf '%s\n' "nova: [   1.00] this run" "log: from the HTTP copy (title-id-A.log)" "hora: da copia" \
+    printf '%s\n' "nova: [   1.00] this run" "log: from the HTTP copy (0100F43008C44000.log)" "hora: da copia" \
         "velha: recusada" "outro arquivo: sem copia" > "$OUT/sink.esperado"
     compara sink "$OUT/sink.txt" "$OUT/sink.esperado" || falhas=$((falhas + 1))
 fi
@@ -269,13 +269,13 @@ if [ -f "$T/rodada-sistema/esperado.txt" ]; then
     compara sistema "$OUT/sistema.txt" "$T/rodada-sistema/esperado.txt" || falhas=$((falhas + 1))
 fi
 # o testador (write_test.py, M080): uma resposta pronta vira um diff que aplica na wt-main, com o alvo do CMake
-if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$SNX_ROOT/lab/wt-main/tests" ]; then
+if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/Documents/ScarletNX/lab/wt-main/tests" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/tt"; cp -R "$T/rodada-testador" "$OUT/tt"
     mv "$OUT/tt/patch.txt" "$OUT/tt/patch.diff"   # .gitignore takes every *.diff
-    {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$SNX_ROOT/lab/wt-main" > /dev/null 2>&1
+    {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null 2>&1
         echo "saida: $?"
-        git -C "$SNX_ROOT/lab/wt-main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
+        git -C "$HOME/Documents/ScarletNX/lab/wt-main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
         cat "$OUT/tt/teste-novo-alvo.txt"
     } > "$OUT/testador.txt" 2>&1
     printf '%s\n' "saida: 0" "aplica: sim" "snx-test-lab-novo" > "$OUT/testador.esperado"

@@ -6,7 +6,7 @@ import json, os, subprocess, sys, time, urllib.request
 
 here = os.path.dirname(os.path.abspath(__file__))
 run = sys.argv[1]
-src = os.path.expanduser("$SNX_ROOT/lab/wt-main")
+src = os.path.expanduser("~/Documents/ScarletNX/lab/wt-main")
 hints = ["src/nx/hle/svc/svc_mem.c", "src/nx/memory/mem.c"]
 models = sys.argv[2:] or [m["name"] for m in json.load(urllib.request.urlopen("http://localhost:11434/api/tags"))["models"]]
 out_dir = os.path.join(run, "bench-plano")

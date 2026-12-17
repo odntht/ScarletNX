@@ -1,14 +1,14 @@
 #!/bin/bash
-# toques-rapidos.sh [SECONDS]: one run of game-A on the iPhone with a 320x180 capture of each frame (so-lab/shots-rapidas.patch,
+# toques-rapidos.sh [SECONDS]: one run of Z-A on the iPhone with a 320x180 capture of each frame (so-lab/shots-rapidas.patch,
 # shot_every=1, 0.1 s at 10 fps), to make the tap script faster (Fernando, 2026-11-04: "ele parece que ainda demora mais
-# do que precisaria"). The app on the phone must have the patch. Out: $SNX_ROOT/lab/sw/rapidos-<time>/ (shots/, toques.txt,
+# do que precisaria"). The app on the phone must have the patch. Out: ~/Documents/ScarletNX/lab/sw/rapidos-<time>/ (shots/, toques.txt,
 # video.mp4). The ini of the game gets back its lines at the end.
 set -u
-. "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1
-gid=title-id-A secs=${1:-240}
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
+gid=0100F43008C44000 secs=${1:-240}
 ini="Library/scarletnx/config/recompiled/$gid/$gid.ini"
 glog="Library/scarletnx/state/recompiled/$gid/$gid.log"
-O=$SNX_ROOT/lab/sw/rapidos-$(date +%H%M%S); mkdir -p "$O/shots"
+O=$HOME/Documents/ScarletNX/lab/sw/rapidos-$(date +%H%M%S); mkdir -p "$O/shots"
 pd=shots-$(date +%H%M%S)   # in Documents, the cwd of the app (apple.m)
 afc() { limite "${T:-60}" afcclient $(rede) -u "$UDID" --container "$BUNDLE" -- "$@"; }
 
@@ -33,4 +33,4 @@ T=1800 afc get -rf "Documents/$pd" "$O/shots" > "$O/get.log" 2>&1 || echo "the s
 n=$(find "$O/shots" -name '*.ppm' | wc -l | tr -d ' ')
 echo "$n shots in $O/shots"
 [ "$n" -gt 0 ] && T=600 afc rm "Documents/$pd" > /dev/null 2>&1   # 170 KB each, they stay on the phone only if the get failed
-python3 -I "$SNX_ROOT/lab/wt-apple/logcls/so-lab/toques_rapidos.py" "$O" | tee "$O/toques.txt"
+python3 -I "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/so-lab/toques_rapidos.py" "$O" | tee "$O/toques.txt"

@@ -110,7 +110,7 @@ def next_step(issue, src):
             # the quoted text first, then names with "_" or a capital, then the other words: "table g_graphics_ini, after
             # the block "setting Anisotropic filtering"" found "table" in line 3 and sent lines 1 to 205 (2026-11-03)
             w = s.get("where", "")
-            names = re.findall(r"[A-game-A-z_][A-game-A-z0-9_]{3,}", w)
+            names = re.findall(r"[A-Za-z_][A-Za-z0-9_]{3,}", w)
             keys = ([w] + re.findall(r'"([^"]{4,})"', w) + [k for k in names if "_" in k or k[0].isupper()] +
                     [k for k in names if "_" not in k and not k[0].isupper()])
             at = next((i for k in keys if k for i, l in enumerate(lines) if k in l), 0)

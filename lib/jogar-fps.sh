@@ -95,7 +95,7 @@ fps_base_build() {
 #   primeiro jogo      0,25    0,281
 # Em 2026-11-19 a lista ganhou o titulo "Recompiled" no alto, e o primeiro jogo desceu de 0,196 para 0,281 (o centro
 # da linha no print 1179 px de altura: 331 px). O toque antigo caia no titulo, e o jogo nao abria.
-# Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de $SNX_ROOT/lab/iphone/runs.
+# Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/Documents/ScarletNX/lab/iphone/runs.
 TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.281"
 # o OK do aviso "Last Run" (0,837 0,677). Em 2026-11-19 14:17 o aviso apareceu mesmo depois do sem_last_run_ios (o
@@ -106,7 +106,7 @@ TOQUE_OK_LAST_RUN="0.837|0.677"
 # objetivo fps, 1: plano explora-60fps 1.2). A resolution vai nos inis do jogo, e sai do settings.ini global (que vence o ini do jogo), com a copia de antes em ini-backups/. Teste sem relacao com desempenho = 15 (regra do
 # Fernando, 2026-10-27: pesa menos e esquenta menos). Guarda uma copia com data do ini de antes
 # ios_roteiro ID: o roteiro de roteiros/<id>.ini (script= e tipo=) nos dois inis do jogo no iPhone: script=, press_len
-# e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o game-A passou sozinho da criacao do personagem assim ("am: swkbd
+# e swkbd_text no comeco, fora das secoes. Em 2026-11-02 o Z-A passou sozinho da criacao do personagem assim ("am: swkbd
 # accepted" aos 30 s), sem driver de UI e sem senha. Em 10-31 o swkbd_text estava so no ini de Documents/, e o runtime
 # le o de Library/. Sem roteiro, nada muda
 # ini_le REMOTE LOCAL: an ini of the phone into LOCAL. 0 with the file, or 0 with an empty LOCAL when the phone has no

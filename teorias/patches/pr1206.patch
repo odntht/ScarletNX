@@ -1172,8 +1172,8 @@ index 01fc33b06..3a8a37223 100644
      phone_frameworks = snx_path_join(phone, "Frameworks/MoltenVK.framework");
      phone_program = snx_path_join(phone, "scarletnx");
 @@ -46,6 +106,9 @@ int main(void) {
-     game_dir = snx_path_join(dir, "recompiled/title-id-f2a648");
-     game = snx_path_join(game_dir, "title-id-f2a648");
+     game_dir = snx_path_join(dir, "recompiled/0100000000000000");
+     game = snx_path_join(game_dir, "0100000000000000");
      game_driver = snx_path_join(game_dir, "libMoltenVK.dylib");
 +    game_loader = snx_path_join(game_dir, "libvulkan.1.dylib");
 +    game_kosmickrisp = snx_path_join(game_dir, "libvulkan_kosmickrisp.dylib");

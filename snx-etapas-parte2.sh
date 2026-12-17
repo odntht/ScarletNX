@@ -1,5 +1,5 @@
 # snx-etapas-parte2.sh: o resto de snx-etapas.sh (M1260). snx-etapas.sh le este arquivo logo depois de escolhe_senha, dentro do seu { }. Nao roda sozinho.
-# o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o game-A, depois o script dessa plataforma (Fernando,
+# o app do Dock (ScarletNX Etapas) abre aqui: primeiro onde testar o Z-A, depois o script dessa plataforma (Fernando,
 # 2026-10-30). Os scripts usam os modelos online e os locais, nunca o Claude Code (2026-11-21), e cada alvo espera o lock dele
 plataforma() {
     while true; do
@@ -75,15 +75,15 @@ _plataforma_prs() {
     # 99 = voltar (2026-11-13): os passos de passos(), cada um volta para o anterior
     local alvo lista=""
     pr_alvo() {
-        menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "mini-server (Debian, HD 520, so o game-A)" "Voltar"
+        menu "Onde testar os PRs?" "iPhone" "Simulador de iOS" "macOS" "mini-server (Debian, HD 520, so o Z-A)" "Voltar"
         case $ESCOLHA in 1) alvo=ios ;; 2) alvo=sim ;; 3) alvo=macos ;; 4) alvo=mini ;; *) return 1 ;; esac
-        case $alvo in ios) titulo_mais iOS ;; sim) titulo_mais Simulador ;; macos) titulo_mais MacOS ;; mini) titulo_mais "mini-server · game-A" ;; esac
+        case $alvo in ios) titulo_mais iOS ;; sim) titulo_mais Simulador ;; macos) titulo_mais MacOS ;; mini) titulo_mais "mini-server · ZA" ;; esac
     }
     pr_jogo() {
         [ "$alvo" = mini ] || { escolhe_jogo; return; }
         # sem pedir OK (Fernando, 2026-11-04: "deixe ele rodar de forma automatizada")
-        info "No mini-server: de 20 a 40 min por PR, e mais 40 min de recompilacao do game-A quando a main muda o ABI."
-        JOGO=title-id-A
+        info "No mini-server: de 20 a 40 min por PR, e mais 40 min de recompilacao do Z-A quando a main muda o ABI."
+        JOGO=0100F43008C44000
         return 2
     }
     pr_quais() {

@@ -130,7 +130,7 @@ def pares(anc, limite=JUIZ_MAX):
 
 def sim_de(resposta):
     """True when the first word of the answer is YES (any case, with no symbols). Any other answer is NO."""
-    w = re.findall(r"[A-game-A-z]+", resposta or "")
+    w = re.findall(r"[A-Za-z]+", resposta or "")
     return bool(w) and w[0].upper() == "YES"
 
 
@@ -142,7 +142,7 @@ JUIZ_ONLINE = os.environ["SNX_JUIZ_ONLINE"].split(",") if os.environ.get("SNX_JU
 
 
 def _sim_ou_nao(resposta):
-    w = re.findall(r"[A-game-A-z]+", resposta or "")
+    w = re.findall(r"[A-Za-z]+", resposta or "")
     return bool(w) and w[0].upper() in ("YES", "NO")
 
 

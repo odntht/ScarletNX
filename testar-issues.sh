@@ -12,7 +12,7 @@ set -uo pipefail
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-issues "$(cd "$(dirname "$0")" && pwd)" "$@"; }
-. "$SNX_ROOT/lab/iphone/common.sh"
+. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
 . "$HERE/lib/trava.sh"
 . "$HERE/base_main.sh"
 . "$HERE/lib/parar.sh"

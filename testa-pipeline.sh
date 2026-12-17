@@ -22,7 +22,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testa-pipeline "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 . "$HERE/lib/parar.sh"   # parar_pedido: the cases eval etapa_teoria, and it checks the Ctrl+Esc (M544)
 T=$HERE/testes-pipeline
-SCAN_BIN=${SCAN_BIN:-$SNX_ROOT/lab/wt-apple/build/macos/scarletnx}
+SCAN_BIN=${SCAN_BIN:-$HOME/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx}
 ATUALIZA=""
 [ "${1:-}" = --atualiza ] && ATUALIZA=1
 [ -x "$SCAN_BIN" ] || { echo "testa-pipeline: sem o scanner $SCAN_BIN"; exit 2; }

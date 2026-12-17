@@ -83,7 +83,7 @@ print(' '.join('%s:%d-%d' % (x['file'], max(1, x['first'] - 20), x['last'] + 20)
 }
 
 # filtro_do_patch DIFF: o filtro do ctest (-R) do modo automatico, dos arquivos do patch: o nome de cada arquivo e o da
-# pasta dele (src/nx/hle/kernel/sync.c da "sync|kernel"). Antes era um "memory" fixo, da morte por memoria do game-A no
+# pasta dele (src/nx/hle/kernel/sync.c da "sync|kernel"). Antes era um "memory" fixo, da morte por memoria do Z-A no
 # Mac: em 2026-10-30 um patch no sync.c passou com os 10 testes de memoria, e nenhum roda o kernel_mutex
 filtro_do_patch() {
     sed -nE 's|^\+\+\+ b/||p' "$1" | while IFS= read -r f; do

@@ -22,7 +22,7 @@ def sensivel(text):
         out.append("a line in the format of a key file")
     for tok in SPLIT.split(text or ""):
         t = tok.rstrip(".,;:!?")
-        if t.lower().endswith(EXT) and re.search(r"[A-game-A-z0-9_-]\.[a-z]+$", t.lower()):
+        if t.lower().endswith(EXT) and re.search(r"[A-Za-z0-9_-]\.[a-z]+$", t.lower()):
             out.append("a name with a game data extension: %s" % t[-60:])
         p = next((x for x in PLACES if x in "/" + t.lstrip("~")), None)
         if p:

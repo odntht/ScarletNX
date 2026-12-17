@@ -33,9 +33,9 @@ def callers(src, sts, limit=CALLERS_MAX):
         w = s.get("where", "")
         f = os.path.join(src, s.get("file", ""))
         body = open(f, encoding="utf-8", errors="replace").read() if os.path.isfile(f) else ""
-        for m in re.finditer(r"\b([A-game-A-z_][A-game-A-z0-9_]{2,})\b(\s*\()?", w):
+        for m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]{2,})\b(\s*\()?", w):
             n = m.group(1)
-            if m.group(2) or re.search(r"(?m)^[A-game-A-z_][^;\n]*\b%s\s*\(" % re.escape(n), body):
+            if m.group(2) or re.search(r"(?m)^[A-Za-z_][^;\n]*\b%s\s*\(" % re.escape(n), body):
                 names.append((n, s.get("file", "")))
     out, total = [], 0
     for n, f in dict.fromkeys(names):
@@ -43,7 +43,7 @@ def callers(src, sts, limit=CALLERS_MAX):
         sites = []
         for line in r.stdout.split("\n"):
             m = re.match(r"^(.+?):(\d+):(.*)$", line)
-            if not m or (m.group(1) == f and re.match(r"^[A-game-A-z_][^;]*\b%s\s*\(" % re.escape(n), m.group(3))):
+            if not m or (m.group(1) == f and re.match(r"^[A-Za-z_][^;]*\b%s\s*\(" % re.escape(n), m.group(3))):
                 continue
             sites.append((m.group(1), int(m.group(2))))
         for p, ln in sites[:5]:
@@ -115,7 +115,7 @@ def _di_cut(t, title):
 
 def _di_contexto(n, issue_text, title, tracked):
     """-> user (the folders and the files of the title), claude_user (all the files), the question of the files."""
-    words = {w.lower() for w in re.findall(r"[A-game-A-z][A-game-A-z0-9_]{3,}", title)}
+    words = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9_]{3,}", title)}
     near = [p for p in tracked if any(w in p.lower() for w in words)][:300]
     folders = sorted({os.path.dirname(p) for p in tracked})
     goal = ("THE ISSUE: #%s.\n%s\n\nThe objective of this version: the change must not make the game worse (no "

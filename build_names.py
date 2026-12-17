@@ -65,7 +65,7 @@ def look_alike(name):
     if len(core) < 4:
         return []
     count, example = {}, {}
-    for h in grep(["-o", "-i", "-E", r"[A-game-A-z0-9_.>-]*%s[A-game-A-z0-9_]*" % re.escape(core), "--", "src"]):
+    for h in grep(["-o", "-i", "-E", r"[A-Za-z0-9_.>-]*%s[A-Za-z0-9_]*" % re.escape(core), "--", "src"]):
         path, num, ident = h.split(":", 2)
         if ident == name:
             continue

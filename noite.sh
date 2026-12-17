@@ -22,9 +22,9 @@ alvo=iphone velho=1
 case ${1:-} in macos | iphone | simulador) alvo=$1 velho=""; shift ;; esac
 ate=${1:-08:00}
 # the games of the target that the exploratory mode uses: with no JOGO, testar-macos.sh takes each macOS game, and
-# testar-iphone.sh and testar-simulador.sh need one game (game-A, as before)
+# testar-iphone.sh and testar-simulador.sh need one game (ZA, as before)
 jogo=${2-}
-[ -z "$jogo" ] && [ "$alvo" != macos ] && jogo=game-A
+[ -z "$jogo" ] && [ "$alvo" != macos ] && jogo=ZA
 alvo_ini=$alvo velho_ini=$velho jogo_ini=$jogo
 define_alvo() {   # the script, the lock and the variables of the pass for the target $1
     vars=(SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1)
@@ -32,7 +32,7 @@ define_alvo() {   # the script, the lock and the variables of the pass for the t
     # a game of Switch 2 on the Mac (2026-11-16, menu option 4): testar-macos.sh takes .lock-sw2 for it, so the stale
     # lock check of the loop must look at that lock
     macos) script=testar-macos.sh lk=lock
-       case $( . "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1; game_id "${jogo:-}" 2>/dev/null) in 04*) lk=lock-sw2 ;; esac ;;
+       case $( . "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1; game_id "${jogo:-}" 2>/dev/null) in 04*) lk=lock-sw2 ;; esac ;;
     simulador) script=testar-simulador.sh lk=lock-sim ;;
     *) script=testar-iphone.sh lk=lock-ios vars+=(SNX_IOS_SEM_SENHA=1)
        [ -n "$velho" ] && vars+=(SNX_IOS_SEM_JIT=1) ;;
@@ -92,7 +92,7 @@ relatorio() {   # noites/<data>/RELATORIO.md: the rounds, the accepted patches, 
 # the iPhone did not answer the pre-flight of a pass (PAROU): until ios_fora (epoch) the passes go to macos, each with its own
 # lock (lock, not lock-ios). The iPhone comes back only when devicectl answers again (the same test as confere_iphone)
 ios_fora=0
-udid_ios=$(grep -m1 '^UDID=' "$SNX_ROOT/lab/iphone/common.sh" 2>/dev/null | cut -d= -f2)
+udid_ios=$(grep -m1 '^UDID=' "$HOME/Documents/ScarletNX/lab/iphone/common.sh" 2>/dev/null | cut -d= -f2)
 usa_alvo() {
     [ "$alvo_ini" = iphone ] || return 0
     if [ "$ios_fora" -gt 0 ] && [ "$(date +%s)" -ge "$ios_fora" ]; then

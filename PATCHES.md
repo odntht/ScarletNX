@@ -5,12 +5,12 @@ Nenhum entrou no git. A pessoa decide o que vira commit.
 
 ## 2026-10-30 00:02, patch 1 (qwen3.8)
 
-- Rodada: `~/snx-lab/logcls/rodadas/2026-10-29_235836`
+- Rodada: `/Users/f.cavalcante/snx-lab/logcls/rodadas/2026-10-29_235836`
 - Falha antes: no failure logged
 - Resultado no jogo com o patch: MELHOROU: o aviso "sm: ssl:s is not implemented, its commands answer without doing anything" sumiu
 - Teste: PASSOU 
 - Arquivos: src/nx/hle/services/network/ssl.swipc 
-- Diff: `~/snx-lab/logcls/aceitos/2026-10-30_0002-1.diff`
+- Diff: `/Users/f.cavalcante/snx-lab/logcls/aceitos/2026-10-30_0002-1.diff`
 
 O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 
@@ -41,7 +41,7 @@ O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 > (SetInterfaceVersion) in this scene, which both interfaces have. A correct patch declares ISslServiceForSystem in
 > ssl.swipc. Check the Switchbrew SSL services page before a commit.
 
-## 2026-10-30 02:12, rejected (qwen3.6, game-D)
+## 2026-10-30 02:12, rejected (qwen3.6, Super Mario Galaxy)
 
 - The judge said MELHOROU: "pushbuffer header 0001fff0 of mode 0 is skipped" went away. The patch added `case 0:` to the modes that owe method words (gpu.c, pb_decode).
 - Rejected by Claude: mode 0 (Grp0UseTert) with tert_op 1 is SetSubDevMask, which carries no data words. With the patch, the header owes count = 1 word, and eats the next word as a method call. That is the case that the comment of the default branch warns about. Eden ignores the subdevice mask ops.
@@ -54,12 +54,12 @@ O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 - Rejected by Claude (seattle, 2026-10-31): the patch only deletes the LOG_LIMIT of the storage image warning. The draw is still skipped when `view` is null, so the game still loses that draw, with no warning. kimi-k3 approved it as "only the log noise". silences.py missed it, because the LOG_LIMIT call spans many lines. silences.py now rejects it.
 - The diff is in `aceitos/rejeitados/2026-10-31_1101-2.diff`. The commit failed (1Password locked), so no commit has it.
 
-- Rodada: `~/snx-lab/logcls/rodadas/2026-10-31_100721`
+- Rodada: `/Users/f.cavalcante/snx-lab/logcls/rodadas/2026-10-31_100721`
 - Falha antes: no failure logged
 - Resultado no jogo com o patch: MELHOROU: o aviso "vulkan: unsupported storage image (draw skipped): store handle 00000130 image" sumiu
 - Teste: PASSOU 
 - Arquivos: src/nx/gpu/vk/render.c 
-- Diff: `~/snx-lab/logcls/aceitos/rejeitados/2026-10-31_1101-2.diff`
+- Diff: `/Users/f.cavalcante/snx-lab/logcls/aceitos/rejeitados/2026-10-31_1101-2.diff`
 
 O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 
@@ -110,12 +110,12 @@ fatal: failed to write commit object
 
 ## 2026-10-31 21:46, patch 2 (nemotron-3-ultra-550b-a55b)
 
-- Rodada: `~/snx-lab/logcls/rodadas-ios/2026-10-31_213206`
-- Falha antes: svcBreak in title-id-A sdk+9ab48
-- Resultado no jogo com o patch: MUDOU: antes svcBreak in title-id-A sdk+9ab48, com o patch fatal Could not start a host thread for guest thread N: Resource temporarily unavailable (9.44 s)
+- Rodada: `/Users/f.cavalcante/snx-lab/logcls/rodadas-ios/2026-10-31_213206`
+- Falha antes: svcBreak in 0100F43008C44000 sdk+9ab48
+- Resultado no jogo com o patch: MUDOU: antes svcBreak in 0100F43008C44000 sdk+9ab48, com o patch fatal Could not start a host thread for guest thread N: Resource temporarily unavailable (9.44 s)
 - Teste: PASSOU 
 - Arquivos: src/nx/memory/mem.c 
-- Diff: `~/snx-lab/logcls/aceitos/2026-10-31_2146-2.diff`
+- Diff: `/Users/f.cavalcante/snx-lab/logcls/aceitos/2026-10-31_2146-2.diff`
 
 O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 
@@ -148,12 +148,12 @@ diff --git a/src/nx/memory/mem.c b/src/nx/memory/mem.c
 
 ## 2026-11-05 07:59, patch 3 (claude-opus-5-5)
 
-- Rodada: `~/snx-lab/logcls/rodadas-ios/2026-11-05_070708`
+- Rodada: `/Users/f.cavalcante/snx-lab/logcls/rodadas-ios/2026-11-05_070708`
 - Falha antes: killed by system: the log stops with no failure line
 - Resultado no jogo com o patch: MELHOROU: o pico do footprint caiu 100 MiB ou mais em 2 de 3 runs (2454 MiB, 2599 MiB, 2355 MiB, contra 2574 MiB): killed by system: the log stops with no failure line (o fps nao compara: 51.75 s de jogo sem o patch e 119.25 s com ele, um lado tem menos da metade do outro)
 - Teste: PASSOU 
 - Arquivos: src/nx/gpu/vk/cmd.c 
-- Diff: `~/snx-lab/logcls/aceitos/2026-11-05_0759-3.diff`
+- Diff: `/Users/f.cavalcante/snx-lab/logcls/aceitos/2026-11-05_0759-3.diff`
 
 O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 
@@ -209,16 +209,16 @@ diff --git a/src/nx/gpu/vk/cmd.c b/src/nx/gpu/vk/cmd.c
          while (cap < size) cap *= 2;
          /* at the cap a full ring is followed by another of the same size: a frame's big uploads take several */
 ```
-- Commit: PENDENTE: <workspace> is not on the branch iphone
+- Commit: PENDENTE: /Users/f.cavalcante/conductor/workspaces/ScarletNX/singapore is not on the branch iphone
 
 ## 2026-11-13 02:42, patch 4 (qwen-3.8-max)
 
-- Rodada: `~/snx-lab/logcls/rodadas-switch2/2026-11-13_010501`
+- Rodada: `/Users/f.cavalcante/snx-lab/logcls/rodadas-switch2/2026-11-13_010501`
 - Falha antes: image wrong: almost all white
 - Resultado no jogo com o patch: MUDOU: antes image wrong: almost all white, com o patch image differs from the reference video (215.41 s)
 - Teste: PASSOU 
 - Arquivos: src/nx/gpu/vk/surface.c src/nx/gpu/vk/render.c 
-- Diff: `~/snx-lab/logcls/aceitos/2026-11-13_0242-4.diff`
+- Diff: `/Users/f.cavalcante/snx-lab/logcls/aceitos/2026-11-13_0242-4.diff`
 
 O que o gerador explicou (o mecanismo e as suposicoes, como ele escreveu):
 

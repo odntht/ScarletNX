@@ -2,10 +2,10 @@
 
 Since 2026-11-05 the base is fuddlesworth's branch feat/ounce (origin). It draws the title screen of a Switch 2 game
 through an HLE of the NVN loader, with an SM86 shader frontend. Read docs/OUNCE.md of that branch first. The notes
-below come from the older branch switch2/game-B-boot, which served the gsv protocol by hand. Its facts about the
+below come from the older branch switch2/pokopia-boot, which served the gsv protocol by hand. Its facts about the
 SDK stay true, but its file and function names may not exist in feat/ounce.
 
-State on 2026-11-06 01:20 (ounce/game-B, 051cb6b6): the memory callback, stpl:u, the vi2 player displays, the SM86
+State on 2026-11-06 01:20 (ounce/pokopia, 051cb6b6): the memory callback, stpl:u, the vi2 player displays, the SM86
 fallback without shaderFloat64, F2FP.MERGE_C, HMUL2 and ATOMS are done. The game draws its load icon (0 draws skipped)
 and stays on it. The 'MAssetMgr' thread polls 0x89650a0(x22, 0, x21, 0) at 0x87fe4e0 with sleeps of 0.1 ms, and all
 file reads end in the first 10 s.
@@ -29,7 +29,7 @@ Measured further (2026-11-06 02:50, the 6d hook with memory dumps in the test tr
   missing save files. HYPOTHESIS (not tested): the resource depends on the save data (SYDAT, CMNDAT), which the game
   does not create on this first start.
 
-State on 2026-11-05, 16:45 (branch ounce/game-B in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
+State on 2026-11-05, 16:45 (branch ounce/pokopia in wt-switch2, on top of feat/ounce, with gsv 1501, 1502 and the
 0x18-byte 204 request): the game passes its graphics boot, gets a 10160 MB heap, reads its RomFS, and its NVN makes the
 1920x1080 window with 3 textures, the queue and the texture and sampler pools. Then it calls a null function pointer:
 "missed code at 0", lr 0x90760ac (in main), x8 0. The likely cause is an NVN proc that the HLE of feat/ounce does not
@@ -67,7 +67,7 @@ GPL-3.0-or-later. ScarletNX can port their code with the copyright line and an e
 for commands are guesses unless they say otherwise. Check each hint against the game's own SDK code
 (`tools/disasm.py`) and against this run's log before you use it.
 
-## Done in ScarletNX already (branch switch2/game-B-boot)
+## Done in ScarletNX already (branch switch2/pokopia-boot)
 
 - A64: the switch2 decode target, PAuth as disabled keys, LSE and LDAPR.
 - Kernel: 6 cores, svcGetInfo 29 to 33.
@@ -76,9 +76,9 @@ for commands are guesses unless they say otherwise. Check each hint against the 
 
 ## The best source for the gsv session: Eden-NS2
 
-Eden-NS2 says that it plays game-B (README only). Its gsv server is
+Eden-NS2 says that it plays Pokopia (README only). Its gsv server is
 `src/core/hle/service/am/service/graphics_supervisor.cpp` (2714 lines) with `graphics_supervisor_protocol.h`, both
-GPL-3.0-or-later. It handles all six commands that the game-B run sent, as a phase machine
+GPL-3.0-or-later. It handles all six commands that the Pokopia run sent, as a phase machine
 (Created, Initialized, ProcessBound, Ready). Each command checks the phase and answers InvalidState when the phase is
 wrong:
 - 4 (two words in, 0x80000000 and 2): Initialized to ProcessBound.
@@ -106,7 +106,7 @@ A reply that gives a session puts the handle at message word 3 and the result at
 | 111, 112, 114 | Create/Destroy/BindNativeMemory | |
 | 429, 430, 435 | Create/DestroyNativeImage, CalculateNativeImageSize | |
 
-The game-B run sent 4, 11, 101, 1501, 1502 and 1402 and then aborted in BootGraphicsSystem. Eglantine has no 11,
+The Pokopia run sent 4, 11, 101, 1501, 1502 and 1402 and then aborted in BootGraphicsSystem. Eglantine has no 11,
 1501 or 1502 on this session.
 
 State on 2026-11-05 (wt-switch2, not committed yet): 1402 is declared in `am.swipc` as `OpenNvsrvSession`. Its handler
@@ -146,12 +146,12 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
   GetGuestHidSharedMemory: u64 size 0x9b000, u64 offset 0, and a COPY handle to a shared memory of 0x9b000 bytes (RW for
   the service, R for the game), made one time and given again. Its docs/STARFOX_COMMUNITY_CRASHES.md read the SDK: the
   command-300 wrapper reads the two u64 and the handle, and nn::streamplay::detail::HidApplicationResourceHolder maps it
-  with nn::os::MapSharedMemory. Done in ounce/game-B 25c7c8db (2026-11-06): served as Lichii does. It did NOT end the stuck load (the same file
+  with nn::os::MapSharedMemory. Done in ounce/pokopia 25c7c8db (2026-11-06): served as Lichii does. It did NOT end the stuck load (the same file
   reads, the same Ditto at 120 s).
   Eglantine (older) gave an event, which Lichii replaced.
 - ssl:s 5 is SetInterfaceVersion (no output) and hid 3136 to 3139 are StubReplyZeroed in all three: zeros are right.
 - The syncpoint cache ack (RO +0x640 and +0x648, the completed event): only Eden-NS2 (RefreshSyncpointCache). Done in
-  ounce/game-B cc2f6e68, at each vsync. NOT the cause: the game writes no request in the RW page (both read 0).
+  ounce/pokopia cc2f6e68, at each vsync. NOT the cause: the game writes no request in the RW page (both read 0).
 - The save files on a first start: none of the three does anything special for SYDAT or CMNDAT.
 
 ## Tests of 2026-11-06 13:00 (none ended the load)
@@ -238,7 +238,7 @@ them. Eden-NS2's CalculateImageRequirements is in graphics_supervisor.cpp.
 
 ## The reference video (2026-11-10): the 3D scene is missing, the UI is right
 
-- logcls referencias/title-id-C/ holds 1 frame a second of the first 30 min of a gameplay video (not in git).
+- logcls referencias/0400A3A01EE4C000/ holds 1 frame a second of the first 30 min of a gameplay video (not in git).
   referencia.py compara matches the captures of a run against it, by shape, with the brightness apart. The exploratory
   pass (SNX_EXPLORA) runs it in step 2.
 - With the roteiro on sw2-macos 99fc15a1e: the Caution screen and the menus match (correlation 0.93 to 0.99, the same

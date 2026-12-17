@@ -45,14 +45,14 @@ def teste():
         raise AssertionError("no error for #99")
     except RuntimeError:
         pass
-    j = ["Pokémon Legends: game-A", "title-id-A"]
+    j = ["Pokémon Legends: Z-A", "0100F43008C44000"]
     assert fora({"title": "[vk] A depth texture copy refused on RADV", "labels": []}, "macos", j)
     assert fora({"title": "[vk] x", "labels": lab("platform: android")}, "macos", j)
     assert not fora({"title": "[macos, ios] x", "labels": lab("platform: ios")}, "macos", j)
     assert not fora({"title": "[gpu] x", "labels": []}, "macos", j)
     assert fora({"title": "[game] Echos of Wisdom has incorrect color values", "body": ""}, "macos", j)
-    assert not fora({"title": "[game] game-A crash", "body": ""}, "macos", j)
-    assert not fora({"title": "[game] x", "body": "title id title-id-A"}, "macos", j)
+    assert not fora({"title": "[game] Pokemon Legends Z-A crash", "body": ""}, "macos", j)
+    assert not fora({"title": "[game] x", "body": "title id 0100f43008c44000"}, "macos", j)
     assert not fora({"title": "[game] x", "body": ""}, "macos", ["", ""])
     print("issues.py: teste OK")
 

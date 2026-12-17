@@ -29,7 +29,7 @@ def ask_local(prompt, model, timeout=None):
 
 
 # The lenses (from the goldfish reviewers of Google's elephant-goldfish-model, 2026-11-02 and 2026-11-04): each lens is a
-# fresh question with only one angle. "causa" asks if the change hits the cause. On 2026-10-30 the judge and the reviewer passed a game-D patch that made
+# fresh question with only one angle. "causa" asks if the change hits the cause. On 2026-10-30 the judge and the reviewer passed a Galaxy patch that made
 # a pushbuffer header eat a method word: the warning went, and the command stream broke. A person caught it.
 # Levels 2 and 3 only (SNX_LENTES sets it). It runs only when the first question finds no problem, so it costs one more call
 LENS = {"causa": {
@@ -61,9 +61,9 @@ LENS = {"causa": {
 QUESTIONS = {
     "causa": "Answer OK, or PROBLEM: and one to three sentences that name the symptom it hides and the cause to fix instead.",
 }
-# The test of 2026-11-02 (the game-D patch of aceitos/rejeitados and the 2 patches of aceitos/, which the game proved):
+# The test of 2026-11-02 (the Galaxy patch of aceitos/rejeitados and the 2 patches of aceitos/, which the game proved):
 # devstral-small-2:24b (level 1) refused all 3 with a first, looser wording, and passed all 3 with this one, so level 1
-# has no lens. glm-5.3-flash-free (level 2) refused the game-D patch with the right mechanism ("case 0: makes pb_decode
+# has no lens. glm-5.3-flash-free (level 2) refused the Galaxy patch with the right mechanism ("case 0: makes pb_decode
 # treat a mode-0 word as a method-call header"), passed one good patch, and refused the other because no measured fact
 # showed the removed budget check was wrong
 
@@ -228,7 +228,7 @@ def runtime_names(text):
     for s in re.split(r"(?<=[.;])\s+", text):
         if not re.search(r"\bexist\w*|\balready ha(?:s|ve)\b|\b(?:is|are) (?:defined|declared)\b|\bno such\b", s, re.I):
             continue
-        for a, b in re.findall(r"`([A-game-A-z_][\w:]*)(?:\(\))?`|\b(nn(?:::\w+)+)", s):
+        for a, b in re.findall(r"`([A-Za-z_][\w:]*)(?:\(\))?`|\b(nn(?:::\w+)+)", s):
             n = a or b
             if ("_" in n or "::" in n or re.search(r"[a-z][A-Z]", n)) and n not in names:
                 names.append(n)

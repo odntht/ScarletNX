@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # memoria.py LOG [SECONDS]: the memory timeline before the failure of a game log, as short facts, one a line.
-# On 2026-11-02 the game-A failed 5 rounds in a row on a GPU out-of-memory on the iPhone. Each plan pointed at the guest
+# On 2026-11-02 the Z-A failed 5 rounds in a row on a GPU out-of-memory on the iPhone. Each plan pointed at the guest
 # memory. A person found the cause by hand: the read of what grew in the seconds before the failure (the descriptor
 # pools went from 5 to 15 in 0.3 s, and MoltenVK backs each one with Metal memory that VMA does not count).
 # It reads these lines from the SECONDS (10) before the failure:

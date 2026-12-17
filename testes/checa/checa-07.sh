@@ -15,8 +15,8 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/vq/scan.json
     SNX_RESOLUCAO=1 HERE="$HERE" python3 -I "$HERE/veredito.py" "$OUT/vq" fps "" 50 50 "" 12 4
     ( . "$HERE/lib/jogar.sh" 2>/dev/null; . "$HERE/lib/jogar-sim.sh" 2>/dev/null; . "$HERE/lib/jogar-mac.sh" 2>/dev/null; . "$HERE/lib/jogar-vigia.sh" 2>/dev/null; . "$HERE/lib/jogar-fps.sh" 2>/dev/null; . "$HERE/lib/jogar-ios.sh" 2>/dev/null; . "$HERE/lib/jogar-toques.sh" 2>/dev/null; HERE=$OUT/vq
       echo "mediana: $(mediana 7 ? 3 9), $(mediana 4 2), [$(mediana ?)]"
-      TARGET=macos; echo "piso: $(fps_piso title-id-B)"; TARGET=ios; echo "piso: $(fps_piso title-id-B)"
-      mkdir -p "$HERE/fps-alvo"; echo 50 > "$HERE/fps-alvo/title-id-B-ios.txt"; echo "piso: $(fps_piso title-id-B)" )
+      TARGET=macos; echo "piso: $(fps_piso 0100A00000000000)"; TARGET=ios; echo "piso: $(fps_piso 0100A00000000000)"
+      mkdir -p "$HERE/fps-alvo"; echo 50 > "$HERE/fps-alvo/0100A00000000000-ios.txt"; echo "piso: $(fps_piso 0100A00000000000)" )
 } > "$OUT/veredito-quedas.txt" 2>&1
 printf '%s\n' "MELHOROU: 12 para 4 quedas (a mediana de 3 runs), media de 50 para 49.5 fps" \
     "PIOROU: 12 para 15 quedas (a mediana de 3 runs), media de 50 para 50 fps" \
@@ -279,8 +279,8 @@ casos=$((casos + 1))
 } > "$OUT/noite-dry.txt" 2>&1
 printf '%s\n' "alvo: macos" "jogos: cada jogo de macOS (testar-macos.sh sem jogo)" "Jogar sozinho?: Sim" "ate: 08:00" \
     "comando: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 caffeinate -dims ./testar-macos.sh" "saida: 0" \
-    "alvo: iphone" "jogos: game-A" "Jogar sozinho?: Sim" "Como abrir o jogo no iPhone?: Sem senha, sem JIT" "ate: 07:30" \
-    "comando: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 SNX_IOS_SEM_SENHA=1 SNX_IOS_SEM_JIT=1 caffeinate -dims ./testar-iphone.sh game-A" \
+    "alvo: iphone" "jogos: ZA" "Jogar sozinho?: Sim" "Como abrir o jogo no iPhone?: Sem senha, sem JIT" "ate: 07:30" \
+    "comando: SNX_ATE_CORRIGIR=1 SNX_EXPLORA=1 SNX_JOGA=1 SNX_IOS_SEM_SENHA=1 SNX_IOS_SEM_JIT=1 caffeinate -dims ./testar-iphone.sh ZA" \
     "saida: 0" > "$OUT/noite-dry.esperado"
 compara noite-dry "$OUT/noite-dry.txt" "$OUT/noite-dry.esperado" || falhas=$((falhas + 1))
 # parte D, item 5 (D2): a conferencia do iPhone de antes de cada jogo (espera_iphone do testar-iphone.sh). Um iPhone que

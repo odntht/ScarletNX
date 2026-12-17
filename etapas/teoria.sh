@@ -14,11 +14,11 @@ TEO_IOS_MARCA=$HERE/rodadas-ios/.teoria-pendente # "<id> <the folder with the co
 TEO_IOS_RT_MARCA=$HERE/rodadas-ios/.teoria-runtime # tipo runtime on the iPhone: the app of a variant is on the phone
 # tipo app (2026-11-06): line 1 the base app (rodadas-ios/.app-ios-pasta), line 2 the app on the iPhone now
 TEO_APP_MARCA=$HERE/rodadas-ios/.teoria-app
-teo_save_sv="${LAB_HOME:-$SNX_ROOT/lab/home}/Library/Application Support/scarletnx/save"
+teo_save_sv="${LAB_HOME:-$HOME/Documents/ScarletNX/lab/home}/Library/Application Support/scarletnx/save"
 LC_BUNDLE=com.kdt.livecontainer.${TEAM:-}        # LiveContainer, which runs the static app as a guest
 
 # teo_lc_liga GUEST: phone_put and phone_get go to the guest folder GUEST in the container of LiveContainer, for the
-# runs of modo=livecontainer. $SNX_ROOT/lab/iphone is read-only, so the two functions get a wrapper here. A read that
+# runs of modo=livecontainer. ~/Documents/ScarletNX/lab/iphone is read-only, so the two functions get a wrapper here. A read that
 # fails takes the HTTP copy of the log (sink_copy), whose name has no guest folder. Nothing when it is already on
 teo_lc_liga() {
     declare -F teo_put_orig > /dev/null && return 0
@@ -71,7 +71,7 @@ teo_app_checa() {
     TEO_APP_BASE=$(cat "$RODADAS/.app-ios-pasta" 2> /dev/null)
     [ -d "$TEO_APP_BASE" ] || {
         erro "Teoria: nao sei qual app e o da base ($RODADAS/.app-ios-pasta). Uma passada do iPhone escreve o arquivo. Se o app do iPhone e o de JIT mais novo, rode:"
-        erro "  ls -1dt $SNX_ROOT/lab/ios-signed/*/scarletnx.app | head -1 > $RODADAS/.app-ios-pasta"
+        erro "  ls -1dt ~/Documents/ScarletNX/lab/ios-signed/*/scarletnx.app | head -1 > $RODADAS/.app-ios-pasta"
         return 1; }
     TEO_APP_JIT=$(ls -1dt "$HOME"/Documents/ScarletNX/lab/ios-signed/*/scarletnx.app 2> /dev/null | head -1)
     TEO_APP_EST=$(ls -1dt "$HOME"/Documents/ScarletNX/lab/ios-signed-static/*/scarletnx.app 2> /dev/null | head -1)
@@ -83,7 +83,7 @@ teo_app_checa() {
         estatico) f=$TEO_APP_EST ;;
         *) continue ;;
         esac
-        [ -n "$f" ] && [ -d "$f" ] || { erro "Teoria: sem o app do modo $m ($SNX_ROOT/lab/ios-signed$([ "$m" = estatico ] && echo -static)/*/scarletnx.app)."; return 1; }
+        [ -n "$f" ] && [ -d "$f" ] || { erro "Teoria: sem o app do modo $m (~/Documents/ScarletNX/lab/ios-signed$([ "$m" = estatico ] && echo -static)/*/scarletnx.app)."; return 1; }
         teo_validade "$f" "$fim" || return 1
     done
     case " ${TEO_MODOS[*]} " in *" livecontainer "*) ;; *) return 0 ;; esac
@@ -245,8 +245,8 @@ teo_ini_ios() {
     remoto="Library/scarletnx/config/recompiled/$gid/$gid.ini"
     tmp=$(mktemp -d)
     phone_get "$remoto" "$tmp/orig" || { erro "Nao li o ini do jogo no iPhone ($remoto)."; rm -rf "$tmp"; return 1; }
-    mkdir -p "$SNX_ROOT/lab/iphone/ini-backups"
-    bk=$SNX_ROOT/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$gid-teoria.ini
+    mkdir -p "$HOME/Documents/ScarletNX/lab/iphone/ini-backups"
+    bk=$HOME/Documents/ScarletNX/lab/iphone/ini-backups/$(date +%Y-%m-%d_%H%M%S)-$gid-teoria.ini
     cp "$tmp/orig" "$bk"
     for kv in "$@"; do filtro="$filtro|${kv%%=*}"; done
     { grep -v -E "^[[:space:]]*(${filtro#|})[[:space:]]*=" "$tmp/orig"; printf '%s\n' "$@"; } > "$tmp/novo"

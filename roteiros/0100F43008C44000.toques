@@ -1,4 +1,4 @@
-# Os toques do game-A no simulador, como um jogador (Fernando, 2026-11-01). Um passo do XCUITest por linha:
+# Os toques do Z-A no simulador, como um jogador (Fernando, 2026-11-01). Um passo do XCUITest por linha:
 # at|s|X|Y|SEGURA (fracao da tela em paisagem), tapif|s|ROTULO|S, wait|S. "s" e o app do ScarletNX. Jogado a mao em
 # 2026-11-01 14:57: idioma, aparencia, o nome no teclado do iOS, "Ready!". Um toque de 0.2 s no direcional as vezes
 # nao pega: 0.3 s. Os textos dos menus nao aparecem no simulador, e as posicoes vem dos prints
@@ -7,7 +7,7 @@ wait|25
 # Language Selection: English
 at|s|0.930|0.470|0.3
 wait|8
-# Appearance: a 2a opcao, como o game-A-bench
+# Appearance: a 2a opcao, como o za-bench
 at|s|0.230|0.864|0.3
 wait|3
 at|s|0.930|0.470|0.3

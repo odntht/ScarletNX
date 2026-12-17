@@ -44,7 +44,7 @@
     sig_sem=$sig_agora
     # M497 (Fernando, 2026-11-07): a mesma falha em rodadas seguidas sem nenhum patch que chegou ao jogo (sem
     # jogo-com-patch.log), tambem quando os geradores escreveram patches que o revisor, o build ou o 7d recusaram.
-    # Em 2026-11-11/12 o game-A no Mac fez 13 rodadas assim numa noite
+    # Em 2026-11-11/12 o Z-A no Mac fez 13 rodadas assim numa noite
     local sj=""
     if [ $status -eq 4 ] && [ "$(cat "$RUN/objetivo.txt" 2>/dev/null)" = falha ] && [ ! -s "$RUN/jogo-com-patch.log" ]; then
         sj=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('signature') or '')" "$RUN/scan.json" 2>/dev/null)
