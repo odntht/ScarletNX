@@ -67,7 +67,7 @@ passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-ios$([ "$sw2" = 1 ] && echo -sw2)
 mkdir -p "$passada"
 [ $# -gt 0 ] || { echo "testar-iphone.sh: diga o jogo (ZA ou um title ID)"; exit 2; }
 echo "passada iOS: $#: $*" | tee "$passada/passada.log"
-# a base da passada e a wt-apple, que segue a branch iphone do workspace singapore (Fernando, 2026-11-06, base_main.sh)
+# a base da passada e a main (Fernando, 2026-12-17, base_main.sh)
 . "$HERE/base_main.sh"
 . "$HERE/lib/parar.sh"
 parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
@@ -76,7 +76,7 @@ if [ "$sw2" = 1 ]; then
     # passada do Switch 2 no Mac, entao atualizar aqui nao troca o SRC daquela passada
     atualiza_sw2_ios "$passada/passada.log" || exit 1
 else
-    atualiza_iphone "$passada/passada.log" || exit 1   # a wt-apple segue a branch iphone (singapore)
+    atualiza_iphone "$passada/passada.log" || exit 1
 fi
 "$HOME/Documents/ScarletNX/lab/iphone/status-ios.sh" > "$passada/status.txt" 2>&1
 # o iPhone que nao responde (bloqueado, com a tela apagada ou fora do Wi-Fi) da o erro 4016 do CoreDevice, e o

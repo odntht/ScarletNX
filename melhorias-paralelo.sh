@@ -1,7 +1,7 @@
 #!/bin/bash
 # melhorias-paralelo.sh [N] [--so-prepara]: aplica as entradas do MELHORIAS.md com N workers ao mesmo tempo (1 por padrao desde 2026-11-21,
 # de 1 a 5). Plano melhorias-3workers (Fernando, 2026-11-13). Todas as categorias desde 2026-11-19 (Fernando).
-# Cada worker e um melhorias-todas.sh na sua worktree (~/Documents/ScarletNX/lab/wt-apple/logcls-wt/wN, branch melhorias/wN), com a lista do main
+# Cada worker e um melhorias-todas.sh na sua worktree (~/Documents/ScarletNX/lab/script-wt/wN, branch melhorias/wN), com a lista do main
 # (--lista). O aplica_melhoria.py da worktree reserva os arquivos da entrada (testes/claims do main) e leva o commit ao
 # main por fast-forward, um worker por vez, depois do testa-pipeline.sh sobre o main daquele momento.
 # Cada worktree recebe as copias dos jogo.log de testes-pipeline/ (fora do git, e o testa-pipeline.sh precisa deles) e
@@ -22,7 +22,7 @@ set -uo pipefail
 unset SNX_CLAUDE
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio melhorias-paralelo "$(cd "$(dirname "$0")" && pwd)" "$@"; }
-WT=${SNX_MELHORIA_WT:-$HOME/Documents/ScarletNX/lab/wt-apple/logcls-wt}
+WT=${SNX_MELHORIA_WT:-$HOME/Documents/ScarletNX/lab/script-wt}
 n=1 so_prepara="" cada=() cat=() inicio=$(date +%s)
 for a in "$@"; do
     case $a in

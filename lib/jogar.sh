@@ -4,6 +4,9 @@
 # jogar_mac TITLE_ID SEGUNDOS RUNTIME [--k=v...]: roda o jogo neste Mac com o runtime RUNTIME (o build/macos/scarletnx
 # do main ou da wt-test) e devolve o runtime de antes no fim. Um codigo de jogo de outro SNX_ABI e recompilado antes
 # (recompile-macos.sh). O log vai para uma pasta nova de ~/Documents/ScarletNX/lab/iphone/runs/<data>-<id>-mac/game.log.
+# chaves_apple: as chaves de toda run no Mac, no iPhone e no simulador, uma "Secao.chave=valor" por linha. Fernando,
+# 2026-12-17: sem audio (SNX_VOLUME, 0) e so o renderer Metal (SNX_METAL, 1; 0 volta ao Vulkan)
+chaves_apple() { printf '%s\n' "Audio.volume=${SNX_VOLUME:-0}" "Performance.metal_renderer=${SNX_METAL:-1}"; }
 # Sem relacao com desempenho: fps_limit=15, porque o jogo e o LLM local juntos travam o Mac (Fernando, 2026-10-30). O alvo de desempenho roda sem limite, --fps_limit=0 (Fernando, 2026-10-30).
 # jogar_local TITLE_ID SEGUNDOS RAIZ [--k=v...]: o jogo neste Mac (TARGET=macos, o runtime RAIZ/build/macos) ou no
 # simulador de iOS (TARGET=sim, o app compilado da RAIZ)

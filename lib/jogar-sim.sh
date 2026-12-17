@@ -1,4 +1,13 @@
 # jogar-sim.sh (parte 2)
+# ini_chaves INI SECAO.CHAVE=VALOR...: troca a linha de cada chave no INI, ou poe a secao e a chave no fim
+ini_chaves() {
+    local f=$1 kv s k v
+    shift
+    for kv; do
+        s=${kv%%.*} kv=${kv#*.} k=${kv%%=*} v=${kv#*=}
+        if grep -q "^$k=" "$f" 2>/dev/null; then sed -i '' "s/^$k=.*/$k=$v/" "$f"; else printf '\n[%s]\n%s=%s\n' "$s" "$k" "$v" >> "$f"; fi
+    done
+}
 jogar_sim() {
     local gid=$1 secs=$2 raiz=$3 dir app cont head mo d2 lpid tipo=""
     export JOGO_DIR=""
@@ -104,8 +113,7 @@ jogar_sim() {
     [ "${SNX_BASE_MODO:-}" = manual ] && rot=/nenhum
     for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do
         mkdir -p "${sini%/*}"
-        if grep -q '^fps_limit=' "$sini" 2>/dev/null; then sed -i '' 's/^fps_limit=.*/fps_limit=15/' "$sini"
-        else printf '\n[Performance]\nfps_limit=15\n' >> "$sini"; fi
+        ini_chaves "$sini" Performance.fps_limit=15 $(chaves_apple)
         # o roteiro do jogo (roteiros/<id>.ini, Fernando 2026-11-01): script= e press_len= no topo, fora de secao, como
         # o runtime le as chaves da execucao sem pessoa
         if [ -s "$rot" ]; then
@@ -113,7 +121,7 @@ jogar_sim() {
               grep -vE '^(script|press_len|swkbd_text)=' "$sini"; } > "$sini.tmp" && mv "$sini.tmp" "$sini"
         fi
     done
-    info "Simulador: fps_limit=15 nos dois inis de $gid"
+    info "Simulador: fps_limit=15, volume=${SNX_VOLUME:-0} e metal_renderer=${SNX_METAL:-1} nos dois inis de $gid"
     if [ -n "$toques" ] || [ "${SNX_BASE_MODO:-}" = manual ]; then
         # os toques no lugar do script=, ou o modo "Eu jogo": os inis ficam sem ele
         for sini in "$cont/Documents/recompiled/$gid/$gid.ini" "$cont/Library/scarletnx/config/recompiled/$gid/$gid.ini"; do

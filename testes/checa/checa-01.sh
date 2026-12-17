@@ -89,7 +89,7 @@ for c in "$T"/*/; do
 import json, sys
 print(json.dumps(json.loads(sys.stdin.readline()).get("answer") or {}))
 ' > "$RUN/analysis.json"
-        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null
+        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/Documents/ScarletNX/lab/main" > /dev/null
         echo "saida: $?"; grep '^S[0-9]*: ' "$RUN/prompt.txt" 2> /dev/null
         echo "== veredito (o mesmo log com e sem o patch)"; veredito "$RUN" "$RUN"
     } > "$RUN/resultado.txt" 2>&1

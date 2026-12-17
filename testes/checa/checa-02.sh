@@ -83,7 +83,7 @@ compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falh
     echo "_probe-ns pelo caminho: $(basename "$(dirname "$(probe_patch "$HERE/probes/_probe-ns.patch")")")"
     echo "nvn, sem porte: $(basename "$(dirname "$(probe_patch nvn)")")"
     PROBES_BASE=; echo "textures fora do Switch 2: $(basename "$(dirname "$(probe_patch textures)")")"
-    w=$HOME/Documents/ScarletNX/lab/wt-switch2 ruins=""
+    w=$HOME/Documents/ScarletNX/lab/main ruins=""
     if [ -d "$w" ]; then
         for p in "$HERE"/probes/switch2/*.patch; do git -C "$w" apply --check --recount "$p" 2>/dev/null || ruins="$ruins $(basename "$p")"; done
         # 2026-11-16: o estado do lab (as probes contra a wt-switch2 de agora) vai para um aviso no fim, sem reprovar. Com
@@ -136,12 +136,12 @@ if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     compara melhorias-vezes "$OUT/rv.txt" "$T/melhorias-vezes.esperado.txt" || falhas=$((falhas + 1))
 fi
 # os lugares do plano numa morte por memoria (alvos.txt): as funcoes das linhas de probe vem primeiro, sem modelo
-if [ -d "$T/rodada-plano-alvos" ] && [ -d "$HOME/Documents/ScarletNX/lab/wt-main/src" ]; then
+if [ -d "$T/rodada-plano-alvos" ] && [ -d "$HOME/Documents/ScarletNX/lab/main/src" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/pa"; mkdir -p "$OUT/pa"
     cp "$T/rodada-plano-alvos/scan.json" "$T/rodada-plano-alvos/analysis.json" "$OUT/pa/"
     cp "$T/rodada-plano-alvos/jogo-sintetico.txt" "$OUT/pa/jogo.log"
-    SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$OUT/pa" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null 2>&1
+    SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$OUT/pa" "$HOME/Documents/ScarletNX/lab/main" > /dev/null 2>&1
     python3 -I -c '
 import json, sys
 for p in json.load(open(sys.argv[1]))[:3]:

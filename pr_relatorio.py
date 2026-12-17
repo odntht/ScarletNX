@@ -114,7 +114,7 @@ def pr_report(run, target):
         if game:
             en.append("- Result: %s" % game)
     # mini-pr.sh: the patch fails on the wt-main but applies on origin/main, so the PR has no fault and gets no comment
-    atras = "a wt-main do Mac esta atras" in pulado
+    atras = "a main do Mac esta atras" in pulado
     if not atras:
         open(os.path.join(run, "comentario.md"), "w").write("\n".join(en) + "\n")
     pt = ["# PR #%s: %s" % (pr.get("number", "?"), pr.get("title", "?")), "",
@@ -132,7 +132,7 @@ def pr_report(run, target):
                "- com o PR: %s, %s fps" % (result(b), fb or "?"),
                "- veredito: %s" % verdict]
     if atras:
-        pt += ["", "Sem comentario: a wt-main esta atras da origin/main, e o PR nao conta como testado."]
+        pt += ["", "Sem comentario: a main esta atras da origin/main, e o PR nao conta como testado."]
     else:
         pt += ["", "Rascunho do comentario (comentario.md). Leia antes de postar:", "", "```", *en, "```"]
     open(os.path.join(run, "RELATORIO.md"), "w").write("\n".join(pt) + "\n")

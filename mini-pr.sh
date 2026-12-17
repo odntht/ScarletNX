@@ -40,7 +40,8 @@ prev=$(git -C "$T" rev-parse HEAD)
 [ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
 volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; mkdir -p "${SV%/*}"; cp -a "$P/save-backup" "$SV"; }; }
 trap 'type log_fim >/dev/null 2>&1 && log_fim mini-pr $?; volta' EXIT
-git -C "$T" fetch -q origin main && git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
+{ git -C "$T" fetch -q origin main || :; }   # a main do Mac chega antes por push (pr_mini)
+git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
 [ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
 # a base of before M102 has run.log only: the main is built again, and the runs that are missing run
 if [ ! -s "$B/run.log" ] || [ ! -s "$B/run2.log" ] || [ ! -s "$B/run3.log" ]; then
@@ -61,12 +62,12 @@ if [ ! -s "$B/run.log" ] || [ ! -s "$B/run2.log" ] || [ ! -s "$B/run3.log" ]; th
 fi
 [ "$N" = base ] && { echo DONE > "$O/DONE"; exit 0; }
 if ! git -C "$T" apply --index "$D"; then
-    # MAIN (the wt-main of the Mac) can be some commits behind origin/main (pr1179, 2026-11-04: 3 commits behind, and on
+    # MAIN (the main of the Mac) can be some commits behind origin/main (pr1179, 2026-11-04: 3 commits behind, and on
     # origin/main the merge-tree has no conflict). The PR needs a rebase only when it also fails on origin/main
     om=$(git -C "$T" rev-parse -q --verify origin/main)
     if [ -n "$om" ] && git -C "$T" checkout -q --detach "$om" && git -C "$T" apply --check "$D"; then
         # no teste.txt: with one, testar-prs.sh:67 marks the PR as tested, and no later pass runs it again
-        echo "o patch nao aplicou na main ${MAIN:0:8}, mas aplica na origin/main ${om:0:8}: a wt-main do Mac esta atras (o PR roda de novo na proxima passada)" > "$O/pulado.txt"
+        echo "o patch nao aplicou na main ${MAIN:0:8}, mas aplica na origin/main ${om:0:8}: a main do Mac esta atras (o PR roda de novo na proxima passada)" > "$O/pulado.txt"
         echo DONE > "$O/DONE"; exit 0
     fi
     fim "FALHOU (o patch nao aplicou)

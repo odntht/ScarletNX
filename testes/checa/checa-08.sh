@@ -18,7 +18,7 @@ printf '%s\n' "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "slee
     "saida: 1" "== o iPhone nao responde (tentativa 1 de 3): espero 10 min" "sleep 600" "saida: 0" "no laco: sim" > "$OUT/iphone-espera.esperado"
 compara iphone-espera "$OUT/iphone-espera.txt" "$OUT/iphone-espera.esperado" || falhas=$((falhas + 1))
 # decisao D6 (D3): uma passada falsa do exploratorio, do main de rascunho, roda da worktree de rascunho (SNX_NOITE_WT-passa,
-# no lugar da ~/Documents/ScarletNX/lab/wt-apple/logcls-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
+# no lugar da ~/Documents/ScarletNX/lab/script-noite-<alvo>) e escreve os arquivos de uma passada. Cada um fica no main. Um commit do main entre
 # as duas passadas chega a worktree antes da segunda, e um arquivo novo da primeira vai para o main. O link de um arquivo
 # que esse commit poe no git (nova.txt) sai, e o fast-forward passa. Sem SNX_EXPLORA, a
 # passada roda do main. Os 3 testar-*.sh entram na worktree e fazem o fast-forward antes de cada jogo
@@ -243,8 +243,8 @@ compara caso-novo "$OUT/caso-novo.txt" "$OUT/caso-novo.esperado" || falhas=$((fa
 # M275 (2026-11-16): limpa_runs de base_main.sh. Uma pasta de 8 dias sai, a citada no MELHORIAS.md fica, uma de 2 dias
 # fica com 3 shots (o primeiro, o do meio e o ultimo), uma de agora fica inteira, e uma segunda chamada nao faz nada
 casos=$((casos + 1))
-lr=$OUT/lr; rm -rf "$lr"; mkdir -p "$lr/home/Documents/ScarletNX/lab/wt-apple/logcls" "$lr/runs" "$lr/shots"
-printf -- '- **M1**, aberta: x\n  - evidencia: runs/2026-01-01_000000-citada\n' > "$lr/home/Documents/ScarletNX/lab/wt-apple/logcls/MELHORIAS.md"
+lr=$OUT/lr; rm -rf "$lr"; mkdir -p "$lr/home/Documents/ScarletNX/lab/script" "$lr/runs" "$lr/shots"
+printf -- '- **M1**, aberta: x\n  - evidencia: runs/2026-01-01_000000-citada\n' > "$lr/home/Documents/ScarletNX/lab/script/MELHORIAS.md"
 for n in 2026-01-01_000000-velha 2026-01-01_000000-citada 2026-01-02_000000-fina 2026-01-03_000000-nova; do
     mkdir -p "$lr/runs/$n"
     for i in 1 2 3 4 5; do printf 'P6\n' > "$lr/runs/$n/shot_000$i.ppm"; done
@@ -291,4 +291,4 @@ compara descritores "$OUT/descritores.txt" "$OUT/descritores.esperado" || falhas
 # 2026-11-16: atualiza_main move a wt-main para a origin/main quando ela esta limpa e nenhuma outra passada vive. Com a
 # trava de uma passada viva (um sleep), ela fica e avisa
 casos=$((casos + 1))
-am=$OUT/am; rm -rf "$am"; mkdir -p "$am/home/Documents/ScarletNX/lab/wt-apple/logcls/testes"
+am=$OUT/am; rm -rf "$am"; mkdir -p "$am/home/Documents/ScarletNX/lab/script/testes"

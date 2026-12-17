@@ -10,7 +10,7 @@ TESTE=$HOME/Documents/ScarletNX/lab/wt-test          # worktree onde o testador 
 ACUM=$HOME/Documents/ScarletNX/lab/wt-acum           # main + os patches aceitos (modo automatico)
 STATUS=$HERE/testes/status.txt
 # Fernando, 2026-10-30: a passada do iPhone roda junto com a do Mac. Ela tem as pastas e as worktrees dela, e a do Mac
-# (ou a copia ~/Documents/ScarletNX/lab/wt-apple/logcls-cap) fica com as de sempre. O wt-gencheck e o do write_probe.py (SNX_GENCHECK)
+# (ou a copia ~/Documents/ScarletNX/lab/script-cap) fica com as de sempre. O wt-gencheck e o do write_probe.py (SNX_GENCHECK)
 if [ "${TARGET:-ios}" = ios ]; then
     RODADAS=$HERE/rodadas-ios
     TESTE=$HOME/Documents/ScarletNX/lab/wt-test-ios
@@ -25,8 +25,7 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # desde 2026-11-05 a base e a branch feat/ounce do fuddlesworth (origin, em wt-switch2), mais avancada que a
     # nossa switch2/pokopia-boot, que fica guardada. Antes: a main ainda nao tem o PAuth nem o SNX_ABI 16, e o jogo
     # para no rtld sem eles (2026-10-31). switch2/aceitos parte dela. A meta do fps e SNX_FPS_ALVO, 120 (Fernando, 2026-11-13; antes 30)
-    # desde 2026-11-16 a wt-switch2 segue a branch apple (atualiza_sw2 de base_main.sh)
-    export SRC=$HOME/Documents/ScarletNX/lab/wt-apple
+    # desde 2026-12-17 a base do Switch 2 e a main, como a dos outros alvos (base_main.sh)
     # o que outros emuladores acharam para o Switch 2 (dicas/switch2.md), como dica e nao como fato: plan.py e
     # gen_patch.py o leem (Fernando, 2026-11-01: "olhar outros projetos no github")
     export SNX_DICAS=${SNX_DICAS:-$HERE/dicas/switch2.md}
@@ -38,19 +37,18 @@ if [ "${SNX_SW2:-0}" = 1 ]; then
     # Switch 2 no iOS (a opcao 2 com um jogo 04..., Fernando 2026-11-06): as pastas, as worktrees e a branch dele, para rodar junto com a
     # passada do Switch 2 no Mac. Antes da linha da branch: FEATWT, ACEITOS_BRANCH e PENDENTES leem estes valores
     if [ "${TARGET:-ios}" = ios ]; then
-        # a base do iOS e a wt-switch2-ios, que segue a branch apple (atualiza_sw2_ios de base_main.sh, 2026-11-16)
-        export SRC=$HOME/Documents/ScarletNX/lab/wt-apple
-        # its own probes (2026-11-10): the sw2-macos moved to main, and the probes of probes/switch2 followed it
+        # a base do Switch 2 no iOS tambem e a main (2026-12-17)
+            # its own probes (2026-11-10): the sw2-macos moved to main, and the probes of probes/switch2 followed it
         export PROBES_BASE=$HERE/probes/switch2-ios
         RODADAS=$HERE/rodadas-ios-switch2
         TESTE=$HOME/Documents/ScarletNX/lab/wt-test-ios-switch2
         ACUM=$HOME/Documents/ScarletNX/lab/wt-acum-ios-switch2
         STATUS=$HERE/testes/status-ios-switch2.txt
-        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/wt-commits}
+        export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-main} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/main}
     fi
-    # 2026-11-16 (Fernando): a main juntou o Switch 1 e o Switch 2, e os patches aceitos do Switch 2 vao para a apple da
-    # wt-commits (o raleigh saiu, 2026-12), como os do iPhone e do Mac. As rodadas, as worktrees e as probes do Switch 2 continuam separadas
-    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-apple} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/wt-commits}
+    # 2026-12-17 (Fernando): os patches aceitos do Switch 2 sao commits na main, como os do iPhone e do Mac.
+    # As rodadas, as worktrees de teste e as probes do Switch 2 continuam separadas
+    export SNX_COMMIT_BRANCH=${SNX_COMMIT_BRANCH:-main} SNX_COMMIT_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/main}
     # as probes portadas para esta base (2026-11-05): as de probes/ seguem a main, 657 commits a frente, e 20 de 26 nao
     # aplicavam aqui (o _probe-ns tambem, e a medicao das rodadas 2 e 3 parou em "probe_ns" sem declaracao)
     export PROBES_BASE=${PROBES_BASE:-$HERE/probes/switch2}
@@ -64,12 +62,14 @@ probe_patch() {
 }
 FEATWT=${TESTE/wt-test/wt-feature}   # a soma dos passos de uma feature (rodada_feature), sem build
 # a branch dos patches aceitos e a worktree dela: commit_patch.py le as mesmas variaveis
-ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-apple}
-ACEITOS_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/wt-commits}
+# desde 2026-12-17 (Fernando): a main, na arvore dela
+ACEITOS_BRANCH=${SNX_COMMIT_BRANCH:-main}
+ACEITOS_WT=${SNX_COMMIT_WT:-$HOME/Documents/ScarletNX/lab/main}
 # branch-alvo-<TARGET>.conf ("BRANCH WORKTREE"): a branch de um workspace do Conductor recebe os commits e e a base das
 # passadas (Fernando, 2026-10-31). commit_patch.py le o mesmo arquivo
 if [ -z "${SNX_COMMIT_BRANCH:-}" ] && [ -s "$HERE/branch-alvo-${TARGET:-ios}.conf" ]; then
     read -r ACEITOS_BRANCH ACEITOS_WT < "$HERE/branch-alvo-${TARGET:-ios}.conf"
+    ACEITOS_WT=${ACEITOS_WT//\$HOME/$HOME}   # o .conf escreve $HOME, e o read nao o expande
 fi
 # os patches aceitos com o commit PENDENTE (o 1Password travado), um par .diff e .cmd por rodada, por branch
 PENDENTES=$HERE/pendentes/${ACEITOS_BRANCH//\//_}
@@ -85,9 +85,7 @@ if [ "${TARGET:-ios}" = sim ]; then
     STATUS=$HERE/testes/status-sim.txt
     MEU_LOCK=$HERE/testes/.lock-sim
     export PACKS=$L/packs-sim SNX_GENCHECK=$HOME/Documents/ScarletNX/lab/wt-gencheck-sim
-    # desde 2026-11-06 a base do simulador e a wt-simulador, que segue a branch apple (base_main.sh, 2026-11-16)
-    # (atualiza_sim de base_main.sh). A wt-main fica como base do Mac
-    export SRC=$HOME/Documents/ScarletNX/lab/wt-apple
+    # desde 2026-12-17 a base do simulador e a main (base_main.sh)
 fi
 if [ "${SNX_SW2:-0}" = 1 ]; then
     MEU_LOCK=$HERE/testes/.lock-sw2
@@ -113,16 +111,9 @@ fi
 if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" = 1 ] && [ ! -e "$TESTE/.git" ]; then
     git -C "$SRC" worktree add --detach "$TESTE" HEAD >/dev/null 2>&1 || erro "Nao criei a worktree $TESTE: git -C $SRC worktree add --detach $TESTE HEAD"
 fi
-# a passada de macOS de um jogo de Switch 1 usa a wt-macos, que segue a branch apple (base_main.sh, 2026-11-16)
-# (atualiza_macos de base_main.sh, Fernando 2026-11-06). Sem a wt-macos, a wt-main como antes
-if [ "${TARGET:-ios}" = macos ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx" ]; then
-    export SRC=$HOME/Documents/ScarletNX/lab/wt-apple
-fi
-# a passada do iPhone usa a wt-apple, que segue a branch apple (base_main.sh, 2026-11-16) (atualiza_iphone de base_main.sh,
-# Fernando 2026-11-06), com as probes portadas para ela em probes/ios/ (as outras vem de probes/). Sem a build de macOS
-# da wt-apple, a wt-main como antes
-if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ] && [ -x "$HOME/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx" ]; then
-    export SRC=$HOME/Documents/ScarletNX/lab/wt-apple
+# desde 2026-12-17 (Fernando) cada alvo usa a main (~/Documents/ScarletNX/lab/main, o SRC de common.sh). O iPhone usa as
+# probes portadas em probes/ios/ (as outras vem de probes/)
+if [ "${TARGET:-ios}" = ios ] && [ "${SNX_SW2:-0}" != 1 ]; then
     PROBES_BASE=$HERE/probes/ios
 fi
 . "$HERE/pesado.sh"

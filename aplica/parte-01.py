@@ -12,13 +12,12 @@ _INTEGRA = []   # worker mode: the open integration lock while this process hold
 MAX_LINES = 4000   # of each file that goes to the model
 # the ScarletNX trees that the scripts build, patch and read, for the read tools of Opus (2026-11-10, Fernando: M698,
 # a port of probes, was discarded because the model saw only this folder)
-TREES = [d for d in (os.path.expanduser("~/Documents/ScarletNX/lab/" + n) for n in ("wt-switch2", "wt-switch2-ios", "wt-main",
-         "wt-apple", "wt-macos", "wt-simulador", "wt-caminhos", "iphone")) if os.path.isdir(d)]
+TREES = [d for d in (os.path.expanduser("~/Documents/ScarletNX/lab/" + n) for n in ("main", "wt-caminhos", "iphone")) if os.path.isdir(d)]
 # shortcut: the same regex as melhorias.py, which runs at import and cannot be imported. Keep the two the same
 ENTRY = re.compile(r"^- \*\*M(\d+)\*\*, (aberta|feita|descartada)(.*?): (.*)$")
 # M837 (2026-11-11): an entry can make a new probe, probes/<dir>/<name>.patch, which does not exist yet (M824). The
 # model writes it from the tree of the platform (its read tools), and the check is git apply --check in that tree
-PROBE_TREES = {"switch2": "wt-switch2", "switch2-ios": "wt-switch2-ios", "ios": "wt-apple"}
+PROBE_TREES = {"switch2": "main", "switch2-ios": "main", "ios": "main"}   # 2026-12-17: one base, main
 NEW_PROBE = re.compile(r"probes/([\w.-]+)/[\w.-]+\.patch")
 
 
@@ -54,7 +53,7 @@ JUIZ = GATE + ("aplica_melhoria.py", "oc.py", "repair_diff.py", "arquiva_melhori
 # the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
 # applier keeps a copy <file>.antes-MNNN, and git does not see these files
 FORA_OK = [os.path.expanduser("~/Documents/ScarletNX/lab/iphone") + os.sep,
-           "$HOME/snx-lab/iphone/" + os.sep]
+           os.path.expanduser("~/snx-lab/iphone") + os.sep]
 
 
 def fora(p):

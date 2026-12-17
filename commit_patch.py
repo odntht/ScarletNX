@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # commit_patch.py RUN_DIR REPO MODEL RESULT REVIEW TARGET
 # Commits RUN_DIR/patch.diff, after the judge and the opencode reviewer accepted it, to the local branch
-# apple (the default branch) in the worktree ~/Documents/ScarletNX/lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
+# main (the default branch, Fernando 2026-12-17) in its tree ~/Documents/ScarletNX/lab/main (Fernando, 2026-10-30: "if it works, save it in a commit, and
 # we open the PR together"). It never pushes. The signing key is in 1Password: when it is locked, the commit fails,
 # and this script does not turn signing off. It undoes the apply and prints PENDENTE; the diff stays in aceitos/.
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
@@ -14,15 +14,15 @@
 import os, re, subprocess, sys, tempfile
 
 run, repo, model, result, review, target = sys.argv[1:7]
-WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/Documents/ScarletNX/lab/wt-commits")  # the env: for a test
-BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "apple"
+WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/Documents/ScarletNX/lab/main")  # the env: for a test
+BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "main"
 # branch-alvo-<target>.conf, one line "BRANCH WORKTREE": the branch of a Conductor workspace, so that each accepted
 # patch is a commit there (Fernando, 2026-10-31: "the tests add code to the workspace's branch"). The env wins
 _conf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch-alvo-%s.conf" % target)
 if not os.environ.get("SNX_COMMIT_BRANCH") and os.path.exists(_conf):
     _parts = open(_conf).read().split()
     if len(_parts) >= 2:
-        BRANCH, WT = _parts[0], os.path.expanduser(_parts[1])
+        BRANCH, WT = _parts[0], os.path.expanduser(os.path.expandvars(_parts[1]))
 # the worktree must belong to REPO: on 2026-10-30 a test with a scratch repo left wt-commits in that repo
 if os.path.exists(os.path.join(WT, ".git")):
     _mine = subprocess.run(["git", "-C", WT, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
@@ -65,7 +65,7 @@ def done(line):
 
 
 if not os.path.exists(os.path.join(WT, ".git")):
-    base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()  # the base of the rounds (wt-main), so the diffs apply
+    base = git("rev-parse", "HEAD", cwd=repo).stdout.strip()  # the base of the rounds (main), so the diffs apply
     exists = git("rev-parse", "--verify", "-q", BRANCH, cwd=repo).returncode == 0
     if DETACHED:
         r = git("worktree", "add", "--detach", WT, BRANCH, cwd=repo)

@@ -8,7 +8,7 @@ etapa_investigar() {
     local id work
     id=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('title_id') or '')" "$RUN/scan.json")
     work="$DATA/cache/work/$id"
-    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/Documents/ScarletNX/lab/wt-apple/logcls/recompila-mac.sh antes."; pausa; return 1; }
+    [ -d "$work/exefs" ] || { erro "Sem o jogo extraido em $work. Rode ~/Documents/ScarletNX/lab/script/recompila-mac.sh antes."; pausa; return 1; }
     escolhe_modelo "Modelo do investigador:" 4 || return 1
     local m=$MODELO
     remoto "$m" || precisa_ollama || { pausa; return 1; }

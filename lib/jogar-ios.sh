@@ -44,11 +44,11 @@ ios_fps() {
     # os dois inis do jogo, como o jogar_sim: o runtime le o de Library/scarletnx/config/recompiled/<id>/ (snx_game_files
     # da ao .ini o tipo SNX_USER_CONFIG). Em 2026-10-31 so o de Documents/ recebia o limite, e as rodadas do iPhone
     # rodaram com fps_limit=30 (probe settings de 00:16 e 00:18 de 11-01). O seattle achou isso no simulador
-    local lim=$1 id=$2 res=${3:-} remoto tmp ok="" kv k v sec sw2kv=() jogo_ok=1
+    local lim=$1 id=$2 res=${3:-} remoto tmp ok="" kv k v sec sw2kv=($(chaves_apple)) jogo_ok=1
     # um jogo de Switch 2 (Fernando, 2026-11-06): memory_fit_mode=1 (com 0 o jogo sai aos 3 s) e log=2, como no Mac
     # (jogar_mac). O resto e a regra do Switch 1 (2026-11-16). O settings.ini global so troca uma chave que ele ja tem
     if is_sw2 "$id"; then
-        sw2kv=(Performance.memory_fit_mode=1 Debug.log=2)
+        sw2kv=(Performance.memory_fit_mode=1 Debug.log=2 "${sw2kv[@]}")
         jogo_ok=""
     fi
     # com a resolution do objetivo fps, vsync=0: com ela, a tela de 60 Hz seria o teto, e a meta e 120 (2026-11-13)

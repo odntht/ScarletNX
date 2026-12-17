@@ -184,7 +184,7 @@ if sys.argv[1:] == ["--self-test"]:
                {"file": "src/a.c", "first": 2, "last": 2, "keep": True}, {"file": "src/b.c", "line": 0, "keep": True},
                {"file": "src/a.c", "first": 1, "last": 1, "keep": True}, {"file": "src/a.c", "first": 2, "last": 3, "keep": True}]
         assert fact_places(_pl, _d, _r) == [_pl[2], _pl[4]], fact_places(_pl, _d, _r)
-    _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/Documents/ScarletNX/lab/wt-main"))
+    _src = os.path.expanduser(os.environ.get("SNX_TEST_SRC", "~/Documents/ScarletNX/lab/main"))
     _hp = hang_places({"hang": {"waits": [
         {"kind": "condition variable", "count": 32, "svc": "svcWaitProcessWideKeyAtomic", "wakes": "svcSignalProcessWideKey"},
         {"kind": "address", "count": 7, "svc": "svcWaitForAddress", "wakes": "svcSignalToAddress"},

@@ -84,9 +84,8 @@ jogar_mac() {
     # um jogo de Switch 2: memory_fit_mode=1 (Off), como no iPhone (ios_fps). Com Auto, o jogo ve so a memoria livre do Mac.
     # Em 2026-11-11 o jogo teve 6011 MiB e nao 10240, e saiu aos 5.7 s. log=2: o maximo de logs do Switch 2 (Fernando,
     # 2026-11-06). Uma chave que quem chama da (uma variante de teoria) vence esta
-    if is_sw2 "$gid"; then
-        for a in --memory_fit_mode=1 --log=2; do case " $* " in *" ${a%%=*}="*) ;; *) set -- "$@" "$a" ;; esac; done
-    fi
+    local extra; extra=$(chaves_apple | sed 's/^[^.]*\./--/'); is_sw2 "$gid" && extra="--memory_fit_mode=1 --log=2 $extra"   # chaves_apple
+    for a in $extra; do case " $* " in *" ${a%%=*}="*) ;; *) set -- "$@" "$a" ;; esac; done
     # o roteiro com script= em frames (Nf): a execucao dura o roteiro todo, nao os 60 s padrao. O ultimo frame dividido
     # pelo fps_limit da execucao (lim, 15 por padrao) mais 20 s de boot, se for maior que o secs dado
     # o modo "Por X minutos" (SNX_BASE_MODO=minutos): o tempo e o que a pessoa deu, nao o do roteiro

@@ -192,7 +192,7 @@ def plano(nome, base=None):
     its settings keys exist, and that its roteiro fits the runtime's 4095 bytes of script. Returns the number of problems."""
     import subprocess, tempfile
     t = le(os.path.join(DIR, nome + ".txt"))
-    base = base or os.path.expanduser("~/Documents/ScarletNX/lab/wt-main")
+    base = base or os.path.expanduser("~/Documents/ScarletNX/lab/main")
     ref = t.get("base") or "HEAD"   # the base: field, or the tree's HEAD
     head = subprocess.run(["git", "-C", base, "log", "-1", "--format=%h %cs", ref], capture_output=True, text=True).stdout.strip()
     print("# %s (%s): %s, %d corridas por variante, %s s" % (nome, t["tipo"], t["titulo"], t["corridas"],

@@ -121,11 +121,11 @@ SNX_MODO=minutos: base 1 'minutos', base 2 'minutos', secs 180
 SNX_MODO=manual: base 1 'manual', base 2 '', secs 60
 secs_roteiro: 120 60 900 60
 == sem modo
-args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15
+args: --seconds=120 --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15 --volume=0 --metal_renderer=1
 == minutos (3)
-args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15
+args: --seconds=60 (o secs da base) --stats=2 --script=600f:1,1500f:2 --press_len=300 --swkbd_text=Ana --input_record=8 --fps_limit=15 --volume=0 --metal_renderer=1
 == manual
-args: --stats=2 --input_record=9 --fps_limit=15
+args: --stats=2 --input_record=9 --fps_limit=15 --volume=0 --metal_renderer=1
 == manual, a run do patch sem a gravacao
 erro: Modo Eu jogo: sem a gravacao DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas. Jogue a run da base primeiro.
 rc 1
@@ -133,7 +133,7 @@ rc 1
 erro: Modo Eu jogo: sem a gravacao DATA/recompiled/0100A00000000000/tas/0100A00000000000.9.snxtas. Jogue a run da base primeiro.
 rc 1
 == manual, a run do patch com a gravacao
-args: --seconds=60 --stats=2 --input_replay=9 --fps_limit=15
+args: --seconds=60 --stats=2 --input_replay=9 --fps_limit=15 --volume=0 --metal_renderer=1
 EOF
 compara modos "$OUT/modos.txt" "$OUT/modos.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 2 (2026-11-13): os argumentos do jogo no Mac (um runtime falso que escreve os seus), os inis
@@ -195,14 +195,14 @@ printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.js
 cat > "$OUT/fps-args.esperado" <<'EOF'
 == Switch 1, fps
 wait_machine_free
-args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1
+args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1 --volume=0 --metal_renderer=1
 == Switch 1, aviso
-args: --stats=2 --input_record=8 --fps_limit=15 --shot_every=15
+args: --stats=2 --input_record=8 --fps_limit=15 --volume=0 --metal_renderer=1 --shot_every=15
 == Switch 2, fps
 wait_machine_free
-args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2
+args: --stats=2 --input_record=8 --fps_limit=60 --vsync=0 --resolution=1 --memory_fit_mode=1 --log=2 --volume=0 --metal_renderer=1
 == Switch 2, aviso
-args: --stats=2 --input_record=8 --fps_limit=15 --memory_fit_mode=1 --log=2 --shot_every=15
+args: --stats=2 --input_record=8 --fps_limit=15 --memory_fit_mode=1 --log=2 --volume=0 --metal_renderer=1 --shot_every=15
 == ios_fps 30 0100A00000000000 1: rc 0
 -- Library/.../settings.ini
 [Graphics]
@@ -214,11 +214,13 @@ script=1000:1
 resolution=1
 [Performance]
 fps_limit=30
+@APPLE@
 [Graphics]
 vsync=0
 -- Documents/.../0100A00000000000.ini
 [Performance]
 fps_limit=30
+@APPLE@
 [Graphics]
 resolution=1
 [Graphics]
@@ -238,6 +240,7 @@ fps_limit=30
 memory_fit_mode=1
 [Debug]
 log=2
+@APPLE@
 [Graphics]
 vsync=0
 -- Documents/.../0400A00000000000.ini
@@ -247,6 +250,7 @@ fps_limit=30
 memory_fit_mode=1
 [Debug]
 log=2
+@APPLE@
 [Graphics]
 resolution=1
 [Graphics]
@@ -271,6 +275,7 @@ toques 0400A00000000000 600 sem=1 shot=10 fps=60 res=1
 == ios 0400A00000000000 imagem
 toques 0400A00000000000 600 sem= shot=1 fps=60 res=1
 EOF
+perl -0pi -e 's/^\@APPLE\@\n/[Audio]\nvolume=0\n[Performance]\nmetal_renderer=1\n/mg' "$OUT/fps-args.esperado"   # chaves_apple
 compara fps-args "$OUT/fps-args.txt" "$OUT/fps-args.esperado" || falhas=$((falhas + 1))
 # plano explora-60fps passo 3 (2026-11-13): as quedas da probe _frame-time (uma linha por janela de 1 s). Uma parada de
 # 3 s depois dos 60 s sao 3 quedas, uma janela lenta antes dos 60 s fica de fora, e um log sem a probe nao mede nada

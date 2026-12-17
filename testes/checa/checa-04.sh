@@ -269,13 +269,13 @@ if [ -f "$T/rodada-sistema/esperado.txt" ]; then
     compara sistema "$OUT/sistema.txt" "$T/rodada-sistema/esperado.txt" || falhas=$((falhas + 1))
 fi
 # o testador (write_test.py, M080): uma resposta pronta vira um diff que aplica na wt-main, com o alvo do CMake
-if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/Documents/ScarletNX/lab/wt-main/tests" ]; then
+if [ -f "$T/rodada-testador/resposta.txt" ] && [ -d "$HOME/Documents/ScarletNX/lab/main/tests" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/tt"; cp -R "$T/rodada-testador" "$OUT/tt"
     mv "$OUT/tt/patch.txt" "$OUT/tt/patch.diff"   # .gitignore takes every *.diff
-    {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null 2>&1
+    {   SNX_TESTADOR_RESPOSTA=$OUT/tt/resposta.txt python3 -I "$HERE/write_test.py" nenhum "$OUT/tt" "$HOME/Documents/ScarletNX/lab/main" > /dev/null 2>&1
         echo "saida: $?"
-        git -C "$HOME/Documents/ScarletNX/lab/wt-main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
+        git -C "$HOME/Documents/ScarletNX/lab/main" apply --check "$OUT/tt/teste-novo.diff" 2>&1 && echo "aplica: sim"
         cat "$OUT/tt/teste-novo-alvo.txt"
     } > "$OUT/testador.txt" 2>&1
     printf '%s\n' "saida: 0" "aplica: sim" "snx-test-lab-novo" > "$OUT/testador.esperado"

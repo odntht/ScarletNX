@@ -18,6 +18,10 @@ pr_mini() {
     if ssh -o BatchMode=yes mini-server "test -e lab/scarletnx/mini-pr.lock && ! flock -n lab/scarletnx/mini-pr.lock true"; then
         pr_pula "um teste anterior ainda roda no mini-server (mini-pr.sh)"; return
     fi
+    # a main daqui tem commits que a origin/main nao tem (Fernando, 2026-12-17: a main e a base de todo alvo). Ela vai
+    # por ssh para o repo do mini-server, como ref de leitura (refs/remotes/mac/main), sem branch nova la
+    git -C "$SRC" push -q mini-server:lab/scarletnx/src/main "$main:refs/remotes/mac/main" 2>> "$RUN/pulado.txt" ||
+        { pr_pula "a main nao chegou ao mini-server (git push por ssh; o lab de la existe em ~/lab/scarletnx?)"; return; }
     ssh -o BatchMode=yes mini-server "mkdir -p $rr/inbox" && scp -q "$HERE/mini-pr.sh" mini-server:$rr/mini-pr.sh &&
         scp -q "$RUN/patch.diff" "mini-server:$rr/inbox/pr$pr.diff" &&
         ssh -o BatchMode=yes mini-server "nohup bash $rr/mini-pr.sh $pr $main > $rr/pr$pr.out 2>&1 < /dev/null &" ||

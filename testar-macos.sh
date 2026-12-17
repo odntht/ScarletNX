@@ -69,7 +69,7 @@ parar_vigia etapa="no fim da etapa" rodada="no fim da rodada"
 atualiza_main "$passada/passada.log"
 # a passada com um jogo de Switch 2: a wt-switch2 segue a branch sw2-macos (Fernando, 2026-11-06, o nome era sw2 ate 11-07)
 for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" && { atualiza_sw2 "$passada/passada.log" || exit 1; break; }; done
-# a passada com um jogo de Switch 1: a wt-macos segue a branch macos (Fernando, 2026-11-06)
+# a passada com um jogo de Switch 1: a base e a main (Fernando, 2026-12-17)
 for id in "${jogos[@]}"; do is_sw2 "$(game_id "$id")" || { atualiza_macos "$passada/passada.log" || exit 1; break; }; done
 for id in "${jogos[@]}"; do
     parar_pedido && { echo "== $(date +%H:%M) PAROU pelo Ctrl+Esc: os jogos que faltam ficam para outra passada" | tee -a "$passada/passada.log"; break; }

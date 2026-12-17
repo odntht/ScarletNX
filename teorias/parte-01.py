@@ -17,7 +17,7 @@
 #   teorias.py relatorio DIR            DIR/RELATORIO.md from DIR/teoria.txt, DIR/<variant>/variante.json, r*/medidas.json
 #   teorias.py teste                    the self-test (asserts), silent when it passes
 # SNX_TEORIAS is the folder of the theories (teorias/ beside this file). SNX_SETTINGS is the settings.txt whose keys a
-# variant may use (those of ~/Documents/ScarletNX/lab/wt-main and wt-switch2, separated by ':').
+# variant may use (those of ~/Documents/ScarletNX/lab/main and wt-switch2, separated by ':').
 import hashlib
 import json
 import os
@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.environ.get("SNX_TEORIAS") or os.path.join(HERE, "teorias")
 # the Switch 2 base (wt-switch2) has its own settings (memory_fit_mode), so a key of either file is valid
 SETTINGS = os.environ.get("SNX_SETTINGS") or os.pathsep.join(
-    os.path.expanduser("~/Documents/ScarletNX/lab/%s/src/nx/runtime/settings.txt" % w) for w in ("wt-main", "wt-switch2", "wt-switch2-ios"))
+    os.path.expanduser("~/Documents/ScarletNX/lab/%s/src/nx/runtime/settings.txt" % w) for w in ("main",))
 CAMPOS = {"titulo", "tipo", "variantes", "desempenho", "corridas", "segundos", "sinal", "roteiro", "save", "base",
           "screenshots"}
 PATCHES = os.path.join(DIR, "patches")
@@ -132,10 +132,10 @@ def _checa_basicos(t):
         import subprocess
         if t["tipo"] != "runtime":
             raise ValueError("base %r: so no tipo runtime" % t["base"])
-        r = subprocess.run(["git", "-C", os.path.expanduser("~/Documents/ScarletNX/lab/wt-main"), "rev-parse", "--verify", "--quiet",
+        r = subprocess.run(["git", "-C", os.path.expanduser("~/Documents/ScarletNX/lab/main"), "rev-parse", "--verify", "--quiet",
                             t["base"] + "^{commit}"], capture_output=True, text=True)
         if r.returncode or not re.fullmatch(r"[A-Za-z0-9._/-]+", t["base"]):
-            raise ValueError("base %r: nao e um commit do repo da wt-main" % t["base"])
+            raise ValueError("base %r: nao e um commit do repo da main" % t["base"])
     if t.get("save", "novo") != "novo":
         raise ValueError("save %r: so novo" % t["save"])
     t["desempenho"] = t.get("desempenho", "0")

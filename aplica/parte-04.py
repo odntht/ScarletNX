@@ -285,8 +285,8 @@ def checks(files):
     # 2026-11-10: a base that moved broke the probes of probes/switch2, and that case undid M423 and M426, which do not
     # touch probes. Such a failure is not the entry's: the probes get their port (porta_probes.py), and the test runs again
     if casos and set(casos) <= {"probes-switch2"} and not any(f.startswith("probes/") for f in files):
-        w = os.path.expanduser("~/Documents/ScarletNX/lab/wt-switch2")
-        with integra():   # wt-switch2 is shared by the workers
+        w = os.path.expanduser("~/Documents/ScarletNX/lab/main")
+        with integra():   # main is shared by the workers
             subprocess.run([sys.executable, "-I", os.path.join(HERE, "porta_probes.py"), w,
                             os.path.join(HERE, "probes", "switch2"), "--categoria", "SW2"], timeout=900)
             r = subprocess.run([os.path.join(HERE, "testa-pipeline.sh")], capture_output=True, text=True, timeout=900)

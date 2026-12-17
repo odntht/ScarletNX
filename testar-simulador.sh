@@ -55,7 +55,7 @@ trap 'type log_fim >/dev/null 2>&1 && log_fim testar-simulador $?; rm -f "$HERE/
 passada=$HERE/testes/$(date +%Y-%m-%d_%H%M)-sim
 mkdir -p "$passada"
 echo "passada simulador: $#: $*" | tee "$passada/passada.log"
-# a base do simulador (wt-simulador) segue a branch simulador do workspace seattle (Fernando, 2026-11-06, base_main.sh)
+# a base do simulador e a main (Fernando, 2026-12-17, base_main.sh)
 . "$HERE/base_main.sh"
 . "$HERE/lib/passada-jogo.sh"
 . "$HERE/lib/parar.sh"

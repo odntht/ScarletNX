@@ -1,7 +1,7 @@
 #!/bin/bash
 # snx-etapas.sh: assistente interativo das etapas log -> analise -> patch -> teste do ScarletNX.
-# Cada rodada fica numa pasta em ~/Documents/ScarletNX/lab/wt-apple/logcls/rodadas/<data>/. O menu mostra o que a rodada atual ja tem.
-# Uso: ~/Documents/ScarletNX/lab/wt-apple/logcls/snx-etapas.sh   (ou o app "ScarletNX Etapas" em ~/Applications)
+# Cada rodada fica numa pasta em ~/Documents/ScarletNX/lab/script/rodadas/<data>/. O menu mostra o que a rodada atual ja tem.
+# Uso: ~/Documents/ScarletNX/lab/script/snx-etapas.sh   (ou o app "ScarletNX Etapas" em ~/Applications)
 set -uo pipefail
 # Fernando, 2026-11-21: o script nunca chama o Claude Code. So uma sessao liga o SNX_CLAUDE, quando ele pede no chat
 unset SNX_CLAUDE

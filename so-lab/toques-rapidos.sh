@@ -33,4 +33,4 @@ T=1800 afc get -rf "Documents/$pd" "$O/shots" > "$O/get.log" 2>&1 || echo "the s
 n=$(find "$O/shots" -name '*.ppm' | wc -l | tr -d ' ')
 echo "$n shots in $O/shots"
 [ "$n" -gt 0 ] && T=600 afc rm "Documents/$pd" > /dev/null 2>&1   # 170 KB each, they stay on the phone only if the get failed
-python3 -I "$HOME/Documents/ScarletNX/lab/wt-apple/logcls/so-lab/toques_rapidos.py" "$O" | tee "$O/toques.txt"
+python3 -I "$HOME/Documents/ScarletNX/lab/script/so-lab/toques_rapidos.py" "$O" | tee "$O/toques.txt"
