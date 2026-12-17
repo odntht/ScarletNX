@@ -84,7 +84,7 @@ def read_src(src, relpath):
 
 def parse_sm53_manual(opcode, word):
     """M1296: parse sm53/<OPCODE>.html from local manual copy to extract field values from the instruction word."""
-    base_dir = os.environ.get("SNX_MANUAL_DIR", "/Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "$HOME/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
     path = os.path.join(base_dir, "sm53", "%s.html" % opcode)
     if not os.path.isfile(path):
         return ""

@@ -174,7 +174,7 @@ EXAMPLE = ('{"conditions": [{"address": "e2b6168", "tests": "text", "value_from"
            '"values_needed": ["text"], "how_to_get_them": "text"}')
 def a64_manual_doc(mnemonic, operands=""):
     """M1298/M1299: Operation, and the Decode of the form the operands name (a64/<MNEMONICO>.html)."""
-    base_dir = os.environ.get("SNX_MANUAL_DIR", "/Users/f.cavalcante/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
+    base_dir = os.environ.get("SNX_MANUAL_DIR", "$HOME/Downloads/02-Pessoal/AI-Outputs/scarletnx-manual/manual")
     a64_dir = os.path.join(base_dir, "a64")
     if not os.path.isdir(a64_dir):
         return ""

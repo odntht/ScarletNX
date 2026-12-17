@@ -8,7 +8,7 @@ The functions get the module oc as a parameter (oc.py may run as __main__, and a
 """
 import json, os, re, shutil, subprocess, sys, tempfile, time
 
-AGY_BIN = os.environ.get("SNX_AGY_BIN") or "/Users/f.cavalcante/.local/bin/agy"
+AGY_BIN = os.environ.get("SNX_AGY_BIN") or "$HOME/.local/bin/agy"
 SONNET = "claude-sonnet-5-5-medium"
 # Fernando, 2026-12-11: the order of the agy models in a cascade of a step above 9B, after the free online models.
 # NEON is the cheaper of Neon and Carbon: Carbon uses 3x the quota of Neon per token (a third-party estimate, Wokey, 2026-12-11)

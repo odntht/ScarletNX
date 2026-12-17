@@ -54,7 +54,7 @@ JUIZ = GATE + ("aplica_melhoria.py", "oc.py", "repair_diff.py", "arquiva_melhori
 # the folders outside logcls that a patch of Claude can change (plan part C, item 9). The file must be writable: the
 # applier keeps a copy <file>.antes-MNNN, and git does not see these files
 FORA_OK = [os.path.expanduser("~/Documents/ScarletNX/lab/iphone") + os.sep,
-           "/Users/f.cavalcante/snx-lab/iphone/" + os.sep]
+           "$HOME/snx-lab/iphone/" + os.sep]
 
 
 def fora(p):

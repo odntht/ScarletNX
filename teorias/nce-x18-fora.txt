@@ -6,7 +6,7 @@
 # Detalhes: accra .context/egm/ e a memoria project_nce_ios_test_todo.
 titulo: NCE hibrido no iOS: o x18 fora das funcoes AOT do Z-A (so Mac)
 tipo: runtime
-variantes: base | patch:nce-x18-fora env:SNX_LAB_X18=/Users/f.cavalcante/snx-lab/lab/nce-x18/0100F43008C44000.txt
+variantes: base | patch:nce-x18-fora env:SNX_LAB_X18=$HOME/snx-lab/lab/nce-x18/0100F43008C44000.txt
 corridas: 3
 segundos: 20
 sinal: nce-x18: outside

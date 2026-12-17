@@ -1,7 +1,7 @@
 # Pendências: Z-A no macOS (worcester, 2026-11-06)
 
 O relatório completo da noite e da tarde está em
-`/Users/f.cavalcante/conductor/workspaces/ScarletNX/worcester/.context/za60/RELATORIO.md`.
+`$HOME/conductor/workspaces/ScarletNX/worcester/.context/za60/RELATORIO.md`.
 
 ## Já no pipeline
 
