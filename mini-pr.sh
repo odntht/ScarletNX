@@ -2,7 +2,7 @@
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio mini-pr "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 # mini-pr.sh PR MAIN: the test of one pull request on the mini-server (Fernando, 2026-11-04). With PR "base", only step 1. snx-etapas.sh --pr copies
 # it with the PR diff (results/prs/inbox/pr<PR>.diff) and starts it with nohup. It runs in ~/lab/scarletnx, in the
-# snx-play image, in the tree src/pr816 (the scratch tree of the PR tests; src/main has local changes and stays).
+# snx-play image, in the tree src/main (the main of the Mac, that pr_mini pushes). mini-prepara.sh makes what is missing.
 #   1. the base, one time for each MAIN: the build, ctest, the recompile of Z-A when its .abi is older than SNX_ABI,
 #      and three game runs (results/prs/base-<MAIN>/run.log, run2.log, run3.log)
 #   2. the PR diff on MAIN: the build, ctest (a new failure is one that passes in the base) and one game run, only when
@@ -13,7 +13,8 @@
 # line is PASSOU or FALHOU, as snx-etapas.sh writes it), build.txt, ctest.txt, run.log, and DONE at the end.
 set -uo pipefail
 N=$1 MAIN=$2
-R=/home/odntht/lab/scarletnx T=$R/src/pr816 P=$R/results/prs ID=0100F43008C44000
+R=/home/odntht/lab/scarletnx T=$R/src/main P=$R/results/prs ID=0100F43008C44000
+WORK=$R/data/.local/share/scarletnx/work/Game   # the extracted Z-A (mini-prepara.sh)
 G=$R/data/.local/share/scarletnx/recompiled/$ID SV=$R/data/.local/share/scarletnx/recompiled/$ID/${ID}_data/save
 B=$P/base-$MAIN O=$P/pr$N-$MAIN D=$P/inbox/pr$N.diff
 ARGS="--seconds=120 --press_len=300 --script=15000:1,20000:8000,25000:1,30000:8000,35000:8000,40000:1"
@@ -27,7 +28,7 @@ livre() { df -BG --output=avail "$R" | tail -1 | tr -dc 0-9; }
 # SNX_NO_WW=1: with write tracking on, main 60733c7f loses the GPU device on the HD 520 (Mesa 25.0.7 ANV) right after
 # the first present, in 2 of 2 runs. With it off, the same main runs the 120 s (2026-11-04, base-60733c7f/run*.log)
 box() { docker run --rm --name "snx-prs-$N" --device /dev/dri -e HOME=$R/data -e SDL_AUDIO_DRIVER=dummy -e SNX_NO_WW=${SNX_NO_WW:-1} \
-    -e CPM_SOURCE_CACHE=$R/src/main/.cache/cpm -v $R:$R -w "$1" snx-play bash -c "git config --global --add safe.directory '*'; $2; r=\$?; chown -R 1000:1000 $R/src/pr816 $R/data $P; exit \$r"; }
+    -e CPM_SOURCE_CACHE=$R/cpm -v $R:$R ${DUMPS:+-v "$DUMPS:/dumps:ro"} -w "$1" snx-play bash -c "git config --global --add safe.directory '*'; $2; r=\$?; chown -R 1000:1000 $T $R/cpm $R/data $P; exit \$r"; }
 build() { box "$T" "cmake -B build -DSNX_RECOMPILED_DIR=$R/data/.local/share/scarletnx/recompiled && cmake --build build -j4" > "$1" 2>&1; }
 tests() { box "$T" "ctest --test-dir build -j4 --output-on-failure" > "$1" 2>&1
     sed -nE 's/^[[:space:]]*[0-9]+ - ([A-Za-z0-9_.-]+) \(Failed\).*/\1/p' "$1" | sort > "$1.falhas"; }
@@ -36,12 +37,14 @@ game() { rm -rf "$SV"/*/main; box "$G" "./$ID --headless $ARGS > $1 2>&1; echo e
 c=$(docker ps -a --filter name=^snx-prs- --format '{{.Names}} {{.Status}}' | tr '\n' ' ')
 [ -z "$c" ] || fim "FALHOU (um teste anterior ainda roda no mini-server: $c)"
 [ -z "$(git -C "$T" status --porcelain --untracked-files=no)" ] || fim "FALHOU (a arvore $T tem mudancas: o teste nao mexe nela)"
-prev=$(git -C "$T" rev-parse HEAD)
+. "$R/mini-prepara.sh"
+prev=$(git -C "$T" rev-parse -q --verify HEAD || echo "$MAIN")   # a repo that pr_mini just made has no HEAD
 [ -d "$SV" ] && [ ! -d "$P/save-backup" ] && cp -a "$SV" "$P/save-backup"
 volta() { git -C "$T" reset -q --hard "$prev"; [ -d "$P/save-backup" ] && { rm -rf "$SV"; mkdir -p "${SV%/*}"; cp -a "$P/save-backup" "$SV"; }; }
 trap 'type log_fim >/dev/null 2>&1 && log_fim mini-pr $?; volta' EXIT
 { git -C "$T" fetch -q origin main || :; }   # a main do Mac chega antes por push (pr_mini)
 git -C "$T" checkout -q --detach "$MAIN" || fim "FALHOU (a main $MAIN nao chegou ao mini-server)"
+prepara || fim "FALHOU (o preparo do lab do mini-server falhou: $R/prepara.log)"
 [ "$(livre)" -ge 2 ] || fim "FALHOU (o mini-server tem $(livre) GB livres, e o build pede 2 GB)"
 # a base of before M102 has run.log only: the main is built again, and the runs that are missing run
 if [ ! -s "$B/run.log" ] || [ ! -s "$B/run2.log" ] || [ ! -s "$B/run3.log" ]; then
@@ -53,9 +56,9 @@ if [ ! -s "$B/run.log" ] || [ ! -s "$B/run2.log" ] || [ ! -s "$B/run3.log" ]; th
         # and the disk has no room for two copies. The recompile writes the game folder again, about 6.3 GB with the
         # romfs, and deploys the runtime. The save is in save-backup, and volta puts it back
         old=$(head -1 "$G/$ID.abi" 2>/dev/null)
-        rm -rf "$G" "$R/data/.cache/scarletnx/recompiled/$ID"
+        rm -rf "$G"
         [ "$(livre)" -ge 7 ] || fim "FALHOU (o codigo velho do jogo, ABI $old, saiu, mas a recompilacao para o ABI $abi pede 7 GB livres: ha $(livre) GB)"
-        box "$T" "./build/scarletnx -r $R/data/.cache/scarletnx/work/Game" > "$B/recompile.txt" 2>&1 ||
+        box "$T" "./build/scarletnx -r $WORK" > "$B/recompile.txt" 2>&1 ||
             fim "FALHOU (a recompilacao do jogo falhou no mini-server)"
     fi
     for k in "" 2 3; do [ -s "$B/run$k.log" ] || game "$B/run$k.log"; done
