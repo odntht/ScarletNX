@@ -84,7 +84,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/md/rt"; chmod +x "$OUT/md/rt"
   antes_de_pesar() { :; }; wait_machine_free() { :; }; sem_save() { :; }; is_sw2() { return 1; }
   codigo_velho() { return 1; }   # M1305: o jogo de mentira e do codigo de agora; o caso M1305 testa o carimbo
   HOME=$OUT/md/home DATA=$OUT/md/data TOOLS=$OUT/md/tools RODADAS=$OUT/md/rod L=/nenhum LAB_HOME=/nenhum RUNS_DIR=$OUT/md/home/Documents/ScarletNX/lab/iphone/runs
-  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$HOME/Documents/ScarletNX/lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
+  HERE=$OUT/md; mkdir -p "$HERE/roteiros" "$SNX_ROOT/lab/iphone"; printf 'script=600f:1,1500f:2\ntipo=Ana\n' > "$HERE/roteiros/title-id-B.ini"
   joga() {   # joga MODO_DA_BASE: os argumentos que o runtime recebeu, sem --shot
       local id=title-id-B
       mkdir -p "$DATA/recompiled/$id" "$DATA/state/recompiled/$id"; cp "$OUT/md/rt" "$DATA/recompiled/$id/$id"; : > "$DATA/recompiled/$id/${id}_code.so"
@@ -173,7 +173,7 @@ printf '#!/bin/sh\necho "args: $*"\n' > "$OUT/fa/rt"; chmod +x "$OUT/fa/rt"
           echo "-- ${f%%/*}/.../${f##*/}"; grep . "$PH/$f"
       done
   done
-  echo "copias de antes: $([ -n "$(ls "$HOME/Documents/ScarletNX/lab/iphone/ini-backups")" ] && echo sim || echo nao)"
+  echo "copias de antes: $([ -n "$(ls "$SNX_ROOT/lab/iphone/ini-backups")" ] && echo sim || echo nao)"
 ) > "$OUT/fps-args.txt" 2>&1
 mkdir -p "$OUT/fa/v"
 printf '{"outcome": "no failure logged", "seconds": 600}\n' > "$OUT/fa/v/scan.json"; cp "$OUT/fa/v/scan.json" "$OUT/fa/v/jogo-com-patch.scan.json"

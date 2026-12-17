@@ -261,7 +261,7 @@ _toques_resultado() {
     if [ -n "${SNX_IOS_SEM_JIT:-}" ] && [ -n "$falta" ]; then
         # sem JIT, o codigo que o AOT perdeu para o jogo: o endereco vai para os hints do pacote Mach-O, e o proximo app
         # da base (instala_base_ios, que o exploratorio refaz numa parada) o gera (ios_sem_jit_hints.sh faz o mesmo)
-        printf '%s\n' "$falta" >> "$HOME/Documents/ScarletNX/lab/packs-ios-static/$gid/$gid.hints"
+        printf '%s\n' "$falta" >> "$SNX_ROOT/lab/packs-ios-static/$gid/$gid.hints"
         erro "Sem JIT: o jogo chegou ao codigo $falta, que o AOT nao gerou. Ele entrou nos hints; o proximo app da base o tem."
         printf '%s\n' "faltou o codigo $falta no app sem JIT (agora nos hints)" > "$RUNS_DIR/.parou"
         return 1

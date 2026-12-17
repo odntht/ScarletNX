@@ -11,7 +11,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 # o plano da sessao automatica, decisao D6 (2026-11-15): toda passada exploratoria roda da worktree logcls-noite, tambem a
 # do menu. O aplicador faz commits no main durante a passada, e uma passada do main misturava duas versoes dos scripts
 . "$HERE/lib/noite-wt.sh"; noite_entra "$0" "$@"
-. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
+. "$SNX_ROOT/lab/iphone/common.sh"
 caffeinate -dimsu -w $$ &
 # o teto do objetivo fps nos alvos do Mac: 120 fps na resolution 1, Switch 1 e Switch 2 (Fernando, 2026-11-13; antes 60). jogar_mac troca o
 # --fps_limit=0 dele por este numero

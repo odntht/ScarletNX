@@ -73,8 +73,8 @@ desempenho: 1
 corridas: 4
 ```
 
-- Cada variante tem so `modo`: `jit` (o app de `~/Documents/ScarletNX/lab/ios-signed/` mais novo, com o pack e o StikDebug), `estatico`
-  (o app de `~/Documents/ScarletNX/lab/ios-signed-static/` mais novo, o codigo do jogo dentro dele) ou `livecontainer` (o app estatico
+- Cada variante tem so `modo`: `jit` (o app de `$SNX_ROOT/lab/ios-signed/` mais novo, com o pack e o StikDebug), `estatico`
+  (o app de `$SNX_ROOT/lab/ios-signed-static/` mais novo, o codigo do jogo dentro dele) ou `livecontainer` (o app estatico
   como hospede do LiveContainer). Nao tem `nce`: o runtime nao liga o NCE no iOS.
 - So no iPhone. A opcao 7 nao pergunta a plataforma nem a senha: todas as variantes abrem sem o driver de UI.
 - `corridas` par. As corridas vao e voltam (v0 v1 v2, v2 v1 v0). Na virada o mesmo modo roda duas vezes, e o app nao

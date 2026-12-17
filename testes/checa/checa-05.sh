@@ -104,7 +104,7 @@ compara triagem "$OUT/triagem.txt" "$OUT/triagem.esperado" || falhas=$((falhas +
 # Switch 1 nao mudou, e o limite do phone_put para um arquivo de 434 MB
 FH=$OUT/home FHERE=$OUT/logcls
 mkdir -p "$FH/Documents/ScarletNX/lab/wt-apple/build/macos" "$FHERE/testes"
-mkdir -p "$FH/Documents/ScarletNX/lab" && ln -s "$HOME/Documents/ScarletNX/lab/iphone" "$FH/Documents/ScarletNX/lab/iphone"
+mkdir -p "$FH/Documents/ScarletNX/lab" && ln -s "$SNX_ROOT/lab/iphone" "$FH/Documents/ScarletNX/lab/iphone"
 : > "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"; chmod +x "$FH/Documents/ScarletNX/lab/wt-apple/build/macos/scarletnx"
 ln -s "$HERE/lib" "$FHERE/lib"; ln -s "$HERE/pesado.sh" "$FHERE/pesado.sh"
 alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
@@ -117,7 +117,7 @@ alvo() {   # alvo TARGET SNX_SW2: as variaveis que lib/config.sh da a esse alvo
 }
 { alvo ios 1; alvo ios 0; alvo macos 1
   n=454557696   # 434 MB
-  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$HOME/Documents/ScarletNX/lab/iphone/common.sh") no common.sh)"
+  echo "phone_put limite para 434 MB: $((30 + n / 524288)) s ($(grep -c 't=$((30 + n / 524288))' "$SNX_ROOT/lab/iphone/common.sh") no common.sh)"
 } > "$OUT/alvos.txt" 2>&1
 compara alvos "$OUT/alvos.txt" "$T/alvos.esperado.txt" || falhas=$((falhas + 1))
 # o desenho de uma issue (feature.py desenho-issue, plano issues-option.md revisao 4, fase 2), sem modelo: as respostas

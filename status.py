@@ -161,9 +161,9 @@ def git_section(main_dir):
                 dirs.append((p, n))
     else:
         dirs.extend([
-            (os.path.expanduser("~/Documents/ScarletNX"), "ScarletNX"),
-            (os.path.expanduser("~/Documents/ScarletNX/lab/wt-main"), "ScarletNX (wt-main)"),
-            (os.path.expanduser("~/Documents/ScarletNX/lab/wt-switch2"), "ScarletNX (wt-switch2)"),
+            (os.path.expanduser("$SNX_ROOT"), "ScarletNX"),
+            (os.path.expanduser("$SNX_ROOT/lab/wt-main"), "ScarletNX (wt-main)"),
+            (os.path.expanduser("$SNX_ROOT/lab/wt-switch2"), "ScarletNX (wt-switch2)"),
         ])
     seen_git = False
     for p, name in dirs:
@@ -179,7 +179,7 @@ def git_section(main_dir):
 def main():
     now = time.time()
     inicio = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else int(now - 86400)
-    wt = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("SNX_MELHORIA_WT", os.path.expanduser("~/Documents/ScarletNX/lab/wt-apple/logcls-wt"))
+    wt = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("SNX_MELHORIA_WT", os.path.expanduser("$SNX_ROOT/lab/wt-apple/logcls-wt"))
     main_dir = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(__file__))
     oc_path = sys.argv[4] if len(sys.argv) > 4 else os.environ.get("SNX_OC_CHAMADAS", os.path.join(main_dir, "oc-chamadas.tsv"))
 

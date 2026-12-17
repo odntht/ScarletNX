@@ -127,8 +127,8 @@ jogar_mac() {
     export JOGO_DIR=$dir
     # uma copia so, sobrescrita: uma copia de 88 MB por rodada encheu 4,9 GiB em uma noite (2026-10-30)
     # com a marca deste jogo e a copia la, uma run parada no meio deixou o runtime trocado em $g/$gid: a copia de antes fica
-    if [ "$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)" != "$gid" ] || [ ! -f "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid" ]; then
-        cp -p "$g/$gid" "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid"
+    if [ "$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)" != "$gid" ] || [ ! -f "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid" ]; then
+        cp -p "$g/$gid" "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid"
     fi
     printf '%s\n' "$gid" > "$RODADAS/.runtime-trocado"   # sair() devolve o runtime de antes se a passada parar aqui
     # um arquivo novo e um mv, nunca um cp por cima: o macOS guarda a assinatura do executavel pelo vnode, e um cp no
@@ -162,7 +162,7 @@ jogar_mac() {
         printf '%s\n' "o jogo $por no Mac" > "$RUNS_DIR/.parou"
     }
     if [ -n "$vpid" ]; then kill "$vpid" 2>/dev/null; wait "$vpid" 2>/dev/null; fi
-    cp -p "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
+    cp -p "$SNX_ROOT/lab/iphone/runtime-de-antes-$gid" "$g/$gid.novo" && mv -f "$g/$gid.novo" "$g/$gid"   # o runtime de antes volta sempre
     rm -f "$RODADAS/.runtime-trocado"
     _mac_tas_tag "$g" "$gid" "${lim:-15}" "${rec[0]:-}"
     cp "$DATA/state/recompiled/$gid/$gid.log" "$dir/game.log" 2>/dev/null || :

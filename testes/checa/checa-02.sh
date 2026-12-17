@@ -12,7 +12,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
         export SNX_TEO_CARGA=0; HERE=$TA/here HOME=$TA/home TOOLS=$TA/tools SCAN_BIN=$TA/scan.sh TARGET=ios L=$TA/home/Documents/ScarletNX/lab RODADAS=$TA/here/rodadas-ios
         TEO_MAC_MARCA=$HERE/testes/.teoria-mac TEO_IOS_MARCA=$RODADAS/.teoria-pendente TEO_APP_MARCA=$RODADAS/.teoria-app
         LC_BUNDLE=lc.bundle UDID=u BUNDLE=snx.bundle
-        J=$HOME/Documents/ScarletNX/lab/ios-signed/d1/scarletnx.app E=$HOME/Documents/ScarletNX/lab/ios-signed-static/d2/scarletnx.app
+        J=$SNX_ROOT/lab/ios-signed/d1/scarletnx.app E=$SNX_ROOT/lab/ios-signed-static/d2/scarletnx.app
         game_id() { echo "$1"; }; is_sw2() { return 1; }; wait_machine_free() { :; }; antes_de_pesar() { :; }
         info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }; exp_restaura() { :; }
         limite() { shift; "$@"; }; rede() { :; }; sink_copy() { echo "  sink_copy $1"; return 1; }
@@ -26,7 +26,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
         }
         xcrun() {
             case "$*" in
-            *"install app"*) echo "  instala ${*: -1}" | sed "s|$HOME/Documents/ScarletNX/lab/||"; [ -n "${MATA_NA_INSTALACAO:-}" ] && sh -c 'kill -9 $PPID' ;;
+            *"install app"*) echo "  instala ${*: -1}" | sed "s|$SNX_ROOT/lab/||"; [ -n "${MATA_NA_INSTALACAO:-}" ] && sh -c 'kill -9 $PPID' ;;
             *"info apps"*) echo "$LC_BUNDLE" ;;
             esac
             return 0
@@ -35,12 +35,12 @@ if [ -d "$T/rodada-teoria-app" ]; then
         phone_get() { echo "  get $1 ($BUNDLE)"; return 1; }
         N=0
         jogar_com_toques() {
-            local d; N=$((N + 1)); d=$HOME/Documents/ScarletNX/lab/iphone/runs/$N-G; mkdir -p "$d"; sleep 1
+            local d; N=$((N + 1)); d=$SNX_ROOT/lab/iphone/runs/$N-G; mkdir -p "$d"; sleep 1
             echo "corrida $N: lc [${SNX_IOS_LC:-}] sem_jit [${SNX_IOS_SEM_JIT:-}] sem_senha [${SNX_IOS_SEM_SENHA:-}]"
             phone_put x Documents/autorun.txt
             printf '[   0.10] available memory before the first allocation: 4088 MiB\n[  40.00] perf: 30.0 frames a second over 5.0 s (1 shown in all)\n' > "$d/game.log"
         }
-        estado() { echo "$1: .app-ios $(cat "$RODADAS/.app-ios"), marca: $([ -e "$TEO_APP_MARCA" ] && sed "s|$HOME/Documents/ScarletNX/lab/||" "$TEO_APP_MARCA" | tr '\n' ' ' || echo nao)"; }
+        estado() { echo "$1: .app-ios $(cat "$RODADAS/.app-ios"), marca: $([ -e "$TEO_APP_MARCA" ] && sed "s|$SNX_ROOT/lab/||" "$TEO_APP_MARCA" | tr '\n' ' ' || echo nao)"; }
         echo base > "$RODADAS/.app-ios"
         echo "== sem o registro do app da base"
         ( etapa_teoria app G "$TA/res-0" ) 2>&1 | grep -m1 'erro:' | sed "s|$TA/||g"
@@ -51,7 +51,7 @@ if [ -d "$T/rodada-teoria-app" ]; then
         echo "instalacoes:"; grep '  instala' "$TA/res/instalacoes.txt"
         sed -n '/^| `/p;/Aviso/p' "$TA/res/RELATORIO.md"
         echo "== kill -9 na primeira instalacao"
-        N=0; rm -rf "$HOME/Documents/ScarletNX/lab/iphone/runs"/*
+        N=0; rm -rf "$SNX_ROOT/lab/iphone/runs"/*
         ( ( MATA_NA_INSTALACAO=1; etapa_teoria app G "$TA/res-kill" ) 2>&1 | grep -v -E '^  get ' | sed "s|$TA/||g" ) 2>/dev/null
         estado "depois do kill"
         TEO_RES=$TA/res-kill teo_restaura
@@ -83,7 +83,7 @@ compara probes-hash "$OUT/probes-hash.txt" "$T/probes-hash.esperado.txt" || falh
     echo "_probe-ns pelo caminho: $(basename "$(dirname "$(probe_patch "$HERE/probes/_probe-ns.patch")")")"
     echo "nvn, sem porte: $(basename "$(dirname "$(probe_patch nvn)")")"
     PROBES_BASE=; echo "textures fora do Switch 2: $(basename "$(dirname "$(probe_patch textures)")")"
-    w=$HOME/Documents/ScarletNX/lab/wt-switch2 ruins=""
+    w=$SNX_ROOT/lab/wt-switch2 ruins=""
     if [ -d "$w" ]; then
         for p in "$HERE"/probes/switch2/*.patch; do git -C "$w" apply --check --recount "$p" 2>/dev/null || ruins="$ruins $(basename "$p")"; done
         # 2026-11-16: o estado do lab (as probes contra a wt-switch2 de agora) vai para um aviso no fim, sem reprovar. Com
@@ -136,12 +136,12 @@ if [ -f "$HERE/melhorias.py" ] && [ -d "$T/rodada-melhorias" ]; then
     compara melhorias-vezes "$OUT/rv.txt" "$T/melhorias-vezes.esperado.txt" || falhas=$((falhas + 1))
 fi
 # os lugares do plano numa morte por memoria (alvos.txt): as funcoes das linhas de probe vem primeiro, sem modelo
-if [ -d "$T/rodada-plano-alvos" ] && [ -d "$HOME/Documents/ScarletNX/lab/wt-main/src" ]; then
+if [ -d "$T/rodada-plano-alvos" ] && [ -d "$SNX_ROOT/lab/wt-main/src" ]; then
     casos=$((casos + 1))
     rm -rf "$OUT/pa"; mkdir -p "$OUT/pa"
     cp "$T/rodada-plano-alvos/scan.json" "$T/rodada-plano-alvos/analysis.json" "$OUT/pa/"
     cp "$T/rodada-plano-alvos/jogo-sintetico.txt" "$OUT/pa/jogo.log"
-    SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$OUT/pa" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null 2>&1
+    SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$OUT/pa" "$SNX_ROOT/lab/wt-main" > /dev/null 2>&1
     python3 -I -c '
 import json, sys
 for p in json.load(open(sys.argv[1]))[:3]:

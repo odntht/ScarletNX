@@ -10,14 +10,14 @@ set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio ios_sem_jit_hints "$(cd "$(dirname "$0")" && pwd)" "$@"; }
 trap 'type log_fim >/dev/null 2>&1 && log_fim ios_sem_jit_hints $?' EXIT
-. "$HOME/Documents/ScarletNX/lab/iphone/common.sh" > /dev/null 2>&1
+. "$SNX_ROOT/lab/iphone/common.sh" > /dev/null 2>&1
 game=${1:?diga o jogo (game-A ou um title ID)} voltas=${2:-10} secs=${3:-180}
 id=$(game_id "$game")
-hints=$HOME/Documents/ScarletNX/lab/packs-ios-static/$id/$id.hints
+hints=$SNX_ROOT/lab/packs-ios-static/$id/$id.hints
 glog=Library/scarletnx/state/recompiled/$id/$id.log
 say() { printf '== %s %s\n' "$(date +%H:%M)" "$*"; }
 for volta in $(seq 1 "$voltas"); do
-    d=${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
+    d=${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/$(date +%Y-%m-%d_%H%M%S)-$id-semjit
     mkdir -p "$d"
     pid=$(xcrun devicectl device info processes --device "$UDID" 2>/dev/null | awk '/ScarletNX.app\/scarletnx/ {print $1; exit}')
     [ -n "$pid" ] && xcrun devicectl device process terminate --device "$UDID" --pid "$pid" > /dev/null 2>&1

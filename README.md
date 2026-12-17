@@ -9,7 +9,7 @@ This folder holds a test of small local models that classify ScarletNX run logs.
 
 The result on 2026-10-29: hermes3:8b 24/24 (4.5 s), qwen3.5-abliterated:9b 24/24 (8.5 s), qwen3.5-abliterated:4B 18/24 (3.2 s).
 
-Run: start `ollama serve`, then `cd ~/Documents/ScarletNX/lab/wt-apple/logcls && python3 -I eval.py hermes3:8b`.
+Run: start `ollama serve`, then `cd $SNX_ROOT/lab/wt-apple/logcls && python3 -I eval.py hermes3:8b`.
 
 ## The step assistant
 
@@ -98,7 +98,7 @@ An entry has the fields `arquivo:` (the files), `mudanca:` (the change), `decisa
 
 - The default answers go to the top of `noite.log`: the games of the target, "Jogar sozinho?: Sim", "Sem senha" on the iPhone, and the end time. `--dry` prints them and the command, and stops.
 - The iPhone check runs before each game. With no answer, it waits 10 minutes and tries 3 times. Then it stops with "desbloqueie o iPhone e deixe o Bloqueio Automatico em Nunca". Set Auto-Lock to Never before the night. The Simulator check (`xcrun simctl bootstatus`) also runs before each game.
-- Each exploratory pass runs from a second worktree, `~/Documents/ScarletNX/lab/wt-apple/logcls-noite-<target>` (`lib/noite-wt.sh`), one for each target. Before each game, it does `merge --ff-only main`, so a commit of the applier starts at the next game. A failed fast-forward keeps the old version and writes one line to `noite.log`. Links in the worktree keep the files that a pass writes (`rodadas*`, `testes/`, `noites/`, `MELHORIAS*.md`, `oc-chamadas.tsv`, the `jogo.log` files) in the main tree.
+- Each exploratory pass runs from a second worktree, `$SNX_ROOT/lab/wt-apple/logcls-noite-<target>` (`lib/noite-wt.sh`), one for each target. Before each game, it does `merge --ff-only main`, so a commit of the applier starts at the next game. A failed fast-forward keeps the old version and writes one line to `noite.log`. Links in the worktree keep the files that a pass writes (`rodadas*`, `testes/`, `noites/`, `MELHORIAS*.md`, `oc-chamadas.tsv`, the `jogo.log` files) in the main tree.
 - The report of the night is `noites/<date>_<HHMM>/RELATORIO.md`.
 
 ## The open issues (menu option 6)

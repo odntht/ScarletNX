@@ -175,21 +175,21 @@ _toques_abre_normal() {
     # fecha os dois apps antes, como o play-ios.sh: em 2026-10-29 o StikDebug abriu com a folha "Running
     # universal.js" da sessao anterior por cima, e o botao do JIT ficou coberto
     # o devicectl nao fecha o ScarletNX (2026-12-07): o driver fecha pelo XCUITest (passo kill) antes da checagem
-    UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "kill|$BUNDLE" >> "$dir/ui.log" 2>&1 || :
+    UDID=$UDID limite 60 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" "kill|$BUNDLE" >> "$dir/ui.log" 2>&1 || :
     para_apps_ios || { printf '%s\n' "um app do jogo continuou vivo antes da run" > "$RUNS_DIR/.parou"; return 1; }
     # the marker line before the run, as in the sem_senha branch: a game that never started left the log of the run
     # before as this run's
     printf 'lab: log cleared before the run %s\n' "$(date +%H:%M:%S)" > "$dir/vazio.log"
     phone_put "$dir/vazio.log" "$glog" 2>/dev/null || :
     sem_last_run_ios
-    # Fernando, 2026-10-31, medido com ~/Documents/ScarletNX/lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
+    # Fernando, 2026-10-31, medido com $SNX_ROOT/lab/sw/toques-cronometro.sh (uma captura por segundo): o driver abre o
     # StikDebug sozinho (o passo label), entao o launch pelo devicectl e as esperas de 2 s e 4 s sairam. Depois do toque
     # no JIT, o script espera o menu do ScarletNX aparecer (bege nas capturas), em vez de 10 s fixos: no dia 30 o JIT
     # levou 4 s numa vez e quase 60 s em outra, e os toques de 10 s depois cairam no StikDebug
     # 2026-12-07: o toque no botao "Enable JIT" abria o ScarletNX sem o JIT (o jogo nao gravava log). O que deu o JIT foi o
     # o universal.js precisa estar atribuido ao ScarletNX no StikDebug (menu do toque longo > Assign Script). Com ele,
     # o toque em "Enable JIT for ScarletNX" mostra "Running universal.js". Sem essa tela, o passo para antes do jogo
-    UDID=$UDID limite 180 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX;wait|3;has|$STIK|Running universal.js|10;at|$BUNDLE|0.5|0.5;wait|4;alerts|4" \
+    UDID=$UDID limite 180 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" "tapif|$STIK|Done|2;label|$STIK|Enable JIT for ScarletNX;wait|3;has|$STIK|Running universal.js|10;at|$BUNDLE|0.5|0.5;wait|4;alerts|4" \
         > "$dir/ui.log" 2>&1
     if ! grep -q 'SESSION has Running universal.js yes' "$dir/ui.log"; then
         erro "O JIT nao ficou ativo: a tela 'Running universal.js' do StikDebug nao apareceu (capturas em $dir/shots)."
@@ -201,16 +201,16 @@ _toques_abre_normal() {
     sleep 6
     # a system alert of iOS (the local network one of a new install, 2026-12-10) hides the menu: the driver taps
     # "Allow" (tapif, as the "Done" of StikDebug) and the script waits for the menu one more time
-    if ! espera_menu "$dir" 120 && ! { UDID=$UDID limite 60 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
+    if ! espera_menu "$dir" 120 && ! { UDID=$UDID limite 60 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" \
             "tapif|$BUNDLE|Allow|5" >> "$dir/ui.log" 2>&1 && grep -q 'SESSION tapif' "$dir/ui.log" && espera_menu "$dir" 60; }; then
         erro "O menu do ScarletNX nao apareceu em 120 s depois do toque no JIT (as capturas estao em $dir/shots)."
         printf '%s\n' "o menu do ScarletNX nao apareceu depois do JIT" > "$RUNS_DIR/.parou"
         return 1
     fi
-    UDID=$UDID limite 180 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
+    UDID=$UDID limite 180 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" \
         "at|$BUNDLE|$TOQUE_OK_LAST_RUN;wait|2;at|$BUNDLE|$TOQUE_GAMES;wait|3" >> "$dir/ui.log" 2>&1
     _toques_localiza_nsp "$dir"
-    UDID=$UDID limite 180 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
+    UDID=$UDID limite 180 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" \
         "at|$BUNDLE|0.25|${ZA_LINHA:-0.197};wait|2;at|$BUNDLE|0.25|${ZA_LINHA:-0.197}" >> "$dir/ui.log" 2>&1
     return 0
 }
@@ -232,7 +232,7 @@ print("recent" if im.getpixel((int(0.30 * w), int(0.197 * h))) == (218, 214, 190
     [ "$lay" = recent ] && linha="0.282"
     ZA_LINHA="$linha"
     info "Lista: $lay (linha do game-A em $linha)"
-    UDID=$UDID limite 120 "$HOME/Documents/ScarletNX/lab/lab/ios-ui/device-test.sh" \
+    UDID=$UDID limite 120 "$SNX_ROOT/lab/lab/ios-ui/device-test.sh" \
         "at|$BUNDLE|0.258|$linha;wait|2;at|$BUNDLE|0.806|0.662;wait|3;at|$BUNDLE|0.821|0.521;wait|3" >> "$dir/ui.log" 2>&1
     UDID=$UDID limite 60 xcrun devicectl device capture screenshot --device "$UDID" --destination "$dir/shots/localiza-nsp.png" >/dev/null 2>&1 || :
 }

@@ -51,7 +51,7 @@ def _diff_of_code(e, files):
         if not os.path.isfile(os.path.join(HERE, f)):   # M837: a new probe
             m = NEW_PROBE.fullmatch(f)
             code += ("\n=== %s (a new file: write it with one block with an empty OLD text. It is a unified diff for "
-                     "git apply in %s, made from the code of that tree)\n" % (f, os.path.expanduser("~/Documents/ScarletNX/lab/" + PROBE_TREES[m.group(1)])))
+                     "git apply in %s, made from the code of that tree)\n" % (f, os.path.expanduser("$SNX_ROOT/lab/" + PROBE_TREES[m.group(1)])))
             continue
         body = open(os.path.join(HERE, f), encoding="utf-8", errors="replace").read().split("\n")
         partes = [] if (EXTERNA_PROMPT or EXTERNA) else trechos(f, body, e)   # an external AI gets the files whole

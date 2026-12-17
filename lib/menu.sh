@@ -167,9 +167,9 @@ mata_filhos() {
 devolve_runtime() {
     local gt
     gt=$(cat "$RODADAS/.runtime-trocado" 2>/dev/null)
-    if [ -n "$gt" ] && [ -f "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gt" ]; then
+    if [ -n "$gt" ] && [ -f "$SNX_ROOT/lab/iphone/runtime-de-antes-$gt" ]; then
         # um arquivo novo e um mv, como o jogar_mac: um cp no mesmo inode deu "Killed: 9" na proxima run
-        cp -p "$HOME/Documents/ScarletNX/lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt.novo" &&
+        cp -p "$SNX_ROOT/lab/iphone/runtime-de-antes-$gt" "$DATA/recompiled/$gt/$gt.novo" &&
             mv -f "$DATA/recompiled/$gt/$gt.novo" "$DATA/recompiled/$gt/$gt" && rm -f "$RODADAS/.runtime-trocado"
     fi
     return 0
@@ -212,8 +212,8 @@ pendencias() {
     if [ "$alvo" = macos ]; then
         (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gp") > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
     else
-        { (SRC=$TOOLS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gp") &&
-          { [ "$alvo" != ios ] || "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
+        { (SRC=$TOOLS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gp") &&
+          { [ "$alvo" != ios ] || "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$gp" --code-only; }; } > "$RODADAS/pendencia-pcs.txt" 2>&1 < /dev/null
     fi && rm -f "$RODADAS/.pcs-pendente" || aviso "A recompilacao sem o gancho falhou ($RODADAS/pendencia-pcs.txt)."
 }
 

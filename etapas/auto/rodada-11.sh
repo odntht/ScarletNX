@@ -77,7 +77,7 @@
         printf '%s\n' "$RUN" > "$RODADAS/.ultima-aceita"
         registra_patch "$modelo" "$resultado"
         # Fernando, 2026-10-30: a patch that the judge and the opencode reviewer accept becomes a commit on the local
-        # branch logcls/aceitos (~/Documents/ScarletNX/lab/wt-commits), for a PR that he opens with a person. Never a push
+        # branch logcls/aceitos ($SNX_ROOT/lab/wt-commits), for a PR that he opens with a person. Never a push
         # um candidato da fila (Fernando, 2026-11-07): so MELHOROU vira commit, nunca MUDOU, e a mensagem leva a
         # assinatura do .assin dele (SNX_COMMIT_ASSINATURA). Com MUDOU, o patch vai para $PENDENTES sem o .cmd
         local commit sem_cmd=""

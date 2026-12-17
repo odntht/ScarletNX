@@ -95,7 +95,7 @@ fps_base_build() {
 #   primeiro jogo      0,25    0,281
 # Em 2026-11-19 a lista ganhou o titulo "Recompiled" no alto, e o primeiro jogo desceu de 0,196 para 0,281 (o centro
 # da linha no print 1179 px de altura: 331 px). O toque antigo caia no titulo, e o jogo nao abria.
-# Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de ~/Documents/ScarletNX/lab/iphone/runs.
+# Le o log do jogo a cada 10 s e tira um print a cada 10 s, numa pasta nova de $SNX_ROOT/lab/iphone/runs.
 TOQUE_GAMES="0.1405|0.053"
 TOQUE_JOGO="0.25|0.281"
 # o OK do aviso "Last Run" (0,837 0,677). Em 2026-11-19 14:17 o aviso apareceu mesmo depois do sem_last_run_ios (o

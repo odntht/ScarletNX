@@ -9,7 +9,7 @@ jogar_sim() {
     [ "${SNX_BASE_MODO:-}" = manual ] && toques=/nenhum   # o modo "Eu jogo": a pessoa joga no simulador
     if [ -s "$toques" ]; then
         SIMSET=""; SIMDEV=$SIMPLAY_DEV
-        xcrun simctl --set "$HOME/Documents/ScarletNX/lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
+        xcrun simctl --set "$SNX_ROOT/lab/sims" shutdown all >/dev/null 2>&1   # um simulador ligado so: o Mac divide com os modelos
     else toques=""; fi
     head=$(git -C "$raiz" rev-parse HEAD) || { erro "$raiz nao e um checkout."; return 1; }
     # 1. o app: wt-sim no commit da raiz, com o diff dela e o autorun do lab
@@ -80,7 +80,7 @@ jogar_sim() {
     # 2. o jogo: o pack de iOS do mesmo commit (o app recusa um pack de outra versao)
     if [ ! -f "$PACKS/$gid/${gid}_code.snxobj" ] || [ "$(cat "$PACKS/$gid/built-from.txt" 2>/dev/null)" != "$head" ]; then
         info "Sem o pack de iOS de $gid do commit ${head:0:8}: recompilando do NSP (de 4 a 60 minutos)..."
-        SRC=$TOOLS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gid" > "$RODADAS/recompile-ios-$gid.txt" 2>&1 ||
+        SRC=$TOOLS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gid" > "$RODADAS/recompile-ios-$gid.txt" 2>&1 ||
             { erro "A recompilacao de iOS falhou ($RODADAS/recompile-ios-$gid.txt)."; return 1; }
     fi
     # 3. o simulador: ligado, com o app novo e o jogo

@@ -109,7 +109,7 @@ _mel_rodar() {
     precisa_ollama || aviso "Sigo sem o modelo local: os modelos online ainda servem."
     # Fernando, 2026-11-19: todas as categorias no melhorias-paralelo.sh, com 1 worker desde 2026-11-21 (antes 3). Antes (2026-11-14) so as Script,
     # e iOS, MacOS e SW2 uma por vez. Os numeros escolhidos seguem no melhorias-todas.sh
-    local m_cada=() k m_log=${SNX_MELHORIA_WT:-$HOME/Documents/ScarletNX/lab/wt-apple/logcls-wt}/wN/melhorias-todas.log
+    local m_cada=() k m_log=${SNX_MELHORIA_WT:-$SNX_ROOT/lab/wt-apple/logcls-wt}/wN/melhorias-todas.log
     case " ${args[*]-} " in *" 5 "*) m_cada=(--cada=2) ;; esac
     if [ -z "$escolhidos" ]; then   # uma categoria, ou Todas (sem --categoria): nos workers
         bash "$HERE/melhorias-paralelo.sh" ${args[1]:+"--categoria=${args[1]}"} ${m_cada[@]+"${m_cada[@]}"}

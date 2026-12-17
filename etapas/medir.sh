@@ -182,8 +182,8 @@ etapa_medir() {
         if [ "$TARGET" = macos ]; then
             (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HERE/recompila-mac.sh" "$gpcs") > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         else
-            { (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gpcs") &&
-              { [ "$TARGET" != ios ] || "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
+            { (SRC=$TESTE SNX_PROBE_PCS=$PROBE_PCS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gpcs") &&
+              { [ "$TARGET" != ios ] || "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } > "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         fi || { erro "A recompilacao com o gancho falhou ($RUN/recompile-pcs.txt)."; limpa_teste; pausa; return; }
         grep -q 'SNX_PROBE_PCS has' "$RUN/recompile-pcs.txt" || aviso "O recompilador nao leu o SNX_PROBE_PCS ($RUN/recompile-pcs.txt)."
     fi
@@ -220,8 +220,8 @@ etapa_medir() {
         if [ "$TARGET" = macos ]; then
             (SRC=$TOOLS nice -n 10 "$HERE/recompila-mac.sh" "$gpcs") >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         else
-            { (SRC=$TOOLS nice -n 10 "$HOME/Documents/ScarletNX/lab/iphone/recompile-ios.sh" "$gpcs") &&
-              { [ "$TARGET" != ios ] || "$HOME/Documents/ScarletNX/lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
+            { (SRC=$TOOLS nice -n 10 "$SNX_ROOT/lab/iphone/recompile-ios.sh" "$gpcs") &&
+              { [ "$TARGET" != ios ] || "$SNX_ROOT/lab/iphone/push-game-ios.sh" "$gpcs" --code-only; }; } >> "$RUN/recompile-pcs.txt" 2>&1 < /dev/null
         fi && rm -f "$RODADAS/.pcs-pendente" ||
             aviso "O codigo do jogo ficou com o gancho: a proxima passada recompila sem ele ($RUN/recompile-pcs.txt)."
     fi

@@ -32,7 +32,7 @@
  {
   "id": "f72c006ab4",
   "label": "GPU_DRIVER_CRASH",
-  "path": "~/Documents/ScarletNX/.notes/workspaces/iphone/attachments/8R8Emn/pasted_text_2026-10-22_19-07-30.txt"
+  "path": "$SNX_ROOT/.notes/workspaces/iphone/attachments/8R8Emn/pasted_text_2026-10-22_19-07-30.txt"
  },
  {
   "id": "8f16b8635e",
@@ -107,16 +107,16 @@
  {
   "id": "3d2a5c0220",
   "label": "ADDRESS_SPACE_RESERVE_FAILED",
-  "path": "~/Documents/ScarletNX/.notes/workspaces/iphone/attachments/3RMfIo/scarletnx (6).log"
+  "path": "$SNX_ROOT/.notes/workspaces/iphone/attachments/3RMfIo/scarletnx (6).log"
  },
  {
   "id": "dd55ca8fc6",
   "label": "ADDRESS_SPACE_RESERVE_FAILED",
-  "path": "~/Documents/ScarletNX/.notes/workspaces/macos/attachments/Uocu51/scarletnx (7).log"
+  "path": "$SNX_ROOT/.notes/workspaces/macos/attachments/Uocu51/scarletnx (7).log"
  },
  {
   "id": "adfcc46bda",
   "label": "ADDRESS_SPACE_RESERVE_FAILED",
-  "path": "~/Documents/ScarletNX/.notes/workspaces/macos/attachments/uPrTcy/scarletnx (9).log"
+  "path": "$SNX_ROOT/.notes/workspaces/macos/attachments/uPrTcy/scarletnx (9).log"
  }
 ]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # commit_patch.py RUN_DIR REPO MODEL RESULT REVIEW TARGET
 # Commits RUN_DIR/patch.diff, after the judge and the opencode reviewer accepted it, to the local branch
-# apple (the default branch) in the worktree ~/Documents/ScarletNX/lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
+# apple (the default branch) in the worktree $SNX_ROOT/lab/wt-commits (Fernando, 2026-10-30: "if it works, save it in a commit, and
 # we open the PR together"). It never pushes. The signing key is in 1Password: when it is locked, the commit fails,
 # and this script does not turn signing off. It undoes the apply and prints PENDENTE; the diff stays in aceitos/.
 # Prints one line: COMMIT <sha> <subject>, or PENDENTE: <reason>.
@@ -14,7 +14,7 @@
 import os, re, subprocess, sys, tempfile
 
 run, repo, model, result, review, target = sys.argv[1:7]
-WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("~/Documents/ScarletNX/lab/wt-commits")  # the env: for a test
+WT = os.environ.get("SNX_COMMIT_WT") or os.path.expanduser("$SNX_ROOT/lab/wt-commits")  # the env: for a test
 BRANCH = os.environ.get("SNX_COMMIT_BRANCH") or "apple"
 # branch-alvo-<target>.conf, one line "BRANCH WORKTREE": the branch of a Conductor workspace, so that each accepted
 # patch is a commit there (Fernando, 2026-10-31: "the tests add code to the workspace's branch"). The env wins

@@ -124,8 +124,8 @@ etapa_jogar_teste() {
             local rc
             jogar_com_toques "$gid" "$secs_t"; rc=$?
             if [ $rc -ne 0 ]; then
-                erro "O jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)"
-                rel "9. o jogo com o patch nao rodou no iPhone: $(cat "${RUNS_DIR:-$HOME/Documents/ScarletNX/lab/iphone/runs}/.parou" 2>/dev/null)"
+                erro "O jogo nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)"
+                rel "9. o jogo com o patch nao rodou no iPhone: $(cat "${RUNS_DIR:-$SNX_ROOT/lab/iphone/runs}/.parou" 2>/dev/null)"
                 : > "$RUN/jogo-sem-log"   # etapa_auto conta isto como uma parada (M113)
                 pausa; return
             fi

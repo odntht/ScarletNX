@@ -5,11 +5,11 @@ trap 'type log_fim >/dev/null 2>&1 && log_fim recompila-mac $?' EXIT
 # A Switch 2 game (title ID 04...) has no NSP: it recompiles the extracted folder $DATA/cache/work/<title ID>
 # (common.sh, sw2_ids). Any other game goes to recompile-macos.sh, which is read-only (Fernando, 2026-10-31)
 set -euo pipefail
-. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
+. "$SNX_ROOT/lab/iphone/common.sh"
 [ $# -ge 1 ] || die "usage: recompila-mac.sh GAME [--KEY=VALUE ...]"
 id=$(game_id "$1")
 usa_home_do_jogo "$id"
-is_sw2 "$id" || exec "$HOME/Documents/ScarletNX/lab/iphone/recompile-macos.sh" "$@"
+is_sw2 "$id" || exec "$SNX_ROOT/lab/iphone/recompile-macos.sh" "$@"
 shift
 extra=()
 for a in "$@"; do [ "$a" = --no-update ] || extra+=("$a"); done

@@ -7,7 +7,7 @@
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$(cd "$(dirname "$0")" && pwd)/lib/log.sh" ] && { . "$(cd "$(dirname "$0")" && pwd)/lib/log.sh"; log_inicio testar-teorias "$(cd "$(dirname "$0")" && pwd)" "$@"; }
-. "$HOME/Documents/ScarletNX/lab/iphone/common.sh"
+. "$SNX_ROOT/lab/iphone/common.sh"
 [ $# -eq 3 ] || { sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 TARGET=$1 JOGO=$2 TEORIA=$3
 case $TARGET in ios | macos) ;; *) echo "TARGET e ios ou macos, nao $TARGET"; exit 2 ;; esac

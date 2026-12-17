@@ -89,7 +89,7 @@ for c in "$T"/*/; do
 import json, sys
 print(json.dumps(json.loads(sys.stdin.readline()).get("answer") or {}))
 ' > "$RUN/analysis.json"
-        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$HOME/Documents/ScarletNX/lab/wt-main" > /dev/null
+        SNX_CRITIC=off SNX_PLAN_SO_PROMPT=1 python3 -I "$HERE/plan.py" nenhum "$RUN" "$SNX_ROOT/lab/wt-main" > /dev/null
         echo "saida: $?"; grep '^S[0-9]*: ' "$RUN/prompt.txt" 2> /dev/null
         echo "== veredito (o mesmo log com e sem o patch)"; veredito "$RUN" "$RUN"
     } > "$RUN/resultado.txt" 2>&1
@@ -243,7 +243,7 @@ if [ -d "$T/rodada-teoria-mac" ]; then
         info() { :; }; aviso() { echo "aviso: $*"; }; erro() { echo "erro: $*"; }
         N=0
         jogar_local() {   # uma corrida: o codigo e as chaves que ela recebeu, e um fps que depende deles
-            local d c fps=40; N=$((N + 1)); d=$HOME/Documents/ScarletNX/lab/iphone/runs/$RANDOM$RANDOM-mac; mkdir -p "$d"; sleep 1
+            local d c fps=40; N=$((N + 1)); d=$SNX_ROOT/lab/iphone/runs/$RANDOM$RANDOM-mac; mkdir -p "$d"; sleep 1
             c=$(cat "$DATA/recompiled/$1/$1_code.so"); case "$c $*" in *opt=s* | *resolution=0.5*) fps=60 ;; esac
             echo "corrida $N: codigo [$c] args [${*:4}]"
             printf '[  40.00] perf: %s frames a second over 5.0 s (1 shown in all)\n' "$fps" > "$d/game.log"

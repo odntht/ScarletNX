@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # bench_gen.py RUN_DIR FILE[:FIRST-LAST]... [-- MODEL...]: runs the patch generator (gen_patch.py) with each model,
 # one at a time, on the same run and the same code, and checks each patch with no model:
-#   - applies: git apply --check --recount in ~/Documents/ScarletNX/lab/wt-main
-#   - compiles: the patch applied in ~/Documents/ScarletNX/lab/wt-gencheck (a worktree at the same commit), and each changed .c file
+#   - applies: git apply --check --recount in $SNX_ROOT/lab/wt-main
+#   - compiles: the patch applied in $SNX_ROOT/lab/wt-gencheck (a worktree at the same commit), and each changed .c file
 #     compiled with clang -fsyntax-only and the flags of build/macos/compile_commands.json
 # Each answer goes to RUN_DIR/bench-gerador/<model>.md and .diff, the table to summary.md.
 import json, os, re, shlex, subprocess, sys, time, urllib.request
 
 here = os.path.dirname(os.path.abspath(__file__))
-src = os.path.expanduser("~/Documents/ScarletNX/lab/wt-main")
-chk = os.path.expanduser("~/Documents/ScarletNX/lab/wt-gencheck")
+src = os.path.expanduser("$SNX_ROOT/lab/wt-main")
+chk = os.path.expanduser("$SNX_ROOT/lab/wt-gencheck")
 args = sys.argv[1:]
 run = os.path.abspath(args.pop(0))  # absolute: git -C runs in another folder
 specs = args[:args.index("--")] if "--" in args else args

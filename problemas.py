@@ -27,7 +27,7 @@ def caminho(env, nome):
 
 
 def repo():
-    return os.environ.get("SNX_REPO_PRINCIPAL") or os.path.expanduser("~/Documents/ScarletNX")
+    return os.environ.get("SNX_REPO_PRINCIPAL") or os.path.expanduser("$SNX_ROOT")
 
 
 def celula(target, sw2):

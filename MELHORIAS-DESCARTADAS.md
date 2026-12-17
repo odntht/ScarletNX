@@ -1666,7 +1666,7 @@ As entradas descartadas do MELHORIAS.md, que o arquiva_melhorias.py move para aq
   - chave: modelo:depois de muitas tentativas do mesmo aviso sem nenhum patch testado, g
   - categoria: Script
   - tentativas: 2 (a ultima: no answer from opencode, qwen3.8:27b or claude-opus-5-5)
-- **M314**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 'Frames over 50 ms' vem do scanner C (~/Documents/ScarletNX/src/common/utilities/logscan.c:1555), que o pipeline nao edita, e etapas/auto.sh nao le essa contagem (o objetivo fps usa fps_do, lib/jogar.sh:340); a tentativa 2 inventou um campo fps_limit que nenhum script escreve.): O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
+- **M314**, descartada (auditoria de 2026-11-10, sessao Claude Code raleigh - o 'Frames over 50 ms' vem do scanner C ($SNX_ROOT/src/common/utilities/logscan.c:1555), que o pipeline nao edita, e etapas/auto.sh nao le essa contagem (o objetivo fps usa fps_do, lib/jogar.sh:340); a tentativa 2 inventou um campo fps_limit que nenhum script escreve.): O objetivo de fps no Mac deve usar o tempo de frame do fps_limit da run, porque a 15 fps cada frame dura 66 ms e 'Frames over 50 ms: 584' de 600 é só o limitador.
   - data: 2026-11-06
   - rodada: 2026-11-06_202140 (macos)
   - arquivo: etapas/auto.sh

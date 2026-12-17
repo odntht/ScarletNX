@@ -7,8 +7,8 @@ casos=$((casos + 1))
     cat > "$d/home/Documents/ScarletNX/lab/iphone/reassina-stikdebug.sh" <<'SH'
 #!/bin/sh
 echo "reassina" >> "$M1235_LOG"
-mkdir -p "$HOME/Documents/ScarletNX/lab/lab/stikdebug-nightly-17b1e1d/signed-2099-01-01/StikDebug.app"
-: > "$HOME/Documents/ScarletNX/lab/lab/stikdebug-nightly-17b1e1d/signed-2099-01-01/StikDebug.app/embedded.mobileprovision"
+mkdir -p "$SNX_ROOT/lab/lab/stikdebug-nightly-17b1e1d/signed-2099-01-01/StikDebug.app"
+: > "$SNX_ROOT/lab/lab/stikdebug-nightly-17b1e1d/signed-2099-01-01/StikDebug.app/embedded.mobileprovision"
 SH
     printf '#!/bin/sh\necho "2020-01-01T00:00:00Z"\n' > "$d/bin/security"; chmod +x "$d/bin/security"
     printf '#!/bin/sh\ncat\n' > "$d/bin/plutil"; chmod +x "$d/bin/plutil"
